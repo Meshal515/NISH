@@ -19,6 +19,9 @@ rm -rf patches package-lock.json
 rm -rf node_modules/onnxruntime-node/bin
 find dist node_modules -name '*.map' -delete
 
+# The phone has no hard links (node-gyp leaves one for pty.node): make every file its own copy.
+find . -type f -links +1 -exec sh -c 'for f; do cp -p "$f" "$f.copy" && mv "$f.copy" "$f"; done' sh {} +
+
 du -sh . node_modules dist dist/*
 du -sh node_modules/* node_modules/@*/* | sort -rh | head -15
 tar -czf /out/nish-engine.tar.gz .
