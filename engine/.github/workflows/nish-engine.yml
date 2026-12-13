@@ -6,6 +6,7 @@ on:
     branches: [nish]
     paths:
       - nish/engine/**
+      - nish/brand/**
       - .github/workflows/nish-engine.yml
 
 permissions:
@@ -25,6 +26,9 @@ jobs:
       - uses: ./.github/actions/setup-ci-deps
         with:
           install-args: --filter=t3... --filter=@t3tools/web... --filter=@t3tools/scripts...
+
+      - name: Put NISH's name and mark on the web screen
+        run: node nish/engine/brand.mjs
 
       - name: Build the engine and its web screen
         run: vp run --filter t3 build
@@ -49,4 +53,4 @@ jobs:
         run: |
           gh release create "engine-${GITHUB_RUN_NUMBER}" "$RUNNER_TEMP/out/nish-engine.tar.gz" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "NISH engine ${GITHUB_RUN_NUMBER}" --notes "T3 Code engine built for Alpine arm64."
+            --title "NISH engine ${GITHUB_RUN_NUMBER}" --notes "Unofficial build of the T3 Code engine (MIT) for Alpine arm64. Not affiliated with T3 Tools."
