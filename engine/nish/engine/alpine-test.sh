@@ -1,7 +1,8 @@
 #!/bin/sh
 # A clean alpine:3.24 with only the packages the app installs on the phone.
 set -eu
-apk add --no-cache nodejs git curl >/dev/null
+# icu-data-full: the server decodes charsets (gb18030) that Alpine's small ICU set lacks.
+apk add --no-cache nodejs icu-data-full git curl >/dev/null
 mkdir -p /root/nish-engine
 tar -xzf /out/nish-engine.tar.gz -C /root/nish-engine
 cd /root

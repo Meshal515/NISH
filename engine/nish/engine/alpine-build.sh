@@ -15,10 +15,11 @@ patch -s -p1 -d node_modules/@ff-labs/fff-node <patches/@ff-labs__fff-node@0.11.
 patch -s -p1 -d node_modules/@cursor/sdk <patches/@cursor__sdk@1.5.5.patch
 rm -rf patches package-lock.json
 
-# Dictation cleanup ships no musl build, so its binaries would only take space.
+# Dictation cleanup ships no musl build, and source maps only help debugging: both only take space.
 rm -rf node_modules/onnxruntime-node/bin
+find dist node_modules -name '*.map' -delete
 
-du -sh . node_modules
+du -sh . node_modules dist dist/*
 du -sh node_modules/* node_modules/@*/* | sort -rh | head -15
 tar -czf /out/nish-engine.tar.gz .
 ls -lh /out/nish-engine.tar.gz
