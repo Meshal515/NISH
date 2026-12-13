@@ -39,6 +39,10 @@ function resolveTimestampLocale(systemLocale: string | null | undefined): string
 
 function readHostSystemLocale(): string | null {
   if (typeof window === "undefined") return null;
+  // Arabic with Western digits and the Gregorian calendar, like the other numbers on screen.
+  if (!window.desktopBridge && /^ar\b/i.test(window.navigator?.language ?? "")) {
+    return "ar-u-nu-latn-ca-gregory";
+  }
   return window.desktopBridge?.getSystemLocale() ?? null;
 }
 

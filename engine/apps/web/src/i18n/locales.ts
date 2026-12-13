@@ -20,6 +20,11 @@ export function resolveWebLocaleSelection(
   // Undefined formats with the host locale: "system", and English over a regional English browser.
   const keepEnglishRegion =
     language === DEFAULT_LOCALE && /^en(?:-|$)/i.test(browserLocales[0] ?? "");
-  const formattingLocale = language === catalogLocale && !keepEnglishRegion ? language : undefined;
+  const formattingLocale =
+    catalogLocale === "ar"
+      ? "ar-u-nu-latn-ca-gregory"
+      : language === catalogLocale && !keepEnglishRegion
+        ? language
+        : undefined;
   return { catalogLocale, formattingLocale };
 }

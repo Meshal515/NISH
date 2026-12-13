@@ -135,6 +135,15 @@ a,
   text-align: start;
 }
 
+/* The Arabic interface: each label finds its own direction, and Arabic letters stay joined. */
+:root:lang(ar) :is(p, h1, h2, h3, li, label, input, textarea, [role="menuitem"], [role="option"]) {
+  unicode-bidi: plaintext;
+}
+
+:root:lang(ar) * {
+  letter-spacing: normal !important;
+}
+
 .chat-markdown :is(pre, code) {
   direction: ltr;
   unicode-bidi: isolate;
