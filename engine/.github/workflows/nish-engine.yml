@@ -1,0 +1,52 @@
+name: NISH engine
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [nish]
+    paths:
+      - nish/engine/**
+      - .github/workflows/nish-engine.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nish-engine
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --filter=t3... --filter=@t3tools/web... --filter=@t3tools/scripts...
+
+      - name: Build the engine and its web screen
+        run: vp run --filter t3 build
+
+      - name: Lay out the engine
+        run: node nish/engine/stage.mjs "$RUNNER_TEMP/stage"
+
+      - name: Add the native parts inside Alpine
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          docker run --rm -v "$RUNNER_TEMP/stage:/stage" -v "$RUNNER_TEMP/out:/out" \
+            -v "$PWD/nish/engine:/nish:ro" alpine:3.24 sh /nish/alpine-build.sh
+
+      - name: Start it in a clean Alpine
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/out:/out:ro" -v "$PWD/nish/engine:/nish:ro" \
+            alpine:3.24 sh /nish/alpine-test.sh
+
+      - name: Publish the engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "engine-${GITHUB_RUN_NUMBER}" "$RUNNER_TEMP/out/nish-engine.tar.gz" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "NISH engine ${GITHUB_RUN_NUMBER}" --notes "T3 Code engine built for Alpine arm64."
