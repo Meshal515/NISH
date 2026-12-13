@@ -27,6 +27,7 @@ import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings"
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
 import { ThemeLibrary } from "./ThemeSettings";
+import { NishAppearanceSettings } from "../nish/AppearanceSettings";
 import {
   SettingResetButton,
   SettingsPageContainer,
@@ -174,6 +175,8 @@ export function AppearanceSettingsPanel() {
           />
         </div>
       </SettingsSection>
+
+      <NishAppearanceSettings />
 
       <SettingsSection id="appearance-interface" title={gt`Interface`}>
         <SettingsRow

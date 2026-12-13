@@ -12,6 +12,8 @@ import {
   type UsageProviderKind,
   type UsageSource,
   type UsagePricing,
+  type UsageTurnPrice,
+  type UsageTurnPriceInput,
   UsageSummary,
   type UsageSummaryInput,
   UsageReadError,
@@ -59,6 +61,7 @@ import {
 } from "./usageAggregation.ts";
 import {
   createOverrideRateTable,
+  priceUsageWithCacheSavings,
   isUnlistedModel,
   parseRateTable,
   type RateTable,
@@ -303,6 +306,7 @@ export class UsageService extends Context.Service<
   {
     readonly readSummary: (input: UsageSummaryInput) => Effect.Effect<UsageSummary, UsageReadError>;
     readonly refreshRates: Effect.Effect<UsagePricing>;
+    readonly priceTurn: (input: UsageTurnPriceInput) => Effect.Effect<UsageTurnPrice>;
   }
 >()("t3/usage/UsageService") {}
 
@@ -2388,7 +2392,38 @@ export const make = Effect.gen(function* () {
     return summary;
   });
 
-  return { readSummary, refreshRates, awaitPersisted } as const;
+  const priceTurn = Effect.fn("UsageService.priceTurn")(function* (input: UsageTurnPriceInput) {
+    yield* ensureRates(false);
+    const settings = yield* settingsService.getSettings.pipe(Effect.orElseSucceed(() => null));
+    const overrides = createOverrideRateTable(settings?.usagePriceOverrides ?? {});
+    const alias = resolveModelAliases(settings?.usageModelAliases ?? {}).get(input.model);
+    const priced = priceUsageWithCacheSavings(
+      rates,
+      {
+        model: alias ?? input.model,
+        totals: {
+          uncachedInputTokens: Math.max(
+            0,
+            input.inputTokens - input.cachedInputTokens - input.cacheCreationTokens,
+          ),
+          cachedInputTokens: input.cachedInputTokens,
+          cacheCreationTokens: input.cacheCreationTokens,
+          outputTokens: input.outputTokens,
+          reasoningTokens: 0,
+        },
+        cacheCreation1hTokens: 0,
+        speed: "standard",
+        // A turn adds up many requests, so its total cannot say which context tier applied:
+        // price at the base rate.
+        modelCalls: Number.MAX_SAFE_INTEGER,
+        reportedCostUsd: null,
+      },
+      overrides,
+    );
+    return { costUsd: priced.costSource === "unpriced" ? null : priced.costUsd };
+  });
+
+  return { readSummary, refreshRates, priceTurn, awaitPersisted } as const;
 });
 
 const encodeRevisionPayload = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));

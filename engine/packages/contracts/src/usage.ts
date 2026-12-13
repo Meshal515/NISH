@@ -189,6 +189,23 @@ export const UsageSummary = Schema.Struct({
 });
 export type UsageSummary = typeof UsageSummary.Type;
 
+/** One turn's token counts, to be priced at public API list rates. */
+export const UsageTurnPriceInput = Schema.Struct({
+  model: TrimmedNonEmptyString,
+  /** Includes cache reads and writes. */
+  inputTokens: NonNegativeInt,
+  cachedInputTokens: NonNegativeInt,
+  cacheCreationTokens: NonNegativeInt,
+  outputTokens: NonNegativeInt,
+});
+export type UsageTurnPriceInput = typeof UsageTurnPriceInput.Type;
+
+export const UsageTurnPrice = Schema.Struct({
+  /** Null when the rate table has no price for the model. */
+  costUsd: Schema.NullOr(Schema.Number),
+});
+export type UsageTurnPrice = typeof UsageTurnPrice.Type;
+
 export class UsageReadError extends Schema.TaggedError<UsageReadError>()("UsageReadError", {
   reason: Schema.Literals(["scanFailed", "invalidWindow"]),
   detail: TrimmedNonEmptyString,

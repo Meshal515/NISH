@@ -690,6 +690,8 @@ type MessagesTimelineRowContent =
       showAssistantMeta: boolean;
       /** The footer moved to an assistant-meta row below this run's trailing rows. */
       assistantMetaBelow?: boolean;
+      /** First reply text shown for its run; it carries the account and model header. */
+      leadsReply?: boolean;
       suppressEmptyResponse?: boolean;
       showAssistantCopyButton: boolean;
       assistantCopyStreaming: boolean;
@@ -2858,7 +2860,13 @@ export function deriveMessagesTimelineRows(
   const result = attachTrailingToolGroupsToAssistant(
     attachCreatedThreadSummaries(nextRows, timelineEntries, collapsedFoldMemberIds),
   );
+  const ledRunIds = new Set<RunId>();
   return result.map((row, index) => {
+    if (row.kind === "message" && row.message.role === "assistant" && row.message.runId) {
+      if (ledRunIds.has(row.message.runId)) return row;
+      ledRunIds.add(row.message.runId);
+      return { ...row, leadsReply: true };
+    }
     if (timelineRowIsWorkLog(row) && timelineRowIsWorkLog(result[index + 1])) {
       return { ...row, continuesWorkLog: true };
     }
@@ -3355,6 +3363,7 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.projectedItem === bm.projectedItem &&
         a.showAssistantMeta === bm.showAssistantMeta &&
         a.assistantMetaBelow === bm.assistantMetaBelow &&
+        a.leadsReply === bm.leadsReply &&
         a.suppressEmptyResponse === bm.suppressEmptyResponse &&
         a.showAssistantCopyButton === bm.showAssistantCopyButton &&
         a.assistantCopyStreaming === bm.assistantCopyStreaming &&

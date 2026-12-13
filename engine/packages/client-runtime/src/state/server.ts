@@ -2016,6 +2016,11 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.toolsList,
       refreshTrigger: ({ environmentId }) => toolsListInputs(environmentId),
     }),
+    /** One reply's approximate price at API list rates. */
+    priceTurnUsage: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:price-turn-usage",
+      tag: WS_METHODS.serverPriceTurnUsage,
+    }),
     /** The environment's MCP servers as the Labs gateway sees them, sign-in state included. */
     mcpGatewayServers: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:mcp-gateway-servers",

@@ -104,6 +104,7 @@ import {
   userMessageFileLabel,
 } from "./TimelineUserMessageRow.logic";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { UserAvatar } from "../nish/UserAvatar";
 
 // Drawn inside the media so dark screenshots keep an edge on the dark background.
 const MEDIA_EDGE_CLASS_NAME =
@@ -1058,9 +1059,13 @@ function UserTimelineRow({
     ) : null;
   return (
     <div
+      data-nish="you-row"
       className="group @container flex flex-col items-end gap-1"
       data-user-message-attribution={folded ? "agent" : undefined}
     >
+      {folded || userMessage.guestName !== undefined ? null : (
+        <UserAvatar lead={!row.groupedWithPrevious} />
+      )}
       {userMessage.attribution === "t3code" ? (
         <p
           className="me-1 text-2xs text-muted-foreground/70"
@@ -1122,6 +1127,11 @@ function UserTimelineRow({
           folded && expanded && "w-full",
         )}
         data-user-message-bubble=""
+        data-nish-lead={
+          !row.groupedWithPrevious && !mediaAboveText && !filesAboveText && !mediaOnly
+            ? ""
+            : undefined
+        }
       >
         {/* Outside the fold so a collapsed message still has a heading to navigate to. */}
         {mediaAboveText || filesAboveText ? null : (

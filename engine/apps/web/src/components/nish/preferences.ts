@@ -1,0 +1,71 @@
+import { useSyncExternalStore } from "react";
+
+const STORAGE_KEY = "nish:preferences:v1";
+
+export interface NishPreferences {
+  readonly showAvatars: boolean;
+  /** The person's own picture as a small data URL, kept on this device only. */
+  readonly photo: string | null;
+}
+
+let current: NishPreferences | undefined;
+const listeners = new Set<() => void>();
+
+function read(): NishPreferences {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) ?? "null",
+    ) as Partial<NishPreferences> | null;
+    return {
+      showAvatars: saved?.showAvatars !== false,
+      photo: typeof saved?.photo === "string" ? saved.photo : null,
+    };
+  } catch {
+    return { showAvatars: true, photo: null };
+  }
+}
+
+const snapshot = () => (current ??= read());
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+export function setNishPreferences(patch: Partial<NishPreferences>) {
+  current = { ...snapshot(), ...patch };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+  } catch {
+    // Storage blocked or full: the choice lasts until the app closes.
+  }
+  for (const listener of listeners) listener();
+}
+
+export function useNishPreferences() {
+  return useSyncExternalStore(subscribe, snapshot, snapshot);
+}
+
+/** Center-crops a chosen picture to a small square, so it costs a few kilobytes to keep. */
+export async function choosePhoto(file: File) {
+  const bitmap = await createImageBitmap(file);
+  const side = Math.min(bitmap.width, bitmap.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = 160;
+  canvas.height = 160;
+  canvas
+    .getContext("2d")
+    ?.drawImage(
+      bitmap,
+      (bitmap.width - side) / 2,
+      (bitmap.height - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      160,
+      160,
+    );
+  bitmap.close();
+  setNishPreferences({ photo: canvas.toDataURL("image/jpeg", 0.86) });
+}
