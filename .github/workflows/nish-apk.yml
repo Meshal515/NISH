@@ -33,14 +33,16 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: true
       - name: Pack the engine and skills
         env:
           GH_TOKEN: ${{ github.token }}
         run: tools/nish/pack.sh "${{ needs.engine.outputs.tag }}"
-      - name: Install proot and a browser
+      - name: Install what proot needs, and a browser
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q proot
+          sudo apt-get install -y -q libtalloc-dev
           python3 -m venv /tmp/venv
           /tmp/venv/bin/pip install -q playwright
           /tmp/venv/bin/playwright install --with-deps chromium > /dev/null

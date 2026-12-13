@@ -19,9 +19,11 @@ cp "$a/nish-engine.bin" "$n/engine.tar.gz"
 cp "$a/nish-skills.bin" "$n/skills.tar.gz"
 printf test-token > "$n/phone.token"
 
-# the same proot switches and environment as Linux.command() in the app
+# the same proot (built from the submodule the app ships), switches and environment as Linux.command()
+PROOT=${PROOT:-$PWD/third_party/proot/src/proot}
+[ -x "$PROOT" ] || make -C third_party/proot/src -j4 proot > "$work/proot-build.log" 2>&1
 in_linux() {
-  PROOT_NO_SECCOMP=1 proot --kill-on-exit --link2symlink -0 -r "$root" -b /dev -b /proc -b /sys -w /root \
+  PROOT_NO_SECCOMP=1 "$PROOT" --kill-on-exit --link2symlink -0 -r "$root" -b /dev -b /proc -b /sys -w /root \
     /usr/bin/env -i HOME=/root LANG=C.UTF-8 TERM=xterm-256color \
     PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin "$@"
 }
