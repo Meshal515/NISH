@@ -21,7 +21,9 @@ printf test-token > "$n/phone.token"
 
 # the same proot (built from the submodule the app ships), switches and environment as Linux.command()
 PROOT=${PROOT:-$PWD/third_party/proot/src/proot}
-[ -x "$PROOT" ] || make -C third_party/proot/src -j4 proot > "$work/proot-build.log" 2>&1
+# (no 32-bit loader, as native/build.sh)
+[ -x "$PROOT" ] || make -C third_party/proot/src -j4 proot HAS_LOADER_32BIT= > "$work/proot-build.log" 2>&1 \
+  || { tail -30 "$work/proot-build.log"; exit 1; }
 in_linux() {
   PROOT_NO_SECCOMP=1 "$PROOT" --kill-on-exit --link2symlink -0 -r "$root" -b /dev -b /proc -b /sys -w /root \
     /usr/bin/env -i HOME=/root LANG=C.UTF-8 TERM=xterm-256color \
@@ -51,7 +53,9 @@ for spec in "claude claude-1 Claude-work" "codex codex-1 Codex-work"; do
 done
 in_linux codex --version
 jq -e '.providerInstances | has("claudeAgent") and has("claude-1") and has("codex-1")' "$root/root/.nish/data/userdata/settings.json"
-grep -q 'mcp_servers.phone' "$root/root/.nish/accounts/codex-1/config.toml"
+# codex itself must accept the config NISH writes, and see the phone tools in it
+in_linux /usr/bin/env CODEX_HOME=/root/.nish/accounts/codex-1 NISH_PHONE_TOKEN=test-token codex mcp list | tee "$work/codex-mcp.log"
+grep -q phone "$work/codex-mcp.log"
 done_ accounts
 
 check engine

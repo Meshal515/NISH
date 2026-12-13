@@ -62,8 +62,14 @@ public final class NishEngineService extends Service {
                 .setOngoing(true)
                 .addAction(new Notification.Action.Builder(null, getString(R.string.nish_stop), halt).build())
                 .build();
-        if (Build.VERSION.SDK_INT >= 34) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-        else startForeground(ID, n);
+        try {
+            if (Build.VERSION.SDK_INT >= 34) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            else startForeground(ID, n);
+        } catch (IllegalStateException e) { // Android would not let it restart from the background
+            Log.w("Nish", "engine not started", e);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         alive = true;
         if (lock == null) {
             lock = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "nish:engine");

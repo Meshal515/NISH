@@ -15,7 +15,9 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
+import android.webkit.WebResourceError;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -41,7 +43,8 @@ public final class NishActivity extends Activity {
     private Button retry;
     private WebView web;
     private ValueCallback<Uri[]> picking;
-    private boolean working, repaired;
+    private volatile boolean working;
+    private boolean repaired;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -121,6 +124,8 @@ public final class NishActivity extends Activity {
     private void begin() {
         if (working) return;
         working = true;
+        splash.setVisibility(View.VISIBLE);
+        if (web != null) web.setVisibility(View.INVISIBLE);
         retry.setVisibility(View.GONE);
         bar.setVisibility(View.VISIBLE);
         detail.setText("");
@@ -209,21 +214,30 @@ public final class NishActivity extends Activity {
 
                 @Override
                 public void onPageFinished(WebView view, String loaded) {
-                    Uri u = Uri.parse(loaded);
-                    if (u.getPath() != null && u.getPath().startsWith("/pair") && u.getFragment() == null && !repaired) {
-                        repaired = true; // the session was lost: sign this screen in again, once
-                        Nish.prefs(NishActivity.this).edit().putBoolean("paired", false).apply();
-                        splash.setVisibility(View.VISIBLE);
-                        web.setVisibility(View.INVISIBLE);
-                        begin();
-                        return;
-                    }
-                    if (u.getPath() == null || !u.getPath().startsWith("/pair")) {
-                        Nish.prefs(NishActivity.this).edit().putBoolean("paired", true).apply();
-                    }
+                    if (working || web != view) return;
                     splash.setVisibility(View.GONE);
-                    web.setVisibility(View.VISIBLE);
-                    CookieManager.getInstance().flush();
+                    view.setVisibility(View.VISIBLE);
+                    signedIn(view);
+                }
+
+                // the engine's screen changes pages itself, without loading them
+                @Override
+                public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+                    signedIn(view);
+                }
+
+                @Override
+                public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                    if (request.isForMainFrame()) failed(String.valueOf(error.getDescription()));
+                }
+
+                @Override
+                public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail gone) {
+                    root.removeView(view); // Android reclaimed the screen's memory: build it again
+                    view.destroy();
+                    if (web == view) web = null;
+                    begin();
+                    return true;
                 }
             });
             web.setWebChromeClient(new WebChromeClient() {
@@ -244,6 +258,31 @@ public final class NishActivity extends Activity {
         }
         web.loadUrl(url);
     }
+
+    private static boolean onPairPage(String url) {
+        String path = url == null ? null : Uri.parse(url).getPath();
+        return path != null && path.startsWith("/pair");
+    }
+
+    /**
+     * Remembers that this screen is signed in. Left on the pairing page for a while (the session was lost, or the
+     * link did not take), it signs in again, once.
+     */
+    private void signedIn(WebView view) {
+        String url = view.getUrl();
+        if (url == null || !url.startsWith(Nish.URL)) return;
+        view.removeCallbacks(repair);
+        if (onPairPage(url)) view.postDelayed(repair, 15_000);
+        else Nish.prefs(this).edit().putBoolean("paired", true).apply();
+        CookieManager.getInstance().flush();
+    }
+
+    private final Runnable repair = () -> {
+        if (web == null || repaired || working || !onPairPage(web.getUrl())) return;
+        repaired = true;
+        Nish.prefs(this).edit().putBoolean("paired", false).apply();
+        begin();
+    };
 
     private void openOutside(Uri u) {
         try {

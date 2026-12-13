@@ -5,7 +5,12 @@
 set -euo pipefail
 apk=$1 out=$2 pkg=app.nish.hub
 mkdir -p "$out"
-shot() { adb exec-out screencap -p > "$out/$1.png"; }
+# a picture, and the words on the screen in the log
+shot() {
+  adb exec-out screencap -p > "$out/$1.png"
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+  echo "SCREEN $1: $(adb shell cat /sdcard/ui.xml 2>/dev/null | grep -o 'text="[^"]\+"' | cut -d'"' -f2 | head -40 | tr '\n' '|')"
+}
 crashed() {
   adb logcat -d > "$out/logcat.txt"
   if grep -A20 'FATAL EXCEPTION' "$out/logcat.txt" | grep -q "$pkg"; then
