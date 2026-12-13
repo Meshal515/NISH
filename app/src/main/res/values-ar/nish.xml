@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="nish_engine_channel">محرك NISH</string>
+    <string name="nish_engine_running">محرك NISH يشتغل</string>
+    <string name="nish_engine_off">المحرك متوقف</string>
+    <string name="nish_stop">إيقاف</string>
+    <string name="nish_retry">حاول مرة ثانية</string>
+    <string name="nish_hub">NISH Hub</string>
+    <string name="nish_step_linux">ننزّل Linux</string>
+    <string name="nish_step_copy">نفك ملفات NISH</string>
+    <string name="nish_step_packages">نثبّت الأدوات (ياخذ دقايق)</string>
+    <string name="nish_step_engine">نثبّت المحرك</string>
+    <string name="nish_step_skills">نضيف مهارات التصميم</string>
+    <string name="nish_step_claude">نثبّت Claude Code</string>
+    <string name="nish_step_start">نشغّل المحرك</string>
+    <string name="nish_step_wait">نجهّز</string>
+    <string name="nish_failed">وقف التجهيز</string>
+    <string name="nish_no_link">المحرك ما أعطى رابط ربط.</string>
+    <string name="nish_engine_silent">المحرك ما رد.</string>
+    <string name="nish_accounts">الحسابات</string>
+    <string name="nish_accounts_wait">تطلع الحسابات بعد ما يخلص التجهيز أول مرة.</string>
+    <string name="nish_main_account">الحساب الأساسي</string>
+    <string name="nish_add_account">إضافة حساب</string>
+    <string name="nish_add">إضافة</string>
+    <string name="nish_account_name">اسم الحساب، مثلا: الشغل</string>
+    <string name="nish_adding">نضيف الحساب. تثبيت الوكيل ممكن ياخذ دقايق.</string>
+    <string name="nish_added">انضاف الحساب. الحين سجّل دخول.</string>
+    <string name="nish_sign_in">تسجيل دخول</string>
+    <string name="nish_phone">الجوال</string>
+    <string name="nish_control">التحكم بالجوال</string>
+    <string name="nish_control_hint">الوكيل يضغط ويكتب ويصوّر الشاشة عشان يجرب شغله.</string>
+    <string name="nish_installs">تثبيت التطبيقات</string>
+    <string name="nish_installs_hint">الوكيل يقدر يطلب تثبيت الـAPK اللي يبنيه.</string>
+    <string name="nish_hidden">يشتغل على شاشة مخفية</string>
+    <string name="nish_hidden_hint">يشتغل بالخلفية وأنت تستخدم جوالك عادي.</string>
+    <string name="nish_shell">أوامر النظام (adb shell)</string>
+    <string name="nish_shell_hint">السجلات وبيانات التطبيقات. توافق على كل أمر.</string>
+    <string name="nish_battery">يكمل وأنت برا</string>
+    <string name="nish_battery_hint">يمنع أندرويد من إيقاف NISH لتوفير البطارية.</string>
+    <string name="nish_engine">المحرك</string>
+    <string name="nish_restart">إعادة تشغيل المحرك</string>
+    <string name="nish_repair">إعادة ربط الشاشة</string>
+    <string name="nish_terminal">Terminal</string>
+    <string name="nish_advanced">إعدادات المساعد المتقدمة</string>
+    <string name="nish_open_access">فتح إعدادات سهولة الاستخدام</string>
+    <string name="nish_app_info">معلومات التطبيق</string>
+</resources>

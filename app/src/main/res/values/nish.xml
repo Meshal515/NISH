@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="nish_engine_channel">NISH engine</string>
+    <string name="nish_engine_running">NISH engine is running</string>
+    <string name="nish_engine_off">The engine is stopped</string>
+    <string name="nish_stop">Stop</string>
+    <string name="nish_retry">Try again</string>
+    <string name="nish_hub">NISH Hub</string>
+    <string name="nish_step_linux">Downloading Linux</string>
+    <string name="nish_step_copy">Unpacking NISH</string>
+    <string name="nish_step_packages">Installing tools (a few minutes)</string>
+    <string name="nish_step_engine">Installing the engine</string>
+    <string name="nish_step_skills">Adding design skills</string>
+    <string name="nish_step_claude">Installing Claude Code</string>
+    <string name="nish_step_start">Starting the engine</string>
+    <string name="nish_step_wait">Preparing</string>
+    <string name="nish_failed">Setup stopped</string>
+    <string name="nish_no_link">The engine gave no pairing link.</string>
+    <string name="nish_engine_silent">The engine did not answer.</string>
+    <string name="nish_accounts">Accounts</string>
+    <string name="nish_accounts_wait">Accounts appear after the first setup finishes.</string>
+    <string name="nish_main_account">Main account</string>
+    <string name="nish_add_account">Add account</string>
+    <string name="nish_add">Add</string>
+    <string name="nish_account_name">Name, for example: Work</string>
+    <string name="nish_adding">Adding the account. Installing an agent can take a few minutes.</string>
+    <string name="nish_added">Account added. Now sign in.</string>
+    <string name="nish_sign_in">Sign in</string>
+    <string name="nish_phone">The phone</string>
+    <string name="nish_control">Screen control</string>
+    <string name="nish_control_hint">Agents tap, type and take screenshots to test their work.</string>
+    <string name="nish_installs">Install apps</string>
+    <string name="nish_installs_hint">Agents can ask to install the APKs they build.</string>
+    <string name="nish_hidden">Work on a hidden screen</string>
+    <string name="nish_hidden_hint">They work in the background while you keep using the phone.</string>
+    <string name="nish_shell">System commands (adb shell)</string>
+    <string name="nish_shell_hint">Logs, app data and more. You approve each command.</string>
+    <string name="nish_battery">Keep running while you are away</string>
+    <string name="nish_battery_hint">Stops Android from pausing NISH to save battery.</string>
+    <string name="nish_engine">Engine</string>
+    <string name="nish_restart">Restart the engine</string>
+    <string name="nish_repair">Reconnect the screen</string>
+    <string name="nish_terminal">Terminal</string>
+    <string name="nish_advanced">Advanced assistant settings</string>
+    <string name="nish_open_access">Open accessibility settings</string>
+    <string name="nish_app_info">App info</string>
+</resources>

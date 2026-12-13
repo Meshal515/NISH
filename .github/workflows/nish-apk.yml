@@ -1,0 +1,136 @@
+name: NISH app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nish-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.pick.outputs.tag }}
+    steps:
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list -R Meshal515/t3code. --limit 30 --json tagName --jq '[.[].tagName | select(startswith("engine-"))] | sort_by(ltrimstr("engine-") | tonumber) | last')
+          echo "engine: $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  # the phone's own setup, on the same Linux and processor
+  linux:
+    needs: engine
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Pack the engine and skills
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/nish/pack.sh "${{ needs.engine.outputs.tag }}"
+      - name: Install proot and a browser
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q proot
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q playwright
+          /tmp/venv/bin/playwright install --with-deps chromium > /dev/null
+      - name: Set up, sign in and start the engine as the phone does
+        run: |
+          export PATH=/tmp/venv/bin:$PATH
+          tools/nish/test-linux.sh /tmp/nish-linux
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: linux-test
+          path: |
+            /tmp/nish-linux/*.log
+            /tmp/nish-linux/shots/
+
+  apk:
+    needs: engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: true
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+      - name: Build the native libraries
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" > /dev/null
+          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" native/build.sh
+      - name: Pack the engine and skills
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/nish/pack.sh "${{ needs.engine.outputs.tag }}"
+      - name: Build the APK
+        env:
+          NISH_BUILD: ${{ github.run_number }}
+        run: |
+          ./gradlew --no-daemon assembleFdroidRelease
+          mkdir -p out
+          cp app/build/outputs/apk/fdroid/release/*.apk "out/NISH-1.0.${NISH_BUILD}.apk"
+          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs out/*.apk
+          ls -l out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: apk
+          path: out/*.apk
+
+  emulator:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: out
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: bash tools/nish/test-emulator.sh out/*.apk shots
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: emulator-test
+          path: shots/
+
+  release:
+    needs: [engine, linux, emulator]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: out
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "app-${{ github.run_number }}" out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "NISH 1.0.${{ github.run_number }}" \
+            --notes "Passed: phone setup on Alpine arm64, install and phone tools on an Android emulator. Engine ${{ needs.engine.outputs.tag }}. Not yet tried on a physical phone. Signed with a test key: uninstall an earlier NISH before installing this one."

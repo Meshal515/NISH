@@ -18,15 +18,17 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.buddy.assistant"
+        applicationId = "app.nish.hub"
         minSdk = 30
         targetSdk = 36
-        versionCode = appVersionCode
-        versionName = appVersionName
+        // NISH's own version; BuildInfo stays the Buddy base's, which the helper scripts follow
+        val nishBuild = (System.getenv("NISH_BUILD") ?: "1").toInt()
+        versionCode = appVersionCode * 1000 + nishBuild
+        versionName = "1.0.$nishBuild"
     }
 
-    // Release signing comes from environment variables (set as GitHub Actions secrets).
-    // Without them, assembleRelease produces an unsigned APK.
+    // Release signing comes from environment variables (set as GitHub Actions secrets). Without them the APK is
+    // signed with the build machine's debug key: it installs, but the next build can't update over it.
     val keystorePath = System.getenv("BUDDY_KEYSTORE")
     signingConfigs {
         if (keystorePath != null) {
@@ -54,11 +56,16 @@ android {
         includeInBundle = false
     }
 
+    // the engine archive is already compressed
+    androidResources {
+        noCompress += "bin"
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             vcsInfo.include = false
-            if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (keystorePath != null) "release" else "debug")
         }
     }
 

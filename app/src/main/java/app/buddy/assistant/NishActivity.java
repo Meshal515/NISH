@@ -1,0 +1,284 @@
+package app.buddy.assistant;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowInsets;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.window.OnBackInvokedDispatcher;
+
+/** NISH's front door: sets the phone up the first time, then shows the engine's screen. */
+public final class NishActivity extends Activity {
+    static final int INK = 0xFF000000, IVORY = 0xFFFAF8F2, MUTED = 0xFFA29D92;
+    private static final int PICK_FILES = 1, ASK_NOTIFY = 2;
+
+    private FrameLayout root;
+    private LinearLayout splash;
+    private TextView status, detail;
+    private ProgressBar bar;
+    private Button retry;
+    private WebView web;
+    private ValueCallback<Uri[]> picking;
+    private boolean working, repaired;
+
+    @Override
+    protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        root = new FrameLayout(this);
+        root.setBackgroundColor(INK);
+        // targetSdk 36 draws edge to edge: keep the screen clear of the bars and the keyboard
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+            v.setPadding(i.left, i.top, i.right, i.bottom);
+            return WindowInsets.CONSUMED;
+        });
+        buildSplash();
+        setContentView(root);
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, ASK_NOTIFY);
+            }
+        }
+        begin();
+    }
+
+    private void buildSplash() {
+        splash = new LinearLayout(this);
+        splash.setOrientation(LinearLayout.VERTICAL);
+        splash.setGravity(Gravity.CENTER);
+        splash.setPadding(dp(32), dp(32), dp(32), dp(32));
+        splash.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
+        ImageView mark = new ImageView(this);
+        mark.setImageResource(R.drawable.ic_nish_mark);
+        splash.addView(mark, new LinearLayout.LayoutParams(dp(96), dp(96)));
+        TextView name = text("NISH", 30, IVORY);
+        name.setLetterSpacing(0.34f);
+        name.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        name.setPadding(0, dp(18), 0, dp(36));
+        splash.addView(name);
+        status = text("", 15, IVORY);
+        splash.addView(status);
+        bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setIndeterminate(true);
+        bar.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(IVORY));
+        LinearLayout.LayoutParams wide = new LinearLayout.LayoutParams(dp(180), LinearLayout.LayoutParams.WRAP_CONTENT);
+        wide.topMargin = dp(16);
+        splash.addView(bar, wide);
+        detail = text("", 12, MUTED);
+        detail.setPadding(0, dp(16), 0, dp(16));
+        detail.setTextIsSelectable(true);
+        splash.addView(detail);
+        retry = new Button(this);
+        retry.setText(R.string.nish_retry);
+        retry.setVisibility(View.GONE);
+        retry.setOnClickListener(v -> begin());
+        splash.addView(retry);
+        Button hub = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        hub.setText(R.string.nish_hub);
+        hub.setTextColor(MUTED);
+        hub.setOnClickListener(v -> startActivity(new Intent(this, NishHubActivity.class)));
+        splash.addView(hub);
+        root.addView(splash, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private TextView text(String s, int sp, int color) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        t.setGravity(Gravity.CENTER);
+        return t;
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    private void begin() {
+        if (working) return;
+        working = true;
+        retry.setVisibility(View.GONE);
+        bar.setVisibility(View.VISIBLE);
+        detail.setText("");
+        show("start");
+        android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            try {
+                Nish.prepare(app, step -> runOnUiThread(() -> show(step)));
+                runOnUiThread(() -> show("engine_start"));
+                NishEngineService.start(app);
+                for (int i = 0; i < 120 && !Nish.serverUp(); i++) Thread.sleep(1500);
+                if (!Nish.serverUp()) throw new java.io.IOException(engineLog());
+                String url = Nish.URL;
+                if (!Nish.prefs(app).getBoolean("paired", false)) {
+                    url = Nish.pairingLink(app);
+                    if (url == null) throw new java.io.IOException(getString(R.string.nish_no_link));
+                }
+                final String open = url;
+                runOnUiThread(() -> openWeb(open));
+            } catch (Exception e) {
+                runOnUiThread(() -> failed(String.valueOf(e.getMessage())));
+            } finally {
+                working = false;
+            }
+        }, "nish-start").start();
+    }
+
+    private String engineLog() {
+        try {
+            byte[] all = java.nio.file.Files.readAllBytes(new java.io.File(getCacheDir(), "nish-engine.log").toPath());
+            String s = new String(all, java.nio.charset.StandardCharsets.UTF_8);
+            return s.length() > 800 ? s.substring(s.length() - 800) : s;
+        } catch (java.io.IOException e) {
+            return getString(R.string.nish_engine_silent);
+        }
+    }
+
+    private void show(String step) {
+        int id;
+        switch (step) {
+            case "linux": id = R.string.nish_step_linux; break;
+            case "copy": id = R.string.nish_step_copy; break;
+            case "packages": id = R.string.nish_step_packages; break;
+            case "engine": id = R.string.nish_step_engine; break;
+            case "skills": id = R.string.nish_step_skills; break;
+            case "claude": id = R.string.nish_step_claude; break;
+            case "engine_start": id = R.string.nish_step_start; break;
+            default: id = R.string.nish_step_wait; break;
+        }
+        status.setText(id);
+    }
+
+    private void failed(String why) {
+        splash.setVisibility(View.VISIBLE);
+        status.setText(R.string.nish_failed);
+        bar.setVisibility(View.GONE);
+        detail.setText(why);
+        retry.setVisibility(View.VISIBLE);
+    }
+
+    private void openWeb(String url) {
+        if (isDestroyed()) return;
+        if (web == null) {
+            web = new WebView(this);
+            web.setBackgroundColor(Color.TRANSPARENT);
+            WebSettings s = web.getSettings();
+            s.setJavaScriptEnabled(true);
+            s.setDomStorageEnabled(true);
+            s.setAllowFileAccess(false);
+            s.setMediaPlaybackRequiresUserGesture(false);
+            CookieManager.getInstance().setAcceptCookie(true);
+            web.addJavascriptInterface(new Object() {
+                @JavascriptInterface
+                public void openHub() {
+                    runOnUiThread(() -> startActivity(new Intent(NishActivity.this, NishHubActivity.class)));
+                }
+            }, "NishNative");
+            web.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    Uri u = request.getUrl();
+                    if ("127.0.0.1".equals(u.getHost()) || "localhost".equals(u.getHost())) return false;
+                    openOutside(u);
+                    return true;
+                }
+
+                @Override
+                public void onPageFinished(WebView view, String loaded) {
+                    Uri u = Uri.parse(loaded);
+                    if (u.getPath() != null && u.getPath().startsWith("/pair") && u.getFragment() == null && !repaired) {
+                        repaired = true; // the session was lost: sign this screen in again, once
+                        Nish.prefs(NishActivity.this).edit().putBoolean("paired", false).apply();
+                        splash.setVisibility(View.VISIBLE);
+                        web.setVisibility(View.INVISIBLE);
+                        begin();
+                        return;
+                    }
+                    if (u.getPath() == null || !u.getPath().startsWith("/pair")) {
+                        Nish.prefs(NishActivity.this).edit().putBoolean("paired", true).apply();
+                    }
+                    splash.setVisibility(View.GONE);
+                    web.setVisibility(View.VISIBLE);
+                    CookieManager.getInstance().flush();
+                }
+            });
+            web.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> result, FileChooserParams params) {
+                    if (picking != null) picking.onReceiveValue(null);
+                    picking = result;
+                    try {
+                        startActivityForResult(params.createIntent(), PICK_FILES);
+                    } catch (ActivityNotFoundException e) {
+                        picking = null;
+                        return false;
+                    }
+                    return true;
+                }
+            });
+            root.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
+        }
+        web.loadUrl(url);
+    }
+
+    private void openOutside(Uri u) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, u));
+        } catch (ActivityNotFoundException ignored) {
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        if (request != PICK_FILES || picking == null) return;
+        picking.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+        picking = null;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null && !NishEngineService.alive && !working) begin();
+    }
+
+    @Override
+    protected void onPause() {
+        CookieManager.getInstance().flush();
+        super.onPause();
+    }
+
+    private void back() {
+        if (web != null && web.canGoBack()) web.goBack();
+        else moveTaskToBack(true);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        back();
+    }
+}

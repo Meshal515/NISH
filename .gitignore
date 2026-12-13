@@ -19,3 +19,8 @@ local.properties
 
 # design exports (kept locally)
 design/
+
+# packed by tools/nish/pack.sh
+app/src/main/assets/nish-engine.bin
+app/src/main/assets/nish-skills.bin
+app/src/main/assets/nish/engine.version
