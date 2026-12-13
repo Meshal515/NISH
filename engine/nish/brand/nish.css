@@ -1,0 +1,206 @@
+/* NISH look, appended to the web screen's index.css by nish/engine/brand.mjs.
+   Ink and ivory come from the logo. Themes picked in Settings still win: every colour
+   rule here applies only while no theme is selected. */
+
+@font-face {
+  font-family: "NISH Arabic";
+  src: url("/fonts/alexandria.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: "Inter Variable", "NISH Arabic", system-ui, sans-serif;
+}
+
+:root:not([data-theme-id]) {
+  --radius: 0.625rem;
+  --background: #fdf8ee;
+  --card: #fffcf5;
+  --card-foreground: #12110e;
+  --popover: #fffcf5;
+  --popover-foreground: #12110e;
+  --foreground: #12110e;
+  --primary: #0b0a08;
+  --primary-foreground: #fdf8ee;
+  --secondary: rgb(11 10 8 / 4%);
+  --secondary-foreground: #12110e;
+  --muted: rgb(11 10 8 / 4%);
+  --muted-foreground: #6a655b;
+  --accent: rgb(11 10 8 / 6%);
+  --accent-foreground: #12110e;
+  --border: rgb(11 10 8 / 10%);
+  --input: rgb(11 10 8 / 16%);
+  --ring: #0b0a08;
+  --message-surface: #f3ecdc;
+  --sidebar: #f7f1e4;
+}
+
+:root.dark:not([data-theme-id]) {
+  --background: #000;
+  --surface-raised: #0e0d0c;
+  --card: #0e0d0c;
+  --card-foreground: #f4f1e9;
+  --popover: #131210;
+  --popover-foreground: #f4f1e9;
+  --foreground: #f4f1e9;
+  --primary: #faf8f2;
+  --primary-foreground: #000;
+  --secondary: rgb(250 248 242 / 5%);
+  --secondary-foreground: #f4f1e9;
+  --muted: rgb(250 248 242 / 4%);
+  --muted-foreground: #a29d92;
+  --accent: rgb(250 248 242 / 7%);
+  --accent-foreground: #faf8f2;
+  --border: rgb(250 248 242 / 9%);
+  --input: rgb(250 248 242 / 15%);
+  --ring: #faf8f2;
+  --message-surface: #171512;
+  --error: #ff7a68;
+  --success: #7ccfa1;
+  --warning: #e6b35a;
+  --sidebar: #0a0908;
+  --terminal-cursor: #faf8f2;
+  --terminal-selection-background: rgb(250 248 242 / 22%);
+}
+
+:root:not([data-theme-id]) [data-app-sidebar] {
+  --background: var(--sidebar);
+  --foreground: inherit;
+  --card: var(--sidebar);
+  --accent: rgb(11 10 8 / 6%);
+  --border: rgb(11 10 8 / 10%);
+  --sidebar: #f7f1e4;
+  --sidebar-foreground: #12110e;
+  --sidebar-muted-foreground: #6a655b;
+  --sidebar-row-hover: rgb(11 10 8 / 4%);
+  --sidebar-row-active: rgb(11 10 8 / 8%);
+  --sidebar-row-selected: rgb(11 10 8 / 6%);
+}
+
+:root.dark:not([data-theme-id]) [data-app-sidebar] {
+  --background: #0a0908;
+  --card: #0a0908;
+  --accent: rgb(250 248 242 / 7%);
+  --border: rgb(250 248 242 / 9%);
+  --sidebar: #0a0908;
+  --sidebar-foreground: #f4f1e9;
+  --sidebar-muted-foreground: #a29d92;
+  --sidebar-row-hover: rgb(250 248 242 / 5%);
+  --sidebar-row-active: rgb(250 248 242 / 9%);
+  --sidebar-row-selected: rgb(250 248 242 / 7%);
+}
+
+/* True black stays black: no grain on the default look. */
+:root:not([data-theme-id]) body {
+  background-image: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--foreground) 24%, transparent);
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+/* Feels installed, not browsed. */
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  [data-app-sidebar] [data-sidebar="menu-button"][data-size="icon"],
+  [data-app-sidebar] [data-slot="sidebar-menu-button"][data-size="icon"] {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+/* Arabic reads from the right, message by message, without flipping the app. */
+.chat-markdown :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, summary),
+.composer-tiptap p,
+[data-app-sidebar] .truncate {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+.chat-markdown :is(pre, code) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.chat-markdown pre {
+  text-align: left;
+}
+
+/* The mark, and the one moment it moves: its three strokes slide together once,
+   along the same 30 degree axis they are cut on. */
+.nish-signature {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  color: var(--foreground);
+  font-family: "NISH Arabic", var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+}
+
+.nish-signature svg {
+  height: 2rem;
+  width: auto;
+}
+
+.nish-hero {
+  display: block;
+  margin: 0 auto 1.5rem;
+  height: 4.5rem;
+  width: auto;
+  overflow: visible;
+  color: var(--foreground);
+}
+
+:is(.nish-hero, .nish-signature) path {
+  animation: nish-join 700ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+:is(.nish-hero, .nish-signature) .nish-s1 {
+  --nish-from: translate(-95px, -55px);
+}
+
+:is(.nish-hero, .nish-signature) .nish-s2 {
+  --nish-from: translate(95px, 55px);
+  animation-delay: 60ms;
+}
+
+:is(.nish-hero, .nish-signature) .nish-s3 {
+  --nish-from: translate(0, 0) scale(0.92);
+  transform-origin: 627px 655px;
+  animation-delay: 160ms;
+}
+
+@keyframes nish-join {
+  from {
+    opacity: 0;
+    transform: var(--nish-from);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.nish-hero, .nish-signature) path {
+    animation: none;
+  }
+}
