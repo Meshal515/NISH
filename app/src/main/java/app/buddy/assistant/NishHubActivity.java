@@ -4,7 +4,11 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Typeface;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.view.Gravity;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -28,14 +32,25 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /** Accounts, what the agents may do with the phone, and the engine. */
 public final class NishHubActivity extends Activity {
-    private static final int CARD = 0xFF131210, LINE = 0x24FAF8F2;
+    private int ink, canvas, muted, surface;
+    private boolean dark;
     private LinearLayout page;
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        ink = dark ? NishActivity.IVORY : 0xFF12110E;
+        canvas = dark ? NishActivity.INK : 0xFFFDF8EE;
+        muted = dark ? NishActivity.MUTED : 0xFF665F55;
+        surface = dark ? 0xFF171614 : 0xFFF1EADC;
+        android.view.WindowInsetsController bars = getWindow().getInsetsController();
+        int light = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        if (bars != null) bars.setSystemBarsAppearance(dark ? 0 : light, light);
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(NishActivity.INK);
+        scroll.setBackgroundColor(canvas);
         scroll.setOnApplyWindowInsetsListener((v, insets) -> {
             android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars()
                     | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
@@ -58,18 +73,28 @@ public final class NishHubActivity extends Activity {
 
     private void draw() {
         page.removeAllViews();
-        TextView title = text("NISH Hub", 24, NishActivity.IVORY);
+        LinearLayout header = rowLayout();
+        TextView title = text(getString(R.string.nish_hub), 23, ink);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        page.addView(title);
+        title.setAccessibilityHeading(true);
+        header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        Button close = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        close.setText(R.string.nish_done);
+        close.setTextColor(ink);
+        close.setAllCaps(false);
+        close.setMinHeight(dp(48));
+        close.setOnClickListener(v -> finish());
+        header.addView(close);
+        page.addView(header);
         String newer = Updates.pending(this);
         page.addView(button(newer.isEmpty() ? getString(R.string.update_action)
-                        : getString(R.string.update_action) + "  ❗ " + newer,
+                        : getString(R.string.update_action) + "  ·  " + newer,
                 v -> Updates.showSheet(this)));
 
         boolean ready = Nish.installed(this);
         section(R.string.nish_accounts);
         if (!ready) {
-            page.addView(text(getString(R.string.nish_accounts_wait), 13, NishActivity.MUTED));
+            page.addView(text(getString(R.string.nish_accounts_wait), 13, muted));
         } else {
             JSONObject all = Nish.accounts(this);
             account("Claude", getString(R.string.nish_main_account), "claude auth login");
@@ -111,6 +136,7 @@ public final class NishHubActivity extends Activity {
                         Uri.parse("package:" + getPackageName()))
                         : new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)));
 
+        section(R.string.nish_rules);
         // what an agent must ask about before it does it
         page.addView(button(getString(R.string.nish_app_rules),
                 v -> start(new Intent(this, AppPermissionsActivity.class))));
@@ -121,7 +147,7 @@ public final class NishHubActivity extends Activity {
 
         section(R.string.nish_engine);
         page.addView(text(getString(NishEngineService.alive ? R.string.nish_engine_running : R.string.nish_engine_off),
-                13, NishActivity.MUTED));
+                13, muted));
         page.addView(button(getString(R.string.nish_restart), v -> {
             NishEngineService.stop(this);
             page.postDelayed(() -> {
@@ -136,7 +162,7 @@ public final class NishHubActivity extends Activity {
         }));
         page.addView(button(getString(R.string.nish_terminal), v -> start(new Intent(this, TerminalActivity.class))));
         // the licences of what NISH is built from ask to be named where it is used
-        TextView about = text("NISH " + BuildInfo.VERSION + " · " + getString(R.string.nish_credits), 11, NishActivity.MUTED);
+        TextView about = text("NISH " + Updates.installed(this) + " · " + getString(R.string.nish_credits), 12, muted);
         about.setPadding(0, dp(28), 0, 0);
         page.addView(about);
     }
@@ -159,15 +185,18 @@ public final class NishHubActivity extends Activity {
     }
 
     private void account(String name, String kind, String login) {
-        LinearLayout card = card();
+        LinearLayout card = rowLayout();
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(text(name, 15, NishActivity.IVORY));
-        words.addView(text(kind, 12, NishActivity.MUTED));
+        words.addView(text(name, 16, ink));
+        words.addView(text(kind, 13, muted));
         card.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         Button in = new Button(this, null, android.R.attr.borderlessButtonStyle);
         in.setText(R.string.nish_sign_in);
-        in.setTextColor(NishActivity.IVORY);
+        in.setTextColor(ink);
+        in.setContentDescription(getString(R.string.nish_sign_in) + " · " + name);
+        in.setMinHeight(dp(48));
+        in.setAllCaps(false);
         in.setOnClickListener(v -> start(new Intent(this, TerminalActivity.class).putExtra("run", login)));
         card.addView(in);
         page.addView(card, spaced());
@@ -232,57 +261,68 @@ public final class NishHubActivity extends Activity {
     }
 
     private void row(String name, String hint, boolean checked, Toggle toggle) {
-        LinearLayout card = card();
+        LinearLayout card = rowLayout();
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(text(name, 15, NishActivity.IVORY));
-        words.addView(text(hint, 12, NishActivity.MUTED));
+        words.addView(text(name, 16, ink));
+        words.addView(text(hint, 13, muted));
         card.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         Switch s = new Switch(this);
+        s.setMinWidth(dp(48));
+        s.setMinHeight(dp(48));
         s.setChecked(checked);
-        s.setContentDescription(name);
+        int[][] states = {{android.R.attr.state_checked}, {}};
+        s.setTrackTintList(new ColorStateList(states, new int[]{ink, dark ? 0xFF514F49 : 0xFFBDB6AA}));
+        s.setThumbTintList(new ColorStateList(states, new int[]{canvas, dark ? 0xFFE8E5DA : 0xFFFFFFFF}));
+        s.setContentDescription(name + ". " + hint);
+        words.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         s.setOnCheckedChangeListener((v, on) -> toggle.set(on));
         card.addView(s);
+        card.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        card.setOnClickListener(v -> s.performClick());
         page.addView(card, spaced());
     }
 
     private void section(int title) {
-        TextView t = text(getString(title), 13, NishActivity.MUTED);
-        t.setPadding(0, dp(26), 0, dp(4));
-        page.addView(t);
+        TextView heading = text(getString(title), 18, ink);
+        heading.setAccessibilityHeading(true);
+        heading.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        heading.setPaddingRelative(0, dp(28), 0, dp(6));
+        page.addView(heading);
     }
 
     private Button button(String label, View.OnClickListener click) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setAllCaps(false);
-        b.setTextColor(NishActivity.IVORY);
-        b.setBackground(box());
-        b.setOnClickListener(click);
-        b.setLayoutParams(spaced());
-        return b;
+        Button action = new Button(this);
+        action.setText(label);
+        action.setAllCaps(false);
+        action.setTextSize(15);
+        action.setTextColor(ink);
+        action.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        action.setPaddingRelative(dp(16), dp(12), dp(16), dp(12));
+        action.setMinHeight(dp(50));
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(surface);
+        shape.setCornerRadius(dp(14));
+        action.setBackground(new RippleDrawable(ColorStateList.valueOf(
+                dark ? 0x22FFFFFF : 0x18000000), shape, null));
+        action.setStateListAnimator(null);
+        action.setElevation(0);
+        action.setOnClickListener(click);
+        action.setLayoutParams(spaced());
+        return action;
     }
 
-    private LinearLayout card() {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(16), dp(12), dp(12), dp(12));
-        card.setBackground(box());
-        return card;
-    }
-
-    private GradientDrawable box() {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(CARD);
-        g.setCornerRadius(dp(14));
-        g.setStroke(Math.max(1, dp(1)), LINE);
-        return g;
+    private LinearLayout rowLayout() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPaddingRelative(0, dp(6), 0, dp(6));
+        return row;
     }
 
     private LinearLayout.LayoutParams spaced() {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.topMargin = dp(8);
+        p.topMargin = dp(6);
         return p;
     }
 
@@ -290,6 +330,7 @@ public final class NishHubActivity extends Activity {
         TextView t = new TextView(this);
         t.setText(s);
         t.setTextSize(sp);
+        t.setLineSpacing(0, 1.12f);
         t.setTextColor(color);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         return t;
