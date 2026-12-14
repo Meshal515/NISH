@@ -354,6 +354,7 @@ import { type QueuedMessageStashMove, useComposerStash } from "./useComposerStas
 import { useComposerContextImport } from "./useComposerContextImport";
 import {
   type LocalFilePathFallbackEntry,
+  isLongForPhone,
   useComposerAttachmentIntake,
 } from "./useComposerAttachmentIntake";
 import { isQueuedFileAttachment, isQueuedImageAttachment } from "./queuedMessageEdit";
@@ -3828,6 +3829,22 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   // The editor is memoized; fresh closures here re-render it on every parent
   // render, which during a stream is every delta.
   const onComposerPasteStable = useStableCallback(onComposerPaste);
+  // A phone keyboard's clipboard types the text in without ever firing "paste".
+  const foldTypedText = useStableCallback((event: InputEvent) => {
+    if (!["insertText", "insertReplacementText", "insertFromPaste"].includes(event.inputType)) return;
+    const text = event.data ?? event.dataTransfer?.getData("text/plain") ?? "";
+    if (!isLongForPhone(text)) return;
+    if (!(event.target instanceof Element) || !event.target.closest("[contenteditable=true]")) return;
+    if (!foldPastedText(text, false)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  useEffect(() => {
+    const form = composerFormRef.current;
+    if (!form) return;
+    form.addEventListener("beforeinput", foldTypedText, true);
+    return () => form.removeEventListener("beforeinput", foldTypedText, true);
+  });
   const insertContextReferencesAtCaret = (
     references: ReadonlyArray<ComposerContextReference>,
   ): boolean =>

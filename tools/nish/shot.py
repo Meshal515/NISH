@@ -183,8 +183,26 @@ with sync_playwright() as p:
             shot("plus-sheet")
         except Exception as e:
             print("FAIL plus-sheet", str(e).split("\n")[0][:200])
+        # a long document must become a file, whether it is pasted or typed in by the keyboard's clipboard
+        long_text = "# خطة\n\n" + "- بند طويل في ملف التعليمات يشرح المطلوب بالتفصيل\n" * 120
+        for way in ("paste", "keyboard"):
+            try:
+                home()
+                editor = page.locator('[contenteditable="true"]').first
+                editor.click()
+                if way == "paste":
+                    editor.evaluate("""(el, text) => { const data = new DataTransfer(); data.setData('text/plain', text);
+                        el.dispatchEvent(new ClipboardEvent('paste', {clipboardData: data, bubbles: true, cancelable: true})) }""",
+                                    long_text)
+                else:
+                    page.keyboard.insertText(long_text)
+                page.wait_for_timeout(1500)
+                print("LONGTEXT", way, "chars in editor:", len(editor.inner_text()), "of", len(long_text))
+                shot(f"long-{way}")
+            except Exception as e:
+                print("FAIL long-text", way, str(e).split("\n")[0][:200])
         home()
-        page.locator('[contenteditable="true"]').first.fill("سو لي صفحة هبوط بسيطة")
+        page.locator('[contenteditable="true"]').first.fill("سو لي صفحة هبوط بسيطة لمتجر عطور فيها قسم للمنتجات وطريقة للتواصل")
         shot("composer-filled")
         page.locator("[data-nish-send]").first.click(timeout=3000)
         page.wait_for_timeout(1500)

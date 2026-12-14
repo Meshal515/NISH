@@ -77,6 +77,12 @@ export interface LocalFilePathFallbackEntry {
  * Takes files into the draft: validates and reserves slots, compresses images, inserts
  * their inline chips, folds large pastes into text attachments, and confirms removing a referenced image.
  */
+/** A phone's editor stalls on long text, so there it becomes a file much sooner than on a desktop. */
+export function isLongForPhone(text: string): boolean {
+  if (typeof window === "undefined" || !window.matchMedia("(max-width: 767px)").matches) return false;
+  return text.length >= 3000 || text.split("\n").length >= 60;
+}
+
 export function useComposerAttachmentIntake(input: {
   readonly activeThreadId: ChatComposerProps["activeThreadId"];
   readonly activePendingProgress: PendingUserInputProgress | null;
@@ -620,7 +626,9 @@ It is referenced in your text; removing it also removes every reference.`,
       textLength: plainText.length,
       maxLength: PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
     });
+    const longOnPhone = !bypassAutoAttachment && isLongForPhone(plainText);
     const shouldFold =
+      longOnPhone ||
       pastedTextDisposition({
         text: plainText,
         bypassAutoAttachment,

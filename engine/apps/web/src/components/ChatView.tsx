@@ -4106,7 +4106,7 @@ export default function ChatView(props: ChatViewProps) {
                   );
                   // A chat keeps its own title, with the model on a second line under it.
                   return isServerThread ? (
-                    <div className="flex min-w-0 flex-col items-center [&>button]:min-h-6 [&>button]:text-xs [&>button]:text-muted-foreground">
+                    <div className="flex min-w-0 flex-1 flex-col items-stretch overflow-hidden [&>button]:self-center [&>button]:max-w-full [&>button]:min-h-6 [&>button]:text-xs [&>button]:text-muted-foreground">
                       {nishChatHeader}
                       {modelTitle}
                     </div>
