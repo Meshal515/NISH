@@ -61,6 +61,10 @@ public final class NishHubActivity extends Activity {
         TextView title = text("NISH Hub", 24, NishActivity.IVORY);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         page.addView(title);
+        String newer = Updates.pending(this);
+        page.addView(button(newer.isEmpty() ? getString(R.string.update_action)
+                        : getString(R.string.update_action) + "  ❗ " + newer,
+                v -> Updates.showSheet(this)));
 
         boolean ready = Nish.installed(this);
         section(R.string.nish_accounts);

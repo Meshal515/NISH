@@ -40,8 +40,7 @@ import static app.buddy.assistant.Ui.*;
 public final class Updates extends BroadcastReceiver {
     static final String REPO = "https://github.com/Meshal515/NISH";
     /** For the agent (update_buddy), so English; the sheet shows R.string.update_failed_manual instead. */
-    static final String MANUAL = "You can also get it at " + REPO + "/releases/latest (buddy.apk), or with Obtainium "
-            + "for automatic updates (see " + REPO + "#updating).";
+    static final String MANUAL = "You can also get it at " + REPO + "/releases/latest  (the NISH APK).";
     private static final String API = "https://api.github.com/repos/Meshal515/NISH/releases/latest";
     private static final String CHANNEL = "updates", ACTION_MUTE = "app.buddy.assistant.MUTE_UPDATES";
     private static final int ID = 3;
@@ -57,9 +56,53 @@ public final class Updates extends BroadcastReceiver {
             this.apkUrl = apkUrl;
         }
 
-        boolean newer() {
-            return compare(version, BuildInfo.VERSION) > 0;
+        boolean newer(Context c) {
+            return compare(version, installed(c)) > 0;
         }
+    }
+
+    /** The NISH that is installed, as "1.0.N" (BuildInfo.VERSION is the Buddy base's, not the release's). */
+    static String installed(Context c) {
+        try {
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return "0";
+        }
+    }
+
+    private static final long HOUR = 3600_000L;
+
+    private static long installedCode(Context c) {
+        try {
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).getLongVersionCode();
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return 0;
+        }
+    }
+
+    /** The newer version last seen on GitHub, or "" when this one is the newest. */
+    static String pending(Context c) {
+        String latest = Nish.prefs(c).getString("latest_version", "");
+        return !latest.isEmpty() && compare(latest, installed(c)) > 0 ? latest : "";
+    }
+
+    /** Looks for a newer release, at most once an hour; {@code found} runs when there is one. */
+    static void check(Context app, Runnable found) {
+        long now = System.currentTimeMillis();
+        if (now - Nish.prefs(app).getLong("latest_checked", 0) < HOUR) return;
+        new Thread(() -> {
+            try {
+                remember(app, latest());
+                if (!pending(app).isEmpty()) found.run();
+            } catch (Exception ignored) {
+                // offline: try again the next time NISH is opened
+            }
+        }, "nish-update-check").start();
+    }
+
+    private static void remember(Context c, Release r) {
+        Nish.prefs(c).edit().putString("latest_version", r.apkUrl == null ? "" : r.version)
+                .putLong("latest_checked", System.currentTimeMillis()).apply();
     }
 
     /** Asks GitHub (network: call off the main thread). */
@@ -70,11 +113,12 @@ public final class Updates extends BroadcastReceiver {
         for (int i = 0; assets != null && i < assets.length(); i++) {
             JSONObject a = assets.getJSONObject(i);
             String url = a.optString("browser_download_url");
-            if ("buddy.apk".equals(a.optString("name")) && url.startsWith(REPO + "/releases/download/")) apk = url;
+            String name = a.optString("name");
+            if (name.startsWith("NISH-") && name.endsWith(".apk") && url.startsWith(REPO + "/releases/download/")) apk = url;
         }
         String notes = rel.optString("body").trim();
         if (notes.length() > 1200) notes = notes.substring(0, 1200) + "…";
-        return new Release(rel.optString("tag_name").replaceFirst("^v", ""), notes, apk);
+        return new Release(rel.optString("tag_name").replaceFirst("^app-", "1.0."), notes, apk);
     }
 
     /** Result of {@link #install}: the installer is open, or Android's "allow installs" page is (then try again). */
@@ -93,7 +137,7 @@ public final class Updates extends BroadcastReceiver {
 
     /** {@link #install(Context, Release)}; with user, what went wrong is in the user's language (for the sheet). */
     private static String install(Context c, Release r, boolean user) {
-        if (r.apkUrl == null) return user ? c.getString(R.string.update_error_no_apk) : "The release has no buddy.apk yet.";
+        if (r.apkUrl == null) return user ? c.getString(R.string.update_error_no_apk) : "The release has no APK yet.";
         File out = FilesProvider.apkFile(c);
         try {
             HttpURLConnection h = (HttpURLConnection) new URL(r.apkUrl).openConnection();
@@ -109,7 +153,7 @@ public final class Updates extends BroadcastReceiver {
                     : "The download failed (" + e.getMessage() + ").";
         }
         android.content.pm.PackageInfo pi = c.getPackageManager().getPackageArchiveInfo(out.getPath(), 0);
-        if (pi == null || !c.getPackageName().equals(pi.packageName) || pi.getLongVersionCode() <= BuildInfo.VERSION_CODE) {
+        if (pi == null || !c.getPackageName().equals(pi.packageName) || pi.getLongVersionCode() <= installedCode(c)) {
             return user ? c.getString(R.string.update_error_not_newer)
                     : "The downloaded file isn't a newer NISH, so it wasn't opened.";
         }
@@ -146,7 +190,7 @@ public final class Updates extends BroadcastReceiver {
             try {
                 Release r = latest();
                 Prefs.setUpdateCheckedAt(c, now);
-                if (r.newer() && r.apkUrl != null && !r.version.equals(Prefs.updateNotified(c))) {
+                if (r.newer(c) && r.apkUrl != null && !r.version.equals(Prefs.updateNotified(c))) {
                     notify(c, r);
                     Prefs.setUpdateNotified(c, r.version);
                 }
@@ -166,7 +210,7 @@ public final class Updates extends BroadcastReceiver {
         PendingIntent mute = PendingIntent.getBroadcast(c, 31,
                 new Intent(c, Updates.class).setAction(ACTION_MUTE),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        String text = c.getString(R.string.update_notification_text, BuildInfo.VERSION);
+        String text = c.getString(R.string.update_notification_text, installed(c));
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setContentTitle(c.getString(R.string.update_available_title, r.version))
@@ -207,6 +251,7 @@ public final class Updates extends BroadcastReceiver {
             Release r;
             try {
                 r = latest();
+                remember(a.getApplicationContext(), r);
             } catch (Exception e) {
                 main.post(() -> Toast.makeText(a, R.string.update_check_failed, Toast.LENGTH_LONG).show());
                 return;
@@ -214,8 +259,8 @@ public final class Updates extends BroadcastReceiver {
             main.post(() -> {
                 checking.cancel();
                 if (a.isFinishing() || a.isDestroyed()) return;
-                if (!r.newer()) {
-                    Toast.makeText(a, a.getString(R.string.update_up_to_date, BuildInfo.VERSION), Toast.LENGTH_LONG).show();
+                if (!r.newer(a)) {
+                    Toast.makeText(a, a.getString(R.string.update_up_to_date, installed(a)), Toast.LENGTH_LONG).show();
                     cancel(a);
                     return;
                 }
@@ -227,7 +272,7 @@ public final class Updates extends BroadcastReceiver {
     private static void sheet(Activity a, Release r) {
         LinearLayout c = column(a);
         c.addView(title(a, a.getString(R.string.update_available_title, r.version), 18));
-        TextView sub = text(a, a.getString(R.string.update_sheet_text, BuildInfo.VERSION), 13, MUTED);
+        TextView sub = text(a, a.getString(R.string.update_sheet_text, installed(a)), 13, MUTED);
         sub.setPaddingRelative(0, dp(a, 4), 0, dp(a, 12));
         c.addView(sub);
         if (!r.notes.isEmpty()) {

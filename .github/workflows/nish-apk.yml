@@ -14,6 +14,7 @@ on:
       - "!.github/**"
       - "!.gitignore"
       - "!engine/*.md"
+      - "!tools/**/*.md"
       - "!engine/**/README.md"
       - "!engine/docs/**"
       - "!engine/.github/**"
@@ -203,6 +204,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: tools/nish
+          persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: apk
@@ -213,4 +218,4 @@ jobs:
         run: |
           gh release create "app-${{ github.run_number }}" out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "NISH 1.0.${{ github.run_number }}" \
-            --notes "Passed: phone setup on Alpine arm64, install and phone tools on an Android emulator. Built from this repository alone (${{ needs.engine.outputs.version }}). Not yet tried on a physical phone."
+            --notes-file tools/nish/whats-new.md

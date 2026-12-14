@@ -41,6 +41,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useAtomValue } from "@effect/atom-react";
 import { T, useGT, useMessages, part, plural } from "gt-react";
 
+import { NishUpdateSettingsItem } from "../nish/update";
 import { mcpFailuresByEnvironmentAtom } from "../../state/presentation";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { cn } from "../../lib/utils";
@@ -334,6 +335,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
       )}
     >
       <SidebarContent className="overflow-x-hidden">
+        <NishUpdateSettingsItem />
         <SidebarGroup>
           <div className="flex flex-col gap-2">
             <div

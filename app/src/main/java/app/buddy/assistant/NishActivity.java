@@ -229,6 +229,16 @@ public final class NishActivity extends Activity {
             CookieManager.getInstance().setAcceptCookie(true);
             web.addJavascriptInterface(new Object() {
                 @JavascriptInterface
+                public String updateVersion() {
+                    return Updates.pending(NishActivity.this);
+                }
+
+                @JavascriptInterface
+                public void update() {
+                    runOnUiThread(() -> Updates.showSheet(NishActivity.this));
+                }
+
+                @JavascriptInterface
                 public void openHub() {
                     runOnUiThread(() -> startActivity(new Intent(NishActivity.this, NishHubActivity.class)));
                 }
@@ -248,6 +258,7 @@ public final class NishActivity extends Activity {
                     splash.setVisibility(View.GONE);
                     view.setVisibility(View.VISIBLE);
                     signedIn(view);
+                    checkForUpdate();
                 }
 
                 // the engine's screen changes pages itself, without loading them
@@ -321,6 +332,13 @@ public final class NishActivity extends Activity {
         picking = null;
     }
 
+    /** Tells the web screen when there is a newer NISH, so it can mark its Update button. */
+    private void checkForUpdate() {
+        Updates.check(getApplicationContext(), () -> runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.dispatchEvent(new Event('nish-update'))", null);
+        }));
+    }
+
     private static boolean onPairPage(String url) {
         String path = url == null ? null : Uri.parse(url).getPath();
         return path != null && path.startsWith("/pair");
@@ -363,6 +381,7 @@ public final class NishActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null && !NishEngineService.alive && !working) begin();
+        if (web != null) checkForUpdate();
     }
 
     @Override

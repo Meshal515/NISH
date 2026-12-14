@@ -3468,8 +3468,8 @@ final class Tools {
         } catch (Exception e) {
             return "Couldn't reach GitHub to check for updates (" + e.getMessage() + "). " + Updates.MANUAL;
         }
-        String head = "Installed: NISH " + BuildInfo.VERSION + ". Latest release: " + r.version + ".";
-        if (!r.newer()) return head + " NISH is up to date.";
+        String head = "Installed: NISH " + Updates.installed(svc) + ". Latest release: " + r.version + ".";
+        if (!r.newer(svc)) return head + " NISH is up to date.";
         if (!install) {
             return head + " An update is available. What's new:\n" + r.notes + "\n\nAsk the user if they want it now; "
                     + "if yes, call update_buddy with install=true.";
