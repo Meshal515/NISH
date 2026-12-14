@@ -1,3 +1,6 @@
+import { isElectron } from "../../env";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { NishModelSheet } from "../nish/ModelSheet";
 import type { ChatComposerProps } from "./ChatComposer";
 import type { PromptUltrathink } from "./TraitsPicker";
 import type { ProviderInstanceEntry } from "../../providerInstances";
@@ -147,6 +150,8 @@ export function ComposerControlsBar(props: {
     collapsed: composerControlsCollapsed,
     measuredHiddenBlockCount,
   });
+  // On a phone the model is chosen from the top bar, so the composer row carries no picker.
+  const isPhone = useMediaQuery("max-sm") && !isElectron;
   const controlSize = composerControlsCollapsed ? "xs" : "sm";
   const gt = useGT();
   const m = useMessages();
@@ -186,7 +191,29 @@ export function ComposerControlsBar(props: {
       ]
     : [];
   // Its own element, so typing (which rebuilds the controls around it) leaves it cached.
-  const composerModelPicker = (
+  const composerModelPicker = isPhone ? (
+    modelPickerOpen ? (
+      <NishModelSheet
+        onClose={() => onModelPickerOpenChange(false)}
+        environmentId={environmentId}
+        entries={providerInstanceEntries}
+        modelsByInstance={modelOptionsByInstance}
+        activeInstanceId={selectedInstanceId}
+        model={selectedModelForPickerWithCustomFallback}
+        lockedProvider={lockedProvider}
+        lockedContinuationGroupKey={lockedContinuationGroupKey}
+        {...(getModelDisabledReason ? { disabledReason: getModelDisabledReason } : {})}
+        onPick={(instanceId, model) => {
+          onMultipleModelSelectionsChange(null);
+          onProviderModelSelect(instanceId, model, { focusComposer: false });
+        }}
+        traits={traitsInput}
+        runtimeMode={compatibleRuntimeMode}
+        runtimeModeOptions={compatibleRuntimeModeOptions}
+        onRuntimeModeChange={handleRuntimeModeChange}
+      />
+    ) : null
+  ) : (
     <ComposerModelPicker
       environmentId={environmentId}
       workspaceCwd={props.workspaceCwd}

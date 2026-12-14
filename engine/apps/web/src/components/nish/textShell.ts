@@ -3,6 +3,14 @@
 import { isArabic } from "./text";
 
 const english = {
+  modelTitle: "Model",
+  addAccount: "Add",
+  quotaLeft: "left",
+  nameAndColour: "Name and colour",
+  allModels: "All models",
+  fewerModels: "Fewer",
+  thinking: "Thinking",
+  permissions: "Permissions",
   newChat: "New chat",
   running: "Running now",
   canvas: "Canvas",
@@ -61,6 +69,14 @@ const english = {
 };
 
 const arabic: typeof english = {
+  modelTitle: "النموذج",
+  addAccount: "أضف",
+  quotaLeft: "باقي",
+  nameAndColour: "الاسم واللون",
+  allModels: "كل النماذج",
+  fewerModels: "أقل",
+  thinking: "التفكير",
+  permissions: "الصلاحيات",
   newChat: "محادثة جديدة",
   running: "المهام الجارية",
   canvas: "Canvas",

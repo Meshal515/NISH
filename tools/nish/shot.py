@@ -152,6 +152,22 @@ with sync_playwright() as p:
         home()
         shot("composer-home")
         popups("composer-home", 6)
+        try:
+            home()
+            page.locator("[data-nish-model-title]").first.click(timeout=3000)
+            page.wait_for_timeout(1500)
+            shot("model-sheet")
+            slider = page.get_by_role("slider").first
+            for name, key in (("max", "ArrowLeft"), ("medium", "ArrowRight"), ("low", "ArrowRight")):
+                slider.focus()
+                for _ in range({"max": 4, "medium": 3, "low": 1}[name]):
+                    page.keyboard.press(key)
+                    page.wait_for_timeout(250)
+                page.wait_for_timeout(2000)
+                shot(f"model-sheet-{name}")
+        except Exception as e:
+            print("FAIL model-sheet", str(e).split("\n")[0][:200])
+            shot("model-sheet-failed")
         home()
         page.locator('[contenteditable="true"]').first.fill("سو لي صفحة هبوط بسيطة")
         shot("composer-filled")

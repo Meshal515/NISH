@@ -4081,10 +4081,9 @@ export default function ChatView(props: ChatViewProps) {
                     }
                   : {})}
               >
-                {isServerThread ? (
-                  nishChatHeader
-                ) : (
-                  <NishModelTitle
+                {(() => {
+                  const modelTitle = (
+                    <NishModelTitle
                     name={
                       activeProviderStatus?.models.find((model) => model.slug === activeUsageModel)
                         ?.name ??
@@ -4104,7 +4103,17 @@ export default function ChatView(props: ChatViewProps) {
                     }
                     onOpen={() => composerRef.current?.openModelPicker()}
                   />
-                )}
+                  );
+                  // A chat keeps its own title, with the model on a second line under it.
+                  return isServerThread ? (
+                    <div className="flex min-w-0 flex-col items-center [&>button]:min-h-6 [&>button]:text-xs [&>button]:text-muted-foreground">
+                      {nishChatHeader}
+                      {modelTitle}
+                    </div>
+                  ) : (
+                    modelTitle
+                  );
+                })()}
               </NishTopBar>
             ) : (
               <>

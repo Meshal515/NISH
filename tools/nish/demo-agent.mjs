@@ -14,6 +14,18 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const update = (sessionId, body) => send({ method: "session/update", params: { sessionId, update: body } });
 const text = (value) => ({ type: "text", text: value });
 
+const choices = (pairs) => pairs.map(([value, name]) => ({ value, name }));
+const config = [
+  {
+    type: "select", id: "model", name: "Model", category: "model", currentValue: "opus",
+    options: choices([["opus", "Opus 5.5"], ["fable", "Fable 5.2"], ["sonnet", "Sonnet 5.5"], ["haiku", "Haiku 5.5"]]),
+  },
+  {
+    type: "select", id: "effort", name: "Reasoning", category: "thought_level", currentValue: "high",
+    options: choices([["low", "Low"], ["medium", "Medium"], ["high", "High"], ["xhigh", "Extra High"], ["max", "Max"]]),
+  },
+];
+
 async function turn(sessionId) {
   update(sessionId, {
     sessionUpdate: "plan",
@@ -59,7 +71,11 @@ createInterface({ input: process.stdin }).on("line", async (line) => {
   if (method === "initialize") {
     send({ id, result: { protocolVersion: 1, agentCapabilities: {}, authMethods: [] } });
   } else if (method === "session/new") {
-    send({ id, result: { sessionId: "demo-session" } });
+    send({ id, result: { sessionId: "demo-session", configOptions: config } });
+  } else if (method === "session/set_config_option") {
+    const option = config.find((item) => item.id === params.configId);
+    if (option) option.currentValue = params.value;
+    send({ id, result: { configOptions: config } });
   } else if (method === "session/prompt") {
     await turn(params.sessionId);
     send({ id, result: { stopReason: "end_turn" } });

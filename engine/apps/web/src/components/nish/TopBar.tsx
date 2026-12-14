@@ -58,6 +58,7 @@ export function NishModelTitle(props: {
   return (
     <button
       type="button"
+      data-nish-model-title
       onClick={props.onOpen}
       className="flex min-h-11 min-w-0 items-center gap-2 rounded-full px-3 text-base font-medium outline-none active:bg-[var(--nish-raised)] focus-visible:ring-2 focus-visible:ring-foreground/30"
     >
