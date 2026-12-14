@@ -50,4 +50,7 @@
     <string name="nish_app_rules">What agents may do in each app</string>
     <string name="nish_button_rules">Buttons to always ask about</string>
     <string name="nish_notification_rules">Notification rules</string>
+    <string name="nish_pick_photos">Photos</string>
+    <string name="nish_pick_camera">Camera</string>
+    <string name="nish_pick_files">Files</string>
 </resources>

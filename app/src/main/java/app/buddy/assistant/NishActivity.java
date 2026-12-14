@@ -275,19 +275,50 @@ public final class NishActivity extends Activity {
                 public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> result, FileChooserParams params) {
                     if (picking != null) picking.onReceiveValue(null);
                     picking = result;
-                    try {
-                        captured = params.isCaptureEnabled();
-                        startActivityForResult(NishPicker.intent(NishActivity.this, params), PICK_FILES);
-                    } catch (ActivityNotFoundException e) {
-                        picking = null;
-                        return false;
-                    }
+                    captured = params.isCaptureEnabled() && NishPicker.imagesOnly(params);
+                    if (!NishPicker.anything(params)) return pick(NishPicker.intent(NishActivity.this, params));
+                    askSource(params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                     return true;
                 }
             });
             root.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
         }
         web.loadUrl(url);
+    }
+
+    /** Where to attach from: the phone's pictures, the camera, or files. */
+    private void askSource(boolean many) {
+        CharSequence[] from = {getString(R.string.nish_pick_photos), getString(R.string.nish_pick_camera),
+                getString(R.string.nish_pick_files)};
+        boolean[] chosen = {false};
+        new android.app.AlertDialog.Builder(this)
+                .setItems(from, (d, which) -> {
+                    chosen[0] = true;
+                    captured = which == 1;
+                    pick(which == 0 ? NishPicker.photos(many)
+                            : which == 1 ? NishPicker.camera(this)
+                            : NishPicker.files(new String[0], many));
+                })
+                .setOnDismissListener(d -> {
+                    if (!chosen[0]) answer(null); // or the page waits for this input for ever
+                })
+                .show();
+    }
+
+    private boolean pick(Intent intent) {
+        try {
+            startActivityForResult(intent, PICK_FILES);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            android.widget.Toast.makeText(this, String.valueOf(e.getMessage()), android.widget.Toast.LENGTH_LONG).show();
+            answer(null);
+            return true;
+        }
+    }
+
+    private void answer(Uri[] files) {
+        if (picking != null) picking.onReceiveValue(files);
+        picking = null;
     }
 
     private static boolean onPairPage(String url) {
@@ -325,8 +356,7 @@ public final class NishActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         if (request != PICK_FILES || picking == null) return;
-        picking.onReceiveValue(NishPicker.picked(this, captured, result, data));
-        picking = null;
+        answer(NishPicker.picked(this, captured, result, data));
     }
 
     @Override

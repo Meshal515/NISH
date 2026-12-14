@@ -15,38 +15,53 @@ import java.util.Set;
 
 /**
  * What Android opens for the web screen's file inputs. An input that asks for images gets the phone's photo picker,
- * one with {@code capture} gets the camera, and any other gets the files app (with photos offered beside it).
+ * one with {@code capture} gets the camera, one that names other types gets the files app, and one that takes
+ * anything lets the user choose between the three.
  */
 final class NishPicker {
     private NishPicker() {
     }
 
+    /** True when the input takes anything: the screen then asks where from. */
+    static boolean anything(FileChooserParams p) {
+        return types(p.getAcceptTypes()).length == 0;
+    }
+
+    static boolean imagesOnly(FileChooserParams p) {
+        String[] types = types(p.getAcceptTypes());
+        for (String t : types) {
+            if (!t.startsWith("image/")) return false;
+        }
+        return types.length > 0;
+    }
+
     static Intent intent(Context c, FileChooserParams p) {
         boolean many = p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE;
-        String[] types = types(p.getAcceptTypes());
-        boolean images = types.length > 0;
-        for (String t : types) images &= t.startsWith("image/");
-        if (images && p.isCaptureEnabled()) {
-            FilesProvider.captureFile(c).delete();
-            return new Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-                    .putExtra(MediaStore.EXTRA_OUTPUT, FilesProvider.captureUri())
-                    .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        }
-        if (images && Build.VERSION.SDK_INT >= 33) return photos(many);
-        Intent files = new Intent(Intent.ACTION_GET_CONTENT)
+        if (imagesOnly(p)) return p.isCaptureEnabled() ? camera(c) : photos(many);
+        return files(types(p.getAcceptTypes()), many);
+    }
+
+    static Intent camera(Context c) {
+        FilesProvider.captureFile(c).delete();
+        return new Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                .putExtra(MediaStore.EXTRA_OUTPUT, FilesProvider.captureUri())
+                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    }
+
+    /** The phone's photo picker (Android 13 on), or the files app showing pictures. */
+    static Intent photos(boolean many) {
+        if (Build.VERSION.SDK_INT < 33) return files(new String[]{"image/*"}, many);
+        Intent i = new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*");
+        if (many) i.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, Math.min(20, MediaStore.getPickImagesMaxLimit()));
+        return i;
+    }
+
+    static Intent files(String[] types, boolean many) {
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType(types.length == 1 ? types[0] : "*/*")
                 .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, many);
-        if (types.length > 1) files.putExtra(Intent.EXTRA_MIME_TYPES, types);
-        if (types.length > 0 || Build.VERSION.SDK_INT < 33) return files;
-        return Intent.createChooser(files, null).putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{photos(many)});
-    }
-
-    private static Intent photos(boolean many) {
-        Intent i = new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*");
-        if (many && Build.VERSION.SDK_INT >= 33) {
-            i.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, Math.min(20, MediaStore.getPickImagesMaxLimit()));
-        }
+        if (types.length > 1) i.putExtra(Intent.EXTRA_MIME_TYPES, types);
         return i;
     }
 
