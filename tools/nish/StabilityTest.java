@@ -1,0 +1,268 @@
+package app.buddy.assistant;
+
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+/** NishPolicy's rules, on a plain JVM; the process tests use this machine's real /proc. Run by stability-test.sh. */
+public class StabilityTest {
+    private static int failed, passed;
+
+    private static void check(boolean ok, String what) {
+        if (ok) passed++;
+        else {
+            failed++;
+            System.out.println("FAIL " + what);
+        }
+    }
+
+    private static final long MB = 1024L * 1024L, GB = 1024 * MB;
+
+    private static NishPolicy.Sample healthy() {
+        NishPolicy.Sample s = new NishPolicy.Sample();
+        s.totalMem = 11 * GB; // an S23 Ultra reports ~11 GB of its 12
+        s.availMem = 5 * GB;
+        s.threshold = 600 * MB;
+        s.storageTotal = 238 * GB;
+        s.storageFree = 80 * GB;
+        s.thermal = 0;
+        s.battery = 80;
+        s.treeRssKb = 900 * 1024;
+        s.processes = 20;
+        return s;
+    }
+
+    public static void main(String[] a) throws Exception {
+        levels();
+        hysteresis();
+        restarts();
+        parsing();
+        tree();
+        orphans();
+        commands();
+        System.out.println(passed + " passed, " + failed + " failed");
+        if (failed > 0) System.exit(1);
+    }
+
+    private static void levels() {
+        NishPolicy.Sample s = healthy();
+        check(NishPolicy.level(s) == NishPolicy.Level.NORMAL, "healthy phone is Normal, got " + NishPolicy.level(s));
+
+        s = healthy();
+        s.availMem = 1200 * MB; // < 2.5 × threshold
+        check(NishPolicy.level(s) == NishPolicy.Level.ELEVATED, "memory near Android's mark is Elevated");
+        s.availMem = 800 * MB; // < 1.5 × threshold
+        check(NishPolicy.level(s) == NishPolicy.Level.WARNING, "memory just above Android's mark is Warning");
+        s.availMem = 500 * MB;
+        s.lowMemory = true;
+        check(NishPolicy.level(s) == NishPolicy.Level.CRITICAL, "Android's low-memory flag is Critical");
+        check(s.why.startsWith("memory"), "why names memory: " + s.why);
+        s.trim = 15;
+        check(NishPolicy.level(s) == NishPolicy.Level.EMERGENCY, "low memory and a critical trim is Emergency");
+        s.trim = 0;
+        s.psiSome = 40;
+        s.psiFull = 12;
+        check(NishPolicy.level(s) == NishPolicy.Level.EMERGENCY, "low memory and kernel stalls is Emergency");
+
+        // a memory number alone (no Android flag) never reaches Emergency
+        s = healthy();
+        s.treeRssKb = 9L * 1024 * 1024; // 9 GB resident of 11
+        check(NishPolicy.level(s) == NishPolicy.Level.CRITICAL, "NISH holding most RAM is Critical, not Emergency");
+        s.treeRssKb = 3L * 1024 * 1024;
+        check(NishPolicy.level(s) == NishPolicy.Level.ELEVATED, "NISH holding ~27% of RAM is Elevated");
+
+        // limits follow the phone: the same 3 GB is a smaller share of a 16 GB phone
+        s = healthy();
+        s.totalMem = 16 * GB;
+        s.treeRssKb = 3L * 1024 * 1024;
+        check(NishPolicy.level(s) == NishPolicy.Level.NORMAL, "3 GB on a 16 GB phone is Normal");
+
+        int[] thermal = {0, 1, 2, 3, 4, 5, 6};
+        NishPolicy.Level[] want = {NishPolicy.Level.NORMAL, NishPolicy.Level.ELEVATED, NishPolicy.Level.WARNING,
+                NishPolicy.Level.CRITICAL, NishPolicy.Level.EMERGENCY, NishPolicy.Level.EMERGENCY, NishPolicy.Level.EMERGENCY};
+        for (int i = 0; i < thermal.length; i++) {
+            s = healthy();
+            s.thermal = thermal[i];
+            check(NishPolicy.level(s) == want[i], "thermal " + thermal[i] + " → " + want[i] + ", got " + NishPolicy.level(s));
+        }
+        s = healthy();
+        s.thermal = -1;
+        s.headroom = Float.NaN;
+        check(NishPolicy.level(s) == NishPolicy.Level.NORMAL, "unknown thermal counts for nothing");
+        s.headroom = 1.02f;
+        check(NishPolicy.level(s) == NishPolicy.Level.CRITICAL, "no thermal headroom left is Critical");
+
+        s = healthy();
+        s.storageFree = 5 * GB; // ~2% of 238 GB
+        check(NishPolicy.level(s) == NishPolicy.Level.WARNING, "5 GB free of 238 is Warning, got " + NishPolicy.level(s));
+        s.storageFree = 2 * GB;
+        check(NishPolicy.level(s) == NishPolicy.Level.CRITICAL, "2 GB free of 238 is Critical");
+        s.storageFree = 200 * MB;
+        check(NishPolicy.level(s) == NishPolicy.Level.EMERGENCY, "200 MB free is Emergency");
+        s = healthy();
+        s.storageTotal = 64 * GB;
+        s.storageFree = 4 * GB;
+        check(NishPolicy.level(s) == NishPolicy.Level.NORMAL, "4 GB free of 64 is Normal");
+
+        s = healthy();
+        s.battery = 8;
+        check(NishPolicy.level(s) == NishPolicy.Level.WARNING, "8% battery unplugged is Warning");
+        s.charging = true;
+        check(NishPolicy.level(s) == NishPolicy.Level.NORMAL, "8% battery charging is Normal");
+
+        s = healthy();
+        s.processes = 200;
+        check(NishPolicy.level(s) == NishPolicy.Level.CRITICAL, "200 Linux processes is Critical");
+        s.processes = 30;
+        s.zombies = 25;
+        check(NishPolicy.level(s) == NishPolicy.Level.WARNING, "many zombies is Warning");
+    }
+
+    private static void hysteresis() {
+        NishPolicy.Hysteresis h = new NishPolicy.Hysteresis();
+        check(h.step(NishPolicy.Level.CRITICAL) == NishPolicy.Level.CRITICAL, "goes up at once");
+        check(h.step(NishPolicy.Level.NORMAL) == NishPolicy.Level.CRITICAL, "one calm look keeps it");
+        check(h.step(NishPolicy.Level.NORMAL) == NishPolicy.Level.NORMAL, "two calm looks bring it down");
+        h.step(NishPolicy.Level.EMERGENCY);
+        check(h.emergencyStreak() == 1, "one emergency look");
+        h.step(NishPolicy.Level.EMERGENCY);
+        check(h.emergencyStreak() == 2, "two emergency looks in a row");
+        h.step(NishPolicy.Level.CRITICAL);
+        check(h.emergencyStreak() == 0, "a look below resets the streak");
+    }
+
+    private static void restarts() {
+        check(NishPolicy.restartDelayMs(1) == 3000, "first restart after 3 s");
+        check(NishPolicy.restartDelayMs(2) == 6000, "then 6 s");
+        check(NishPolicy.restartDelayMs(4) == 24000, "then doubling");
+        check(NishPolicy.restartDelayMs(50) == 300_000, "at most 5 minutes");
+        long now = 10_000_000L;
+        long[] four = {now - 1000, now - 2000, now - 3000, now - 4000};
+        check(!NishPolicy.engineGivesUp(four, now), "4 failures: still restarts");
+        long[] five = {now - 1000, now - 2000, now - 3000, now - 4000, now - 5000};
+        check(NishPolicy.engineGivesUp(five, now), "5 failures in 10 min: gives up");
+        long[] spread = {now - 11 * 60_000L, now - 12 * 60_000L, now - 1000, now - 2000, now - 3000};
+        check(!NishPolicy.engineGivesUp(spread, now), "old failures don't count");
+        long[] crashes = {now - 60_000, now - 120_000, now - 180_000};
+        check(NishPolicy.crashLoop(crashes, now), "3 crashes in 15 min is a crash loop");
+        check(!NishPolicy.crashLoop(new long[]{now - 60_000, now - 20 * 60_000L, now - 30 * 60_000L}, now),
+                "crashes spread over an hour are not");
+        check(NishPolicy.rendererGivesUp(new long[]{now - 1, now - 2, now - 3}, now), "3 renderer losses: stop rebuilding");
+        String list = "";
+        for (int i = 1; i <= 12; i++) list = NishPolicy.pushTime(list, i, 8);
+        long[] kept = NishPolicy.times(list);
+        check(kept.length == 8 && kept[0] == 5 && kept[7] == 12, "keeps the newest 8: " + list);
+        check(NishPolicy.times("1,x,3").length == 2, "a bad entry is skipped");
+    }
+
+    private static void parsing() {
+        NishPolicy.Stat s = NishPolicy.parseStat("4242 (node (worker) 1) S 4200 4242 4200 0 -1 4194560 1000 0 0 0 "
+                + "731 112 0 0 20 0 11 0 99 1234 5678");
+        check(s != null && s.pid == 4242 && s.ppid == 4200 && s.state == 'S', "stat with brackets in the name");
+        check(s != null && "node (worker) 1".equals(s.name) && s.cpuTicks == 843, "name and CPU ticks");
+        check(NishPolicy.parseStat("garbage") == null, "malformed stat is null");
+        String r = NishPolicy.redact("claude --token=abcdef bearer xyz ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcd");
+        check(!r.contains("abcdef") && !r.contains("xyz") && !r.contains("ABCDEFGHIJ"), "secrets redacted: " + r);
+    }
+
+    private static Map<Integer, Integer> parents() throws Exception {
+        Map<Integer, Integer> out = new HashMap<>();
+        File[] all = new File("/proc").listFiles();
+        for (File d : all == null ? new File[0] : all) {
+            if (!d.getName().matches("\\d+")) continue;
+            try {
+                NishPolicy.Stat s = NishPolicy.parseStat(new String(Files.readAllBytes(new File(d, "stat").toPath()),
+                        StandardCharsets.UTF_8));
+                if (s != null) out.put(s.pid, s.ppid);
+            } catch (Exception ignored) {
+            }
+        }
+        return out;
+    }
+
+    private static int pidOf(Process p) {
+        return (int) p.pid();
+    }
+
+    /** A process tree, as the engine and its agents make one: every level is found, and ends. */
+    private static void tree() throws Exception {
+        Process p = new ProcessBuilder("sh", "-c", "sleep 60 & sh -c 'sleep 61 & sleep 62 & wait' & wait").start();
+        Thread.sleep(500);
+        List<Integer> below = NishPolicy.descendants(parents(), pidOf(p));
+        check(below.size() >= 4, "finds children and grandchildren: " + below);
+        for (int pid : below) new ProcessBuilder("kill", "-TERM", String.valueOf(pid)).start().waitFor();
+        p.destroy();
+        p.waitFor(5, TimeUnit.SECONDS);
+        Thread.sleep(300);
+        int left = 0;
+        for (int pid : below) {
+            File stat = new File("/proc/" + pid + "/stat");
+            if (stat.exists()) {
+                NishPolicy.Stat s = NishPolicy.parseStat(new String(Files.readAllBytes(stat.toPath()), StandardCharsets.UTF_8));
+                if (s != null && s.state != 'Z') left++;
+            }
+        }
+        check(left == 0, "nothing of the tree is left running (" + left + ")");
+    }
+
+    /**
+     * A daemon whose parent ended (a build daemon, a "&" loop) is no longer below anything NISH started: walking the
+     * tree misses it, the registry's scan of every process of NISH's user finds it.
+     */
+    private static void orphans() throws Exception {
+        String mark = "nish-orphan-" + System.nanoTime();
+        Process p = new ProcessBuilder("bash", "-c", "(exec -a " + mark + " sleep 60) >/dev/null 2>&1 &").start();
+        p.waitFor(5, TimeUnit.SECONDS);
+        Thread.sleep(300);
+        int parent = pidOf(p);
+        check(NishPolicy.descendants(parents(), parent).isEmpty(), "the tree walk no longer sees the orphan");
+        int uid = (Integer) Files.getAttribute(new File("/proc/self").toPath(), "unix:uid");
+        List<Integer> found = new ArrayList<>();
+        File[] all = new File("/proc").listFiles();
+        for (File d : all == null ? new File[0] : all) {
+            if (!d.getName().matches("\\d+")) continue;
+            try {
+                if ((Integer) Files.getAttribute(d.toPath(), "unix:uid") != uid) continue;
+                String cmd = new String(Files.readAllBytes(new File(d, "cmdline").toPath()), StandardCharsets.UTF_8);
+                if (cmd.startsWith(mark)) found.add(Integer.parseInt(d.getName()));
+            } catch (Exception ignored) {
+            }
+        }
+        check(found.size() == 1, "the scan by user finds the orphan: " + found);
+        for (int pid : found) new ProcessBuilder("kill", "-TERM", String.valueOf(pid)).start().waitFor();
+        Thread.sleep(300);
+        check(found.isEmpty() || !new File("/proc/" + found.get(0) + "/cmdline").exists()
+                || readOrEmpty(new File("/proc/" + found.get(0) + "/cmdline")).isEmpty(), "and it can be ended");
+    }
+
+    private static String readOrEmpty(File f) {
+        try {
+            return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static void commands() {
+        String[] blocked = {"reboot", "svc power reboot", "su -c reboot", "setprop persist.sys.x 1", "wm density 300",
+                "wm size 1080x2400", "cmd display set-brightness 0.1", "settings put global window_animation_scale 0",
+                "settings --user 0 put secure x 1", "am crash com.android.systemui", "kill -9 -1",
+                "pm uninstall --user 0 com.samsung.android.app.launcher", "pm disable-user com.android.systemui",
+                "am force-stop app.nish.hub", "pm clear app.nish.hub", "echo hi; reboot recovery",
+                "cmd power set-fixed-performance-mode-enabled true", "dd if=/dev/zero of=/dev/block/sda",
+                "appops set app.nish.hub RUN_IN_BACKGROUND ignore", "cmd thermalservice override-status 0"};
+        for (String c : blocked) check(NishPolicy.dangerousCommand(c) != null, "blocked: " + c);
+        String[] allowed = {"logcat -d -t 200", "dumpsys meminfo com.example.app", "am start -n com.example/.Main",
+                "am force-stop com.example.app", "pm list packages", "pm uninstall com.example.test",
+                "pm clear com.example.app", "settings get global adb_enabled", "dumpsys activity processes",
+                "dumpsys SurfaceFlinger --latency", "cmd package list packages", "screencap -p /sdcard/a.png",
+                "ls /sdcard/Download", "getprop ro.build.version.sdk", "monkey_not_a_command --help"};
+        for (String c : allowed) check(NishPolicy.dangerousCommand(c) == null, "allowed: " + c + " → "
+                + NishPolicy.dangerousCommand(c));
+    }
+}

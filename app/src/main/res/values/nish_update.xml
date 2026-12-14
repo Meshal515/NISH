@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="nish_update_incompatible">This update was not installed: %1$s. Your NISH and its data are untouched. Do not uninstall NISH to get past this: that deletes its data.</string>
+    <string name="nish_update_why_cut">the download is incomplete (%1$d of %2$d bytes)</string>
+    <string name="nish_update_why_damaged">the download is damaged (its SHA-256 does not match the release)</string>
+    <string name="nish_update_why_unreadable">Android cannot read the file as an app</string>
+    <string name="nish_update_why_other_app">it is another app (%1$s)</string>
+    <string name="nish_update_why_older">it is not newer than this NISH (%1$d, installed %2$d)</string>
+    <string name="nish_update_why_other_key">it is signed with another key than this NISH, so Android would refuse it</string>
+</resources>

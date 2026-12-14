@@ -1,0 +1,305 @@
+package app.buddy.assistant;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+/**
+ * NISH's stability rules: how loaded the phone is, when to stop restarting something, which processes descend from
+ * which, and which phone commands are never run. No Android in here, so every rule is tested on a plain JVM
+ * (tools/nish/stability-test.sh).
+ */
+final class NishPolicy {
+    private NishPolicy() {
+    }
+
+    // ------------------------------------------------------------------ load levels
+
+    enum Level {NORMAL, ELEVATED, WARNING, CRITICAL, EMERGENCY}
+
+    /**
+     * One look at the phone. Every limit below is relative to what Android or the phone itself reports (its RAM, the
+     * low-memory threshold Android picked for it, its storage size, its own thermal status), not one number for all
+     * phones. A value it could not read stays at its "unknown" default and counts for nothing.
+     */
+    static final class Sample {
+        long totalMem = -1, availMem = -1, threshold = -1;
+        boolean lowMemory;
+        /** The last onTrimMemory level, while still fresh (0: none). */
+        int trim;
+        /** Kernel memory pressure (PSI, avg10 %), when the phone lets apps read it; -1 unknown. */
+        float psiSome = -1, psiFull = -1;
+        /** Everything NISH runs: resident memory of its Linux processes, how many there are, zombies among them. */
+        long treeRssKb;
+        int processes, zombies;
+        /** PowerManager.THERMAL_STATUS_*; -1 unknown. Headroom: 1.0 means the phone is about to throttle. */
+        int thermal = -1;
+        float headroom = Float.NaN;
+        long storageFree = -1, storageTotal = -1;
+        int battery = -1;
+        boolean charging;
+        /** Why the level is what it is, in a few words (filled by level()). */
+        String why = "";
+    }
+
+    private static final long MB = 1024L * 1024L;
+
+    /** The highest level any single signal calls for; s.why names it. */
+    static Level level(Sample s) {
+        Level l = Level.NORMAL;
+        String why = "";
+        // memory, as Android sees it
+        if (s.availMem >= 0 && s.threshold > 0) {
+            Level m = s.lowMemory || s.availMem <= s.threshold ? Level.CRITICAL
+                    : s.availMem < s.threshold * 3 / 2 ? Level.WARNING
+                    : s.availMem < s.threshold * 5 / 2 ? Level.ELEVATED : Level.NORMAL;
+            // low on memory and told so twice over (the last trim was critical, or the kernel stalls on memory)
+            if (m == Level.CRITICAL && (s.trim == 15 || s.trim >= 80 || s.psiFull >= 10)) m = Level.EMERGENCY;
+            if (m.compareTo(l) > 0) {
+                l = m;
+                why = "memory: " + s.availMem / MB + " MB free of " + Math.max(0, s.totalMem) / MB + " MB";
+            }
+        }
+        Level t = s.trim >= 80 || s.trim == 15 ? Level.CRITICAL : s.trim == 10 ? Level.WARNING
+                : s.trim == 5 ? Level.ELEVATED : Level.NORMAL;
+        if (t.compareTo(l) > 0) {
+            l = t;
+            why = "Android asked apps to free memory (level " + s.trim + ")";
+        }
+        if (s.psiSome >= 0) {
+            Level p = s.psiFull >= 10 ? Level.CRITICAL : s.psiSome >= 30 ? Level.WARNING : s.psiSome >= 10 ? Level.ELEVATED
+                    : Level.NORMAL;
+            if (p.compareTo(l) > 0) {
+                l = p;
+                why = "memory pressure: " + s.psiSome + "% some / " + s.psiFull + "% full";
+            }
+        }
+        // NISH's own share of the phone's RAM (resident size overcounts shared pages: a warning sign, never more)
+        if (s.totalMem > 0 && s.treeRssKb > 0) {
+            double share = s.treeRssKb * 1024.0 / s.totalMem;
+            Level n = share >= 0.5 ? Level.CRITICAL : share >= 0.35 ? Level.WARNING : share >= 0.2 ? Level.ELEVATED
+                    : Level.NORMAL;
+            if (n.compareTo(l) > 0) {
+                l = n;
+                why = "NISH's processes hold " + s.treeRssKb / 1024 + " MB (" + Math.round(share * 100) + "% of RAM)";
+            }
+        }
+        Level c = s.processes > 160 ? Level.CRITICAL : s.processes > 80 || s.zombies > 20 ? Level.WARNING : Level.NORMAL;
+        if (c.compareTo(l) > 0) {
+            l = c;
+            why = s.processes + " Linux processes (" + s.zombies + " zombies)";
+        }
+        if (s.thermal >= 0) {
+            Level h = s.thermal >= 4 ? Level.EMERGENCY : s.thermal == 3 ? Level.CRITICAL : s.thermal == 2 ? Level.WARNING
+                    : s.thermal == 1 ? Level.ELEVATED : Level.NORMAL;
+            if (h.compareTo(l) > 0) {
+                l = h;
+                why = "the phone is hot (thermal status " + s.thermal + ")";
+            }
+        }
+        if (!Float.isNaN(s.headroom) && s.headroom > 0) {
+            Level h = s.headroom >= 1.0f ? Level.CRITICAL : s.headroom >= 0.85f ? Level.WARNING : Level.NORMAL;
+            if (h.compareTo(l) > 0) {
+                l = h;
+                why = "close to thermal throttling (headroom " + s.headroom + ")";
+            }
+        }
+        if (s.storageFree >= 0 && s.storageTotal > 0) {
+            long free = s.storageFree, total = s.storageTotal;
+            Level d = free < Math.max(300 * MB, total / 200) ? Level.EMERGENCY
+                    : free < Math.max(1024 * MB, total * 3 / 200) ? Level.CRITICAL
+                    : free < Math.max(2048 * MB, total * 3 / 100) ? Level.WARNING : Level.NORMAL;
+            if (d.compareTo(l) > 0) {
+                l = d;
+                why = "storage: " + free / MB + " MB free";
+            }
+        }
+        if (s.battery >= 0 && !s.charging) {
+            Level b = s.battery <= 10 ? Level.WARNING : s.battery <= 20 ? Level.ELEVATED : Level.NORMAL;
+            if (b.compareTo(l) > 0) {
+                l = b;
+                why = "battery at " + s.battery + "%";
+            }
+        }
+        s.why = why;
+        return l;
+    }
+
+    /**
+     * Goes up at once, comes down only after {@link #CALM} looks in a row at a lower level, so one quiet moment does
+     * not switch everything back on. Counts how many looks in a row called for Emergency.
+     */
+    static final class Hysteresis {
+        static final int CALM = 2;
+        private Level level = Level.NORMAL;
+        private int lower, emergencies;
+
+        Level step(Level seen) {
+            emergencies = seen == Level.EMERGENCY ? emergencies + 1 : 0;
+            if (seen.compareTo(level) >= 0) {
+                level = seen;
+                lower = 0;
+            } else if (++lower >= CALM) {
+                level = seen;
+                lower = 0;
+            }
+            return level;
+        }
+
+        Level level() {
+            return level;
+        }
+
+        /** Emergency seen this many looks in a row (the engine is stopped only when it lasts). */
+        int emergencyStreak() {
+            return emergencies;
+        }
+    }
+
+    // ------------------------------------------------------------------ restarts and crash loops
+
+    /** How many of these times fall within the window before now. */
+    static int within(long[] times, long now, long windowMs) {
+        int n = 0;
+        for (long t : times) if (t > 0 && now - t >= 0 && now - t <= windowMs) n++;
+        return n;
+    }
+
+    /** The engine ended by itself: wait this long before starting it again (3 s, doubling, at most 5 minutes). */
+    static long restartDelayMs(int recentFailures) {
+        int n = Math.max(1, Math.min(recentFailures, 12));
+        return Math.min(300_000L, 3000L << (n - 1));
+    }
+
+    static final long ENGINE_WINDOW_MS = 10 * 60_000L;
+    static final int ENGINE_MAX_FAILURES = 5;
+
+    /** The engine ended by itself this often lately: stop trying until the user starts it. */
+    static boolean engineGivesUp(long[] failures, long now) {
+        return within(failures, now, ENGINE_WINDOW_MS) >= ENGINE_MAX_FAILURES;
+    }
+
+    static final long CRASH_WINDOW_MS = 15 * 60_000L;
+    static final int CRASH_LOOP = 3;
+
+    /** The app itself crashed, hung or died this often lately: start in safe mode. */
+    static boolean crashLoop(long[] crashes, long now) {
+        return within(crashes, now, CRASH_WINDOW_MS) >= CRASH_LOOP;
+    }
+
+    static final long RENDERER_WINDOW_MS = 10 * 60_000L;
+    static final int RENDERER_MAX = 3;
+
+    /** The screen's renderer went this often lately: stop rebuilding it by itself. */
+    static boolean rendererGivesUp(long[] gone, long now) {
+        return within(gone, now, RENDERER_WINDOW_MS) >= RENDERER_MAX;
+    }
+
+    /** A bounded list of times, newest last, as "t1,t2,…" (what the preferences keep). */
+    static String pushTime(String list, long now, int keep) {
+        long[] old = times(list);
+        StringBuilder b = new StringBuilder();
+        int from = Math.max(0, old.length - (keep - 1));
+        for (int i = from; i < old.length; i++) b.append(old[i]).append(',');
+        return b.append(now).toString();
+    }
+
+    static long[] times(String list) {
+        if (list == null || list.isEmpty()) return new long[0];
+        String[] parts = list.split(",");
+        long[] out = new long[parts.length];
+        int n = 0;
+        for (String p : parts) {
+            try {
+                long t = Long.parseLong(p.trim()); // (parsed first: a bad entry must not take a place)
+                out[n++] = t;
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return java.util.Arrays.copyOf(out, n);
+    }
+
+    // ------------------------------------------------------------------ processes
+
+    /** One line of /proc/<pid>/stat. */
+    static final class Stat {
+        int pid, ppid;
+        char state;
+        String name;
+        long cpuTicks;
+    }
+
+    /** Parses /proc/<pid>/stat; the name may hold spaces and brackets, so it ends at the last ')'. Null if malformed. */
+    static Stat parseStat(String line) {
+        if (line == null) return null;
+        int open = line.indexOf('('), close = line.lastIndexOf(')');
+        if (open < 0 || close < open) return null;
+        String[] f = line.substring(close + 1).trim().split("\\s+");
+        if (f.length < 13) return null;
+        try {
+            Stat s = new Stat();
+            s.pid = Integer.parseInt(line.substring(0, open).trim());
+            s.name = line.substring(open + 1, close);
+            s.state = f[0].isEmpty() ? '?' : f[0].charAt(0);
+            s.ppid = Integer.parseInt(f[1]);
+            s.cpuTicks = Long.parseLong(f[11]) + Long.parseLong(f[12]); // utime + stime
+            return s;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** Every process below root (children, theirs, …), from a pid → parent map read in one pass. */
+    static List<Integer> descendants(Map<Integer, Integer> parentOf, int root) {
+        List<Integer> out = new ArrayList<>();
+        for (Map.Entry<Integer, Integer> e : parentOf.entrySet()) {
+            int up = e.getValue();
+            for (int hops = 0; up > 1 && hops < 64; hops++) {
+                if (up == root) {
+                    out.add(e.getKey());
+                    break;
+                }
+                Integer next = parentOf.get(up);
+                if (next == null) break;
+                up = next;
+            }
+        }
+        return out;
+    }
+
+    /** Hides long secrets (tokens, keys) in a command line before it is shown or copied. */
+    static String redact(String s) {
+        if (s == null) return "";
+        return s.replaceAll("(?i)(token|key|secret|password|bearer)[=: ]+\\S+", "$1=…")
+                .replaceAll("[A-Za-z0-9_\\-]{32,}", "…");
+    }
+
+    // ------------------------------------------------------------------ phone commands
+
+    private static final Pattern DANGER = Pattern.compile("(?:^|[\\s;&|(`'\"])(?:"
+            + "reboot|shutdown|halt|poweroff|setprop|"
+            + "svc\\s+power|"
+            + "wm\\s+(?:size|density|overscan|scaling|fixed-to-user-rotation)|"
+            + "cmd\\s+(?:display|power|thermalservice|overlay|statusbar|deviceidle|lock_settings|window\\s+(?:size|density))|"
+            + "settings\\s+(?:--user\\s+\\S+\\s+)?(?:put|delete|reset)|"
+            + "am\\s+(?:crash|kill-all|hang|restart)|"
+            + "kill(?:all)?\\s+(?:-\\S+\\s+)*-1|"
+            + "dd\\s+[^;&|]*of=/dev\\S*|"
+            + "(?:pm|cmd\\s+package)\\s+(?:uninstall|disable|disable-user|hide|suspend|clear)\\s+[^;&|]*"
+            + "(?:\\bandroid\\b|com\\.android\\.|com\\.samsung\\.|com\\.sec\\.|com\\.google\\.android\\.|app\\.nish\\.hub)\\S*|"
+            + "(?:am|cmd\\s+activity)\\s+(?:force-stop|kill)\\s+app\\.nish\\.hub|"
+            + "appops\\s+set\\s+app\\.nish\\.hub"
+            + ")(?=\\s|$|[;&|)`'\"])");
+
+    /**
+     * Why a phone command is never run, whoever approves it, or null. These restart or switch off the phone, change
+     * its display, power or system settings, end every process, or disable the phone's own apps: an agent testing an
+     * app needs none of them, and a mistaken one can leave the phone unusable.
+     */
+    static String dangerousCommand(String cmd) {
+        if (cmd == null) return null;
+        java.util.regex.Matcher m = DANGER.matcher(cmd);
+        return m.find() ? m.group().trim() : null;
+    }
+}

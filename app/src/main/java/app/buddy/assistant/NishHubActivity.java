@@ -152,12 +152,17 @@ public final class NishHubActivity extends Activity {
                 v -> start(new Intent(this, RulesActivity.class))));
 
         section(R.string.nish_engine);
+        page.addView(button(getString(R.string.nish_health_title) + "  ·  " + NishGovernor.get(this).level(),
+                v -> start(new Intent(this, NishHealthActivity.class))));
         page.addView(text(getString(NishEngineService.alive ? R.string.nish_engine_running : R.string.nish_engine_off),
                 13, NishActivity.MUTED));
         page.addView(button(getString(R.string.nish_restart), v -> {
             NishEngineService.stop(this);
             page.postDelayed(() -> {
-                if (ready) NishEngineService.start(this);
+                NishSafety.release(this); // the user asked for it: an earlier stop no longer holds
+                if (ready && !NishEngineService.start(this)) {
+                    Toast.makeText(this, R.string.nish_health_held_run, Toast.LENGTH_LONG).show();
+                }
                 draw();
             }, 2500);
         }));

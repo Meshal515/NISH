@@ -18,4 +18,10 @@ if [ ! -x /root/.local/bin/claude ]; then
 fi
 sh /root/.nish/bin/phone.sh || true
 export NISH_PHONE_TOKEN="$(cat /root/.nish/phone.token 2>/dev/null)"
-exec node /root/nish-engine/dist/bin.mjs serve --host 127.0.0.1 --port 3773 --base-dir /root/.nish/data
+# The app ends an engine left by an earlier process of its own by this pid (exec keeps it).
+echo $$ > /root/.nish/engine.pid
+# A ceiling for the engine's own JavaScript heap, from the phone's RAM (an eighth, 512 MB to 2 GB): a leak ends the
+# engine, which the app restarts a few times with pauses, instead of growing until Android runs out of memory.
+# Only the engine gets it: the agents it starts are not limited by it.
+HEAP=$(awk '/MemTotal/ { m = int($2 / 1024 / 8); if (m < 512) m = 512; if (m > 2048) m = 2048; print m }' /proc/meminfo 2>/dev/null)
+exec node ${HEAP:+--max-old-space-size=$HEAP} /root/nish-engine/dist/bin.mjs serve --host 127.0.0.1 --port 3773 --base-dir /root/.nish/data

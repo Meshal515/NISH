@@ -85,7 +85,7 @@ final class RemoteSession {
             proc = null;
             keepOpen = null;
         }
-        if (p != null) p.destroy();
+        NishProcs.stopTreeAsync(p); // (with what it started: proot alone would leave them running)
         url = null;
         quickFails = 0; // turning it off and on again starts with fresh retries
         set(State.OFF, "");

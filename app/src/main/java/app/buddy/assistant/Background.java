@@ -643,7 +643,10 @@ final class Background {
     /** Is the helper running, and this version's? */
     static boolean alive(Context c) {
         try {
-            return call(c, "ping").trim().startsWith(Shell.VERSION + " ");
+            String ping = call(c, "ping").trim();
+            // the helper found the phone's screen sleeping with a hidden one: kept, so the next helper never tries
+            if (ping.contains(" sharedpower")) Prefs.setBackgroundSharedPower(c);
+            return ping.startsWith(Shell.VERSION + " ");
         } catch (IOException e) {
             return false;
         }
@@ -907,7 +910,15 @@ final class Background {
     private static String helperLine(Context c) {
         return "pkill -f '^app_process.*assistant.Shell'; CLASSPATH=" + c.getPackageCodePath()
                 + " setsid app_process / " + Shell.class.getName() + " " + PORT + " " + Prefs.backgroundToken(c)
-                + " >" + LOG + " 2>&1 </dev/null &";
+                + (noPower(c) ? " nopower" : "") + " >" + LOG + " 2>&1 </dev/null &";
+    }
+
+    /**
+     * The helper must not sleep or wake its screens: they share their power with the phone's own here (seen once,
+     * kept), or the phone is a Samsung, where trying switched the phone's screen off again and again (issue #40).
+     */
+    static boolean noPower(Context c) {
+        return Prefs.backgroundSharedPower(c) || "samsung".equalsIgnoreCase(android.os.Build.MANUFACTURER);
     }
 
     /**
@@ -931,7 +942,7 @@ final class Background {
 
     /** Buddy started after an update: an earlier version's helper hands over to this one's, by itself. */
     static void afterUpdate(final Context c) {
-        if (!setUp(c)) return;
+        if (!setUp(c) || NishSafety.held(c)) return;
         new Thread(() -> {
             synchronized (starting) {
                 if (!alive(c)) handOver(c);
@@ -1186,6 +1197,7 @@ final class Background {
      */
     static void afterRestart(final BuddyService svc) {
         if (BuddyService.get() != svc || !Prefs.backgroundRestart(svc) || !setUp(svc) || restarting) return;
+        if (NishSafety.held(svc)) return; // safe mode or stopped: the helper is not started by itself
         final int boot = boot(svc);
         if (boot < 0) return;
         if (Prefs.backgroundRestartBoot(svc) != boot) Prefs.setBackgroundRestartTries(svc, boot, 0);

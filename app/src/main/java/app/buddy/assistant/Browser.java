@@ -329,13 +329,11 @@ final class Browser {
 
     private static void stopProcess(Process p) {
         try {
-            if (!p.waitFor(4, TimeUnit.SECONDS)) {
-                p.destroy();
-                p.waitFor(3, TimeUnit.SECONDS);
-            }
+            // ending proot alone leaves Chromium's own processes running (see Linux.killTree): the whole tree goes
+            if (!p.waitFor(4, TimeUnit.SECONDS)) NishProcs.stopTree(p, 3000);
         } catch (InterruptedException ignored) {
         }
-        if (p.isAlive()) p.destroyForcibly();
+        if (p.isAlive()) NishProcs.stopTree(p, 0);
         synchronized (Browser.class) {
             if (proc == p) {
                 proc = null;

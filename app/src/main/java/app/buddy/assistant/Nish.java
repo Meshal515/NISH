@@ -97,6 +97,7 @@ final class Nish {
         if (!engineUnpacked(c)) copyAsset(c, "nish-engine.bin", new File(dir(c), "engine.tar.gz"));
         copyAsset(c, "nish-skills.bin", new File(dir(c), "skills.tar.gz"));
         Process p = Linux.builder(c, "/bin/sh", "/root/.nish/bin/setup.sh", assetVersion(c)).start();
+        NishProcs.track("setup", p);
         p.getOutputStream().close();
         StringBuilder tail = new StringBuilder();
         boolean ok = false;
@@ -228,6 +229,10 @@ final class Nish {
      */
     static String addAccount(Context c, String kind, String id, String name, AtomicReference<Process> running)
             throws Exception {
+        if (NishSafety.held(c)) return c.getString(R.string.nish_health_held_run);
+        // installing an agent is heavy (Codex is some 400 MB): not while the phone is short of memory, heat or space
+        NishGovernor governor = NishGovernor.get(c);
+        if (!governor.allowNewWork()) return c.getString(R.string.nish_health_busy, governor.level().name());
         List<String> cmd = new ArrayList<>();
         cmd.add("/bin/sh");
         cmd.add("/root/.nish/bin/account.sh");
@@ -235,6 +240,7 @@ final class Nish {
         cmd.add(id);
         cmd.add(name);
         Process p = Linux.builder(c, cmd.toArray(new String[0])).start();
+        NishProcs.track("account " + kind, p);
         running.set(p);
         p.getOutputStream().close();
         // read on a thread of its own: reading here would wait for the process to end, whatever the time limit

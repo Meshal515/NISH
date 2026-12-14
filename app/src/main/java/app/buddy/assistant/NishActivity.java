@@ -30,7 +30,7 @@ import android.widget.TextView;
 import android.window.OnBackInvokedDispatcher;
 
 /** NISH's front door: sets the phone up the first time, then shows the engine's screen. */
-public final class NishActivity extends Activity {
+public final class NishActivity extends Activity implements NishGovernor.Listener {
     static final int INK = 0xFF000000, IVORY = 0xFFFAF8F2, MUTED = 0xFFA29D92;
     private static final int PICK_FILES = 1, ASK_NOTIFY = 2, ASK_MIC = 3, ASK_DICTATE = 4;
 
@@ -45,6 +45,8 @@ public final class NishActivity extends Activity {
     private android.webkit.PermissionRequest micRequest;
     private volatile boolean working;
     private boolean repaired, captured;
+    /** The governor's level when last told; the screen drops animations and blur from Elevated up. */
+    private NishPolicy.Level load = NishPolicy.Level.NORMAL;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -121,6 +123,10 @@ public final class NishActivity extends Activity {
 
     private void begin() {
         if (working) return;
+        if (NishSafety.held(this)) {
+            held();
+            return;
+        }
         if (NishBackupActivity.busy) { // back to the screen that shows how it goes
             waitingForBackup = true;
             startActivity(new Intent(this, NishBackupActivity.class));
@@ -144,7 +150,7 @@ public final class NishActivity extends Activity {
             try {
                 Nish.prepare(app, step -> runOnUiThread(() -> show(step)));
                 runOnUiThread(() -> show("engine_start"));
-                NishEngineService.start(app);
+                if (!NishEngineService.start(app)) throw new java.io.IOException(getString(R.string.nish_health_held_run));
                 for (int i = 0; i < 600 && !Nish.engineUp(app); i++) {
                     if (i > 30 && !NishEngineService.alive) break; // it gave up: say why now
                     Thread.sleep(300);
@@ -206,6 +212,45 @@ public final class NishActivity extends Activity {
             default: id = R.string.nish_step_wait; break;
         }
         status.setText(id);
+    }
+
+    /**
+     * Safe mode, or everything was stopped (by the user, or by the governor under pressure that lasted): nothing
+     * starts until the user says so here. No web view meanwhile: its renderer and memory are given back.
+     */
+    private void held() {
+        dropWeb();
+        splash.setVisibility(View.VISIBLE);
+        hush(false);
+        mark.setLoading(false);
+        boolean safe = NishSafety.safeMode(this);
+        String by = NishSafety.stoppedBy(this);
+        greeting.setText(safe ? R.string.nish_safe_title : R.string.nish_held_title);
+        status.setText(safe ? getString(R.string.nish_safe_body)
+                : getString("governor".equals(by) ? R.string.nish_held_governor : R.string.nish_held_user));
+        String why = safe ? NishSafety.safeReason(this) : NishSafety.stoppedWhy(this);
+        detail.setText(why);
+        retry.setText(R.string.nish_start_again);
+        retry.setVisibility(View.VISIBLE);
+        retry.setOnClickListener(v -> {
+            NishSafety.release(this);
+            if (NishSafety.safeMode(this)) NishSafety.setSafeMode(this, false, "");
+            retry.setText(R.string.nish_retry);
+            retry.setOnClickListener(x -> begin());
+            hub.setText(R.string.nish_hub);
+            hub.setOnClickListener(x -> startActivity(new Intent(this, NishHubActivity.class)));
+            begin();
+        });
+        hub.setText(R.string.nish_health_title);
+        hub.setOnClickListener(v -> startActivity(new Intent(this, NishHealthActivity.class)));
+    }
+
+    private void dropWeb() {
+        if (web == null) return;
+        web.removeCallbacks(repair);
+        root.removeView(web);
+        web.destroy();
+        web = null;
     }
 
     private void failed(String why) {
@@ -363,7 +408,9 @@ public final class NishActivity extends Activity {
                 public void onPageFinished(WebView view, String loaded) {
                     if (working || web != view) return;
                     splash.setVisibility(View.GONE);
+                    mark.setLoading(false); // (its animation draws nothing hidden, but it ends here for good)
                     view.setVisibility(View.VISIBLE);
+                    calm(view);
                     signedIn(view);
                     checkForUpdate();
                 }
@@ -371,6 +418,7 @@ public final class NishActivity extends Activity {
                 // the engine's screen changes pages itself, without loading them
                 @Override
                 public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+                    calm(view);
                     signedIn(view);
                 }
 
@@ -381,10 +429,16 @@ public final class NishActivity extends Activity {
 
                 @Override
                 public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail gone) {
-                    root.removeView(view); // Android reclaimed the screen's memory: build it again
+                    root.removeView(view); // the screen's renderer crashed, or Android reclaimed its memory
                     view.destroy();
                     if (web == view) web = null;
-                    begin();
+                    // built again by itself only a few times: a renderer that keeps going must not become a loop of
+                    // new renderers (each one GPU and memory) on a phone that is already struggling
+                    if (NishSafety.rendererGone(NishActivity.this, gone.didCrash(), gone.rendererPriorityAtExit())) {
+                        begin();
+                    } else {
+                        failed(getString(R.string.nish_renderer_gave_up));
+                    }
                     return true;
                 }
             });
@@ -507,9 +561,12 @@ public final class NishActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        NishGovernor.get(this).addListener(this);
+        if (web != null) web.onResume();
         boolean after = waitingForBackup && !NishBackupActivity.busy;
         if (after) waitingForBackup = false;
-        if ((after || web != null && !NishEngineService.alive) && !working) begin();
+        if (NishSafety.held(this) && !working) held();
+        else if ((after || web != null && !NishEngineService.alive) && !working) begin();
         if (web != null) checkForUpdate();
     }
 
@@ -525,6 +582,9 @@ public final class NishActivity extends Activity {
     @Override
     protected void onPause() {
         CookieManager.getInstance().flush();
+        // out of sight the page's animations and timers stop drawing and waking the phone; the engine works on
+        if (web != null) web.onPause();
+        NishGovernor.get(this).removeListener(this);
         super.onPause();
     }
 
@@ -596,6 +656,32 @@ public final class NishActivity extends Activity {
             micRequest.deny();
         }
         micRequest = null;
+    }
+
+    @Override
+    protected void onDestroy() {
+        dropWeb(); // the renderer and the page's memory go with the screen, not with the app
+        super.onDestroy();
+    }
+
+    @Override
+    public void level(NishPolicy.Level level) {
+        load = level;
+        if (web != null) calm(web);
+    }
+
+    /**
+     * Under load (Elevated and up) or when the user asked for it, the page drops its animations, transitions and
+     * background blur: drawing less is what a struggling phone needs first. Put back when the load is gone.
+     */
+    private void calm(WebView view) {
+        boolean on = load.compareTo(NishPolicy.Level.ELEVATED) >= 0 || NishHealthActivity.calm(this);
+        view.evaluateJavascript("(function(on){var e=document.getElementById('nish-calm');"
+                + "if(on&&!e){e=document.createElement('style');e.id='nish-calm';e.textContent="
+                + "'*,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;"
+                + "transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;"
+                + "scroll-behavior:auto!important}';(document.head||document.documentElement).appendChild(e);}"
+                + "else if(!on&&e){e.remove();}})(" + on + ")", null);
     }
 
     private void back() {

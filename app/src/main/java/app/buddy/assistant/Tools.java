@@ -897,6 +897,12 @@ final class Tools {
             return "BLOCKED: phone commands don't touch the screen or NISH itself. For taps, typing and swipes use the "
                     + "phone tools, which ask the user where they should; NISH's own settings are the user's.";
         }
+        String danger = NishPolicy.dangerousCommand(cmd);
+        if (danger != null) { // never run, approved or not: restarts, display, power and system settings (NishPolicy)
+            NishSafety.log(svc, "phone command refused: " + danger);
+            return "BLOCKED: \"" + danger + "\" can restart the phone or change its display, power or system settings, "
+                    + "so NISH never runs it. Testing an app does not need it; tell the user if the task truly does.";
+        }
         int secs = Math.max(1, Math.min(300, a.optInt("timeout_s", 60)));
         // from another computer (Phone tools on Tailscale) every command asks, whatever the switch says
         boolean remote = McpServer.CALLER_REMOTE.get() != null;

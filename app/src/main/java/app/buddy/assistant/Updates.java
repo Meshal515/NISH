@@ -49,6 +49,9 @@ public final class Updates extends BroadcastReceiver {
     /** The latest release. */
     static final class Release {
         final String version, notes, apkUrl;
+        /** What GitHub says the file is: its size and SHA-256 ("" when it doesn't say), checked after the download. */
+        long size = -1;
+        String sha256 = "";
 
         Release(String version, String notes, String apkUrl) {
             this.version = version;
@@ -108,17 +111,27 @@ public final class Updates extends BroadcastReceiver {
     /** Asks GitHub (network: call off the main thread). */
     static Release latest() throws Exception {
         JSONObject rel = new JSONObject(get(API));
-        String apk = null;
+        String apk = null, sha = "";
+        long size = -1;
         JSONArray assets = rel.optJSONArray("assets");
         for (int i = 0; assets != null && i < assets.length(); i++) {
             JSONObject a = assets.getJSONObject(i);
             String url = a.optString("browser_download_url");
             String name = a.optString("name");
-            if (name.startsWith("NISH-") && name.endsWith(".apk") && url.startsWith(REPO + "/releases/download/")) apk = url;
+            // NISH's own file only ("NISH-1.0.N.apk"): not a test-key build, a Beta, or a checksum
+            if (name.matches("NISH-1\\.0\\.\\d+\\.apk") && url.startsWith(REPO + "/releases/download/")) {
+                apk = url;
+                size = a.optLong("size", -1);
+                String digest = a.optString("digest");
+                sha = digest.startsWith("sha256:") ? digest.substring(7).toLowerCase(java.util.Locale.ROOT) : "";
+            }
         }
         String notes = rel.optString("body").trim();
         if (notes.length() > 1200) notes = notes.substring(0, 1200) + "…";
-        return new Release(rel.optString("tag_name").replaceFirst("^app-", "1.0."), notes, apk);
+        Release r = new Release(rel.optString("tag_name").replaceFirst("^app-", "1.0."), notes, apk);
+        r.size = size;
+        r.sha256 = sha;
+        return r;
     }
 
     /** Result of {@link #install}: the installer is open, or Android's "allow installs" page is (then try again). */
@@ -163,10 +176,11 @@ public final class Updates extends BroadcastReceiver {
             return user ? c.getString(R.string.update_error_download, e.getMessage())
                     : "The download failed (" + e.getMessage() + ").";
         }
-        android.content.pm.PackageInfo pi = c.getPackageManager().getPackageArchiveInfo(out.getPath(), 0);
-        if (pi == null || !c.getPackageName().equals(pi.packageName) || pi.getLongVersionCode() <= installedCode(c)) {
-            return user ? c.getString(R.string.update_error_not_newer)
-                    : "The downloaded file isn't a newer NISH, so it wasn't opened.";
+        String why = compatible(c, out, r);
+        if (why != null) {
+            out.delete(); // (a damaged or foreign file is not left to be opened by hand)
+            NishSafety.log(c, "update " + r.version + " not offered to Android: " + why);
+            return user ? c.getString(R.string.nish_update_incompatible, why) : "Not installed: " + why;
         }
         // the user's own tap on Update, and they chose installs without Android's dialog: the helper installs it and
         // opens Buddy again. That only comes back when it didn't install; Android's installer is then the way, as ever.
@@ -188,6 +202,58 @@ public final class Updates extends BroadcastReceiver {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION));
         cancel(c);
         return OPENED;
+    }
+
+    /**
+     * Would Android install this file over the NISH that runs? Everything its package manager checks, said plainly,
+     * before its installer can only say "App not installed": the whole file arrived (size, SHA-256 from GitHub), it
+     * is NISH, signed by the same key as this one, and newer. Null when it would; else why not.
+     */
+    static String compatible(Context c, File apk, Release r) {
+        if (r.size > 0 && apk.length() != r.size) {
+            return c.getString(R.string.nish_update_why_cut, apk.length(), r.size);
+        }
+        if (!r.sha256.isEmpty()) {
+            String got = sha256(apk);
+            if (!r.sha256.equals(got)) return c.getString(R.string.nish_update_why_damaged);
+        }
+        android.content.pm.PackageManager pm = c.getPackageManager();
+        android.content.pm.PackageInfo pi = pm.getPackageArchiveInfo(apk.getPath(),
+                android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES);
+        if (pi == null) return c.getString(R.string.nish_update_why_unreadable);
+        if (!c.getPackageName().equals(pi.packageName)) return c.getString(R.string.nish_update_why_other_app, pi.packageName);
+        if (pi.getLongVersionCode() <= installedCode(c)) {
+            return c.getString(R.string.nish_update_why_older, pi.getLongVersionCode(), installedCode(c));
+        }
+        try {
+            android.content.pm.PackageInfo mine = pm.getPackageInfo(c.getPackageName(),
+                    android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES);
+            if (!sameSigner(mine.signingInfo, pi.signingInfo)) {
+                return c.getString(R.string.nish_update_why_other_key);
+            }
+        } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
+        }
+        return null;
+    }
+
+    private static boolean sameSigner(android.content.pm.SigningInfo a, android.content.pm.SigningInfo b) {
+        if (a == null || b == null) return false;
+        android.content.pm.Signature[] x = a.getApkContentsSigners(), y = b.getApkContentsSigners();
+        return x != null && y != null && x.length > 0 && java.util.Arrays.equals(x, y);
+    }
+
+    private static String sha256(File f) {
+        try (InputStream in = new java.io.FileInputStream(f)) {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            StringBuilder b = new StringBuilder();
+            for (byte x : md.digest()) b.append(String.format(java.util.Locale.ROOT, "%02x", x));
+            return b.toString();
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     // ------------------------------------------------------------ daily check

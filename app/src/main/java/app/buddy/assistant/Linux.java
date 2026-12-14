@@ -41,13 +41,57 @@ final class Linux {
     }
 
     static boolean installed(Context c) {
-        return new File(root(c), "etc/alpine-release").exists();
+        File root = root(c);
+        // alpine-release, or (that one file gone: an agent's apk, a cut-short upgrade) a Linux that still runs
+        return new File(root, "etc/alpine-release").exists()
+                || (new File(root, "bin/busybox").exists() && new File(root, "lib/ld-musl-aarch64.so.1").exists());
+    }
+
+    /** The user's own part of Linux: home (NISH's chats, accounts and data, projects, skills, agents' settings). */
+    private static boolean holdsUserData(File root) {
+        String[] home = new File(root, "root").list();
+        return home != null && home.length > 0;
+    }
+
+    /**
+     * A Linux that has to be installed again still holds the user's home: it is set aside, never deleted, and its
+     * home moves into the new Linux once that is unpacked. Only the system part (packages) is replaced.
+     */
+    private static File setAside(Context c, File root) throws IOException {
+        if (!root.exists() || !holdsUserData(root)) return null;
+        File kept = new File(root.getParentFile(), "alpine.kept-" + System.currentTimeMillis());
+        if (!root.renameTo(kept)) throw new IOException("could not set the old Linux aside, so nothing was replaced");
+        NishSafety.log(c, "Linux reinstalled: its home was kept in " + kept.getName());
+        return kept;
+    }
+
+    private static File earlierKept(File root) {
+        File[] all = root.getParentFile().listFiles((d, n) -> n.startsWith("alpine.kept-"));
+        File newest = null;
+        for (File f : all == null ? new File[0] : all) if (newest == null || f.getName().compareTo(newest.getName()) > 0) newest = f;
+        return newest;
+    }
+
+    /** Moves the kept home into the new Linux; what moved is gone from the kept folder, which goes when empty. */
+    private static void restoreHome(Context c, File kept, File root) {
+        File oldHome = new File(kept, "root"), newHome = new File(root, "root");
+        String[] names = oldHome.list();
+        boolean all = true;
+        for (String n : names == null ? new String[0] : names) {
+            File to = new File(newHome, n);
+            if (to.exists()) deleteTree(to); // (a fresh Alpine's own empty dot-files)
+            all &= new File(oldHome, n).renameTo(to);
+        }
+        if (all) deleteTree(kept);
+        else NishSafety.log(c, "some of the old home stayed in " + kept.getName());
     }
 
     /** Downloads, verifies and unpacks Alpine. Safe to call again; it starts over if a previous try didn't finish. */
     static synchronized void install(Context c) throws IOException {
         if (installed(c)) return;
         File root = root(c);
+        File kept = setAside(c, root); // (the user's files are never deleted here)
+        if (kept == null) kept = earlierKept(root); // a reinstall that failed half way set it aside before
         deleteTree(root);
         root.mkdirs();
         File tgz = new File(c.getCacheDir(), "alpine.tar.gz");
@@ -70,6 +114,7 @@ final class Linux {
         tgz.delete();
         deleteTree(root);
         if (!staging.renameTo(root)) throw new IOException(c.getString(R.string.linux_move_failed));
+        if (kept != null) restoreHome(c, kept, root);
     }
 
     /** The proot command line for running {@code cmd} inside Alpine. */
