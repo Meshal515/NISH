@@ -3,6 +3,16 @@ name: NISH app
 on:
   push:
     branches: [main]
+    # Only what goes into the app publishes a new one: notes and repository files don't.
+    # (Skills and the agents' instructions are .md files too, but they ship inside the APK.)
+    paths:
+      - "**"
+      - "!*.md"
+      - "!**/README.md"
+      - "!docs/**"
+      - "!LICENSE*"
+      - "!.github/**"
+      - "!.gitignore"
   workflow_dispatch:
 
 permissions:
