@@ -12,11 +12,12 @@ import { getTriggerDisplayModelName } from "../chat/providerIconUtils";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { TimelineRowCtx } from "../chat/timelineRowContext";
 import { useNishPreferences } from "./preferences";
-import { nishText } from "./text";
+import { useNishText } from "./text";
 import { TurnDetails } from "./TurnDetails";
 
 /** Which account and model wrote this reply, so two accounts of one provider never get mixed up. */
 export function TurnHeader({ message }: { message: ChatMessage }) {
+  const { t: nishText } = useNishText();
   const ctx = use(TimelineRowCtx);
   const { showAvatars } = useNishPreferences();
   const [open, setOpen] = useState(false);
@@ -41,6 +42,7 @@ export function TurnHeader({ message }: { message: ChatMessage }) {
         type="button"
         data-nish="turn-header"
         aria-haspopup="dialog"
+        aria-expanded={open}
         aria-label={`${nishText.details}: ${account}, ${modelName}`}
         onClick={() => setOpen(true)}
       >

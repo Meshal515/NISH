@@ -23,8 +23,10 @@ function activateLocale(locale: string): void {
   if (snapshot.locale === locale && snapshot.formattingLocale === formattingLocale) return;
   snapshot = { locale, formattingLocale };
   setActiveLocale(locale);
-  // Lets styles give Arabic text its own direction rules.
-  if (typeof document !== "undefined") document.documentElement.lang = locale;
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+  }
   for (const listener of listeners) listener();
 }
 

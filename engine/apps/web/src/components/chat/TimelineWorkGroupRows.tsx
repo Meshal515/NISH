@@ -371,6 +371,7 @@ export function WorkDisclosure({
     <button
       type="button"
       aria-expanded={expanded}
+      data-nish="work"
       data-scroll-anchor-ignore
       onClick={onToggle}
       aria-busy={loading}
@@ -386,7 +387,7 @@ export function WorkDisclosure({
           </>
         ) : null}
       </span>
-      <Chevron className="size-3.5 shrink-0" />
+      <Chevron aria-hidden className="size-4 shrink-0" />
     </button>
   );
 }

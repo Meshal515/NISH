@@ -54,29 +54,6 @@ const links = [
 ];
 for (const file of textFiles(inRoot("apps/web/src"))) replaceIn(file, links);
 
-// The mark itself: one component draws it everywhere in the app. Three strokes, so the hero
-// screens can bring them together (see nish.css).
-const strokes = [
-  "M362 401L486 327L765 508V602L486 411L435 443V812L549 885L484 928L362 852Z",
-  "M704 371L771 327L892 401V851L739 945L490 784V700L739 862L817 812V443Z",
-  "M490 571L537 540L765 695V744L730 766L490 609Z",
-]
-  .map((d, i) => `      <path className="nish-s${i + 1}" d="${d}" fill="currentColor" />`)
-  .join("\n");
-NodeFS.writeFileSync(
-  inRoot("apps/web/src/components/T3Wordmark.tsx"),
-  `import type { SVGProps } from "react";
-
-export function T3Wordmark(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...props} viewBox="362 327 530 618" xmlns="http://www.w3.org/2000/svg">
-${strokes}
-    </svg>
-  );
-}
-`,
-);
-
 // Edits to upstream screens. Each one fails loudly if its anchor moved, rather than ship without it.
 function patch(file, anchor, replacement) {
   const path = inRoot(file);
@@ -93,44 +70,12 @@ const web = "apps/web/src/components";
 
 const welcome = `${web}/onboarding/WelcomePage.tsx`;
 importMark(welcome, "../T3Wordmark");
+patch(welcome, "import ", 'import { useNishText } from "../nish/text";\nimport ');
 const welcomeTitle = '<h1 className="text-2xl font-semibold tracking-tight text-foreground">';
 patch(
   welcome,
   welcomeTitle,
   `<span className="nish-signature"><T3Wordmark aria-hidden />NISH</span>\n      ${welcomeTitle}`,
-);
-
-const noProjects = `${web}/NoProjectsHero.tsx`;
-importMark(noProjects, "./T3Wordmark");
-patch(
-  noProjects,
-  "<EmptyTitle>",
-  '<T3Wordmark aria-hidden className="nish-hero" />\n              <EmptyTitle>',
-);
-
-const draftHero = `${web}/chat/DraftHeroHeadline.tsx`;
-importMark(draftHero, "../T3Wordmark");
-const draftColumn = '<div className="mx-auto flex w-full max-w-5xl flex-col items-center">';
-patch(
-  draftHero,
-  draftColumn,
-  `${draftColumn}\n      <T3Wordmark aria-hidden className="nish-hero" />`,
-);
-
-// Inside the Android app, the sidebar opens the native NISH screen (accounts, phone control).
-const sidebar = `${web}/sidebar/SidebarChrome.tsx`;
-const settingsItem = "onClick={handleSettingsClick}\n          />";
-patch(
-  sidebar,
-  settingsItem,
-  `${settingsItem}
-          {"NishNative" in window ? (
-            <SidebarUtilityItem
-              icon={<T3Wordmark aria-hidden className="h-4 w-auto" />}
-              label={"NISH Hub"}
-              onClick={() => (window as unknown as { NishNative: { openHub(): void } }).NishNative.openHub()}
-            />
-          ) : null}`,
 );
 
 // This build switches upstream's usage tracking off, so say that instead of their notice.
@@ -140,9 +85,10 @@ patch(
   const after = before.replace(
     /function TelemetryNotice\([\s\S]*?\n}\n/,
     () => `function TelemetryNotice(_: { readonly environmentId: EnvironmentId }) {
+  const { t } = useNishText();
   return (
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
-      {"NISH is an unofficial fork of the open-source T3 Code and is not affiliated with T3 Tools. Usage tracking is off."}
+      {t.notice}
     </p>
   );
 }

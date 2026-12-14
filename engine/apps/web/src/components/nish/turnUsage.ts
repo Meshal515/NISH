@@ -18,7 +18,8 @@ export function sumTurnUsage(
   let outputTokens = 0;
   let reasoningTokens = 0;
   let model: string | undefined;
-  let reported = false;
+  let hasInput = false;
+  let hasOutput = false;
   let partial = false;
   let hasSubagents = false;
   for (const turn of usages) {
@@ -28,15 +29,18 @@ export function sumTurnUsage(
     partial ||= usage.usageStatus !== "complete";
     model ??= usage.models?.[0] ?? turn.model;
     if (usage.inputTokens === undefined && usage.outputTokens === undefined) continue;
-    reported = true;
+    hasInput ||= usage.inputTokens !== undefined;
+    hasOutput ||= usage.outputTokens !== undefined;
     inputTokens += usage.inputTokens ?? 0;
     cachedInputTokens += usage.cachedInputTokens ?? 0;
     cacheCreationTokens += usage.cacheCreationTokens ?? 0;
     outputTokens += usage.outputTokens ?? 0;
     reasoningTokens += usage.reasoningTokens ?? 0;
   }
-  return reported
+  return hasInput || hasOutput
     ? {
+        hasInput,
+        hasOutput,
         inputTokens,
         cachedInputTokens,
         cacheCreationTokens,

@@ -65,19 +65,19 @@ export function MarkdownCodeBlockFrame({
   return (
     <Wrapper
       dir="ltr"
-      className="chat-markdown-codeblock my-[0.65rem] text-start overflow-hidden rounded-lg border border-border/70 bg-secondary leading-snug dark:border-transparent dark:bg-input/32"
+      className="chat-markdown-codeblock my-4 overflow-hidden rounded-xl bg-secondary text-start leading-relaxed dark:bg-input/32"
       data-language={language}
       data-wrap={wrapped ? "true" : "false"}
     >
       <div
         {...headerProps}
         className={cn(
-          "chat-markdown-codeblock-header flex items-center justify-between gap-2 pt-1.5 pr-1.5 pb-0 pl-3 select-none",
+          "chat-markdown-codeblock-header flex min-h-11 items-center justify-between gap-2 border-b border-border/70 pr-1.5 pl-3 select-none",
           headerProps?.className,
         )}
       >
         {title ?? (
-          <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-2xs">
+          <span className="inline-flex min-w-0 items-center gap-2 font-mono text-xs">
             <MarkdownCodeBlockTitleContent
               fenceTitle={fenceTitle}
               language={language}
@@ -126,6 +126,7 @@ function MarkdownCodeBlockTitleContent({
       }
     >
       <PierreEntryIcon pathValue={fileName} kind="file" theme={theme} className="size-3.5" />
+      <span aria-hidden className="ms-1.5">{language}</span>
     </SharedTooltipTrigger>
   );
 }

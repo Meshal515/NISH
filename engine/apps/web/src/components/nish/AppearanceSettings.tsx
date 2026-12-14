@@ -4,9 +4,10 @@ import { SettingsRow, SettingsSection } from "../settings/settingsLayout";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { choosePhoto, setNishPreferences, useNishPreferences } from "./preferences";
-import { nishText } from "./text";
+import { useNishText } from "./text";
 
 export function NishAppearanceSettings() {
+  const { t: nishText } = useNishText();
   const { showAvatars, photo } = useNishPreferences();
   const input = useRef<HTMLInputElement>(null);
   return (
