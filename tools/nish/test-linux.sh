@@ -89,7 +89,18 @@ link="http://127.0.0.1:3773/pair#${link#*#}"
 done_ pairing
 
 check screen
-python3 tools/nish/shot.py "$link" "$work/shots"
+if [ "${NISH_SCREENS:-}" = all ]; then
+  # every page, with a stand-in agent so there is a chat to look at
+  cp tools/nish/demo-agent.mjs "$n/demo-agent.mjs"
+  s=$n/data/userdata/settings.json
+  jq '.providerInstances["demo"] = {driver: "acpRegistry", displayName: "Claude", enabled: true,
+      config: {source: "local", commandPath: "/usr/bin/node", commandArgs: ["/root/.nish/demo-agent.mjs"]}}
+    | .providerInstances["claudeAgent"].enabled = false' "$s" > "$s.new" && mv "$s.new" "$s"
+  sleep 10
+  python3 tools/nish/shot.py "$link" "$work/shots" all
+else
+  python3 tools/nish/shot.py "$link" "$work/shots"
+fi
 done_ screen
 
 check backup

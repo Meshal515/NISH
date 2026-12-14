@@ -85,7 +85,7 @@ jobs:
       - name: Set up, sign in and start the engine as the phone does
         run: |
           export PATH=/tmp/venv/bin:$PATH
-          tools/nish/test-linux.sh /tmp/nish-linux
+          NISH_SCREENS=all tools/nish/test-linux.sh /tmp/nish-linux
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

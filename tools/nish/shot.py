@@ -10,6 +10,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 link, out = sys.argv[1], sys.argv[2]
+EVERYTHING = sys.argv[3:] == ["all"]  # the full walk takes minutes; a release build only needs a look
 
 PAGES = [
     "/", "/new", "/nish/projects", "/nish/project", "/nish/vault", "/nish/canvas", "/nish/account", "/usage",
@@ -83,7 +84,7 @@ with sync_playwright() as p:
             except Exception as e:  # an element that moved or is covered is not worth stopping for
                 print("SKIP", name, i, str(e).split("\n")[0][:120])
 
-    for path in PAGES:
+    for path in PAGES if EVERYTHING else ["/", "/nish/account", "/settings"]:
         name = path.strip("/").replace("/", "-") or "home"
         try:
             go(path)
@@ -110,23 +111,49 @@ with sync_playwright() as p:
         except Exception as e:
             print("FAIL", name, str(e).split("\n")[0][:200])
 
+    if not EVERYTHING:
+        browser.close()
+        sys.exit(0)
+
     step("drawer", "/", '[data-sidebar="trigger"]')
     step("drawer-more", "/", '[data-sidebar="trigger"]', "المزيد")
     step("skills-tab", "/settings/tools", "السكلز")
     step("add-server", "/settings/tools", "Add server")
     step("composer-typing", "/", '[data-testid="composer-editor"], [contenteditable="true"]')
     step("plan-on", "/", "button[aria-pressed]")
-    try:
+    def home():
+        """The composer; "Start" gets past the first-run page when no agent counts as ready."""
         go("/")
+        start = page.get_by_role("button", name="Start", exact=True)
+        if start.count():
+            start.first.click(timeout=2000)
+            page.wait_for_timeout(1500)
+
+    try:
+        home()
+        shot("composer-home")
+        popups("composer-home", 6)
+        home()
         page.locator('[contenteditable="true"]').first.fill("سو لي صفحة هبوط بسيطة")
         shot("composer-filled")
-        page.keyboard.press("Enter")
-        page.locator("[data-nish-send]").first.click(timeout=2000)
+        page.locator("[data-nish-send]").first.click(timeout=3000)
+        page.wait_for_timeout(1500)
+        shot("thread-working")
+        page.wait_for_timeout(6000)
+        shot("thread-approval")
+        popups("thread", 8)
+        thread = page.url
+        page.get_by_role("button", name=re.compile("Approve|Allow|اسمح|وافق")).first.click(timeout=3000)
+        page.wait_for_timeout(3000)
+        shot("thread-done")
+        go("/")
+        step("drawer-with-chat", "/", '[data-sidebar="trigger"]')
+        go("/nish/projects")
+        shot("projects-with-chat")
+        print("THREAD", thread[len(base):].split("#")[0])
     except Exception as e:
-        print("note: send", str(e).split("\n")[0][:160])
-    page.wait_for_timeout(6000)
-    shot("thread-after-send")
-    popups("thread", 6)
+        print("FAIL thread", str(e).split("\n")[0][:200])
+        shot("thread-failed")
 
     print("SHOTS", count)
     print("ERRORS", errors[:10])
