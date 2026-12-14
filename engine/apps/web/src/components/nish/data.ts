@@ -1,12 +1,13 @@
 import { scopeProjectRef, scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { filterVisibleThreadListThreads } from "@t3tools/client-runtime/state/thread-list";
 import { useNavigate } from "@tanstack/react-router";
 import { useAtomValue } from "@effect/atom-react";
 
 import { useSidebarProjectGroups } from "../../hooks/useSidebarProjectGroups";
 import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
-import { useThreadShells } from "../../state/entities";
+import { useDelegatedUnderParent, useThreadShells } from "../../state/entities";
 import { primaryServerProvidersAtom } from "../../state/server";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { formatRelativeTimeLabel } from "../../timestampFormat";
@@ -21,8 +22,9 @@ export const needsYou = (thread: EnvironmentThreadShell) =>
 
 /** Every chat that is not archived, newest first. */
 export function useNishThreads(): ReadonlyArray<EnvironmentThreadShell> {
-  return useThreadShells()
-    .filter((thread) => thread.archivedAt === null)
+  // Without delegated sub-agent threads and moved copies, like the desktop list.
+  const delegatedUnderParent = useDelegatedUnderParent();
+  return filterVisibleThreadListThreads(useThreadShells(), { delegatedUnderParent })
     .toSorted((a, b) => touched(b).localeCompare(touched(a)));
 }
 

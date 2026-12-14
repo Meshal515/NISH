@@ -22,7 +22,7 @@ export function NishPlanToggle(props: {
       className={cn(
         "flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[13px] outline-none transition-[background-color,border-color,color] duration-200 focus-visible:ring-2 focus-visible:ring-foreground/30 motion-reduce:transition-none",
         planning
-          ? "border-[#2e2e2e] bg-[#202020] text-foreground"
+          ? "border-[var(--nish-edge)] bg-[var(--nish-raised)] text-foreground"
           : "border-transparent text-muted-foreground",
       )}
     >

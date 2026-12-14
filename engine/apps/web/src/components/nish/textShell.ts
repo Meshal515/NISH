@@ -23,6 +23,7 @@ const english = {
   addProject: "Add project",
   noProjects: "No projects yet",
   noChats: "No chats yet",
+  nothingRunning: "Nothing running right now",
   threadActions: "Chat actions",
   projectSettings: "Project settings",
   close: "Close",
@@ -78,6 +79,7 @@ const arabic: typeof english = {
   addProject: "أضف مشروع",
   noProjects: "ما عندك مشاريع",
   noChats: "ما فيه محادثات",
+  nothingRunning: "ما فيه مهام شغالة الحين",
   threadActions: "خيارات المحادثة",
   projectSettings: "إعدادات المشروع",
   close: "إغلاق",
@@ -91,8 +93,10 @@ const arabic: typeof english = {
   working: "يشتغل",
   needsYou: "يحتاج ردك",
   done: "خلص",
-  chatCount: (n: number) => (n === 1 ? "محادثة وحدة" : `${n} محادثات`),
-  agentsWorking: (n: number) => (n === 1 ? "وكيل يشتغل" : `${n} وكلاء يشتغلون`),
+  chatCount: (n: number) =>
+    n === 0 ? "ما فيه محادثات" : n === 1 ? "محادثة وحدة" : n === 2 ? "محادثتين" : n <= 10 ? `${n} محادثات` : `${n} محادثة`,
+  agentsWorking: (n: number) =>
+    n === 1 ? "وكيل يشتغل" : n === 2 ? "وكيلين يشتغلون" : n <= 10 ? `${n} وكلاء يشتغلون` : `${n} وكيل يشتغل`,
   account: "الحساب",
   currentAccount: "الحساب الحالي",
   noAccount: "ما سجلت دخول وكيل",

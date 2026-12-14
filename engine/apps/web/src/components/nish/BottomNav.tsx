@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { cn } from "../../lib/utils";
 import { NishIcon, type NishIconName } from "./icons";
-import { isArabic } from "./text";
+import { isArabic, nishDir } from "./text";
 
 const TABS: ReadonlyArray<{ to: string; icon: NishIconName; en: string; ar: string }> = [
   { to: "/", icon: "home", en: "Home", ar: "الرئيسية" },
@@ -35,10 +35,14 @@ export function NishBottomNav() {
   }, []);
   if (!phone || writing) return null;
   // Chats live under Home.
-  const active = TABS.findIndex((tab) => tab.to !== "/" && pathname.startsWith(tab.to));
+  const active = TABS.findIndex(
+    // A project's own page ("/nish/project") belongs to the Projects tab.
+    (tab) => tab.to !== "/" && pathname.startsWith(tab.to.replace(/s$/, "")),
+  );
   return (
     <nav
       data-nish-bottom-nav
+      dir={nishDir}
       className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 bg-background px-6 pt-1 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
     >
       {TABS.map((tab, index) => {
@@ -56,8 +60,8 @@ export function NishBottomNav() {
               className={cn(
                 "grid h-[42px] w-16 place-items-center rounded-full border transition-[background-color,border-color,scale] duration-200 ease-out group-active:scale-95 motion-reduce:transition-none",
                 on
-                  ? "border-[#2e2e2e] bg-[#202020] text-foreground"
-                  : "border-transparent text-[#7c7c7c]",
+                  ? "border-[var(--nish-edge)] bg-[var(--nish-raised)] text-foreground"
+                  : "border-transparent text-[var(--nish-faint)]",
               )}
             >
               <NishIcon name={tab.icon} filled={on} className={on ? "size-[26px]" : "size-6"} />

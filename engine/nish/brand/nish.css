@@ -440,21 +440,24 @@ button[data-nish~="you-avatar"]::after {
     --chat-composer-highlight: transparent;
   }
   :root:not([data-theme-id]) [data-slot="composer-shell"]::before,
+  :root:not([data-theme-id]) [data-slot="composer-shell"] [data-slot="composer-host"],
+  :root:not([data-theme-id]) [data-slot="composer-shell"] [data-slot="composer-host"]::before,
+  :root:not([data-theme-id]) [data-slot="composer-shell"] [data-slot="composer-host"]::after,
   :root:not([data-theme-id]) [data-chat-composer-main-surface],
   :root:not([data-theme-id]) [data-chat-composer-surface] {
     border-radius: 1.75rem;
   }
-  :root:not([data-theme-id]) [data-chat-composer-actions="right"] button[type="submit"] {
+  :root:not([data-theme-id]) [data-nish-send] {
     width: 2.5rem;
     height: 2.5rem;
     background: var(--foreground);
     color: var(--background);
     box-shadow: none;
   }
-  :root:not([data-theme-id]) [data-chat-composer-actions="right"] button[type="submit"]:disabled {
+  :root:not([data-theme-id]) [data-nish-send]:disabled {
     opacity: 0.35;
   }
-  [data-chat-composer-actions="right"] button[type="submit"]:active:not(:disabled) {
+  [data-nish-send]:active:not(:disabled) {
     scale: 0.94;
   }
   /* the floating menu button has no place on pages that have their own header */
@@ -467,7 +470,7 @@ button[data-nish~="you-avatar"]::after {
     border-radius: 0.875rem;
   }
   /* sheets and dialogs: one surface, one radius */
-  :root.dark:not([data-theme-id]) [data-slot="dialog-popup"] {
+  :root.dark:not([data-theme-id]) [data-slot="dialog-popup"]:not([data-app-modal]) {
     background: #121212;
     border-color: #262626;
     border-start-start-radius: 1.75rem;
@@ -504,5 +507,64 @@ button[data-nish~="you-avatar"]::after {
   }
   [data-nish-settings] [data-slot="settings-row"] > div:first-child:has([data-slot="switch"]) > div:last-child {
     width: auto;
+  }
+}
+
+/* NISH's own screens: one set of tokens for both themes. */
+:root {
+  --nish-raised: #e9e9e6;
+  --nish-surface: #f1f1ee;
+  --nish-line: #e4e4e0;
+  --nish-edge: #dcdcd7;
+  --nish-faint: #8a8a84;
+  --nish-drawer: #fafaf8;
+}
+:root.dark {
+  --nish-raised: #202020;
+  --nish-surface: #151515;
+  --nish-line: #222222;
+  --nish-edge: #2e2e2e;
+  --nish-faint: #6f6f6f;
+  --nish-drawer: #0e0e0e;
+}
+
+/* Approval card (Figma 07): one clear question, two large answers. */
+@media (width < 48rem) {
+  :root:not([data-theme-id]) [data-nish-approval] {
+    border-radius: 1.25rem;
+    background: var(--nish-surface);
+    border-color: color-mix(in srgb, #d9a45b 24%, transparent);
+    padding: 1rem;
+  }
+  :root:not([data-theme-id]) [data-nish-command] {
+    border-width: 0;
+    border-radius: 0.625rem;
+    background: var(--background);
+    padding: 0.75rem;
+  }
+  [data-nish-decide] > button {
+    min-height: 2.625rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+  }
+  [data-nish-decide] > button:not([aria-haspopup]) {
+    flex: 1 1 0;
+  }
+  [data-nish-decide] > button[aria-haspopup] {
+    min-width: 2.625rem;
+  }
+  [data-nish-decide] > button:active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+
+/* Top bar (Figma 06): the chat's title, centred; the project crumb lives in the drawer. */
+@media (width < 48rem) {
+  [data-chat-header] nav ol > li:not([aria-current]) {
+    display: none;
+  }
+  [data-chat-header] nav ol > li[aria-current] {
+    justify-content: center;
+    font-size: 1rem;
   }
 }

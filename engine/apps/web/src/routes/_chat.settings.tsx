@@ -1,12 +1,12 @@
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { Outlet, createFileRoute, useLocation, useRouter } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 
 import { NishIcon } from "../components/nish/icons";
 import { press } from "../components/nish/Page";
 import { NishSettingsIndex, settingsFromList } from "../components/nish/SettingsIndex";
-import { isArabic } from "../components/nish/text";
+import { isArabic, nishDir } from "../components/nish/text";
 import { NishUpdateSettingsItem } from "../components/nish/update";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { T, useGT, useMessages, Var } from "gt-react";
@@ -165,6 +165,14 @@ function SettingsContentLayout() {
   const navigate = Route.useNavigate();
   const phone = useMediaQuery("(width < 48rem)");
   const onList = pathname === "/settings";
+  // Closing Settings forgets where the reader came from.
+  useEffect(() => () => void (settingsFromList.current = false), []);
+  // Widened while on the phone's list: wide screens have no list, so show General.
+  useEffect(() => {
+    if (!phone && navPathname === "/settings") {
+      void navigate({ to: "/settings/general", replace: true });
+    }
+  }, [phone, navPathname, navigate]);
   const stepBack = () => {
     if (!phone || navPathname === "/settings" || !settingsFromList.current) return false;
     void navigate({ to: "/settings", replace: true, hash: "" });
@@ -175,7 +183,7 @@ function SettingsContentLayout() {
     return (
       <AppRouteModal label={gt`Settings`} onEscape={stepBack}>
         <div data-nish-settings {...contentArea} className="flex min-h-0 flex-1 flex-col">
-          <header className="flex min-h-14 shrink-0 items-center gap-1 px-3 pt-1">
+          <header dir={nishDir} className="flex min-h-14 shrink-0 items-center gap-1 px-3 pt-1">
             <DialogPrimitive.Close
               aria-label={isArabic ? "رجوع" : "Back"}
               // Inside a page opened from the list, Back returns to the list instead.

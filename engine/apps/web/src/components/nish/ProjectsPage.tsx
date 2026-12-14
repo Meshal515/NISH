@@ -83,7 +83,7 @@ export function NishProjectsPage() {
           </button>
         }
       />
-      <label className="flex h-11 items-center gap-3 rounded-[14px] bg-[#151515] px-3 text-muted-foreground focus-within:ring-1 focus-within:ring-foreground/30">
+      <label className="flex h-11 items-center gap-3 rounded-[14px] bg-[var(--nish-surface)] px-3 text-muted-foreground focus-within:ring-1 focus-within:ring-foreground/30">
         <NishIcon name="search" className="size-[19px] shrink-0" />
         <input
           dir="auto"
@@ -95,7 +95,7 @@ export function NishProjectsPage() {
       </label>
       {projects.length === 0 ? (
         <div className="flex flex-col items-center gap-4 py-20 text-center">
-          <NishIcon name="folder" className="size-12 text-[#666666]" />
+          <NishIcon name="folder" className="size-12 text-[var(--nish-faint)]" />
           <p className="text-[17px] font-medium">{t.noProjects}</p>
           <button
             type="button"
@@ -200,7 +200,7 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
             </span>
           </span>
           {isRunning(thread) ? <span className="size-[7px] rounded-full bg-[#8fb89a]" /> : null}
-          <span className="shrink-0 text-xs text-[#666666]">{ago(thread)}</span>
+          <span className="shrink-0 text-xs text-[var(--nish-faint)]">{ago(thread)}</span>
         </button>
       ))}
     </NishPage>

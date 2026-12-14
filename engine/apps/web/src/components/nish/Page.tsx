@@ -3,15 +3,16 @@ import type { ReactNode } from "react";
 
 import { SidebarInset } from "../ui/sidebar";
 import { NishIcon, type NishIconName } from "./icons";
+import { nishDir } from "./text";
 import { shellText as t } from "./textShell";
 
 export const press =
-  "outline-none transition-[background-color,scale] duration-150 active:scale-[0.99] active:bg-[#151515] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-foreground/30";
+  "outline-none transition-[background-color,scale] duration-150 active:scale-[0.99] active:bg-[var(--nish-surface)] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-foreground/30";
 
 /** A NISH screen: one scrolling column that rises softly into place. */
 export function NishPage(props: { children: ReactNode; footer?: ReactNode }) {
   return (
-    <SidebarInset data-nish-page className="h-dvh min-h-0 overflow-hidden bg-background text-foreground">
+    <SidebarInset dir={nishDir} data-nish-page className="h-dvh min-h-0 overflow-hidden bg-background text-foreground">
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-6 duration-300 ease-out animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
         <div className="mx-auto w-full max-w-md">{props.children}</div>
       </div>
@@ -64,7 +65,7 @@ export function NishRow(props: {
       <NishIcon name={props.icon} className="size-5 shrink-0" />
       <span className="min-w-0 flex-1 truncate">{props.label}</span>
       {props.value ? <span className="text-[13px] text-muted-foreground">{props.value}</span> : null}
-      <NishIcon name="fwd" className="size-4 shrink-0 text-[#666666]" />
+      <NishIcon name="fwd" className="size-4 shrink-0 text-[var(--nish-faint)]" />
     </button>
   );
 }
@@ -80,7 +81,7 @@ export function NishComingSoon(props: { icon: NishIconName; name: string; line: 
         <NishIcon name={props.icon} className="size-24 [&>path]:[stroke-width:1]" />
         <h1 className="mt-6 text-[28px] font-semibold">{props.name}</h1>
         <p className="mt-2 text-base text-muted-foreground">{t.comingSoon}</p>
-        <p className="mt-2 text-[13px] text-[#666666]">{props.line}</p>
+        <p className="mt-2 text-[13px] text-[var(--nish-faint)]">{props.line}</p>
       </div>
     </NishPage>
   );

@@ -29,6 +29,7 @@ function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
   return (
     <section
       aria-label={gt`Approval from ${{ title: entry.title }}`}
+      data-nish-approval=""
       className="rounded-lg border border-border bg-background p-3 text-xs"
     >
       <p className="mb-2 font-medium">
@@ -56,7 +57,7 @@ function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
           {fullAccessOverrideExplanation(approval.fullAccessOverride, messages)}
         </p>
       ) : null}
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div data-nish-decide="" className="mt-2 flex flex-wrap gap-2">
         <ComposerPendingApprovalActions
           requestId={approval.requestId}
           isResponding={responding}

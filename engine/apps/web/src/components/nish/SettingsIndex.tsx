@@ -16,7 +16,7 @@ import {
 } from "../settings/useAvailableSettingsSearchItems";
 import { NishIcon, type NishIconName } from "./icons";
 import { NishHead, NishRow, press } from "./Page";
-import { isArabic } from "./text";
+import { isArabic, nishDir } from "./text";
 
 type Entry = readonly [SettingsPath, NishIconName, string, string];
 
@@ -121,8 +121,8 @@ export function NishSettingsIndex() {
       ));
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-8 duration-200 ease-out animate-in fade-in motion-reduce:animate-none">
-      <label className="flex h-11 items-center gap-3 rounded-[14px] bg-[#151515] px-3 text-muted-foreground focus-within:ring-1 focus-within:ring-foreground/30">
+    <div dir={nishDir} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-8 duration-200 ease-out animate-in fade-in motion-reduce:animate-none">
+      <label className="flex h-11 items-center gap-3 rounded-[14px] bg-[var(--nish-surface)] px-3 text-muted-foreground focus-within:ring-1 focus-within:ring-foreground/30">
         <NishIcon name="search" className="size-[19px] shrink-0" />
         <input
           dir="auto"

@@ -68,5 +68,8 @@ const arabic: typeof english = {
 
 export const isArabic = typeof navigator !== "undefined" && navigator.language.startsWith("ar");
 
+/** NISH's own screens mirror for Arabic; upstream screens stay left-to-right for now. */
+export const nishDir = isArabic ? "rtl" : "ltr";
+
 /** NISH's own words, in the phone's language. */
 export const nishText = isArabic ? arabic : english;

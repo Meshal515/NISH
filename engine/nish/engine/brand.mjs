@@ -121,6 +121,15 @@ patch(
 for (const file of textFiles(inRoot("apps/web/src"))) {
   replaceIn(file, [
     ["as T3 threads", "as NISH threads"],
+    ["by T3", "by NISH"],
+    ["T3 storage", "NISH storage"],
+    ["T3 data", "NISH data"],
+    ["T3 processes", "NISH processes"],
+    ["T3 home", "NISH home"],
+    ["T3 desktop", "NISH desktop"],
+    ["T3 tool that", "NISH tool that"],
+    ["T3 team", "engine team"],
+    ["T3 server", "NISH server"],
     ["the T3 team", "the engine team"],
     ["T3 could not ask", "NISH could not ask"],
     ['text-muted-foreground">T3</span>', 'text-muted-foreground">NISH</span>'],

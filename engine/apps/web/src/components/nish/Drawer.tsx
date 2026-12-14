@@ -20,11 +20,12 @@ import {
   useOpenThread,
 } from "./data";
 import { NishIcon, NishLogo, type NishIconName } from "./icons";
+import { nishDir } from "./text";
 import { shellText as t } from "./textShell";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 
-const press = "outline-none transition-[background-color,scale] duration-150 active:scale-[0.98] active:bg-[#202020] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-foreground/30";
+const press = "outline-none transition-[background-color,scale] duration-150 active:scale-[0.98] active:bg-[var(--nish-raised)] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-foreground/30";
 
 function Item(props: {
   icon: NishIconName;
@@ -92,7 +93,7 @@ function ThreadRow({ thread, onOpen }: { thread: EnvironmentThreadShell; onOpen:
       ) : needsYou(thread) ? (
         <span aria-hidden className="size-[7px] shrink-0 rounded-full bg-[#d9a45b]" />
       ) : (
-        <span className="shrink-0 text-xs text-[#666666]">{ago(thread)}</span>
+        <span className="shrink-0 text-xs text-[var(--nish-faint)]">{ago(thread)}</span>
       )}
     </button>
   );
@@ -169,7 +170,7 @@ export function NishDrawer() {
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#0e0e0e] text-foreground">
+    <div dir={nishDir} className="flex h-full min-h-0 flex-col bg-[var(--nish-drawer)] text-foreground">
       <header className="flex shrink-0 items-center gap-2.5 px-5 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2">
         <NishLogo className="h-7" />
         <span className="flex-1 text-[19px] font-semibold">NISH</span>
@@ -189,7 +190,7 @@ export function NishDrawer() {
             close();
             openCommandPalette();
           }}
-          className="mx-1 mb-2 flex h-11 w-[calc(100%-0.5rem)] items-center gap-3 rounded-[14px] bg-[#151515] px-3 text-[15px] text-muted-foreground"
+          className="mx-1 mb-2 flex h-11 w-[calc(100%-0.5rem)] items-center gap-3 rounded-[14px] bg-[var(--nish-surface)] px-3 text-[15px] text-muted-foreground"
         >
           <NishIcon name="search" className="size-[19px]" />
           {t.search}
@@ -208,7 +209,10 @@ export function NishDrawer() {
             ) : null
           }
         />
-        <Fold open={showRunning && running.length > 0}>
+        <Fold open={showRunning}>
+          {running.length === 0 ? (
+            <p className="px-6 py-2 text-[13px] text-muted-foreground">{t.nothingRunning}</p>
+          ) : null}
           {running.map((thread) => (
             <ThreadRow key={threadKey(thread)} thread={thread} onOpen={() => open(thread)} />
           ))}
@@ -235,7 +239,7 @@ export function NishDrawer() {
           <Item small icon="archive" label={t.archived} onClick={() => go("/settings/archived")} />
         </Fold>
 
-        <div className="mx-3 my-3 h-px bg-[#222222]" />
+        <div className="mx-3 my-3 h-px bg-[var(--nish-line)]" />
         <div className="flex items-center ps-3">
           <h2 className="flex-1 text-[15px] font-semibold">{t.projects}</h2>
           <button
@@ -266,7 +270,7 @@ export function NishDrawer() {
           </>
         ) : null}
 
-        <div className="mx-3 my-3 h-px bg-[#222222]" />
+        <div className="mx-3 my-3 h-px bg-[var(--nish-line)]" />
         <h2 className="px-3 pb-1 text-xs text-muted-foreground">{t.recentChats}</h2>
         {threads.length === 0 ? (
           <p className="px-3 py-2 text-sm text-muted-foreground">{t.noChats}</p>
@@ -284,14 +288,14 @@ export function NishDrawer() {
           </button>
         ) : null}
       </div>
-      <footer className="shrink-0 border-t border-[#222222] px-4 pt-2 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+      <footer className="shrink-0 border-t border-[var(--nish-line)] px-4 pt-2 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => go("/nish/account")}
             className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-xl py-1 text-start", press)}
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#202020]">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)]">
               {provider ? (
                 <ProviderInstanceIcon
                   driverKind={provider.driver}

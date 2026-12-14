@@ -23,9 +23,9 @@ export function NishAccountPage() {
       <button
         type="button"
         onClick={go("/settings/providers")}
-        className={`flex w-full items-center gap-3.5 rounded-xl border-b border-[#222222] pb-4 text-start ${press}`}
+        className={`flex w-full items-center gap-3.5 rounded-xl border-b border-[var(--nish-line)] pb-4 text-start ${press}`}
       >
-        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#202020]">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)]">
           {provider ? (
             <ProviderInstanceIcon
               driverKind={provider.driver}
@@ -44,11 +44,12 @@ export function NishAccountPage() {
             {provider ? (provider.auth.email ?? t.currentAccount) : t.noAccount}
           </span>
         </span>
-        <NishIcon name="fwd" className="size-4 text-[#666666]" />
+        <NishIcon name="fwd" className="size-4 text-[var(--nish-faint)]" />
       </button>
 
       <NishHead>{t.agents}</NishHead>
       <NishRow icon="user" label={t.accounts} value={signedIn || undefined} onClick={go("/settings/providers")} />
+      <NishRow icon="server" label={t.models} onClick={go("/settings/providers")} />
       <NishRow icon="usage" label={t.usage} onClick={go("/usage")} />
 
       <NishHead>{t.phone}</NishHead>
