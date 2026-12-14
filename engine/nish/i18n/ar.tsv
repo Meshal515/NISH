@@ -12,7 +12,7 @@ Projects · after your first agent is ready	المشاريع تظهر بعد م�
 Start without an agent	ابدأ بدون وكيل
 Start	ابدأ
 Could not open the link	تعذّر فتح الرابط
-This link has no prompt.	الرابط ما فيه طلب.
+This link has no prompt.	هذا الرابط لا يحتوي طلباً.
 Usage	الاستهلاك
 All environments	كل البيئات
 All providers	كل المزوّدين
@@ -30,7 +30,7 @@ Sort	ترتيب
 Filters	تصفية
 Views	العروض
 All	الكل
-No projects in this workspace	ما فيه مشاريع
+No projects in this workspace	لا توجد مشاريع
 Add project	أضف مشروع
 Merge readiness	جاهزية الدمج
 Blocked on me	ينتظرني
@@ -53,7 +53,7 @@ Project	المشروع
 All projects	كل المشاريع
 Save current view…	احفظ العرض الحالي…
 Issues	المشكلات
-No trackers to read	ما فيه متتبّع
+No trackers to read	لا توجد متتبّعات
 Newest	الأحدث
 Everyone	الجميع
 Assignee	المكلّف
@@ -73,7 +73,7 @@ Navigation entries	عناصر التنقل
 Project grouping	تجميع المشاريع
 Project order	ترتيب المشاريع
 Last user message	آخر رسالة منك
-Working section	قسم «يشتغل الحين»
+Working section	قسم «قيد العمل»
 Confirmations	التأكيدات
 Unpin confirmation	تأكيد إلغاء التثبيت
 Archive confirmation	تأكيد الأرشفة
@@ -139,12 +139,12 @@ Usage limits	حدود الاستهلاك
 Context window	سعة السياق
 Machine load	ضغط الجهاز
 Reset to default	رجّع الافتراضي
-Choose what each thread row shows, and where.	اختر وش يظهر في كل سطر ووين.
+Choose what each thread row shows, and where.	اختر ما يظهر في كل سطر وموضعه.
 Preview	معاينة
 One environment	بيئة وحدة
 Multiple environments	عدة بيئات
 Randomize	عشوائي
-Working	يشتغل
+Working	قيد العمل
 Input	الإدخال
 Done	تم
 Approval	موافقة
@@ -198,7 +198,7 @@ Add project starts in	إضافة المشروع تبدأ من
 Clone into host folders	استنساخ داخل مجلدات المضيف
 New threads	المحادثات الجديدة
 Model	النموذج
-No providers available	ما فيه مزوّد جاهز
+No providers available	لا يوجد مزوّد جاهز
 Fallback model	النموذج الاحتياطي
 Permissions	الصلاحيات
 Full access	وصول كامل
@@ -208,9 +208,9 @@ Snooze	التأجيل
 Snooze options	خيارات التأجيل
 Today	اليوم
 This evening	الليلة
-Tomorrow	بكرة
+Tomorrow	غداً
 Monday	الاثنين
-Next week	الأسبوع الجاي
+Next week	الأسبوع القادم
 Add option	أضف خيار
 Resume after usage limits	كمّل بعد انتهاء الحدود
 Snooze until limits reset	أجّل إلى تجدد الحدود
@@ -218,11 +218,11 @@ Auto-settle	الإنهاء التلقائي
 Auto-settle merged threads	أنهِ المدموجة تلقائيًا
 Auto-settle inactive threads	أنهِ الخاملة تلقائيًا
 Days of inactivity before auto-settle	أيام الخمول قبل الإنهاء
-Keep threads with a PR	أبقِ اللي لها طلب دمج
+Keep threads with a PR	أبقِ المحادثات المرتبطة بطلب دمج
 Text generation	توليد النصوص
 Text generation model	نموذج توليد النصوص
 Unavailable	غير متاح
-Suggest next prompt	اقترح الرسالة الجاية
+Suggest next prompt	اقترح الرسالة التالية
 Inherits	يرث
 Default	الافتراضي
 Empty	فاضي
@@ -230,7 +230,7 @@ Automatic	تلقائي
 Voice	الصوت
 Transcription	تحويل الكلام لنص
 Transcribe with	التحويل عبر
-Where your speech is turned into text.	وين يتحول كلامك لنص.
+Where your speech is turned into text.	المكان الذي يتحول فيه كلامك إلى نص.
 Not set	غير محدد
 Your dictionary	قاموسك
 Add	أضف
@@ -266,7 +266,7 @@ Display name	الاسم
 Usage access	الوصول للاستهلاك
 Reads its session history.	يقرأ سجل الجلسات.
 Setup	الإعداد
-Device that runs this provider.	الجهاز اللي يشغّل المزوّد.
+Device that runs this provider.	الجهاز الذي يشغّل المزوّد.
 Runtime	التشغيل
 Installed.	مثبّت.
 Account	الحساب
@@ -282,10 +282,10 @@ No models reported for this provider yet.	ما وصلت نماذج من هذا �
 Usage providers	مصادر الاستهلاك
 Add hub	أضف مركز
 Add HTTP source	أضف مصدر HTTP
-No usage sources configured.	ما فيه مصادر استهلاك.
+No usage sources configured.	لا توجد مصادر استهلاك.
 Text generators	مولّدات النصوص
 Add generator	أضف مولّد
-No text generators yet	ما فيه مولّدات
+No text generators yet	لا توجد مولّدات نصوص بعد
 Health check interval	فترة فحص الحالة
 Compact idle threads	ضغط المحادثات الخاملة
 When you return	عند رجوعك
@@ -295,13 +295,13 @@ API key	مفتاح API
 Tools	الأدوات
 MCP servers	خوادم MCP
 Add server	أضف خادم
-No MCP servers	ما فيه خوادم MCP
+No MCP servers	لا توجد خوادم MCP
 Found in your agents	موجودة عند وكلائك
 Projects	المشاريع
 Choose a project	اختر مشروع
 Import projects and their threads	استورد المشاريع ومحادثاتها
 Default actions	الأوامر الافتراضية
-No actions configured.	ما فيه أوامر.
+No actions configured.	لا توجد أوامر.
 Add action	أضف أمر
 Source control & issues	التحكم بالكود والمشكلات
 Automatically pull	سحب تلقائي
@@ -345,7 +345,7 @@ Red & green (default)	أحمر وأخضر (الافتراضي)
 Blue & orange	أزرق وبرتقالي
 Scheduled tasks	المهام المجدولة
 New task	مهمة جديدة
-No scheduled tasks yet	ما فيه مهام مجدولة
+No scheduled tasks yet	لا توجد مهام مجدولة بعد
 Start from an example	ابدأ من مثال
 Daily at 02:00	يوميًا 02:00
 Nightly dependency check	فحص ليلي للمكتبات
@@ -360,10 +360,10 @@ In its workspace	في مساحتها
 As a thread	كمحادثة
 Environments	البيئات
 Add environment	أضف بيئة
-No saved remote environments	ما فيه بيئات بعيدة
+No saved remote environments	لا توجد بيئات بعيدة محفوظة
 Linked environments	البيئات المربوطة
 Link	اربط
-No linked environments	ما فيه بيئات مربوطة
+No linked environments	لا توجد بيئات مربوطة
 Add Environment	أضف بيئة
 Pair another environment to this client.	اقرن بيئة ثانية بهذا الجهاز.
 Remote link	رابط بعيد
@@ -371,7 +371,7 @@ Enter a backend host and pairing code.	أدخل العنوان ورمز الاق
 Host	المضيف
 Pairing code	رمز الاقتران
 Address	العنوان
-What agents here may do there	وش يقدر الوكلاء هنا يسوون هناك
+What agents here may do there	ما يمكن للوكلاء هنا فعله هناك
 Supervised	بإشراف
 Ask before commands and file changes.	يسأل قبل الأوامر وتعديل الملفات.
 Cancel	إلغاء
@@ -416,7 +416,7 @@ Icon	أيقونة
 Rename…	إعادة تسمية…
 Create pairing link	أنشئ رابط اقتران
 Client label (optional)	اسم الجهاز (اختياري)
-Limit what the paired client can do.	حدّد وش يقدر الجهاز المقترن يسوي.
+Limit what the paired client can do.	حدّد ما يمكن للجهاز المقترن فعله.
 Read only	قراءة فقط
 Standard	عادي
 View environment	عرض البيئة
@@ -438,11 +438,11 @@ Provider update checks	فحص تحديثات المزوّدين
 Continue threads after restarts	كمّل المحادثات بعد إعادة التشغيل
 Background activity	النشاط بالخلفية
 Balanced	متوازن
-Keep awake while agents work	خلّ الجهاز صاحي والوكيل يشتغل
+Keep awake while agents work	أبقِ الجهاز مستيقظاً أثناء عمل الوكلاء
 Artifacts and logs	الملفات والسجلات
 Delete old browser artifacts	احذف ملفات المتصفح القديمة
 Delete old rotated logs	احذف السجلات القديمة
-Delete now	احذف الحين
+Delete now	احذف الآن
 Turn on a cleanup rule to use this.	فعّل قاعدة تنظيف أول.
 Last run	آخر تشغيل
 Diagnostics	التشخيص
@@ -458,7 +458,7 @@ Go back	رجوع
 I understand	فاهم
 Agent feedback	ملاحظات الوكيل
 Archive	الأرشيف
-No archived threads	ما فيه محادثات مؤرشفة
+No archived threads	لا توجد محادثات مؤرشفة
 Archive a thread	أرشف محادثة
 From its menu in the sidebar.	من قائمتها في الجانب.
 Settled threads	المحادثات المنتهية
@@ -472,7 +472,7 @@ URL	الرابط
 Arguments, one per line	الوسائط، كل وحدة بسطر
 Environment variables	متغيرات البيئة
 Add words, separated by commas	أضف كلمات، وافصلها بفاصلة
-Add a project, and the pull requests from its repository appear here.	أضف مشروع، وتطلع هنا طلبات الدمج من مستودعه.
+Add a project, and the pull requests from its repository appear here.	أضف مشروعاً، وتظهر هنا طلبات الدمج من مستودعه.
 Search pull requests, or label:bug	ابحث في طلبات الدمج
 Search issues	ابحث في المشاكل
 Add a project whose remote is on a supported tracker.	أضف مشروع مستودعه على خدمة تتبع مدعومة.
@@ -487,11 +487,11 @@ iPhone and iPad	آيفون وآيباد
 Shadow home path	مسار المجلد الظل
 Model preferences and custom models are saved on the selected environment and shared across connected devices.	تفضيلات النماذج تنحفظ على الجهاز المختار وتنتقل لأجهزتك المتصلة.
 Only available in the desktop app.	متوفر في تطبيق الكمبيوتر بس.
-Choose a project to manage its name, icon, checkouts and actions.	اختر مشروع عشان تعدل اسمه وأيقونته وأوامره.
+Choose a project to manage its name, icon, checkouts and actions.	اختر مشروعاً لتعديل اسمه وأيقونته ونسخه وأوامره.
 Inherited by every project on this environment unless overridden.	تنطبق على كل المشاريع إلا لو غيرتها لمشروع.
 Add a Bitbucket token in Settings → Source control & issues.	أضف رمز Bitbucket من الإعدادات ← التحكم بالكود.
-Not connected. Add your personal API key to list its issues.	غير مربوط. أضف مفتاح API عشان تطلع المشاكل.
-Not connected. Add your API token to list its issues.	غير مربوط. أضف رمز API عشان تطلع المشاكل.
+Not connected. Add your personal API key to list its issues.	غير مربوط. أضف مفتاح API الخاص بك لعرض المشاكل.
+Not connected. Add your API token to list its issues.	غير مربوط. أضف رمز API الخاص بك لعرض المشاكل.
 Squash and merge	ضغط ودمج
 Rebase and merge	إعادة ترتيب ودمج
 Merge	دمج
@@ -499,14 +499,14 @@ No prefix	بدون بادئة
 Custom instructions	تعليمات خاصة
 Semantic prefix	بادئة حسب النوع
 Open subagents, pull requests, and changes panels proactively	افتح لوحات الوكلاء والتغييرات تلقائيًا
-Rerun the flaky suite and report tests that failed twice.	أعد الاختبارات المتذبذبة وعلمني باللي فشل مرتين.
+Rerun the flaky suite and report tests that failed twice.	أعد تشغيل الاختبارات المتذبذبة وأبلغ عمّا فشل مرتين.
 Update outdated dependencies and open a PR if tests pass.	حدّث المكتبات القديمة وافتح طلب دمج إذا نجحت الاختبارات.
 Label and summarize issues opened since yesterday.	صنف ولخص المشاكل المفتوحة من أمس.
-A task runs a prompt on a schedule, in a project checkout or a new worktree, and shows up in the sidebar as a thread when it runs.	المهمة تشغل طلبك بموعد محدد وتطلع لك كمحادثة.
+A task runs a prompt on a schedule, in a project checkout or a new worktree, and shows up in the sidebar as a thread when it runs.	تنفّذ المهمة طلبك في موعد محدد، في المشروع أو في نسخة عمل جديدة، وتظهر محادثةً في القائمة الجانبية عند تشغيلها.
 The task starts at its time as long as the environment is running.	تبدأ بموعدها إذا كان التطبيق شغال.
-It lands in the sidebar as a thread, like any other run.	تطلع في محادثاتك مثل أي محادثة.
-A project checkout or a fresh worktree, with the model you chose.	في المشروع أو نسخة عمل جديدة، بالنموذج اللي تختاره.
-Click “Add environment” to pair another environment.	اضغط «إضافة» عشان تربط جهاز ثاني.
+It lands in the sidebar as a thread, like any other run.	تظهر في القائمة الجانبية مثل أي محادثة.
+A project checkout or a fresh worktree, with the model you chose.	في المشروع أو نسخة عمل جديدة، بالنموذج الذي تختاره.
+Click “Add environment” to pair another environment.	اضغط «إضافة بيئة» لربط جهاز آخر.
 Paste a full pairing URL here to fill both fields automatically.	الصق رابط الربط كامل ويتعبى الحقلين.
 From Sharing & access there, or t3 pair	من صفحة المشاركة في الجهاز الثاني
 Simulators and emulators installed on this environment's machine.	المحاكيات المثبتة على الجهاز.
@@ -527,10 +527,10 @@ Open browser previews and host browser automation.	يفتح المعاينة و�
 Terminal commands can read or change files within the server account’s permissions.	أوامر الطرفية تقدر تقرأ وتعدل الملفات.
 Battery saver	توفير البطارية
 Performance	الأداء
-Turn on only what you want to try. You can turn any of them off here later.	شغل اللي تبي تجربه بس، وتقدر تطفيه بعدين.
+Turn on only what you want to try. You can turn any of them off here later.	فعّل ما تريد تجربته فقط، ويمكنك إيقافه هنا لاحقاً.
 Everything in Labs is still being built. Features here can change, break, or go away in any update, and some act on your threads and machines.	ميزات تحت التطوير، ممكن تتغير أو تخرب.
-Threads you archive stay here and can be restored at any time.	المحادثات المؤرشفة تقدر ترجعها متى ما تبي.
-What should we work on?	وش نشتغل عليه؟
+Threads you archive stay here and can be restored at any time.	تبقى المحادثات المؤرشفة هنا ويمكنك استعادتها متى شئت.
+What should we work on?	على ماذا نعمل؟
 Start without a project	ابدأ بدون مشروع
 Add a project, or start without one.	أضف مشروع، أو ابدأ بدونه.
 # Screens reachable on the phone: chat, thread menus, providers, settings, usage.

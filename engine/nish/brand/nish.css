@@ -582,6 +582,10 @@ button[data-nish~="you-avatar"]::after {
   [data-chat-header]:has([data-nish-topbar]) {
     padding-inline: 0;
   }
+  /* the title's desktop-controls space would push it over the menu button */
+  [data-nish-topbar] div:has(> nav) {
+    padding-inline: 0;
+  }
   [data-nish-hero] {
     justify-content: flex-end;
   }

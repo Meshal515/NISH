@@ -1,3 +1,4 @@
+import { isArabic } from "./components/nish/text";
 import type { ThreadStructure, ThreadStructureRuntime } from "@t3tools/client-runtime/state/shell";
 import { msg, plural, part } from "gt-react";
 import { resolveThreadWorkingStartedAt } from "@t3tools/client-runtime/state/models";
@@ -561,7 +562,9 @@ function projectedWorkEntry(
         item.steps.find((step) => step.status === "pending");
       return {
         ...common,
-        label: current
+        label: isArabic
+          ? `المهام ${done}/${item.steps.length}${current ? ` · ${current.text}` : ""}`
+          : current
           ? resolve(
               msg`Tasks ${{ done }}/${{ total: item.steps.length }} · ${{ current: current.text }}`,
             )
