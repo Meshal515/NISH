@@ -1,0 +1,58 @@
+# Publishes the APK of a "NISH app" run that already passed every test, without building again: for when only the
+# release step failed. Refuses a run whose engine, apk, linux, emulator or upgrade job did not succeed.
+name: NISH publish tested build
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "The NISH app run whose APK to publish"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ inputs.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: tools/nish
+          persist-credentials: false
+      - name: Every test of that run passed
+        run: |
+          set -eu
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::run_id must be a number"; exit 1; }
+          name=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq .name)
+          branch=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq .head_branch)
+          [ "$name" = "NISH app" ] || { echo "::error::run $RUN is '$name', not NISH app"; exit 1; }
+          [ "$branch" = redesign ] || { echo "::error::only NISH Beta builds from redesign are published here"; exit 1; }
+          gh api "repos/$GH_REPO/actions/runs/$RUN/jobs" --jq '.jobs[] | "\(.name) \(.conclusion)"' | tee jobs.txt
+          for j in engine apk linux emulator upgrade; do
+            grep -qx "$j success" jobs.txt || { echo "::error::job $j of run $RUN did not succeed"; exit 1; }
+          done
+          echo "SHA=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq .head_sha)" >> "$GITHUB_ENV"
+          echo "NUM=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq .run_number)" >> "$GITHUB_ENV"
+      - name: The tested APK, checked again
+        run: |
+          set -eu
+          gh run download "$RUN" -n apk -D out
+          rm -f out/*.sha256
+          case "$(ls out/*.apk)" in *TEST-KEY*) echo "::error::a test-key APK is never published"; exit 1 ;; esac
+          tools/nish/check-apk.sh out/*.apk --package app.nish.hub.beta
+          (cd out && for f in *.apk; do sha256sum "$f" > "$f.sha256"; done; cat ./*.sha256)
+      - name: Publish
+        run: |
+          set -eu
+          gh release create "beta-$NUM" out/*.apk out/*.sha256 -R "$GH_REPO" --target "$SHA" --prerelease \
+            --title "NISH Beta 1.0.$NUM" --notes-file tools/nish/whats-new-beta.md
+          gh release view "beta-$NUM" -R "$GH_REPO" --json url,assets --jq '.url, (.assets[] | .url)'
