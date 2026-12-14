@@ -1,0 +1,22 @@
+# One-off: put build 1.0.28's APK on a draft release (only the repository's owner sees it). Removed right after.
+name: NISH draft
+on:
+  push:
+    branches: [redesign]
+    paths: [.github/workflows/nish-draft.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          gh run download 49342310744 -n apk -D out
+          unzip -tq out/*.apk
+          sha256sum out/*.apk
+          gh release create nish-beta-1.0.28 out/*.apk --draft --prerelease --target "$GITHUB_SHA" \
+            --title "NISH Beta 1.0.28 (test)" --notes "Draft test build from the redesign branch. Not a release."
