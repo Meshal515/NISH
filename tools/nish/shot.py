@@ -141,7 +141,7 @@ with sync_playwright() as p:
     def home():
         """The composer; "Start" gets past the first-run page when no agent counts as ready."""
         go("/")
-        start = page.get_by_role("button", name="Start", exact=True)
+        start = page.get_by_role("button", name=re.compile("^(Start|ابدأ)$"))
         if start.count():
             start.first.click(timeout=2000)
             page.wait_for_timeout(1500)

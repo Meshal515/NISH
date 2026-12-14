@@ -4,12 +4,18 @@ import {
   isManagedDriverAllowed,
   type EnvironmentId,
   type ProviderInstanceId,
+  type ServerProvider,
 } from "@t3tools/contracts";
 import { resolveProviderInstanceDisplayName as agentName } from "@t3tools/client-runtime/state/provider-instance-display";
 import { useEffect, useState } from "react";
 
 import { completeOnboarding } from "../../onboarding/firstRun";
-import { groupWelcomeAgents, welcomeAgentState } from "../../onboarding/welcomePage.logic";
+import {
+  groupWelcomeAgents,
+  turnedOnInstance,
+  welcomeAgentState,
+} from "../../onboarding/welcomePage.logic";
+import { usePersistEnvironmentProviderInstanceMutation } from "../../hooks/useSettings";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
@@ -34,6 +40,21 @@ export function NishSetupPage(props: {
   const refresh = useAtomCommand(serverEnvironment.refreshProviders, { reportFailure: false });
   const [open, setOpen] = useState<ProviderInstanceId | null>(props.openInstanceId ?? null);
   const [leaving, setLeaving] = useState(false);
+  const persist = usePersistEnvironmentProviderInstanceMutation(environmentId);
+  const turnOn = async (provider: ServerProvider) => {
+    if (!config) return;
+    const instance = config.settings.providerInstances[provider.instanceId] ?? {
+      driver: provider.driver,
+    };
+    const result = await persist({
+      operation: "upsert",
+      instanceId: provider.instanceId,
+      instance: turnedOnInstance(instance),
+    });
+    if (result._tag === "Success") {
+      void refresh({ environmentId, input: { instanceId: provider.instanceId } });
+    }
+  };
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- asks the environment for fresh sign-in states on arrival
   useEffect(() => {
@@ -116,7 +137,14 @@ export function NishSetupPage(props: {
             done={ready}
             open={isOpen}
             onToggle={(next) => setOpen(next ? provider.instanceId : null)}
-            action={!ready && state !== "checking" && canSignIn && !isOpen ? t("اربط", "Connect") : undefined}
+            action={
+              state === "disabled"
+                ? t("شغّل", "Turn on")
+                : !ready && state !== "checking" && canSignIn && !isOpen
+                  ? t("اربط", "Connect")
+                  : undefined
+            }
+            onAction={state === "disabled" ? () => void turnOn(provider) : undefined}
           >
             {isOpen ? (
               canSignIn ? (

@@ -98,7 +98,7 @@ export function NishFold(props: {
   done?: boolean;
   open: boolean;
   onToggle: (open: boolean) => void;
-  onAction?: () => void;
+  onAction?: (() => void) | undefined;
   children?: ReactNode;
 }) {
   const id = useId();
