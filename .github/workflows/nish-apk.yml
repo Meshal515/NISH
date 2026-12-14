@@ -2,7 +2,7 @@ name: NISH app
 
 on:
   push:
-    branches: [main]
+    branches: [main, monorepo]
     # Only what goes into the app publishes a new one: notes and repository files don't.
     # (Skills and the agents' instructions are .md files too, but they ship inside the APK.)
     paths:
@@ -13,6 +13,10 @@ on:
       - "!LICENSE*"
       - "!.github/**"
       - "!.gitignore"
+      - "!engine/*.md"
+      - "!engine/**/README.md"
+      - "!engine/docs/**"
+      - "!engine/.github/**"
   workflow_dispatch:
 
 permissions:
@@ -23,18 +27,49 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # NISH's engine, from engine/ (T3 Code plus NISH's changes), built for the phone's Alpine Linux
   engine:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
     outputs:
-      tag: ${{ steps.pick.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    defaults:
+      run:
+        working-directory: engine
     steps:
-      - id: pick
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - id: version
+        run: echo "version=engine-$(git rev-parse --short HEAD:engine)" >> "$GITHUB_OUTPUT"
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
         env:
-          GH_TOKEN: ${{ github.token }}
+          VP_DOWNLOAD_TIMEOUT: "120"
+        with:
+          node-version-file: engine/package.json
+          cache: false
+          run-install: false
+      - name: Install what the engine needs
+        run: vp install --filter=t3... --filter=@t3tools/web... --filter=@t3tools/scripts...
+      - name: Put NISH's name and mark on the web screen
+        run: node nish/engine/brand.mjs
+      - name: Build the engine and its web screen
+        run: vp run --filter t3 build
+      - name: Lay out the engine
+        run: node nish/engine/stage.mjs "$RUNNER_TEMP/stage"
+      - name: Add the native parts inside Alpine
         run: |
-          tag=$(gh release list -R Meshal515/t3code. --limit 30 --json tagName --jq '[.[].tagName | select(startswith("engine-"))] | sort_by(ltrimstr("engine-") | tonumber) | last')
-          echo "engine: $tag"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/out"
+          docker run --rm -v "$RUNNER_TEMP/stage:/stage" -v "$RUNNER_TEMP/out:/out" \
+            -v "$PWD/nish/engine:/nish:ro" alpine:3.24 sh /nish/alpine-build.sh
+      - name: Start it in a clean Alpine
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/out:/out:ro" -v "$PWD/nish/engine:/nish:ro" \
+            alpine:3.24 sh /nish/alpine-test.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: engine
+          path: ${{ runner.temp }}/out/nish-engine.tar.gz
+          compression-level: 0
+          retention-days: 7
 
   # the phone's own setup, on the same Linux and processor
   linux:
@@ -45,10 +80,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           submodules: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine
+          path: ${{ runner.temp }}/engine
       - name: Pack the engine and skills
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: tools/nish/pack.sh "${{ needs.engine.outputs.tag }}"
+        run: tools/nish/pack.sh "$RUNNER_TEMP/engine/nish-engine.tar.gz" "${{ needs.engine.outputs.version }}"
       - name: Install what proot needs, and a browser
         run: |
           sudo apt-get update -q
@@ -87,10 +124,12 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" > /dev/null
           ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" native/build.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine
+          path: ${{ runner.temp }}/engine
       - name: Pack the engine and skills
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: tools/nish/pack.sh "${{ needs.engine.outputs.tag }}"
+        run: tools/nish/pack.sh "$RUNNER_TEMP/engine/nish-engine.tar.gz" "${{ needs.engine.outputs.version }}"
       - name: Signing key
         id: key
         env:
@@ -158,7 +197,7 @@ jobs:
   release:
     needs: [engine, apk, linux, emulator]
     # only an APK signed with the lasting key: the next one can then install over it
-    if: needs.apk.outputs.permanent == 'true'
+    if: needs.apk.outputs.permanent == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -171,4 +210,4 @@ jobs:
         run: |
           gh release create "app-${{ github.run_number }}" out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "NISH 1.0.${{ github.run_number }}" \
-            --notes "Passed: phone setup on Alpine arm64, install and phone tools on an Android emulator. Engine ${{ needs.engine.outputs.tag }}. Not yet tried on a physical phone."
+            --notes "Passed: phone setup on Alpine arm64, install and phone tools on an Android emulator. Built from this repository alone (${{ needs.engine.outputs.version }}). Not yet tried on a physical phone."

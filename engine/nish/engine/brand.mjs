@@ -49,7 +49,7 @@ const links = [
     "https://github.com/pingdotgg/t3code/issues/new",
     "https://github.com/Meshal515/NISH/issues/new",
   ],
-  ["pingdotgg/t3code/blob/main/", "Meshal515/t3code./blob/nish/"],
+  ["pingdotgg/t3code/blob/main/", "Meshal515/NISH/blob/main/engine/"],
   ["pingdotgg/t3code", "Meshal515/NISH"],
 ];
 for (const file of textFiles(inRoot("apps/web/src"))) replaceIn(file, links);
