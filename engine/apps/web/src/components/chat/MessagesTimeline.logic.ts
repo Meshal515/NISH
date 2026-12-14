@@ -1512,7 +1512,7 @@ function deriveTurnFolds(input: {
     const { resolve } = input;
     const duration = elapsedMs !== null ? formatDuration(elapsedMs, resolve) : null;
     const label = isArabic
-      ? `${isStoppedTurn ? "أوقفت الرد" : "انتهى العمل"}${duration ? ` بعد ${duration}` : ""}`
+      ? `${isStoppedTurn ? "أوقفت الرد" : "انتهى العمل"}${duration ? ` بعد \u2068${duration}\u2069` : ""}`
       : isStoppedTurn
       ? duration
         ? resolve(msg`You stopped after ${{ duration }}`)

@@ -10,7 +10,7 @@ import { applyRestoredWebSettings } from "./webSettings";
 const TABS: ReadonlyArray<{ to: string; icon: NishIconName; en: string; ar: string }> = [
   { to: "/", icon: "home", en: "Home", ar: "الرئيسية" },
   { to: "/nish/projects", icon: "folder", en: "Projects", ar: "المشاريع" },
-  { to: "/nish/vault", icon: "vault", en: "Vault", ar: "Vault" },
+  { to: "/nish/vault", icon: "vault", en: "Vault", ar: "الخزنة" },
   { to: "/nish/account", icon: "user", en: "Account", ar: "الحساب" },
 ];
 
