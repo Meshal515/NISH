@@ -17,7 +17,8 @@ under() {
 
 list() {
   for p in projects .nish/data/worktrees .nish/data/workflows "$U/attachments" "$U/themes" \
-    .claude/projects .codex/sessions .nish/accounts/*/projects .nish/accounts/*/sessions; do
+    .claude/projects .codex/sessions .nish/accounts/*/projects .nish/accounts/*/sessions \
+    "$U"/providers/antigravity/*/antigravity-acp/conversations "$U"/providers/antigravity/*/antigravity-acp/brain; do
     under "$p"
   done
   for p in "$U"/statev2.sqlite* "$U/settings.json" "$U/keybindings.json" "$U/environment-id" "$U/nish-web.json" \
@@ -38,7 +39,7 @@ case ${1:-} in
   restore)
     tar -tzf "$2" > "$work"
     if grep -qE '(^/|(^|/)\.\.(/|$))' "$work"; then echo "bad path in the backup" >&2; exit 2; fi
-    if grep -qvE '^(projects/|\.nish/data/(userdata/(statev2\.sqlite|settings\.json|keybindings\.json|environment-id|nish-web\.json|attachments/|themes/)|worktrees/|workflows/)|\.nish/accounts/[^/]+/(projects/|sessions/|history\.jsonl)|\.claude/projects/|\.codex/sessions/)' "$work"; then
+    if grep -qvE '^(projects/|\.nish/data/(userdata/(statev2\.sqlite|settings\.json|keybindings\.json|environment-id|nish-web\.json|attachments/|themes/|providers/antigravity/[^/]+/antigravity-acp/(conversations|brain)/)|worktrees/|workflows/)|\.nish/accounts/[^/]+/(projects/|sessions/|history\.jsonl)|\.claude/projects/|\.codex/sessions/)' "$work"; then
       echo "unexpected file in the backup" >&2
       exit 2
     fi

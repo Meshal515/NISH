@@ -104,13 +104,20 @@ echo kept > "$r/projects/مشروع ثاني/b c.txt"
 echo session > "$r/.nish/accounts/claude-1/projects/p/s.jsonl"
 echo SECRET > "$r/.nish/accounts/claude-1/.credentials.json"
 echo SECRET > "$r/.nish/accounts/codex-1/auth.json"
+ag=$r/.nish/data/userdata/providers/antigravity/k1/antigravity-acp
+mkdir -p "$ag/conversations" "$ag/brain/s1"
+echo session > "$ag/conversations/s1.db"
+echo session > "$ag/brain/s1/notes"
+echo SECRET > "$ag/acp_token.json"
 in_linux /bin/sh -c 'sh /root/.nish/bin/backup.sh pack > /tmp/backup.tgz'
 in_linux tar -tzf /tmp/backup.tgz > "$work/backup.list"
 for want in projects/demo/a.txt .nish/data/userdata/statev2.sqlite .nish/data/userdata/settings.json \
-  .nish/accounts/claude-1/projects/p/s.jsonl; do
+  .nish/accounts/claude-1/projects/p/s.jsonl \
+  .nish/data/userdata/providers/antigravity/k1/antigravity-acp/conversations/s1.db \
+  .nish/data/userdata/providers/antigravity/k1/antigravity-acp/brain/s1/notes; do
   grep -qxF "$want" "$work/backup.list" || { echo "not in the backup: $want"; cat "$work/backup.list"; exit 1; }
 done
-if grep -qE 'node_modules|credentials|auth\.json|secrets/|phone\.token|ready\.key' "$work/backup.list"; then
+if grep -qE 'node_modules|credentials|acp_token|auth\.json|secrets/|phone\.token|ready\.key' "$work/backup.list"; then
   echo "something that must stay out is in the backup"; exit 1
 fi
 rm -rf "$r/projects/demo" "$r/projects/مشروع ثاني" "$r/.nish/data/userdata/statev2.sqlite" "$r/.nish/data/userdata/secrets"
