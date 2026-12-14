@@ -137,14 +137,14 @@ final class Backup {
                 if (!ocMade.renameTo(ocLinux)) copyFile(ocMade, ocLinux);
             } else if (oc.contains("OC_LEFT_OUT") || oc.contains("[timed out")) {
                 opencodeLeftOut = true;
-                android.util.Log.w("Buddy", "backup: OpenCode's database left out: " + oc);
+                android.util.Log.w("NISH", "backup: OpenCode's database left out: " + oc);
             }
             ocMade.delete();
         }
         File prefsDir = new File(c.getApplicationInfo().dataDir, "shared_prefs");
         try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(tmp))) {
             z.putNextEntry(new ZipEntry("buddy-backup.txt"));
-            z.write(("Buddy " + BuildInfo.VERSION + " backup\n").getBytes());
+            z.write(("NISH " + BuildInfo.VERSION + " backup\n").getBytes());
             for (String p : PREFS) {
                 File f = new File(prefsDir, p + ".xml");
                 if (!f.isFile()) continue;
@@ -172,7 +172,7 @@ final class Backup {
         }
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
-        v.put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/Buddy");
+        v.put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/NISH");
         v.put(MediaStore.MediaColumns.MIME_TYPE, "application/zip");
         Uri u = c.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
         if (u == null) throw new Exception("Couldn't write to Downloads.");
@@ -272,7 +272,7 @@ final class Backup {
             if (out.contains("OC_KEPT")) {
                 opencodeLeftOut = true;
                 opencodeNoNode = out.contains("OC_NO_NODE");
-                android.util.Log.w("Buddy", "restore: OpenCode's database stayed this phone's: " + out);
+                android.util.Log.w("NISH", "restore: OpenCode's database stayed this phone's: " + out);
             }
         }
         File att = new File(staging, "files/attachments");

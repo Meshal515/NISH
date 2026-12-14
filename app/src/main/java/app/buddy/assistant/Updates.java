@@ -38,11 +38,11 @@ import static app.buddy.assistant.Ui.*;
  * notification (Settings → Update notices), and the sheet that notification opens.
  */
 public final class Updates extends BroadcastReceiver {
-    static final String REPO = "https://github.com/ghorbelhamdi/buddy-android";
+    static final String REPO = "https://github.com/Meshal515/NISH";
     /** For the agent (update_buddy), so English; the sheet shows R.string.update_failed_manual instead. */
     static final String MANUAL = "You can also get it at " + REPO + "/releases/latest (buddy.apk), or with Obtainium "
             + "for automatic updates (see " + REPO + "#updating).";
-    private static final String API = "https://api.github.com/repos/ghorbelhamdi/buddy-android/releases/latest";
+    private static final String API = "https://api.github.com/repos/Meshal515/NISH/releases/latest";
     private static final String CHANNEL = "updates", ACTION_MUTE = "app.buddy.assistant.MUTE_UPDATES";
     private static final int ID = 3;
     private static final long DAY = 24 * 3600_000L;
@@ -111,7 +111,7 @@ public final class Updates extends BroadcastReceiver {
         android.content.pm.PackageInfo pi = c.getPackageManager().getPackageArchiveInfo(out.getPath(), 0);
         if (pi == null || !c.getPackageName().equals(pi.packageName) || pi.getLongVersionCode() <= BuildInfo.VERSION_CODE) {
             return user ? c.getString(R.string.update_error_not_newer)
-                    : "The downloaded file isn't a newer Buddy, so it wasn't opened.";
+                    : "The downloaded file isn't a newer NISH, so it wasn't opened.";
         }
         // the user's own tap on Update, and they chose installs without Android's dialog: the helper installs it and
         // opens Buddy again. That only comes back when it didn't install; Android's installer is then the way, as ever.

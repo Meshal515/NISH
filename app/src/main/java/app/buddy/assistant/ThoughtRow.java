@@ -63,7 +63,7 @@ final class ThoughtRow {
         view.setOnLongClickListener(v -> {
             String t = msg.thought == null ? "" : msg.thought;
             if (t.isEmpty()) return false;
-            c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Buddy", t));
+            c.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("NISH", t));
             if (copied != null) copied.run();
             return true;
         });

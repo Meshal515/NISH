@@ -83,7 +83,7 @@ final class OnPhone {
                     "675cff42a74c774d6cb76f76d8eacb49b48c9b93", "gemma-4-E2B_q4_0-it.gguf", 3349516256L,
                     "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634", "Apache-2.0",
                     R.string.onphone_note_gemma_e2b, CONTEXT),
-            new Model("gemma-4-e2b-buddy", "Gemma 4 E2B Buddy", "ghorbelhamdi/gemma-4-E2B-buddy-GGUF",
+            new Model("gemma-4-e2b-buddy", "Gemma 4 E2B NISH", "ghorbelhamdi/gemma-4-E2B-buddy-GGUF",
                     "6237eb0d49ab9569a09357b4e709ae4ca2ed7aac", "gemma-4-E2B-buddy-Q6_K.gguf", 3829835456L,
                     "fde0fabf9b595f32952dc02e6a2906a192e7c7e4e64e1e5ff0a4dc07ab5e146b", "Apache-2.0",
                     R.string.onphone_note_gemma_e2b_buddy, CONTEXT),
@@ -394,7 +394,7 @@ final class OnPhone {
             }
             Providers.save(c, p, key);
         } catch (Exception e) {
-            android.util.Log.w("Buddy", "onphone sync", e);
+            android.util.Log.w("NISH", "onphone sync", e);
         }
     }
 
@@ -568,7 +568,7 @@ final class OnPhone {
         }
         Model m = model(modelId);
         if (m == null) return "No model \"" + modelId + "\" on this phone.";
-        if (!downloaded(c, m)) return m.name + " isn't downloaded. Download it again in Buddy's Settings → Models on this phone.";
+        if (!downloaded(c, m)) return m.name + " isn't downloaded. Download it again in NISH's Settings → Models on this phone.";
         // running with it: used as it is (a health check can be slow while it answers another request)
         if (proc != null && proc.isAlive() && m.id.equals(running)) return null;
         // another model is answering another chat: that answer finishes first (requests waiting for this lock

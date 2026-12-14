@@ -121,7 +121,10 @@ public final class NishHubActivity extends Activity {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         }));
         page.addView(button(getString(R.string.nish_terminal), v -> start(new Intent(this, TerminalActivity.class))));
-        page.addView(button(getString(R.string.nish_advanced), v -> start(new Intent(this, MainActivity.class))));
+        // the licences of what NISH is built from ask to be named where it is used
+        TextView about = text("NISH " + BuildInfo.VERSION + " · " + getString(R.string.nish_credits), 11, NishActivity.MUTED);
+        about.setPadding(0, dp(28), 0, 0);
+        page.addView(about);
     }
 
     /** Android greys the switch out for apps installed from a file until "Allow restricted settings": say how. */

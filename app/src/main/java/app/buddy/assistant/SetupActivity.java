@@ -952,7 +952,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         copy.setCompoundDrawablePadding(dp(this, 8));
         copy.setOnClickListener(v -> {
             ClipboardManager cm = getSystemService(ClipboardManager.class);
-            cm.setPrimaryClip(ClipData.newPlainText("Buddy MCP", cmd));
+            cm.setPrimaryClip(ClipData.newPlainText("NISH MCP", cmd));
             Toast.makeText(this, R.string.setup_command_copied, Toast.LENGTH_SHORT).show();
         });
         LinearLayout.LayoutParams cpp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(this, 44));
@@ -1009,7 +1009,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
                     copy.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(TEXT));
                     copy.setCompoundDrawablePadding(dp(this, 8));
                     copy.setOnClickListener(v -> {
-                        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Buddy pairing", cmd));
+                        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("NISH pairing", cmd));
                         Toast.makeText(this, R.string.setup_command_copied, Toast.LENGTH_SHORT).show();
                     });
                     LinearLayout.LayoutParams cpp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(this, 44));
@@ -1284,7 +1284,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
                 sshCopy.setCompoundDrawablePadding(dp(this, 8));
                 sshCopy.setOnClickListener(v -> {
                     ClipboardManager cm = getSystemService(ClipboardManager.class);
-                    cm.setPrimaryClip(ClipData.newPlainText("Buddy SSH", sshCommand(SshServer.newCode())));
+                    cm.setPrimaryClip(ClipData.newPlainText("NISH SSH", sshCommand(SshServer.newCode())));
                     Toast.makeText(this, R.string.setup_command_copied, Toast.LENGTH_SHORT).show();
                 });
                 LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(this, 44));
@@ -1561,7 +1561,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         help.setOnClickListener(v -> {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
-                        "https://github.com/ghorbelhamdi/buddy-android/blob/main/docs/GUIDE.md")));
+                        "https://github.com/Meshal515/NISH#readme")));
             } catch (Exception ignored) {
             }
         });

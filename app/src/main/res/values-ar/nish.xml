@@ -41,7 +41,7 @@
     <string name="nish_restart">إعادة تشغيل المحرك</string>
     <string name="nish_repair">إعادة ربط الشاشة</string>
     <string name="nish_terminal">Terminal</string>
-    <string name="nish_advanced">إعدادات المساعد المتقدمة</string>
+    <string name="nish_credits">فيه أكواد من T3 Code (MIT) و Buddy (Apache-2.0).</string>
     <string name="nish_open_access">فتح إعدادات سهولة الاستخدام</string>
     <string name="nish_app_info">معلومات التطبيق</string>
 </resources>

@@ -4483,7 +4483,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                 copy.setPadding(dp(this, 9), dp(this, 9), dp(this, 9), dp(this, 9)); // a 16dp icon in a 34dp target
                 copy.setBackgroundResource(Ui.ripple(this, true));
                 copy.setOnClickListener(x -> {
-                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Buddy", text));
+                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("NISH", text));
                     Toast.makeText(this, R.string.chat_copied, Toast.LENGTH_SHORT).show();
                 });
                 LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(dp(this, 34), dp(this, 34));
@@ -4595,7 +4595,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             java.util.List<Object[]> items = new java.util.ArrayList<>();
             if (!m.text.isEmpty()) { // (files only: nothing to copy or quote)
                 items.add(new Object[]{R.drawable.ms_content_copy, R.string.chat_copy, (Runnable) () -> {
-                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Buddy", m.text));
+                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("NISH", m.text));
                     Toast.makeText(this, R.string.chat_copied, Toast.LENGTH_SHORT).show();
                 }});
                 items.add(new Object[]{R.drawable.ms_format_quote, R.string.chat_quote, (Runnable) () -> quote(m.text)});
@@ -4827,7 +4827,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
 
     private void copyOnLongPress(View v, String text) {
         v.setOnLongClickListener(x -> {
-            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Buddy", text));
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("NISH", text));
             Toast.makeText(this, R.string.chat_copied, Toast.LENGTH_SHORT).show();
             return true;
         });

@@ -34,6 +34,11 @@ agy_home() {
   [ -e "$1/.gemini/config/skills" ] || ln -s /root/.claude/skills "$1/.gemini/config/skills"
 }
 
+# A second Claude account has its own folder, so it needs the bundled skills linked in.
+for dir in "$NISH"/accounts/claude-*; do
+  [ -d "$dir" ] && [ ! -e "$dir/skills" ] && ln -s /root/.claude/skills "$dir/skills"
+done
+
 codex_home /root/.codex
 agy_home /root
 for dir in "$NISH"/accounts/codex-*; do [ -d "$dir" ] && codex_home "$dir"; done

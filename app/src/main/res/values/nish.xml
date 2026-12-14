@@ -41,7 +41,7 @@
     <string name="nish_restart">Restart the engine</string>
     <string name="nish_repair">Reconnect the screen</string>
     <string name="nish_terminal">Terminal</string>
-    <string name="nish_advanced">Advanced assistant settings</string>
+    <string name="nish_credits">Includes code from T3 Code (MIT) and Buddy (Apache-2.0).</string>
     <string name="nish_open_access">Open accessibility settings</string>
     <string name="nish_app_info">App info</string>
 </resources>

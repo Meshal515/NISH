@@ -108,6 +108,7 @@
              A task of its own: in Buddy's, the system would bring Buddy's main screen to the front with it. -->
         <activity
             android:name=".AssistActivity"
+            android:enabled="false"
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
@@ -138,6 +139,7 @@
         <!-- "Share to Buddy": photos, files, links and text from any app, into a new or recent chat -->
         <activity
             android:name=".ShareActivity"
+            android:enabled="false"
             android:exported="true"
             android:excludeFromRecents="true"
             android:label="@string/share_label">

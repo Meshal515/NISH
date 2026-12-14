@@ -184,7 +184,7 @@ final class HiddenMute {
         }
         String now = String.join("\n", said);
         if (now.isEmpty() || now.equals(lastSaid)) return; // (no helper, or the same words again)
-        for (String l : said) android.util.Log.w("Buddy", "PLAY_AUDIO repair: " + l);
+        for (String l : said) android.util.Log.w("NISH", "PLAY_AUDIO repair: " + l);
         lastSaid = now;
     }
 
