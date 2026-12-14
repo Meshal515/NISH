@@ -53,7 +53,13 @@ $l/root/projects/demo/README.md $l/root/projects/demo/.git/HEAD $l/root/.claude/
 $l/root/.codex/config.toml $d/shared_prefs/upgrade_marker.xml $d/databases/upgrade-marker.db"
 adb shell "md5sum $list" | tr -d '\r' | sort > "$out/before.md5"
 adb shell "cd $d && find . -path ./cache -prune -o -path ./code_cache -prune -o -type f -print | sort" | tr -d '\r' > "$out/before-files.txt"
-info() { adb shell dumpsys package "$pkg" | tr -d '\r' | grep -E "^ +(userId|firstInstallTime|lastUpdateTime|versionCode)=" | sed 's/^ *//' | sed 's/ minSdk.*//'; }
+# (the app's Linux uid is "userId=" up to Android 10 and "appId=" from 11; the owner of its data folder says it too)
+info() {
+  adb shell dumpsys package "$pkg" | tr -d '\r' | grep -E "^ +(userId|appId|firstInstallTime|lastUpdateTime|versionCode)=" \
+    | sed 's/^ *//' | sed 's/ minSdk.*//' | sed 's/^userId=/appId=/'
+  echo "dataOwner=$(adb shell stat -c %u "$d" | tr -d '\r')"
+}
+uid_of() { grep -oE "^appId=[0-9]+" "$1" | head -1; }
 info > "$out/before-package.txt"
 
 # the update, as the phone's installer does it: replace, keep the data
@@ -72,8 +78,11 @@ echo "$r" | grep -q Success || fail "the update did not install: $r"
 info > "$out/after-package.txt"
 grep firstInstallTime "$out/before-package.txt" | diff -q - <(grep firstInstallTime "$out/after-package.txt") > /dev/null \
   || fail "firstInstallTime changed: it was installed anew, not updated"
-grep userId "$out/before-package.txt" | diff -q - <(grep userId "$out/after-package.txt") > /dev/null \
+[ -n "$(uid_of "$out/before-package.txt")" ] || fail "could not read the app's uid before the update"
+[ "$(uid_of "$out/before-package.txt")" = "$(uid_of "$out/after-package.txt")" ] \
   || fail "the app's Linux user changed: its files would not be its own"
+grep dataOwner "$out/before-package.txt" | diff -q - <(grep dataOwner "$out/after-package.txt") > /dev/null \
+  || fail "the data folder's owner changed: its files would not be its own"
 grep -q "versionCode=$(code "$new")" "$out/after-package.txt" || fail "the new versionCode is not the installed one"
 adb shell "md5sum $list" | tr -d '\r' | sort > "$out/after-update.md5"
 diff "$out/before.md5" "$out/after-update.md5" || fail "user data changed by the update itself"
