@@ -19,6 +19,7 @@ import { NishIcon } from "./icons";
 import { NishProjectGlance } from "./ProjectGlance";
 import { NishHead, NishPage, NishTitle, press } from "./Page";
 import { shellText as t } from "./textShell";
+import { isArabic } from "./text";
 
 export function NishProjectsPage() {
   const projects = useNishProjects();
@@ -127,7 +128,19 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
     return (
       <NishPage>
         <NishTitle back title={t.projects} />
-        <p className="py-10 text-center text-muted-foreground">{t.noProjects}</p>
+        {/* an old link or a removed project: say so, and the way back */}
+        <div className="flex flex-col items-center gap-4 py-16 text-center">
+          <p className="text-[15px] text-muted-foreground">
+            {isArabic ? "هذا المشروع غير موجود الآن." : "This project isn't here any more."}
+          </p>
+          <button
+            type="button"
+            onClick={() => void navigate({ to: "/nish/projects" })}
+            className="h-10 rounded-full border border-foreground/20 px-5 text-sm font-medium outline-none active:bg-[var(--nish-surface)] focus-visible:ring-2 focus-visible:ring-foreground/30"
+          >
+            {isArabic ? "كل المشاريع" : "All projects"}
+          </button>
+        </div>
       </NishPage>
     );
   }

@@ -1,5 +1,5 @@
 import { parseNewThreadLink } from "@t3tools/client-runtime/prompt-links";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { T, useMessages } from "gt-react";
 import { NewThreadLinkView } from "../components/promptLinks/NewThreadLinkView";
 import { useRawLocationSearch } from "../components/promptLinks/useRawLocationSearch";
@@ -12,6 +12,8 @@ function NewThreadLinkRoute() {
   const resolve = useMessages();
   const locale = useFormattingLocale();
   const parsed = parseNewThreadLink(search, resolve, { locale });
+  // NISH: /new with nothing in it is a plain new chat, not a broken link
+  if (!parsed.ok && search.replace(/^\?/, "").trim() === "") return <Navigate to="/" replace />;
   if (!parsed.ok) {
     return (
       <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none">

@@ -84,7 +84,9 @@ export function NishBottomNav() {
       className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 bg-background px-6 pt-1 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
     >
       {TABS.map((tab, index) => {
-        const on = index === Math.max(active, 0);
+        // chats live under Home; a page of no tab (Canvas, settings, usage) lights none rather than Home
+        const elsewhere = /^\/(nish|settings|usage|workflows|pull-requests|issues)(\/|$)/.test(pathname);
+        const on = index === (active >= 0 ? active : elsewhere ? -1 : 0);
         return (
           <button
             key={tab.to}

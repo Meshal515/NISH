@@ -138,7 +138,7 @@ export function NishFold(props: {
               props.onToggle(true);
               props.onAction?.();
             }}
-            className="h-9 shrink-0 rounded-full bg-foreground px-4 text-sm font-medium text-background outline-none transition-[scale] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-foreground/30"
+            className="h-9 shrink-0 rounded-full border border-foreground/20 bg-transparent px-4 text-sm font-medium text-foreground outline-none transition-[scale,background-color] active:scale-[0.97] active:bg-[var(--nish-surface)] focus-visible:ring-2 focus-visible:ring-foreground/30"
           >
             {props.action}
           </button>

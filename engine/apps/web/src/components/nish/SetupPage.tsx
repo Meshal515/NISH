@@ -163,6 +163,15 @@ export function NishSetupPage(props: {
     );
   };
 
+  // the families with a working account, by name, for the line under the title
+  const readyNames = (["claude", "codex", "antigravity"] as const)
+    .filter((kind) =>
+      shown.some(
+        (provider) => accountFamily(provider) === kind && welcomeAgentState(provider, config?.settings) === "ready",
+      ),
+    )
+    .map((kind) => FAMILY[kind].name);
+
   const finish = () => {
     if (leaving) return;
     setLeaving(true);
@@ -186,17 +195,17 @@ export function NishSetupPage(props: {
         </button>
       }
     >
-      <header className="mb-5 pt-4">
+      <header className="mb-6 pt-4">
         <h1 className="text-[28px] font-semibold">{t("حساباتك", "Your accounts")}</h1>
         <p role="status" className="mt-1 text-[15px] text-muted-foreground">
           {checking
             ? t("جارٍ التحقق من الوكلاء…", "Checking agents…")
-            : readyCount > 0
-              ? t(`${readyCount} جاهز`, `${readyCount} ready`)
-              : t("يكفي حساب واحد لتبدأ", "One agent is enough to start")}
+            : readyNames.length > 0
+              ? t(`${readyNames.join(" و")} ${readyNames.length > 1 ? "جاهزة" : "جاهز"}. أضف غيره متى شئت.`, `${readyNames.join(" and ")} ready. Add more any time.`)
+              : t("اربط وكيلًا واحدًا لتبدأ.", "Connect one agent to start.")}
         </p>
       </header>
-      <NishGitHubRow />
+      <h2 className="mb-1 text-[13px] font-medium text-muted-foreground">{t("الوكلاء", "Agents")}</h2>
       {(["claude", "codex", "antigravity"] as const).map((kind) => {
         const all = shown.filter((provider) => accountFamily(provider) === kind);
         const stateOf = (provider: ServerProvider) => welcomeAgentState(provider, config?.settings);
@@ -266,6 +275,11 @@ export function NishSetupPage(props: {
           {shown.filter((provider) => accountFamily(provider) === null).map((provider) => row(provider, null))}
         </section>
       ) : null}
+      {/* GitHub is not an agent: what the agents push with, so it sits apart, after them */}
+      <h2 className="mt-6 mb-1 text-[13px] font-medium text-muted-foreground">
+        {t("لرفع الكود (اختياري)", "To push code (optional)")}
+      </h2>
+      <NishGitHubRow />
       <div className="mt-4">
         <NishRow
           icon="plugins"
