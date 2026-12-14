@@ -214,7 +214,38 @@ for (const dir of ["apps/web/public", "assets/prod", "assets/dev", "assets/night
   }
 }
 
-console.log(`brand: renamed ${renamed} files, replaced ${replaced} icons`);
+// The agents say NISH too. What they read (their instructions, tool and MCP descriptions, the server's errors and
+// notices, titles it writes) comes from the server and the shared packages, not from the web screen, so those
+// get the same names, and "T3" standing alone ("a T3 thread", "T3's browser") becomes NISH. Left as they are:
+// code the agents call (T3.workflow, T3.agent), lowercase names (the t3 command, @t3tools packages, ~/.t3 folders,
+// T3_ variables), so scripts, data folders and the build keep working. Tests are not shipped and keep upstream's.
+const word = /\bT3\b(?!\.[A-Za-z_$])/g;
+function* shippedText(dir) {
+  if (!NodeFS.existsSync(dir)) return;
+  for (const entry of NodeFS.readdirSync(dir, { withFileTypes: true })) {
+    const path = NodePath.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (!/^(node_modules|dist|__tests__|test|tests|fixtures)$/.test(entry.name)) yield* shippedText(path);
+    } else if (/\.(tsx?|md)$/.test(entry.name) && !/\.(test|spec|browser\.test)\.tsx?$/.test(entry.name)) yield path;
+  }
+}
+let agentFacing = 0;
+const roots = ["apps/server/src", "apps/web/src"];
+for (const pkg of NodeFS.readdirSync(inRoot("packages"))) roots.push(`packages/${pkg}/src`);
+for (const dir of roots) {
+  for (const file of shippedText(inRoot(dir))) {
+    const before = NodeFS.readFileSync(file, "utf8");
+    let after = before;
+    for (const [from, to] of names) after = after.replaceAll(from, to);
+    after = after.replace(word, "NISH");
+    if (after !== before) {
+      NodeFS.writeFileSync(file, after);
+      agentFacing += 1;
+    }
+  }
+}
+
+console.log(`brand: renamed ${renamed} files, replaced ${replaced} icons, ${agentFacing} agent-facing files say NISH`);
 
 // No "star us on GitHub" notice and no "get the T3 phone app" step.
 const starNotice = "function showStarPrompt(environmentId: EnvironmentId) {";
