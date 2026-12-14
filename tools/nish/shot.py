@@ -127,11 +127,12 @@ with sync_playwright() as p:
 
     try:
         go("/welcome")
-        page.get_by_role("button", name=re.compile("^(اربط|Connect)$")).first.click(timeout=2000)
+        page.get_by_role("button", name=re.compile("^(ربط|Connect)$")).first.click(timeout=2000)
         page.wait_for_timeout(1600)
         shot("setup-github-code")
     except Exception as e:
         print("FAIL setup-github", str(e).split("\n")[0][:200])
+    step("setup-accounts", "/welcome", "Claude")
     step("drawer", "/", '[data-sidebar="trigger"]')
     step("drawer-more", "/", '[data-sidebar="trigger"]', "المزيد")
     step("skills-tab", "/settings/tools", "السكلز")
