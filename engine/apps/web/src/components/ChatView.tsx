@@ -2157,15 +2157,19 @@ export default function ChatView(props: ChatViewProps) {
           providerSubagentModels,
           reportedModelSelection,
         );
+  // NISH on a phone: the project · branch · permissions strip sits above the composer in every chat of a
+  // project, with the model beside it (see nish.css, ChatComposer's NISH phone layout).
+  const nishPhoneComposer = isMobileViewport && !isElectron;
   const showComposerContextStrip =
     !embedded &&
+    ((nishPhoneComposer && activeProject !== null && !showProviderSubagentBar) ||
     shouldShowComposerContextStrip({
       isDraftHeroState,
       persistInActiveThreads: settings.persistComposerContextStrip,
       hasActiveProject: activeProject !== null && !showProviderSubagentBar,
       isGitRepo,
       showEnvironmentIndicator: showComposerEnvironmentIndicator,
-    });
+    }));
   const terminalShortcutLabelOptions = {
     context: {
       terminalFocus: true,
@@ -4336,7 +4340,7 @@ export default function ChatView(props: ChatViewProps) {
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
-                      <ComposerSurface.Shell contextRow={showComposerContextStrip}>
+                      <ComposerSurface.Shell contextRow={showComposerContextStrip || nishPhoneComposer}>
                         <ComposerSurface.Host
                           inert={queuedRunEdit.isSaving}
                           aria-busy={queuedRunEdit.isSaving}
@@ -4547,8 +4551,13 @@ export default function ChatView(props: ChatViewProps) {
                             data-terminal-open={terminalUiState.terminalOpen ? "true" : undefined}
                             className="relative z-0"
                           >
-                            {showComposerContextStrip && (
-                              <div className="pointer-events-auto">
+                            {(showComposerContextStrip || nishPhoneComposer) && (
+                              <div
+                                data-nish-context-strip={nishPhoneComposer ? "" : undefined}
+                                className="pointer-events-auto"
+                              >
+                                {nishPhoneComposer ? <div data-nish-model-slot="" /> : null}
+                                {showComposerContextStrip ? (
                                 <BranchToolbar
                                   forceNewWorktree={multipleModelSelections !== null}
                                   ref={branchToolbarRef}
@@ -4611,6 +4620,7 @@ export default function ChatView(props: ChatViewProps) {
                                         ),
                                       })}
                                 />
+                                ) : null}
                               </div>
                             )}
                           </div>

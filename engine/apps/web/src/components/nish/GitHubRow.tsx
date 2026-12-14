@@ -38,6 +38,9 @@ const read = (native: GitHubBridge | null): GitHubState | null => {
 
 const t = (ar: string, en: string) => (isArabic ? ar : en);
 
+/** Whether this phone can show the GitHub row (it needs the app around the screen). */
+export const hasGitHubRow = () => bridge() !== null;
+
 export function NishGitHubRow() {
   const [state, setState] = useState(() => read(bridge()));
   const [open, setOpen] = useState(false);

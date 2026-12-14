@@ -1,6 +1,7 @@
 import { copySnapshot } from "./copySnapshot";
 import { NishPlusButton, openAttachSource } from "../nish/PlusSheet";
 import { NishPlanToggle } from "../nish/ChatPlanToggle";
+import { NishModelSlot } from "../nish/ModelSlot";
 import { isArabic } from "../nish/text";
 import { hasPhoneMic, NishMicButton } from "../nish/MicButton";
 import { VoiceInputSetup } from "./VoiceInputSetup";
@@ -4468,6 +4469,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         onRemoveFile={removeComposerFileFromDraft}
       />
     ) : null;
+  // NISH on a phone: + beside the composer, the model in the strip above it, send inside (nish.css).
+  const nishPhone = isMobileViewport && !isElectron;
   const composerAttachButton = !showComposerAttachAction ? null : isMobileViewport &&
     !isElectron ? (
     <NishPlusButton
@@ -4569,6 +4572,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       }}
       className="mx-auto w-full min-w-0 max-w-(--chat-content-max-width)"
       data-chat-composer-form="true"
+      data-nish-phone={nishPhone ? "" : undefined}
       {...threadContextDropTargetProps()}
     >
       {dictationPill === null ? null : dictationPillHost ? (
@@ -4631,6 +4635,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           ref={composerMainSurfaceRef}
           data-inline-resting-controls="true"
         >
+          {nishPhone && composerAttachButton ? (
+            <div data-nish-composer-plus="">{composerAttachButton}</div>
+          ) : null}
           <div
             ref={composerSurfaceRef}
             data-chat-composer-surface="true"
@@ -4972,7 +4979,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     "hidden sm:flex",
                 )}
               >
-                {composerAttachButton ? <div className="me-1">{composerAttachButton}</div> : null}
+                {!nishPhone && composerAttachButton ? <div className="me-1">{composerAttachButton}</div> : null}
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"
@@ -4990,13 +4997,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       isMobileViewport && !isElectron && "justify-start gap-1",
                     )}
                   >
-                    {selectedProviderEntry?.snapshot.showInteractionModeToggle === false ? null : (
+                    {/* (on a phone, plan-first lives in the + sheet) */}
+                    {nishPhone || selectedProviderEntry?.snapshot.showInteractionModeToggle === false ? null : (
                       <NishPlanToggle
                         target={composerDraftTarget}
                         threadMode={activeThread?.interactionMode}
                       />
                     )}
-                    {composerControls}
+                    {nishPhone ? <NishModelSlot>{composerControls}</NishModelSlot> : composerControls}
                   </div>
                   <ComposerFooterPrimaryActions
                     // Stop state belongs to one thread; the composer stays mounted across threads.

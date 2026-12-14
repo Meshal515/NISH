@@ -21,7 +21,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { ProviderAuthenticationSection } from "../settings/ProviderAuthenticationSection";
 import { accountFamily, addAccountNatively, FAMILY, type AccountKind } from "./family";
-import { NishGitHubRow } from "./GitHubRow";
+import { hasGitHubRow, NishGitHubRow } from "./GitHubRow";
 import { NishIcon } from "./icons";
 import { NishFold, NishPage, NishRow } from "./Page";
 import { isArabic } from "./text";
@@ -201,7 +201,7 @@ export function NishSetupPage(props: {
           {checking
             ? t("جارٍ التحقق من الوكلاء…", "Checking agents…")
             : readyNames.length > 0
-              ? t(`${readyNames.join(" و")} ${readyNames.length > 1 ? "جاهزة" : "جاهز"}. أضف غيره متى شئت.`, `${readyNames.join(" and ")} ready. Add more any time.`)
+              ? t(`${readyNames.length > 1 ? "جاهزة" : "جاهز"}: ${readyNames.join(" و")}. أضف غيره متى شئت.`, `Ready: ${readyNames.join(" and ")}. Add more any time.`)
               : t("اربط وكيلًا واحدًا لتبدأ.", "Connect one agent to start.")}
         </p>
       </header>
@@ -276,10 +276,14 @@ export function NishSetupPage(props: {
         </section>
       ) : null}
       {/* GitHub is not an agent: what the agents push with, so it sits apart, after them */}
-      <h2 className="mt-6 mb-1 text-[13px] font-medium text-muted-foreground">
-        {t("لرفع الكود (اختياري)", "To push code (optional)")}
-      </h2>
-      <NishGitHubRow />
+      {hasGitHubRow() ? (
+        <>
+          <h2 className="mt-6 mb-1 text-[13px] font-medium text-muted-foreground">
+            {t("لرفع الكود (اختياري)", "To push code (optional)")}
+          </h2>
+          <NishGitHubRow />
+        </>
+      ) : null}
       <div className="mt-4">
         <NishRow
           icon="plugins"

@@ -820,3 +820,70 @@ button[data-nish~="you-avatar"]::after {
     height: 0;
   }
 }
+
+/* ── The composer on a phone (approved layout) ─────────────────────────────────────────────────────────────
+   Above: the model and effort chip on the start side, project · branch · permissions on the end side.
+   Below: + as a plain circle beside a one-line field that holds the text and send (mic while empty). The same
+   controls as before, drawn in other places: nothing is removed. */
+[data-slot="composer-shell"]:has([data-nish-context-strip]) {
+  display: flex;
+  flex-direction: column;
+}
+[data-slot="composer-shell"] > div:has([data-nish-context-strip]) {
+  order: -1;
+}
+[data-nish-context-strip] {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding-bottom: 0.5rem;
+}
+[data-nish-context-strip] > :not([data-nish-model-slot]) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+[data-nish-model-slot] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+}
+[data-nish-phone] [data-chat-composer-main-surface] {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+[data-nish-phone] [data-nish-composer-plus] {
+  flex: none;
+}
+[data-nish-phone] [data-nish-composer-plus] button {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+[data-nish-phone] [data-chat-composer-surface] {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+[data-nish-phone] [data-chat-composer-body] {
+  flex: 1 1 0;
+  min-width: 0;
+}
+[data-nish-phone] [data-chat-composer-footer] {
+  flex: none;
+  padding: 0 0.375rem 0.375rem;
+}
+[data-nish-phone] [data-chat-composer-actions="right"] {
+  flex: none;
+}
+/* the model chip went up to the strip: its empty place takes no room */
+[data-nish-phone] [data-chat-composer-footer-controls]:not(:has(> :not([hidden]))) {
+  display: none;
+}
