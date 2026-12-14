@@ -404,7 +404,7 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
     <CompactingLabel createdAt={row.createdAt} />
   ) : row.createdAt && isArabic ? (
     <>
-      يعمل منذ <WorkingTimer createdAt={row.createdAt} />
+      يعمل منذ <bdi dir="ltr"><WorkingTimer createdAt={row.createdAt} /></bdi>
     </>
   ) : row.createdAt ? (
     <T>

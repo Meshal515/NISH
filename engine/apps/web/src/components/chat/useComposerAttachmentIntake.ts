@@ -1,3 +1,4 @@
+import { isArabic } from "../nish/text";
 import { msg } from "gt-react";
 import { m } from "~/i18n/messages";
 import { getFormattingLocale } from "~/i18n/runtime";
@@ -356,10 +357,14 @@ export function useComposerAttachmentIntake(input: {
         const attached = storedFiles[0]!;
         toastManager.add({
           type: "info",
-          title: m(msg`Large paste attached as ${{ name: attached.name }}`),
-          description: m(
-            msg`${{ size: formatAttachmentSize(attached.sizeBytes, m, getFormattingLocale()) }} · Use ${{ shortcut: isMacPlatform(navigator.platform) ? "⌘⇧V" : "Ctrl+Shift+V" }} to keep a large paste inline.`,
-          ),
+          title: isArabic
+            ? "حُوِّل النص الطويل إلى ملف"
+            : m(msg`Large paste attached as ${{ name: attached.name }}`),
+          description: isArabic
+            ? `\u2068${attached.name}\u2069 · \u2068${formatAttachmentSize(attached.sizeBytes, m, getFormattingLocale())}\u2069`
+            : m(
+                msg`${{ size: formatAttachmentSize(attached.sizeBytes, m, getFormattingLocale()) }} · Use ${{ shortcut: isMacPlatform(navigator.platform) ? "⌘⇧V" : "Ctrl+Shift+V" }} to keep a large paste inline.`,
+              ),
           data: { hideCopyButton: true },
         });
       }

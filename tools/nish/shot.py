@@ -195,7 +195,7 @@ with sync_playwright() as p:
                         el.dispatchEvent(new ClipboardEvent('paste', {clipboardData: data, bubbles: true, cancelable: true})) }""",
                                     long_text)
                 else:
-                    page.keyboard.insertText(long_text)
+                    page.keyboard.insert_text(long_text)
                 page.wait_for_timeout(1500)
                 print("LONGTEXT", way, "chars in editor:", len(editor.inner_text()), "of", len(long_text))
                 shot(f"long-{way}")
