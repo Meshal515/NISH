@@ -6,6 +6,7 @@ import { useProjectPin } from "../../hooks/useProjectGroupUpdate";
 import {
   ago,
   isRunning,
+  needsYou,
   threadKey,
   threadStatus,
   threadsOf,
@@ -15,6 +16,7 @@ import {
   useOpenThread,
 } from "./data";
 import { NishIcon } from "./icons";
+import { NishProjectGlance } from "./ProjectGlance";
 import { NishHead, NishPage, NishTitle, press } from "./Page";
 import { shellText as t } from "./textShell";
 
@@ -129,7 +131,7 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
       </NishPage>
     );
   }
-  const chats = threadsOf(project, threads);
+  const chats = threadsOf(project, threads).toSorted((a, b) => Number(needsYou(b)) - Number(needsYou(a)));
   const member = project.memberProjects[0];
   return (
     <NishPage
@@ -181,6 +183,10 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
           {member.workspaceRoot}
         </p>
       ) : null}
+      {member ? (
+        <NishProjectGlance environmentId={member.environmentId} cwd={member.workspaceRoot} />
+      ) : null}
+      {chats.some(needsYou) ? <NishHead>{t.needsYou}</NishHead> : null}
       {chats.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted-foreground">{t.noChats}</p>
       ) : null}

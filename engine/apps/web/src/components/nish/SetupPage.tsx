@@ -9,8 +9,7 @@ import { resolveProviderInstanceDisplayName as agentName } from "@t3tools/client
 import { useEffect, useState } from "react";
 
 import { completeOnboarding } from "../../onboarding/firstRun";
-import { groupWelcomeAgents } from "../../onboarding/welcomePage.logic";
-import { welcomeAgentState } from "../../onboarding/welcomeSetup.logic";
+import { groupWelcomeAgents, welcomeAgentState } from "../../onboarding/welcomePage.logic";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
