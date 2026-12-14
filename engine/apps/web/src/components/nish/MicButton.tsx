@@ -28,11 +28,19 @@ function clock(seconds: number) {
   return `${m}:${r < 10 ? "0" : ""}${r}`;
 }
 
+const joinWords = (base: string, words: string) =>
+  !words ? base : base && !/\s$/.test(base) ? `${base} ${words}` : `${base}${words}`;
+
 /**
  * Tap to talk, tap ✓ to finish. It keeps listening through pauses (the phone restarts its recognizer
- * and keeps what it heard); only ✓ or ✕ ends it. The words land at the end of the draft.
+ * and keeps what it heard); only ✓ or ✕ ends it. The words are written into the draft as they are heard,
+ * so what was shown is never lost and the draft scrolls to all of it; ✕ takes them out again.
  */
-export function NishMicButton(props: { disabled: boolean; onText: (text: string) => void }) {
+export function NishMicButton(props: {
+  disabled: boolean;
+  readDraft: () => string;
+  writeDraft: (text: string) => void;
+}) {
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState("");
   const [status, setStatus] = useState("");
@@ -41,14 +49,39 @@ export function NishMicButton(props: { disabled: boolean; onText: (text: string)
   const [finishing, setFinishing] = useState(false);
   const [anchor, setAnchor] = useState(0);
   const button = useRef<HTMLSpanElement>(null);
-  const onText = useRef(props.onText);
-  onText.current = props.onText;
+  const draft = useRef(props);
+  draft.current = props;
+  // the draft before this recording, the words of it shown, and words already in the draft after typing meanwhile
+  const session = useRef({ base: "", shown: "", skip: "" });
+  const show = (heard: string) => {
+    const words = heard.trim();
+    const s = session.current;
+    const current = draft.current.readDraft();
+    if (current !== joinWords(s.base, s.shown)) {
+      s.base = current;
+      s.skip = `${s.skip} ${s.shown}`.trim();
+      s.shown = "";
+    }
+    const fresh = words.startsWith(s.skip) ? words.slice(s.skip.length).trim() : words;
+    s.shown = fresh;
+    draft.current.writeDraft(joinWords(s.base, fresh));
+    // the draft grows with the words: the panel keeps above it, never over the text
+    requestAnimationFrame(() => {
+      const box = button.current?.closest("form")?.getBoundingClientRect();
+      if (box) setAnchor(Math.max(12, window.innerHeight - box.top + 10));
+    });
+  };
+  const showRef = useRef(show);
+  showRef.current = show;
 
   useEffect(() => {
     if (!listening) return;
     const hear = (event: Event) => {
       const { type, text } = (event as CustomEvent<{ type: string; text: string }>).detail;
-      if (type === "partial") setHeard(text);
+      if (type === "partial") {
+        setHeard(text);
+        showRef.current(text);
+      }
       else if (type === "level") {
         const value = Math.max(0, Math.min(1, Number(text) || 0));
         setLevels((previous) => [...previous.slice(1), value]);
@@ -56,7 +89,8 @@ export function NishMicButton(props: { disabled: boolean; onText: (text: string)
       else {
         setListening(false);
         setFinishing(false);
-        if (type === "final" && text) onText.current(text);
+        // what was shown stays in the draft; a message (no microphone, an error) is told, not written
+        if (type === "final" && text) showRef.current(text);
         else if (text) toastManager.add(stackedThreadToast({ type: "warning", title: text }));
       }
     };
@@ -84,6 +118,7 @@ export function NishMicButton(props: { disabled: boolean; onText: (text: string)
     const box = button.current?.closest("form")?.getBoundingClientRect() ?? button.current?.getBoundingClientRect();
     setAnchor(box ? Math.max(12, window.innerHeight - box.top + 10) : 160);
     setHeard("");
+    session.current = { base: draft.current.readDraft(), shown: "", skip: "" };
     setStatus("");
     setLevels(Array(BARS).fill(0));
     setSeconds(0);
@@ -97,6 +132,8 @@ export function NishMicButton(props: { disabled: boolean; onText: (text: string)
   };
   const cancel = () => {
     bridge()?.micCancel();
+    const s = session.current;
+    if (draft.current.readDraft() === joinWords(s.base, s.shown)) draft.current.writeDraft(s.base);
     setListening(false);
     setFinishing(false);
   };
@@ -112,15 +149,9 @@ export function NishMicButton(props: { disabled: boolean; onText: (text: string)
           style={{ bottom: anchor }}
           className="nish-mic-panel fixed inset-x-3 z-40 mx-auto flex max-w-xl flex-col gap-2 rounded-[22px] bg-popover p-2 text-popover-foreground"
         >
-          <span
-            dir="auto"
-            className={
-              "line-clamp-3 min-h-6 px-3 pt-1 text-[15px] leading-6 " +
-              (heard ? "text-foreground" : "text-muted-foreground")
-            }
-          >
-            {heard ||
-              status ||
+          {heard ? null : (
+          <span dir="auto" className="min-h-6 px-3 pt-1 text-[15px] leading-6 text-muted-foreground">
+            {status ||
               (finishing
                 ? isArabic
                   ? "أكتب ما قلته…"
@@ -129,6 +160,7 @@ export function NishMicButton(props: { disabled: boolean; onText: (text: string)
                   ? "تكلّم، وأنا أسمعك. خذ راحتك."
                   : "Go ahead, I'm listening. Take your time.")}
           </span>
+          )}
           <span className="flex items-center gap-2">
             <button
               type="button"

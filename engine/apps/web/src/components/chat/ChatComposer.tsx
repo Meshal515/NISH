@@ -2422,11 +2422,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     </div>
   ) : null;
   const speechDownload = speechInput.state.phase === "idle" ? (speechInput.download ?? null) : null;
-  const appendDictation = (words: string) => {
-    const base = readComposerSnapshot().value;
-    const text = base && !/\s$/.test(base) ? `${base} ${words}` : `${base}${words}`;
-    const applied = applyPromptReplacement(0, base.length, text, {
-      expectedText: base,
+  // The phone's dictation writes straight into the draft as it hears (see NishMicButton).
+  const setDraftText = (text: string) => {
+    const current = readComposerSnapshot().value;
+    if (current === text) return;
+    const applied = applyPromptReplacement(0, current.length, text, {
+      expectedText: current,
       focusEditorAfterReplace: false,
     });
     if (applied) {
@@ -2463,7 +2464,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       <NishMicButton
         key={composerDraftTargetKey}
         disabled={dictationDisabled}
-        onText={appendDictation}
+        readDraft={() => readComposerSnapshot().value}
+        writeDraft={setDraftText}
       />
     ) : null;
 

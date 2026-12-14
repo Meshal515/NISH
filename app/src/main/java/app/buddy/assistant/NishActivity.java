@@ -322,6 +322,7 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
                 public void micStart() {
                     runOnUiThread(() -> {
                         micHeard.setLength(0);
+                        micPartial = "";
                         micFinishing = false;
                         micRestarts = 0;
                         Voice.setHeld(true); // only the user's tap ends it: no pause or longest recording
@@ -333,7 +334,9 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
                 public void micFinish() {
                     runOnUiThread(() -> {
                         micFinishing = true;
-                        if (!dictating) {
+                        if (!dictating || !Voice.engineListening()) { // (finished between two runs: nothing to wait for)
+                            micKeep(null);
+                            Voice.setHeld(false);
                             micDone(null);
                             return;
                         }
@@ -341,6 +344,7 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
                         // (between two runs no recognizer is left to finish: what was heard still lands)
                         if (web != null) web.postDelayed(() -> {
                             if (dictating && micFinishing) {
+                                micKeep(null); // (the recognizer never settled: what it showed is what was said)
                                 Voice.stopListening();
                                 micDone(null);
                             }
@@ -353,6 +357,7 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
                     runOnUiThread(() -> {
                         micFinishing = true;
                         micHeard.setLength(0);
+                        micPartial = "";
                         Voice.setHeld(false);
                         Voice.stopListening();
                     });
@@ -629,8 +634,27 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
      * own time limit) is started again, and what it heard is kept, so a silence never cuts the user off.
      */
     private final StringBuilder micHeard = new StringBuilder();
+    /** The words the current run has shown but not yet settled: kept if the run ends without them (a pause, an error). */
+    private String micPartial = "";
     private boolean micFinishing;
     private int micRestarts;
+
+    /** What the current run said goes into what was heard, once. */
+    private void micKeep(String text) {
+        String said = text == null || text.trim().isEmpty() ? micPartial.trim() : text.trim();
+        micPartial = "";
+        if (said.isEmpty()) return;
+        if (micHeard.length() > 0) micHeard.append(' ');
+        micHeard.append(said);
+    }
+
+    /** Listening again after the recognizer stopped by itself, a moment later so a failing one doesn't spin. */
+    private void micAgain() {
+        micEvent("partial", micSoFar(null));
+        if (web != null) web.postDelayed(() -> {
+            if (dictating && !micFinishing && Voice.held) dictate();
+        }, 250);
+    }
 
     private String micSoFar(String more) {
         String said = more == null ? "" : more.trim();
@@ -643,6 +667,7 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
         Voice.setHeld(false);
         String all = micSoFar(last);
         micHeard.setLength(0);
+        micPartial = "";
         micEvent(all.isEmpty() ? "end" : "final", all);
     }
 
@@ -659,28 +684,27 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
         String error = Voice.listen(this, new Voice.Listener() {
             @Override
             public void onPartial(String text) {
+                if (text != null && !text.trim().isEmpty()) micPartial = text;
                 micEvent("partial", micSoFar(text));
             }
 
             @Override
             public void onFinal(String text) {
+                micKeep(text);
                 if (micGoesOn()) {
-                    if (text != null && !text.trim().isEmpty()) {
-                        if (micHeard.length() > 0) micHeard.append(' ');
-                        micHeard.append(text.trim());
-                    }
-                    micEvent("partial", micSoFar(null));
-                    runOnUiThread(NishActivity.this::dictate);
+                    runOnUiThread(NishActivity.this::micAgain);
                     return;
                 }
-                micDone(text);
+                micDone(null);
             }
 
             @Override
             public void onEnd(String message) {
-                // Silence ("didn't catch that") while the mic is still on: keep listening.
-                if (message != null && message.equals(getString(R.string.voice_didnt_catch)) && micGoesOn()) {
-                    runOnUiThread(NishActivity.this::dictate);
+                // Whatever this run showed stays, and while the mic is still on (a pause, the recognizer's own limit,
+                // a passing error) it listens again: only the user's tap ends it.
+                micKeep(null);
+                if (micGoesOn()) {
+                    runOnUiThread(NishActivity.this::micAgain);
                     return;
                 }
                 if (micHeard.length() > 0) {

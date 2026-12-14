@@ -45,7 +45,11 @@ export function NishPlusButton(props: {
         aria-expanded={open}
         aria-label={t.add}
         onPointerDown={(event) => event.preventDefault()}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          // the sheet, not the keyboard: a focused draft would bring the keyboard back over it
+          if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+          setOpen(true);
+        }}
         className="grid size-9 shrink-0 place-items-center rounded-full outline-none active:bg-[var(--nish-raised)] focus-visible:ring-2 focus-visible:ring-foreground/30"
       >
         <NishIcon name="plus" className="size-5" />

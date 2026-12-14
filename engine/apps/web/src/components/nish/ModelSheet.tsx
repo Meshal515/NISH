@@ -136,7 +136,7 @@ export function NishModelSheet(props: Props) {
         role="dialog"
         aria-modal="true"
         aria-label={t.modelTitle}
-        className="nish-model-sheet absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-popover px-4 pt-2 pb-[max(env(safe-area-inset-bottom),1rem)] text-popover-foreground duration-300 ease-out animate-in slide-in-from-bottom [scrollbar-width:none] motion-reduce:animate-none"
+        className="nish-model-sheet absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[28px] border-t border-border bg-background px-4 pt-2 pb-[max(env(safe-area-inset-bottom),1rem)] text-popover-foreground duration-300 ease-out animate-in slide-in-from-bottom [scrollbar-width:none] motion-reduce:animate-none"
       >
         <div aria-hidden className="mx-auto mb-2 h-1 w-9 rounded-full bg-foreground/15" />
 
