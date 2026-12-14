@@ -15,7 +15,7 @@ import { Button } from "../components/ui/button";
 import { useSettingsRestore } from "../components/settings/SettingsPanels";
 
 import { AppRouteModal, AppRouteModalClose } from "../components/AppRouteModal";
-import { SettingsBreadcrumb } from "../components/settings/SettingsBreadcrumb";
+import { SettingsBreadcrumb, SettingsSectionTitle } from "../components/settings/SettingsBreadcrumb";
 import { SettingsSidebarNav } from "../components/settings/SettingsSidebarNav";
 import {
   SettingsScopeProvider,
@@ -198,7 +198,7 @@ function SettingsContentLayout() {
               <h1 className="flex-1 text-2xl font-semibold">{isArabic ? "الإعدادات" : "Settings"}</h1>
             ) : (
               <div className="min-w-0 flex-1">
-                <SettingsBreadcrumb pathname={pathname} />
+                <SettingsSectionTitle pathname={pathname} />
               </div>
             )}
             {pathname === "/settings/general" ? (

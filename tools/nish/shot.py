@@ -53,6 +53,16 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 412, "height": 882}, device_scale_factor=1.5, is_mobile=True,
                             has_touch=True, color_scheme="dark", locale="ar-SA")
     page.on("pageerror", lambda e: errors.append(str(e)[:300]))
+    # Stand in for the Android shell, so the parts only the app has (GitHub, the microphone) are photographed too.
+    page.add_init_script("""
+      let github = {login: "", step: "IDLE", code: "", error: ""};
+      window.NishNative = {
+        githubState: () => JSON.stringify(github), githubRefresh() {}, githubOpen() {}, githubSignOut() {},
+        githubSignIn() { github = {...github, step: "WAITING", code: "1A2B-3C4D"}; },
+        githubCancel() { github = {...github, step: "IDLE", code: ""}; },
+        micStart() {}, micFinish() {}, micCancel() {},
+      };
+    """)
     page.goto(link)
     page.wait_for_timeout(12000)
     text = page.inner_text("body")
@@ -115,6 +125,13 @@ with sync_playwright() as p:
         browser.close()
         sys.exit(0)
 
+    try:
+        go("/welcome")
+        page.get_by_role("button", name=re.compile("^(اربط|Connect)$")).first.click(timeout=2000)
+        page.wait_for_timeout(1600)
+        shot("setup-github-code")
+    except Exception as e:
+        print("FAIL setup-github", str(e).split("\n")[0][:200])
     step("drawer", "/", '[data-sidebar="trigger"]')
     step("drawer-more", "/", '[data-sidebar="trigger"]', "المزيد")
     step("skills-tab", "/settings/tools", "السكلز")

@@ -1,3 +1,9 @@
+import {
+  ensureClientSettingsHydrated,
+  getClientSettings,
+  updateClientSettings,
+} from "../../hooks/useSettings";
+
 // The screen's own settings live in this WebView, not in the engine, so a phone backup carries them by hand.
 const KEYS = ["t3code:client-settings:v1", "t3code:environment-themes:v1"];
 
@@ -29,4 +35,18 @@ export function applyRestoredWebSettings(): void {
     return;
   }
   window.location.reload();
+}
+
+const FOLLOWS_PHONE = "nish:language-follows-phone";
+
+/** The engine starts in English whatever the phone speaks. Once, hand the choice to the phone. */
+export async function followPhoneLanguage(): Promise<void> {
+  try {
+    if (window.localStorage.getItem(FOLLOWS_PHONE)) return;
+    await ensureClientSettingsHydrated();
+    if (getClientSettings().language === "en") await updateClientSettings({ language: "system" });
+    window.localStorage.setItem(FOLLOWS_PHONE, "1");
+  } catch {
+    // Settings could not be read or saved; the next start tries again.
+  }
 }

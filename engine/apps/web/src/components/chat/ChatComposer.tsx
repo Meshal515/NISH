@@ -1,6 +1,7 @@
 import { copySnapshot } from "./copySnapshot";
 import { NishPlanToggle } from "../nish/ChatPlanToggle";
 import { isArabic } from "../nish/text";
+import { hasPhoneMic, NishMicButton } from "../nish/MicButton";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
 import { insertAttachmentReferencesForDraft } from "./composerAttachmentReferences";
@@ -2418,6 +2419,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     </div>
   ) : null;
   const speechDownload = speechInput.state.phase === "idle" ? (speechInput.download ?? null) : null;
+  const appendDictation = (words: string) => {
+    const base = readComposerSnapshot().value;
+    const text = base && !/\s$/.test(base) ? `${base} ${words}` : `${base}${words}`;
+    const applied = applyPromptReplacement(0, base.length, text, {
+      expectedText: base,
+      focusEditorAfterReplace: false,
+    });
+    if (applied) {
+      setComposerCursor(collapseExpandedComposerCursor(text, text.length, isLiteralPendingAnswer));
+    }
+  };
   const speechControls =
     // Another draft's recording dims this mic in place, so the footer keeps its width.
     speechInput.available || speechDownload || speechInput.busyElsewhere ? (
@@ -2444,6 +2456,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           onSkipPostProcessing={() => speechInput.skipPostProcessing()}
         />
       </>
+    ) : hasPhoneMic() ? (
+      <NishMicButton
+        key={composerDraftTargetKey}
+        disabled={dictationDisabled}
+        onText={appendDictation}
+      />
     ) : null;
 
   const resolveActiveComposerTrigger = (): {

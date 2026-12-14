@@ -224,3 +224,24 @@ patch(
   "{projectsOpen && showPhone ? <PhoneSection environmentId={environmentId} /> : null}",
   "{null}",
 );
+
+// Arabic for what the phone shows. Upstream ships a few hundred Arabic strings out of thousands; the rest
+// fall back to English. Keys are content hashes, so entries are matched by their English text and survive
+// an upstream sync (a reworded string just falls back to English again).
+const translations = "apps/web/src/i18n/translations";
+const english = JSON.parse(NodeFS.readFileSync(inRoot(translations, "en.json"), "utf8"));
+const arabic = JSON.parse(NodeFS.readFileSync(inRoot(translations, "ar.json"), "utf8"));
+const wanted = new Map(
+  NodeFS.readFileSync(inRoot("nish/i18n/ar.tsv"), "utf8")
+    .split("\n")
+    .filter((line) => line && !line.startsWith("#"))
+    .map((line) => line.split("\t")),
+);
+let translated = 0;
+for (const [key, value] of Object.entries(english)) {
+  if (typeof value !== "string" || !wanted.has(value.trim())) continue;
+  arabic[key] = wanted.get(value.trim());
+  translated += 1;
+}
+NodeFS.writeFileSync(inRoot(translations, "ar.json"), JSON.stringify(arabic));
+console.log(`brand: ${translated} strings in Arabic`);

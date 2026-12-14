@@ -1,0 +1,473 @@
+# English	العربية — merged into translations/ar.json by nish/engine/brand.mjs
+Set up your agents.	جهّز وكلاءك.
+Install, sign in, paste a code.	ثبّت، سجّل دخول، الصق الرمز.
+Set up all	جهّز الكل
+Agents	الوكلاء
+Not set up	غير مجهّز
+Set up	جهّز
+Not authenticated	غير مسجّل
+Sign in	سجّل دخول
+Add more agents	وكلاء أكثر
+Projects · after your first agent is ready	المشاريع تظهر بعد ما يجهز أول وكيل
+Start without an agent	ابدأ بدون وكيل
+Start	ابدأ
+Could not open the link	تعذّر فتح الرابط
+This link has no prompt.	الرابط ما فيه طلب.
+Usage	الاستهلاك
+All environments	كل البيئات
+All providers	كل المزوّدين
+Limits	الحدود
+Show agent usage?	تعرض استهلاك الوكلاء؟
+Session history and sign-in	سجل الجلسات وتسجيل الدخول
+Session history	سجل الجلسات
+Don't allow	لا تسمح
+Allow	اسمح
+Model prices	أسعار النماذج
+Cost	التكلفة
+Tokens	التوكنز
+Pull requests	طلبات الدمج
+Sort	ترتيب
+Filters	تصفية
+Views	العروض
+All	الكل
+No projects in this workspace	ما فيه مشاريع
+Add project	أضف مشروع
+Merge readiness	جاهزية الدمج
+Blocked on me	ينتظرني
+Recently updated	المحدّث مؤخرًا
+Newest shown	الأحدث
+Oldest shown	الأقدم
+Largest shown	الأكبر
+Smallest shown	الأصغر
+State	الحالة
+Open	مفتوح
+Involvement	دوري فيه
+Author	الكاتب
+Anyone	أي أحد
+Labels	الوسوم
+Any	أي شي
+Draft	مسودة
+Review	مراجعة
+Checks	الفحوصات
+Project	المشروع
+All projects	كل المشاريع
+Save current view…	احفظ العرض الحالي…
+Issues	المشكلات
+No trackers to read	ما فيه متتبّع
+Newest	الأحدث
+Everyone	الجميع
+Assignee	المكلّف
+Workflows	سير العمل
+Workflows are off	سير العمل متوقف
+Source control	التحكم بالكود
+Worktrees	نسخ العمل
+Labs	تجارب
+Settings	الإعدادات
+General	عام
+Notifications	الإشعارات
+Thread notifications	إشعارات المحادثات
+Off	متوقف
+In-app notifications	إشعارات داخل التطبيق
+Sidebar	القائمة الجانبية
+Navigation entries	عناصر التنقل
+Project grouping	تجميع المشاريع
+Project order	ترتيب المشاريع
+Last user message	آخر رسالة منك
+Working section	قسم «يشتغل الحين»
+Confirmations	التأكيدات
+Unpin confirmation	تأكيد إلغاء التثبيت
+Archive confirmation	تأكيد الأرشفة
+Delete confirmation	تأكيد الحذف
+Terminal close confirmation	تأكيد إغلاق الطرفية
+Display	العرض
+Show usage consumed	اعرض المستهلك
+Language	اللغة
+Time format	صيغة الوقت
+System default	حسب الجهاز
+Notifications only	إشعار فقط
+Sound only	صوت فقط
+Notifications with sound	إشعار مع صوت
+Created at	تاريخ الإنشاء
+Manual	يدوي
+12-hour	12 ساعة
+24-hour	24 ساعة
+Appearance	المظهر
+Color scheme	وضع الألوان
+System	حسب الجهاز
+Light	فاتح
+Dark	داكن
+Themes	الثيمات
+Create theme	سوّ ثيم
+Add theme	أضف ثيم
+Interface	الواجهة
+Contrast	التباين
+Glass opacity	شفافية الزجاج
+Chat width	عرض المحادثة
+Comfortable	مريح
+HTML preview width	عرض معاينة HTML
+Match chat	مثل المحادثة
+Thread details	تفاصيل المحادثة
+Sidebar thread rows	سطور المحادثات بالقائمة
+Customize	خصّص
+Effort display	عرض مستوى الجهد
+Word	كلمة
+Render math	عرض المعادلات
+Advanced	متقدم
+Typography	الخطوط
+Interface font	خط الواجهة
+Everything outside code blocks and the terminal.	كل شي غير الكود والطرفية.
+Use	استخدم
+Monospace font	خط الكود
+Comfortable (default)	مريح (الافتراضي)
+Wide	عريض
+Full	كامل
+Match chat (default)	مثل المحادثة (الافتراضي)
+Show in thread details	يظهر في تفاصيل المحادثة
+Environment and worktree	البيئة ونسخة العمل
+Open in editor	افتح في المحرر
+Project scripts	سكربتات المشروع
+Branch and pull request	الفرع وطلب الدمج
+Git actions	أوامر Git
+Repositories	المستودعات
+Changes	التغييرات
+Servers	الخوادم
+Automations	الأتمتة
+Lineage	التسلسل
+Side chats	المحادثات الجانبية
+Agent tasks	مهام الوكلاء
+Usage limits	حدود الاستهلاك
+Context window	سعة السياق
+Machine load	ضغط الجهاز
+Reset to default	رجّع الافتراضي
+Choose what each thread row shows, and where.	اختر وش يظهر في كل سطر ووين.
+Preview	معاينة
+One environment	بيئة وحدة
+Multiple environments	عدة بيئات
+Randomize	عشوائي
+Working	يشتغل
+Input	الإدخال
+Done	تم
+Approval	موافقة
+Waiting	ينتظر
+Failed	فشل
+Layout · drag items to move them	الترتيب · اسحب العناصر
+Spacer	فاصل
+Top	فوق
+Project icon	أيقونة المشروع
+Project name	اسم المشروع
+space	مسافة
+Time and status	الوقت والحالة
+Middle	وسط
+Thread title	عنوان المحادثة
+One line	سطر واحد
+Environment	البيئة
+Icon and name	أيقونة واسم
+Running terminals	طرفيات شغّالة
+Reset	إعادة ضبط
+Word (default)	كلمة (الافتراضي)
+Bars	أشرطة
+Chat	المحادثة
+Composer	صندوق الكتابة
+Rich text composer	كتابة منسّقة
+Show formatted Markdown as you type.	يعرض التنسيق وأنت تكتب.
+Send shortcut	اختصار الإرسال
+Resize image attachments	تصغير الصور المرفقة
+Follow-ups	المتابعات
+Follow-up behavior	سلوك المتابعة
+Steer	توجيه فوري
+Subagents and side chats	الوكلاء الفرعيون والمحادثات الجانبية
+Open subagents and side chats in	مكان فتحها
+Side panel	لوحة جانبية
+Activity	النشاط
+Tool calls in chat	أدوات الوكيل في المحادثة
+Show all	اعرض الكل
+Screen reader	قارئ الشاشة
+Screen reader announcements	إعلانات قارئ الشاشة
+Status only	الحالة فقط
+Screen reader window title	عنوان النافذة للقارئ
+Queue	في الانتظار
+Main view	العرض الرئيسي
+Hide successful	أخفِ الناجحة
+Hide all	أخفِ الكل
+Zen	هادئ
+Status and messages	الحالة والرسائل
+Everything	كل شي
+Threads	المحادثات
+New projects	المشاريع الجديدة
+Add project starts in	إضافة المشروع تبدأ من
+Clone into host folders	استنساخ داخل مجلدات المضيف
+New threads	المحادثات الجديدة
+Model	النموذج
+No providers available	ما فيه مزوّد جاهز
+Fallback model	النموذج الاحتياطي
+Permissions	الصلاحيات
+Full access	وصول كامل
+Workspace	مساحة العمل
+Current checkout	النسخة الحالية
+Snooze	التأجيل
+Snooze options	خيارات التأجيل
+Today	اليوم
+This evening	الليلة
+Tomorrow	بكرة
+Monday	الاثنين
+Next week	الأسبوع الجاي
+Add option	أضف خيار
+Resume after usage limits	كمّل بعد انتهاء الحدود
+Snooze until limits reset	أجّل إلى تجدد الحدود
+Auto-settle	الإنهاء التلقائي
+Auto-settle merged threads	أنهِ المدموجة تلقائيًا
+Auto-settle inactive threads	أنهِ الخاملة تلقائيًا
+Days of inactivity before auto-settle	أيام الخمول قبل الإنهاء
+Keep threads with a PR	أبقِ اللي لها طلب دمج
+Text generation	توليد النصوص
+Text generation model	نموذج توليد النصوص
+Unavailable	غير متاح
+Suggest next prompt	اقترح الرسالة الجاية
+Inherits	يرث
+Default	الافتراضي
+Empty	فاضي
+Automatic	تلقائي
+Voice	الصوت
+Transcription	تحويل الكلام لنص
+Transcribe with	التحويل عبر
+Where your speech is turned into text.	وين يتحول كلامك لنص.
+Not set	غير محدد
+Your dictionary	قاموسك
+Add	أضف
+Clean up transcripts	تنظيف النص
+Read aloud	القراءة بصوت
+Speech provider	مزوّد الصوت
+On an environment	على البيئة
+Cloud via	سحابي عبر
+On this device	على هذا الجهاز
+System voices	أصوات النظام
+Keybindings	اختصارات لوحة المفاتيح
+Add keybinding	أضف اختصار
+Navigation	التنقل
+When	متى
+Always	دائمًا
+Unassign	إلغاء التكليف
+About	عن التطبيق
+App	التطبيق
+Version	الإصدار
+Current version of the application.	الإصدار الحالي.
+Mobile app	تطبيق الجوال
+Welcome page	صفحة الترحيب
+Legal	قانوني
+Privacy policy	سياسة الخصوصية
+View policy	اعرض السياسة
+Open source licenses	تراخيص المصدر المفتوح
+View licenses	اعرض التراخيص
+Scan with your phone camera.	امسح بكاميرا الجوال.
+Providers	المزوّدون
+Add provider	أضف مزوّد
+Status	الحالة
+Display name	الاسم
+Usage access	الوصول للاستهلاك
+Reads its session history.	يقرأ سجل الجلسات.
+Setup	الإعداد
+Device that runs this provider.	الجهاز اللي يشغّل المزوّد.
+Runtime	التشغيل
+Installed.	مثبّت.
+Account	الحساب
+Provider default	افتراضي المزوّد
+Binary path	مسار البرنامج
+CODEX_HOME path	مسار CODEX_HOME
+Launch arguments	وسائط التشغيل
+Variables	المتغيرات
+Add variable	أضف متغير
+Models	النماذج
+Add custom model	أضف نموذج
+No models reported for this provider yet.	ما وصلت نماذج من هذا المزوّد.
+Usage providers	مصادر الاستهلاك
+Add hub	أضف مركز
+Add HTTP source	أضف مصدر HTTP
+No usage sources configured.	ما فيه مصادر استهلاك.
+Text generators	مولّدات النصوص
+Add generator	أضف مولّد
+No text generators yet	ما فيه مولّدات
+Health check interval	فترة فحص الحالة
+Compact idle threads	ضغط المحادثات الخاملة
+When you return	عند رجوعك
+Add color	أضف لون
+ChatGPT account	حساب ChatGPT
+API key	مفتاح API
+Tools	الأدوات
+MCP servers	خوادم MCP
+Add server	أضف خادم
+No MCP servers	ما فيه خوادم MCP
+Found in your agents	موجودة عند وكلائك
+Projects	المشاريع
+Choose a project	اختر مشروع
+Import projects and their threads	استورد المشاريع ومحادثاتها
+Default actions	الأوامر الافتراضية
+No actions configured.	ما فيه أوامر.
+Add action	أضف أمر
+Source control & issues	التحكم بالكود والمشكلات
+Automatically pull	سحب تلقائي
+Remove agent credits when merging	احذف إشارات الوكيل عند الدمج
+Default merge method	طريقة الدمج
+Last selected	آخر اختيار
+Version Control	إدارة النسخ
+Available	متاح
+Coming Soon	قريبًا
+Source control providers	مزوّدو التحكم بالكود
+Not available on this server:	غير متاح على هذا الخادم:
+Available.	متاح.
+Issue trackers	متتبّعات المشكلات
+Commits & pull requests	الحفظ وطلبات الدمج
+Commit and pull request writing	صياغة الحفظ وطلب الدمج
+Repository conventions	أعراف المستودع
+Review guides (beta)	أدلة المراجعة (تجريبي)
+Creation	الإنشاء
+Worktree location	مكان نسخ العمل
+Start from remote	ابدأ من البعيد
+Branches	الفروع
+Worktree branch naming	تسمية الفروع
+Static prefix	بادئة ثابتة
+Branch prefix	بادئة الفرع
+Cleanup	التنظيف
+Delete worktrees with deleted threads	احذف نسخ المحادثات المحذوفة
+Delete merged worktrees	احذف النسخ المدموجة
+Delete inactive worktrees	احذف النسخ الخاملة
+Diffs & pull requests	الفروقات وطلبات الدمج
+Diffs	الفروقات
+Diff layout	تخطيط الفروقات
+Stacked	مكدّس
+Hide whitespace changes	أخفِ فروقات المسافات
+Default diff file state	حالة الملف الافتراضية
+Collapsed	مطوي
+Diff colors	ألوان الفروقات
+Red & green	أحمر وأخضر
+Split	جنبًا لجنب
+Expanded	مفتوح
+Red & green (default)	أحمر وأخضر (الافتراضي)
+Blue & orange	أزرق وبرتقالي
+Scheduled tasks	المهام المجدولة
+New task	مهمة جديدة
+No scheduled tasks yet	ما فيه مهام مجدولة
+Start from an example	ابدأ من مثال
+Daily at 02:00	يوميًا 02:00
+Nightly dependency check	فحص ليلي للمكتبات
+Use template	استخدم القالب
+Weekdays at 09:30	أيام العمل 09:30
+Triage new issues	فرز المشكلات الجديدة
+Every 6 hours	كل 6 ساعات
+Watch flaky tests	مراقبة الاختبارات المتذبذبة
+How a run works	كيف تشتغل المهمة
+On schedule	حسب الموعد
+In its workspace	في مساحتها
+As a thread	كمحادثة
+Environments	البيئات
+Add environment	أضف بيئة
+No saved remote environments	ما فيه بيئات بعيدة
+Linked environments	البيئات المربوطة
+Link	اربط
+No linked environments	ما فيه بيئات مربوطة
+Add Environment	أضف بيئة
+Pair another environment to this client.	اقرن بيئة ثانية بهذا الجهاز.
+Remote link	رابط بعيد
+Enter a backend host and pairing code.	أدخل العنوان ورمز الاقتران.
+Host	المضيف
+Pairing code	رمز الاقتران
+Address	العنوان
+What agents here may do there	وش يقدر الوكلاء هنا يسوون هناك
+Supervised	بإشراف
+Ask before commands and file changes.	يسأل قبل الأوامر وتعديل الملفات.
+Cancel	إلغاء
+Devices	الأجهزة
+Use devices	استخدام الأجهزة
+Not installed	غير مثبّت
+Agents can use devices	الوكلاء يقدرون يستخدمون الأجهزة
+Device sources	مصادر الأجهزة
+Add source	أضف مصدر
+Local simulators	محاكيات محلية
+Device hub	مركز الأجهزة
+Running	يعمل
+Not running	متوقف
+Required	مطلوب
+Installed	مثبّت
+None	لا شي
+Update	تحديث
+Check versions	فحص الإصدارات
+Browser	المتصفح
+Agent access	صلاحية الوكيل
+Agent browser access	الوكيل يقدر يستخدم المتصفح
+Browsing	التصفح
+Browser profiles	ملفات المتصفح
+Add profile	أضف ملف
+Open links in	افتح الروابط في
+Your default browser	متصفحك الافتراضي
+Auto-show floating preview	اعرض المعاينة تلقائيًا
+Search engine	محرك البحث
+Recordings	التسجيلات
+Sharing & access	المشاركة والوصول
+Up to date	محدّث
+Network access	الوصول من الشبكة
+MCP URL	رابط MCP
+Copy	نسخ
+Preview tunnel	نفق المعاينة
+Authorized clients	الأجهزة المصرّح لها
+Use in another app (MCP)	استخدمه في تطبيق ثاني (MCP)
+Revoke others	ألغِ البقية
+Create link	أنشئ رابط
+Pin	تثبيت
+Icon	أيقونة
+Rename…	إعادة تسمية…
+Create pairing link	أنشئ رابط اقتران
+Client label (optional)	اسم الجهاز (اختياري)
+Limit what the paired client can do.	حدّد وش يقدر الجهاز المقترن يسوي.
+Read only	قراءة فقط
+Standard	عادي
+View environment	عرض البيئة
+Operate tasks	تشغيل المهام
+Start, update, and stop tasks.	بدء المهام وتحديثها وإيقافها.
+Change environment settings	تغيير إعدادات البيئة
+Edit environment preferences and keybindings.	تعديل التفضيلات والاختصارات.
+Manage providers	إدارة المزوّدين
+Maintain environment	صيانة البيئة
+Control previews	التحكم بالمعاينات
+View diagnostics and usage	عرض التشخيص والاستهلاك
+View terminals	عرض الطرفيات
+Read existing terminal output and status.	قراءة مخرجات الطرفية وحالتها.
+Use terminals	استخدام الطرفيات
+Change source control	تغيير التحكم بالكود
+Maintenance	الصيانة
+Updates	التحديثات
+Provider update checks	فحص تحديثات المزوّدين
+Continue threads after restarts	كمّل المحادثات بعد إعادة التشغيل
+Background activity	النشاط بالخلفية
+Balanced	متوازن
+Keep awake while agents work	خلّ الجهاز صاحي والوكيل يشتغل
+Artifacts and logs	الملفات والسجلات
+Delete old browser artifacts	احذف ملفات المتصفح القديمة
+Delete old rotated logs	احذف السجلات القديمة
+Delete now	احذف الحين
+Turn on a cleanup rule to use this.	فعّل قاعدة تنظيف أول.
+Last run	آخر تشغيل
+Diagnostics	التشخيص
+View diagnostics	عرض التشخيص
+Beta	تجريبي
+Boring sidebar (group by project)	قائمة مبسّطة (حسب المشروع)
+Thread groups	مجموعات المحادثات
+Guest links	روابط الضيوف
+Background compaction	الضغط بالخلفية
+MCP gateway	بوابة MCP
+Labs features are not stable	ميزات التجارب غير مستقرة
+Go back	رجوع
+I understand	فاهم
+Agent feedback	ملاحظات الوكيل
+Archive	الأرشيف
+No archived threads	ما فيه محادثات مؤرشفة
+Archive a thread	أرشف محادثة
+From its menu in the sidebar.	من قائمتها في الجانب.
+Settled threads	المحادثات المنتهية
+Cleared from Settled.	مسحتها من المنتهية.
+Third-party notices	تراخيص الأطراف الثالثة
+Server	الخادم
+Web	الويب
+Add an MCP server	أضف خادم MCP
+Every agent in this environment gets it.	كل وكيل في هذي البيئة يستخدمه.
+URL	الرابط
+Arguments, one per line	الوسائط، كل وحدة بسطر
+Environment variables	متغيرات البيئة

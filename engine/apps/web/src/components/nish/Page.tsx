@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { useId, type ReactNode } from "react";
 
 import { SidebarInset } from "../ui/sidebar";
 import { NishIcon, type NishIconName } from "./icons";
@@ -84,5 +85,74 @@ export function NishComingSoon(props: { icon: NishIconName; name: string; line: 
         <p className="mt-2 text-[13px] text-[var(--nish-faint)]">{props.line}</p>
       </div>
     </NishPage>
+  );
+}
+
+/** One thing and its state on one line; whatever takes more than a line waits under the arrow. */
+export function NishFold(props: {
+  icon: ReactNode;
+  title: string;
+  status: ReactNode;
+  /** Offered while the thing still needs doing; done things show a tick instead. */
+  action?: string | undefined;
+  done?: boolean;
+  open: boolean;
+  onToggle: (open: boolean) => void;
+  onAction?: () => void;
+  children?: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <section className="border-b border-border/60 last:border-b-0">
+      <div className="flex min-h-16 items-center gap-3">
+        <button
+          type="button"
+          aria-expanded={props.open}
+          aria-controls={id}
+          onClick={() => props.onToggle(!props.open)}
+          className={`flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-xl text-start ${press}`}
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--nish-surface)]">
+            {props.icon}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[15px] font-medium">{props.title}</span>
+            <span dir="auto" className="block truncate text-[13px] text-muted-foreground">
+              {props.status}
+            </span>
+          </span>
+          {props.action ? null : (
+            <>
+              {props.done ? <CheckIcon aria-hidden className="size-4 shrink-0" /> : null}
+              <ChevronDownIcon
+                aria-hidden
+                className={`size-4 shrink-0 text-[var(--nish-faint)] transition-transform duration-200 motion-reduce:transition-none ${props.open ? "rotate-180" : ""}`}
+              />
+            </>
+          )}
+        </button>
+        {props.action ? (
+          <button
+            type="button"
+            onClick={() => {
+              props.onToggle(true);
+              props.onAction?.();
+            }}
+            className="h-9 shrink-0 rounded-full bg-foreground px-4 text-sm font-medium text-background outline-none transition-[scale] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-foreground/30"
+          >
+            {props.action}
+          </button>
+        ) : null}
+      </div>
+      <div
+        id={id}
+        inert={!props.open}
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${props.open ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"}`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="pb-4">{props.children}</div>
+        </div>
+      </div>
+    </section>
   );
 }

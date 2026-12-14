@@ -49,7 +49,7 @@ export function NishAccountPage() {
         icon="server"
         label={t.accountsAndModels}
         value={signedIn || undefined}
-        onClick={go("/settings/providers")}
+        onClick={go("/welcome")}
       />
       <NishRow icon="usage" label={t.usage} onClick={go("/usage")} />
 

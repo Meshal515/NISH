@@ -7,6 +7,8 @@ import * as Option from "effect/Option";
 import { NoProjectsHero } from "../components/NoProjectsHero";
 import { DesktopSignInStep } from "../components/onboarding/DesktopSignInStep";
 import { WelcomePage } from "../components/onboarding/WelcomePage";
+import { NishSetupPage } from "../components/nish/SetupPage";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useEnvironments, usePrimaryEnvironmentId } from "../state/environments";
 
@@ -56,8 +58,23 @@ function WelcomeRouteView() {
   const isWelcomeRoute = useLocation({ select: ({ pathname }) => /^\/welcome\/?$/.test(pathname) });
   const [dismissed, setDismissed] = useState(false);
   const openNewThread = useNewThreadHandler();
+  const phone = useMediaQuery("(width < 48rem)");
   if (waitingForCatalog) return null;
   if (environmentId === null || !isWelcomeRoute || dismissed) return <NoProjectsHero />;
+  // A phone connects accounts on one screen; importing projects keeps the full page.
+  if (phone && !reviewProjects) {
+    return (
+      <NishSetupPage
+        key={environmentId}
+        environmentId={environmentId}
+        openInstanceId={setupForEnvironment}
+        onDone={async () => {
+          setDismissed(true);
+          await navigate({ to: "/", replace: true });
+        }}
+      />
+    );
+  }
   return (
     // Plain first-run setup only: a shortcut into one part of setup goes straight there.
     <DesktopSignInStep enabled={!reviewProjects && !resumeAgents && setupInstanceId === undefined}>

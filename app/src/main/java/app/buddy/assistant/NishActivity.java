@@ -32,7 +32,7 @@ import android.window.OnBackInvokedDispatcher;
 /** NISH's front door: sets the phone up the first time, then shows the engine's screen. */
 public final class NishActivity extends Activity {
     static final int INK = 0xFF000000, IVORY = 0xFFFAF8F2, MUTED = 0xFFA29D92;
-    private static final int PICK_FILES = 1, ASK_NOTIFY = 2, ASK_MIC = 3;
+    private static final int PICK_FILES = 1, ASK_NOTIFY = 2, ASK_MIC = 3, ASK_DICTATE = 4;
 
     private FrameLayout root;
     private LinearLayout splash;
@@ -272,6 +272,70 @@ public final class NishActivity extends Activity {
                     }
                 }
 
+                /** Dictation with the engine chosen for the app: words come back as 'nish-mic' events. */
+                @JavascriptInterface
+                public void micStart() {
+                    runOnUiThread(NishActivity.this::dictate);
+                }
+
+                @JavascriptInterface
+                public void micFinish() {
+                    runOnUiThread(Voice::finishListening);
+                }
+
+                @JavascriptInterface
+                public void micCancel() {
+                    runOnUiThread(Voice::stopListening);
+                }
+
+                /** The GitHub sign-in agents push with (gh), for the page to show and drive. */
+                @JavascriptInterface
+                public String githubState() {
+                    try {
+                        return new org.json.JSONObject()
+                                .put("login", GitHub.login == null ? org.json.JSONObject.NULL : GitHub.login)
+                                .put("step", GitHub.step.name())
+                                .put("code", GitHub.code)
+                                .put("error", GitHub.error)
+                                .toString();
+                    } catch (org.json.JSONException e) {
+                        return "";
+                    }
+                }
+
+                @JavascriptInterface
+                public void githubRefresh() {
+                    GitHub.refresh(NishActivity.this);
+                }
+
+                @JavascriptInterface
+                public void githubSignIn() {
+                    GitHub.signIn(NishActivity.this);
+                }
+
+                @JavascriptInterface
+                public void githubCancel() {
+                    GitHub.cancel();
+                }
+
+                @JavascriptInterface
+                public void githubSignOut() {
+                    GitHub.signOut(NishActivity.this);
+                }
+
+                /** Copies the one-time code and opens GitHub's page for it: the address is fixed here. */
+                @JavascriptInterface
+                public void githubOpen() {
+                    runOnUiThread(() -> {
+                        android.content.ClipboardManager clips = getSystemService(android.content.ClipboardManager.class);
+                        clips.setPrimaryClip(android.content.ClipData.newPlainText("GitHub", GitHub.code));
+                        try {
+                            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/login/device")));
+                        } catch (android.content.ActivityNotFoundException ignored) {
+                        }
+                    });
+                }
+
                 @JavascriptInterface
                 public void openHub() {
                     runOnUiThread(() -> startActivity(new Intent(NishActivity.this, NishHubActivity.class)));
@@ -443,6 +507,15 @@ public final class NishActivity extends Activity {
         if (web != null) checkForUpdate();
     }
 
+    private boolean dictating;
+
+    /** Out of sight, the microphone closes. */
+    @Override
+    protected void onStop() {
+        if (dictating) Voice.stopListening();
+        super.onStop();
+    }
+
     @Override
     protected void onPause() {
         CookieManager.getInstance().flush();
@@ -456,9 +529,60 @@ public final class NishActivity extends Activity {
             + "(t.contains(document.activeElement)?document.activeElement:t).dispatchEvent("
             + "new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));return true})()";
 
+    private void dictate() {
+        if (!Voice.micAllowed(this)) {
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, ASK_DICTATE);
+            return;
+        }
+        String error = Voice.listen(this, new Voice.Listener() {
+            @Override
+            public void onPartial(String text) {
+                micEvent("partial", text);
+            }
+
+            @Override
+            public void onFinal(String text) {
+                dictating = false;
+                micEvent("final", text);
+            }
+
+            @Override
+            public void onEnd(String message) {
+                dictating = false;
+                micEvent("end", message);
+            }
+
+            @Override
+            public void onLevel(float level) {
+                micEvent("level", String.valueOf(level));
+            }
+
+            @Override
+            public void onStatus(String status) {
+                micEvent("status", status);
+            }
+        });
+        if (error != null) micEvent("end", error);
+        else dictating = true;
+    }
+
+    private void micEvent(String type, String text) {
+        runOnUiThread(() -> {
+            if (web == null) return;
+            web.evaluateJavascript("window.dispatchEvent(new CustomEvent('nish-mic',{detail:{type:"
+                    + org.json.JSONObject.quote(type) + ",text:"
+                    + org.json.JSONObject.quote(text == null ? "" : text) + "}}))", null);
+        });
+    }
+
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
+        if (code == ASK_DICTATE) {
+            if (results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) dictate();
+            else micEvent("end", "");
+            return;
+        }
         if (code != ASK_MIC || micRequest == null) return;
         if (results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             micRequest.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
