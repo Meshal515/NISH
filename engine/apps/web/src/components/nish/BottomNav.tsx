@@ -27,10 +27,23 @@ export function NishBottomNav() {
   const navigate = useNavigate();
   const [writing, setWriting] = useState(false);
   useEffect(() => {
-    const update = () => setTimeout(() => setWriting(typing()), 0);
+    // Focus stays after the keyboard is closed, so the page's height says whether it is really up.
+    let width = window.innerWidth;
+    let tallest = window.innerHeight;
+    const update = () =>
+      setTimeout(() => {
+        if (window.innerWidth !== width) {
+          width = window.innerWidth;
+          tallest = window.innerHeight;
+        }
+        tallest = Math.max(tallest, window.innerHeight);
+        setWriting(typing() && tallest - window.innerHeight > 150);
+      }, 0);
+    window.addEventListener("resize", update);
     document.addEventListener("focusin", update);
     document.addEventListener("focusout", update);
     return () => {
+      window.removeEventListener("resize", update);
       document.removeEventListener("focusin", update);
       document.removeEventListener("focusout", update);
     };

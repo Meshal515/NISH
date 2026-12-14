@@ -396,6 +396,50 @@ const carrySavedAntigravityAccount = (
   return { auth: previousProvider.auth, status };
 };
 
+/**
+ * A check that could not reach the service (no network, a timeout) says nothing about the sign-in: the account
+ * stays as it was. Only an answer of "signed out" signs it out.
+ */
+const carrySignedInAccount = (
+  previousProvider: ServerProvider,
+  nextProvider: ServerProvider,
+): Pick<ServerProvider, "auth" | "status"> | undefined => {
+  if (
+    (nextProvider.driver !== "claudeAgent" && nextProvider.driver !== "codex") ||
+    previousProvider.driver !== nextProvider.driver ||
+    !nextProvider.enabled ||
+    !nextProvider.installed ||
+    nextProvider.status === "ready" ||
+    nextProvider.auth.status !== "unknown" ||
+    previousProvider.auth.status !== "authenticated"
+  ) {
+    return undefined;
+  }
+  return { auth: previousProvider.auth, status: "ready" };
+};
+
+/** The last usage figures stay (with their own time) until a check brings new ones. */
+const carryUsageLimits = (
+  previousProvider: ServerProvider,
+  nextProvider: ServerProvider,
+): Pick<ServerProvider, "usageLimits"> | undefined => {
+  const published = previousProvider.usageLimits;
+  const probed = nextProvider.usageLimits;
+  if (
+    !published ||
+    published.unavailable ||
+    (probed && probed.unavailable?.reason !== "probeFailed") ||
+    !nextProvider.enabled ||
+    nextProvider.auth.status === "unauthenticated" ||
+    (previousProvider.auth.email !== undefined &&
+      nextProvider.auth.email !== undefined &&
+      previousProvider.auth.email !== nextProvider.auth.email)
+  ) {
+    return undefined;
+  }
+  return { usageLimits: published };
+};
+
 /** One failed check after a ready one is often transient, so its retained catalog stays offered. */
 const retainsReadyCatalog = (
   previousProvider: ServerProvider,
@@ -420,7 +464,9 @@ export const mergeProviderSnapshot = (
   if (!previousProvider) {
     return nextProvider;
   }
-  const savedAccount = carrySavedAntigravityAccount(previousProvider, nextProvider);
+  const savedAccount =
+    carrySavedAntigravityAccount(previousProvider, nextProvider) ??
+    carrySignedInAccount(previousProvider, nextProvider);
   const { message: _uncheckedMessage, ...nextWithoutMessage } = nextProvider;
   const models = mergeProviderModels(nextProvider, previousProvider.models, nextProvider.models);
   // Folder catalogs were compared with the old machine catalog, so every folder rescans.
@@ -447,6 +493,7 @@ export const mergeProviderSnapshot = (
   return {
     ...(savedAccount?.status === "ready" ? nextWithoutMessage : nextProvider),
     ...savedAccount,
+    ...carryUsageLimits(previousProvider, nextProvider),
     models,
     ...(retainsReadyCatalog(
       previousProvider,

@@ -116,30 +116,36 @@ final class Mirrors {
             // the DNS servers: only a list Buddy wrote itself is replaced (the user's own, set in a terminal, stays)
             File resolv = new File(root, "etc/resolv.conf");
             String has = resolv.exists() ? read(resolv) : "", mine = Prefs.mirrorDns(c);
-            String dns = Linux.DNS;
-            if (!m.id.isEmpty()) {
-                StringBuilder b = new StringBuilder(phoneDns(c));
-                for (String s : m.dns.split(" ")) if (!s.isEmpty()) b.append("nameserver ").append(s).append('\n');
-                dns = b + Linux.DNS;
-            }
+            // the phone's own first: a network can block or drop the public ones (the resolver reads the first three)
+            StringBuilder b = new StringBuilder(phoneDns(c));
+            if (!m.id.isEmpty()) for (String s : m.dns.split(" ")) if (!s.isEmpty()) b.append("nameserver ").append(s).append('\n');
+            String dns = b + Linux.DNS;
             if ((has.isEmpty() || has.equals(Linux.DNS) || has.equals(mine)) && !dns.equals(has)) {
                 write(resolv, dns);
-                Prefs.setMirrorDns(c, m.id.isEmpty() ? "" : dns);
+                Prefs.setMirrorDns(c, dns.equals(Linux.DNS) ? "" : dns);
             }
         } catch (Exception e) {
             android.util.Log.w("NISH", "download server not applied", e);
         }
     }
 
-    /** The network's own DNS servers as resolv.conf lines (IPv4: musl's resolver in proot has no use for scoped IPv6). */
+    /** The network's own DNS servers as resolv.conf lines (never scoped IPv6: musl's resolver in proot has no use for it). */
     private static String phoneDns(Context c) {
         StringBuilder b = new StringBuilder();
+        int count = 0;
         try {
             ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
             LinkProperties lp = cm.getLinkProperties(cm.getActiveNetwork());
             if (lp != null) {
                 for (InetAddress a : lp.getDnsServers()) {
-                    if (a instanceof Inet4Address && !a.isLoopbackAddress()) b.append("nameserver ").append(a.getHostAddress()).append('\n');
+                    if (count == 2) break; // one public server always stays among the three
+                    boolean usable = a instanceof Inet4Address
+                            || a instanceof java.net.Inet6Address && !a.isLinkLocalAddress()
+                            && ((java.net.Inet6Address) a).getScopeId() == 0;
+                    if (usable && !a.isLoopbackAddress()) {
+                        b.append("nameserver ").append(a.getHostAddress()).append('\n');
+                        count++;
+                    }
                 }
             }
         } catch (Exception ignored) { // no network right now: the public ones

@@ -1,5 +1,8 @@
 package app.buddy.assistant;
 
+import android.net.ConnectivityManager;
+import android.net.LinkProperties;
+import android.net.Network;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -33,6 +36,7 @@ public final class NishEngineService extends Service {
     private volatile Process process;
     private Thread runner;
     private PowerManager.WakeLock lock;
+    private ConnectivityManager.NetworkCallback network;
 
     static void start(Context c) {
         if (NishBackupActivity.busy) return;
@@ -83,7 +87,23 @@ public final class NishEngineService extends Service {
             runner = new Thread(this::run, "nish-engine");
             runner.start();
         }
+        if (network == null) watchNetwork();
         return START_STICKY;
+    }
+
+    /** Linux's DNS follows the phone: moving between Wi-Fi and mobile data would leave it asking the old network's. */
+    private void watchNetwork() {
+        network = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onLinkPropertiesChanged(Network n, LinkProperties p) {
+                new Thread(() -> Mirrors.apply(getApplicationContext()), "nish-dns").start();
+            }
+        };
+        try {
+            getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(network);
+        } catch (RuntimeException e) {
+            Log.w("Nish", "network not watched", e);
+        }
     }
 
     private void run() {
@@ -100,6 +120,7 @@ public final class NishEngineService extends Service {
                     continue;
                 }
                 Nish.writeFiles(this);
+                Mirrors.apply(this);
                 Process p = Linux.builder(this, "/bin/sh", "/root/.nish/bin/engine.sh").start();
                 process = p;
                 p.getOutputStream().close();
@@ -136,6 +157,13 @@ public final class NishEngineService extends Service {
         Process p = process;
         if (p != null && p.isAlive()) Linux.killTree(p);
         if (runner != null) runner.interrupt();
+        if (network != null) {
+            try {
+                getSystemService(ConnectivityManager.class).unregisterNetworkCallback(network);
+            } catch (RuntimeException ignored) { // never registered
+            }
+            network = null;
+        }
         if (lock != null && lock.isHeld()) lock.release();
         lock = null;
         super.onDestroy();

@@ -1,5 +1,8 @@
 package app.buddy.assistant;
 
+import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
+import java.io.File;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
@@ -38,21 +41,30 @@ final class GitHub {
         });
     }
 
-    /** Who gh is signed in as. */
+    /**
+     * Who gh is signed in as, from its own file: asking GitHub (gh auth status) fails without a network, which
+     * showed a linked account as unlinked.
+     */
     static void refresh(Context c) {
         final Context app = c.getApplicationContext();
         new Thread(() -> {
+            String found = "";
             try {
-                String out = Linux.exec(app, "command -v gh >/dev/null && gh auth status -h github.com >/dev/null 2>&1 "
-                        + "&& gh api user -q .login 2>/dev/null", 40);
-                String first = out.split("\n")[0].trim();
-                login = out.contains("[exit 0]") && first.matches("[A-Za-z0-9-]+") ? first : "";
+                File hosts = new File(Linux.root(app), "root/.config/gh/hosts.yml");
+                if (hosts.isFile()) {
+                    Matcher m = SIGNED_IN.matcher(new String(Files.readAllBytes(hosts.toPath()), StandardCharsets.UTF_8));
+                    if (m.find()) found = m.group(1);
+                }
             } catch (Exception e) {
-                login = "";
+                android.util.Log.w("NISH", "GitHub sign-in not read", e);
             }
+            login = found;
             changed();
         }, "github").start();
     }
+
+    private static final Pattern SIGNED_IN = Pattern.compile(
+            "(?m)^github\\.com:[ \t]*(?:\\R[ \t]+.*)*?\\R[ \t]+user:[ \t]*([A-Za-z0-9-]+)[ \t]*$");
 
     static synchronized void signIn(Context c) {
         if (step == Step.INSTALLING || step == Step.WAITING || step == Step.FINISHING) return;
