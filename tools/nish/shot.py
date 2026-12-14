@@ -1,31 +1,136 @@
-"""Opens the engine's screen at phone size through its pairing link, and takes its picture."""
+"""Walks the engine's screen at phone size and takes pictures of every page, menu and sheet.
+
+Usage: shot.py <pairing link> <out dir>. Besides the pictures it writes audit.json: for each page, the English text
+left on it (NISH's phone screens are Arabic) and whether anything spills sideways.
+"""
+import json
+import re
 import sys
+
 from playwright.sync_api import sync_playwright
 
 link, out = sys.argv[1], sys.argv[2]
+
+PAGES = [
+    "/", "/new", "/nish/projects", "/nish/project", "/nish/vault", "/nish/canvas", "/nish/account", "/usage",
+    "/pull-requests", "/issues", "/workflows", "/welcome", "/connect", "/settings",
+] + ["/settings/" + n for n in (
+    "general", "appearance", "chat", "threads", "voice", "keybindings", "about", "providers", "tools", "secrets",
+    "snap-shot", "projects", "source-control", "worktrees", "diffs", "scheduled-tasks", "connections", "devices",
+    "browser", "access", "maintenance", "diagnostics", "labs", "archived", "integrations", "storage", "beta",
+    "open-source-licenses")]
+
+SCROLLER = """(step) => {
+  const all = [...document.querySelectorAll('*')].filter(e => {
+    const s = getComputedStyle(e);
+    return /(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 40 && e.clientHeight > 300;
+  }).sort((a, b) => b.clientHeight - a.clientHeight);
+  if (!all.length) return false;
+  const e = all[0], before = e.scrollTop;
+  e.scrollTop = before + step;
+  return e.scrollTop > before;
+}"""
+
+AUDIT = """() => {
+  const seen = new Set();
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const el = walk.currentNode.parentElement, text = walk.currentNode.textContent.trim();
+    if (!el || !/[A-Za-z]{3}/.test(text) || !el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true})) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 1 && r.bottom > 0 && r.top < innerHeight) seen.add(text.slice(0, 80));
+  }
+  for (const el of document.querySelectorAll('[placeholder]'))
+    if (/[A-Za-z]{3}/.test(el.placeholder)) seen.add('placeholder: ' + el.placeholder);
+  return {english: [...seen], sideways: document.documentElement.scrollWidth > innerWidth + 1};
+}"""
+
+audit, errors, count = {}, [], 0
+
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    page = browser.new_page(viewport={"width": 412, "height": 915}, device_scale_factor=2, is_mobile=True,
+    page = browser.new_page(viewport={"width": 412, "height": 882}, device_scale_factor=1.5, is_mobile=True,
                             has_touch=True, color_scheme="dark", locale="ar-SA")
-    errors = []
-    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("pageerror", lambda e: errors.append(str(e)[:300]))
     page.goto(link)
     page.wait_for_timeout(12000)
-    page.screenshot(path=f"{out}/engine-phone.png")
     text = page.inner_text("body")
-    print("URL", page.url.split("#")[0])
-    print("TEXT", " | ".join(text.split("\n")[:20]))
-    print("ERRORS", errors[:5])
     assert "/pair" not in page.url, "pairing did not finish"
     assert len(text.strip()) > 20, "empty screen"
-    base = page.url.split("#")[0].split("?")[0]
-    base = "/".join(base.split("/")[:3])
-    for name, path in [("home", "/"), ("projects", "/nish/projects"), ("vault", "/nish/vault"),
-                       ("account", "/nish/account"), ("settings", "/settings"),
-                       ("general", "/settings/general"), ("tools", "/settings/tools")]:
+    base = "/".join(page.url.split("/")[:3])
+
+    def shot(name):
+        global count
+        count += 1
+        page.screenshot(path=f"{out}/{count:03d}-{name}.jpg", type="jpeg", quality=70)
+        audit[f"{count:03d}-{name}"] = page.evaluate(AUDIT)
+
+    def go(path):
         page.goto(base + path)
-        page.wait_for_timeout(3000)
-        page.screenshot(path=f"{out}/{name}.png")
-        print("SHOT", name, page.url[len(base):].split("#")[0])
+        page.wait_for_timeout(2500)
+
+    def popups(name, limit):
+        """Opens the menus, selects and sheets of the page, one at a time."""
+        triggers = "[aria-haspopup]:visible, [data-nish-popup]:visible"
+        total = min(page.locator(triggers).count(), limit)
+        for i in range(total):
+            try:
+                page.locator(triggers).nth(i).click(timeout=1500)
+                page.wait_for_timeout(700)
+                shot(f"{name}-popup{i + 1}")
+                page.keyboard.press("Escape")
+                page.wait_for_timeout(500)
+            except Exception as e:  # an element that moved or is covered is not worth stopping for
+                print("SKIP", name, i, str(e).split("\n")[0][:120])
+
+    for path in PAGES:
+        name = path.strip("/").replace("/", "-") or "home"
+        try:
+            go(path)
+            shot(name)
+            for n in range(2, 5):
+                if not page.evaluate(SCROLLER, 740):
+                    break
+                page.wait_for_timeout(500)
+                shot(f"{name}-{n}")
+            go(path)
+            popups(name, 5)
+        except Exception as e:
+            print("FAIL", name, str(e).split("\n")[0][:200])
+
+    def step(name, path, *clicks):
+        """A state reached by tapping: each click is a CSS selector or visible text."""
+        try:
+            go(path)
+            for target in clicks:
+                found = page.locator(target) if re.match(r"^[\[\.#]|^button", target) else page.get_by_text(target)
+                found.first.click(timeout=2500)
+                page.wait_for_timeout(900)
+            shot(name)
+        except Exception as e:
+            print("FAIL", name, str(e).split("\n")[0][:200])
+
+    step("drawer", "/", '[data-sidebar="trigger"]')
+    step("drawer-more", "/", '[data-sidebar="trigger"]', "المزيد")
+    step("skills-tab", "/settings/tools", "السكلز")
+    step("add-server", "/settings/tools", "Add server")
+    step("composer-typing", "/", '[data-testid="composer-editor"], [contenteditable="true"]')
+    step("plan-on", "/", "button[aria-pressed]")
+    try:
+        go("/")
+        page.locator('[contenteditable="true"]').first.fill("سو لي صفحة هبوط بسيطة")
+        shot("composer-filled")
+        page.keyboard.press("Enter")
+        page.locator("[data-nish-send]").first.click(timeout=2000)
+    except Exception as e:
+        print("note: send", str(e).split("\n")[0][:160])
+    page.wait_for_timeout(6000)
+    shot("thread-after-send")
+    popups("thread", 6)
+
+    print("SHOTS", count)
     print("ERRORS", errors[:10])
     browser.close()
+
+with open(f"{out}/audit.json", "w", encoding="utf-8") as f:
+    json.dump({"pages": audit, "errors": errors[:40]}, f, ensure_ascii=False, indent=1)
