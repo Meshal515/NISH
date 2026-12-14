@@ -232,6 +232,9 @@ jobs:
     needs: apk
     if: needs.apk.outputs.permanent == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # the earlier build's APK
     timeout-minutes: 40
     env:
       GH_TOKEN: ${{ github.token }}
@@ -245,21 +248,47 @@ jobs:
         with:
           name: apk
           path: out
-      - name: The last published one
+      # What a phone may have now: the last published release of this kind, and the last APK this branch built
+      # (NISH Beta was handed out as CI downloads and a draft release, which this read-only token cannot see).
+      # The update is tested over each of them.
+      - name: The versions a phone may have now
         id: prev
         run: |
+          set -eu
           prefix="${{ needs.apk.outputs.prefix }}"
+          mkdir -p prev
           # (the list is not in date order: sorted here, newest last)
           tag=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq "[.[] | select(.draft == false)
             | select(any(.assets[]; .name | test(\"^${prefix}-1[.]0[.][0-9]+[.]apk$\")))]
             | sort_by(.created_at) | last | .tag_name // empty")
-          if [ -z "$tag" ]; then echo "No earlier $prefix release: nothing to update over."; exit 0; fi
-          gh release download "$tag" -p "${prefix}-1.0.*.apk" -D prev
-          echo "found=true" >> "$GITHUB_OUTPUT"
-          ls -l prev
-      - name: Same key, same package, higher versionCode than it
+          if [ -n "$tag" ]; then
+            gh release download "$tag" -p "${prefix}-1.0.*.apk" -D "prev/release"
+          else
+            echo "No earlier $prefix release."
+          fi
+          run=$(gh api "repos/$GH_REPO/actions/workflows/nish-apk.yml/runs?branch=$GITHUB_REF_NAME&status=success&per_page=30" \
+            --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)] | sort_by(.created_at) | last | .id // empty")
+          if [ -n "$run" ] && gh run download "$run" -n apk -D "prev/build-$run" 2>/dev/null; then
+            find "prev/build-$run" -name '*TEST-KEY*' -delete
+            find "prev/build-$run" ! -name '*.apk' -type f -delete
+          else
+            echo "No earlier successful build of $GITHUB_REF_NAME with its APK."
+          fi
+          # one copy of each distinct file, named after where it came from
+          mkdir -p pick
+          for f in $(find prev -name '*.apk' | sort); do
+            s=$(sha256sum "$f" | cut -c1-12)
+            ls pick | grep -q "$s" || cp "$f" "pick/$(basename "$(dirname "$f")")-$s.apk"
+          done
+          ls -l pick
+          if [ -n "$(ls pick)" ]; then echo "found=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Nothing earlier to update over: the update test did not run."; fi
+      - name: Same key, same package, higher versionCode than each
         if: steps.prev.outputs.found == 'true'
-        run: tools/nish/check-apk.sh out/*.apk --package "${{ needs.apk.outputs.package }}" --previous prev/*.apk
+        run: |
+          for f in pick/*.apk; do
+            tools/nish/check-apk.sh out/*.apk --package "${{ needs.apk.outputs.package }}" --previous "$f" || exit 1
+          done
       - name: Enable KVM
         if: steps.prev.outputs.found == 'true'
         run: |
@@ -273,7 +302,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
-          script: bash tools/nish/test-upgrade.sh prev/*.apk out/*.apk upgrade
+          script: for f in pick/*.apk; do bash tools/nish/test-upgrade.sh "$f" out/*.apk "upgrade/$(basename "$f" .apk)" || exit 1; done
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
