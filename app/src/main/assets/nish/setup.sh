@@ -7,17 +7,26 @@ NISH=/root/.nish
 step() { echo "STEP $1"; }
 fail() { echo "NISH_FAIL $1"; exit 1; }
 
-step packages
-apk update -q || fail packages
-apk add -q nodejs npm icu-data-full git curl bash jq libgcc libstdc++ ripgrep ca-certificates \
-  procps coreutils findutils util-linux-misc || fail packages
+PKGS="nodejs npm icu-data-full git curl bash jq libgcc libstdc++ ripgrep ca-certificates procps coreutils findutils util-linux-misc"
+# Only when something is missing, so an update of NISH needs no internet and no waiting.
+if [ "$(apk info -e $PKGS 2>/dev/null | wc -l)" -lt "$(echo $PKGS | wc -w)" ]; then
+  step packages
+  apk update -q || fail packages
+  apk add -q $PKGS || fail packages
+fi
 
-step engine
-# Unpacked in place: Android has no hard links, proot fakes them with links that break if the folder moves.
-# Nothing marks NISH installed until the end, so a half unpacked engine is simply unpacked again.
-rm -rf /root/nish-engine
-mkdir -p /root/nish-engine
-tar -xzf "$NISH/engine.tar.gz" -C /root/nish-engine || fail engine
+# The engine is unpacked again only when this APK carries a different one (the app copies it only then).
+ENGINE=${VERSION#*-}
+if [ "$(cat /root/nish-engine/.nish-engine 2>/dev/null)" != "$ENGINE" ]; then
+  step engine
+  [ -f "$NISH/engine.tar.gz" ] || fail engine
+  # Unpacked in place: Android has no hard links, proot fakes them with links that break if the folder moves.
+  # The marker is written last, so a half unpacked engine is simply unpacked again.
+  rm -rf /root/nish-engine
+  mkdir -p /root/nish-engine
+  tar -xzf "$NISH/engine.tar.gz" -C /root/nish-engine || fail engine
+  echo "$ENGINE" > /root/nish-engine/.nish-engine
+fi
 
 step skills
 mkdir -p /root/.claude/skills /root/.agents /root/.gemini/config

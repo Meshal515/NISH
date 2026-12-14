@@ -53,6 +53,20 @@ final class Nish {
         }
     }
 
+    /** True once NISH has been set up on this phone, whichever version it was. */
+    static boolean wasInstalled(Context c) {
+        return Linux.installed(c) && new File(dir(c), "installed").exists();
+    }
+
+    /** True when the engine this APK carries is the one already unpacked. */
+    private static boolean engineUnpacked(Context c) throws IOException {
+        File marker = new File(Linux.root(c), "root/nish-engine/.nish-engine");
+        if (!marker.exists()) return false;
+        try (InputStream in = c.getAssets().open("nish/engine.version")) {
+            return new String(Files.readAllBytes(marker.toPath()), StandardCharsets.UTF_8).trim().equals(read(in).trim());
+        }
+    }
+
     static boolean installed(Context c) {
         try {
             File marker = new File(dir(c), "installed");
@@ -72,7 +86,7 @@ final class Nish {
         writeFiles(c);
         if (installed(c)) return;
         progress.step("copy");
-        copyAsset(c, "nish-engine.bin", new File(dir(c), "engine.tar.gz"));
+        if (!engineUnpacked(c)) copyAsset(c, "nish-engine.bin", new File(dir(c), "engine.tar.gz"));
         copyAsset(c, "nish-skills.bin", new File(dir(c), "skills.tar.gz"));
         Process p = Linux.builder(c, "/bin/sh", "/root/.nish/bin/setup.sh", assetVersion(c)).start();
         p.getOutputStream().close();

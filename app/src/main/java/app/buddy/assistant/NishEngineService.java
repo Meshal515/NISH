@@ -35,6 +35,7 @@ public final class NishEngineService extends Service {
     private PowerManager.WakeLock lock;
 
     static void start(Context c) {
+        Nish.prefs(c).edit().putBoolean("engine_off", false).apply();
         c.startForegroundService(new Intent(c, NishEngineService.class));
     }
 
@@ -45,6 +46,7 @@ public final class NishEngineService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            Nish.prefs(this).edit().putBoolean("engine_off", true).apply();
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -88,7 +90,10 @@ public final class NishEngineService extends Service {
         while (!stopping && quickExits < 4) {
             long began = SystemClock.elapsedRealtime();
             try {
-                if (!Nish.installed(this)) break; // the screen sets it up first
+                if (!Nish.installed(this)) {
+                    if (!Nish.wasInstalled(this)) break; // the screen sets it up the first time
+                    Nish.prepare(this, step -> { }); // NISH was updated: finish it without being opened
+                }
                 if (Nish.serverUp()) { // an engine from before is still serving
                     Thread.sleep(15_000);
                     continue;

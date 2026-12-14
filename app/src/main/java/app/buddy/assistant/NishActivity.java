@@ -40,11 +40,12 @@ public final class NishActivity extends Activity {
     private LinearLayout splash;
     private TextView status, detail;
     private ProgressBar bar;
-    private Button retry;
+    private Button retry, hub;
+    private boolean quiet;
     private WebView web;
     private ValueCallback<Uri[]> picking;
     private volatile boolean working;
-    private boolean repaired;
+    private boolean repaired, captured;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -100,7 +101,7 @@ public final class NishActivity extends Activity {
         retry.setVisibility(View.GONE);
         retry.setOnClickListener(v -> begin());
         splash.addView(retry);
-        Button hub = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        hub = new Button(this, null, android.R.attr.borderlessButtonStyle);
         hub.setText(R.string.nish_hub);
         hub.setTextColor(MUTED);
         hub.setOnClickListener(v -> startActivity(new Intent(this, NishHubActivity.class)));
@@ -130,13 +131,21 @@ public final class NishActivity extends Activity {
         bar.setVisibility(View.VISIBLE);
         detail.setText("");
         show("start");
+        // Already set up: open like any app, with only the logo. Words and a bar appear if it takes long.
+        hush(Nish.installed(this));
+        if (quiet) splash.postDelayed(() -> {
+            if (working) bar.setVisibility(View.VISIBLE);
+        }, 2500);
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
             try {
                 Nish.prepare(app, step -> runOnUiThread(() -> show(step)));
                 runOnUiThread(() -> show("engine_start"));
                 NishEngineService.start(app);
-                for (int i = 0; i < 120 && !Nish.serverUp(); i++) Thread.sleep(1500);
+                for (int i = 0; i < 600 && !Nish.serverUp(); i++) {
+                    if (i > 30 && !NishEngineService.alive) break; // it gave up: say why now
+                    Thread.sleep(300);
+                }
                 if (!Nish.serverUp()) throw new java.io.IOException(engineLog());
                 String url = Nish.URL;
                 if (!Nish.prefs(app).getBoolean("paired", false)) {
@@ -163,7 +172,21 @@ public final class NishActivity extends Activity {
         }
     }
 
+    private void hush(boolean on) {
+        quiet = on;
+        int v = on ? View.GONE : View.VISIBLE;
+        status.setVisibility(v);
+        detail.setVisibility(v);
+        hub.setVisibility(v);
+        if (on) bar.setVisibility(View.INVISIBLE);
+    }
+
     private void show(String step) {
+        // real setup work is never silent
+        if (quiet && (step.equals("copy") || step.equals("packages") || step.equals("engine"))) {
+            hush(false);
+            bar.setVisibility(View.VISIBLE);
+        }
         int id;
         switch (step) {
             case "linux": id = R.string.nish_step_linux; break;
@@ -180,6 +203,7 @@ public final class NishActivity extends Activity {
 
     private void failed(String why) {
         splash.setVisibility(View.VISIBLE);
+        hush(false);
         status.setText(R.string.nish_failed);
         bar.setVisibility(View.GONE);
         detail.setText(why);
@@ -246,7 +270,8 @@ public final class NishActivity extends Activity {
                     if (picking != null) picking.onReceiveValue(null);
                     picking = result;
                     try {
-                        startActivityForResult(params.createIntent(), PICK_FILES);
+                        captured = params.isCaptureEnabled();
+                        startActivityForResult(NishPicker.intent(NishActivity.this, params), PICK_FILES);
                     } catch (ActivityNotFoundException e) {
                         picking = null;
                         return false;
@@ -294,7 +319,7 @@ public final class NishActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         if (request != PICK_FILES || picking == null) return;
-        picking.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+        picking.onReceiveValue(NishPicker.picked(this, captured, result, data));
         picking = null;
     }
 

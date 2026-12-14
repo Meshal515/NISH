@@ -94,6 +94,16 @@
                 android:value="Runs the user's coding agents on the device and serves them to this app" />
         </service>
 
+        <!-- the engine comes back after a restart of the phone or an update of NISH -->
+        <receiver
+            android:name=".NishBoot"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name=".MainActivity"
             android:exported="false"
