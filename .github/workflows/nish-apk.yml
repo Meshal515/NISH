@@ -113,6 +113,9 @@ jobs:
     timeout-minutes: 40
     outputs:
       permanent: ${{ steps.key.outputs.permanent }}
+      code: ${{ steps.version.outputs.code }}
+      prefix: ${{ steps.version.outputs.prefix }}
+      package: ${{ steps.version.outputs.package }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -132,6 +135,17 @@ jobs:
           path: ${{ runner.temp }}/engine
       - name: Pack the engine and skills
         run: tools/nish/pack.sh "$RUNNER_TEMP/engine/nish-engine.tar.gz" "${{ needs.engine.outputs.version }}"
+      # One versionCode for the whole run, from the build time (see app/build.gradle.kts): it only ever grows,
+      # whatever branch or workflow builds. The name stays 1.0.<run>, what the user reads.
+      - name: Version
+        id: version
+        run: |
+          code=$(( 1000000 + ($(date -u +%s) - 1767225600) / 10 ))
+          prefix=NISH package=app.nish.hub
+          if [ "$GITHUB_REF" = refs/heads/redesign ]; then prefix=NISH-Beta package=app.nish.hub.beta; fi
+          echo "NISH_VERSION_CODE=$code" >> "$GITHUB_ENV"
+          { echo "code=$code"; echo "prefix=$prefix"; echo "package=$package"; } >> "$GITHUB_OUTPUT"
+          echo "versionCode $code, $prefix-1.0.${{ github.run_number }} ($package)"
       - name: Signing key
         id: key
         env:
@@ -139,7 +153,9 @@ jobs:
           PASS: ${{ secrets.NISH_KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KEY" ] || [ -z "$PASS" ]; then
+            # a test build only: its name says it can't update NISH, and it is never published
             echo "::warning::No signing secrets: built with a throwaway key, so nothing is published."
+            echo "NISH_ALLOW_TEST_KEY=1" >> "$GITHUB_ENV"
             exit 0
           fi
           # (a paste on a phone can bring spaces and line ends along)
@@ -160,9 +176,17 @@ jobs:
         run: |
           ./gradlew --no-daemon assembleFdroidRelease
           mkdir -p out
-          cp app/build/outputs/apk/fdroid/release/*.apk "out/NISH-1.0.${NISH_BUILD}.apk"
-          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs out/*.apk
+          name="${{ steps.version.outputs.prefix }}-1.0.${NISH_BUILD}"
+          [ "${{ steps.key.outputs.permanent }}" = true ] || name="$name-TEST-KEY-cannot-update-NISH"
+          cp app/build/outputs/apk/fdroid/release/*.apk "out/$name.apk"
+          (cd out && sha256sum "$name.apk" > "$name.apk.sha256")
           ls -l out
+      # will it install, and over NISH? (signature, NISH's key, package, arm64, versionCode; see check-apk.sh)
+      - name: Check the APK
+        run: |
+          test_key=--test-key
+          [ "${{ steps.key.outputs.permanent }}" = true ] && test_key=
+          tools/nish/check-apk.sh out/*.apk --package "${{ steps.version.outputs.package }}" $test_key
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: apk
@@ -196,8 +220,61 @@ jobs:
           name: emulator-test
           path: shots/
 
+  # the update a user makes: the last published NISH, with data, then this build over it (adb install -r)
+  upgrade:
+    needs: apk
+    if: needs.apk.outputs.permanent == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: tools/nish
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: apk
+          path: out
+      - name: The last published one
+        id: prev
+        run: |
+          prefix="${{ needs.apk.outputs.prefix }}"
+          # (the list is not in date order: sorted here, newest last)
+          tag=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq "[.[] | select(.draft == false)
+            | select(any(.assets[]; .name | test(\"^${prefix}-1[.]0[.][0-9]+[.]apk$\")))]
+            | sort_by(.created_at) | last | .tag_name // empty")
+          if [ -z "$tag" ]; then echo "No earlier $prefix release: nothing to update over."; exit 0; fi
+          gh release download "$tag" -p "${prefix}-1.0.*.apk" -D prev
+          echo "found=true" >> "$GITHUB_OUTPUT"
+          ls -l prev
+      - name: Same key, same package, higher versionCode than it
+        if: steps.prev.outputs.found == 'true'
+        run: tools/nish/check-apk.sh out/*.apk --package "${{ needs.apk.outputs.package }}" --previous prev/*.apk
+      - name: Enable KVM
+        if: steps.prev.outputs.found == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - if: steps.prev.outputs.found == 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: bash tools/nish/test-upgrade.sh prev/*.apk out/*.apk upgrade
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: upgrade-test
+          path: upgrade/
+
   release:
-    needs: [engine, apk, linux, emulator]
+    needs: [engine, apk, linux, emulator, upgrade]
     # only an APK signed with the lasting key: the next one can then install over it
     if: needs.apk.outputs.permanent == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -216,6 +293,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "app-${{ github.run_number }}" out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          set -eu
+          # the file that is published is the file that was checked: its checksum still matches
+          (cd out && sha256sum -c ./*.sha256)
+          case "$(ls out/*.apk)" in *TEST-KEY*) echo "::error::a test-key APK is never published"; exit 1 ;; esac
+          gh release create "app-${{ github.run_number }}" out/*.apk out/*.sha256 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "NISH 1.0.${{ github.run_number }}" \
             --notes-file tools/nish/whats-new.md

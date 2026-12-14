@@ -1,0 +1,100 @@
+# Updates in place on an emulator, with NISH's real APKs: what Android's package manager says for each pair, and
+# whether the user's data comes through. Builds this branch's APK with NISH's own key for the last cases (that APK
+# has no engine inside and is never uploaded or published: it exists only in this job).
+name: NISH upgrade check
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - .github/workflows/nish-upgrade-check.yml
+      - tools/nish/test-upgrade.sh
+      - tools/nish/check-apk.sh
+      - app/build.gradle.kts
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: The published APKs (releases and the builds the phone got them from)
+        run: |
+          set -eu
+          mkdir -p apks
+          get_run() { gh run download "$1" -n apk -D "tmp-$1" && mv tmp-"$1"/*.apk "apks/$2"; }
+          get_run 49210643096 nish-1.0.11.apk        # main
+          get_run 49212647030 nish-1.0.12.apk        # main, the latest release (app-12)
+          get_run 49219814340 nish-1.0.15.apk        # redesign before it became NISH Beta: package app.nish.hub
+          get_run 49289574352 beta-1.0.24.apk        # NISH Beta, v2 signature
+          get_run 49315783931 beta-1.0.27.apk        # NISH Beta, v3 only
+          get_run 49342310744 beta-1.0.28.apk        # NISH Beta, v3 only (the draft release's file)
+          ls -l apks
+      - name: Damaged and foreign copies of 1.0.12 (a cut-short download, another key)
+        run: |
+          set -eu
+          head -c 60000000 apks/nish-1.0.12.apk > apks/nish-1.0.12-cut.apk
+          keytool -genkeypair -keystore /tmp/other.jks -storepass otherpass -keypass otherpass -alias other \
+            -keyalg RSA -keysize 2048 -validity 30 -dname CN=Other > /dev/null
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          "$bt/apksigner" sign --ks /tmp/other.jks --ks-pass pass:otherpass --ks-key-alias other \
+            --out apks/nish-1.0.12-otherkey.apk apks/nish-1.0.12.apk
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+      - name: This branch, signed with NISH's key (no engine inside; never uploaded)
+        env:
+          KEY: ${{ secrets.NISH_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.NISH_KEYSTORE_PASSWORD }}
+        run: |
+          set -eu
+          [ -n "$KEY" ] && [ -n "$PASS" ] || { echo "::error::no signing secrets"; exit 1; }
+          pass=$(printf '%s' "$PASS" | tr -d ' \r\n')
+          echo "::add-mask::$pass"
+          printf '%s' "$KEY" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/nish.jks"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" > /dev/null
+          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" native/build.sh > /dev/null
+          echo "upgrade-check" > app/src/main/assets/nish/engine.version
+          BUDDY_KEYSTORE="$RUNNER_TEMP/nish.jks" BUDDY_KEYSTORE_PASSWORD="$pass" BUDDY_KEY_PASSWORD="$pass" \
+            BUDDY_KEY_ALIAS=nish NISH_BUILD="${{ github.run_number }}-check" ./gradlew --no-daemon -q assembleFdroidRelease
+          cp app/build/outputs/apk/fdroid/release/*.apk apks/branch.apk
+          rm -f "$RUNNER_TEMP/nish.jks"
+      - name: The publishing gate on these files
+        run: |
+          set +e
+          g() { echo "::group::check-apk $*"; tools/nish/check-apk.sh "$@"; echo "exit $?"; echo "::endgroup::"; }
+          g apks/branch.apk --previous apks/nish-1.0.12.apk
+          g apks/branch.apk --previous apks/nish-1.0.15.apk
+          g apks/nish-1.0.12.apk --previous apks/nish-1.0.15.apk
+          g apks/beta-1.0.28.apk --package app.nish.hub.beta --previous apks/beta-1.0.27.apk
+          tools/nish/check-apk.sh apks/branch.apk --previous apks/nish-1.0.12.apk > /dev/null || exit 1
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: bash tools/nish/upgrade-matrix.sh apks results
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: upgrade-results
+          path: results/
