@@ -1,5 +1,6 @@
 import { isElectron } from "../../env";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { NishModelChip } from "../nish/ModelChip";
 import { NishModelSheet } from "../nish/ModelSheet";
 import type { ChatComposerProps } from "./ChatComposer";
 import type { PromptUltrathink } from "./TraitsPicker";
@@ -150,7 +151,7 @@ export function ComposerControlsBar(props: {
     collapsed: composerControlsCollapsed,
     measuredHiddenBlockCount,
   });
-  // On a phone the model is chosen from the top bar, so the composer row carries no picker.
+  // On a phone the model is a chip beside + that opens NISH's own model sheet.
   const isPhone = useMediaQuery("max-sm") && !isElectron;
   const controlSize = composerControlsCollapsed ? "xs" : "sm";
   const gt = useGT();
@@ -192,7 +193,17 @@ export function ComposerControlsBar(props: {
     : [];
   // Its own element, so typing (which rebuilds the controls around it) leaves it cached.
   const composerModelPicker = isPhone ? (
-    modelPickerOpen ? (
+    <>
+      <NishModelChip
+        entry={providerInstanceEntries.find((entry) => entry.instanceId === selectedInstanceId)}
+        models={modelOptionsByInstance.get(selectedInstanceId)}
+        model={selectedModelForPickerWithCustomFallback}
+        effort={effort.suffix}
+        open={modelPickerOpen}
+        disabled={providerCatalogPending || isSendBusy}
+        onOpen={() => onModelPickerOpenChange(true)}
+      />
+      {modelPickerOpen ? (
       <NishModelSheet
         onClose={() => onModelPickerOpenChange(false)}
         environmentId={environmentId}
@@ -212,7 +223,8 @@ export function ComposerControlsBar(props: {
         runtimeModeOptions={compatibleRuntimeModeOptions}
         onRuntimeModeChange={handleRuntimeModeChange}
       />
-    ) : null
+      ) : null}
+    </>
   ) : (
     <ComposerModelPicker
       environmentId={environmentId}

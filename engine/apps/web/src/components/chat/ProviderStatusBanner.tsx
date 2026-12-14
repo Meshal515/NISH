@@ -21,7 +21,9 @@ import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { RefreshIcon } from "../ui/refresh-icon";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { ProblemDetails } from "../nish/Surfaces";
+import { useNishText } from "../nish/text";
+import { writeTextToClipboard } from "../../hooks/useCopyToClipboard";
 
 function getIncompatibleVersion(status: ServerProvider) {
   const compatibility = status.compatibilityAdvisory;
@@ -165,6 +167,7 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
 }) {
   const gt = useGT();
   const messages = useMessages();
+  const { t } = useNishText();
   const navigate = useNavigate();
   const { environments } = useEnvironments();
   const canRefresh = useAtomValue(serverEnvironment.refreshProviders.permissionAtom(environmentId));
@@ -277,13 +280,12 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
         <AlertTitle>{title}</AlertTitle>
         <AlertDescription>
           <div className="flex flex-col gap-2">
-            <SharedTooltipTrigger
-              render={<div className="line-clamp-3" />}
-              label={message}
-              className="whitespace-pre-wrap"
-            >
-              {message}
-            </SharedTooltipTrigger>
+            {message && (message.length > 110 || message.includes("\n") || status.status === "error") ? (
+              <>
+                {!incompatible && <span>{hasProviderSetup(status) ? t.needsSetup : t.unavailableProvider}</span>}
+                <ProblemDetails key={message} t={t} message={message} copy={writeTextToClipboard} />
+              </>
+            ) : <span dir="auto">{message}</span>}
             <div className="flex flex-wrap items-center justify-end gap-3">
               {onOpenProviderSetup && hasProviderSetup(status) ? (
                 <InlineButton onClick={() => onOpenProviderSetup(status.instanceId)}>

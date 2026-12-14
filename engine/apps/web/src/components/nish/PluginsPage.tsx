@@ -1,7 +1,8 @@
 /* oxlint-disable t3code/no-untranslated-copy */
 import { useAtomValue } from "@effect/atom-react";
 import type { ServerProviderSkill } from "@t3tools/contracts";
-import { useState } from "react";
+import { SearchIcon } from "lucide-react";
+import { useDeferredValue, useState } from "react";
 
 import { primaryServerProvidersAtom } from "../../state/server";
 import { ToolsSettingsPanel } from "../settings/ToolsSettingsPanel";
@@ -42,6 +43,10 @@ export function NishPluginsPage() {
 }
 
 /** The skills the signed-in agents report; nothing here is invented or installable yet. */
+export function NishSkillsList() {
+  return <Skills />;
+}
+
 function Skills() {
   const providers = useAtomValue(primaryServerProvidersAtom);
   const skills = new Map<string, ServerProviderSkill>();
@@ -50,8 +55,17 @@ function Skills() {
       if (skill.enabled && !skills.has(skill.name)) skills.set(skill.name, skill);
     }
   }
-  const list = [...skills.values()].sort((a, b) => a.name.localeCompare(b.name));
-  if (list.length === 0) {
+  const [query, setQuery] = useState("");
+  const search = useDeferredValue(query).trim().toLocaleLowerCase();
+  const all = [...skills.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const list = search
+    ? all.filter((skill) =>
+        `${skill.displayName ?? ""} ${skill.name} ${skill.shortDescription ?? skill.description ?? ""}`
+          .toLocaleLowerCase()
+          .includes(search),
+      )
+    : all;
+  if (all.length === 0) {
     return (
       <p className="px-6 py-16 text-center text-sm text-muted-foreground">
         {isArabic
@@ -61,6 +75,20 @@ function Skills() {
     );
   }
   return (
+    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="px-4 pt-3 pb-1">
+      <label className="nish-store-search flex h-11 items-center gap-2 rounded-[14px] px-3">
+        <SearchIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={isArabic ? `ابحث في ${all.length} مهارة` : `Search ${all.length} skills`}
+          aria-label={isArabic ? "ابحث في المهارات" : "Search skills"}
+          className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
+        />
+      </label>
+    </div>
     <ul className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
       {list.map((skill) => {
         const name = skill.displayName ?? skill.name;
@@ -81,6 +109,12 @@ function Skills() {
           </li>
         );
       })}
+      {list.length === 0 ? (
+        <li className="py-10 text-center text-sm text-muted-foreground">
+          {isArabic ? "ما لقينا مهارة بهذا الاسم." : "No skill by that name."}
+        </li>
+      ) : null}
     </ul>
+    </div>
   );
 }

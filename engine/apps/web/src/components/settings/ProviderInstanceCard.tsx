@@ -39,7 +39,9 @@ import {
   toCustomModelSetting,
 } from "@t3tools/shared/model";
 import { cn } from "../../lib/utils";
-import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
+import { ProblemDetails } from "../nish/Surfaces";
+import { useNishText } from "../nish/text";
+import { useCopyToClipboard, writeTextToClipboard } from "../../hooks/useCopyToClipboard";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { normalizeProviderAccentColor } from "../../providerInstances";
 import { Badge } from "../ui/badge";
@@ -869,6 +871,7 @@ export function ProviderInstanceCard({
 }: ProviderInstanceCardProps) {
   const gt = useGT();
   const m = useMessages();
+  const { t } = useNishText();
   const enabled = projectOverride?.effectiveEnabled ?? resolveProviderInstanceEnabled(instance);
   const effectiveProvider = liveProvider && { ...liveProvider, enabled };
   const compatibility = enabled ? liveProvider?.compatibilityAdvisory : undefined;
@@ -1098,18 +1101,18 @@ export function ProviderInstanceCard({
       <span className={cn("size-1.5 shrink-0 rounded-full", statusStyle.dot)} aria-hidden />
     ) : null;
   const needsAttention = statusKey === "warning" || statusKey === "error";
-  const statusDiagnostic = hasCompatibilityWarning && needsAttention ? summary.detail : null;
+  const statusDiagnostic = needsAttention ? summary.detail : null;
   const inlineStatusDetail = hasCompatibilityWarning
     ? compatibility?.status === "broken"
       ? gt`Incompatible`
       : compatibility?.status === "unsupported"
         ? gt`Unsupported`
         : gt`Limited support`
-    : summary.detail;
+    : needsAttention ? null : summary.detail;
   const editorStatusNode =
     isAuthenticated && authEmail ? (
       <>
-        {needsAttention ? statusDotNode : null}
+        {needsAttention ? <>{statusDotNode}<span>{summary.headline}</span></> : null}
         <span className="min-w-0 max-w-full">
           <T>
             Authenticated as{" "}
@@ -1438,6 +1441,9 @@ export function ProviderInstanceCard({
     <>
       <SettingsSection title={displayName} icon={titleIconNode} headerAction={editorHeaderAction}>
         <SettingsRow title={gt`Status`} status={statusContent} />
+        {statusDiagnostic && (
+          <ProblemDetails key={statusDiagnostic} t={t} message={statusDiagnostic} copy={writeTextToClipboard} />
+        )}
         <SettingsRow
           title={gt`Display name`}
           control={

@@ -1,5 +1,14 @@
 // NISH carries its own Arabic and English: the app's catalogs have no Arabic.
 /* oxlint-disable t3code/no-untranslated-copy */
+import { useLocale } from "gt-react";
+
+import { nishCopy } from "./copy";
+
+/** Copy for the language chosen in the app (not the phone's), for the surfaces that follow it live. */
+export function useNishText() {
+  return nishCopy(useLocale());
+}
+
 const english = {
   changePhoto: "Change your picture",
   account: "Account",

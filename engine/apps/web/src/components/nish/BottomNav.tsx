@@ -19,7 +19,7 @@ const typing = () => {
   return el instanceof HTMLElement && (el.isContentEditable || el.matches("input, textarea"));
 };
 
-/** Icons only, no shared container. Gives its room to the keyboard while you type. */
+/** Icons only, no shared container. Gives its room to the keyboard while it is open. */
 export function NishBottomNav() {
   useEffect(applyRestoredWebSettings, []);
   const phone = useMediaQuery("(width < 48rem)");
@@ -48,7 +48,30 @@ export function NishBottomNav() {
       document.removeEventListener("focusout", update);
     };
   }, []);
-  if (!phone || writing) return null;
+  // Focus alone is not the keyboard: Android's back key closes it and leaves the box focused, and
+  // the bar must come back then. So it steps aside only while the visible height is short.
+  const [keyboard, setKeyboard] = useState(false);
+  useEffect(() => {
+    let tallest = 0;
+    let width = window.innerWidth;
+    const check = () => {
+      if (window.innerWidth !== width) {
+        width = window.innerWidth;
+        tallest = 0;
+      }
+      const visible = window.visualViewport?.height ?? window.innerHeight;
+      tallest = Math.max(tallest, window.innerHeight, visible);
+      setKeyboard(visible < tallest - 140);
+    };
+    check();
+    window.addEventListener("resize", check);
+    window.visualViewport?.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("resize", check);
+      window.visualViewport?.removeEventListener("resize", check);
+    };
+  }, []);
+  if (!phone || (writing && keyboard)) return null;
   // Chats live under Home.
   const active = TABS.findIndex(
     // A project's own page ("/nish/project") belongs to the Projects tab.

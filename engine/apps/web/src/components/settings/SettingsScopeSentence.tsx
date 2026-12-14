@@ -104,6 +104,7 @@ export function SettingsScopeSentence() {
   return (
     // A phone has one machine and mostly no override: the sentence only shows once something is narrowed.
     <p
+      data-settings-scope-sentence
       className={cn(
         "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 px-3 text-sm text-muted-foreground sm:px-4",
         !scope.search.project && !scope.search.machine && "max-md:hidden",

@@ -17,6 +17,8 @@ import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { lazy, Suspense, useRef, useState } from "react";
 import { CopyIcon } from "lucide-react";
 
+import { ProblemDetails } from "../nish/Surfaces";
+import { useNishText } from "../nish/text";
 import { writeTextToClipboard } from "../../hooks/useCopyToClipboard";
 import { isWebUrl } from "../../browser/webUrl";
 import { ensureLocalApi } from "../../localApi";
@@ -47,6 +49,7 @@ export function ProviderAuthenticationSection({
   readonly readOnly: boolean;
 }) {
   const gt = useGT();
+  const { t } = useNishText();
   const target = { environmentId, input: { instanceId } };
   const query = useEnvironmentQuery(serverEnvironment.providerAuthState(target), useMessages());
   const commands = { reportFailure: false, reportDefect: false };
@@ -200,9 +203,10 @@ export function ProviderAuthenticationSection({
       }
       status={
         statusMessage ? (
-          <p role="status" className="[overflow-wrap:anywhere]">
-            {statusMessage}
-          </p>
+          <div>
+            <p role="alert">{t.needsSetup}</p>
+            <ProblemDetails key={statusMessage} t={t} message={statusMessage} copy={writeTextToClipboard} />
+          </div>
         ) : undefined
       }
       control={

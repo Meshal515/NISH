@@ -320,17 +320,42 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
                 /** Dictation with the engine chosen for the app: words come back as 'nish-mic' events. */
                 @JavascriptInterface
                 public void micStart() {
-                    runOnUiThread(NishActivity.this::dictate);
+                    runOnUiThread(() -> {
+                        micHeard.setLength(0);
+                        micFinishing = false;
+                        micRestarts = 0;
+                        Voice.setHeld(true); // only the user's tap ends it: no pause or longest recording
+                        dictate();
+                    });
                 }
 
                 @JavascriptInterface
                 public void micFinish() {
-                    runOnUiThread(Voice::finishListening);
+                    runOnUiThread(() -> {
+                        micFinishing = true;
+                        if (!dictating) {
+                            micDone(null);
+                            return;
+                        }
+                        Voice.finishListening();
+                        // (between two runs no recognizer is left to finish: what was heard still lands)
+                        if (web != null) web.postDelayed(() -> {
+                            if (dictating && micFinishing) {
+                                Voice.stopListening();
+                                micDone(null);
+                            }
+                        }, 6000);
+                    });
                 }
 
                 @JavascriptInterface
                 public void micCancel() {
-                    runOnUiThread(Voice::stopListening);
+                    runOnUiThread(() -> {
+                        micFinishing = true;
+                        micHeard.setLength(0);
+                        Voice.setHeld(false);
+                        Voice.stopListening();
+                    });
                 }
 
                 /** The GitHub sign-in agents push with (gh), for the page to show and drive. */
@@ -575,7 +600,11 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
     /** Out of sight, the microphone closes. */
     @Override
     protected void onStop() {
-        if (dictating) Voice.stopListening();
+        if (dictating) {
+            micFinishing = true;
+            Voice.setHeld(false);
+            Voice.stopListening();
+        }
         super.onStop();
     }
 
@@ -595,6 +624,33 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
             + "(t.contains(document.activeElement)?document.activeElement:t).dispatchEvent("
             + "new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));return true})()";
 
+    /**
+     * The composer's mic: it listens until the user taps to finish. A recognizer that ends on its own (a pause, its
+     * own time limit) is started again, and what it heard is kept, so a silence never cuts the user off.
+     */
+    private final StringBuilder micHeard = new StringBuilder();
+    private boolean micFinishing;
+    private int micRestarts;
+
+    private String micSoFar(String more) {
+        String said = more == null ? "" : more.trim();
+        if (micHeard.length() == 0) return said;
+        return said.isEmpty() ? micHeard.toString().trim() : micHeard + " " + said;
+    }
+
+    private void micDone(String last) {
+        dictating = false;
+        Voice.setHeld(false);
+        String all = micSoFar(last);
+        micHeard.setLength(0);
+        micEvent(all.isEmpty() ? "end" : "final", all);
+    }
+
+    private boolean micGoesOn() {
+        // (a cap, so a recognizer that ends at once can't loop forever)
+        return !micFinishing && Voice.held && web != null && micRestarts++ < 120;
+    }
+
     private void dictate() {
         if (!Voice.micAllowed(this)) {
             requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, ASK_DICTATE);
@@ -603,18 +659,36 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
         String error = Voice.listen(this, new Voice.Listener() {
             @Override
             public void onPartial(String text) {
-                micEvent("partial", text);
+                micEvent("partial", micSoFar(text));
             }
 
             @Override
             public void onFinal(String text) {
-                dictating = false;
-                micEvent("final", text);
+                if (micGoesOn()) {
+                    if (text != null && !text.trim().isEmpty()) {
+                        if (micHeard.length() > 0) micHeard.append(' ');
+                        micHeard.append(text.trim());
+                    }
+                    micEvent("partial", micSoFar(null));
+                    runOnUiThread(NishActivity.this::dictate);
+                    return;
+                }
+                micDone(text);
             }
 
             @Override
             public void onEnd(String message) {
+                // Silence ("didn't catch that") while the mic is still on: keep listening.
+                if (message != null && message.equals(getString(R.string.voice_didnt_catch)) && micGoesOn()) {
+                    runOnUiThread(NishActivity.this::dictate);
+                    return;
+                }
+                if (micHeard.length() > 0) {
+                    micDone(null);
+                    return;
+                }
                 dictating = false;
+                Voice.setHeld(false);
                 micEvent("end", message);
             }
 
@@ -628,8 +702,11 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
                 micEvent("status", status);
             }
         });
-        if (error != null) micEvent("end", error);
-        else dictating = true;
+        if (error != null) {
+            Voice.setHeld(false);
+            dictating = false;
+            micEvent("end", error);
+        } else dictating = true;
     }
 
     private void micEvent(String type, String text) {

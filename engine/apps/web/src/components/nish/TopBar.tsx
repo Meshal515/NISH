@@ -11,7 +11,7 @@ const BUTTON =
   "grid size-11 shrink-0 place-items-center rounded-full outline-none transition-[background-color,scale] duration-200 active:scale-95 active:bg-[var(--nish-raised)] focus-visible:ring-2 focus-visible:ring-foreground/30 motion-reduce:transition-none";
 
 /**
- * The phone's top bar (Figma): menu, the model or the chat's title, usage. The desktop panels of a
+ * The phone's top bar (Figma): menu, the chat's title, usage. The model lives in the composer. The desktop panels of a
  * chat keep their place behind the dots.
  */
 export function NishTopBar(props: {
@@ -46,27 +46,5 @@ export function NishTopBar(props: {
         <NishIcon name="usage" className="size-[22px]" />
       </button>
     </div>
-  );
-}
-
-/** The model in use; tapping it opens the model picker. */
-export function NishModelTitle(props: {
-  readonly name: string;
-  readonly mark: ReactNode;
-  readonly onOpen: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      data-nish-model-title
-      onClick={props.onOpen}
-      className="flex min-h-11 min-w-0 items-center gap-2 rounded-full px-3 text-base font-medium outline-none active:bg-[var(--nish-raised)] focus-visible:ring-2 focus-visible:ring-foreground/30"
-    >
-      {props.mark}
-      <span dir="auto" className="min-w-0 truncate">
-        {props.name}
-      </span>
-      <NishIcon name="fwd" className="size-3.5 rotate-90 text-muted-foreground rtl:rotate-90" />
-    </button>
   );
 }

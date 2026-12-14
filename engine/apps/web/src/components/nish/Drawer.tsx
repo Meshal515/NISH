@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { startTransition, useState, type ReactNode } from "react";
 
 import { openCommandPalette } from "../../commandPaletteBus";
 import { useThreadActionMenu } from "../../hooks/useThreadActionMenu";
@@ -115,13 +115,17 @@ export function NishDrawer() {
   const [shown, setShown] = useState(8);
 
   const close = () => setOpenMobile(false);
+  // The drawer starts closing on the tap itself; the next screen renders a frame later, as a
+  // transition, so its work never holds the press feedback or the slide-out.
+  const after = (run: () => void) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => startTransition(run)));
   const go = (to: string, search?: Record<string, unknown>) => {
     close();
-    void navigate({ to, ...(search ? { search } : {}) } as never);
+    after(() => void navigate({ to, ...(search ? { search } : {}) } as never));
   };
   const open = (thread: EnvironmentThreadShell) => {
     close();
-    openThread(thread);
+    after(() => openThread(thread));
   };
   const running = threads.filter(isRunning);
   const pinnedProjects = projects.filter((project) => project.pinned);
@@ -195,7 +199,7 @@ export function NishDrawer() {
           <NishIcon name="search" className="size-[19px]" />
           {t.search}
         </button>
-        <Item icon="newchat" label={t.newChat} onClick={() => (close(), newChat())} />
+        <Item icon="newchat" label={t.newChat} onClick={() => (close(), after(newChat))} />
         <Item
           icon="tasks"
           label={t.running}

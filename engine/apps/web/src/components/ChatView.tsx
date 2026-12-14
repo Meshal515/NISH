@@ -347,9 +347,8 @@ import {
   type ComposerPromptHistory,
 } from "./chat/composerPromptHistory";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
-import { NishModelTitle, NishTopBar } from "./nish/TopBar";
+import { NishTopBar } from "./nish/TopBar";
 import { isArabic } from "./nish/text";
-import { ProviderInstanceIcon } from "./chat/ProviderInstanceIcon";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
@@ -4081,39 +4080,15 @@ export default function ChatView(props: ChatViewProps) {
                     }
                   : {})}
               >
-                {(() => {
-                  const modelTitle = (
-                    <NishModelTitle
-                    name={
-                      activeProviderStatus?.models.find((model) => model.slug === activeUsageModel)
-                        ?.name ??
-                      activeProviderStatus?.displayName ??
-                      "NISH"
-                    }
-                    mark={
-                      activeProviderStatus ? (
-                        <ProviderInstanceIcon
-                          driverKind={activeProviderStatus.driver}
-                          displayName={
-                            activeProviderStatus.displayName ?? activeProviderStatus.driver
-                          }
-                          showBadge={false}
-                        />
-                      ) : null
-                    }
-                    onOpen={() => composerRef.current?.openModelPicker()}
-                  />
-                  );
-                  // A chat keeps its own title, with the model on a second line under it.
-                  return isServerThread ? (
-                    <div className="flex min-w-0 flex-1 flex-col items-stretch overflow-hidden [&>button]:self-center [&>button]:max-w-full [&>button]:min-h-6 [&>button]:text-xs [&>button]:text-muted-foreground">
-                      {nishChatHeader}
-                      {modelTitle}
-                    </div>
-                  ) : (
-                    modelTitle
-                  );
-                })()}
+                {/* The model is chosen in the composer, beside +; the bar keeps the chat's title. */}
+                {isServerThread ? (
+                  <div
+                    data-nish-chat-title
+                    className="flex min-w-0 max-w-full flex-1 items-center justify-center overflow-hidden"
+                  >
+                    {nishChatHeader}
+                  </div>
+                ) : null}
               </NishTopBar>
             ) : (
               <>

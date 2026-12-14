@@ -2,10 +2,11 @@ import { UserRoundIcon } from "lucide-react";
 import { useRef } from "react";
 
 import { choosePhoto, useNishPreferences } from "./preferences";
-import { nishText } from "./text";
+import { useNishText } from "./text";
 
 /** The person's picture beside their message; tapping it picks another. */
 export function UserAvatar({ lead }: { lead: boolean }) {
+  const { t: nishText } = useNishText();
   const { showAvatars, photo } = useNishPreferences();
   const input = useRef<HTMLInputElement>(null);
   if (!showAvatars) return null;

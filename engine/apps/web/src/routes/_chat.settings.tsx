@@ -3,6 +3,7 @@ import { Outlet, createFileRoute, useLocation, useRouter } from "@tanstack/react
 import { useEffect, useState, type ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 
+import { NishExtensionsActions } from "../components/nish/Extensions";
 import { NishIcon } from "../components/nish/icons";
 import { press } from "../components/nish/Page";
 import { NishSettingsIndex, settingsFromList } from "../components/nish/SettingsIndex";
@@ -196,6 +197,13 @@ function SettingsContentLayout() {
             </DialogPrimitive.Close>
             {onList ? (
               <h1 className="flex-1 text-2xl font-semibold">{isArabic ? "الإعدادات" : "Settings"}</h1>
+            ) : pathname === "/settings/tools" ? (
+              <>
+                <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">
+                  {isArabic ? "الإضافات" : "Extensions"}
+                </h1>
+                <NishExtensionsActions />
+              </>
             ) : (
               <div className="min-w-0 flex-1">
                 <SettingsSectionTitle pathname={pathname} />

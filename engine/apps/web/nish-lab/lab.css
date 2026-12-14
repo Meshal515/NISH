@@ -1,0 +1,24 @@
+@font-face { font-family: Alexandria; src: url("../../../nish/brand/alexandria.ttf"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.lab {
+  --background: #fdf8ee; --foreground: #12110e; --muted-foreground: #615d54;
+  --primary: #0b0a08; --primary-foreground: #fdf8ee;
+  --n-ink: var(--foreground); --n-muted: var(--muted-foreground);
+  --n-emphasis: var(--primary); --n-on-emphasis: var(--primary-foreground);
+  --n-tint: color-mix(in srgb, var(--foreground) 6%, transparent);
+  --n-rule: color-mix(in srgb, var(--foreground) 13%, transparent);
+  --n-warn: #895213;
+  min-height: 100dvh; background: var(--background); color: var(--foreground); color-scheme: light;
+  font-family: Alexandria, sans-serif;
+}
+.lab.dark { --background:#000; --foreground:#f4f1e9; --muted-foreground:#b4b0a7; --primary:#faf8f2; --primary-foreground:#000; --n-warn:#f0bd76; color-scheme: dark; }
+.lab header, .lab-sheet > div:first-child { display:flex; gap:.75rem; align-items:center; justify-content:space-between; }
+.lab header { border-bottom: 1px solid var(--n-rule); direction:ltr; padding:.5rem 1rem; font-size:.8125rem; }
+.lab :where(button,select) { font:inherit; border:0; color:inherit; background:transparent; min-height:44px; cursor:pointer; }
+.lab option { background:var(--background); }
+.lab main { margin:auto; max-width:36rem; padding:1.5rem 1rem; }
+.lab-sheet { padding-inline:.5rem; }
+.lab-sheet h1 { font-size:1.25rem; font-weight:600; }
+.lab-sheet button { min-width:44px; }
+.lab output { display:block; text-align:center; margin-block-start:1rem; }

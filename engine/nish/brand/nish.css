@@ -644,3 +644,177 @@ button[data-nish~="you-avatar"]::after {
     height: auto;
   }
 }
+
+/* The composer's model chip, beside +: quiet until touched. */
+.nish-model-chip {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.nish-model-chip:active,
+.nish-model-chip[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+/* Dictation: a panel that rises from the mic, a meter that follows the voice. */
+.nish-mic-panel {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--foreground) 8%, transparent),
+    0 12px 32px -12px rgb(0 0 0 / 0.35);
+  transform-origin: bottom right;
+}
+[dir="rtl"] .nish-mic-panel,
+.nish-mic-panel[dir="rtl"] {
+  transform-origin: bottom left;
+}
+.nish-mic-bar {
+  transition: height 90ms linear;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nish-mic-panel {
+    animation: nish-mic-rise 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+}
+@keyframes nish-mic-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nish-mic-bar {
+    transition: none;
+  }
+}
+
+/* Connector store */
+.nish-store-search {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  transition: background-color 160ms ease;
+}
+.nish-store-search:focus-within {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+.nish-store-connect {
+  background: var(--foreground);
+  color: var(--background);
+}
+.nish-store-own {
+  background: color-mix(in srgb, var(--foreground) 3.5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+/* Extensions */
+.nish-ext-plus {
+  background: var(--foreground);
+  color: var(--background);
+  /* the NISH chamfer, on the one control that adds */
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  border-radius: 6px;
+}
+.nish-ext-card,
+.nish-ext-option,
+.nish-ext-detail-logo {
+  background: color-mix(in srgb, var(--foreground) 4.5%, transparent);
+}
+.nish-ext-detail-logo .size-10 {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 18px;
+}
+.nish-ext-detail-logo img {
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+}
+.nish-flow-row {
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.nish-flow-logo {
+  background: color-mix(in srgb, var(--foreground) 4.5%, transparent);
+}
+.nish-flow-logo > span {
+  background: transparent;
+}
+.nish-flow-track {
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nish-flow-0 {
+    animation: nish-flow 70s linear infinite;
+  }
+  .nish-flow-1 {
+    animation: nish-flow 90s linear infinite reverse;
+  }
+  .nish-flow-2 {
+    animation: nish-flow 56s linear infinite;
+  }
+  .nish-flow[data-paused] .nish-flow-track {
+    animation-play-state: paused;
+  }
+  .nish-sheet {
+    animation: nish-sheet-up 260ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  .nish-sheet-scrim {
+    animation: nish-fade 200ms ease-out;
+  }
+  .nish-ext-hero {
+    animation: nish-fade 420ms ease-out both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nish-flow-track {
+    will-change: auto;
+  }
+}
+@keyframes nish-flow {
+  to {
+    transform: translateX(calc(-50% - 6px));
+  }
+}
+@keyframes nish-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes nish-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Model sheet: one surface, grouped rows, quiet selection. */
+.nish-sheet-group,
+.nish-segment {
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+.nish-account {
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+.nish-account[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--foreground) 55%, transparent);
+}
+.nish-effort-window {
+  background: #0c0b0a;
+}
+.nish-toggle {
+  background: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+.nish-toggle[data-on] {
+  background: var(--foreground);
+}
+.nish-toggle[data-on][data-tone="fast"] {
+  background: #3aa7c9;
+}
+.nish-toggle[data-on][data-tone="red"] {
+  background: #c8434b;
+}
+.nish-toggle-thumb {
+  inset-inline-start: 3px;
+}
+.nish-toggle[data-on] .nish-toggle-thumb {
+  inset-inline-start: 21px;
+}
+
+/* Extensions apply to the whole app: no per-project scope sentence on its Connected tab. */
+[data-nish-extensions] [data-settings-scope-sentence] {
+  display: none;
+}

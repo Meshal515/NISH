@@ -42,7 +42,7 @@ const GROUPS: ReadonlyArray<readonly [string, string, ReadonlyArray<Entry>]> = [
     "الوكلاء",
     [
       ["/settings/providers", "user", "Providers", "المزودون"],
-      ["/settings/tools", "plugins", "Tools and MCP", "الأدوات و MCP"],
+      ["/settings/tools", "plugins", "Extensions", "الإضافات"],
       ["/settings/secrets", "shield", "Secrets", "الأسرار"],
     ],
   ],

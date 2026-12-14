@@ -1,0 +1,684 @@
+/* oxlint-disable t3code/no-untranslated-copy */
+import { useAtomValue } from "@effect/atom-react";
+import type { EnvironmentId, McpServerTransport } from "@t3tools/contracts";
+import { useMessages } from "gt-react";
+import { CheckIcon, CopyIcon, SearchIcon, XIcon } from "lucide-react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+
+import { formatEnvironmentQueryError } from "../../state/query";
+import { serverEnvironment } from "../../state/server";
+import { useAtomCommand } from "../../state/use-atom-command";
+import { useSettingsScope } from "../settings/SettingsScopeContext";
+import { ToolsSettingsPanel } from "../settings/ToolsSettingsPanel";
+import { Spinner } from "../ui/spinner";
+import { toastManager } from "../ui/toast";
+import { CATEGORIES, CONNECTORS, type Connector } from "./connectorCatalog";
+import { NishSkillsList } from "./PluginsPage";
+import { McpQuickConnect, nameFor, splitCommand } from "./quickConnect";
+import { ServiceLogo } from "./ServiceLogo";
+import { isArabic, nishDir } from "./text";
+
+const L = isArabic
+  ? {
+      hero: "اربط أي شيء.\nوابنِ أي شيء.",
+      heroSub: `${CONNECTORS.length} خدمة مختارة، وآلاف الخوادم من سجل MCP الرسمي.`,
+      tabs: { explore: "استكشف", connected: "المربوطة", library: "المكتبة", skills: "المهارات" },
+      search: "ابحث في كل الإضافات",
+      seeAll: "عرض الكل",
+      connect: "ربط",
+      added: "مضاف",
+      collections: {
+        dev: "للمطورين",
+        design: "للمصممين",
+        work: "للإنتاجية",
+        research: "للباحثين",
+        data: "للبيانات والتحليلات",
+        money: "للمدفوعات والتجارة",
+      },
+      plus: "إضافة",
+      plusItems: {
+        connect: ["اربط خدمة", "اختر من المكتبة وسجّل دخولك بالمتصفح."],
+        server: ["أضف خادم MCP", "الصق رابطه أو أمر تشغيله."],
+        importJson: ["استورد إعداد MCP", "الصق ملف mcpServers من Claude أو Cursor أو VS Code."],
+      },
+      server: "خادم MCP",
+      serverHint: "رابط https للخوادم المستضافة، أو أمر مثل npx -y @scope/server.",
+      importTitle: "استيراد إعداد MCP",
+      importHint: "الصق JSON فيه mcpServers أو servers. نضيف كل خادم باسمه.",
+      importDo: "استورد",
+      importBad: "ما فهمنا هذا الإعداد. تأكد إنه JSON فيه mcpServers.",
+      imported: (n: number) => `أُضيف ${n} خادم`,
+      add: "أضف",
+      details: {
+        signIn: "تسجيل الدخول",
+        oauth: "بالمتصفح (OAuth)",
+        open: "بدون تسجيل",
+        token: "رمز وصول",
+        address: "العنوان",
+        category: "التصنيف",
+        source: "المصدر",
+        sourceValue: "مختارة من NISH، وتم التحقق من عنوانها",
+        type: "النوع",
+        typeValue: "موصل خدمة (MCP مستضاف)",
+        approval: "الأدوات الحساسة تطلب موافقتك قبل التنفيذ، مثل باقي أدوات الوكيل.",
+        copy: "نسخ العنوان",
+        copied: "تم النسخ",
+      },
+      close: "إغلاق",
+    }
+  : {
+      hero: "Connect anything.\nBuild anything.",
+      heroSub: `${CONNECTORS.length} hand-picked services, and thousands more from the official MCP Registry.`,
+      tabs: { explore: "Explore", connected: "Connected", library: "Library", skills: "Skills" },
+      search: "Search all extensions",
+      seeAll: "See all",
+      connect: "Connect",
+      added: "Added",
+      collections: {
+        dev: "For developers",
+        design: "For designers",
+        work: "For productivity",
+        research: "For researchers",
+        data: "For data & analytics",
+        money: "For payments & commerce",
+      },
+      plus: "Add",
+      plusItems: {
+        connect: ["Connect a service", "Pick from the library and sign in in your browser."],
+        server: ["Add an MCP server", "Paste its address or the command that runs it."],
+        importJson: ["Import MCP configuration", "Paste an mcpServers file from Claude, Cursor or VS Code."],
+      },
+      server: "MCP server",
+      serverHint: "An https address for hosted servers, or a command like npx -y @scope/server.",
+      importTitle: "Import MCP configuration",
+      importHint: "Paste JSON with mcpServers or servers. Each server is added under its name.",
+      importDo: "Import",
+      importBad: "Couldn't read that. Make sure it's JSON with mcpServers.",
+      imported: (n: number) => `Added ${n} server${n === 1 ? "" : "s"}`,
+      add: "Add",
+      details: {
+        signIn: "Sign-in",
+        oauth: "In your browser (OAuth)",
+        open: "None",
+        token: "Access token",
+        address: "Address",
+        category: "Category",
+        source: "Source",
+        sourceValue: "Picked by NISH; address checked",
+        type: "Type",
+        typeValue: "Service connector (hosted MCP)",
+        approval: "Sensitive tools still ask for your approval, like the agent's other tools.",
+        copy: "Copy address",
+        copied: "Copied",
+      },
+      close: "Close",
+    };
+
+type Tab = keyof typeof L.tabs;
+
+const COLLECTIONS: ReadonlyArray<{ id: keyof typeof L.collections; ids: ReadonlyArray<string> }> = [
+  { id: "dev", ids: ["github", "context7", "vercel", "supabase", "cloudflare", "linear", "sentry", "gitlab", "neon", "deepwiki", "netlify", "expo"] },
+  { id: "design", ids: ["figma", "canva", "gamma", "webflow", "wix", "miro"] },
+  { id: "work", ids: ["notion", "slack", "linear", "asana", "atlassian", "monday", "clickup", "todoist", "granola", "dropbox", "box"] },
+  { id: "research", ids: ["exa", "deepwiki", "context7", "huggingface", "tavily", "microsoft-learn", "aws-knowledge", "cloudflare-docs"] },
+  { id: "data", ids: ["posthog", "amplitude", "datadog", "grafana", "supabase", "mongodb", "airtable", "prisma", "honeycomb"] },
+  { id: "money", ids: ["stripe", "paypal", "square", "plaid", "mercury", "ramp"] },
+];
+const byId = new Map(CONNECTORS.map((service) => [service.id, service]));
+
+/** The header's own actions on the Extensions page: search and add. */
+export function NishExtensionsActions() {
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        aria-label={L.search}
+        onClick={() => window.dispatchEvent(new CustomEvent("nish-extensions", { detail: "search" }))}
+        className="grid size-11 place-items-center rounded-full outline-none active:bg-[var(--nish-raised)] focus-visible:ring-2 focus-visible:ring-foreground/30"
+      >
+        <SearchIcon className="size-[21px]" />
+      </button>
+      <button
+        type="button"
+        aria-label={L.plus}
+        aria-haspopup="dialog"
+        onClick={() => window.dispatchEvent(new CustomEvent("nish-extensions", { detail: "plus" }))}
+        className="nish-ext-plus grid size-10 place-items-center rounded-[14px] outline-none transition-[scale] duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-foreground/30"
+      >
+        <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+          <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+/** Reads a pasted Claude / Cursor / VS Code MCP file into named transports. */
+function readImport(text: string): ReadonlyArray<{ name: string; transport: McpServerTransport }> | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object") return null;
+  const root = parsed as Record<string, unknown>;
+  const servers = (root.mcpServers ?? root.servers ?? (root.mcp as Record<string, unknown> | undefined)?.servers) as
+    | Record<string, unknown>
+    | undefined;
+  if (!servers || typeof servers !== "object") return null;
+  const out: Array<{ name: string; transport: McpServerTransport }> = [];
+  const taken = new Set<string>();
+  for (const [rawName, value] of Object.entries(servers)) {
+    if (!value || typeof value !== "object") continue;
+    const entry = value as Record<string, unknown>;
+    const name = nameFor(`x ${rawName}`, taken);
+    taken.add(name);
+    const url = typeof entry.url === "string" ? entry.url : typeof entry.serverUrl === "string" ? entry.serverUrl : null;
+    if (url) {
+      const headers = Object.entries((entry.headers as Record<string, unknown>) ?? {}).map(([key, v]) => ({
+        name: key,
+        value: String(v),
+        sensitive: /auth|token|key|secret/i.test(key),
+      }));
+      out.push({ name, transport: { type: "http", url, headers } });
+    } else if (typeof entry.command === "string") {
+      const args = Array.isArray(entry.args) ? entry.args.map(String) : [];
+      const env = Object.entries((entry.env as Record<string, unknown>) ?? {}).map(([key, v]) => ({
+        name: key,
+        value: String(v),
+        sensitive: /auth|token|key|secret|password/i.test(key),
+      }));
+      out.push({ name, transport: { type: "stdio", command: entry.command, args, env } });
+    }
+  }
+  return out.length > 0 ? out : null;
+}
+
+/** Logos drift past in three rows; it rests while touched, off screen, or with reduced motion. */
+function ConnectorFlow(props: { readonly onOpen: (service: Connector) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  const [held, setHeld] = useState(false);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pauses the animation while the hero is off screen
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? true));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  const rows = [0, 1, 2].map((row) => CONNECTORS.filter((_, index) => index % 3 === row));
+  return (
+    <div
+      ref={ref}
+      dir="ltr"
+      data-paused={!visible || held ? "" : undefined}
+      onPointerDown={() => setHeld(true)}
+      onPointerUp={() => setHeld(false)}
+      onPointerCancel={() => setHeld(false)}
+      onPointerLeave={() => setHeld(false)}
+      className="nish-flow flex flex-col gap-3 py-1"
+    >
+      {rows.map((items, row) => (
+        <div key={row} className="nish-flow-row overflow-hidden">
+          <div className={`nish-flow-track nish-flow-${row} flex w-max gap-3`}>
+            {[...items, ...items].map((service, index) => (
+              <button
+                // oxlint-disable-next-line react/no-array-index-key -- the row repeats once for a seamless loop
+                key={`${service.id}-${index}`}
+                type="button"
+                tabIndex={index < items.length ? 0 : -1}
+                aria-hidden={index >= items.length || undefined}
+                aria-label={service.label}
+                onClick={() => props.onOpen(service)}
+                className="nish-flow-logo grid size-14 shrink-0 place-items-center rounded-[18px] outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
+              >
+                <ServiceLogo id={service.id} name={service.label} site={service.site} />
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Sheet(props: { readonly label: string; readonly onClose: () => void; readonly children: ReactNode }) {
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Escape and Android's back close the sheet
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      // Only the sheet closes, not the Settings screen under it.
+      event.stopPropagation();
+      event.preventDefault();
+      props.onClose();
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  });
+  return (
+    <div role="dialog" aria-modal aria-label={props.label} data-open="" className="fixed inset-0 z-50 flex flex-col justify-end">
+      <button
+        type="button"
+        aria-label={L.close}
+        tabIndex={-1}
+        onClick={props.onClose}
+        className="nish-sheet-scrim absolute inset-0 bg-black/40"
+      />
+      <div
+        dir={nishDir}
+        className="nish-sheet relative max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-popover px-5 pt-2 pb-[max(env(safe-area-inset-bottom),1.25rem)] text-popover-foreground"
+      >
+        <div aria-hidden className="mx-auto mb-3 h-1 w-9 rounded-full bg-foreground/15" />
+        {props.children}
+      </div>
+    </div>
+  );
+}
+
+function Fact(props: { readonly label: string; readonly children: ReactNode }) {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-4 py-2">
+      <span className="shrink-0 text-[13px] text-muted-foreground">{props.label}</span>
+      <span className="min-w-0 text-end text-[14px] text-foreground">{props.children}</span>
+    </div>
+  );
+}
+
+/**
+ * NISH Extensions: discover services and MCP servers, connect them in one tap, manage what's
+ * connected, and see the agents' skills. Connecting makes a server available to every engine
+ * that takes MCP through the gateway; approvals still guard sensitive tools.
+ */
+export function NishExtensionsPage() {
+  const { environment } = useSettingsScope();
+  if (environment === null) return <NishSkillsList />;
+  return <Extensions key={environment.environmentId} environmentId={environment.environmentId} />;
+}
+
+function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }) {
+  const m = useMessages();
+  const settings = useAtomValue(serverEnvironment.settingsValueAtom(environmentId));
+  const canManage = useAtomValue(serverEnvironment.mcpGatewaySignInStart.permissionAtom(environmentId));
+  const save = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
+  const [tab, setTab] = useState<Tab>("explore");
+  const [query, setQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [sheet, setSheet] = useState<"plus" | "server" | "import" | null>(null);
+  const [detail, setDetail] = useState<Connector | null>(null);
+  const [pending, setPending] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [field, setField] = useState("");
+  const [copied, setCopied] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the settings header's search and + live outside this page
+  useEffect(() => {
+    const act = (event: Event) => {
+      const what = (event as CustomEvent<string>).detail;
+      if (what === "plus") setSheet("plus");
+      if (what === "search") {
+        setSearching(true);
+        setTab((current) => (current === "explore" || current === "library" ? current : "library"));
+        requestAnimationFrame(() => searchRef.current?.focus());
+      }
+    };
+    window.addEventListener("nish-extensions", act);
+    return () => window.removeEventListener("nish-extensions", act);
+  }, []);
+
+  const configs = settings?.mcpServers ?? {};
+  const gatewayOn = settings?.mcpGatewayEnabled ?? false;
+  const disabled = !canManage || !settings;
+  const addedUrls = new Set(
+    Object.values(configs).flatMap((config) => (config.transport.type === "http" ? [config.transport.url] : [])),
+  );
+  const isAdded = (service: Connector) => service.id in configs || addedUrls.has(service.url);
+
+  const add = async (
+    entries: ReadonlyArray<{ name: string; transport: McpServerTransport }>,
+    label: string,
+    signIn: string | null,
+  ) => {
+    setBusy(label);
+    const result = await save({
+      environmentId,
+      input: {
+        patch: {
+          mcpServers: Object.fromEntries(entries.map(({ name, transport }) => [name, { enabled: true, transport }])),
+          ...(gatewayOn ? {} : { mcpGatewayEnabled: true }),
+        },
+      },
+    });
+    setBusy(null);
+    if (result._tag === "Failure") {
+      toastManager.add({ type: "error", title: label, description: formatEnvironmentQueryError(result.cause, m) });
+      return false;
+    }
+    if (signIn) {
+      setPending(signIn);
+      setTab("connected");
+    }
+    return true;
+  };
+  const connect = async (service: Connector) => {
+    if (service.auth === "token") {
+      setDetail(null);
+      setTab("library");
+      setQuery(service.label);
+      setSearching(true);
+      return;
+    }
+    if (
+      await add(
+        [{ name: service.id, transport: { type: "http", url: service.url, headers: [] } }],
+        service.label,
+        service.auth === "oauth" ? service.id : null,
+      )
+    )
+      setDetail(null);
+  };
+  const addServer = async () => {
+    const source = field.trim();
+    if (!source) return;
+    const isUrl = /^https?:\/\//i.test(source);
+    const name = nameFor(source, new Set(Object.keys(configs)));
+    const transport: McpServerTransport = isUrl
+      ? { type: "http", url: source, headers: [] }
+      : { type: "stdio", ...splitCommand(source), env: [] };
+    if (await add([{ name, transport }], name, isUrl ? name : null)) {
+      setField("");
+      setSheet(null);
+      if (!isUrl) setTab("connected");
+    }
+  };
+  const importConfig = async () => {
+    const entries = readImport(field);
+    if (!entries) {
+      toastManager.add({ type: "error", title: L.importTitle, description: L.importBad });
+      return;
+    }
+    if (await add(entries, L.importTitle, null)) {
+      toastManager.add({ type: "success", title: L.imported(entries.length) });
+      setField("");
+      setSheet(null);
+      setTab("connected");
+    }
+  };
+
+  const connectButton = (service: Connector, size: "sm" | "lg" = "sm") =>
+    isAdded(service) ? (
+      <span
+        className={`flex shrink-0 items-center justify-center gap-1 text-[13px] text-muted-foreground ${size === "lg" ? "h-12 w-full rounded-2xl bg-[var(--nish-raised)]" : "h-8"}`}
+      >
+        <CheckIcon className="size-4" />
+        {L.added}
+      </span>
+    ) : (
+      <button
+        type="button"
+        disabled={disabled || busy !== null}
+        onClick={() => void connect(service)}
+        className={`nish-store-connect grid shrink-0 place-items-center font-medium outline-none transition-[scale,opacity] duration-150 active:scale-95 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-foreground/30 ${size === "lg" ? "h-12 w-full rounded-2xl text-[15px]" : "h-8 rounded-full px-3.5 text-[13px]"}`}
+      >
+        {busy === service.label ? <Spinner className="size-4" /> : L.connect}
+      </button>
+    );
+
+  const tabs: ReadonlyArray<Tab> = ["explore", "connected", "library", "skills"];
+  const showLibrary = tab === "library" || (tab === "explore" && query.trim().length > 0);
+
+  return (
+    <div dir={nishDir} data-nish-extensions className="flex min-h-0 flex-1 flex-col">
+      {searching ? (
+        <div className="px-4 pb-2">
+          <label className="nish-store-search flex h-11 items-center gap-2 rounded-[14px] px-3">
+            <SearchIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <input
+              ref={searchRef}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={L.search}
+              aria-label={L.search}
+              enterKeyHint="search"
+              className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+            />
+            <button
+              type="button"
+              aria-label={L.close}
+              onClick={() => {
+                setQuery("");
+                setSearching(false);
+              }}
+              className="grid size-7 place-items-center rounded-full text-muted-foreground"
+            >
+              <XIcon className="size-3.5" />
+            </button>
+          </label>
+        </div>
+      ) : null}
+
+      <div role="tablist" className="flex shrink-0 gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {tabs.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`relative h-9 shrink-0 rounded-full px-4 text-[14px] outline-none transition-[background-color,color] duration-200 focus-visible:ring-2 focus-visible:ring-foreground/30 motion-reduce:transition-none ${
+              tab === id ? "bg-foreground font-medium text-background" : "text-muted-foreground active:bg-[var(--nish-raised)]"
+            }`}
+          >
+            {L.tabs[id]}
+          </button>
+        ))}
+      </div>
+
+      <div key={tab} data-nish-enter className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-24">
+        {tab === "explore" && !showLibrary ? (
+          <>
+            <section className="pt-3 pb-5">
+              <h2 className="nish-ext-hero px-5 text-[30px] leading-[1.15] font-semibold tracking-tight whitespace-pre-line text-foreground">
+                {L.hero}
+              </h2>
+              <p className="mt-2 px-5 text-[14px] leading-5 text-muted-foreground">{L.heroSub}</p>
+              <div className="mt-5">
+                <ConnectorFlow onOpen={setDetail} />
+              </div>
+            </section>
+            {COLLECTIONS.map((collection) => {
+              const items = collection.ids.flatMap((id) => byId.get(id) ?? []);
+              return (
+                <section key={collection.id} className="pb-5">
+                  <header className="flex items-baseline justify-between px-5 pb-2">
+                    <h3 className="text-[17px] font-semibold text-foreground">{L.collections[collection.id]}</h3>
+                    <button
+                      type="button"
+                      onClick={() => setTab("library")}
+                      className="text-[13px] text-muted-foreground outline-none"
+                    >
+                      {L.seeAll}
+                    </button>
+                  </header>
+                  <ul className="flex snap-x gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {items.map((service) => (
+                      <li key={service.id} className="nish-ext-card w-[9.5rem] shrink-0 snap-start rounded-[20px] p-3">
+                        <button
+                          type="button"
+                          onClick={() => setDetail(service)}
+                          className="flex w-full flex-col items-start gap-2 text-start outline-none"
+                        >
+                          <ServiceLogo id={service.id} name={service.label} site={service.site} />
+                          <span dir="ltr" className="w-full truncate text-start text-[14px] font-medium text-foreground">
+                            {service.label}
+                          </span>
+                          <span className="line-clamp-2 min-h-8 text-[12px] leading-4 text-muted-foreground">
+                            {isArabic ? service.ar : service.en}
+                          </span>
+                        </button>
+                        <div className="mt-2.5">{connectButton(service)}</div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </>
+        ) : null}
+
+        {showLibrary ? (
+          <McpQuickConnect
+            bare
+            query={query}
+            environmentId={environmentId}
+            configs={configs}
+            gatewayOn={gatewayOn}
+            disabled={disabled}
+            onOpen={setDetail}
+            onAdded={(name) => {
+              setPending(name);
+              setTab("connected");
+            }}
+          />
+        ) : null}
+
+        {tab === "connected" ? <ToolsSettingsPanel hideStore signInFirst={pending} /> : null}
+        {tab === "skills" ? <NishSkillsList /> : null}
+      </div>
+
+      {detail ? (
+        <Sheet label={detail.label} onClose={() => setDetail(null)}>
+          <div className="flex flex-col items-center pt-2 text-center">
+            <span className="nish-ext-detail-logo grid size-20 place-items-center rounded-[26px]">
+              <ServiceLogo id={detail.id} name={detail.label} site={detail.site} />
+            </span>
+            <h2 dir="ltr" className="mt-3 text-[22px] font-semibold text-foreground">
+              {detail.label}
+            </h2>
+            <p className="mt-1 text-[14px] text-muted-foreground">{isArabic ? detail.ar : detail.en}</p>
+          </div>
+          <div className="mt-5">{connectButton(detail, "lg")}</div>
+          <div className="mt-4 divide-y divide-foreground/[0.06]">
+            <Fact label={L.details.type}>{L.details.typeValue}</Fact>
+            <Fact label={L.details.signIn}>{L.details[detail.auth]}</Fact>
+            <Fact label={L.details.category}>
+              {(() => {
+                const group = CATEGORIES.find((candidate) => candidate.id === detail.category);
+                return group ? (isArabic ? group.ar : group.en) : null;
+              })()}
+            </Fact>
+            <Fact label={L.details.source}>{L.details.sourceValue}</Fact>
+            <Fact label={L.details.address}>
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(detail.url).then(() => setCopied(true));
+                }}
+                aria-label={L.details.copy}
+                className="flex max-w-full items-center gap-1.5 text-start"
+              >
+                <span dir="ltr" className="truncate font-mono text-[12px]">
+                  {detail.url}
+                </span>
+                {copied ? <CheckIcon className="size-3.5 shrink-0" /> : <CopyIcon className="size-3.5 shrink-0 text-muted-foreground" />}
+              </button>
+            </Fact>
+          </div>
+          <p className="mt-3 text-[12px] leading-5 text-muted-foreground">{L.details.approval}</p>
+        </Sheet>
+      ) : null}
+
+      {sheet === "plus" ? (
+        <Sheet label={L.plus} onClose={() => setSheet(null)}>
+          <ul className="flex flex-col gap-1 pb-1">
+            {(
+              [
+                ["connect", "M4 12h6m4 0h6M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 7l3 3m4 4l3 3", () => {
+                  setSheet(null);
+                  setTab("library");
+                  setSearching(true);
+                  requestAnimationFrame(() => searchRef.current?.focus());
+                }],
+                ["server", "M5 6h14v5H5zM5 13h14v5H5zM8 8.5h.01M8 15.5h.01", () => {
+                  setField("");
+                  setSheet("server");
+                }],
+                ["importJson", "M12 4v10m0 0l-4-4m4 4l4-4M5 18h14", () => {
+                  setField("");
+                  setSheet("import");
+                }],
+              ] as const
+            ).map(([id, path, run]) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  onClick={run}
+                  className="flex min-h-16 w-full items-center gap-4 rounded-2xl px-2 text-start outline-none active:bg-[var(--nish-raised)] focus-visible:ring-2 focus-visible:ring-foreground/30"
+                >
+                  <span className="nish-ext-option grid size-11 shrink-0 place-items-center rounded-[14px]">
+                    <svg viewBox="0 0 24 24" className="size-[22px]" aria-hidden fill="none">
+                      <path d={path} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-medium text-foreground">{L.plusItems[id][0]}</span>
+                    <span className="block text-[13px] text-muted-foreground">{L.plusItems[id][1]}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
+      ) : null}
+
+      {sheet === "server" || sheet === "import" ? (
+        <Sheet label={sheet === "server" ? L.server : L.importTitle} onClose={() => setSheet(null)}>
+          <h2 className="text-[19px] font-semibold text-foreground">{sheet === "server" ? L.plusItems.server[0] : L.importTitle}</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">{sheet === "server" ? L.serverHint : L.importHint}</p>
+          <form
+            className="mt-4 flex flex-col gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void (sheet === "server" ? addServer() : importConfig());
+            }}
+          >
+            {sheet === "server" ? (
+              <input
+                dir="ltr"
+                autoFocus
+                value={field}
+                onChange={(event) => setField(event.target.value)}
+                placeholder="https://… / npx -y …"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                className="nish-store-search h-12 rounded-2xl px-4 font-mono text-[14px] outline-none"
+              />
+            ) : (
+              <textarea
+                dir="ltr"
+                autoFocus
+                value={field}
+                onChange={(event) => setField(event.target.value)}
+                placeholder={'{ "mcpServers": { … } }'}
+                spellCheck={false}
+                rows={8}
+                className="nish-store-search min-h-40 rounded-2xl p-4 font-mono text-[12px] leading-5 outline-none"
+              />
+            )}
+            <button
+              type="submit"
+              disabled={disabled || busy !== null || field.trim().length === 0}
+              className="nish-store-connect grid h-12 place-items-center rounded-2xl text-[15px] font-medium transition-[scale,opacity] duration-150 active:scale-[0.98] disabled:opacity-40"
+            >
+              {busy !== null ? <Spinner className="size-4" /> : sheet === "server" ? L.add : L.importDo}
+            </button>
+          </form>
+        </Sheet>
+      ) : null}
+    </div>
+  );
+}
