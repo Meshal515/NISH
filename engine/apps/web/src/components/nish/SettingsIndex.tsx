@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useMessages } from "gt-react";
 import { useState } from "react";
@@ -14,8 +15,10 @@ import {
   useAvailableSettingsSearchItems,
   useHasSecretProvidersEnvironment,
 } from "../settings/useAvailableSettingsSearchItems";
+import { useTheme } from "../../hooks/useTheme";
+import { primaryServerProvidersAtom } from "../../state/server";
 import { NishIcon, type NishIconName } from "./icons";
-import { NishHead, NishRow, press } from "./Page";
+import { NishFold, NishHead, NishRow, press } from "./Page";
 import { isArabic, nishDir } from "./text";
 
 type Entry = readonly [SettingsPath, NishIconName, string, string];
@@ -31,7 +34,6 @@ const GROUPS: ReadonlyArray<readonly [string, string, ReadonlyArray<Entry>]> = [
       ["/settings/chat", "newchat", "Chat", "المحادثة"],
       ["/settings/threads", "tasks", "Threads and indicators", "المحادثات والمؤشرات"],
       ["/settings/voice", "mic", "Voice", "الصوت"],
-      ["/settings/keybindings", "menu", "Keyboard shortcuts", "اختصارات لوحة المفاتيح"],
       ["/settings/about", "info", "About", "حول"],
     ],
   ],
@@ -42,7 +44,6 @@ const GROUPS: ReadonlyArray<readonly [string, string, ReadonlyArray<Entry>]> = [
       ["/settings/providers", "user", "Providers", "المزودين"],
       ["/settings/tools", "plugins", "Tools and MCP", "الأدوات و MCP"],
       ["/settings/secrets", "shield", "Secrets", "الأسرار"],
-      ["/settings/snap-shot", "canvas", "Snap shot", "Snap shot"],
     ],
   ],
   [
@@ -50,8 +51,8 @@ const GROUPS: ReadonlyArray<readonly [string, string, ReadonlyArray<Entry>]> = [
     "المشاريع",
     [
       ["/settings/projects", "folder", "Projects", "المشاريع"],
-      ["/settings/source-control", "branch", "Source control", "Source control"],
-      ["/settings/worktrees", "flow", "Worktrees", "Worktrees"],
+      ["/settings/source-control", "branch", "Source control", "التحكم بالكود"],
+      ["/settings/worktrees", "flow", "Worktrees", "نسخ العمل"],
       ["/settings/diffs", "code", "Diffs", "عرض الفروقات"],
       ["/settings/scheduled-tasks", "auto", "Scheduled tasks", "المهام المجدولة"],
     ],
@@ -71,9 +72,12 @@ const GROUPS: ReadonlyArray<readonly [string, string, ReadonlyArray<Entry>]> = [
 const EXTRA: ReadonlyArray<Entry> = [
   ["/settings/maintenance", "server", "Maintenance", "الصيانة"],
   ["/settings/diagnostics", "info", "Diagnostics", "التشخيص"],
-  ["/settings/labs", "flow", "Labs", "Labs"],
+  ["/settings/labs", "flow", "Labs", "التجارب"],
   ["/settings/archived", "archive", "Archived", "المؤرشفة"],
 ];
+
+// What is used every day stays on the page; the rest is one line each until it is asked for.
+const FOLDED = new Set(["Projects", "Connections and safety"]);
 
 /** Set while the reader goes from the list into a page, so Back returns to the list. */
 export const settingsFromList = { current: false };
@@ -84,9 +88,29 @@ export function NishSettingsIndex() {
   const [query, setQuery] = useState("");
   const searchable = useAvailableSettingsSearchItems();
   const hasSecrets = useHasSecretProvidersEnvironment();
-  const known = new Set<string>(
-    [...GROUPS.flatMap((group) => group[2]), ...EXTRA].map((entry) => entry[0]),
-  );
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const { theme } = useTheme();
+  const ready = useAtomValue(primaryServerProvidersAtom).filter(
+    (provider) => provider.auth.status === "authenticated",
+  ).length;
+  // The answer to "how is it set up?" without opening the page.
+  const values: Partial<Record<string, string>> = {
+    "/settings/appearance":
+      theme === "dark"
+        ? isArabic ? "داكن" : "Dark"
+        : theme === "light"
+          ? isArabic ? "فاتح" : "Light"
+          : theme === "system"
+            ? isArabic ? "مثل الجوال" : "Same as phone"
+            : "",
+    "/settings/providers": ready ? (isArabic ? `${ready} جاهز` : `${ready} ready`) : "",
+  };
+  // Keyboard shortcuts and window snapshots belong to a computer; search still reaches them.
+  const known = new Set<string>([
+    ...[...GROUPS.flatMap((group) => group[2]), ...EXTRA].map((entry) => entry[0]),
+    "/settings/keybindings",
+    "/settings/snap-shot",
+  ]);
   const added: ReadonlyArray<Entry> = settingsNavGroups(hasSecrets, true)
     .flatMap((group) => group.paths)
     .filter((path) => !known.has(path))
@@ -117,8 +141,27 @@ export function NishSettingsIndex() {
     entries
       .filter(([path]) => path !== "/settings/secrets" || hasSecrets)
       .map(([path, icon, en, ar]) => (
-        <NishRow key={path} icon={icon} label={isArabic ? ar : en} onClick={() => open(path)} />
+        <NishRow
+          key={path}
+          icon={icon}
+          label={isArabic ? ar : en}
+          value={values[path]}
+          onClick={() => open(path)}
+        />
       ));
+
+  const fold = (key: string, title: string, icon: NishIconName, entries: ReadonlyArray<Entry>) => (
+    <NishFold
+      key={key}
+      icon={<NishIcon name={icon} className="size-5" />}
+      title={title}
+      status={entries.map(([, , en, ar]) => (isArabic ? ar : en)).join(isArabic ? "، " : ", ")}
+      open={openGroup === key}
+      onToggle={(next) => setOpenGroup(next ? key : null)}
+    >
+      {rows(entries)}
+    </NishFold>
+  );
 
   return (
     <div dir={nishDir} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-8 duration-200 ease-out animate-in fade-in motion-reduce:animate-none">
@@ -152,16 +195,18 @@ export function NishSettingsIndex() {
         </div>
       ) : (
         <>
-          {GROUPS.map(([en, ar, entries]) => (
+          {GROUPS.filter(([en]) => !FOLDED.has(en)).map(([en, ar, entries]) => (
             <section key={en}>
               <NishHead>{isArabic ? ar : en}</NishHead>
               {rows(entries)}
             </section>
           ))}
-          <section>
-            <NishHead>{isArabic ? "متقدم" : "Advanced"}</NishHead>
-            {rows([...EXTRA, ...added])}
-          </section>
+          <div className="mt-4">
+            {GROUPS.filter(([en]) => FOLDED.has(en)).map(([en, ar, entries]) =>
+              fold(en, isArabic ? ar : en, entries[0]![1], entries),
+            )}
+            {fold("Advanced", isArabic ? "متقدم" : "Advanced", "gear", [...EXTRA, ...added])}
+          </div>
         </>
       )}
     </div>

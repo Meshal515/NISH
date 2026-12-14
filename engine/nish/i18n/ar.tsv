@@ -471,3 +471,65 @@ Every agent in this environment gets it.	كل وكيل في هذي البيئة 
 URL	الرابط
 Arguments, one per line	الوسائط، كل وحدة بسطر
 Environment variables	متغيرات البيئة
+Add words, separated by commas	أضف كلمات، وافصلها بفاصلة
+Add a project, and the pull requests from its repository appear here.	أضف مشروع، وتطلع هنا طلبات الدمج من مستودعه.
+Search pull requests, or label:bug	ابحث في طلبات الدمج
+Search issues	ابحث في المشاكل
+Add a project whose remote is on a supported tracker.	أضف مشروع مستودعه على خدمة تتبع مدعومة.
+Word wrap	التفاف السطور
+Linked issues	المشاكل المرتبطة
+Running subagents	الوكلاء الفرعيين الشغالين
+Quick question about the sidebar	سؤال سريع عن القائمة
+Add dynamic workflows to mobile	أضف سير العمل للجوال
+Pull request	طلب دمج
+Search models...	ابحث عن نموذج
+iPhone and iPad	آيفون وآيباد
+Shadow home path	مسار المجلد الظل
+Model preferences and custom models are saved on the selected environment and shared across connected devices.	تفضيلات النماذج تنحفظ على الجهاز المختار وتنتقل لأجهزتك المتصلة.
+Only available in the desktop app.	متوفر في تطبيق الكمبيوتر بس.
+Choose a project to manage its name, icon, checkouts and actions.	اختر مشروع عشان تعدل اسمه وأيقونته وأوامره.
+Inherited by every project on this environment unless overridden.	تنطبق على كل المشاريع إلا لو غيرتها لمشروع.
+Add a Bitbucket token in Settings → Source control & issues.	أضف رمز Bitbucket من الإعدادات ← التحكم بالكود.
+Not connected. Add your personal API key to list its issues.	غير مربوط. أضف مفتاح API عشان تطلع المشاكل.
+Not connected. Add your API token to list its issues.	غير مربوط. أضف رمز API عشان تطلع المشاكل.
+Squash and merge	ضغط ودمج
+Rebase and merge	إعادة ترتيب ودمج
+Merge	دمج
+No prefix	بدون بادئة
+Custom instructions	تعليمات خاصة
+Semantic prefix	بادئة حسب النوع
+Open subagents, pull requests, and changes panels proactively	افتح لوحات الوكلاء والتغييرات تلقائيًا
+Rerun the flaky suite and report tests that failed twice.	أعد الاختبارات المتذبذبة وعلمني باللي فشل مرتين.
+Update outdated dependencies and open a PR if tests pass.	حدّث المكتبات القديمة وافتح طلب دمج إذا نجحت الاختبارات.
+Label and summarize issues opened since yesterday.	صنف ولخص المشاكل المفتوحة من أمس.
+A task runs a prompt on a schedule, in a project checkout or a new worktree, and shows up in the sidebar as a thread when it runs.	المهمة تشغل طلبك بموعد محدد وتطلع لك كمحادثة.
+The task starts at its time as long as the environment is running.	تبدأ بموعدها إذا كان التطبيق شغال.
+It lands in the sidebar as a thread, like any other run.	تطلع في محادثاتك مثل أي محادثة.
+A project checkout or a fresh worktree, with the model you chose.	في المشروع أو نسخة عمل جديدة، بالنموذج اللي تختاره.
+Click “Add environment” to pair another environment.	اضغط «إضافة» عشان تربط جهاز ثاني.
+Paste a full pairing URL here to fill both fields automatically.	الصق رابط الربط كامل ويتعبى الحقلين.
+From Sharing & access there, or t3 pair	من صفحة المشاركة في الجهاز الثاني
+Simulators and emulators installed on this environment's machine.	المحاكيات المثبتة على الجهاز.
+Machine over SSH	جهاز عبر SSH
+Browser recording frame rate	سرعة إطارات تسجيل المتصفح
+Show mouse presses in recordings	أظهر نقرات الماوس في التسجيل
+Show key presses in recordings	أظهر ضغطات المفاتيح في التسجيل
+Custom	مخصص
+Read threads, status, checkpoints, and configuration.	يقرأ المحادثات والحالة والإعدادات.
+Create terminals and send input to running shells.	يفتح الطرفية ويكتب فيها.
+Configure, install, sign in to, and update providers and usage sources.	يثبت المزودين ويسجل دخولهم ويحدثهم.
+Commit, push, manage branches and repositories, and change pull requests.	يحفظ ويرفع الكود ويدير الفروع وطلبات الدمج.
+e.g. Living room iPad	مثال: آيباد الصالة
+Update the server and control environment processes.	يحدث الخادم ويتحكم بالعمليات.
+Read process diagnostics, resource history, and usage totals.	يقرأ التشخيص واستهلاك الموارد.
+Generate a one-time link that another device can use to pair with this backend as an authorized client.	رابط لمرة وحدة يربط جهاز ثاني.
+Open browser previews and host browser automation.	يفتح المعاينة ويتحكم بالمتصفح.
+Terminal commands can read or change files within the server account’s permissions.	أوامر الطرفية تقدر تقرأ وتعدل الملفات.
+Battery saver	توفير البطارية
+Performance	الأداء
+Turn on only what you want to try. You can turn any of them off here later.	شغل اللي تبي تجربه بس، وتقدر تطفيه بعدين.
+Everything in Labs is still being built. Features here can change, break, or go away in any update, and some act on your threads and machines.	ميزات تحت التطوير، ممكن تتغير أو تخرب.
+Threads you archive stay here and can be restored at any time.	المحادثات المؤرشفة تقدر ترجعها متى ما تبي.
+What should we work on?	وش نشتغل عليه؟
+Start without a project	ابدأ بدون مشروع
+Add a project, or start without one.	أضف مشروع، أو ابدأ بدونه.
