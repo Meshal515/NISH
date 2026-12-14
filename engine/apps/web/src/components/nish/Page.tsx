@@ -1,0 +1,87 @@
+import { useNavigate } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+
+import { SidebarInset } from "../ui/sidebar";
+import { NishIcon, type NishIconName } from "./icons";
+import { shellText as t } from "./textShell";
+
+export const press =
+  "outline-none transition-[background-color,scale] duration-150 active:scale-[0.99] active:bg-[#151515] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-foreground/30";
+
+/** A NISH screen: one scrolling column that rises softly into place. */
+export function NishPage(props: { children: ReactNode; footer?: ReactNode }) {
+  return (
+    <SidebarInset data-nish-page className="h-dvh min-h-0 overflow-hidden bg-background text-foreground">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-6 duration-300 ease-out animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
+        <div className="mx-auto w-full max-w-md">{props.children}</div>
+      </div>
+      {props.footer ? <div className="shrink-0 px-5 pb-3">{props.footer}</div> : null}
+    </SidebarInset>
+  );
+}
+
+export function NishTitle(props: { title: string; back?: boolean; end?: ReactNode }) {
+  const navigate = useNavigate();
+  return (
+    <header className="mb-4 flex min-h-11 items-center gap-2">
+      {props.back ? (
+        <button
+          type="button"
+          aria-label={t.back}
+          onClick={() => window.history.length > 1 ? window.history.back() : void navigate({ to: "/" })}
+          className={`-ms-2.5 grid size-11 shrink-0 place-items-center rounded-full ${press}`}
+        >
+          <NishIcon name="back" className="size-6" />
+        </button>
+      ) : null}
+      <h1
+        dir="auto"
+        className={
+          props.back
+            ? "min-w-0 flex-1 truncate text-xl font-semibold"
+            : "min-w-0 flex-1 truncate text-[28px] font-semibold"
+        }
+      >
+        {props.title}
+      </h1>
+      {props.end}
+    </header>
+  );
+}
+
+export function NishRow(props: {
+  icon: NishIconName;
+  label: string;
+  value?: ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={props.onClick}
+      className={`flex h-12 w-full items-center gap-3.5 rounded-xl text-start text-[15px] ${press}`}
+    >
+      <NishIcon name={props.icon} className="size-5 shrink-0" />
+      <span className="min-w-0 flex-1 truncate">{props.label}</span>
+      {props.value ? <span className="text-[13px] text-muted-foreground">{props.value}</span> : null}
+      <NishIcon name="fwd" className="size-4 shrink-0 text-[#666666]" />
+    </button>
+  );
+}
+
+export const NishHead = ({ children }: { children: ReactNode }) => (
+  <h2 className="mt-5 mb-1 text-xs text-muted-foreground">{children}</h2>
+);
+
+export function NishComingSoon(props: { icon: NishIconName; name: string; line: string }) {
+  return (
+    <NishPage>
+      <div className="flex min-h-[60dvh] flex-col items-center justify-center text-center">
+        <NishIcon name={props.icon} className="size-24 [&>path]:[stroke-width:1]" />
+        <h1 className="mt-6 text-[28px] font-semibold">{props.name}</h1>
+        <p className="mt-2 text-base text-muted-foreground">{t.comingSoon}</p>
+        <p className="mt-2 text-[13px] text-[#666666]">{props.line}</p>
+      </div>
+    </NishPage>
+  );
+}

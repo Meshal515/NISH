@@ -1,0 +1,70 @@
+import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+
+import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { cn } from "../../lib/utils";
+import { NishIcon, type NishIconName } from "./icons";
+import { isArabic } from "./text";
+
+const TABS: ReadonlyArray<{ to: string; icon: NishIconName; en: string; ar: string }> = [
+  { to: "/", icon: "home", en: "Home", ar: "الرئيسية" },
+  { to: "/nish/projects", icon: "folder", en: "Projects", ar: "المشاريع" },
+  { to: "/nish/vault", icon: "vault", en: "Vault", ar: "Vault" },
+  { to: "/nish/account", icon: "user", en: "Account", ar: "الحساب" },
+];
+
+const typing = () => {
+  const el = document.activeElement;
+  return el instanceof HTMLElement && (el.isContentEditable || el.matches("input, textarea"));
+};
+
+/** Icons only, no shared container. Gives its room to the keyboard while you type. */
+export function NishBottomNav() {
+  const phone = useMediaQuery("(width < 48rem)");
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const navigate = useNavigate();
+  const [writing, setWriting] = useState(false);
+  useEffect(() => {
+    const update = () => setTimeout(() => setWriting(typing()), 0);
+    document.addEventListener("focusin", update);
+    document.addEventListener("focusout", update);
+    return () => {
+      document.removeEventListener("focusin", update);
+      document.removeEventListener("focusout", update);
+    };
+  }, []);
+  if (!phone || writing) return null;
+  // Chats live under Home.
+  const active = TABS.findIndex((tab) => tab.to !== "/" && pathname.startsWith(tab.to));
+  return (
+    <nav
+      data-nish-bottom-nav
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 bg-background px-6 pt-1 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+    >
+      {TABS.map((tab, index) => {
+        const on = index === Math.max(active, 0);
+        return (
+          <button
+            key={tab.to}
+            type="button"
+            aria-label={isArabic ? tab.ar : tab.en}
+            aria-current={on ? "page" : undefined}
+            className="group grid h-12 place-items-center outline-none"
+            onClick={() => void navigate({ to: tab.to })}
+          >
+            <span
+              className={cn(
+                "grid h-[42px] w-16 place-items-center rounded-full border transition-[background-color,border-color,scale] duration-200 ease-out group-active:scale-95 motion-reduce:transition-none",
+                on
+                  ? "border-[#2e2e2e] bg-[#202020] text-foreground"
+                  : "border-transparent text-[#7c7c7c]",
+              )}
+            >
+              <NishIcon name={tab.icon} filled={on} className={on ? "size-[26px]" : "size-6"} />
+            </span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}

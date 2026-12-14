@@ -1,4 +1,5 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
+import { isArabic } from "../nish/text";
 import type { DraftId } from "~/composerDraftStore";
 import { useComposerDraftStore } from "~/composerDraftStore";
 import {
@@ -10,7 +11,7 @@ import {
 } from "@t3tools/contracts";
 import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
-import { T, useGT, Var } from "gt-react";
+import { T, useGT } from "gt-react";
 import { FolderPlusIcon, ListTreeIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { useRef, useState } from "react";
@@ -58,7 +59,6 @@ import { Tooltip, TooltipPopup, TooltipScrollDismissArea, TooltipTrigger } from 
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { InlineButton } from "../ui/button";
 import { DraftProjectName } from "./DraftProjectName";
-import { DraftHeroProjectHeading } from "./DraftHeroProjectHeading";
 import { TriageDraftHero } from "./TriageDraftHero";
 
 const ADD_PROJECT_VALUE = "add-project";
@@ -250,22 +250,18 @@ export function DraftHeroHeadline({
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
-      {hasResolvedProject && !isScratchDraft ? (
-        <DraftHeroProjectHeading projectName={resolvedProjectTitle ?? gt`Choose a project`}>
-          {projectSelector}
-        </DraftHeroProjectHeading>
-      ) : (
-        <h1 className="w-full text-center font-normal text-2xl text-foreground tracking-tight sm:text-3xl">
-          {isScratchDraft ? (
-            <T>What should we work on?</T>
-          ) : canChooseProject ? (
-            <T>
-              <Var>{projectSelector}</Var> to start
-            </T>
+      {/* Figma 04: one short question; the project sits under it. */}
+      <h1 className="w-full text-center text-[22px] font-medium text-foreground">
+        {isArabic ? "وش نبني اليوم؟" : "What are we building today?"}
+      </h1>
+      {isScratchDraft ? null : (
+        <div className="mt-3 flex max-w-full justify-center text-sm text-muted-foreground">
+          {canChooseProject || hasResolvedProject ? (
+            projectSelector
           ) : (
             <T>Add a project to start</T>
           )}
-        </h1>
+        </div>
       )}
       {scratchWorkspaceRoot === null ? null : (
         <p className="mt-2 flex h-6 w-full items-center justify-center text-sm">

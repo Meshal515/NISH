@@ -1,4 +1,5 @@
 import { m } from "../i18n/messages";
+import { chosenInteractionMode } from "./chat/useComposerSend";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useGT, useMessages, plural, part as gtPart } from "gt-react";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
@@ -203,7 +204,7 @@ import {
 } from "../session-logic";
 import { type LegendListRef } from "@legendapp/list/react";
 import { useWorkspaceRevision } from "../hooks/useWorkspaceRevision";
-import { DEFAULT_INTERACTION_MODE, type ChatMessage } from "../types";
+import type { ChatMessage } from "../types";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { isCommandPaletteOpen } from "../commandPaletteBus";
 import { useTheme } from "../hooks/useTheme";
@@ -2273,7 +2274,7 @@ export default function ChatView(props: ChatViewProps) {
         threadId: activeThreadId,
         message: { messageId: newMessageId(), role: "user", text, attachments: [] },
         runtimeMode,
-        interactionMode: DEFAULT_INTERACTION_MODE,
+        interactionMode: chosenInteractionMode(composerDraftTarget, activeThread ?? undefined),
         dispatchMode: "queue",
       },
     });

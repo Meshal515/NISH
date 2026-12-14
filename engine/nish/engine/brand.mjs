@@ -117,6 +117,16 @@ patch(
   `${draftColumn}\n      <T3Wordmark aria-hidden className="nish-hero" />`,
 );
 
+// Visible mentions of the upstream name that the longer replacements above do not cover.
+for (const file of textFiles(inRoot("apps/web/src"))) {
+  replaceIn(file, [
+    ["as T3 threads", "as NISH threads"],
+    ["the T3 team", "the engine team"],
+    ["T3 could not ask", "NISH could not ask"],
+    ['text-muted-foreground">T3</span>', 'text-muted-foreground">NISH</span>'],
+  ]);
+}
+
 // Inside the Android app, the sidebar opens the native NISH screen (accounts, phone control).
 const sidebar = `${web}/sidebar/SidebarChrome.tsx`;
 const settingsItem = "onClick={handleSettingsClick}\n          />";

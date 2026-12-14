@@ -1,6 +1,14 @@
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { Outlet, createFileRoute, useLocation, useRouter } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+
+import { NishIcon } from "../components/nish/icons";
+import { press } from "../components/nish/Page";
+import { NishSettingsIndex, settingsFromList } from "../components/nish/SettingsIndex";
+import { isArabic } from "../components/nish/text";
+import { NishUpdateSettingsItem } from "../components/nish/update";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { RotateCcwIcon } from "lucide-react";
 import { Button } from "../components/ui/button";
@@ -154,6 +162,64 @@ function SettingsContentLayout() {
       ? environment?.environmentId
       : JSON.stringify(search);
   const [restoreSignal, setRestoreSignal] = useState(0);
+  const navigate = Route.useNavigate();
+  const phone = useMediaQuery("(width < 48rem)");
+  const onList = pathname === "/settings";
+  const stepBack = () => {
+    if (!phone || navPathname === "/settings" || !settingsFromList.current) return false;
+    void navigate({ to: "/settings", replace: true, hash: "" });
+    return true;
+  };
+
+  if (phone) {
+    return (
+      <AppRouteModal label={gt`Settings`} onEscape={stepBack}>
+        <div data-nish-settings {...contentArea} className="flex min-h-0 flex-1 flex-col">
+          <header className="flex min-h-14 shrink-0 items-center gap-1 px-3 pt-1">
+            <DialogPrimitive.Close
+              aria-label={isArabic ? "رجوع" : "Back"}
+              // Inside a page opened from the list, Back returns to the list instead.
+              onClick={(event) => {
+                if (stepBack()) event.preventBaseUIHandler();
+              }}
+              className={`grid size-11 place-items-center rounded-full ${press}`}
+            >
+              <NishIcon name="back" className="size-6" />
+            </DialogPrimitive.Close>
+            {onList ? (
+              <h1 className="flex-1 text-2xl font-semibold">{isArabic ? "الإعدادات" : "Settings"}</h1>
+            ) : (
+              <div className="min-w-0 flex-1">
+                <SettingsBreadcrumb pathname={pathname} />
+              </div>
+            )}
+            {pathname === "/settings/general" ? (
+              <RestoreDeviceDefaultsButton
+                onRestored={() => setRestoreSignal((value) => value + 1)}
+              />
+            ) : null}
+          </header>
+          {onList ? (
+            <>
+              <div className="px-3">
+                <NishUpdateSettingsItem />
+              </div>
+              <NishSettingsIndex />
+            </>
+          ) : (
+            <div
+              key={`${contentScopeKey}:${restoreSignal}`}
+              className="flex min-h-0 flex-1 flex-col duration-200 ease-out animate-in fade-in motion-reduce:animate-none"
+            >
+              <SettingsScopeBoundary pathname={pathname}>
+                <Outlet />
+              </SettingsScopeBoundary>
+            </div>
+          )}
+        </div>
+      </AppRouteModal>
+    );
+  }
 
   return (
     <AppRouteModal label={gt`Settings`}>

@@ -1,4 +1,5 @@
 import { Drawer } from "@base-ui/react/drawer";
+import { NishIcon } from "../nish/icons";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -448,7 +449,7 @@ function Sidebar({
 }
 
 function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, isMobile } = useSidebar();
   const isOpen = useSidebarVisibility();
 
   return (
@@ -468,7 +469,13 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       variant="ghost"
       {...props}
     >
-      {isOpen ? <PanelLeftCloseIcon className="size-4" /> : <PanelLeftIcon className="size-4" />}
+      {isMobile ? (
+        <NishIcon name="menu" className="size-6 rtl:-scale-x-100" />
+      ) : isOpen ? (
+        <PanelLeftCloseIcon className="size-4" />
+      ) : (
+        <PanelLeftIcon className="size-4" />
+      )}
       <span className="sr-only">
         <T>Toggle Sidebar</T>
       </span>

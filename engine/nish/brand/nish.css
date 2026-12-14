@@ -424,3 +424,85 @@ button[data-nish~="you-avatar"]::after {
     transition: none;
   }
 }
+
+/* room for NISH's bottom bar on a phone */
+@media (width < 48rem) {
+  body:has([data-nish-bottom-nav]) [data-slot="sidebar-inset"] {
+    padding-bottom: calc(3.25rem + max(env(safe-area-inset-bottom), 0.75rem));
+  }
+}
+
+/* NISH screens on a phone, as drawn in Figma. The user's message bubble is not touched. */
+@media (width < 48rem) {
+  :root.dark:not([data-theme-id]) [data-slot="composer-shell"] {
+    --chat-composer-glass-surface: #191919;
+    --chat-composer-outline: #262626;
+    --chat-composer-highlight: transparent;
+  }
+  :root:not([data-theme-id]) [data-slot="composer-shell"]::before,
+  :root:not([data-theme-id]) [data-chat-composer-main-surface],
+  :root:not([data-theme-id]) [data-chat-composer-surface] {
+    border-radius: 1.75rem;
+  }
+  :root:not([data-theme-id]) [data-chat-composer-actions="right"] button[type="submit"] {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--foreground);
+    color: var(--background);
+    box-shadow: none;
+  }
+  :root:not([data-theme-id]) [data-chat-composer-actions="right"] button[type="submit"]:disabled {
+    opacity: 0.35;
+  }
+  [data-chat-composer-actions="right"] button[type="submit"]:active:not(:disabled) {
+    scale: 0.94;
+  }
+  /* the floating menu button has no place on pages that have their own header */
+  body:has([data-nish-page]) [data-sidebar-control] {
+    display: none;
+  }
+  /* message code blocks */
+  :root.dark:not([data-theme-id]) .chat-markdown pre {
+    border: 1px solid #222222;
+    border-radius: 0.875rem;
+  }
+  /* sheets and dialogs: one surface, one radius */
+  :root.dark:not([data-theme-id]) [data-slot="dialog-popup"] {
+    background: #121212;
+    border-color: #262626;
+    border-start-start-radius: 1.75rem;
+    border-start-end-radius: 1.75rem;
+  }
+  :root.dark:not([data-theme-id]) [data-slot="menu-popup"],
+  :root.dark:not([data-theme-id]) [data-slot="select-popup"] {
+    background: #1a1a1a;
+    border-color: #2e2e2e;
+    border-radius: 1.25rem;
+  }
+  [data-slot="menu-item"],
+  [data-slot="select-item"] {
+    min-height: 2.75rem;
+  }
+}
+
+/* Settings on a phone: flat lists, not cards, and switches at the end of their row (Figma 12). */
+@media (width < 48rem) {
+  [data-nish-settings] [data-slot="settings-group"] {
+    background: transparent;
+    border-width: 0;
+    box-shadow: none;
+  }
+  [data-nish-settings] [data-slot="settings-row"] {
+    padding-inline: 0.5rem;
+    border-radius: 0;
+  }
+  [data-nish-settings] [data-slot="settings-row"] > div:first-child:has([data-slot="switch"]) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  [data-nish-settings] [data-slot="settings-row"] > div:first-child:has([data-slot="switch"]) > div:last-child {
+    width: auto;
+  }
+}

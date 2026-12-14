@@ -213,6 +213,18 @@ function withReplyReference(prompt: string, replyTo: ResponseContextRecord | nul
     : prompt;
 }
 
+/** Plan mode as the composer shows it: the draft's choice, then the thread's. */
+export function chosenInteractionMode(
+  target: ComposerThreadTarget,
+  thread: { readonly interactionMode?: ProviderInteractionMode | undefined } | undefined,
+): ProviderInteractionMode {
+  return (
+    useComposerDraftStore.getState().getComposerDraft(target)?.interactionMode ??
+    thread?.interactionMode ??
+    DEFAULT_INTERACTION_MODE
+  );
+}
+
 function draftHasNonPromptContent(target: ComposerThreadTarget) {
   const draft = useComposerDraftStore.getState().getComposerDraft(target);
   return draft ? composerDraftHasUserContent({ ...draft, prompt: "" }) : false;
@@ -1561,7 +1573,7 @@ export function useComposerSend(input: ComposerSendInput) {
           ? { branch: localCheckoutBranchMismatch.currentBranch }
           : {}),
         runtimeMode,
-        interactionMode: DEFAULT_INTERACTION_MODE,
+        interactionMode: chosenInteractionMode(composerDraftTarget, activeThread),
       });
       if (settingsResult._tag === "Failure") {
         failure = settingsResult;
@@ -1600,7 +1612,7 @@ export function useComposerSend(input: ComposerSendInput) {
           },
           modelSelection: ctxSelectedModelSelection,
           runtimeMode,
-          interactionMode: DEFAULT_INTERACTION_MODE,
+          interactionMode: chosenInteractionMode(composerDraftTarget, activeThread),
         },
       });
       if (compactResult._tag === "Failure") {
@@ -1622,7 +1634,7 @@ export function useComposerSend(input: ComposerSendInput) {
                       title,
                       modelSelection: threadCreateModelSelection,
                       runtimeMode,
-                      interactionMode: DEFAULT_INTERACTION_MODE,
+                      interactionMode: chosenInteractionMode(composerDraftTarget, activeThread),
                       branch: activeThreadBranch,
                       worktreePath: activeThread.worktreePath,
                       createdAt: activeThread.createdAt,
@@ -1684,7 +1696,7 @@ export function useComposerSend(input: ComposerSendInput) {
           modelSelection: ctxSelectedModelSelection,
           titleSeed: title,
           runtimeMode,
-          interactionMode: DEFAULT_INTERACTION_MODE,
+          interactionMode: chosenInteractionMode(composerDraftTarget, activeThread),
           dispatchMode: turnDispatchMode,
           ...(freshArm === undefined ? {} : { freshContext: true }),
           ...(bootstrap ? { bootstrap } : {}),

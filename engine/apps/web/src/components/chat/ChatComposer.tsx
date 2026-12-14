@@ -1,4 +1,5 @@
 import { copySnapshot } from "./copySnapshot";
+import { NishPlanToggle } from "../nish/ChatPlanToggle";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
 import { insertAttachmentReferencesForDraft } from "./composerAttachmentReferences";
@@ -4931,6 +4932,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     data-chat-composer-footer-controls="true"
                     className={cn("relative flex min-w-0 flex-1 items-center justify-end gap-0.5")}
                   >
+                    {selectedProviderEntry?.snapshot.showInteractionModeToggle === false ? null : (
+                      <NishPlanToggle
+                        target={composerDraftTarget}
+                        threadMode={activeThread?.interactionMode}
+                      />
+                    )}
                     {composerControls}
                   </div>
                   <ComposerFooterPrimaryActions

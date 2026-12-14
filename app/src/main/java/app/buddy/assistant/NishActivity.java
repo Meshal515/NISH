@@ -32,7 +32,7 @@ import android.window.OnBackInvokedDispatcher;
 /** NISH's front door: sets the phone up the first time, then shows the engine's screen. */
 public final class NishActivity extends Activity {
     static final int INK = 0xFF000000, IVORY = 0xFFFAF8F2, MUTED = 0xFFA29D92;
-    private static final int PICK_FILES = 1, ASK_NOTIFY = 2;
+    private static final int PICK_FILES = 1, ASK_NOTIFY = 2, ASK_MIC = 3;
 
     private FrameLayout root;
     private LinearLayout splash;
@@ -42,6 +42,7 @@ public final class NishActivity extends Activity {
     private boolean quiet;
     private WebView web;
     private ValueCallback<Uri[]> picking;
+    private android.webkit.PermissionRequest micRequest;
     private volatile boolean working;
     private boolean repaired, captured;
 
@@ -252,7 +253,10 @@ public final class NishActivity extends Activity {
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                     Uri u = request.getUrl();
-                    if ("127.0.0.1".equals(u.getHost()) || "localhost".equals(u.getHost())) return false;
+                    // Only the engine's own port may take the whole screen (it sees NishNative);
+                    // other local servers, such as a dev preview, open in the browser.
+                    boolean local = "127.0.0.1".equals(u.getHost()) || "localhost".equals(u.getHost());
+                    if (local && (u.getPort() == Nish.PORT || !request.isForMainFrame())) return false;
                     openOutside(u);
                     return true;
                 }
@@ -287,6 +291,26 @@ public final class NishActivity extends Activity {
                 }
             });
             web.setWebChromeClient(new WebChromeClient() {
+                // The mic button in the composer: the engine's own page only, then Android's prompt.
+                @Override
+                public void onPermissionRequest(android.webkit.PermissionRequest request) {
+                    Uri from = request.getOrigin();
+                    boolean engine = "127.0.0.1".equals(from.getHost()) && from.getPort() == Nish.PORT;
+                    if (!engine || !java.util.Arrays.asList(request.getResources())
+                            .contains(android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE)) {
+                        request.deny();
+                        return;
+                    }
+                    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                            == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                        return;
+                    }
+                    if (micRequest != null) micRequest.deny();
+                    micRequest = request;
+                    requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, ASK_MIC);
+                }
+
                 @Override
                 public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> result, FileChooserParams params) {
                     if (picking != null) picking.onReceiveValue(null);
@@ -401,6 +425,18 @@ public final class NishActivity extends Activity {
             + "function(e){return e.getClientRects().length>0});if(!o.length)return false;var t=o[o.length-1];"
             + "(t.contains(document.activeElement)?document.activeElement:t).dispatchEvent("
             + "new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));return true})()";
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code != ASK_MIC || micRequest == null) return;
+        if (results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            micRequest.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+        } else {
+            micRequest.deny();
+        }
+        micRequest = null;
+    }
 
     private void back() {
         if (web == null) {

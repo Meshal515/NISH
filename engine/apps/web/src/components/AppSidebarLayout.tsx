@@ -1,3 +1,5 @@
+import { NishDrawer } from "./nish/Drawer";
+import { NishBottomNav } from "./nish/BottomNav";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
 import * as Schema from "effect/Schema";
@@ -69,6 +71,12 @@ import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
+
+/** A phone gets NISH's own side panel; wider screens keep the thread list. */
+function NishSidebarContent({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
+  const { isMobile } = useSidebar();
+  return isMobile ? <NishDrawer /> : <ThreadSidebar routeReveal={routeReveal} />;
+}
 
 function subscribeToViewportWidth(onChange: () => void): () => void {
   window.addEventListener("resize", onChange);
@@ -503,12 +511,13 @@ export function AppSidebarLayout({
               }}
               style={windowControlsInsetStyle}
             >
-              <ThreadSidebar routeReveal={sidebarRouteReveal} />
+              <NishSidebarContent routeReveal={sidebarRouteReveal} />
               <SidebarRail onDoubleClick={resetSidebarWidth} />
             </Sidebar>
           </>
         ) : null}
         {children}
+        {showSidebar ? <NishBottomNav /> : null}
         <BackgroundThreadAnnouncer />
         <SidebarControl showSidebar={showSidebar} />
         {isElectron ? <HistorySwipeNavigation /> : null}

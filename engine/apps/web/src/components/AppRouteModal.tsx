@@ -29,8 +29,11 @@ import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 export function AppRouteModal({
   label,
   actionsRef,
+  onEscape,
   children,
 }: {
+  /** Return true to stay open, e.g. to step back one level instead. */
+  onEscape?: (() => boolean) | undefined;
   label: string;
   actionsRef?: RefObject<DialogPrimitive.Root.Actions | null>;
   children: ReactNode;
@@ -92,6 +95,9 @@ export function AppRouteModal({
           target instanceof Node &&
           !popupRef.current?.contains(target)
         ) {
+          return eventDetails.cancel();
+        }
+        if (eventDetails.reason === "escape-key" && onEscape?.()) {
           return eventDetails.cancel();
         }
         // Closing unmounts a focused field without a blur, so commit-on-blur rows would

@@ -136,7 +136,7 @@ public final class NishHubActivity extends Activity {
         }));
         page.addView(button(getString(R.string.nish_terminal), v -> start(new Intent(this, TerminalActivity.class))));
         // the licences of what NISH is built from ask to be named where it is used
-        TextView about = text("NISH " + BuildInfo.VERSION + " · " + getString(R.string.nish_credits), 11, NishActivity.MUTED);
+        TextView about = text("NISH " + Updates.installed(this) + " · " + getString(R.string.nish_credits), 11, NishActivity.MUTED);
         about.setPadding(0, dp(28), 0, 0);
         page.addView(about);
     }
