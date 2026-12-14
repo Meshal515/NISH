@@ -18,6 +18,9 @@ crashed() {
   fi
 }
 adb wait-for-device
+# A slow runner makes the emulator's own launcher stop responding: its dialog would cover NISH.
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null || true
 adb install -r "$apk"
 adb logcat -c
 adb shell pm grant $pkg android.permission.POST_NOTIFICATIONS

@@ -13,11 +13,11 @@ apk add -q nodejs npm icu-data-full git curl bash jq libgcc libstdc++ ripgrep ca
   procps coreutils findutils util-linux-misc || fail packages
 
 step engine
-rm -rf /root/nish-engine.new
-mkdir -p /root/nish-engine.new
-tar -xzf "$NISH/engine.tar.gz" -C /root/nish-engine.new || fail engine
+# Unpacked in place: Android has no hard links, proot fakes them with links that break if the folder moves.
+# Nothing marks NISH installed until the end, so a half unpacked engine is simply unpacked again.
 rm -rf /root/nish-engine
-mv /root/nish-engine.new /root/nish-engine || fail engine
+mkdir -p /root/nish-engine
+tar -xzf "$NISH/engine.tar.gz" -C /root/nish-engine || fail engine
 
 step skills
 mkdir -p /root/.claude/skills /root/.agents /root/.gemini/config

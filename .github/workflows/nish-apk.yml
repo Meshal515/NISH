@@ -62,6 +62,8 @@ jobs:
     needs: engine
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      permanent: ${{ steps.key.outputs.permanent }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -79,6 +81,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: tools/nish/pack.sh "${{ needs.engine.outputs.tag }}"
+      - name: Signing key
+        id: key
+        env:
+          KEY: ${{ secrets.NISH_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.NISH_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$PASS" ]; then
+            echo "::warning::No signing secrets: built with a throwaway key, so nothing is published."
+            exit 0
+          fi
+          # (a paste on a phone can bring spaces and line ends along)
+          pass=$(printf '%s' "$PASS" | tr -d ' \r\n')
+          echo "::add-mask::$pass"
+          printf '%s' "$KEY" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/nish.jks"
+          keytool -list -keystore "$RUNNER_TEMP/nish.jks" -storepass "$pass" -alias nish > /dev/null
+          {
+            echo "BUDDY_KEYSTORE=$RUNNER_TEMP/nish.jks"
+            echo "BUDDY_KEYSTORE_PASSWORD=$pass"
+            echo "BUDDY_KEY_PASSWORD=$pass"
+            echo "BUDDY_KEY_ALIAS=nish"
+          } >> "$GITHUB_ENV"
+          echo "permanent=true" >> "$GITHUB_OUTPUT"
       - name: Build the APK
         env:
           NISH_BUILD: ${{ github.run_number }}
@@ -122,7 +146,9 @@ jobs:
           path: shots/
 
   release:
-    needs: [engine, linux, emulator]
+    needs: [engine, apk, linux, emulator]
+    # only an APK signed with the lasting key: the next one can then install over it
+    if: needs.apk.outputs.permanent == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -135,4 +161,4 @@ jobs:
         run: |
           gh release create "app-${{ github.run_number }}" out/*.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "NISH 1.0.${{ github.run_number }}" \
-            --notes "Passed: phone setup on Alpine arm64, install and phone tools on an Android emulator. Engine ${{ needs.engine.outputs.tag }}. Not yet tried on a physical phone. Signed with a test key: uninstall an earlier NISH before installing this one."
+            --notes "Passed: phone setup on Alpine arm64, install and phone tools on an Android emulator. Engine ${{ needs.engine.outputs.tag }}. Not yet tried on a physical phone."
