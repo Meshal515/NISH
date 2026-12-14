@@ -142,11 +142,13 @@ public final class NishActivity extends Activity {
                 Nish.prepare(app, step -> runOnUiThread(() -> show(step)));
                 runOnUiThread(() -> show("engine_start"));
                 NishEngineService.start(app);
-                for (int i = 0; i < 600 && !Nish.serverUp(); i++) {
+                for (int i = 0; i < 600 && !Nish.engineUp(app); i++) {
                     if (i > 30 && !NishEngineService.alive) break; // it gave up: say why now
                     Thread.sleep(300);
                 }
-                if (!Nish.serverUp()) throw new java.io.IOException(engineLog());
+                if (!Nish.engineUp(app)) {
+                    throw new java.io.IOException(Nish.portTaken() ? getString(R.string.nish_port_taken) : engineLog());
+                }
                 String url = Nish.URL;
                 if (!Nish.prefs(app).getBoolean("paired", false)) {
                     url = Nish.pairingLink(app);
@@ -182,6 +184,10 @@ public final class NishActivity extends Activity {
     }
 
     private void show(String step) {
+        if (step.equals("warn_claude")) {
+            android.widget.Toast.makeText(this, R.string.nish_claude_later, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         // real setup work is never silent
         if (quiet && (step.equals("copy") || step.equals("packages") || step.equals("engine"))) {
             hush(false);

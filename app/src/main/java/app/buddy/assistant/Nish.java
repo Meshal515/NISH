@@ -18,11 +18,19 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 /** NISH: the engine that runs on this phone, inside the built-in Linux. */
 final class Nish {
@@ -97,6 +105,7 @@ final class Nish {
             while ((line = out.readLine()) != null) {
                 if (line.startsWith("STEP ")) progress.step(line.substring(5).trim());
                 if (line.equals("NISH_SETUP_OK")) ok = true;
+                if (line.equals("NISH_WARN claude")) progress.step("warn_claude");
                 tail.append(line).append('\n');
                 if (tail.length() > 4000) tail.delete(0, tail.length() - 3000);
             }
@@ -120,16 +129,72 @@ final class Nish {
         for (String s : SCRIPTS) copyAsset(c, "nish/" + s, new File(bin, s));
         copyAsset(c, "nish/agent.md", new File(dir(c), "agent.md"));
         Linux.write(new File(dir(c), "phone.token"), Prefs.token(c));
+        Linux.write(new File(dir(c), "ready.key"), readySecret(c));
     }
 
-    static boolean serverUp() {
+    /** The secret only this app and the engine it starts know, kept in the app's private storage. */
+    private static synchronized String readySecret(Context c) {
+        String s = prefs(c).getString("ready_secret", null);
+        if (s == null) {
+            s = randomHex();
+            prefs(c).edit().putString("ready_secret", s).commit();
+        }
+        return s;
+    }
+
+    private static String randomHex() {
+        byte[] r = new byte[32];
+        new SecureRandom().nextBytes(r);
+        return hex(r);
+    }
+
+    private static String hex(byte[] bytes) {
+        StringBuilder out = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) out.append(String.format(Locale.ROOT, "%02x", b));
+        return out.toString();
+    }
+
+    /**
+     * True when NISH's own engine is serving: it answers a fresh challenge with the secret. Another app that took the
+     * port cannot, and neither can the engine's "starting" page.
+     */
+    static boolean engineUp(Context c) {
+        String challenge = randomHex();
+        HttpURLConnection con = null;
+        try {
+            con = (HttpURLConnection) new URL(URL + ".well-known/t3/desktop-readiness?challenge=" + challenge)
+                    .openConnection();
+            con.setConnectTimeout(1500);
+            con.setReadTimeout(5000);
+            con.setInstanceFollowRedirects(false);
+            if (con.getResponseCode() != 200) return false;
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(readySecret(c).getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            byte[] want = hex(mac.doFinal(("t3-desktop-readiness:" + challenge).getBytes(StandardCharsets.UTF_8)))
+                    .getBytes(StandardCharsets.UTF_8);
+            try (InputStream in = con.getInputStream()) {
+                byte[] got = new byte[want.length];
+                int n = 0, read;
+                while (n < got.length && (read = in.read(got, n, got.length - n)) > 0) n += read;
+                return n == want.length && MessageDigest.isEqual(want, got);
+            }
+        } catch (IOException | GeneralSecurityException e) {
+            return false;
+        } finally {
+            if (con != null) con.disconnect();
+        }
+    }
+
+    /** True when something other than a starting engine answers on the port. */
+    static boolean portTaken() {
         try {
             HttpURLConnection con = (HttpURLConnection) new URL(URL).openConnection();
             con.setConnectTimeout(1500);
             con.setReadTimeout(5000);
+            con.setInstanceFollowRedirects(false);
             int code = con.getResponseCode();
             con.disconnect();
-            return code > 0;
+            return code > 0 && code != 503;
         } catch (IOException e) {
             return false;
         }
@@ -154,8 +219,15 @@ final class Nish {
         }
     }
 
-    /** Adds an account (installing its agent when needed). Returns null, or what went wrong. */
-    static String addAccount(Context c, String kind, String id, String name) throws Exception {
+    /** Longest an account may take, installing its agent included (Codex is some 400 MB). */
+    private static final int ADD_MINUTES = 20;
+
+    /**
+     * Adds an account (installing its agent when needed). Returns null, or what went wrong. The running process is put
+     * in {@code running}, so the screen can cancel it.
+     */
+    static String addAccount(Context c, String kind, String id, String name, AtomicReference<Process> running)
+            throws Exception {
         List<String> cmd = new ArrayList<>();
         cmd.add("/bin/sh");
         cmd.add("/root/.nish/bin/account.sh");
@@ -163,14 +235,34 @@ final class Nish {
         cmd.add(id);
         cmd.add(name);
         Process p = Linux.builder(c, cmd.toArray(new String[0])).start();
+        running.set(p);
         p.getOutputStream().close();
+        // read on a thread of its own: reading here would wait for the process to end, whatever the time limit
+        StringBuilder tail = new StringBuilder();
+        Thread reader = new Thread(() -> {
+            try (InputStream in = p.getInputStream()) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    synchronized (tail) {
+                        tail.append(new String(buf, 0, n, StandardCharsets.UTF_8));
+                        if (tail.length() > 4000) tail.delete(0, tail.length() - 2000);
+                    }
+                }
+            } catch (IOException ignored) {
+            }
+        }, "nish-account-out");
+        reader.start();
+        boolean done = p.waitFor(ADD_MINUTES, TimeUnit.MINUTES);
+        if (!done) Linux.killTree(p);
+        reader.join(3000);
         String out;
-        try (InputStream in = p.getInputStream()) {
-            out = read(in);
+        synchronized (tail) {
+            out = tail.toString().trim();
         }
-        if (!p.waitFor(30, TimeUnit.SECONDS)) Linux.killTree(p);
-        if (out.contains("NISH_ACCOUNT_OK")) return null;
-        return out.length() > 600 ? out.substring(out.length() - 600) : out;
+        if (done && p.exitValue() == 0 && out.contains("NISH_ACCOUNT_OK")) return null;
+        if (out.length() > 600) out = out.substring(out.length() - 600);
+        return done ? out : c.getString(R.string.nish_timeout) + "\n\n" + out;
     }
 
     static void copyAsset(Context c, String asset, File to) throws IOException {

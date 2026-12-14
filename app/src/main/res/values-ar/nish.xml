@@ -44,4 +44,10 @@
     <string name="nish_credits">فيه أكواد من T3 Code (MIT) و Buddy (Apache-2.0).</string>
     <string name="nish_open_access">فتح إعدادات سهولة الاستخدام</string>
     <string name="nish_app_info">معلومات التطبيق</string>
+    <string name="nish_port_taken">فيه تطبيق ثاني حاجز منفذ NISH (3773). سكّره وجرب مرة ثانية.</string>
+    <string name="nish_claude_later">ما تثبّت Claude Code. بيحاول NISH مرة ثانية لحاله.</string>
+    <string name="nish_timeout">طوّلت العملية وانوقفت.</string>
+    <string name="nish_app_rules">وش يسمح للوكيل في كل تطبيق</string>
+    <string name="nish_button_rules">أزرار يسأل قبل يضغطها</string>
+    <string name="nish_notification_rules">قواعد الإشعارات</string>
 </resources>

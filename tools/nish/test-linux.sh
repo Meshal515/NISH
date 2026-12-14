@@ -18,6 +18,7 @@ cp "$a/nish/agent.md" "$n/"
 cp "$a/nish-engine.bin" "$n/engine.tar.gz"
 cp "$a/nish-skills.bin" "$n/skills.tar.gz"
 printf test-token > "$n/phone.token"
+printf test-ready-secret > "$n/ready.key"
 
 # the same proot (built from the submodule the app ships), switches and environment as Linux.command()
 PROOT=${PROOT:-$PWD/third_party/proot/src/proot}
@@ -39,6 +40,14 @@ if grep -q '^NISH_WARN' "$work/setup.log"; then echo "setup warned"; exit 1; fi
 test -f "$root/root/.claude/skills/android-app/SKILL.md"
 test -f "$root/root/.claude/skills/impeccable/SKILL.md"
 done_ setup
+
+check update
+# an update of the app with the same engine: nothing to download, nothing to unpack
+cp "$a/nish-skills.bin" "$n/skills.tar.gz"
+in_linux /bin/sh /root/.nish/bin/setup.sh 2-test 2>&1 | tee "$work/update.log"
+grep -q '^NISH_SETUP_OK' "$work/update.log"
+if grep -qE '^STEP (packages|engine)' "$work/update.log"; then echo "an update reinstalled"; exit 1; fi
+done_ update
 
 check claude
 in_linux claude --version
@@ -65,6 +74,13 @@ trap 'kill $engine 2>/dev/null || true' EXIT
 for _ in $(seq 90); do curl -fs -o /dev/null http://127.0.0.1:3773/ && break; sleep 2; done
 curl -fs -o /dev/null http://127.0.0.1:3773/ || { cat "$work/engine.log"; exit 1; }
 done_ engine
+
+check identity
+# the app only trusts an engine that answers its challenge with the secret it was started with
+got=$(curl -fs 'http://127.0.0.1:3773/.well-known/t3/desktop-readiness?challenge=abc123')
+want=$(printf 't3-desktop-readiness:abc123' | openssl dgst -sha256 -hmac test-ready-secret | awk '{print $NF}')
+[ "$got" = "$want" ] || { echo "no proof: $got"; exit 1; }
+done_ identity
 
 check pairing
 link=$(in_linux /bin/sh /root/.nish/bin/pair.sh)

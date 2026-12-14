@@ -44,4 +44,10 @@
     <string name="nish_credits">Includes code from T3 Code (MIT) and Buddy (Apache-2.0).</string>
     <string name="nish_open_access">Open accessibility settings</string>
     <string name="nish_app_info">App info</string>
+    <string name="nish_port_taken">Another app is using NISH\'s port (3773). Close it, then try again.</string>
+    <string name="nish_claude_later">Claude Code did not install. NISH will keep trying in the background.</string>
+    <string name="nish_timeout">This took too long and was stopped.</string>
+    <string name="nish_app_rules">What agents may do in each app</string>
+    <string name="nish_button_rules">Buttons to always ask about</string>
+    <string name="nish_notification_rules">Notification rules</string>
 </resources>

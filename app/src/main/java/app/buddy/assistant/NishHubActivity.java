@@ -23,6 +23,8 @@ import android.widget.Toast;
 import org.json.JSONObject;
 
 import java.util.Iterator;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** Accounts, what the agents may do with the phone, and the engine. */
 public final class NishHubActivity extends Activity {
@@ -105,6 +107,14 @@ public final class NishHubActivity extends Activity {
                         Uri.parse("package:" + getPackageName()))
                         : new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)));
 
+        // what an agent must ask about before it does it
+        page.addView(button(getString(R.string.nish_app_rules),
+                v -> start(new Intent(this, AppPermissionsActivity.class))));
+        page.addView(button(getString(R.string.nish_button_rules),
+                v -> start(new Intent(this, AppPermissionsActivity.class).putExtra("page", "rules"))));
+        page.addView(button(getString(R.string.nish_notification_rules),
+                v -> start(new Intent(this, RulesActivity.class))));
+
         section(R.string.nish_engine);
         page.addView(text(getString(NishEngineService.alive ? R.string.nish_engine_running : R.string.nish_engine_off),
                 13, NishActivity.MUTED));
@@ -181,12 +191,19 @@ public final class NishHubActivity extends Activity {
     }
 
     private void add(String kind, String id, String display) {
-        AlertDialog wait = new AlertDialog.Builder(this).setMessage(R.string.nish_adding).setCancelable(false).show();
+        AtomicReference<Process> running = new AtomicReference<>();
+        AtomicBoolean cancelled = new AtomicBoolean();
+        AlertDialog wait = new AlertDialog.Builder(this).setMessage(R.string.nish_adding).setCancelable(false)
+                .setNegativeButton(android.R.string.cancel, (d, w) -> {
+                    cancelled.set(true);
+                    Process p = running.get();
+                    if (p != null) new Thread(() -> Linux.killTree(p), "nish-cancel").start();
+                }).show();
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
             String error;
             try {
-                error = Nish.addAccount(app, kind, id, display);
+                error = Nish.addAccount(app, kind, id, display, running);
             } catch (Exception e) {
                 error = String.valueOf(e.getMessage());
             }
@@ -194,6 +211,10 @@ public final class NishHubActivity extends Activity {
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
                 wait.dismiss();
+                if (cancelled.get()) {
+                    draw();
+                    return;
+                }
                 if (failed != null) new AlertDialog.Builder(this).setMessage(failed)
                         .setPositiveButton(android.R.string.ok, null).show();
                 else Toast.makeText(this, R.string.nish_added, Toast.LENGTH_LONG).show();

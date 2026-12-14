@@ -94,7 +94,7 @@ public final class NishEngineService extends Service {
                     if (!Nish.wasInstalled(this)) break; // the screen sets it up the first time
                     Nish.prepare(this, step -> { }); // NISH was updated: finish it without being opened
                 }
-                if (Nish.serverUp()) { // an engine from before is still serving
+                if (Nish.engineUp(this)) { // an engine from before is still serving
                     Thread.sleep(15_000);
                     continue;
                 }

@@ -47,7 +47,7 @@ step settings
 
 step claude
 if [ ! -x /root/.local/bin/claude ]; then
-  curl -fsSL https://claude.ai/install.sh -o /tmp/claude-install.sh && bash /tmp/claude-install.sh || true
+  curl -fsSL --connect-timeout 30 https://claude.ai/install.sh -o /tmp/claude-install.sh && timeout 900 bash /tmp/claude-install.sh || true
   [ -x /root/.local/bin/claude ] || echo "NISH_WARN claude"
 fi
 
