@@ -1,5 +1,6 @@
 import { copySnapshot } from "./copySnapshot";
 import { NishPlanToggle } from "../nish/ChatPlanToggle";
+import { isArabic } from "../nish/text";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
 import { insertAttachmentReferencesForDraft } from "./composerAttachmentReferences";
@@ -4616,7 +4617,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       {offeredPromptSuggestion}
                     </span>
                   ) : (
-                    gt`Ask anything...`
+                    (isArabic ? "اكتب لـ NISH" : gt`Message NISH`)
                   )}
                 </button>
                 {collapsedComposerImagePreviews}
@@ -4830,7 +4831,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                               ? gt`Choose a project above to start a thread`
                               : showProviderUnavailable
                                 ? gt`Enable a provider in Settings to send a message`
-                                : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER))
+                                : (offeredPromptSuggestion ??
+                                  (isArabic ? "اكتب لـ NISH" : m(DEFAULT_COMPOSER_PLACEHOLDER)))
                       }
                       placeholderSuffix={
                         offeredPromptSuggestion !== null ? (

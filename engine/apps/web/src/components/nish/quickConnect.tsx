@@ -1,5 +1,4 @@
 import type { EnvironmentId, McpServerConfig } from "@t3tools/contracts";
-import { GlobeIcon } from "lucide-react";
 import { useState } from "react";
 
 import { formatEnvironmentQueryError } from "../../state/query";
@@ -10,16 +9,23 @@ import { SettingsSection } from "../settings/settingsLayout";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { toastManager } from "../ui/toast";
+import { ServiceLogo } from "./ServiceLogo";
 import { nishText } from "./text";
 
 /** Services with their own hosted MCP server. `token`: they only take a pasted access token. */
-const SERVICES: ReadonlyArray<{ id: string; label: string; url: string; token?: true }> = [
-  { id: "notion", label: "Notion", url: "https://mcp.notion.com/mcp" },
-  { id: "linear", label: "Linear", url: "https://mcp.linear.app/mcp" },
-  { id: "sentry", label: "Sentry", url: "https://mcp.sentry.dev/mcp" },
-  { id: "supabase", label: "Supabase", url: "https://mcp.supabase.com/mcp" },
-  { id: "atlassian", label: "Atlassian", url: "https://mcp.atlassian.com/v2/mcp" },
-  { id: "github", label: "GitHub", url: "https://api.githubcopilot.com/mcp/", token: true },
+const SERVICES: ReadonlyArray<{
+  id: string;
+  site: string;
+  label: string;
+  url: string;
+  token?: true;
+}> = [
+  { id: "notion", site: "www.notion.com", label: "Notion", url: "https://mcp.notion.com/mcp" },
+  { id: "linear", site: "linear.app", label: "Linear", url: "https://mcp.linear.app/mcp" },
+  { id: "sentry", site: "sentry.io", label: "Sentry", url: "https://mcp.sentry.dev/mcp" },
+  { id: "supabase", site: "supabase.com", label: "Supabase", url: "https://mcp.supabase.com/mcp" },
+  { id: "atlassian", site: "www.atlassian.com", label: "Atlassian", url: "https://mcp.atlassian.com/v2/mcp" },
+  { id: "github", site: "github.com", label: "GitHub", url: "https://api.githubcopilot.com/mcp/", token: true },
 ];
 
 /** One tap: add the service, turn the gateway on if it's off, and let its row start the sign-in. */
@@ -90,9 +96,7 @@ export function McpQuickConnect({
       {open.map((service) => (
         <div key={service.id} className="px-4 py-2">
           <div className="flex min-h-12 items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-popover">
-              <GlobeIcon aria-hidden className="size-5" />
-            </span>
+            <ServiceLogo name={service.label} site={service.site} />
             <span className="min-w-0 flex-1 text-[15px] font-medium">{service.label}</span>
             <Button
               variant="secondary"

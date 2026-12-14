@@ -347,6 +347,9 @@ import {
   type ComposerPromptHistory,
 } from "./chat/composerPromptHistory";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
+import { NishModelTitle, NishTopBar } from "./nish/TopBar";
+import { isArabic } from "./nish/text";
+import { ProviderInstanceIcon } from "./chat/ProviderInstanceIcon";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
@@ -3973,6 +3976,30 @@ export default function ChatView(props: ChatViewProps) {
       {panelToggleControls}
     </WorkspaceTitlebarControls>
   );
+  const nishChatHeader = (
+    <ChatHeader
+      activeThreadEnvironmentId={activeThread.environmentId}
+      activeThreadId={activeThread.id}
+      isServerThread={isServerThread}
+      activeThreadTitle={activeThread.title}
+      activeThreadLinkOrigin={
+        activeThreadShell?.linkOrigin == null
+          ? null
+          : (delegatedFromEnvironment?.label ?? activeThreadShell.linkOrigin.label)
+      }
+      activeProject={activeProject ?? null}
+      parentThreadLink={headerParentThreadLink}
+      onOpenThread={onOpenRelatedThreadStable}
+      rightPanelOpen={inlineRightPanelOwnsTitleBar}
+      // A pop-out is pinned to its thread, so its project is a label there.
+      {...(poppedOut ? {} : { onNewThreadInProject: handleNewThreadInActiveProjectStable })}
+      {...(activeDraftLogicalProjectKey
+        ? { onOpenProjectSettings: handleOpenDraftProjectSettingsStable }
+        : {})}
+      {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
+    />
+  );
+
   const workspaceFileDropHandlers = makeWorkspaceFileDropHandlers({
     setDragActive: setIsWorkspaceFileDragActive,
     addFiles: addDroppedFilesToComposer,
@@ -4029,6 +4056,58 @@ export default function ChatView(props: ChatViewProps) {
               COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS,
             )}
           >
+            {isMobileViewport && !isElectron ? (
+              <NishTopBar
+                {...(isServerThread
+                  ? {
+                      panels: [
+                        ...(activeProject === null
+                          ? []
+                          : [
+                              {
+                                label: isArabic ? "الملفات والتغييرات" : "Files and changes",
+                                run: toggleRightPanelStable,
+                              },
+                              {
+                                label: isArabic ? "الطرفية" : "Terminal",
+                                run: toggleTerminalVisibilityStable,
+                              },
+                            ]),
+                        {
+                          label: isArabic ? "لوحة المهام" : "Tasks panel",
+                          run: toggleThreadPanelStable,
+                        },
+                      ],
+                    }
+                  : {})}
+              >
+                {isServerThread ? (
+                  nishChatHeader
+                ) : (
+                  <NishModelTitle
+                    name={
+                      activeProviderStatus?.models.find((model) => model.slug === activeUsageModel)
+                        ?.name ??
+                      activeProviderStatus?.displayName ??
+                      "NISH"
+                    }
+                    mark={
+                      activeProviderStatus ? (
+                        <ProviderInstanceIcon
+                          driverKind={activeProviderStatus.driver}
+                          displayName={
+                            activeProviderStatus.displayName ?? activeProviderStatus.driver
+                          }
+                          showBadge={false}
+                        />
+                      ) : null
+                    }
+                    onOpen={() => composerRef.current?.openModelPicker()}
+                  />
+                )}
+              </NishTopBar>
+            ) : (
+              <>
             {isElectron && rightPanelControlsAtRoot ? (
               <span
                 aria-hidden
@@ -4037,27 +4116,9 @@ export default function ChatView(props: ChatViewProps) {
             ) : null}
             {!rightPanelControlsAtRoot && !rightPanelControlsInPanel ? panelLayoutControls : null}
             {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
-            <ChatHeader
-              activeThreadEnvironmentId={activeThread.environmentId}
-              activeThreadId={activeThread.id}
-              isServerThread={isServerThread}
-              activeThreadTitle={activeThread.title}
-              activeThreadLinkOrigin={
-                activeThreadShell?.linkOrigin == null
-                  ? null
-                  : (delegatedFromEnvironment?.label ?? activeThreadShell.linkOrigin.label)
-              }
-              activeProject={activeProject ?? null}
-              parentThreadLink={headerParentThreadLink}
-              onOpenThread={onOpenRelatedThreadStable}
-              rightPanelOpen={inlineRightPanelOwnsTitleBar}
-              // A pop-out is pinned to its thread, so its project is a label there.
-              {...(poppedOut ? {} : { onNewThreadInProject: handleNewThreadInActiveProjectStable })}
-              {...(activeDraftLogicalProjectKey
-                ? { onOpenProjectSettings: handleOpenDraftProjectSettingsStable }
-                : {})}
-              {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
-            />
+            {nishChatHeader}
+              </>
+            )}
           </header>
         )}
 
@@ -4249,6 +4310,7 @@ export default function ChatView(props: ChatViewProps) {
               }}
               inert={isRevertingCheckpoint}
               data-chat-composer-overlay="true"
+              data-nish-hero={isDraftHeroState ? "" : undefined}
               className={
                 isDraftHeroState
                   ? "pointer-events-none absolute inset-0 z-20 flex flex-col before:basis-[max(0px,calc(50%-5rem))] *:shrink-0 [@media(max-height:34rem)]:before:basis-[max(0px,calc(100%-12rem))]"
@@ -4573,7 +4635,7 @@ export default function ChatView(props: ChatViewProps) {
                       {isDraftHeroState && composerBannerItems.length > 0 ? (
                         // Out of flow, like the headline, so a notice never moves the centered composer.
                         // Short windows keep the notice in flow so it can use the space above.
-                        <div className="absolute inset-x-0 top-full flex flex-col gap-1 pt-4 [@media(max-height:34rem)]:static">
+                        <div className="absolute inset-x-0 top-full flex flex-col gap-1 pt-4 max-md:static [@media(max-height:34rem)]:static">
                           <ComposerBannerStack items={composerBannerItems} detached />
                         </div>
                       ) : null}

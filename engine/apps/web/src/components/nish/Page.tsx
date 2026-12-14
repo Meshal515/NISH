@@ -13,7 +13,7 @@ export const press =
 export function NishPage(props: { children: ReactNode; footer?: ReactNode }) {
   return (
     <SidebarInset dir={nishDir} data-nish-page className="h-dvh min-h-0 overflow-hidden bg-background text-foreground">
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-6 duration-300 ease-out animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-6 duration-300 ease-out animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
         <div className="mx-auto w-full max-w-md">{props.children}</div>
       </div>
       {props.footer ? <div className="shrink-0 px-5 pb-3">{props.footer}</div> : null}

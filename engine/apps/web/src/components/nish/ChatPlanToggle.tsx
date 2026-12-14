@@ -27,7 +27,10 @@ export function NishPlanToggle(props: {
       )}
     >
       <NishIcon name="flow" className="size-4" />
-      {isArabic ? "خطّط أول" : "Plan first"}
+      {/* on a phone the label shows only while planning, leaving the model its room */}
+      <span className={planning ? undefined : "max-sm:sr-only"}>
+        {isArabic ? "خطّط أول" : "Plan first"}
+      </span>
     </button>
   );
 }

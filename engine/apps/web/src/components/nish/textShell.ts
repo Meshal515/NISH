@@ -56,7 +56,8 @@ const english = {
   languageName: "English",
   settings: "Settings",
   about: "About NISH",
-  phoneControl: "Accounts and phone control",
+  accountsAndModels: "Accounts and models",
+  phoneControl: "Phone control",
 };
 
 const arabic: typeof english = {
@@ -115,7 +116,8 @@ const arabic: typeof english = {
   languageName: "العربية",
   settings: "الإعدادات",
   about: "حول NISH",
-  phoneControl: "الحسابات والتحكم بالجوال",
+  accountsAndModels: "الحسابات والنماذج",
+  phoneControl: "التحكم بالجوال",
 };
 
 export const shellText = isArabic ? arabic : english;

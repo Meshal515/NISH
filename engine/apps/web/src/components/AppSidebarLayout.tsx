@@ -1,4 +1,6 @@
 import { NishDrawer } from "./nish/Drawer";
+import { isArabic } from "./nish/text";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { NishBottomNav } from "./nish/BottomNav";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
@@ -436,6 +438,8 @@ export function AppSidebarLayout({
 }) {
   const gt = useGT();
   const sidebarArea = workspaceAreaProps("sidebar", 0, gt`Threads`);
+  // in Arabic the phone's drawer opens from the side its button is on
+  const nishPhoneSide = useMediaQuery("(width < 48rem)") && isArabic ? "right" : "left";
   const [sidebarRouteReveal] = useState<SidebarRouteReveal>(() => ({
     observedKey: null,
     pendingKey: null,
@@ -493,7 +497,7 @@ export function AppSidebarLayout({
           <>
             <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />
             <Sidebar
-              side="left"
+              side={nishPhoneSide}
               collapsible="offcanvas"
               data-app-sidebar=""
               {...sidebarArea}

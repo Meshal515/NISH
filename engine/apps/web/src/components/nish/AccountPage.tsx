@@ -21,11 +21,8 @@ export function NishAccountPage() {
   return (
     <NishPage>
       <NishTitle title={t.account} />
-      <button
-        type="button"
-        onClick={go("/settings/providers")}
-        className={`flex w-full items-center gap-3.5 rounded-xl border-b border-[var(--nish-line)] pb-4 text-start ${press}`}
-      >
+      {/* who is signed in; the rows below are the ways to change it */}
+      <div className="flex w-full items-center gap-3.5 border-b border-[var(--nish-line)] pb-4">
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)]">
           {provider ? (
             <ProviderInstanceIcon
@@ -45,26 +42,29 @@ export function NishAccountPage() {
             {provider ? (provider.auth.email ?? t.currentAccount) : t.noAccount}
           </span>
         </span>
-        <NishIcon name="fwd" className="size-4 text-[var(--nish-faint)]" />
-      </button>
+      </div>
 
       <NishHead>{t.agents}</NishHead>
-      <NishRow icon="user" label={t.accounts} value={signedIn || undefined} onClick={go("/settings/providers")} />
-      <NishRow icon="server" label={t.models} onClick={go("/settings/providers")} />
+      <NishRow
+        icon="server"
+        label={t.accountsAndModels}
+        value={signedIn || undefined}
+        onClick={go("/settings/providers")}
+      />
       <NishRow icon="usage" label={t.usage} onClick={go("/usage")} />
 
       <NishHead>{t.phone}</NishHead>
       {native() ? (
-        <NishRow icon="shield" label={t.phoneControl} onClick={() => native()?.openHub()} />
+        <NishRow icon="auto" label={t.phoneControl} onClick={() => native()?.openHub()} />
       ) : null}
       {native()?.openBackup ? (
         <NishRow
-          icon="shield"
+          icon="archive"
           label={t.backup}
           onClick={() => native()?.openBackup?.(collectWebSettings())}
         />
       ) : null}
-      <NishRow icon="server" label={t.devices} onClick={go("/settings/connections")} />
+      <NishRow icon="globe" label={t.devices} onClick={go("/settings/connections")} />
       <NishRow icon="shield" label={t.security} onClick={go("/settings/access")} />
       <NishRow icon="plugins" label={t.extensions} onClick={go("/settings/tools")} />
 

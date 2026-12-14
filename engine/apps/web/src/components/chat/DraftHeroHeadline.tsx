@@ -1,4 +1,5 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
+import { NishIcon } from "../nish/icons";
 import { isArabic } from "../nish/text";
 import type { DraftId } from "~/composerDraftStore";
 import { useComposerDraftStore } from "~/composerDraftStore";
@@ -255,7 +256,11 @@ export function DraftHeroHeadline({
         {isArabic ? "وش نبني اليوم؟" : "What are we building today?"}
       </h1>
       {isScratchDraft ? null : (
-        <div className="mt-3 flex max-w-full justify-center text-sm text-muted-foreground">
+        <div
+          data-nish-project-row
+          className="mt-3 flex max-w-full items-center justify-center gap-1.5 text-sm text-muted-foreground"
+        >
+          <NishIcon name="folder" className="size-4 shrink-0 sm:hidden" />
           {canChooseProject || hasResolvedProject ? (
             projectSelector
           ) : (
@@ -307,8 +312,10 @@ function DraftHeroProjectPicker({
 }) {
   const gt = useGT();
   const triggerLabel = isScratchDraft
-    ? gt`No project`
-    : (resolvedProjectTitle ?? gt`Choose a project`);
+    ? isArabic
+      ? "بدون مشروع"
+      : gt`No project`
+    : (resolvedProjectTitle ?? (isArabic ? "اختر مشروع" : gt`Choose a project`));
   const [pickerOpen, setPickerOpen] = useState(false);
   const [popupMounted, setPopupMounted] = useState(false);
   const hasPopupContent = pickerOpen || popupMounted;

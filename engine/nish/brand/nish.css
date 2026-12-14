@@ -568,3 +568,64 @@ button[data-nish~="you-avatar"]::after {
     font-size: 1rem;
   }
 }
+
+/* NISH home on a phone (Figma 04): the composer sits at the bottom, the headline above the middle. */
+[data-nish-topbar] [data-slot="sidebar-trigger"],
+[data-nish-topbar] [data-sidebar="trigger"] {
+  translate: none;
+}
+@media (width < 48rem) {
+  /* the top bar has its own menu button */
+  body:has([data-nish-topbar]) [data-sidebar-control] {
+    display: none;
+  }
+  [data-chat-header]:has([data-nish-topbar]) {
+    padding-inline: 0;
+  }
+  [data-nish-hero] {
+    justify-content: flex-end;
+  }
+  [data-nish-hero]::before {
+    display: none;
+  }
+  /* the project is the first of the chips over the composer; the headline rises away from it */
+  [data-nish-hero] [data-nish-project-row] {
+    justify-content: flex-start;
+    padding-inline: 1.25rem;
+    margin-top: clamp(0.75rem, calc(100dvh - 40rem), 15rem);
+  }
+  /* permissions and branch go over the composer too */
+  [data-nish-hero] [data-slot="composer-shell"] {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-nish-hero] [data-slot="composer-shell"] > :not([data-slot="composer-host"]) {
+    order: -1;
+  }
+}
+
+/* Arrivals and sheets move calmly: nothing pops in. */
+@keyframes nish-enter {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-nish-enter] {
+    animation: nish-enter 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  @media (width < 48rem) {
+    [data-nish-settings] [data-slot="settings-group"],
+    [data-nish-hero] {
+      animation: nish-enter 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+    }
+    [data-slot="sheet-popup"],
+    [data-slot="sheet-backdrop"],
+    [data-slot="drawer-popup"],
+    [data-slot="drawer-backdrop"] {
+      transition-duration: 340ms;
+      transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
+}
