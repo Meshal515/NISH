@@ -25,9 +25,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.window.OnBackInvokedDispatcher;
 
@@ -38,8 +36,8 @@ public final class NishActivity extends Activity {
 
     private FrameLayout root;
     private LinearLayout splash;
-    private TextView status, detail;
-    private ProgressBar bar;
+    private TextView status, detail, greeting;
+    private NishMarkView mark;
     private Button retry, hub;
     private boolean quiet;
     private WebView web;
@@ -76,22 +74,18 @@ public final class NishActivity extends Activity {
         splash.setGravity(Gravity.CENTER);
         splash.setPadding(dp(32), dp(32), dp(32), dp(32));
         splash.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
-        ImageView mark = new ImageView(this);
-        mark.setImageResource(R.drawable.ic_nish_mark);
-        splash.addView(mark, new LinearLayout.LayoutParams(dp(96), dp(96)));
+        mark = new NishMarkView(this);
+        splash.addView(mark, new LinearLayout.LayoutParams(dp(150), dp(168)));
         TextView name = text("NISH", 30, IVORY);
         name.setLetterSpacing(0.34f);
         name.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        name.setPadding(0, dp(18), 0, dp(36));
+        name.setPadding(0, dp(12), 0, dp(28));
         splash.addView(name);
-        status = text("", 15, IVORY);
+        greeting = text("", 20, IVORY);
+        greeting.setPadding(0, 0, 0, dp(8));
+        splash.addView(greeting);
+        status = text("", 14, MUTED);
         splash.addView(status);
-        bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        bar.setIndeterminate(true);
-        bar.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(IVORY));
-        LinearLayout.LayoutParams wide = new LinearLayout.LayoutParams(dp(180), LinearLayout.LayoutParams.WRAP_CONTENT);
-        wide.topMargin = dp(16);
-        splash.addView(bar, wide);
         detail = text("", 12, MUTED);
         detail.setPadding(0, dp(16), 0, dp(16));
         detail.setTextIsSelectable(true);
@@ -128,13 +122,14 @@ public final class NishActivity extends Activity {
         splash.setVisibility(View.VISIBLE);
         if (web != null) web.setVisibility(View.INVISIBLE);
         retry.setVisibility(View.GONE);
-        bar.setVisibility(View.VISIBLE);
+        mark.setLoading(true);
         detail.setText("");
+        greeting.setText(Nish.wasInstalled(this) ? R.string.nish_welcome_back : R.string.nish_welcome);
         show("start");
-        // Already set up: open like any app, with only the logo. Words and a bar appear if it takes long.
+        // Already set up: the mark and a greeting. The step is named only if it takes long.
         hush(Nish.installed(this));
         if (quiet) splash.postDelayed(() -> {
-            if (working) bar.setVisibility(View.VISIBLE);
+            if (working) status.setVisibility(View.VISIBLE);
         }, 2500);
         android.content.Context app = getApplicationContext();
         new Thread(() -> {
@@ -180,7 +175,6 @@ public final class NishActivity extends Activity {
         status.setVisibility(v);
         detail.setVisibility(v);
         hub.setVisibility(v);
-        if (on) bar.setVisibility(View.INVISIBLE);
     }
 
     private void show(String step) {
@@ -191,7 +185,6 @@ public final class NishActivity extends Activity {
         // real setup work is never silent
         if (quiet && (step.equals("copy") || step.equals("packages") || step.equals("engine"))) {
             hush(false);
-            bar.setVisibility(View.VISIBLE);
         }
         int id;
         switch (step) {
@@ -210,8 +203,9 @@ public final class NishActivity extends Activity {
     private void failed(String why) {
         splash.setVisibility(View.VISIBLE);
         hush(false);
+        mark.setLoading(false);
+        greeting.setText("");
         status.setText(R.string.nish_failed);
-        bar.setVisibility(View.GONE);
         detail.setText(why);
         retry.setVisibility(View.VISIBLE);
     }

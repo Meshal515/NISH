@@ -53,4 +53,6 @@
     <string name="nish_pick_photos">الصور</string>
     <string name="nish_pick_camera">الكاميرا</string>
     <string name="nish_pick_files">الملفات</string>
+    <string name="nish_welcome">مرحبًا بك</string>
+    <string name="nish_welcome_back">مرحبًا بك من جديد</string>
 </resources>
