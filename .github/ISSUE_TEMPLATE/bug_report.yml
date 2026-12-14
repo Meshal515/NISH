@@ -1,0 +1,85 @@
+name: Bug report
+description: Report a reproducible problem with NISH
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Search existing issues first. Do not include credentials, session tokens, private messages or other sensitive data. Security vulnerabilities belong in the private reporting process.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched for existing issues and this is not a duplicate.
+          required: true
+        - label: I removed sensitive information from this report.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: NISH version or commit
+      placeholder: "Release tag, version or commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: "Samsung Galaxy S23 Ultra, Android 15, ARM64"
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected component
+      options:
+        - Installation / Play Protect
+        - Setup / Linux runtime
+        - Accounts / Sign-in
+        - Agent engine / Chat
+        - Projects / Files
+        - Phone tools / Accessibility
+        - APK build / Installation
+        - UI / Performance
+        - Other / Unsure
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Agent provider
+      options:
+        - Claude Code
+        - Codex
+        - Antigravity
+        - Multiple providers
+        - Not applicable / Other
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem and its impact.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs, screenshots or additional context
+      description: Redact all account information and sensitive device data before attaching files.

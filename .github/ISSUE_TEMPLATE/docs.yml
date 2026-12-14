@@ -1,0 +1,23 @@
+name: Documentation improvement
+description: Report incorrect, missing or confusing documentation
+title: "[Docs]: "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Affected page or file
+      placeholder: "README.md or a documentation URL"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is incorrect or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: Suggested improvement
+    validations:
+      required: true
