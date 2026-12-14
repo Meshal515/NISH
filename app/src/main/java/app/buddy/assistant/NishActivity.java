@@ -772,17 +772,24 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
     }
 
     /**
-     * Under load (Elevated and up) or when the user asked for it, the page drops its animations, transitions and
-     * background blur: drawing less is what a struggling phone needs first. Put back when the load is gone.
+     * The page draws less as the phone struggles. Elevated (common: the engine's share of memory, a low battery, a
+     * warm phone) drops the background blur, the costly part. Warning and up, or when the user asked for it, also stop
+     * animations and transitions. Slow transform-only motion (the Extensions logos) costs the compositor next to
+     * nothing, so stopping it at the first sign of load only made the app look broken. Put back when the load goes.
      */
     private void calm(WebView view) {
-        boolean on = load.compareTo(NishPolicy.Level.ELEVATED) >= 0 || NishHealthActivity.calm(this);
-        view.evaluateJavascript("(function(on){var e=document.getElementById('nish-calm');"
-                + "if(on&&!e){e=document.createElement('style');e.id='nish-calm';e.textContent="
-                + "'*,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;"
+        boolean full = load.compareTo(NishPolicy.Level.WARNING) >= 0 || NishHealthActivity.calm(this);
+        boolean light = !full && load.compareTo(NishPolicy.Level.ELEVATED) >= 0;
+        String css = full
+                ? "*,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;"
                 + "transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;"
-                + "scroll-behavior:auto!important}';(document.head||document.documentElement).appendChild(e);}"
-                + "else if(!on&&e){e.remove();}})(" + on + ")", null);
+                + "scroll-behavior:auto!important}"
+                : light ? "*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}"
+                : "";
+        view.evaluateJavascript("(function(css){var e=document.getElementById('nish-calm');"
+                + "if(css){if(!e){e=document.createElement('style');e.id='nish-calm';"
+                + "(document.head||document.documentElement).appendChild(e);}if(e.textContent!==css)e.textContent=css;}"
+                + "else if(e){e.remove();}})(" + org.json.JSONObject.quote(css) + ")", null);
     }
 
     private void back() {

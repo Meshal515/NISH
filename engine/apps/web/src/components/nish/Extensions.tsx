@@ -143,7 +143,7 @@ export function NishExtensionsActions() {
         aria-label={L.plus}
         aria-haspopup="dialog"
         onClick={() => window.dispatchEvent(new CustomEvent("nish-extensions", { detail: "plus" }))}
-        className="nish-ext-plus grid size-10 place-items-center rounded-[14px] outline-none transition-[scale] duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-foreground/30"
+        className="nish-ext-plus grid size-11 place-items-center outline-none transition-[scale] duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-foreground/30"
       >
         <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
           <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
