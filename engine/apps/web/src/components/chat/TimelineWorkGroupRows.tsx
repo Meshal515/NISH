@@ -1,3 +1,4 @@
+import { isArabic } from "../nish/text";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import { WorkLogButton, WorkLogList, WorkLogRow } from "./WorkLog";
 import type { WorktreeSetupSnapshot } from "@t3tools/contracts";
@@ -402,6 +403,10 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
     <T>Setting up worktree…</T>
   ) : compacting ? (
     <CompactingLabel createdAt={row.createdAt} />
+  ) : row.createdAt && isArabic ? (
+    <>
+      يعمل منذ <bdi dir="ltr"><WorkingTimer createdAt={row.createdAt} /></bdi>
+    </>
   ) : row.createdAt ? (
     <T>
       Working for <WorkingTimer createdAt={row.createdAt} />

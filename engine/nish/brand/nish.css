@@ -37,29 +37,29 @@
 }
 
 :root.dark:not([data-theme-id]) {
-  --background: #000;
-  --surface-raised: #0e0d0c;
-  --card: #0e0d0c;
-  --card-foreground: #f4f1e9;
-  --popover: #131210;
-  --popover-foreground: #f4f1e9;
-  --foreground: #f4f1e9;
-  --primary: #faf8f2;
-  --primary-foreground: #000;
+  --background: #080808;
+  --surface-raised: #151515;
+  --card: #151515;
+  --card-foreground: #f5f3ed;
+  --popover: #202020;
+  --popover-foreground: #f5f3ed;
+  --foreground: #f5f3ed;
+  --primary: #f5f3ed;
+  --primary-foreground: #080808;
   --secondary: rgb(250 248 242 / 5%);
-  --secondary-foreground: #f4f1e9;
+  --secondary-foreground: #f5f3ed;
   --muted: rgb(250 248 242 / 4%);
-  --muted-foreground: #a29d92;
-  --accent: rgb(250 248 242 / 7%);
+  --muted-foreground: #999999;
+  --accent: rgb(245 243 237 / 9%);
   --accent-foreground: #faf8f2;
-  --border: rgb(250 248 242 / 9%);
+  --border: rgb(245 243 237 / 10%);
   --input: rgb(250 248 242 / 15%);
-  --ring: #faf8f2;
+  --ring: #f5f3ed;
   --message-surface: #171512;
   --error: #ff7a68;
   --success: #7ccfa1;
   --warning: #e6b35a;
-  --sidebar: #0a0908;
+  --sidebar: #080808;
   --terminal-cursor: #faf8f2;
   --terminal-selection-background: rgb(250 248 242 / 22%);
 }
@@ -79,16 +79,24 @@
 }
 
 :root.dark:not([data-theme-id]) [data-app-sidebar] {
-  --background: #0a0908;
-  --card: #0a0908;
+  --background: #080808;
+  --card: #080808;
   --accent: rgb(250 248 242 / 7%);
   --border: rgb(250 248 242 / 9%);
-  --sidebar: #0a0908;
-  --sidebar-foreground: #f4f1e9;
-  --sidebar-muted-foreground: #a29d92;
+  --sidebar: #080808;
+  --sidebar-foreground: #f5f3ed;
+  --sidebar-muted-foreground: #999999;
   --sidebar-row-hover: rgb(250 248 242 / 5%);
   --sidebar-row-active: rgb(250 248 242 / 9%);
   --sidebar-row-selected: rgb(250 248 242 / 7%);
+}
+
+/* The chat bubble keeps the exact colours it had: the new surfaces don't reach it. */
+:root.dark:not([data-theme-id]) [data-user-message-bubble] {
+  --message-surface: #171512;
+  --border: rgb(250 248 242 / 9%);
+  --foreground: #f4f1e9;
+  color: #f4f1e9;
 }
 
 /* True black stays black: no grain on the default look. */
@@ -127,7 +135,8 @@ a,
   }
 }
 
-/* Mixed conversation text has its own reading direction. */
+/* Message text takes its own direction. The app itself is mirrored for Arabic at build time: brand.mjs
+   turns the sides logical and merges nish/i18n/ar.tsv into ar.json, so neither shows in these sources. */
 .chat-markdown :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, summary),
 .composer-tiptap p,
 [data-app-sidebar] .truncate {
@@ -135,41 +144,7 @@ a,
   text-align: start;
 }
 
-/* The physical rail and navigation gestures remain on their existing sides. */
-[data-slot="sidebar-wrapper"], [data-chat-header], [data-thread-terminal-drawer],
-.xterm, .cm-editor, .monaco-editor, [data-diffs], .chat-markdown-codeblock {
-  direction: ltr;
-}
-:root:lang(ar) :is([data-app-sidebar], [data-slot="sidebar-inset"], [data-chat-column]) {
-  direction: rtl;
-}
-:root:lang(ar) [data-chat-header] { direction: ltr; }
-[data-chat-header] [data-slot="workspace-breadcrumb-text"] { unicode-bidi: plaintext; }
-[data-app-sidebar] [data-sidebar="menu-button"]:focus-visible,
-[data-chat-header] button:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
-[data-app-sidebar] [data-sidebar="menu-button"]:active,
-[data-chat-header] button:active { background-color: var(--accent); }
-[data-nish~="work"] {
-  min-height: 2.75rem;
-  padding-inline: .375rem;
-  gap: .625rem;
-  text-align: start;
-}
-[data-nish~="work"][aria-expanded=true] { color: var(--foreground); }
-[data-nish~="work"][aria-expanded=false]:dir(rtl) svg:last-child { transform: scaleX(-1); }
-@media (pointer: coarse) {
-  .composer-tiptap, input[type="search"], textarea { font-size: max(1rem, 16px); }
-  [data-slot="switch"]::after { content:""; position:absolute; inset:-.625rem -.25rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-nish~="sheet"], [data-slot="switch"], [data-slot="switch-thumb"] { transition: none; }
-  [data-nish~="turn-header"]:active { transform: none; }
-}
-
-/* Mixed labels retain Arabic joining. */
+/* The Arabic interface: each label finds its own direction, and Arabic letters stay joined. */
 :root:lang(ar) :is(p, h1, h2, h3, li, label, input, textarea, [role="menuitem"], [role="option"]) {
   unicode-bidi: plaintext;
 }
@@ -248,14 +223,40 @@ a,
   }
 }
 
-/* The thread view keeps code and tools independent of paragraph direction. */
-[data-user-message-bubble].bg-message {
+/* The chat. Your words: a bubble cut at the mark's angle, the cut edged in ivory.
+   The agent's words: the page itself, headed by the account and model that wrote it. */
+[data-user-message-bubble] {
   position: relative;
-  border-radius: 1.125rem;
-  border-end-end-radius: .5rem;
 }
+
+[data-user-message-bubble].bg-message {
+  border-radius: 1.25rem;
+  border-end-end-radius: 0.375rem;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
 [data-user-message-bubble][data-nish-lead].bg-message {
-  border-start-end-radius: .5rem;
+  --nish-cut-x: 1.5rem;
+  --nish-cut-y: 0.95rem;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--nish-cut-x)) 0,
+    100% var(--nish-cut-y),
+    100% 100%,
+    0 100%
+  );
+}
+
+[data-user-message-bubble][data-nish-lead].bg-message::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--nish-cut-x);
+  height: var(--nish-cut-y);
+  background: var(--foreground);
+  clip-path: polygon(0 0, 100% 100%, calc(100% - 5px) 100%, 0 3.2px);
+  pointer-events: none;
 }
 
 /* Pictures in chat, the reply header, and the reply's receipt. */
@@ -361,12 +362,459 @@ button[data-nish~="you-avatar"]::after {
 
 [data-nish~="receipt"] {
   overflow-y: auto;
-  padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
-  overscroll-behavior: contain;
+  padding: 1.5rem 1.5rem calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+[data-nish~="receipt-label"] {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+[data-nish~="receipt-price"] {
+  margin-block: 0.25rem 1.25rem;
+  font-size: 2.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-align: start;
+}
+
+[dir="rtl"] [data-nish~="receipt-price"] {
+  text-align: right;
+}
+
+[data-nish~="receipt"] dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+[data-nish~="receipt"] dt {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+[data-nish~="receipt"] dd {
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+[data-nish~="receipt"] dd small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+[data-nish~="receipt-note"] {
+  margin-block-start: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.6;
 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-nish~="turn-header"] {
     transition: none;
   }
+}
+
+/* room for NISH's bottom bar on a phone */
+@media (width < 48rem) {
+  body:has([data-nish-bottom-nav]) [data-slot="sidebar-inset"] {
+    padding-bottom: calc(3.25rem + max(env(safe-area-inset-bottom), 0.75rem));
+  }
+}
+
+/* NISH screens on a phone, as drawn in Figma. The user's message bubble is not touched. */
+@media (width < 48rem) {
+  :root.dark:not([data-theme-id]) [data-slot="composer-shell"] {
+    --chat-composer-glass-surface: #191919;
+    --chat-composer-outline: #262626;
+    --chat-composer-highlight: transparent;
+  }
+  :root:not([data-theme-id]) [data-slot="composer-shell"]::before,
+  :root:not([data-theme-id]) [data-slot="composer-shell"] [data-slot="composer-host"],
+  :root:not([data-theme-id]) [data-slot="composer-shell"] [data-slot="composer-host"]::before,
+  :root:not([data-theme-id]) [data-slot="composer-shell"] [data-slot="composer-host"]::after,
+  :root:not([data-theme-id]) [data-chat-composer-main-surface],
+  :root:not([data-theme-id]) [data-chat-composer-surface] {
+    border-radius: 1.75rem;
+  }
+  :root:not([data-theme-id]) [data-nish-send] {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--foreground);
+    color: var(--background);
+    box-shadow: none;
+  }
+  :root:not([data-theme-id]) [data-nish-send]:disabled {
+    opacity: 0.35;
+  }
+  [data-nish-send]:active:not(:disabled) {
+    scale: 0.94;
+  }
+  /* the floating menu button has no place on pages that have their own header */
+  body:has([data-nish-page]) [data-sidebar-control] {
+    display: none;
+  }
+  /* message code blocks */
+  :root.dark:not([data-theme-id]) .chat-markdown pre {
+    border: 1px solid #222222;
+    border-radius: 0.875rem;
+  }
+  /* sheets and dialogs: one surface, one radius */
+  :root.dark:not([data-theme-id]) [data-slot="dialog-popup"]:not([data-app-modal]) {
+    background: #121212;
+    border-color: #262626;
+    border-start-start-radius: 1.75rem;
+    border-start-end-radius: 1.75rem;
+  }
+  :root.dark:not([data-theme-id]) [data-slot="menu-popup"],
+  :root.dark:not([data-theme-id]) [data-slot="select-popup"] {
+    background: #1a1a1a;
+    border-color: #2e2e2e;
+    border-radius: 1.25rem;
+  }
+  [data-slot="menu-item"],
+  [data-slot="select-item"] {
+    min-height: 2.75rem;
+  }
+}
+
+/* Settings on a phone: flat lists, not cards, and switches at the end of their row (Figma 12). */
+@media (width < 48rem) {
+  [data-nish-settings] [data-slot="settings-group"] {
+    background: transparent;
+    border-width: 0;
+    box-shadow: none;
+  }
+  [data-nish-settings] [data-slot="settings-row"] {
+    padding-inline: 0.5rem;
+    border-radius: 0;
+  }
+  [data-nish-settings] [data-slot="settings-row"] > div:first-child:has([data-slot="switch"]) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  [data-nish-settings] [data-slot="settings-row"] > div:first-child:has([data-slot="switch"]) > div:last-child {
+    width: auto;
+  }
+}
+
+/* NISH's own screens: one set of tokens for both themes. */
+:root {
+  --nish-raised: #e9e9e6;
+  --nish-surface: #f1f1ee;
+  --nish-line: #e4e4e0;
+  --nish-edge: #dcdcd7;
+  --nish-faint: #8a8a84;
+  --nish-drawer: #fafaf8;
+}
+:root.dark {
+  --nish-raised: #202020;
+  --nish-surface: #151515;
+  --nish-line: #222222;
+  --nish-edge: #2e2e2e;
+  --nish-faint: #6f6f6f;
+  --nish-drawer: #0e0e0e;
+}
+
+/* Approval card (Figma 07): one clear question, two large answers. */
+@media (width < 48rem) {
+  :root:not([data-theme-id]) [data-nish-approval] {
+    border-radius: 1.25rem;
+    background: var(--nish-surface);
+    border-color: color-mix(in srgb, #d9a45b 24%, transparent);
+    padding: 1rem;
+  }
+  :root:not([data-theme-id]) [data-nish-command] {
+    border-width: 0;
+    border-radius: 0.625rem;
+    background: var(--background);
+    padding: 0.75rem;
+  }
+  [data-nish-decide] > button {
+    min-height: 2.625rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+  }
+  [data-nish-decide] > button:not([aria-haspopup]) {
+    flex: 1 1 0;
+  }
+  [data-nish-decide] > button[aria-haspopup] {
+    min-width: 2.625rem;
+  }
+  [data-nish-decide] > button:active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+
+/* Top bar (Figma 06): the chat's title, centred; the project crumb lives in the drawer. */
+@media (width < 48rem) {
+  [data-chat-header] nav ol > li:not([aria-current]) {
+    display: none;
+  }
+  [data-chat-header] nav ol > li[aria-current] {
+    justify-content: center;
+    font-size: 1rem;
+  }
+}
+
+/* NISH home on a phone: the composer sits at the bottom, the headline in the middle above it. */
+[data-nish-topbar] [data-slot="sidebar-trigger"],
+[data-nish-topbar] [data-sidebar="trigger"] {
+  translate: none;
+}
+@media (width < 48rem) {
+  /* the top bar has its own menu button */
+  body:has([data-nish-topbar]) [data-sidebar-control] {
+    display: none;
+  }
+  [data-chat-header]:has([data-nish-topbar]) {
+    padding-inline: 0;
+  }
+  /* the title's desktop-controls space would push it over the menu button */
+  [data-nish-topbar] div:has(> nav) {
+    padding-inline: 0;
+  }
+  [data-nish-hero] {
+    justify-content: flex-end;
+  }
+  [data-nish-hero]::before {
+    display: none;
+  }
+  /* mark, question and starting points sit in the middle of what is left above the composer */
+  [data-nish-hero] [data-nish-home] {
+    height: calc(100dvh - 19rem);
+    justify-content: center;
+  }
+  /* permissions and branch go over the composer too */
+  [data-nish-hero] [data-slot="composer-shell"] {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-nish-hero] [data-slot="composer-shell"] > :not([data-slot="composer-host"]) {
+    order: -1;
+  }
+}
+
+/* Arrivals and sheets move calmly: nothing pops in. */
+@keyframes nish-enter {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-nish-enter] {
+    animation: nish-enter 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  @media (width < 48rem) {
+    [data-nish-settings] [data-slot="settings-group"],
+    [data-nish-hero] {
+      animation: nish-enter 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+    }
+    [data-slot="sheet-popup"],
+    [data-slot="sheet-backdrop"],
+    [data-slot="drawer-popup"],
+    [data-slot="drawer-backdrop"] {
+      transition-duration: 340ms;
+      transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
+}
+
+/* With the keyboard up there is room for the question only. */
+@media (height < 38rem) {
+  [data-nish-hero] [data-nish-cards],
+  [data-nish-hero] .nish-hero {
+    display: none;
+  }
+  [data-nish-hero] [data-nish-home] {
+    height: auto;
+  }
+}
+
+/* The composer's model chip, beside +: quiet until touched. */
+.nish-model-chip {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.nish-model-chip:active,
+.nish-model-chip[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+/* Dictation: a panel that rises from the mic, a meter that follows the voice. */
+.nish-mic-panel {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--foreground) 8%, transparent),
+    0 12px 32px -12px rgb(0 0 0 / 0.35);
+  transform-origin: bottom right;
+}
+[dir="rtl"] .nish-mic-panel,
+.nish-mic-panel[dir="rtl"] {
+  transform-origin: bottom left;
+}
+.nish-mic-bar {
+  transition: height 90ms linear;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nish-mic-panel {
+    animation: nish-mic-rise 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+}
+@keyframes nish-mic-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nish-mic-bar {
+    transition: none;
+  }
+}
+
+/* Connector store */
+.nish-store-search {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  transition: background-color 160ms ease;
+}
+.nish-store-search:focus-within {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+.nish-store-connect {
+  background: var(--foreground);
+  color: var(--background);
+}
+.nish-store-own {
+  background: color-mix(in srgb, var(--foreground) 3.5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+
+/* Extensions */
+.nish-ext-plus {
+  background: var(--foreground);
+  color: var(--background);
+  /* the NISH chamfer, on the one control that adds */
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  border-radius: 6px;
+}
+.nish-ext-card,
+.nish-ext-option,
+.nish-ext-detail-logo {
+  background: color-mix(in srgb, var(--foreground) 4.5%, transparent);
+}
+.nish-ext-detail-logo .size-10 {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 18px;
+}
+.nish-ext-detail-logo img {
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+}
+.nish-flow-row {
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.nish-flow-logo {
+  background: color-mix(in srgb, var(--foreground) 4.5%, transparent);
+}
+.nish-flow-logo > span {
+  background: transparent;
+}
+.nish-flow-track {
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nish-flow-0 {
+    animation: nish-flow 70s linear infinite;
+  }
+  .nish-flow-1 {
+    animation: nish-flow 90s linear infinite reverse;
+  }
+  .nish-flow-2 {
+    animation: nish-flow 56s linear infinite;
+  }
+  .nish-flow[data-paused] .nish-flow-track {
+    animation-play-state: paused;
+  }
+  .nish-sheet {
+    animation: nish-sheet-up 260ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  .nish-sheet-scrim {
+    animation: nish-fade 200ms ease-out;
+  }
+  .nish-ext-hero {
+    animation: nish-fade 420ms ease-out both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nish-flow-track {
+    will-change: auto;
+  }
+}
+@keyframes nish-flow {
+  to {
+    transform: translateX(calc(-50% - 6px));
+  }
+}
+@keyframes nish-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes nish-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Model sheet: one surface, grouped rows, quiet selection. */
+.nish-sheet-group,
+.nish-segment {
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+.nish-account {
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+.nish-account[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--foreground) 55%, transparent);
+}
+.nish-effort-window {
+  background: #0c0b0a;
+}
+.nish-toggle {
+  background: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+.nish-toggle[data-on] {
+  background: var(--foreground);
+}
+.nish-toggle[data-on][data-tone="fast"] {
+  background: #3aa7c9;
+}
+.nish-toggle[data-on][data-tone="red"] {
+  background: #c8434b;
+}
+.nish-toggle-thumb {
+  inset-inline-start: 3px;
+}
+.nish-toggle[data-on] .nish-toggle-thumb {
+  inset-inline-start: 21px;
+}
+
+/* Extensions apply to the whole app: no per-project scope sentence on its Connected tab. */
+[data-nish-extensions] [data-settings-scope-sentence] {
+  display: none;
 }

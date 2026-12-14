@@ -1,3 +1,4 @@
+import { isArabic } from "../nish/text";
 import {
   type EnvironmentId,
   type ProviderDriverKind,
@@ -197,6 +198,7 @@ function UsageAccessTitle() {
 }
 
 function UsageAccessIntro() {
+  if (isArabic) return <>يقرأ NISH هذه البيانات من كل وكيل على الجهاز. اختر الوكلاء المسموح لهم.</>;
   return <T>T3 Code reads these from each agent, system-wide. Pick which agents to allow.</T>;
 }
 

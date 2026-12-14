@@ -445,7 +445,7 @@ final class Prefs {
 
     /** Whether the floating bubble is shown. When off, it still appears for approval cards. */
     static boolean bubbleEnabled(Context c) {
-        return sp(c).getBoolean("bubble", true);
+        return sp(c).getBoolean("bubble", false);
     }
 
     static void setBubbleEnabled(Context c, boolean on) {

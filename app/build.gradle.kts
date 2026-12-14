@@ -37,6 +37,10 @@ android {
                 storePassword = System.getenv("BUDDY_KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("BUDDY_KEY_ALIAS") ?: "buddy"
                 keyPassword = System.getenv("BUDDY_KEY_PASSWORD") ?: System.getenv("BUDDY_KEYSTORE_PASSWORD")
+                // every scheme, not only v2: some installers look for the certificate in the older places too
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }

@@ -1,9 +1,10 @@
 import { T, useGT } from "gt-react";
 import { CheckIcon, CopyIcon, ExternalLinkIcon } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { ensureLocalApi } from "../../localApi";
+import { nishText } from "../nish/text";
 import { Button } from "../ui/button";
 import {
   Dialog,
@@ -27,6 +28,12 @@ type SignIn =
   | { readonly phase: "ready" | "finishing"; readonly url: string }
   | { readonly phase: "failed"; readonly url: string | null; readonly message: string };
 
+/** NISH's app can catch the address the browser is sent back to; false where it can't. */
+const listenForSignIn = (url: string): boolean =>
+  (
+    window as unknown as { NishNative?: { oauthListen?: (url: string) => boolean } }
+  ).NishNative?.oauthListen?.(url) ?? false;
+
 /**
  * The paste-back sign-in for an MCP server: the user approves in a browser, then pastes the
  * address it lands on, which is often a localhost page on another machine. Callers decide who
@@ -46,6 +53,8 @@ export function useMcpSignInDialog(
   const [callbackUrl, setCallbackUrl] = useState("");
   // Counts attempts, so a result that lands after a close or a restart changes nothing.
   const attempt = useRef(0);
+  // True while the app is listening for the browser's way back, so nothing needs pasting.
+  const [listening, setListening] = useState(false);
   // A second thread may report the same failure while the browser is open.
   const [active, setActive] = useState<typeof options>(null);
 
@@ -53,6 +62,7 @@ export function useMcpSignInDialog(
     attempt.current += 1;
     setSignIn(null);
     setActive(null);
+    setListening(false);
   };
   const done = (server: string) => {
     close();
@@ -65,6 +75,7 @@ export function useMcpSignInDialog(
     setActive(flow);
     setSignIn({ phase: "starting" });
     setCallbackUrl("");
+    setListening(false);
     const result = await flow.start();
     if (current !== attempt.current) return;
     if (!result.ok) {
@@ -73,13 +84,14 @@ export function useMcpSignInDialog(
       done(flow.server);
     } else {
       setSignIn({ phase: "ready", url: result.value });
+      setListening(listenForSignIn(result.value));
     }
   };
-  const finish = async (url: string) => {
-    if (!active || callbackUrl.trim().length === 0) return;
+  const finish = async (url: string, address: string = callbackUrl) => {
+    if (!active || address.trim().length === 0) return;
     const current = attempt.current;
     setSignIn({ phase: "finishing", url });
-    const result = await active.complete(callbackUrl.trim());
+    const result = await active.complete(address.trim());
     if (current !== attempt.current) return;
     if (!result.ok) {
       setSignIn({ phase: "failed", url, message: result.message });
@@ -88,6 +100,18 @@ export function useMcpSignInDialog(
     }
   };
   const url = signIn !== null && signIn.phase !== "starting" ? signIn.url : null;
+
+  useEffect(() => {
+    if (!listening || url === null) return;
+    const onLanded = (event: Event) => {
+      const address = (event as CustomEvent<string>).detail;
+      setListening(false);
+      setCallbackUrl(address);
+      void finish(url, address);
+    };
+    window.addEventListener("nish-oauth", onLanded);
+    return () => window.removeEventListener("nish-oauth", onLanded);
+  });
 
   const dialog = active && (
     <Dialog
@@ -100,10 +124,14 @@ export function useMcpSignInDialog(
         <DialogHeader>
           <DialogTitle>{gt`Sign in to ${{ server: active.server }}`}</DialogTitle>
           <DialogDescription>
-            <T>
-              Approve access in your browser. It then opens a page that may not load: copy that
-              page's address and paste it here.
-            </T>
+            {listening ? (
+              nishText.signInWaiting
+            ) : (
+              <T>
+                Approve access in your browser. It then opens a page that may not load: copy that
+                page's address and paste it here.
+              </T>
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
@@ -112,7 +140,17 @@ export function useMcpSignInDialog(
               <T>Starting the sign-in…</T>
             </p>
           ) : null}
-          {url !== null ? (
+          {url !== null && listening ? (
+            <div className="grid justify-items-start gap-1">
+              <Button variant="outline" onClick={() => setListening(listenForSignIn(url))}>
+                <ExternalLinkIcon aria-hidden />
+                {nishText.signInOpen}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setListening(false)}>
+                {nishText.signInPaste}
+              </Button>
+            </div>
+          ) : url !== null ? (
             <form
               id={formId}
               className="grid gap-4"

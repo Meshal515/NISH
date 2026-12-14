@@ -4,11 +4,11 @@ import { AuthSettingsWriteScope } from "@t3tools/contracts";
 import { usePrimaryEnvironmentId, usePrimaryEnvironment } from "../../state/environments";
 import { useEnvironmentScope, useEnvironmentsWithScope } from "../../state/session";
 import { useServerConfigs } from "../../state/entities";
-import { InfoIcon, Undo2Icon } from "lucide-react";
+import { InfoIcon, Undo2Icon, ChevronDownIcon } from "lucide-react";
 import { isManagedSettingPath, type ServerSettings } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { createContext, type ComponentPropsWithoutRef, type ReactNode, useContext } from "react";
+import { createContext, type ComponentPropsWithoutRef, type ReactNode, useContext, useState } from "react";
 
 import {
   PRIMARY_SETTINGS_UNAVAILABLE_MESSAGE,
@@ -320,6 +320,24 @@ function projectOverrides(
   });
 }
 
+/** A row's explanation: in the open on wide screens, folded under the row's arrow on a phone. */
+function RowDetails({ open, children }: { readonly open: boolean; readonly children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "grid transition-[grid-template-rows,opacity,visibility] duration-200 ease-out motion-reduce:transition-none",
+        open
+          ? "grid-rows-[1fr]"
+          : "grid-rows-[1fr] max-md:invisible max-md:!mt-0 max-md:grid-rows-[0fr] max-md:opacity-0",
+      )}
+    >
+      <p className="max-w-2xl overflow-hidden text-pretty text-xs leading-normal text-muted-foreground">
+        {children}
+      </p>
+    </div>
+  );
+}
+
 export function SettingsRow({
   title,
   description,
@@ -358,6 +376,8 @@ export function SettingsRow({
   children?: ReactNode;
 }) {
   const gt = useGT();
+  // On a phone each explanation waits behind an arrow; wider screens show it as before.
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const targetRef = useSettingsSearchTarget<HTMLDivElement>(rowProps.id);
   const {
     reason: inertReason,
@@ -508,6 +528,22 @@ export function SettingsRow({
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex min-h-5 items-center gap-1.5">
             <h3 className="min-w-0 text-sm font-medium text-foreground">{title}</h3>
+            {description ? (
+              <button
+                type="button"
+                aria-expanded={detailsOpen}
+                aria-label={gt`Details`}
+                onClick={() => setDetailsOpen(!detailsOpen)}
+                className="-my-2.5 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground/70 outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 md:hidden"
+              >
+                <ChevronDownIcon
+                  className={cn(
+                    "size-3.5 transition-transform duration-200 motion-reduce:transition-none",
+                    detailsOpen && "rotate-180",
+                  )}
+                />
+              </button>
+            ) : null}
             {renderedReset ? (
               <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
                 {renderedReset}
@@ -527,11 +563,7 @@ export function SettingsRow({
               </span>
             ) : null}
           </div>
-          {description ? (
-            <p className="max-w-2xl text-pretty text-xs leading-normal text-muted-foreground">
-              {description}
-            </p>
-          ) : null}
+          {description ? <RowDetails open={detailsOpen}>{description}</RowDetails> : null}
           {renderedStatus ? (
             <div className="pt-0.5 text-xs text-muted-foreground">{renderedStatus}</div>
           ) : null}

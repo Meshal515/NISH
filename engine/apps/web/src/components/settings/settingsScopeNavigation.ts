@@ -34,7 +34,10 @@ export const retainSettingsScope: SearchMiddleware<SettingsScopeSearch> = ({ sea
 
 export function redirectSettingsEntry({ location }: { location: ParsedLocation }) {
   const pathname = location.pathname.replace(/\/+$/, "");
-  if (pathname === "/settings") {
+  // A phone opens on NISH's labelled list of pages; wider screens keep the sidebar.
+  const phone =
+    typeof window !== "undefined" && window.matchMedia?.("(width < 48rem)").matches === true;
+  if (pathname === "/settings" && !phone) {
     throw redirect({ to: "/settings/general", replace: true });
   }
   const moved = movedSettingsPath(pathname, location.hash);

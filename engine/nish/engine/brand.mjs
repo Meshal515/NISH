@@ -54,6 +54,29 @@ const links = [
 ];
 for (const file of textFiles(inRoot("apps/web/src"))) replaceIn(file, links);
 
+// The mark itself: one component draws it everywhere in the app. Three strokes, so the hero
+// screens can bring them together (see nish.css).
+const strokes = [
+  "M362 401L486 327L765 508V602L486 411L435 443V812L549 885L484 928L362 852Z",
+  "M704 371L771 327L892 401V851L739 945L490 784V700L739 862L817 812V443Z",
+  "M490 571L537 540L765 695V744L730 766L490 609Z",
+]
+  .map((d, i) => `      <path className="nish-s${i + 1}" d="${d}" fill="currentColor" />`)
+  .join("\n");
+NodeFS.writeFileSync(
+  inRoot("apps/web/src/components/T3Wordmark.tsx"),
+  `import type { SVGProps } from "react";
+
+export function T3Wordmark(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...props} viewBox="362 327 530 618" xmlns="http://www.w3.org/2000/svg">
+${strokes}
+    </svg>
+  );
+}
+`,
+);
+
 // Edits to upstream screens. Each one fails loudly if its anchor moved, rather than ship without it.
 function patch(file, anchor, replacement) {
   const path = inRoot(file);
@@ -70,12 +93,63 @@ const web = "apps/web/src/components";
 
 const welcome = `${web}/onboarding/WelcomePage.tsx`;
 importMark(welcome, "../T3Wordmark");
-patch(welcome, "import ", 'import { useNishText } from "../nish/text";\nimport ');
 const welcomeTitle = '<h1 className="text-2xl font-semibold tracking-tight text-foreground">';
 patch(
   welcome,
   welcomeTitle,
   `<span className="nish-signature"><T3Wordmark aria-hidden />NISH</span>\n      ${welcomeTitle}`,
+);
+
+const noProjects = `${web}/NoProjectsHero.tsx`;
+importMark(noProjects, "./T3Wordmark");
+patch(
+  noProjects,
+  "<EmptyTitle>",
+  '<T3Wordmark aria-hidden className="nish-hero" />\n              <EmptyTitle>',
+);
+
+const draftHero = `${web}/chat/DraftHeroHeadline.tsx`;
+importMark(draftHero, "../T3Wordmark");
+const draftColumn = '<div data-nish-home className="mx-auto flex w-full max-w-5xl flex-col items-center">';
+patch(
+  draftHero,
+  draftColumn,
+  `${draftColumn}\n      <T3Wordmark aria-hidden className="nish-hero" />`,
+);
+
+// Visible mentions of the upstream name that the longer replacements above do not cover.
+for (const file of textFiles(inRoot("apps/web/src"))) {
+  replaceIn(file, [
+    ["as T3 threads", "as NISH threads"],
+    ["by T3", "by NISH"],
+    ["T3 storage", "NISH storage"],
+    ["T3 data", "NISH data"],
+    ["T3 processes", "NISH processes"],
+    ["T3 home", "NISH home"],
+    ["T3 desktop", "NISH desktop"],
+    ["T3 tool that", "NISH tool that"],
+    ["T3 team", "engine team"],
+    ["T3 server", "NISH server"],
+    ["the T3 team", "the engine team"],
+    ["T3 could not ask", "NISH could not ask"],
+    ['text-muted-foreground">T3</span>', 'text-muted-foreground">NISH</span>'],
+  ]);
+}
+
+// Inside the Android app, the sidebar opens the native NISH screen (accounts, phone control).
+const sidebar = `${web}/sidebar/SidebarChrome.tsx`;
+const settingsItem = "onClick={handleSettingsClick}\n          />";
+patch(
+  sidebar,
+  settingsItem,
+  `${settingsItem}
+          {"NishNative" in window ? (
+            <SidebarUtilityItem
+              icon={<T3Wordmark aria-hidden className="h-4 w-auto" />}
+              label={"NISH Hub"}
+              onClick={() => (window as unknown as { NishNative: { openHub(): void } }).NishNative.openHub()}
+            />
+          ) : null}`,
 );
 
 // This build switches upstream's usage tracking off, so say that instead of their notice.
@@ -85,10 +159,9 @@ patch(
   const after = before.replace(
     /function TelemetryNotice\([\s\S]*?\n}\n/,
     () => `function TelemetryNotice(_: { readonly environmentId: EnvironmentId }) {
-  const { t } = useNishText();
   return (
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
-      {t.notice}
+      {"NISH is an unofficial fork of the open-source T3 Code and is not affiliated with T3 Tools. Usage tracking is off."}
     </p>
   );
 }
@@ -151,3 +224,73 @@ patch(
   "{projectsOpen && showPhone ? <PhoneSection environmentId={environmentId} /> : null}",
   "{null}",
 );
+
+// Arabic for what the phone shows. Upstream ships a few hundred Arabic strings out of thousands; the rest
+// fall back to English. Keys are content hashes, so entries are matched by their English text and survive
+// an upstream sync (a reworded string just falls back to English again).
+const translations = "apps/web/src/i18n/translations";
+const english = JSON.parse(NodeFS.readFileSync(inRoot(translations, "en.json"), "utf8"));
+const arabic = JSON.parse(NodeFS.readFileSync(inRoot(translations, "ar.json"), "utf8"));
+const wanted = new Map(
+  NodeFS.readFileSync(inRoot("nish/i18n/ar.tsv"), "utf8")
+    .split("\n")
+    .filter((line) => line && !line.startsWith("#"))
+    .map((line) => line.split("\t")),
+);
+let translated = 0;
+for (const [key, value] of Object.entries(english)) {
+  if (typeof value !== "string" || !wanted.has(value.trim())) continue;
+  arabic[key] = wanted.get(value.trim());
+  translated += 1;
+}
+NodeFS.writeFileSync(inRoot(translations, "ar.json"), JSON.stringify(arabic));
+console.log(`brand: ${translated} strings in Arabic`);
+
+// Upstream lays screens out with left/right utilities. Their start/end twins are identical in English and
+// mirror in Arabic. Side-specific variants and lines that translate sideways keep their own sides.
+const PHYSICAL = [
+  [/^(-?)ml-(?=\d|\[|\(|auto|px)/, "$1ms-"],
+  [/^(-?)mr-(?=\d|\[|\(|auto|px)/, "$1me-"],
+  [/^pl-(?=\d|\[|\(|px)/, "ps-"],
+  [/^pr-(?=\d|\[|\(|px)/, "pe-"],
+  [/^(-?)left-(?=\d|\[|\(|auto|px|full)/, "$1start-"],
+  [/^(-?)right-(?=\d|\[|\(|auto|px|full)/, "$1end-"],
+  [/^text-left$/, "text-start"],
+  [/^text-right$/, "text-end"],
+  [/^rounded-(t|b)?l(?=$|-)/, (_, row) => (row === "t" ? "rounded-ss" : row === "b" ? "rounded-es" : "rounded-s")],
+  [/^rounded-(t|b)?r(?=$|-)/, (_, row) => (row === "t" ? "rounded-se" : row === "b" ? "rounded-ee" : "rounded-e")],
+  [/^border-l(?=$|-)/, "border-s"],
+  [/^border-r(?=$|-)/, "border-e"],
+];
+let mirrored = 0;
+for (const file of textFiles(inRoot("apps/web/src"))) {
+  if (!file.endsWith(".tsx") || file.includes(".test.")) continue;
+  const before = NodeFS.readFileSync(file, "utf8");
+  const after = before
+    .split("\n")
+    .map((line) => {
+      if (/^\s*[?:] "(left|right)-|\bside\b|translate-x|translate-1\/2|slide-(in|out)-(from|to)-(left|right)/.test(line)) return line;
+      // only tokens inside quotes: class lists, never identifiers
+      return line.replace(/(["'`])((?:(?!\1).)*)\1/g, (quoted, quote, body) => {
+        const next = body
+          .split(" ")
+          .map((token) => {
+            const cut = token.lastIndexOf(":") + 1;
+            const variants = token.slice(0, cut);
+            if (/=[^\]]*(left|right)|ltr:|rtl:/.test(variants)) return token;
+            let utility = token.slice(cut);
+            const important = utility.startsWith("!") ? "!" : "";
+            utility = utility.slice(important.length);
+            for (const [from, to] of PHYSICAL) utility = utility.replace(from, to);
+            return variants + important + utility;
+          })
+          .join(" ");
+        return next === body ? quoted : quote + next + quote;
+      });
+    })
+    .join("\n");
+  if (after === before) continue;
+  NodeFS.writeFileSync(file, after);
+  mirrored += 1;
+}
+console.log(`brand: ${mirrored} files mirror for Arabic`);

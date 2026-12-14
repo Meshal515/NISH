@@ -32,7 +32,7 @@ import android.window.OnBackInvokedDispatcher;
 /** NISH's front door: sets the phone up the first time, then shows the engine's screen. */
 public final class NishActivity extends Activity {
     static final int INK = 0xFF000000, IVORY = 0xFFFAF8F2, MUTED = 0xFFA29D92;
-    private static final int PICK_FILES = 1, ASK_NOTIFY = 2;
+    private static final int PICK_FILES = 1, ASK_NOTIFY = 2, ASK_MIC = 3, ASK_DICTATE = 4;
 
     private FrameLayout root;
     private LinearLayout splash;
@@ -42,6 +42,7 @@ public final class NishActivity extends Activity {
     private boolean quiet;
     private WebView web;
     private ValueCallback<Uri[]> picking;
+    private android.webkit.PermissionRequest micRequest;
     private volatile boolean working;
     private boolean repaired, captured;
 
@@ -116,8 +117,15 @@ public final class NishActivity extends Activity {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
+    private boolean waitingForBackup;
+
     private void begin() {
         if (working) return;
+        if (NishBackupActivity.busy) { // back to the screen that shows how it goes
+            waitingForBackup = true;
+            startActivity(new Intent(this, NishBackupActivity.class));
+            return;
+        }
         working = true;
         splash.setVisibility(View.VISIBLE);
         if (web != null) web.setVisibility(View.INVISIBLE);
@@ -232,6 +240,133 @@ public final class NishActivity extends Activity {
                     runOnUiThread(() -> Updates.showSheet(NishActivity.this));
                 }
 
+                /** Signs in without pasting: listens for the browser's way back and hands it to the page. */
+                @JavascriptInterface
+                public boolean oauthListen(String authorization) {
+                    return NishOAuth.start(NishActivity.this, authorization, url -> runOnUiThread(() -> {
+                        if (web == null) return;
+                        startActivity(new Intent(NishActivity.this, NishActivity.class)); // back from the tab
+                        web.evaluateJavascript("window.dispatchEvent(new CustomEvent('nish-oauth',{detail:"
+                                + org.json.JSONObject.quote(url) + "}))", null);
+                    }));
+                }
+
+                /** Opens backup and restore; {@code settings} is this screen's own, to travel in the backup. */
+                @JavascriptInterface
+                public void openBackup(String settings) {
+                    runOnUiThread(() -> startActivity(new Intent(NishActivity.this, NishBackupActivity.class)
+                            .putExtra(NishBackupActivity.EXTRA_WEB, settings)));
+                }
+
+                /** The settings a restore brought back, handed to the page once. */
+                @JavascriptInterface
+                public String restoredSettings() {
+                    java.io.File f = new java.io.File(Nish.dir(NishActivity.this), "data/userdata/nish-web.json");
+                    if (!Nish.prefs(NishActivity.this).getBoolean("web_restore", false) || !f.isFile()) return "";
+                    Nish.prefs(NishActivity.this).edit().remove("web_restore").apply();
+                    try {
+                        return new String(java.nio.file.Files.readAllBytes(f.toPath()),
+                                java.nio.charset.StandardCharsets.UTF_8);
+                    } catch (java.io.IOException e) {
+                        return "";
+                    }
+                }
+
+                /** Dictation with the engine chosen for the app: words come back as 'nish-mic' events. */
+                @JavascriptInterface
+                public void micStart() {
+                    runOnUiThread(() -> {
+                        micHeard.setLength(0);
+                        micFinishing = false;
+                        micRestarts = 0;
+                        Voice.setHeld(true); // only the user's tap ends it: no pause or longest recording
+                        dictate();
+                    });
+                }
+
+                @JavascriptInterface
+                public void micFinish() {
+                    runOnUiThread(() -> {
+                        micFinishing = true;
+                        if (!dictating) {
+                            micDone(null);
+                            return;
+                        }
+                        Voice.finishListening();
+                        // (between two runs no recognizer is left to finish: what was heard still lands)
+                        if (web != null) web.postDelayed(() -> {
+                            if (dictating && micFinishing) {
+                                Voice.stopListening();
+                                micDone(null);
+                            }
+                        }, 6000);
+                    });
+                }
+
+                @JavascriptInterface
+                public void micCancel() {
+                    runOnUiThread(() -> {
+                        micFinishing = true;
+                        micHeard.setLength(0);
+                        Voice.setHeld(false);
+                        Voice.stopListening();
+                    });
+                }
+
+                /** The GitHub sign-in agents push with (gh), for the page to show and drive. */
+                @JavascriptInterface
+                public String githubState() {
+                    try {
+                        return new org.json.JSONObject()
+                                .put("login", GitHub.login == null ? org.json.JSONObject.NULL : GitHub.login)
+                                .put("step", GitHub.step.name())
+                                .put("code", GitHub.code)
+                                .put("error", GitHub.error)
+                                .toString();
+                    } catch (org.json.JSONException e) {
+                        return "";
+                    }
+                }
+
+                @JavascriptInterface
+                public void githubRefresh() {
+                    GitHub.refresh(NishActivity.this);
+                }
+
+                @JavascriptInterface
+                public void githubSignIn() {
+                    GitHub.signIn(NishActivity.this);
+                }
+
+                @JavascriptInterface
+                public void githubCancel() {
+                    GitHub.cancel();
+                }
+
+                @JavascriptInterface
+                public void githubSignOut() {
+                    GitHub.signOut(NishActivity.this);
+                }
+
+                /** Copies the one-time code and opens GitHub's page for it: the address is fixed here. */
+                @JavascriptInterface
+                public void githubOpen() {
+                    runOnUiThread(() -> {
+                        android.content.ClipboardManager clips = getSystemService(android.content.ClipboardManager.class);
+                        clips.setPrimaryClip(android.content.ClipData.newPlainText("GitHub", GitHub.code));
+                        try {
+                            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/login/device")));
+                        } catch (android.content.ActivityNotFoundException ignored) {
+                        }
+                    });
+                }
+
+                @JavascriptInterface
+                public void addAccount(String kind) {
+                    runOnUiThread(() -> startActivity(new Intent(NishActivity.this, NishHubActivity.class)
+                            .putExtra(NishHubActivity.ADD, kind)));
+                }
+
                 @JavascriptInterface
                 public void openHub() {
                     runOnUiThread(() -> startActivity(new Intent(NishActivity.this, NishHubActivity.class)));
@@ -241,7 +376,10 @@ public final class NishActivity extends Activity {
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                     Uri u = request.getUrl();
-                    if ("127.0.0.1".equals(u.getHost()) || "localhost".equals(u.getHost())) return false;
+                    // Only the engine's own port may take the whole screen (it sees NishNative);
+                    // other local servers, such as a dev preview, open in the browser.
+                    boolean local = "127.0.0.1".equals(u.getHost()) || "localhost".equals(u.getHost());
+                    if (local && (u.getPort() == Nish.PORT || !request.isForMainFrame())) return false;
                     openOutside(u);
                     return true;
                 }
@@ -276,6 +414,26 @@ public final class NishActivity extends Activity {
                 }
             });
             web.setWebChromeClient(new WebChromeClient() {
+                // The mic button in the composer: the engine's own page only, then Android's prompt.
+                @Override
+                public void onPermissionRequest(android.webkit.PermissionRequest request) {
+                    Uri from = request.getOrigin();
+                    boolean engine = "127.0.0.1".equals(from.getHost()) && from.getPort() == Nish.PORT;
+                    if (!engine || !java.util.Arrays.asList(request.getResources())
+                            .contains(android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE)) {
+                        request.deny();
+                        return;
+                    }
+                    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                            == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                        return;
+                    }
+                    if (micRequest != null) micRequest.deny();
+                    micRequest = request;
+                    requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, ASK_MIC);
+                }
+
                 @Override
                 public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> result, FileChooserParams params) {
                     if (picking != null) picking.onReceiveValue(null);
@@ -374,8 +532,23 @@ public final class NishActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (web != null && !NishEngineService.alive && !working) begin();
+        boolean after = waitingForBackup && !NishBackupActivity.busy;
+        if (after) waitingForBackup = false;
+        if ((after || web != null && !NishEngineService.alive) && !working) begin();
         if (web != null) checkForUpdate();
+    }
+
+    private boolean dictating;
+
+    /** Out of sight, the microphone closes. */
+    @Override
+    protected void onStop() {
+        if (dictating) {
+            micFinishing = true;
+            Voice.setHeld(false);
+            Voice.stopListening();
+        }
+        super.onStop();
     }
 
     @Override
@@ -384,9 +557,134 @@ public final class NishActivity extends Activity {
         super.onPause();
     }
 
+    /** Sends Escape to the topmost open drawer, sheet, dialog or menu; says whether there was one. */
+    private static final String CLOSE_TOP = "(function(){var o=[].filter.call(document.querySelectorAll("
+            + "'[data-open]:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox])'),"
+            + "function(e){return e.getClientRects().length>0});if(!o.length)return false;var t=o[o.length-1];"
+            + "(t.contains(document.activeElement)?document.activeElement:t).dispatchEvent("
+            + "new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));return true})()";
+
+    /**
+     * The composer's mic: it listens until the user taps to finish. A recognizer that ends on its own (a pause, its
+     * own time limit) is started again, and what it heard is kept, so a silence never cuts the user off.
+     */
+    private final StringBuilder micHeard = new StringBuilder();
+    private boolean micFinishing;
+    private int micRestarts;
+
+    private String micSoFar(String more) {
+        String said = more == null ? "" : more.trim();
+        if (micHeard.length() == 0) return said;
+        return said.isEmpty() ? micHeard.toString().trim() : micHeard + " " + said;
+    }
+
+    private void micDone(String last) {
+        dictating = false;
+        Voice.setHeld(false);
+        String all = micSoFar(last);
+        micHeard.setLength(0);
+        micEvent(all.isEmpty() ? "end" : "final", all);
+    }
+
+    private boolean micGoesOn() {
+        // (a cap, so a recognizer that ends at once can't loop forever)
+        return !micFinishing && Voice.held && web != null && micRestarts++ < 120;
+    }
+
+    private void dictate() {
+        if (!Voice.micAllowed(this)) {
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, ASK_DICTATE);
+            return;
+        }
+        String error = Voice.listen(this, new Voice.Listener() {
+            @Override
+            public void onPartial(String text) {
+                micEvent("partial", micSoFar(text));
+            }
+
+            @Override
+            public void onFinal(String text) {
+                if (micGoesOn()) {
+                    if (text != null && !text.trim().isEmpty()) {
+                        if (micHeard.length() > 0) micHeard.append(' ');
+                        micHeard.append(text.trim());
+                    }
+                    micEvent("partial", micSoFar(null));
+                    runOnUiThread(NishActivity.this::dictate);
+                    return;
+                }
+                micDone(text);
+            }
+
+            @Override
+            public void onEnd(String message) {
+                // Silence ("didn't catch that") while the mic is still on: keep listening.
+                if (message != null && message.equals(getString(R.string.voice_didnt_catch)) && micGoesOn()) {
+                    runOnUiThread(NishActivity.this::dictate);
+                    return;
+                }
+                if (micHeard.length() > 0) {
+                    micDone(null);
+                    return;
+                }
+                dictating = false;
+                Voice.setHeld(false);
+                micEvent("end", message);
+            }
+
+            @Override
+            public void onLevel(float level) {
+                micEvent("level", String.valueOf(level));
+            }
+
+            @Override
+            public void onStatus(String status) {
+                micEvent("status", status);
+            }
+        });
+        if (error != null) {
+            Voice.setHeld(false);
+            dictating = false;
+            micEvent("end", error);
+        } else dictating = true;
+    }
+
+    private void micEvent(String type, String text) {
+        runOnUiThread(() -> {
+            if (web == null) return;
+            web.evaluateJavascript("window.dispatchEvent(new CustomEvent('nish-mic',{detail:{type:"
+                    + org.json.JSONObject.quote(type) + ",text:"
+                    + org.json.JSONObject.quote(text == null ? "" : text) + "}}))", null);
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code == ASK_DICTATE) {
+            if (results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) dictate();
+            else micEvent("end", "");
+            return;
+        }
+        if (code != ASK_MIC || micRequest == null) return;
+        if (results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            micRequest.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+        } else {
+            micRequest.deny();
+        }
+        micRequest = null;
+    }
+
     private void back() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else moveTaskToBack(true);
+        if (web == null) {
+            moveTaskToBack(true);
+            return;
+        }
+        web.evaluateJavascript(CLOSE_TOP, closed -> {
+            if ("true".equals(closed)) return;
+            if (web.canGoBack()) web.goBack();
+            else moveTaskToBack(true);
+        });
     }
 
     @Override

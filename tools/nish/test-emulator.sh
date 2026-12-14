@@ -3,7 +3,8 @@
 # Usage: test-emulator.sh <apk> <out-dir>. The emulator is x86_64, so the arm64 Linux itself can't run here;
 # that part is test-linux.sh. This checks the Android side.
 set -euo pipefail
-apk=$1 out=$2 pkg=app.nish.hub
+apk=$1 out=$2 pkg=app.nish.hub port=8765
+case ${apk##*/} in NISH-Beta-*) pkg=app.nish.hub.beta port=8865 ;; esac # make-beta.py
 mkdir -p "$out"
 # a picture, and the words on the screen in the log
 shot() {
@@ -40,7 +41,7 @@ sleep 6
 crashed
 token=$(adb shell cat /data/data/$pkg/shared_prefs/buddy.xml | sed -n 's/.*name="token">\([0-9a-f]*\)<.*/\1/p')
 test -n "$token"
-adb forward tcp:8765 tcp:8765
+adb forward tcp:8765 tcp:$port
 call() {
   curl -fsS -m 90 http://127.0.0.1:8765/mcp -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
     -H 'Accept: application/json, text/event-stream' -d "$1"

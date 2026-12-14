@@ -59,6 +59,7 @@ import {
   settingsScopeEnvironmentLabels,
   settingsScopeProjectMachines,
 } from "./settingsScopeAxis";
+import { cn } from "~/lib/utils";
 import { useRenderedSettingsPathname } from "./useRenderedSettingsPathname";
 
 export const SETTINGS_DEVICE_ONLY_PATHS: ReadonlySet<string> = new Set([
@@ -101,7 +102,14 @@ export function SettingsScopeSentence() {
   const checkout = <CheckoutScopeMenu {...props} />;
   const onEnvironment = scope.search.machine || scope.scope.kind === "checkout";
   return (
-    <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 px-3 text-sm text-muted-foreground sm:px-4">
+    // A phone has one machine and mostly no override: the sentence only shows once something is narrowed.
+    <p
+      data-settings-scope-sentence
+      className={cn(
+        "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 px-3 text-sm text-muted-foreground sm:px-4",
+        !scope.search.project && !scope.search.machine && "max-md:hidden",
+      )}
+    >
       {onEnvironment && hasCheckouts ? (
         <T context="settings scope sentence; each variable is a menu">
           <span className="flex min-w-0 flex-wrap items-center gap-1.5">

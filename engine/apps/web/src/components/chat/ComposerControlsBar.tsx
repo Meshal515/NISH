@@ -1,3 +1,7 @@
+import { isElectron } from "../../env";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { NishModelChip } from "../nish/ModelChip";
+import { NishModelSheet } from "../nish/ModelSheet";
 import type { ChatComposerProps } from "./ChatComposer";
 import type { PromptUltrathink } from "./TraitsPicker";
 import type { ProviderInstanceEntry } from "../../providerInstances";
@@ -147,6 +151,8 @@ export function ComposerControlsBar(props: {
     collapsed: composerControlsCollapsed,
     measuredHiddenBlockCount,
   });
+  // On a phone the model is a chip beside + that opens NISH's own model sheet.
+  const isPhone = useMediaQuery("max-sm") && !isElectron;
   const controlSize = composerControlsCollapsed ? "xs" : "sm";
   const gt = useGT();
   const m = useMessages();
@@ -186,7 +192,40 @@ export function ComposerControlsBar(props: {
       ]
     : [];
   // Its own element, so typing (which rebuilds the controls around it) leaves it cached.
-  const composerModelPicker = (
+  const composerModelPicker = isPhone ? (
+    <>
+      <NishModelChip
+        entry={providerInstanceEntries.find((entry) => entry.instanceId === selectedInstanceId)}
+        models={modelOptionsByInstance.get(selectedInstanceId)}
+        model={selectedModelForPickerWithCustomFallback}
+        effort={effort.suffix}
+        open={modelPickerOpen}
+        disabled={providerCatalogPending || isSendBusy}
+        onOpen={() => onModelPickerOpenChange(true)}
+      />
+      {modelPickerOpen ? (
+      <NishModelSheet
+        onClose={() => onModelPickerOpenChange(false)}
+        environmentId={environmentId}
+        entries={providerInstanceEntries}
+        modelsByInstance={modelOptionsByInstance}
+        activeInstanceId={selectedInstanceId}
+        model={selectedModelForPickerWithCustomFallback}
+        lockedProvider={lockedProvider}
+        lockedContinuationGroupKey={lockedContinuationGroupKey}
+        {...(getModelDisabledReason ? { disabledReason: getModelDisabledReason } : {})}
+        onPick={(instanceId, model) => {
+          onMultipleModelSelectionsChange(null);
+          onProviderModelSelect(instanceId, model, { focusComposer: false });
+        }}
+        traits={traitsInput}
+        runtimeMode={compatibleRuntimeMode}
+        runtimeModeOptions={compatibleRuntimeModeOptions}
+        onRuntimeModeChange={handleRuntimeModeChange}
+      />
+      ) : null}
+    </>
+  ) : (
     <ComposerModelPicker
       environmentId={environmentId}
       workspaceCwd={props.workspaceCwd}

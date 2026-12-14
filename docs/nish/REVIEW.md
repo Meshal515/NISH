@@ -28,3 +28,14 @@ Existing local skills were inspected for license and scope. No third-party skill
 ## Verification record
 
 The lab under engine/apps/web/nish-lab mounts production React components with isolated fixtures. It has no production route. The product uses real project, thread, query and permission state. Test the built web entry separately. The first two integrated preview launches closed before navigation. The configured phone MCP endpoint refused a connection. Neither counts as a visual pass.
+
+## Progress log
+
+### 2026-12-14 (session 2)
+
+- Merged `redesign` (NISH phone screens, bottom nav, drawer, model sheet, Arabic layout, beta build) into this branch; conflicts take the redesign side. `useNishText` restored on top of redesign's `text.ts`.
+- Composer: the model is a chip beside + (`nish/ModelChip.tsx`) that opens NISH's model sheet. The top bar keeps only the chat title.
+- Dictation: the composer mic holds (`Voice.setHeld`) and restarts the phone recognizer after a pause, keeping what it heard; only ✓ or ✕ ends it. New listening panel with a level meter and timer.
+- Connector store (`nish/quickConnect.tsx`, `nish/connectorCatalog.ts`): 62 hosted MCP servers, each probed with an MCP `initialize` on 2026-12-14 (OAuth discovery, open, or token). Search and categories. Skills tab has search.
+- Bottom nav: hides only while the keyboard is open, not merely while a field has focus (Android back closes the keyboard and keeps focus, which left the bar hidden).
+- Pending visual review of all of the above in the built web client, then the APK on the phone.

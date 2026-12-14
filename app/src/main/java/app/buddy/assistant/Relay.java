@@ -295,7 +295,7 @@ final class Relay {
         String key = p == null ? null : Secrets.get(c, Providers.secretName(p.id));
         if (p != null && p.off) { // the user switched this service off (on its screen): nothing goes to it
             if (body == null) drain(from, length);
-            error(out, 403, "permission_error", p.name + " is switched off in Buddy. Switch it on in NISH's Settings, "
+            error(out, 403, "permission_error", p.name + " is switched off in NISH. Switch it on in NISH's Settings, "
                     + "under Agents and models, or pick another model for this chat.");
             return;
         }

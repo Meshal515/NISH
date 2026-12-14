@@ -1,3 +1,4 @@
+import { isArabic } from "../nish/text";
 import { msg } from "gt-react";
 import { m } from "~/i18n/messages";
 import { getFormattingLocale } from "~/i18n/runtime";
@@ -77,6 +78,12 @@ export interface LocalFilePathFallbackEntry {
  * Takes files into the draft: validates and reserves slots, compresses images, inserts
  * their inline chips, folds large pastes into text attachments, and confirms removing a referenced image.
  */
+/** A phone's editor stalls on long text, so there it becomes a file much sooner than on a desktop. */
+export function isLongForPhone(text: string): boolean {
+  if (typeof window === "undefined" || !window.matchMedia("(max-width: 767px)").matches) return false;
+  return text.length >= 3000 || text.split("\n").length >= 60;
+}
+
 export function useComposerAttachmentIntake(input: {
   readonly activeThreadId: ChatComposerProps["activeThreadId"];
   readonly activePendingProgress: PendingUserInputProgress | null;
@@ -350,10 +357,14 @@ export function useComposerAttachmentIntake(input: {
         const attached = storedFiles[0]!;
         toastManager.add({
           type: "info",
-          title: m(msg`Large paste attached as ${{ name: attached.name }}`),
-          description: m(
-            msg`${{ size: formatAttachmentSize(attached.sizeBytes, m, getFormattingLocale()) }} · Use ${{ shortcut: isMacPlatform(navigator.platform) ? "⌘⇧V" : "Ctrl+Shift+V" }} to keep a large paste inline.`,
-          ),
+          title: isArabic
+            ? "حُوِّل النص الطويل إلى ملف"
+            : m(msg`Large paste attached as ${{ name: attached.name }}`),
+          description: isArabic
+            ? `\u2068${attached.name}\u2069 · \u2068${formatAttachmentSize(attached.sizeBytes, m, getFormattingLocale())}\u2069`
+            : m(
+                msg`${{ size: formatAttachmentSize(attached.sizeBytes, m, getFormattingLocale()) }} · Use ${{ shortcut: isMacPlatform(navigator.platform) ? "⌘⇧V" : "Ctrl+Shift+V" }} to keep a large paste inline.`,
+              ),
           data: { hideCopyButton: true },
         });
       }
@@ -620,7 +631,9 @@ It is referenced in your text; removing it also removes every reference.`,
       textLength: plainText.length,
       maxLength: PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
     });
+    const longOnPhone = !bypassAutoAttachment && isLongForPhone(plainText);
     const shouldFold =
+      longOnPhone ||
       pastedTextDisposition({
         text: plainText,
         bypassAutoAttachment,

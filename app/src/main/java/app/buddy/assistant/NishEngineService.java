@@ -35,6 +35,7 @@ public final class NishEngineService extends Service {
     private PowerManager.WakeLock lock;
 
     static void start(Context c) {
+        if (NishBackupActivity.busy) return;
         Nish.prefs(c).edit().putBoolean("engine_off", false).apply();
         c.startForegroundService(new Intent(c, NishEngineService.class));
     }

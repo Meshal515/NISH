@@ -63,6 +63,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="false"
+        android:hasFragileUserData="true"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:enableOnBackInvokedCallback="true"
@@ -84,6 +85,11 @@
         <activity
             android:name=".NishHubActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".NishBackupActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection" />
 
         <service
             android:name=".NishEngineService"

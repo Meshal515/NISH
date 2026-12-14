@@ -1,3 +1,4 @@
+import { isArabic } from "../nish/text";
 import * as DateTime from "effect/DateTime";
 import { msg, plural, part } from "gt-react";
 import {
@@ -1510,7 +1511,9 @@ function deriveTurnFolds(input: {
           );
     const { resolve } = input;
     const duration = elapsedMs !== null ? formatDuration(elapsedMs, resolve) : null;
-    const label = isStoppedTurn
+    const label = isArabic
+      ? `${isStoppedTurn ? "أوقفت الرد" : "انتهى العمل"}${duration ? ` بعد \u2068${duration}\u2069` : ""}`
+      : isStoppedTurn
       ? duration
         ? resolve(msg`You stopped after ${{ duration }}`)
         : resolve(msg("You stopped this response"))

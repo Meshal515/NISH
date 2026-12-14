@@ -54,7 +54,7 @@ in_linux claude --version
 done_ claude
 
 check accounts
-for spec in "claude claude-1 Claude-work" "codex codex-1 Codex-work"; do
+for spec in "claude claude-1 العمل" "codex codex-1 العمل"; do
   # shellcheck disable=SC2086
   set -- $spec
   in_linux /bin/sh /root/.nish/bin/account.sh "$1" "$2" "$3" 2>&1 | tee "$work/account-$1.log"
@@ -89,8 +89,60 @@ link="http://127.0.0.1:3773/pair#${link#*#}"
 done_ pairing
 
 check screen
-python3 tools/nish/shot.py "$link" "$work/shots"
+if [ "${NISH_SCREENS:-}" = all ]; then
+  # every page, with a stand-in agent so there is a chat to look at
+  cp tools/nish/demo-agent.mjs "$n/demo-agent.mjs"
+  s=$n/data/userdata/settings.json
+  jq '.providerInstances["demo"] = {driver: "acpRegistry", displayName: "Claude", enabled: true,
+      config: {source: "local", commandPath: "/usr/bin/node", commandArgs: ["/root/.nish/demo-agent.mjs"]}}
+    | .providerInstances["claudeAgent"].enabled = false' "$s" > "$s.new" && mv "$s.new" "$s"
+  sleep 10
+  python3 tools/nish/shot.py "$link" "$work/shots" all
+else
+  python3 tools/nish/shot.py "$link" "$work/shots"
+fi
 done_ screen
+
+check backup
+# the very tar the phone has (busybox): pack, lose everything, restore, and the engine starts on the restored data
+kill $engine 2>/dev/null || true
+wait $engine 2>/dev/null || true
+r=$root/root
+mkdir -p "$r/projects/demo/node_modules/x" "$r/projects/مشروع ثاني" "$r/.nish/accounts/claude-1/projects/p"
+echo kept > "$r/projects/demo/a.txt"
+echo dropped > "$r/projects/demo/node_modules/x/i.js"
+echo kept > "$r/projects/مشروع ثاني/b c.txt"
+echo session > "$r/.nish/accounts/claude-1/projects/p/s.jsonl"
+echo SECRET > "$r/.nish/accounts/claude-1/.credentials.json"
+echo SECRET > "$r/.nish/accounts/codex-1/auth.json"
+ag=$r/.nish/data/userdata/providers/antigravity/k1/antigravity-acp
+mkdir -p "$ag/conversations" "$ag/brain/s1"
+echo session > "$ag/conversations/s1.db"
+echo session > "$ag/brain/s1/notes"
+echo SECRET > "$ag/acp_token.json"
+in_linux /bin/sh -c 'sh /root/.nish/bin/backup.sh pack > /tmp/backup.tgz'
+in_linux tar -tzf /tmp/backup.tgz > "$work/backup.list"
+for want in projects/demo/a.txt .nish/data/userdata/statev2.sqlite .nish/data/userdata/settings.json \
+  .nish/accounts/claude-1/projects/p/s.jsonl \
+  .nish/data/userdata/providers/antigravity/k1/antigravity-acp/conversations/s1.db \
+  .nish/data/userdata/providers/antigravity/k1/antigravity-acp/brain/s1/notes; do
+  grep -qxF "$want" "$work/backup.list" || { echo "not in the backup: $want"; cat "$work/backup.list"; exit 1; }
+done
+if grep -qE 'node_modules|credentials|acp_token|auth\.json|secrets/|phone\.token|ready\.key' "$work/backup.list"; then
+  echo "something that must stay out is in the backup"; exit 1
+fi
+rm -rf "$r/projects/demo" "$r/projects/مشروع ثاني" "$r/.nish/data/userdata/statev2.sqlite" "$r/.nish/data/userdata/secrets"
+in_linux /bin/sh /root/.nish/bin/backup.sh restore /tmp/backup.tgz
+grep -q kept "$r/projects/demo/a.txt"
+grep -q kept "$r/projects/مشروع ثاني/b c.txt"
+test -s "$r/.nish/data/userdata/statev2.sqlite"
+in_linux /bin/sh /root/.nish/bin/engine.sh > "$work/engine-restored.log" 2>&1 &
+engine=$!
+for _ in $(seq 90); do curl -fs -o /dev/null http://127.0.0.1:3773/ && break; sleep 2; done
+curl -fs -o /dev/null http://127.0.0.1:3773/ || { cat "$work/engine-restored.log"; exit 1; }
+link=$(in_linux /bin/sh /root/.nish/bin/pair.sh)
+case $link in http://*/pair#token=*) ;; *) echo "no pairing link after a restore"; exit 1 ;; esac
+done_ backup
 
 check antigravity
 # reported, not fatal: its installer is Google's and may not run on this Linux

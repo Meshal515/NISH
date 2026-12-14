@@ -1,0 +1,107 @@
+name: NISH screens
+
+# Photographs every screen of the redesign, and keeps the pictures on the ui-shots branch (one commit, replaced
+# each time), so they can be looked at before an APK is handed over.
+on:
+  push:
+    branches: [redesign]
+    paths: ["engine/**", "tools/nish/**", "app/src/main/assets/nish/**", ".github/workflows/nish-shots.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nish-screens
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - id: version
+        run: echo "version=engine-$(git rev-parse --short HEAD:engine)" >> "$GITHUB_OUTPUT"
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        env:
+          VP_DOWNLOAD_TIMEOUT: "120"
+        with:
+          node-version-file: engine/package.json
+          cache: false
+          run-install: false
+      - name: Install what the engine needs
+        run: vp install --filter=t3... --filter=@t3tools/web... --filter=@t3tools/scripts...
+      - name: Put NISH's name and mark on the web screen
+        run: node nish/engine/brand.mjs
+      - name: Build the engine and its web screen
+        run: vp run --filter t3 build
+      - name: Lay out the engine
+        run: node nish/engine/stage.mjs "$RUNNER_TEMP/stage"
+      - name: Add the native parts inside Alpine
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          docker run --rm -v "$RUNNER_TEMP/stage:/stage" -v "$RUNNER_TEMP/out:/out" \
+            -v "$PWD/nish/engine:/nish:ro" alpine:3.24 sh /nish/alpine-build.sh
+      - name: Start it in a clean Alpine
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/out:/out:ro" -v "$PWD/nish/engine:/nish:ro" \
+            alpine:3.24 sh /nish/alpine-test.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: engine
+          path: ${{ runner.temp }}/out/nish-engine.tar.gz
+          compression-level: 0
+          retention-days: 7
+
+  # the phone's own setup on the same Linux, then every screen photographed
+  shots:
+    needs: engine
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          submodules: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: engine
+          path: ${{ runner.temp }}/engine
+      - name: Pack the engine and skills
+        run: tools/nish/pack.sh "$RUNNER_TEMP/engine/nish-engine.tar.gz" "${{ needs.engine.outputs.version }}"
+      - name: Install what proot needs, and a browser
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libtalloc-dev
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q playwright
+          /tmp/venv/bin/playwright install --with-deps chromium > /dev/null
+      - name: Set up, sign in and start the engine as the phone does
+        run: |
+          export PATH=/tmp/venv/bin:$PATH
+          NISH_SCREENS=all tools/nish/test-linux.sh /tmp/nish-linux
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: linux-test
+          path: |
+            /tmp/nish-linux/*.log
+            /tmp/nish-linux/shots/
+      # a branch of pictures only, one commit: screens of this throwaway test install, nothing of anyone's
+      - name: Put the pictures on ui-shots
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/nish-linux/shots || exit 0
+          [ -n "$(ls)" ] || exit 0
+          git init -q -b ui-shots
+          git -c user.name=nish-ci -c user.email=ci@users.noreply.github.com add -A
+          git -c user.name=nish-ci -c user.email=ci@users.noreply.github.com commit -qm "screens of $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" ui-shots

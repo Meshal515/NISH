@@ -1,3 +1,7 @@
+import { NishDrawer } from "./nish/Drawer";
+import { isArabic } from "./nish/text";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+import { NishBottomNav } from "./nish/BottomNav";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
 import * as Schema from "effect/Schema";
@@ -69,6 +73,12 @@ import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
+
+/** A phone gets NISH's own side panel; wider screens keep the thread list. */
+function NishSidebarContent({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
+  const { isMobile } = useSidebar();
+  return isMobile ? <NishDrawer /> : <ThreadSidebar routeReveal={routeReveal} />;
+}
 
 function subscribeToViewportWidth(onChange: () => void): () => void {
   window.addEventListener("resize", onChange);
@@ -428,6 +438,8 @@ export function AppSidebarLayout({
 }) {
   const gt = useGT();
   const sidebarArea = workspaceAreaProps("sidebar", 0, gt`Threads`);
+  // in Arabic the sidebar sits where reading starts
+  const nishPhoneSide = isArabic ? "right" : "left";
   const [sidebarRouteReveal] = useState<SidebarRouteReveal>(() => ({
     observedKey: null,
     pendingKey: null,
@@ -485,7 +497,7 @@ export function AppSidebarLayout({
           <>
             <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />
             <Sidebar
-              side="left"
+              side={nishPhoneSide}
               collapsible="offcanvas"
               data-app-sidebar=""
               {...sidebarArea}
@@ -503,12 +515,13 @@ export function AppSidebarLayout({
               }}
               style={windowControlsInsetStyle}
             >
-              <ThreadSidebar routeReveal={sidebarRouteReveal} />
+              <NishSidebarContent routeReveal={sidebarRouteReveal} />
               <SidebarRail onDoubleClick={resetSidebarWidth} />
             </Sidebar>
           </>
         ) : null}
         {children}
+        {showSidebar ? <NishBottomNav /> : null}
         <BackgroundThreadAnnouncer />
         <SidebarControl showSidebar={showSidebar} />
         {isElectron ? <HistorySwipeNavigation /> : null}

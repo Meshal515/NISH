@@ -1,6 +1,9 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
+import { NishIcon } from "../nish/icons";
+import { isArabic } from "../nish/text";
 import type { DraftId } from "~/composerDraftStore";
 import { useComposerDraftStore } from "~/composerDraftStore";
+import { NishHomeCards } from "../nish/HomeCards";
 import {
   resolveEnvironmentMachineKind,
   type EnvironmentId,
@@ -11,7 +14,7 @@ import {
 import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { T, useGT } from "gt-react";
-import { FolderPlusIcon, FolderGit2Icon, ChevronDownIcon } from "lucide-react";
+import { FolderPlusIcon, ListTreeIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { useRef, useState } from "react";
 
@@ -39,7 +42,7 @@ import {
   type SidebarProjectPickerEntry,
   type SidebarProjectSnapshot,
 } from "~/sidebarProjectGrouping";
-import { useProjects, useVisibleThreadShells } from "~/state/entities";
+import { useProjects } from "~/state/entities";
 import { useEnvironments, usePrimaryEnvironmentId } from "~/state/environments";
 import { ProjectEnvironmentBadge } from "../ProjectEnvironmentBadge";
 import { ProjectFavicon } from "../ProjectFavicon";
@@ -58,12 +61,6 @@ import { Tooltip, TooltipPopup, TooltipScrollDismissArea, TooltipTrigger } from 
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { InlineButton } from "../ui/button";
 import { DraftProjectName } from "./DraftProjectName";
-import { useNavigate } from "@tanstack/react-router";
-import { buildThreadRouteParams } from "../../threadRoutes";
-import { NishMark } from "../nish/NishMark";
-import { DraftWorkspace } from "../nish/Surfaces";
-import { recentForProject } from "../nish/recent";
-import { useNishText } from "../nish/text";
 import { TriageDraftHero } from "./TriageDraftHero";
 
 const ADD_PROJECT_VALUE = "add-project";
@@ -86,9 +83,7 @@ export function DraftHeroHeadline({
   activeProjectRef,
   activeProjectTitle,
 }: DraftHeroHeadlineProps) {
-  const { t } = useNishText();
-  const navigate = useNavigate();
-  const visible = useVisibleThreadShells(activeProjectRef !== null);
+  const gt = useGT();
   const projects = useProjects();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
   const { environments } = useEnvironments();
@@ -214,8 +209,7 @@ export function DraftHeroHeadline({
       onClick={openAddProject}
       className="pointer-events-auto inline min-w-0 max-w-full cursor-pointer border-muted-foreground/35 border-b border-dotted text-muted-foreground/60 transition-colors hover:border-muted-foreground/60 hover:text-muted-foreground/80 focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
-      <FolderPlusIcon aria-hidden />
-      {t.add}
+      <DraftProjectName value={resolvedProjectTitle ?? gt`Add a project`} singleLine />
     </button>
   );
 
@@ -238,7 +232,7 @@ export function DraftHeroHeadline({
             />
           }
         >
-          {t.scratch}
+          <T>or start without a project</T>
         </TooltipTrigger>
         {noProjectShortcut ? <TooltipPopup side="bottom">{noProjectShortcut}</TooltipPopup> : null}
       </Tooltip>
@@ -256,24 +250,38 @@ export function DraftHeroHeadline({
     );
   }
 
-  const threads = recentForProject(visible, activeProjectRef, Date.now());
   return (
-    <DraftWorkspace
-      t={t}
-      mark={<NishMark aria-hidden />}
-      project={projectSelector}
-      scratch={orStartWithoutProject}
-      group={sendsToGroup ? groupName : null}
-      recent={threads.map((thread) => ({
-        key: thread.id,
-        title: thread.title.trim() || t.newThread,
-        status: thread.hasPendingApprovals ? "review" : thread.hasPendingUserInput ? "answer" : "recent",
-        onOpen: () => void navigate({
-          to: "/$environmentId/$threadId",
-          params: buildThreadRouteParams({ environmentId: thread.environmentId, threadId: thread.id }),
-        }),
-      }))}
-    />
+    <div data-nish-home className="mx-auto flex w-full max-w-5xl flex-col items-center">
+      {/* Figma 04: one short question; the project sits under it. */}
+      <h1 className="w-full text-center text-[22px] font-medium text-foreground">
+        {isArabic ? "ماذا نبني اليوم؟" : "What are we building today?"}
+      </h1>
+      {isScratchDraft ? null : (
+        <div
+          data-nish-project-row
+          className="mt-3 flex max-w-full items-center justify-center gap-1.5 text-sm text-muted-foreground"
+        >
+          <NishIcon name="folder" className="size-4 shrink-0 sm:hidden" />
+          {canChooseProject || hasResolvedProject ? (
+            projectSelector
+          ) : (
+            <T>Add a project to start</T>
+          )}
+        </div>
+      )}
+      {scratchWorkspaceRoot === null ? null : (
+        <p className="mt-2 flex h-6 w-full items-center justify-center text-sm">
+          {isScratchDraft ? projectSelector : orStartWithoutProject}
+        </p>
+      )}
+      {groupName === null || !sendsToGroup ? null : (
+        <p className="mt-2 flex max-w-full items-center justify-center gap-1.5 text-muted-foreground text-sm">
+          <ListTreeIcon aria-hidden className="size-4 shrink-0" />
+          <span className="min-w-0 truncate">{gt`In group ${{ name: groupName }}`}</span>
+        </p>
+      )}
+      <NishHomeCards draftId={draftId} />
+    </div>
   );
 }
 
@@ -305,8 +313,11 @@ function DraftHeroProjectPicker({
   readonly onOpenAddProject: () => void;
 }) {
   const gt = useGT();
-  const { t } = useNishText();
-  const triggerLabel = isScratchDraft ? t.noProject : (resolvedProjectTitle ?? t.pick);
+  const triggerLabel = isScratchDraft
+    ? isArabic
+      ? "بدون مشروع"
+      : gt`No project`
+    : (resolvedProjectTitle ?? (isArabic ? "اختر مشروعاً" : gt`Choose a project`));
   const [pickerOpen, setPickerOpen] = useState(false);
   const [popupMounted, setPopupMounted] = useState(false);
   const hasPopupContent = pickerOpen || popupMounted;
@@ -426,9 +437,7 @@ function DraftHeroProjectPicker({
             />
           }
         >
-          <FolderGit2Icon aria-hidden />
           <DraftProjectName value={triggerLabel} singleLine />
-          <ChevronDownIcon aria-hidden />
         </TooltipTrigger>
         {resolvedProjectTitle && !isScratchDraft ? (
           <TooltipPopup side="top" dir={textDirection(resolvedProjectTitle)}>

@@ -1,4 +1,8 @@
 import { copySnapshot } from "./copySnapshot";
+import { NishPlusButton, openAttachSource } from "../nish/PlusSheet";
+import { NishPlanToggle } from "../nish/ChatPlanToggle";
+import { isArabic } from "../nish/text";
+import { hasPhoneMic, NishMicButton } from "../nish/MicButton";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
 import { insertAttachmentReferencesForDraft } from "./composerAttachmentReferences";
@@ -318,6 +322,7 @@ import {
   resolveProviderSkillsForCwd,
   resolveProviderSlashCommandsForCwd,
 } from "@t3tools/client-runtime/providerSkills";
+import { isElectron } from "../../env";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { Kbd } from "../ui/kbd";
 import { useSoftwareKeyboardOpen } from "../../hooks/useSoftwareKeyboardOpen";
@@ -349,6 +354,7 @@ import { type QueuedMessageStashMove, useComposerStash } from "./useComposerStas
 import { useComposerContextImport } from "./useComposerContextImport";
 import {
   type LocalFilePathFallbackEntry,
+  isLongForPhone,
   useComposerAttachmentIntake,
 } from "./useComposerAttachmentIntake";
 import { isQueuedFileAttachment, isQueuedImageAttachment } from "./queuedMessageEdit";
@@ -2416,6 +2422,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     </div>
   ) : null;
   const speechDownload = speechInput.state.phase === "idle" ? (speechInput.download ?? null) : null;
+  const appendDictation = (words: string) => {
+    const base = readComposerSnapshot().value;
+    const text = base && !/\s$/.test(base) ? `${base} ${words}` : `${base}${words}`;
+    const applied = applyPromptReplacement(0, base.length, text, {
+      expectedText: base,
+      focusEditorAfterReplace: false,
+    });
+    if (applied) {
+      setComposerCursor(collapseExpandedComposerCursor(text, text.length, isLiteralPendingAnswer));
+    }
+  };
   const speechControls =
     // Another draft's recording dims this mic in place, so the footer keeps its width.
     speechInput.available || speechDownload || speechInput.busyElsewhere ? (
@@ -2442,6 +2459,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           onSkipPostProcessing={() => speechInput.skipPostProcessing()}
         />
       </>
+    ) : hasPhoneMic() ? (
+      <NishMicButton
+        key={composerDraftTargetKey}
+        disabled={dictationDisabled}
+        onText={appendDictation}
+      />
     ) : null;
 
   const resolveActiveComposerTrigger = (): {
@@ -3806,6 +3829,22 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   // The editor is memoized; fresh closures here re-render it on every parent
   // render, which during a stream is every delta.
   const onComposerPasteStable = useStableCallback(onComposerPaste);
+  // A phone keyboard's clipboard types the text in without ever firing "paste".
+  const foldTypedText = useStableCallback((event: InputEvent) => {
+    if (!["insertText", "insertReplacementText", "insertFromPaste"].includes(event.inputType)) return;
+    const text = event.data ?? event.dataTransfer?.getData("text/plain") ?? "";
+    if (!isLongForPhone(text)) return;
+    if (!(event.target instanceof Element) || !event.target.closest("[contenteditable=true]")) return;
+    if (!foldPastedText(text, false)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  useEffect(() => {
+    const form = composerFormRef.current;
+    if (!form) return;
+    form.addEventListener("beforeinput", foldTypedText, true);
+    return () => form.removeEventListener("beforeinput", foldTypedText, true);
+  });
   const insertContextReferencesAtCaret = (
     references: ReadonlyArray<ComposerContextReference>,
   ): boolean =>
@@ -4427,12 +4466,26 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         onRemoveFile={removeComposerFileFromDraft}
       />
     ) : null;
-  const composerAttachButton = showComposerAttachAction ? (
+  const composerAttachButton = !showComposerAttachAction ? null : isMobileViewport &&
+    !isElectron ? (
+    <NishPlusButton
+      onAttach={(source) => openAttachSource(composerAttachInputRef.current, source)}
+      planTarget={
+        selectedProviderEntry?.snapshot.showInteractionModeToggle === false
+          ? null
+          : composerDraftTarget
+      }
+      threadMode={activeThread?.interactionMode}
+      onInsert={(text) =>
+        insertComposerTextStable(text, "end", { ensureLeadingBoundary: true })
+      }
+    />
+  ) : (
     <ComposerAttachButton
       onOpenPicker={() => composerAttachInputRef.current?.click()}
       onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
     />
-  ) : null;
+  );
   // Resolved outside the footer's JSX: inline, the prompt becomes a dependency of the whole footer and every typed character rebuilds it.
   const alternateSendShortcutLabel = shortcutLabelForCommand(
     keybindings,
@@ -4615,7 +4668,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       {offeredPromptSuggestion}
                     </span>
                   ) : (
-                    gt`Ask anything...`
+                    (isArabic ? "اكتب لـ NISH" : gt`Message NISH`)
                   )}
                 </button>
                 {collapsedComposerImagePreviews}
@@ -4829,7 +4882,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                               ? gt`Choose a project above to start a thread`
                               : showProviderUnavailable
                                 ? gt`Enable a provider in Settings to send a message`
-                                : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER))
+                                : (offeredPromptSuggestion ??
+                                  (isArabic ? "اكتب لـ NISH" : m(DEFAULT_COMPOSER_PLACEHOLDER)))
                       }
                       placeholderSuffix={
                         offeredPromptSuggestion !== null ? (
@@ -4916,7 +4970,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     "hidden sm:flex",
                 )}
               >
-                {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
+                {composerAttachButton ? <div className="me-1">{composerAttachButton}</div> : null}
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"
@@ -4929,8 +4983,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     ref={attachExpandedComposerControls}
                     data-chat-composer-controls="footer"
                     data-chat-composer-footer-controls="true"
-                    className={cn("relative flex min-w-0 flex-1 items-center justify-end gap-0.5")}
+                    className={cn(
+                      "relative flex min-w-0 flex-1 items-center justify-end gap-0.5",
+                      isMobileViewport && !isElectron && "justify-start gap-1",
+                    )}
                   >
+                    {selectedProviderEntry?.snapshot.showInteractionModeToggle === false ? null : (
+                      <NishPlanToggle
+                        target={composerDraftTarget}
+                        threadMode={activeThread?.interactionMode}
+                      />
+                    )}
                     {composerControls}
                   </div>
                   <ComposerFooterPrimaryActions

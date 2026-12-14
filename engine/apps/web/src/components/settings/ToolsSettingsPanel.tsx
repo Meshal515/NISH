@@ -35,6 +35,7 @@ import { useMcpSignInDialog } from "../chat/McpSignInDialog";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { ManagedControl } from "../ManagedPolicy";
 import { McpServerIcon } from "../McpServerIcon";
+import { McpQuickConnect } from "../nish/quickConnect";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -80,7 +81,12 @@ const SUBGRID_ROW =
  * Settings → Tools: the environment's own MCP servers, which every agent there gets, the sign-ins
  * T3 holds for them, and the servers agents load from their own configs, ready to add.
  */
-export function ToolsSettingsPanel() {
+export function ToolsSettingsPanel(props: {
+  /** A server just added elsewhere (the Extensions store) whose sign-in starts on arrival. */
+  readonly signInFirst?: string | null;
+  /** The store lives on its own page in NISH; this panel then only manages what's added. */
+  readonly hideStore?: boolean;
+} = {}) {
   const gt = useGT();
   const { environment } = useSettingsScope();
   if (environment === null) {
@@ -93,11 +99,24 @@ export function ToolsSettingsPanel() {
     );
   }
   return (
-    <ToolsSections key={environment.environmentId} environmentId={environment.environmentId} />
+    <ToolsSections
+      key={environment.environmentId}
+      environmentId={environment.environmentId}
+      signInFirst={props.signInFirst ?? null}
+      hideStore={props.hideStore ?? false}
+    />
   );
 }
 
-function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentId }) {
+function ToolsSections({
+  environmentId,
+  signInFirst,
+  hideStore,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly signInFirst: string | null;
+  readonly hideStore: boolean;
+}) {
   const gt = useGT();
   const { scope, groups } = useSettingsScope();
   const navigate = useNavigate();
@@ -133,7 +152,7 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
   const configs = settings?.mcpServers ?? {};
   const names = new Set(Object.keys(configs));
   // A server just added at an address signs in as soon as its row shows it offers one.
-  const [signInNext, setSignInNext] = useState<string | null>(null);
+  const [signInNext, setSignInNext] = useState<string | null>(signInFirst);
   const servers = useMcpServerDialog({
     environmentId,
     names,
@@ -257,6 +276,19 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
             },
           )}
         </SettingsSection>
+      ) : null}
+      {canManage && settings && !hideStore ? (
+        <McpQuickConnect
+          environmentId={environmentId}
+          configs={configs}
+          gatewayOn={settings.mcpGatewayEnabled}
+          disabled={
+            !canEdit ||
+            addLockedReason !== undefined ||
+            (!settings.mcpGatewayEnabled && isManagedSettingPath(policy, "mcpGatewayEnabled"))
+          }
+          onAdded={setSignInNext}
+        />
       ) : null}
       <SettingsSection
         id="mcp-servers"

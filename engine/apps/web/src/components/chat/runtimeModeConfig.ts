@@ -16,6 +16,7 @@ import {
   ShieldCheckIcon,
   ShieldOffIcon,
 } from "lucide-react";
+import { isArabic } from "../nish/text";
 
 export const runtimeModeConfig: Record<
   RuntimeMode,
@@ -42,6 +43,13 @@ export const runtimeModeConfig: Record<
     // An open lock reads like a closed one at small sizes; a crossed shield does not.
     icon: ShieldOffIcon,
   },
+};
+
+const ARABIC_MODES: Record<RuntimeMode, { label: string; description: string }> = {
+  "approval-required": { label: "يسأل قبل التنفيذ", description: "يسألك قبل الأوامر وتعديل الملفات" },
+  "auto-accept-edits": { label: "يقبل التعديلات", description: "يعدّل الملفات ويسأل عن الباقي" },
+  auto: { label: "تلقائي", description: "المزود يوافق على الروتيني" },
+  "full-access": { label: "صلاحية كاملة", description: "أوامر وتعديلات بدون سؤال" },
 };
 
 export const runtimeModeOptions = Object.keys(runtimeModeConfig) as RuntimeMode[];
@@ -109,11 +117,13 @@ export function resolveRuntimeModeOption(
   disabledReason?: string;
 } {
   const config = runtimeModeConfig[mode];
+  // NISH's own Arabic: the app's catalogs have none.
+  const arabic = isArabic ? ARABIC_MODES[mode] : null;
   return {
     mode,
     ...config,
-    label: resolve(config.label),
-    description: resolve(config.description),
+    label: arabic?.label ?? resolve(config.label),
+    description: arabic?.description ?? resolve(config.description),
   };
 }
 

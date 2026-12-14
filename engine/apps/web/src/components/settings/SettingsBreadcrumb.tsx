@@ -20,6 +20,16 @@ function settingsBreadcrumbLabel(pathname: string): string | null {
   return SETTINGS_BREADCRUMB_LABELS[normalizedPathname] ?? null;
 }
 
+/** The phone's header: where you are, without the trail that got you there. */
+export function SettingsSectionTitle({ pathname }: { pathname: string }) {
+  const m = useMessages();
+  return (
+    <h1 className="truncate text-xl font-semibold">
+      {m(settingsBreadcrumbLabel(pathname) ?? SETTINGS_LABEL)}
+    </h1>
+  );
+}
+
 export function SettingsBreadcrumb({ pathname }: { pathname: string }) {
   const gt = useGT();
   const m = useMessages();

@@ -1,0 +1,625 @@
+import { useAtomValue } from "@effect/atom-react";
+import { useNavigate } from "@tanstack/react-router";
+import { selectableProviderOptionChoices, isReasoningSelect } from "@t3tools/client-runtime/model-traits";
+import type {
+  EnvironmentId,
+  ProviderDriverKind,
+  ProviderInstanceId,
+  RuntimeMode,
+} from "@t3tools/contracts";
+import { CheckIcon } from "lucide-react";
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+import { usePersistEnvironmentProviderInstanceMutation } from "../../hooks/useSettings";
+import type { AppModelOption } from "../../modelSelection";
+import type { ProviderInstanceEntry } from "../../providerInstances";
+import { serverEnvironment } from "../../state/server";
+import { useComposerMenuProps } from "../chat/composerEventScope";
+import type { RuntimeModeOption } from "../chat/ComposerFooterControls";
+import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
+import { useTraitsSelection, type TraitsSelectionInput } from "../chat/TraitsPicker";
+import { paintTrack, type TrackState } from "./spaceTrack";
+import { accountFamily, FAMILY } from "./family";
+import { isArabic, nishDir } from "./text";
+import { shellText as t } from "./textShell";
+
+const COLORS = [
+  "#ff8a65",
+  "#64b5f6",
+  "#b39ddb",
+  "#81c784",
+  "#ffd54f",
+  "#f06292",
+  "#4dd0e1",
+  "#aed581",
+];
+const SHOWN = 5;
+
+const buzz = (pattern: number | number[]) => {
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {
+    // no haptics here
+  }
+};
+
+/** What is left of the account's shortest window, or null when the provider does not say. */
+function remaining(entry: ProviderInstanceEntry): number | null {
+  const windows = entry.snapshot.usageLimits?.windows ?? [];
+  const window = windows.find((item) => item.kind === "session") ?? windows[0];
+  return window ? Math.round(100 - window.usedPercent) : null;
+}
+
+interface Props {
+  readonly onClose: () => void;
+  readonly environmentId: EnvironmentId;
+  readonly entries: ReadonlyArray<ProviderInstanceEntry>;
+  readonly modelsByInstance: ReadonlyMap<ProviderInstanceId, ReadonlyArray<AppModelOption>>;
+  readonly activeInstanceId: ProviderInstanceId;
+  readonly model: string;
+  readonly lockedProvider: ProviderDriverKind | null;
+  readonly lockedContinuationGroupKey: string | null;
+  readonly disabledReason?: (instanceId: ProviderInstanceId, model: string) => string | null;
+  readonly onPick: (instanceId: ProviderInstanceId, model: string) => void;
+  readonly traits: TraitsSelectionInput | null;
+  readonly runtimeMode: RuntimeMode;
+  readonly runtimeModeOptions: ReadonlyArray<RuntimeModeOption>;
+  readonly onRuntimeModeChange: (mode: RuntimeMode) => void;
+}
+
+/** The phone's model picker, rising from the composer: account, model, thinking, modes. */
+export function NishModelSheet(props: Props) {
+  const navigate = useNavigate();
+  const layer = useComposerMenuProps();
+  const [all, setAll] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [access, setAccess] = useState(false);
+  const rail = useRef<HTMLDivElement>(null);
+
+  const accounts = props.entries.filter(
+    (entry) =>
+      entry.enabled &&
+      entry.isAvailable &&
+      (props.modelsByInstance.get(entry.instanceId)?.length ?? 0) > 0 &&
+      (props.lockedProvider === null ||
+        (entry.driverKind === props.lockedProvider &&
+          (props.lockedContinuationGroupKey === null ||
+            entry.continuationGroupKey === props.lockedContinuationGroupKey))),
+  );
+  const active = accounts.find((entry) => entry.instanceId === props.activeInstanceId) ?? null;
+  const colour = (entry: ProviderInstanceEntry) =>
+    entry.accentColor ?? COLORS[Math.max(0, accounts.indexOf(entry)) % COLORS.length]!;
+  const models = props.modelsByInstance.get(props.activeInstanceId) ?? [];
+  const chosen = models.findIndex((item) => item.slug === props.model);
+  const listed =
+    all || models.length <= SHOWN + 1
+      ? models
+      : chosen >= SHOWN
+        ? [...models.slice(0, SHOWN - 1), models[chosen]!]
+        : models.slice(0, SHOWN);
+
+  const close = useEffectEvent(props.onClose);
+  useEffect(() => {
+    rail.current?.querySelector("[aria-pressed=true]")?.scrollIntoView({
+      block: "nearest",
+      inline: "center",
+    });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const pickAccount = (entry: ProviderInstanceEntry) => {
+    const theirs = props.modelsByInstance.get(entry.instanceId) ?? [];
+    const next = theirs.find((item) => item.slug === props.model) ?? theirs[0];
+    if (!next || props.disabledReason?.(entry.instanceId, next.slug)) return;
+    buzz(8);
+    setEditing(false);
+    setAll(false);
+    props.onPick(entry.instanceId, next.slug);
+  };
+
+  return createPortal(
+    <div {...layer} dir={nishDir} className="fixed inset-0 z-[80]">
+      <button
+        type="button"
+        aria-label={t.back}
+        onClick={props.onClose}
+        className="absolute inset-0 bg-black/45 duration-200 animate-in fade-in motion-reduce:animate-none"
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.modelTitle}
+        className="nish-model-sheet absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-popover px-4 pt-2 pb-[max(env(safe-area-inset-bottom),1rem)] text-popover-foreground duration-300 ease-out animate-in slide-in-from-bottom [scrollbar-width:none] motion-reduce:animate-none"
+      >
+        <div aria-hidden className="mx-auto mb-2 h-1 w-9 rounded-full bg-foreground/15" />
+
+        <Section title={isArabic ? "الحساب" : "Account"}>
+          <div ref={rail} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+            {accounts.map((entry) => {
+              const left = remaining(entry);
+              const on = entry.instanceId === props.activeInstanceId;
+              return (
+                <button
+                  key={entry.instanceId}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => pickAccount(entry)}
+                  className="nish-account flex h-14 min-w-[8.5rem] shrink-0 items-center gap-2.5 rounded-2xl px-3 text-start outline-none transition-[background-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-foreground/30"
+                >
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)]">
+                    <ProviderInstanceIcon
+                      driverKind={entry.driverKind}
+                      displayName={entry.displayName}
+                      showBadge={false}
+                      iconClassName="size-4"
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span dir="auto" className="block truncate text-[14px] font-medium text-foreground">
+                      {entry.displayName}
+                    </span>
+                    {left === null ? (
+                      <span className="block text-[11px] text-muted-foreground">{accountName(entry)}</span>
+                    ) : (
+                      <span className="mt-1 flex items-center gap-1.5">
+                        <span className="h-1 w-12 overflow-hidden rounded-full bg-foreground/10">
+                          <span
+                            className={`block h-full rounded-full ${left < 20 ? "bg-warning" : "bg-foreground/60"}`}
+                            style={{ width: `${Math.max(2, left)}%` }}
+                          />
+                        </span>
+                        <span className="text-[11px] text-muted-foreground tabular-nums">{left}%</span>
+                      </span>
+                    )}
+                  </span>
+                  {on ? <CheckIcon aria-hidden className="size-4 shrink-0 text-foreground" /> : null}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => {
+                props.onClose();
+                void navigate({ to: "/welcome" });
+              }}
+              className="flex h-14 shrink-0 items-center gap-2 rounded-2xl border border-dashed border-foreground/15 px-4 text-[13px] text-muted-foreground"
+            >
+              <span aria-hidden className="text-lg leading-none">+</span>
+              {t.addAccount}
+            </button>
+          </div>
+          {active ? (
+            <AccountLine
+              environmentId={props.environmentId}
+              entry={active}
+              editing={editing}
+              onEditing={setEditing}
+              colour={colour(active)}
+            />
+          ) : null}
+        </Section>
+
+        <Section title={t.modelTitle}>
+          <div className="nish-sheet-group overflow-hidden rounded-2xl">
+            {listed.map((item) => {
+              const on = item.slug === props.model;
+              const reason = props.disabledReason?.(props.activeInstanceId, item.slug) ?? null;
+              return (
+                <button
+                  key={item.slug}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={reason !== null}
+                  title={reason ?? undefined}
+                  onClick={() => {
+                    if (on) return;
+                    buzz(8);
+                    props.onPick(props.activeInstanceId, item.slug);
+                  }}
+                  className="flex h-12 w-full items-center justify-between gap-3 px-4 text-[15px] text-foreground/80 outline-none transition-colors duration-150 focus-visible:bg-foreground/5 disabled:opacity-40 aria-pressed:font-medium aria-pressed:text-foreground [&:not(:last-child)]:border-b [&:not(:last-child)]:border-foreground/[0.06]"
+                >
+                  <span dir="ltr" className="truncate">
+                    {item.name}
+                  </span>
+                  {on ? (
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-foreground text-background">
+                      <CheckIcon aria-hidden className="size-3" strokeWidth={3} />
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+          {models.length > listed.length || all ? (
+            <button
+              type="button"
+              onClick={() => setAll(!all)}
+              className="mt-1 h-9 px-1 text-[13px] text-muted-foreground"
+            >
+              {all ? t.fewerModels : `${t.allModels} (${models.length})`}
+            </button>
+          ) : null}
+        </Section>
+
+        {props.traits ? <Thinking traits={props.traits} /> : null}
+
+        <div className="nish-sheet-group mt-4 overflow-hidden rounded-2xl">
+          <button
+            type="button"
+            aria-expanded={access}
+            onClick={() => setAccess(!access)}
+            className="flex h-12 w-full items-center justify-between px-4 text-[14px]"
+          >
+            <span className="text-muted-foreground">{t.permissions}</span>
+            <span className="text-foreground">
+              {props.runtimeModeOptions.find((option) => option.mode === props.runtimeMode)?.label}
+            </span>
+          </button>
+          {access
+            ? props.runtimeModeOptions.map((option) => (
+                <button
+                  key={option.mode}
+                  type="button"
+                  aria-pressed={option.mode === props.runtimeMode}
+                  onClick={() => {
+                    buzz(8);
+                    props.onRuntimeModeChange(option.mode);
+                    setAccess(false);
+                  }}
+                  className="flex h-12 w-full items-center gap-3 border-t border-foreground/[0.06] px-4 text-start text-sm"
+                >
+                  <option.icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="flex-1">{option.label}</span>
+                  {option.mode === props.runtimeMode ? <CheckIcon aria-hidden className="size-4" /> : null}
+                </button>
+              ))
+            : null}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function Section(props: { readonly title: string; readonly end?: ReactNode; readonly children: ReactNode }) {
+  return (
+    <section className="pt-3">
+      <h3 className="mb-2 flex items-center justify-between px-1 text-[12px] font-medium tracking-wide text-muted-foreground">
+        <span>{props.title}</span>
+        {props.end}
+      </h3>
+      {props.children}
+    </section>
+  );
+}
+
+/** Which agent this account is, what it has left, and its name and colour. */
+function AccountLine(props: {
+  environmentId: EnvironmentId;
+  entry: ProviderInstanceEntry;
+  editing: boolean;
+  onEditing: (editing: boolean) => void;
+  colour: string;
+}) {
+  const config = useAtomValue(serverEnvironment.configValueAtom(props.environmentId));
+  const persist = usePersistEnvironmentProviderInstanceMutation(props.environmentId);
+  const left = remaining(props.entry);
+  const save = (change: { displayName?: string; accentColor?: string }) => {
+    if (!config) return;
+    const instance = config.settings.providerInstances[props.entry.instanceId] ?? {
+      driver: props.entry.driverKind,
+    };
+    void persist({
+      operation: "upsert",
+      instanceId: props.entry.instanceId,
+      instance: { ...instance, ...change },
+    });
+  };
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2 px-1 pt-1 text-xs text-muted-foreground">
+        <span className="min-w-0 truncate">
+          {accountName(props.entry)}
+          {left === null ? "" : ` · ${t.quotaLeft} ${left}%`}
+        </span>
+        <button
+          type="button"
+          aria-expanded={props.editing}
+          onClick={() => props.onEditing(!props.editing)}
+          className="h-8 shrink-0 px-1 text-foreground/80"
+        >
+          {t.nameAndColour}
+        </button>
+      </div>
+      {props.editing ? (
+        <div className="py-2.5">
+          <input
+            dir="auto"
+            maxLength={14}
+            defaultValue={props.entry.displayName}
+            aria-label={t.nameAndColour}
+            onBlur={(event) => {
+              const value = event.target.value.trim();
+              if (value && value !== props.entry.displayName) save({ displayName: value });
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
+            className="mb-2.5 w-full rounded-xl bg-[var(--nish-raised)] px-3 py-2.5 text-base outline-none"
+          />
+          <div className="flex justify-between">
+            {COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-label={c}
+                aria-pressed={props.colour === c}
+                onClick={() => save({ accentColor: c })}
+                className="size-7 rounded-full aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-popover"
+                style={{ background: c }}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+const LEVELS: Record<string, string> = {
+  minimal: "أدنى",
+  low: "خفيف",
+  medium: "متوسط",
+  high: "عالٍ",
+  xhigh: "عالٍ جداً",
+  max: "الأقصى",
+};
+
+function levelName(level: { readonly id: string; readonly label: string } | undefined): string {
+  if (!level) return "";
+  return (isArabic ? LEVELS[level.id] : undefined) ?? level.label;
+}
+
+function accountName(entry: ProviderInstanceEntry): string {
+  const family = accountFamily({ driver: entry.driverKind, instanceId: entry.instanceId, displayName: entry.displayName });
+  return family ? FAMILY[family].name : entry.displayName;
+}
+
+function Thinking(props: { traits: TraitsSelectionInput }) {
+  const traits = useTraitsSelection(props.traits);
+  if (traits.modelIsUnavailable) return null;
+  const selects = traits.selectDescriptors;
+  const toggles = traits.booleanDescriptors;
+  const effort = selects.find(isReasoningSelect) ?? null;
+  const levels = effort ? selectableProviderOptionChoices(effort) : [];
+  const ultrathinkOffered = effort?.options.some((option) => option.id === "ultrathink") ?? false;
+  const ultrathink = traits.ultrathinkPromptControlled;
+  const value = effort ? traits.selectValue(effort) : "";
+  const index = ultrathink
+    ? levels.length - 1
+    : Math.max(0, levels.findIndex((option) => option.id === value));
+  const fastToggle = toggles.find((item) => item.id === "fastMode") ?? null;
+  const ultracode = toggles.find((item) => item.id === "ultracode") ?? null;
+  const tier = selects.find((item) => item.id === "serviceTier") ?? null;
+  const others = selects.filter((item) => item !== effort && item !== tier);
+  const extras = toggles.filter((item) => item !== fastToggle && item !== ultracode);
+  const red = ultracode?.currentValue === true;
+  const tierValue = tier ? traits.selectValue(tier) : "";
+  const fast = fastToggle?.currentValue === true || /fast/i.test(tierValue);
+  const set = (i: number) => {
+    const next = levels[Math.max(0, Math.min(levels.length - 1, i))];
+    if (!effort || !next || next.id === value) return;
+    buzz(i === levels.length - 1 ? [18, 40, 28, 30, 70] : 8);
+    traits.changeSelect(effort, next.id);
+  };
+  // A "Fast" service tier is a mode like the Fast toggle: one switch, not a two-button choice.
+  const tierChoices = tier ? selectableProviderOptionChoices(tier) : [];
+  const tierFast = tierChoices.find((option) => /fast/i.test(option.id) || /fast/i.test(option.label)) ?? null;
+  const tierUsual = tierChoices.find((option) => option !== tierFast && option.isDefault) ??
+    tierChoices.find((option) => option !== tierFast) ?? null;
+  const tierAsMode = !fastToggle && tier !== null && tierFast !== null && tierUsual !== null && tierChoices.length === 2;
+  const modes: Array<{
+    id: string;
+    title: string;
+    hint: string;
+    on: boolean;
+    tone?: "fast" | "red";
+    flip: () => void;
+  }> = [];
+  if (fastToggle)
+    modes.push({
+      id: "fast",
+      title: t.fast,
+      hint: isArabic ? "ردود أسرع، وتستهلك حصتك أسرع." : "Quicker replies; uses your quota faster.",
+      on: fast,
+      tone: "fast",
+      flip: () => {
+        buzz(8);
+        traits.changeBoolean(fastToggle.id, !fast);
+      },
+    });
+  if (tierAsMode && tier && tierFast && tierUsual)
+    modes.push({
+      id: "tier-fast",
+      title: t.fast,
+      hint: isArabic ? "ردود أسرع، وتستهلك حصتك أسرع." : "Quicker replies; uses your quota faster.",
+      on: fast,
+      tone: "fast",
+      flip: () => {
+        buzz(8);
+        traits.changeSelect(tier, fast ? tierUsual.id : tierFast.id);
+      },
+    });
+  if (ultrathinkOffered && effort)
+    modes.push({
+      id: "ultrathink",
+      title: t.ultrathink,
+      hint: isArabic ? "أعلى تفكير لهذه الرسالة." : "The deepest thinking for this message.",
+      on: ultrathink,
+      flip: () => {
+        buzz(8);
+        const usual = levels.find((option) => option.isDefault) ?? levels[0];
+        traits.changeSelect(effort, ultrathink && usual ? usual.id : "ultrathink");
+      },
+    });
+  if (ultracode)
+    modes.push({
+      id: "ultracode",
+      title: t.ultracode,
+      hint: isArabic ? "ينظّم عمل الوكيل بخطوات ومراجعة. أبطأ وأدق." : "Plans, works and reviews in steps. Slower, more thorough.",
+      on: red,
+      tone: "red",
+      flip: () => {
+        buzz(red ? 8 : [18, 40, 28, 30, 70]);
+        traits.changeBoolean(ultracode.id, !red);
+      },
+    });
+  for (const item of extras)
+    modes.push({
+      id: item.id,
+      title: item.label,
+      hint: "",
+      on: item.currentValue === true,
+      flip: () => traits.changeBoolean(item.id, item.currentValue !== true),
+    });
+  return (
+    <>
+      {effort && levels.length > 1 ? (
+        <section className="pt-4">
+          <h3 className="mb-2 flex items-center justify-between px-1 text-[12px] font-medium tracking-wide text-muted-foreground">
+            <span>{t.thinking}</span>
+            <span dir="auto" className="text-[14px] font-semibold tracking-normal text-foreground">
+              {red ? t.ultracode : ultrathink ? t.ultrathink : levelName(levels[index])}
+            </span>
+          </h3>
+          <EffortTrack
+            label={t.thinking}
+            text={levelName(levels[index])}
+            state={{ count: levels.length, index, fast, red }}
+            onSet={set}
+          />
+        </section>
+      ) : null}
+
+      {modes.length > 0 ? (
+        <section className="pt-4">
+          <h3 className="mb-2 px-1 text-[12px] font-medium tracking-wide text-muted-foreground">
+            {isArabic ? "الأوضاع" : "Modes"}
+          </h3>
+          <div className="nish-sheet-group overflow-hidden rounded-2xl">
+            {modes.map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                role="switch"
+                aria-checked={mode.on}
+                onClick={mode.flip}
+                className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-start outline-none focus-visible:bg-foreground/5 [&:not(:last-child)]:border-b [&:not(:last-child)]:border-foreground/[0.06]"
+              >
+                <span className="min-w-0 flex-1">
+                  <span dir="auto" className="block text-[15px] text-foreground">
+                    {mode.title}
+                  </span>
+                  {mode.hint ? (
+                    <span className="block text-[12px] leading-4 text-muted-foreground">{mode.hint}</span>
+                  ) : null}
+                </span>
+                <span
+                  aria-hidden
+                  data-on={mode.on || undefined}
+                  data-tone={mode.tone}
+                  className="nish-toggle relative h-[26px] w-[44px] shrink-0 rounded-full transition-colors duration-200"
+                >
+                  <span className="nish-toggle-thumb absolute top-[3px] size-5 rounded-full bg-background shadow-sm transition-[inset-inline-start] duration-200" />
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {[...(tier && !tierAsMode ? [tier] : []), ...others].map((item) => {
+        const choices = selectableProviderOptionChoices(item);
+        if (choices.length < 2) return null;
+        return (
+          <section key={item.id} className="pt-4">
+            <h3 className="mb-2 px-1 text-[12px] font-medium tracking-wide text-muted-foreground">{item.label}</h3>
+            <div dir="ltr" role="radiogroup" aria-label={item.label} className="nish-segment flex rounded-[14px] p-1">
+              {choices.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={option.id === traits.selectValue(item)}
+                  onClick={() => {
+                    buzz(8);
+                    traits.changeSelect(item, option.id);
+                  }}
+                  className="h-9 min-w-0 flex-1 truncate rounded-[10px] px-2 text-[13px] text-muted-foreground outline-none transition-[background-color,color] duration-200 aria-checked:bg-background aria-checked:font-medium aria-checked:text-foreground aria-checked:shadow-sm focus-visible:ring-2 focus-visible:ring-foreground/30"
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </>
+  );
+}
+
+function EffortTrack(props: {
+  label: string;
+  text: string;
+  state: TrackState;
+  onSet: (index: number) => void;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const state = useRef(props.state);
+  const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const { count, index, fast, red } = props.state;
+  useEffect(() => {
+    state.current = { count, index, fast, red };
+  }, [count, index, fast, red]);
+  useEffect(() => {
+    if (!canvas.current) return;
+    return paintTrack(canvas.current, () => state.current, still);
+    // A still picture has to be painted again after every change.
+  }, [still, still ? `${count}.${index}.${fast}.${red}` : ""]);
+  const pick = (clientX: number) => {
+    const box = canvas.current?.getBoundingClientRect();
+    if (box) props.onSet(Math.floor(((box.right - clientX) / box.width) * count));
+  };
+  return (
+    <canvas
+      ref={canvas}
+      tabIndex={0}
+      role="slider"
+      aria-label={props.label}
+      aria-valuemin={0}
+      aria-valuemax={count - 1}
+      aria-valuenow={index}
+      aria-valuetext={props.text}
+      className="block h-14 w-full cursor-pointer touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        pick(event.clientX);
+      }}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) pick(event.clientX);
+      }}
+      onKeyDown={(event) => {
+        const step = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[event.key];
+        if (step) {
+          event.preventDefault();
+          props.onSet(index + step);
+        }
+      }}
+    />
+  );
+}

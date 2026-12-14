@@ -860,7 +860,7 @@ final class Tools {
      */
     private static final java.util.regex.Pattern SHELL_NO = java.util.regex.Pattern.compile(
             "(?:^|[\\s;&|(`])(?:/system/bin/)?(?:input|sendevent|monkey|uiautomator)(?:\\s|$)|cmd\\s+input"
-                    + "|app\\.buddy\\.assistant|enabled_accessibility_services|accessibility_enabled");
+                    + "|app\\.buddy\\.assistant|app\\.nish\\.hub|enabled_accessibility_services|accessibility_enabled");
 
     /**
      * Does a phone command of this chat ask first: the chat's own choice (its options, issue #101; a team member goes

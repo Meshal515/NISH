@@ -1,0 +1,2108 @@
+# English	العربية — merged into translations/ar.json by nish/engine/brand.mjs
+Set up your agents.	جهّز وكلاءك.
+Install, sign in, paste a code.	ثبّت، سجّل دخول، الصق الرمز.
+Set up all	جهّز الكل
+Agents	الوكلاء
+Not set up	غير مجهّز
+Set up	جهّز
+Not authenticated	غير مسجّل
+Sign in	سجّل دخول
+Add more agents	وكلاء أكثر
+Projects · after your first agent is ready	المشاريع تظهر بعد ما يجهز أول وكيل
+Start without an agent	ابدأ بدون وكيل
+Start	ابدأ
+Could not open the link	تعذّر فتح الرابط
+This link has no prompt.	هذا الرابط لا يحتوي طلباً.
+Usage	الاستهلاك
+All environments	كل البيئات
+All providers	كل المزوّدين
+Limits	الحدود
+Show agent usage?	تعرض استهلاك الوكلاء؟
+Session history and sign-in	سجل الجلسات وتسجيل الدخول
+Session history	سجل الجلسات
+Don't allow	لا تسمح
+Allow	اسمح
+Model prices	أسعار النماذج
+Cost	التكلفة
+Tokens	التوكنز
+Pull requests	طلبات الدمج
+Sort	ترتيب
+Filters	تصفية
+Views	العروض
+All	الكل
+No projects in this workspace	لا توجد مشاريع
+Add project	أضف مشروع
+Merge readiness	جاهزية الدمج
+Blocked on me	ينتظرني
+Recently updated	المحدّث مؤخرًا
+Newest shown	الأحدث
+Oldest shown	الأقدم
+Largest shown	الأكبر
+Smallest shown	الأصغر
+State	الحالة
+Open	مفتوح
+Involvement	دوري فيه
+Author	الكاتب
+Anyone	أي أحد
+Labels	الوسوم
+Any	أي شي
+Draft	مسودة
+Review	مراجعة
+Checks	الفحوصات
+Project	المشروع
+All projects	كل المشاريع
+Save current view…	احفظ العرض الحالي…
+Issues	المشكلات
+No trackers to read	لا توجد متتبّعات
+Newest	الأحدث
+Everyone	الجميع
+Assignee	المكلّف
+Workflows	سير العمل
+Workflows are off	سير العمل متوقف
+Source control	التحكم بالكود
+Worktrees	نسخ العمل
+Labs	تجارب
+Settings	الإعدادات
+General	عام
+Notifications	الإشعارات
+Thread notifications	إشعارات المحادثات
+Off	متوقف
+In-app notifications	إشعارات داخل التطبيق
+Sidebar	القائمة الجانبية
+Navigation entries	عناصر التنقل
+Project grouping	تجميع المشاريع
+Project order	ترتيب المشاريع
+Last user message	آخر رسالة منك
+Working section	قسم «قيد العمل»
+Confirmations	التأكيدات
+Unpin confirmation	تأكيد إلغاء التثبيت
+Archive confirmation	تأكيد الأرشفة
+Delete confirmation	تأكيد الحذف
+Terminal close confirmation	تأكيد إغلاق الطرفية
+Display	العرض
+Show usage consumed	اعرض المستهلك
+Language	اللغة
+Time format	صيغة الوقت
+System default	حسب الجهاز
+Notifications only	إشعار فقط
+Sound only	صوت فقط
+Notifications with sound	إشعار مع صوت
+Created at	تاريخ الإنشاء
+Manual	يدوي
+12-hour	12 ساعة
+24-hour	24 ساعة
+Appearance	المظهر
+Color scheme	وضع الألوان
+System	حسب الجهاز
+Light	فاتح
+Dark	داكن
+Themes	الثيمات
+Create theme	سوّ ثيم
+Add theme	أضف ثيم
+Interface	الواجهة
+Contrast	التباين
+Glass opacity	شفافية الزجاج
+Chat width	عرض المحادثة
+Comfortable	مريح
+HTML preview width	عرض معاينة HTML
+Match chat	مثل المحادثة
+Thread details	تفاصيل المحادثة
+Sidebar thread rows	سطور المحادثات بالقائمة
+Customize	خصّص
+Effort display	عرض مستوى الجهد
+Word	كلمة
+Render math	عرض المعادلات
+Advanced	متقدم
+Typography	الخطوط
+Interface font	خط الواجهة
+Everything outside code blocks and the terminal.	كل شي غير الكود والطرفية.
+Use	استخدم
+Monospace font	خط الكود
+Comfortable (default)	مريح (الافتراضي)
+Wide	عريض
+Full	كامل
+Match chat (default)	مثل المحادثة (الافتراضي)
+Show in thread details	يظهر في تفاصيل المحادثة
+Environment and worktree	البيئة ونسخة العمل
+Open in editor	افتح في المحرر
+Project scripts	سكربتات المشروع
+Branch and pull request	الفرع وطلب الدمج
+Git actions	أوامر Git
+Repositories	المستودعات
+Changes	التغييرات
+Servers	الخوادم
+Automations	الأتمتة
+Lineage	التسلسل
+Side chats	المحادثات الجانبية
+Agent tasks	مهام الوكلاء
+Usage limits	حدود الاستهلاك
+Context window	سعة السياق
+Machine load	ضغط الجهاز
+Reset to default	رجّع الافتراضي
+Choose what each thread row shows, and where.	اختر ما يظهر في كل سطر وموضعه.
+Preview	معاينة
+One environment	بيئة وحدة
+Multiple environments	عدة بيئات
+Randomize	عشوائي
+Working	قيد العمل
+Input	الإدخال
+Done	تم
+Approval	موافقة
+Waiting	ينتظر
+Failed	فشل
+Layout · drag items to move them	الترتيب · اسحب العناصر
+Spacer	فاصل
+Top	فوق
+Project icon	أيقونة المشروع
+Project name	اسم المشروع
+space	مسافة
+Time and status	الوقت والحالة
+Middle	وسط
+Thread title	عنوان المحادثة
+One line	سطر واحد
+Environment	البيئة
+Icon and name	أيقونة واسم
+Running terminals	طرفيات شغّالة
+Reset	إعادة ضبط
+Word (default)	كلمة (الافتراضي)
+Bars	أشرطة
+Chat	المحادثة
+Composer	صندوق الكتابة
+Rich text composer	كتابة منسّقة
+Show formatted Markdown as you type.	يعرض التنسيق وأنت تكتب.
+Send shortcut	اختصار الإرسال
+Resize image attachments	تصغير الصور المرفقة
+Follow-ups	المتابعات
+Follow-up behavior	سلوك المتابعة
+Steer	توجيه فوري
+Subagents and side chats	الوكلاء الفرعيون والمحادثات الجانبية
+Open subagents and side chats in	مكان فتحها
+Side panel	لوحة جانبية
+Activity	النشاط
+Tool calls in chat	أدوات الوكيل في المحادثة
+Show all	اعرض الكل
+Screen reader	قارئ الشاشة
+Screen reader announcements	إعلانات قارئ الشاشة
+Status only	الحالة فقط
+Screen reader window title	عنوان النافذة للقارئ
+Queue	في الانتظار
+Main view	العرض الرئيسي
+Hide successful	أخفِ الناجحة
+Hide all	أخفِ الكل
+Zen	هادئ
+Status and messages	الحالة والرسائل
+Everything	كل شي
+Threads	المحادثات
+New projects	المشاريع الجديدة
+Add project starts in	إضافة المشروع تبدأ من
+Clone into host folders	استنساخ داخل مجلدات المضيف
+New threads	المحادثات الجديدة
+Model	النموذج
+No providers available	لا يوجد مزوّد جاهز
+Fallback model	النموذج الاحتياطي
+Permissions	الصلاحيات
+Full access	وصول كامل
+Workspace	مساحة العمل
+Current checkout	النسخة الحالية
+Snooze	التأجيل
+Snooze options	خيارات التأجيل
+Today	اليوم
+This evening	الليلة
+Tomorrow	غداً
+Monday	الاثنين
+Next week	الأسبوع القادم
+Add option	أضف خيار
+Resume after usage limits	كمّل بعد انتهاء الحدود
+Snooze until limits reset	أجّل إلى تجدد الحدود
+Auto-settle	الإنهاء التلقائي
+Auto-settle merged threads	أنهِ المدموجة تلقائيًا
+Auto-settle inactive threads	أنهِ الخاملة تلقائيًا
+Days of inactivity before auto-settle	أيام الخمول قبل الإنهاء
+Keep threads with a PR	أبقِ المحادثات المرتبطة بطلب دمج
+Text generation	توليد النصوص
+Text generation model	نموذج توليد النصوص
+Unavailable	غير متاح
+Suggest next prompt	اقترح الرسالة التالية
+Inherits	يرث
+Default	الافتراضي
+Empty	فاضي
+Automatic	تلقائي
+Voice	الصوت
+Transcription	تحويل الكلام لنص
+Transcribe with	التحويل عبر
+Where your speech is turned into text.	المكان الذي يتحول فيه كلامك إلى نص.
+Not set	غير محدد
+Your dictionary	قاموسك
+Add	أضف
+Clean up transcripts	تنظيف النص
+Read aloud	القراءة بصوت
+Speech provider	مزوّد الصوت
+On an environment	على البيئة
+Cloud via	سحابي عبر
+On this device	على هذا الجهاز
+System voices	أصوات النظام
+Keybindings	اختصارات لوحة المفاتيح
+Add keybinding	أضف اختصار
+Navigation	التنقل
+When	متى
+Always	دائمًا
+Unassign	إلغاء التكليف
+About	عن التطبيق
+App	التطبيق
+Version	الإصدار
+Current version of the application.	الإصدار الحالي.
+Mobile app	تطبيق الجوال
+Welcome page	صفحة الترحيب
+Legal	قانوني
+Privacy policy	سياسة الخصوصية
+View policy	اعرض السياسة
+Open source licenses	تراخيص المصدر المفتوح
+View licenses	اعرض التراخيص
+Scan with your phone camera.	امسح بكاميرا الجوال.
+Providers	المزوّدون
+Add provider	أضف مزوّد
+Status	الحالة
+Display name	الاسم
+Usage access	الوصول للاستهلاك
+Reads its session history.	يقرأ سجل الجلسات.
+Setup	الإعداد
+Device that runs this provider.	الجهاز الذي يشغّل المزوّد.
+Runtime	التشغيل
+Installed.	مثبّت.
+Account	الحساب
+Provider default	افتراضي المزوّد
+Binary path	مسار البرنامج
+CODEX_HOME path	مسار CODEX_HOME
+Launch arguments	وسائط التشغيل
+Variables	المتغيرات
+Add variable	أضف متغير
+Models	النماذج
+Add custom model	أضف نموذج
+No models reported for this provider yet.	ما وصلت نماذج من هذا المزوّد.
+Usage providers	مصادر الاستهلاك
+Add hub	أضف مركز
+Add HTTP source	أضف مصدر HTTP
+No usage sources configured.	لا توجد مصادر استهلاك.
+Text generators	مولّدات النصوص
+Add generator	أضف مولّد
+No text generators yet	لا توجد مولّدات نصوص بعد
+Health check interval	فترة فحص الحالة
+Compact idle threads	ضغط المحادثات الخاملة
+When you return	عند رجوعك
+Add color	أضف لون
+ChatGPT account	حساب ChatGPT
+API key	مفتاح API
+Tools	الأدوات
+MCP servers	خوادم MCP
+Add server	أضف خادم
+No MCP servers	لا توجد خوادم MCP
+Found in your agents	موجودة عند وكلائك
+Projects	المشاريع
+Choose a project	اختر مشروع
+Import projects and their threads	استورد المشاريع ومحادثاتها
+Default actions	الأوامر الافتراضية
+No actions configured.	لا توجد أوامر.
+Add action	أضف أمر
+Source control & issues	التحكم بالكود والمشكلات
+Automatically pull	سحب تلقائي
+Remove agent credits when merging	احذف إشارات الوكيل عند الدمج
+Default merge method	طريقة الدمج
+Last selected	آخر اختيار
+Version Control	إدارة النسخ
+Available	متاح
+Coming Soon	قريبًا
+Source control providers	مزوّدو التحكم بالكود
+Not available on this server:	غير متاح على هذا الخادم:
+Available.	متاح.
+Issue trackers	متتبّعات المشكلات
+Commits & pull requests	الحفظ وطلبات الدمج
+Commit and pull request writing	صياغة الحفظ وطلب الدمج
+Repository conventions	أعراف المستودع
+Review guides (beta)	أدلة المراجعة (تجريبي)
+Creation	الإنشاء
+Worktree location	مكان نسخ العمل
+Start from remote	ابدأ من البعيد
+Branches	الفروع
+Worktree branch naming	تسمية الفروع
+Static prefix	بادئة ثابتة
+Branch prefix	بادئة الفرع
+Cleanup	التنظيف
+Delete worktrees with deleted threads	احذف نسخ المحادثات المحذوفة
+Delete merged worktrees	احذف النسخ المدموجة
+Delete inactive worktrees	احذف النسخ الخاملة
+Diffs & pull requests	الفروقات وطلبات الدمج
+Diffs	الفروقات
+Diff layout	تخطيط الفروقات
+Stacked	مكدّس
+Hide whitespace changes	أخفِ فروقات المسافات
+Default diff file state	حالة الملف الافتراضية
+Collapsed	مطوي
+Diff colors	ألوان الفروقات
+Red & green	أحمر وأخضر
+Split	جنبًا لجنب
+Expanded	مفتوح
+Red & green (default)	أحمر وأخضر (الافتراضي)
+Blue & orange	أزرق وبرتقالي
+Scheduled tasks	المهام المجدولة
+New task	مهمة جديدة
+No scheduled tasks yet	لا توجد مهام مجدولة بعد
+Start from an example	ابدأ من مثال
+Daily at 02:00	يوميًا 02:00
+Nightly dependency check	فحص ليلي للمكتبات
+Use template	استخدم القالب
+Weekdays at 09:30	أيام العمل 09:30
+Triage new issues	فرز المشكلات الجديدة
+Every 6 hours	كل 6 ساعات
+Watch flaky tests	مراقبة الاختبارات المتذبذبة
+How a run works	كيف تشتغل المهمة
+On schedule	حسب الموعد
+In its workspace	في مساحتها
+As a thread	كمحادثة
+Environments	البيئات
+Add environment	أضف بيئة
+No saved remote environments	لا توجد بيئات بعيدة محفوظة
+Linked environments	البيئات المربوطة
+Link	اربط
+No linked environments	لا توجد بيئات مربوطة
+Add Environment	أضف بيئة
+Pair another environment to this client.	اقرن بيئة ثانية بهذا الجهاز.
+Remote link	رابط بعيد
+Enter a backend host and pairing code.	أدخل العنوان ورمز الاقتران.
+Host	المضيف
+Pairing code	رمز الاقتران
+Address	العنوان
+What agents here may do there	ما يمكن للوكلاء هنا فعله هناك
+Supervised	بإشراف
+Ask before commands and file changes.	يسأل قبل الأوامر وتعديل الملفات.
+Cancel	إلغاء
+Devices	الأجهزة
+Use devices	استخدام الأجهزة
+Not installed	غير مثبّت
+Agents can use devices	الوكلاء يقدرون يستخدمون الأجهزة
+Device sources	مصادر الأجهزة
+Add source	أضف مصدر
+Local simulators	محاكيات محلية
+Device hub	مركز الأجهزة
+Running	يعمل
+Not running	متوقف
+Required	مطلوب
+Installed	مثبّت
+None	لا شي
+Update	تحديث
+Check versions	فحص الإصدارات
+Browser	المتصفح
+Agent access	صلاحية الوكيل
+Agent browser access	الوكيل يقدر يستخدم المتصفح
+Browsing	التصفح
+Browser profiles	ملفات المتصفح
+Add profile	أضف ملف
+Open links in	افتح الروابط في
+Your default browser	متصفحك الافتراضي
+Auto-show floating preview	اعرض المعاينة تلقائيًا
+Search engine	محرك البحث
+Recordings	التسجيلات
+Sharing & access	المشاركة والوصول
+Up to date	محدّث
+Network access	الوصول من الشبكة
+MCP URL	رابط MCP
+Copy	نسخ
+Preview tunnel	نفق المعاينة
+Authorized clients	الأجهزة المصرّح لها
+Use in another app (MCP)	استخدمه في تطبيق ثاني (MCP)
+Revoke others	ألغِ البقية
+Create link	أنشئ رابط
+Pin	تثبيت
+Icon	أيقونة
+Rename…	إعادة تسمية…
+Create pairing link	أنشئ رابط اقتران
+Client label (optional)	اسم الجهاز (اختياري)
+Limit what the paired client can do.	حدّد ما يمكن للجهاز المقترن فعله.
+Read only	قراءة فقط
+Standard	عادي
+View environment	عرض البيئة
+Operate tasks	تشغيل المهام
+Start, update, and stop tasks.	بدء المهام وتحديثها وإيقافها.
+Change environment settings	تغيير إعدادات البيئة
+Edit environment preferences and keybindings.	تعديل التفضيلات والاختصارات.
+Manage providers	إدارة المزوّدين
+Maintain environment	صيانة البيئة
+Control previews	التحكم بالمعاينات
+View diagnostics and usage	عرض التشخيص والاستهلاك
+View terminals	عرض الطرفيات
+Read existing terminal output and status.	قراءة مخرجات الطرفية وحالتها.
+Use terminals	استخدام الطرفيات
+Change source control	تغيير التحكم بالكود
+Maintenance	الصيانة
+Updates	التحديثات
+Provider update checks	فحص تحديثات المزوّدين
+Continue threads after restarts	كمّل المحادثات بعد إعادة التشغيل
+Background activity	النشاط بالخلفية
+Balanced	متوازن
+Keep awake while agents work	أبقِ الجهاز مستيقظاً أثناء عمل الوكلاء
+Artifacts and logs	الملفات والسجلات
+Delete old browser artifacts	احذف ملفات المتصفح القديمة
+Delete old rotated logs	احذف السجلات القديمة
+Delete now	احذف الآن
+Turn on a cleanup rule to use this.	فعّل قاعدة تنظيف أول.
+Last run	آخر تشغيل
+Diagnostics	التشخيص
+View diagnostics	عرض التشخيص
+Beta	تجريبي
+Boring sidebar (group by project)	قائمة مبسّطة (حسب المشروع)
+Thread groups	مجموعات المحادثات
+Guest links	روابط الضيوف
+Background compaction	الضغط بالخلفية
+MCP gateway	بوابة MCP
+Labs features are not stable	ميزات التجارب غير مستقرة
+Go back	رجوع
+I understand	فاهم
+Agent feedback	ملاحظات الوكيل
+Archive	الأرشيف
+No archived threads	لا توجد محادثات مؤرشفة
+Archive a thread	أرشف محادثة
+From its menu in the sidebar.	من قائمتها في الجانب.
+Settled threads	المحادثات المنتهية
+Cleared from Settled.	مسحتها من المنتهية.
+Third-party notices	تراخيص الأطراف الثالثة
+Server	الخادم
+Web	الويب
+Add an MCP server	أضف خادم MCP
+Every agent in this environment gets it.	كل وكيل في هذي البيئة يستخدمه.
+URL	الرابط
+Arguments, one per line	الوسائط، كل وحدة بسطر
+Environment variables	متغيرات البيئة
+Add words, separated by commas	أضف كلمات، وافصلها بفاصلة
+Add a project, and the pull requests from its repository appear here.	أضف مشروعاً، وتظهر هنا طلبات الدمج من مستودعه.
+Search pull requests, or label:bug	ابحث في طلبات الدمج
+Search issues	ابحث في المشاكل
+Add a project whose remote is on a supported tracker.	أضف مشروع مستودعه على خدمة تتبع مدعومة.
+Word wrap	التفاف السطور
+Linked issues	المشاكل المرتبطة
+Running subagents	الوكلاء الفرعيين الشغالين
+Quick question about the sidebar	سؤال سريع عن القائمة
+Add dynamic workflows to mobile	أضف سير العمل للجوال
+Pull request	طلب دمج
+Search models...	ابحث عن نموذج
+iPhone and iPad	آيفون وآيباد
+Shadow home path	مسار المجلد الظل
+Model preferences and custom models are saved on the selected environment and shared across connected devices.	تفضيلات النماذج تنحفظ على الجهاز المختار وتنتقل لأجهزتك المتصلة.
+Only available in the desktop app.	متوفر في تطبيق الكمبيوتر بس.
+Choose a project to manage its name, icon, checkouts and actions.	اختر مشروعاً لتعديل اسمه وأيقونته ونسخه وأوامره.
+Inherited by every project on this environment unless overridden.	تنطبق على كل المشاريع إلا لو غيرتها لمشروع.
+Add a Bitbucket token in Settings → Source control & issues.	أضف رمز Bitbucket من الإعدادات ← التحكم بالكود.
+Not connected. Add your personal API key to list its issues.	غير مربوط. أضف مفتاح API الخاص بك لعرض المشاكل.
+Not connected. Add your API token to list its issues.	غير مربوط. أضف رمز API الخاص بك لعرض المشاكل.
+Squash and merge	ضغط ودمج
+Rebase and merge	إعادة ترتيب ودمج
+Merge	دمج
+No prefix	بدون بادئة
+Custom instructions	تعليمات خاصة
+Semantic prefix	بادئة حسب النوع
+Open subagents, pull requests, and changes panels proactively	افتح لوحات الوكلاء والتغييرات تلقائيًا
+Rerun the flaky suite and report tests that failed twice.	أعد تشغيل الاختبارات المتذبذبة وأبلغ عمّا فشل مرتين.
+Update outdated dependencies and open a PR if tests pass.	حدّث المكتبات القديمة وافتح طلب دمج إذا نجحت الاختبارات.
+Label and summarize issues opened since yesterday.	صنف ولخص المشاكل المفتوحة من أمس.
+A task runs a prompt on a schedule, in a project checkout or a new worktree, and shows up in the sidebar as a thread when it runs.	تنفّذ المهمة طلبك في موعد محدد، في المشروع أو في نسخة عمل جديدة، وتظهر محادثةً في القائمة الجانبية عند تشغيلها.
+The task starts at its time as long as the environment is running.	تبدأ بموعدها إذا كان التطبيق شغال.
+It lands in the sidebar as a thread, like any other run.	تظهر في القائمة الجانبية مثل أي محادثة.
+A project checkout or a fresh worktree, with the model you chose.	في المشروع أو نسخة عمل جديدة، بالنموذج الذي تختاره.
+Click “Add environment” to pair another environment.	اضغط «إضافة بيئة» لربط جهاز آخر.
+Paste a full pairing URL here to fill both fields automatically.	الصق رابط الربط كامل ويتعبى الحقلين.
+From Sharing & access there, or t3 pair	من صفحة المشاركة في الجهاز الثاني
+Simulators and emulators installed on this environment's machine.	المحاكيات المثبتة على الجهاز.
+Machine over SSH	جهاز عبر SSH
+Browser recording frame rate	سرعة إطارات تسجيل المتصفح
+Show mouse presses in recordings	أظهر نقرات الماوس في التسجيل
+Show key presses in recordings	أظهر ضغطات المفاتيح في التسجيل
+Custom	مخصص
+Read threads, status, checkpoints, and configuration.	يقرأ المحادثات والحالة والإعدادات.
+Create terminals and send input to running shells.	يفتح الطرفية ويكتب فيها.
+Configure, install, sign in to, and update providers and usage sources.	يثبت المزودين ويسجل دخولهم ويحدثهم.
+Commit, push, manage branches and repositories, and change pull requests.	يحفظ ويرفع الكود ويدير الفروع وطلبات الدمج.
+e.g. Living room iPad	مثال: آيباد الصالة
+Update the server and control environment processes.	يحدث الخادم ويتحكم بالعمليات.
+Read process diagnostics, resource history, and usage totals.	يقرأ التشخيص واستهلاك الموارد.
+Generate a one-time link that another device can use to pair with this backend as an authorized client.	رابط لمرة وحدة يربط جهاز ثاني.
+Open browser previews and host browser automation.	يفتح المعاينة ويتحكم بالمتصفح.
+Terminal commands can read or change files within the server account’s permissions.	أوامر الطرفية تقدر تقرأ وتعدل الملفات.
+Battery saver	توفير البطارية
+Performance	الأداء
+Turn on only what you want to try. You can turn any of them off here later.	فعّل ما تريد تجربته فقط، ويمكنك إيقافه هنا لاحقاً.
+Everything in Labs is still being built. Features here can change, break, or go away in any update, and some act on your threads and machines.	ميزات تحت التطوير، ممكن تتغير أو تخرب.
+Threads you archive stay here and can be restored at any time.	تبقى المحادثات المؤرشفة هنا ويمكنك استعادتها متى شئت.
+What should we work on?	على ماذا نعمل؟
+Start without a project	ابدأ بدون مشروع
+Add a project, or start without one.	أضف مشروع، أو ابدأ بدونه.
+# Screens reachable on the phone: chat, thread menus, providers, settings, usage.
+Available once the thread's worktree is set up.	يتاح بعد تجهيز شجرة العمل للمحادثة.
+Conversation	المحادثة
+Could not send the app's message.	تعذر إرسال رسالة التطبيق.
+Failed to compact context.	تعذر ضغط السياق.
+Failed to interrupt the current turn.	تعذر إيقاف الرد الحالي.
+Messages from apps need a started thread.	رسائل التطبيقات تحتاج إلى محادثة بدأت.
+Messages loading	جارٍ تحميل الرسائل
+Open run	فتح التشغيل
+Preparing machine	جارٍ تجهيز الجهاز
+Return to the main window to start a side chat.	ارجع إلى النافذة الرئيسية لبدء محادثة جانبية.
+Rewinding conversation	جارٍ إرجاع المحادثة
+Sending feedback	جارٍ إرسال الملاحظات
+Side chats are not ready yet. Try again in a moment.	المحادثات الجانبية غير جاهزة بعد. حاول بعد قليل.
+Side chats cannot start side chats.	لا يمكن بدء محادثة جانبية من محادثة جانبية.
+Side chats start after the first message.	تبدأ المحادثات الجانبية بعد أول رسالة.
+Step of the workflow run	خطوة من سير العمل
+Subagent	وكيل فرعي
+Subagent threads cannot start side chats.	لا يمكن لمحادثات الوكلاء الفرعيين بدء محادثة جانبية.
+The attachment is unavailable.	المرفق غير متاح.
+The chat isn't ready to accept input right now.	المحادثة غير جاهزة لاستقبال الإدخال الآن.
+The composer is busy; try again once it is ready.	حقل الكتابة مشغول؛ حاول حين يجهز.
+The composer is not ready	حقل الكتابة غير جاهز
+The environment is not connected.	البيئة غير متصلة.
+This connection cannot change threads.	هذا الاتصال لا يملك صلاحية تغيير المحادثات.
+Try citing the selection after the connection or pending input is resolved.	حاول الاقتباس بعد الاتصال أو الرد على الطلب المعلق.
+Try replying after the connection or pending input is resolved.	حاول الرد بعد الاتصال أو الرد على الطلب المعلق.
+Unable to add to chat	تعذرت الإضافة إلى المحادثة
+Update this environment's T3 Code server to use side chats.	حدّث خادم البيئة لاستخدام المحادثات الجانبية.
+Workspace folder missing	مجلد المشروع مفقود
+cancelled	ملغى
+completed	مكتمل
+failed	فشل
+interrupted	متوقف
+pending	معلق
+queued	في الانتظار
+running	قيد التنفيذ
+server	الخادم
+starting	جارٍ البدء
+subagent	وكيل فرعي
+waiting	بانتظار
+Clipboard API is unavailable while copying branch name.	تعذر الوصول إلى الحافظة لنسخ اسم الفرع.
+Copy path	نسخ المسار
+Could not load older threads. Retry	تعذر تحميل المحادثات الأقدم. أعد المحاولة
+Could not turn thread into a project	تعذر تحويل المحادثة إلى مشروع
+Couldn't search thread messages	تعذر البحث في رسائل المحادثات
+Custom…	مخصص…
+Failed to archive thread	تعذرت أرشفة المحادثة
+Failed to copy branch	تعذر نسخ الفرع
+Failed to copy branch name to the clipboard.	تعذر نسخ اسم الفرع إلى الحافظة.
+Failed to copy path	تعذر نسخ المسار
+Failed to copy thread ID	تعذر نسخ معرّف المحادثة
+Failed to delete thread	تعذر حذف المحادثة
+Failed to delete threads	تعذر حذف المحادثات
+Failed to pin thread	تعذر تثبيت المحادثة
+Failed to rename thread	تعذرت إعادة تسمية المحادثة
+Failed to reorder active threads	تعذر ترتيب المحادثات النشطة
+Failed to reorder pinned threads	تعذر ترتيب المحادثات المثبتة
+Failed to settle thread	تعذر إنهاء المحادثة
+Failed to snooze thread	تعذر تأجيل المحادثة
+Failed to snooze threads	تعذر تأجيل المحادثات
+Failed to un-settle thread	تعذر التراجع عن إنهاء المحادثة
+Failed to unpin thread	تعذر إلغاء تثبيت المحادثة
+Failed to update the thread group	تعذر تحديث مجموعة المحادثات
+Failed to wake thread	تعذر تنبيه المحادثة
+No active threads in these projects	لا توجد محادثات نشطة في هذه المشاريع
+No threads in these projects yet	لا توجد محادثات في هذه المشاريع بعد
+Path unavailable	المسار غير متاح
+Searching thread messages…	جارٍ البحث في الرسائل…
+This connection cannot change one or more selected threads.	هذا الاتصال لا يملك صلاحية تغيير بعض المحادثات المحددة.
+This permanently clears conversation history for these threads.	سيُمسح سجل هذه المحادثات نهائياً.
+This permanently clears conversation history for this thread.	سيُمسح سجل هذه المحادثة نهائياً.
+This thread does not have a workspace path to copy.	لا يوجد لهذه المحادثة مسار لنسخه.
+Thread action unavailable	الإجراء غير متاح
+Thread archived, but navigation failed	أُرشفت المحادثة لكن تعذر الانتقال
+Thread search results	نتائج البحث
+Thread title cannot be empty	لا يمكن ترك العنوان فارغاً
+none	لا شيء
+skipped	متخطى
+working	يعمل
+Scroll each part to read all of it.	مرّر كل جزء لقراءته كاملاً.
+Scroll to read all of it.	مرّر للقراءة كاملاً.
+Add comment to citation	أضف تعليقاً على الاقتباس
+Edit citation comment	تعديل تعليق الاقتباس
+scroll	تمرير
+Add an optional comment...	أضف تعليقاً اختيارياً...
+Comment on selected text	التعليق على النص المحدد
+Discard	تجاهل
+Discard your comment?	تجاهل تعليقك؟
+Enter to save the citation comment; Command/Ctrl+Enter to save and send; Shift+Enter for a new line.	Enter لحفظ التعليق؛ Ctrl+Enter للحفظ والإرسال؛ Shift+Enter لسطر جديد.
+Keep editing	متابعة التعديل
+Shorten comment	اختصر التعليق
+idle	خامل
+Click the citation to try again.	اضغط الاقتباس للمحاولة مرة أخرى.
+Could not open the cited response	تعذر فتح الرد المقتبس
+Showing the source response. The saved quote is unchanged.	يظهر الرد الأصلي. الاقتباس المحفوظ لم يتغير.
+The quoted text has changed	تغيّر النص المقتبس
+Ask in side chat	اسأل في محادثة جانبية
+Cite selection in composer	اقتبس في حقل الكتابة
+Read from here	القراءة من هنا
+Selection actions	إجراءات التحديد
+Selection is too long to cite	التحديد أطول من أن يُقتبس
+Shorten selection	قصّر التحديد
+left	متبقٍ
+Background work	أعمال في الخلفية
+Details	التفاصيل
+Open subagent	فتح الوكيل الفرعي
+command	أمر
+monitor	مراقبة
+Answer or dismiss the question first, then add it to chat.	أجب عن السؤال أو تجاهله أولاً ثم أضفه.
+Attach the interrupted file again or remove it	أعد إرفاق الملف المتوقف أو احذفه
+Attach the interrupted files again or remove them	أعد إرفاق الملفات المتوقفة أو احذفها
+Cancel reply	إلغاء الرد
+Check that its environment is connected and up to date, then try again.	تأكد أن البيئة متصلة ومحدّثة ثم أعد المحاولة.
+Choose a project above to start a thread	اختر مشروعاً بالأعلى لبدء محادثة
+Choose an option above	اختر أحد الخيارات أعلاه
+Couldn't open the folder picker	تعذر فتح منتقي المجلدات
+Finding pull request...	جارٍ البحث عن طلب الدمج...
+Folders can only be referenced on a server running on this computer	الإشارة إلى المجلدات متاحة فقط لخادم على هذا الجهاز
+Loading thread context…	جارٍ تحميل سياق المحادثة…
+Open composer to compact and send	افتح حقل الكتابة للضغط ثم الإرسال
+Preparing voice input	جارٍ تجهيز الإدخال الصوتي
+Resume thread	استئناف المحادثة
+Searching workspace files...	جارٍ البحث في ملفات المشروع...
+Searching workspace skills...	جارٍ البحث في المهارات...
+Select at least one model.	اختر نموذجاً واحداً على الأقل.
+Send a message to decline and redirect the agent	أرسل رسالة للرفض وتوجيه الوكيل
+Send again once its chip resolves.	أعد الإرسال بعد اكتمال المرفق.
+Send feedback to decline this request	أرسل ملاحظة لرفض هذا الطلب
+Sending when ready	يُرسل حين يجهز
+Snapshot is no longer available.	اللقطة لم تعد متاحة.
+Still bringing attached context into this message.	ما زال السياق المرفق يُضاف إلى الرسالة.
+Terminal output can't be added to a question answer.	لا يمكن إضافة مخرجات الطرفية إلى إجابة سؤال.
+The pasted image has not finished copying. Paste again in a moment.	لم يكتمل نسخ الصورة. الصقها مرة أخرى بعد قليل.
+The snapshot is not ready to copy.	اللقطة غير جاهزة للنسخ.
+This server does not support file attachments.	هذا الخادم لا يدعم المرفقات.
+This thread exceeds the attachment size limit. Try a shorter thread.	تجاوزت المحادثة حد حجم المرفقات. جرّب محادثة أقصر.
+Type the folder path with @ instead.	اكتب مسار المجلد بعد @ بدلاً من ذلك.
+Type your own answer, or leave this blank to use the selected option	اكتب إجابتك، أو اتركها فارغة لاستخدام الخيار المحدد
+Unable to add folder	تعذرت إضافة المجلد
+Unable to add thread	تعذرت إضافة المحادثة
+Unable to read the dropped thread	تعذرت قراءة المحادثة المسحوبة
+Update this server to send files with question answers	حدّث الخادم لإرسال ملفات مع الإجابات
+Use suggested prompt	استخدم الاقتراح
+default	الافتراضي
+image	صورة
+remote	بعيد
+Fast and Ultrafast are unavailable with this ChatGPT connection. Use an existing Codex CLI login for speed options your account supports.	السرعة العالية غير متاحة مع هذا الاتصال. استخدم تسجيل دخول Codex CLI لخيارات السرعة المدعومة.
+Using ChatGPT plan	باستخدام اشتراك ChatGPT
+Thread breadcrumb	مسار المحادثة
+Audio unavailable	الصوت غير متاح
+Image unavailable	الصورة غير متاحة
+Loading image	جارٍ تحميل الصورة
+Preview image	معاينة الصورة
+This connection cannot read host files. Pair again with a new link to view it.	هذا الاتصال لا يقرأ ملفات الجهاز. أعد الإقران برابط جديد لعرضه.
+Video unavailable	الفيديو غير متاح
+Edit from here?	التعديل من هنا؟
+Revert and keep changes	إرجاع مع إبقاء التغييرات
+Revert files too	إرجاع الملفات أيضاً
+Revert repositories too	إرجاع المستودعات أيضاً
+Switch branch	تبديل الفرع
+Failed to submit approval decision.	تعذر إرسال قرار الموافقة.
+Provider process is gone. Interrupt or restart the child thread to respond.	انتهت عملية المزود. أوقف المحادثة الفرعية أو أعد تشغيلها للرد.
+Earlier output not shown	المخرجات الأقدم غير معروضة
+Loading output…	جارٍ تحميل المخرجات…
+No output.	لا مخرجات.
+More composer controls	خيارات أكثر
+Attach again	أرفق مرة أخرى
+Draft attachment could not be saved locally and may be lost on navigation.	تعذر حفظ المسودة محلياً وقد تضيع عند التنقل.
+Draft attachment may not persist	قد لا يُحفظ المرفق
+Remove to send	احذفه لتتمكن من الإرسال
+Dismiss warning	إغلاق التنبيه
+Notice details	تفاصيل التنبيه
+Show notice details	عرض تفاصيل التنبيه
+Show title details	عرض تفاصيل العنوان
+No matching languages.	لا توجد لغات مطابقة.
+App Skill	مهارة التطبيق
+Commands	الأوامر
+Files and folders	الملفات والمجلدات
+No matching command.	لا يوجد أمر مطابق.
+No matching files or folders.	لا توجد ملفات أو مجلدات مطابقة.
+No skills found. Try / to browse provider commands.	لا توجد مهارات. جرّب / لتصفح أوامر المزود.
+Personal Skill	مهارة شخصية
+Project Skill	مهارة المشروع
+Provider Skill	مهارة المزود
+Repo Skill	مهارة المستودع
+Skills	المهارات
+System Skill	مهارة النظام
+Clipboard API is unavailable while copying Codex feedback thread ID.	تعذر الوصول إلى الحافظة لنسخ معرّف الملاحظات.
+Copy ID	نسخ المعرّف
+Could not copy thread ID	تعذر نسخ معرّف المحادثة
+Dismiss feedback notice	إغلاق إشعار الملاحظات
+Failed to copy Codex feedback thread ID to the clipboard.	تعذر نسخ معرّف الملاحظات إلى الحافظة.
+Keep the current session	الإبقاء على الجلسة الحالية
+The agent won't see earlier messages in this thread.	لن يرى الوكيل الرسائل السابقة في هذه المحادثة.
+Your next message starts a fresh session	رسالتك التالية تبدأ جلسة جديدة
+Edit or press Esc to cancel	عدّل أو اضغط Esc للإلغاء
+Fast	سريع
+No effort levels	لا توجد مستويات تفكير
+Ultrafast	فائق السرعة
+cancel	إلغاء
+Dismiss question without answering	تجاهل السؤال دون إجابة
+Hide the question and its options	إخفاء السؤال وخياراته
+Question	سؤال
+Show the question and its options	عرض السؤال وخياراته
+Click to compact first	اضغط للضغط أولاً
+Click to keep full history	اضغط للإبقاء على السجل كاملاً
+Compact and send	اضغط ثم أرسل
+Environment disconnected	البيئة غير متصلة
+Submit answer	إرسال الإجابة
+Submit answers	إرسال الإجابات
+Submitting message	جارٍ إرسال الرسالة
+Submitting...	جارٍ الإرسال...
+Update queued message	تحديث الرسالة المنتظرة
+Updating queued message	جارٍ تحديث الرسالة المنتظرة
+Cancel download	إلغاء التنزيل
+Cleaning up…	جارٍ التنظيف…
+Esc discards the recording	Esc يلغي التسجيل
+No speech heard	لم يُسمع كلام
+Retry transcription	إعادة التفريغ
+Starting…	جارٍ البدء…
+Transcribing…	جارٍ تحويل الصوت إلى نص…
+Voice input failed	تعذر الإدخال الصوتي
+(empty)	(فارغ)
+Close stash	إغلاق المحفوظات
+Delete stashed prompt	حذف النص المحفوظ
+Nothing stashed yet.	لا توجد نصوص محفوظة.
+Stashed prompts	النصوص المحفوظة
+Click to hide account	اضغط لإخفاء الحساب
+Click to reveal account	اضغط لإظهار الحساب
+Dismiss fallback model notice	إغلاق إشعار النموذج البديل
+Dismiss usage limits	إغلاق حدود الاستخدام
+Toggle account label visibility	إظهار أو إخفاء اسم الحساب
+Add a project	إضافة مشروع
+Add a project to start	أضف مشروعاً للبدء
+No matching projects.	لا توجد مشاريع مطابقة.
+or start without a project	أو ابدأ بدون مشروع
+What should we build?	ماذا نبني اليوم؟
+Add to chat	إضافة إلى المحادثة
+Cancel drawing	إلغاء الرسم
+Close image preview	إغلاق معاينة الصورة
+Close video preview	إغلاق معاينة الفيديو
+Draw on image	الرسم على الصورة
+Expanded image preview	معاينة الصورة المكبرة
+Expanded video preview	معاينة الفيديو المكبرة
+Image unavailable. The file may have been moved or deleted.	الصورة غير متاحة. ربما نُقل الملف أو حُذف.
+Media	الوسائط
+Next media	التالي
+Previous media	السابق
+Show accessibility JSON	عرض بيانات الوصولية
+Show extracted text	عرض النص المستخرج
+Show screenshot	عرض لقطة الشاشة
+This image could not be loaded.	تعذر تحميل هذه الصورة.
+Reconnect to this environment and open the media again.	أعد الاتصال بالبيئة وافتح الوسائط مرة أخرى.
+The environment returned an invalid media URL.	أرجعت البيئة رابط وسائط غير صالح.
+Don't send	عدم الإرسال
+Feedback for the T3 team	ملاحظات لفريق المحرك
+Include the conversation	تضمين المحادثة
+Only someone who can run agents on this machine can send or decline it.	الإرسال أو الرفض لمن يملك تشغيل الوكلاء على هذا الجهاز فقط.
+Send this report to the T3 team?	إرسال هذا التقرير إلى فريق المحرك؟
+This is everything that leaves your machine. Nothing is sent unless you press Send.	هذا كل ما سيغادر جهازك. لا يُرسل شيء حتى تضغط إرسال.
+File contents	محتويات الملف
+Untitled thread	محادثة بلا عنوان
+A new link ends the current one.	الرابط الجديد يلغي الحالي.
+Clipboard API is unavailable while copying guest link.	تعذر الوصول إلى الحافظة لنسخ رابط الضيف.
+Could not create a guest link.	تعذر إنشاء رابط الضيف.
+Creating...	جارٍ الإنشاء...
+Failed to copy guest link to the clipboard.	تعذر نسخ رابط الضيف.
+Guest	ضيف
+Guest link	رابط الضيف
+Guest link active	رابط الضيف فعّال
+Guest link expired	انتهى رابط الضيف
+Share with guest	مشاركة مع ضيف
+Stop sharing	إيقاف المشاركة
+The link works once and expires in 24 hours.	يعمل الرابط مرة واحدة وينتهي خلال 24 ساعة.
+Add project and move	أضف المشروع وانقل
+Asking linked machines…	جارٍ سؤال الأجهزة المرتبطة…
+Choose a machine	اختر جهازاً
+Link and move	اربط وانقل
+Machine to continue on	الجهاز الذي تُكمل عليه
+Move	نقل
+Move this thread	نقل هذه المحادثة
+Move this thread to another machine?	نقل المحادثة إلى جهاز آخر؟
+No project is available on this machine.	لا يوجد مشروع متاح على هذا الجهاز.
+Not now	ليس الآن
+Only someone who can run agents on this machine can move it or decline.	النقل أو الرفض لمن يملك تشغيل الوكلاء على هذا الجهاز فقط.
+The thread could not be moved.	تعذر نقل المحادثة.
+Reset zoom	إعادة ضبط التكبير
+Zoom in	تكبير
+Zoom out	تصغير
+Open full screen	ملء الشاشة
+Page unavailable	الصفحة غير متاحة
+Reconnect to the environment and try again.	أعد الاتصال بالبيئة وحاول مجدداً.
+Add a text label (T)	إضافة نص (T)
+Arrow	سهم
+Draw an arrow (A)	رسم سهم (A)
+Draw freehand (D)	رسم حر (D)
+Drawing tool	أداة الرسم
+Erase a stroke (E)	مسح خط (E)
+Stroke color	لون الخط
+Text	نص
+Text label	تسمية نصية
+The drawing could not be saved. Try again or cancel.	تعذر حفظ الرسم. أعد المحاولة أو ألغِ.
+Theme color	لون المظهر
+Undo	تراجع
+Agents here can then launch, message and wait on threads there. Revoke it in that machine's Sharing & access.	يستطيع الوكلاء هنا تشغيل المحادثات ومراسلتها هناك. يمكنك إلغاء ذلك من إعدادات الوصول في ذلك الجهاز.
+Another address…	عنوان آخر…
+Choose machine…	اختر جهازاً…
+Link a machine	ربط جهاز
+Link a machine to this environment	ربط جهاز بهذه البيئة
+Linking…	جارٍ الربط…
+Only a session that manages access here can answer this.	لا يجيب عن هذا إلا جلسة تدير الوصول هنا.
+Paste the code	الصق الرمز
+Review link…	مراجعة الرابط…
+Use this link	استخدم هذا الرابط
+a machine	جهاز
+Connect to interact	اتصل للتفاعل
+a linked environment	بيئة مرتبطة
+Could not load earlier turns. Try again.	تعذر تحميل الرسائل الأقدم. أعد المحاولة.
+Create one on it, then add it to this device as an environment.	أنشئ رمزاً عليه ثم أضفه إلى هذا الجهاز كبيئة.
+Enter code	أدخل الرمز
+Join a network it is on, such as its Tailscale network, and try again. You can keep reading here.	انضم إلى شبكته، مثل Tailscale، وأعد المحاولة. يمكنك متابعة القراءة هنا.
+Read-only	للقراءة فقط
+Showing what was read before.	يظهر ما قُرئ سابقاً.
+This device is paired with it and can use its threads.	هذا الجهاز مقترن به ويستطيع استخدام محادثاته.
+Try again	أعد المحاولة
+this environment	هذه البيئة
+Code block actions	إجراءات الكود
+Disable line wrap	إيقاف التفاف الأسطر
+Run in terminal	تشغيل في الطرفية
+Wrap lines	التفاف الأسطر
+Copy full path	نسخ المسار الكامل
+Copy relative path	نسخ المسار النسبي
+Full path	المسار الكامل
+Relative path	المسار النسبي
+Failed to copy full path	تعذر نسخ المسار الكامل
+Failed to copy relative path	تعذر نسخ المسار النسبي
+Open diff	فتح التغييرات
+Open in integrated browser	فتح في المتصفح المدمج
+Preview media	معاينة الوسائط
+Unable to open file	تعذر فتح الملف
+Unable to open file in browser	تعذر فتح الملف في المتصفح
+Unable to reveal file	تعذر إظهار الملف
+Show code	عرض الكود
+Show diagram	عرض المخطط
+Copy as CSV	نسخ بصيغة CSV
+Copy as HTML	نسخ بصيغة HTML
+Copy as Markdown	نسخ بصيغة Markdown
+Copy as PNG	نسخ كصورة PNG
+Copy for chat apps	نسخ لتطبيقات الدردشة
+Copy table	نسخ الجدول
+Exit full screen	إنهاء ملء الشاشة
+Show app	عرض التطبيق
+Don't ask again	لا تسأل مرة أخرى
+Signed in	تم تسجيل الدخول
+Turn off	إيقاف
+The agent needs this sign-in to use the server. You'll finish it in your browser.	يحتاج الوكيل إلى هذا الدخول لاستخدام الخادم. ستُكمله في المتصفح.
+Address of the page your browser opened	عنوان الصفحة التي فتحها المتصفح
+Copy link	نسخ الرابط
+Finish sign-in	إكمال الدخول
+Open sign-in page	فتح صفحة الدخول
+Starting the sign-in…	جارٍ بدء الدخول…
+Expand diagram	تكبير المخطط
+The diagram could not be rendered.	تعذر رسم المخطط.
+The diagram renderer failed to load.	تعذر تحميل راسم المخططات.
+Compacting context	جارٍ ضغط السياق
+Context compacted	ضُغط السياق
+Context compaction	ضغط السياق
+Continued	تابع
+Read file	قراءة ملف
+Superseded attempt	محاولة سابقة
+Thought	تفكير
+Web search	بحث في الويب
+Worked	عمل
+You stopped this response	أوقفت هذا الرد
+done	تم
+stopped	توقف
+Could not read aloud	تعذرت القراءة الصوتية
+Couldn't load work. Click to retry.	تعذر تحميل العمل. اضغط للإعادة.
+Cut off by a steer	قُطع بتوجيه جديد
+Load skipped turns	تحميل الردود المتخطاة
+Loading earlier turns…	جارٍ تحميل الأقدم…
+Loading skipped turns…	جارٍ تحميل المتخطى…
+Loading work history	جارٍ تحميل سجل العمل
+Open parent thread	فتح المحادثة الأم
+Add to favorites	إضافة إلى المفضلة
+New model	نموذج جديد
+Remove from favorites	إزالة من المفضلة
+Favorites	المفضلة
+No favorites yet	لا مفضلة بعد
+No models found	لا توجد نماذج
+Open provider setup	فتح إعداد المزود
+Provider settings	إعدادات المزود
+Searching project models...	جارٍ البحث في نماذج المشروع...
+Earlier steps are not shown.	الخطوات الأقدم غير معروضة.
+Loading…	جارٍ التحميل…
+No transcript yet.	لا يوجد سجل بعد.
+Read only. These subagents cannot take messages.	للقراءة فقط. هؤلاء الوكلاء الفرعيون لا يستقبلون رسائل.
+Subagent work	عمل الوكيل الفرعي
+The provider has no record of which subagents this call started.	لا يعرف المزود أي وكلاء بدأهم هذا الأمر.
+Choose editor	اختر المحرر
+No SSH route to this machine	لا يوجد اتصال SSH بهذا الجهاز
+No installed editors found	لا توجد محررات مثبتة
+Open file in preferred editor	فتح الملف في المحرر المفضل
+Open from a computer to edit on this machine	افتحه من حاسوب للتعديل على هذا الجهاز
+Open in…	فتح في…
+Opens over SSH. Needs your key on this machine	يفتح عبر SSH ويحتاج مفتاحك على هذا الجهاز
+Maximize panel	تكبير اللوحة
+Restore panel size	استعادة حجم اللوحة
+Right panel is unavailable	اللوحة الجانبية غير متاحة
+Terminal drawer is unavailable	درج الطرفية غير متاح
+Toggle right panel	إظهار أو إخفاء اللوحة الجانبية
+Toggle terminal drawer	إظهار أو إخفاء الطرفية
+Toggle thread details	إظهار أو إخفاء تفاصيل المحادثة
+Toggle thread details panel	إظهار أو إخفاء لوحة التفاصيل
+An error occurred while copying.	حدث خطأ أثناء النسخ.
+An error occurred while saving.	حدث خطأ أثناء الحفظ.
+Clipboard API is unavailable while copying plan.	تعذر الوصول إلى الحافظة لنسخ الخطة.
+Collapse plan	طي الخطة
+Copied!	تم النسخ
+Copy to clipboard	نسخ
+Could not copy plan	تعذر نسخ الخطة
+Could not save plan	تعذر حفظ الخطة
+Download as markdown	تنزيل بصيغة Markdown
+Enter a workspace path	أدخل مساراً في المشروع
+Expand plan	توسيع الخطة
+Failed to copy plan to the clipboard.	تعذر نسخ الخطة إلى الحافظة.
+Plan actions	إجراءات الخطة
+Plan saved to workspace	حُفظت الخطة في المشروع
+Proposed plan	خطة مقترحة
+Save plan to workspace	حفظ الخطة في المشروع
+Save to workspace	حفظ في المشروع
+Saving...	جارٍ الحفظ...
+This thread does not have a workspace path to save into.	لا يوجد لهذه المحادثة مسار للحفظ فيه.
+Workspace path	المسار في المشروع
+Workspace path is unavailable	مسار المشروع غير متاح
+Choose model	اختر النموذج
+Choose models	اختر النماذج
+Model picker is disabled	اختيار النموذج معطل
+Install it and sign in. It takes about a minute.	ثبّته وسجّل الدخول. يستغرق نحو دقيقة.
+No models are available for this provider.	لا توجد نماذج لهذا المزود.
+Open provider setup to sign in with Google.	افتح إعداد المزود للدخول بحساب Google.
+Open provider setup to sign in.	افتح إعداد المزود لتسجيل الدخول.
+Refresh provider status	تحديث حالة المزود
+Refreshing...	جارٍ التحديث...
+Sign in to use it here.	سجّل الدخول لاستخدامه هنا.
+Sign in via the CLI to authenticate again.	سجّل الدخول من سطر الأوامر مرة أخرى.
+this computer	هذا الجهاز
+Open parent	فتح المحادثة الأم
+Runs on its own	يعمل تلقائياً
+Automation	أتمتة
+Cancel editing queued message	إلغاء تعديل الرسالة المنتظرة
+Could not send queued message	تعذر إرسال الرسالة المنتظرة
+Edit in the composer	عدّل في حقل الكتابة
+Edit queued message	تعديل الرسالة المنتظرة
+Editing in the composer	يجري التعديل في حقل الكتابة
+Move this command to the front of the queue	قدّم هذا الأمر لأول القائمة
+Open automation	فتح الأتمتة
+Open thread	فتح المحادثة
+Remove from queue	إزالة من القائمة
+Remove queued message	إزالة الرسالة المنتظرة
+Saving	جارٍ الحفظ
+Send into the current turn	إرسال أثناء الرد الحالي
+Send now	أرسل الآن
+Sent by T3 Code	أرسلها المحرك
+Show fewer	عرض أقل
+Skip compaction and send this message	تخطَّ الضغط وأرسل الرسالة
+Start a turn with this message	ابدأ رداً بهذه الرسالة
+Jump to current	انتقل إلى الموضع الحالي
+Pause reading	إيقاف القراءة مؤقتاً
+Paused	متوقف مؤقتاً
+Preparing to read	جارٍ تجهيز القراءة
+Read-aloud speed	سرعة القراءة
+Reading aloud	يقرأ الآن
+Resume reading	متابعة القراءة
+Stop reading	إنهاء القراءة
+paused	متوقف مؤقتاً
+Cancel speech generation	إلغاء توليد الصوت
+Issues unavailable	البلاغات غير متاحة
+Pull requests unavailable	طلبات الدمج غير متاحة
+Update this environment's T3 Code server to browse issues.	حدّث خادم البيئة لتصفح البلاغات.
+Update this environment's T3 Code server to browse pull requests.	حدّث خادم البيئة لتصفح طلبات الدمج.
+Save securely	حفظ آمن
+Adds this side chat to the main thread's next message.	تُضاف هذه المحادثة الجانبية إلى رسالتك التالية.
+Available after the first message.	متاح بعد أول رسالة.
+Back to subagents	العودة إلى الوكلاء الفرعيين
+Close side chat	إغلاق المحادثة الجانبية
+Could not delete the side chat	تعذر حذف المحادثة الجانبية
+Could not load this thread	تعذر تحميل المحادثة
+Could not stop subagent	تعذر إيقاف الوكيل الفرعي
+Could not stop workflow	تعذر إيقاف سير العمل
+Delete side chat	حذف المحادثة الجانبية
+Open in main view	فتح في العرض الرئيسي
+Stop entire workflow	إيقاف سير العمل كله
+Stop subagent	إيقاف الوكيل الفرعي
+This permanently clears its conversation history.	سيُمسح سجل المحادثة نهائياً.
+This side chat was deleted.	حُذفت هذه المحادثة الجانبية.
+This thread is no longer available.	هذه المحادثة لم تعد متاحة.
+No description is available for this skill.	لا يوجد وصف لهذه المهارة.
+View instructions	عرض التعليمات
+Accessibility data	بيانات الوصولية
+Captured window	النافذة الملتقطة
+Copy snapshot	نسخ اللقطة
+No accessibility data	لا توجد بيانات وصولية
+The app or capture backend did not provide verified accessibility data.	لم يوفر التطبيق بيانات وصولية موثوقة.
+View accessibility data	عرض بيانات الوصولية
+Captured terminal output	مخرجات الطرفية الملتقطة
+Agent not responding to Stop	الوكيل لا يستجيب للإيقاف
+Dismiss branch change notice	إغلاق إشعار تغيّر الفرع
+Failed to clear goal.	تعذر مسح الهدف.
+Failed to resume goal.	تعذر استئناف الهدف.
+Force stopping...	جارٍ الإيقاف القسري...
+Goal objective	نص الهدف
+It may be short on memory. Force stop kills its processes.	قد تكون الذاكرة غير كافية. الإيقاف القسري ينهي عملياته.
+Open approval	فتح الموافقة
+Open question	فتح السؤال
+Restore branch	استعادة الفرع
+Restoring...	جارٍ الاستعادة...
+Side chat waiting	محادثة جانبية تنتظر
+Stopping...	جارٍ الإيقاف...
+Subagent waiting	وكيل فرعي ينتظر
+Could not run automation	تعذر تشغيل الأتمتة
+Could not update automation	تعذر تحديث الأتمتة
+Edit automation	تعديل الأتمتة
+Manage scheduled tasks	إدارة المهام المجدولة
+Run now	شغّل الآن
+To pick up a block, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel.	لالتقاط عنصر اضغط المسافة أو Enter، وحرّكه بالأسهم، وأفلته بالمسافة أو Enter، وألغِ بـ Escape.
+Agents fail once the disk is full. Free space or remove unused worktrees.	يفشل الوكلاء عند امتلاء القرص. حرّر مساحة أو احذف أشجار العمل غير المستخدمة.
+Agents keep waiting while the system frees up memory.	ينتظر الوكلاء ريثما يحرر النظام الذاكرة.
+Almost out of disk space	مساحة التخزين أوشكت على النفاد
+Running low on disk space	مساحة التخزين منخفضة
+Work waits for a free CPU or for the disk, so agents run slowly.	ينتظر العمل المعالج أو القرص، لذلك يعمل الوكلاء ببطء.
+Choose what to show	اختر ما يُعرض
+Added to the composer	أضيف إلى حقل الكتابة
+Check the branch out and resolve the conflicts in a new thread	اسحب الفرع وحل التعارضات في محادثة جديدة
+Fix the failing checks in a new thread	أصلح الفحوص الفاشلة في محادثة جديدة
+Fix the failing checks in this thread	أصلح الفحوص الفاشلة في هذه المحادثة
+Marking...	جارٍ التعليم...
+Merging...	جارٍ الدمج...
+Preparing fix	جارٍ تجهيز الإصلاح
+Preparing...	جارٍ التجهيز...
+Resolve the conflicts in this thread	حل التعارضات في هذه المحادثة
+The task is in the composer. Read it over, then send.	المهمة في حقل الكتابة. راجعها ثم أرسلها.
+All done	اكتمل الكل
+Completed	مكتمل
+Tasks	المهام
+Ahead of pace	أسرع من المعدل
+On pace	ضمن المعدل
+Open usage	فتح الاستهلاك
+Signed-in accounts	الحسابات المسجلة
+Under pace	أقل من المعدل
+ChatGPT usage limit reached	بلغت حد استخدام ChatGPT
+Clipboard API is unavailable while copying admin request.	تعذر الوصول إلى الحافظة لنسخ طلب المسؤول.
+Copy request for admin	نسخ طلب للمسؤول
+Could not copy the request	تعذر نسخ الطلب
+Dismiss error	إغلاق الخطأ
+Failed to copy admin request to the clipboard.	تعذر نسخ طلب المسؤول إلى الحافظة.
+Request copied	نُسخ الطلب
+Send it to your workspace admin.	أرسله إلى مسؤول مساحة العمل.
+You've reached your workspace's limit for using your ChatGPT plan in other apps. Copy a request to ask your workspace admin for increased usage limits.	بلغت حد مساحة عملك لاستخدام اشتراك ChatGPT في التطبيقات الأخرى. انسخ طلباً لمسؤولك لزيادة الحد.
+Close find	إغلاق البحث
+Find in thread	البحث في المحادثة
+Next match	التالي
+Previous match	السابق
+Search failed	فشل البحث
+Searching…	جارٍ البحث…
+Could not cancel the move	تعذر إلغاء النقل
+Could not make it a normal thread	تعذر جعلها محادثة عادية
+Keep it here	أبقها هنا
+Make it a normal thread	اجعلها محادثة عادية
+Sending a message keeps it here instead.	إرسال رسالة يبقيها هنا.
+This copy is read-only.	هذه النسخة للقراءة فقط.
+This thread was moved here over a limited link	نُقلت هذه المحادثة إلى هنا عبر رابط محدود
+Continue on another machine	تابع على جهاز آخر
+Link one in Settings	اربط جهازاً من الإعدادات
+Move thread	نقل المحادثة
+This machine has no linked machines.	لا توجد أجهزة مرتبطة بهذا الجهاز.
+No agents yet	لا يوجد وكلاء بعد
+not started	لم يبدأ
+Complete a run in this fork before merging it back	أكمل تشغيلاً في هذا الفرع قبل دمجه
+Could not disconnect agent session	تعذر قطع جلسة الوكيل
+Could not merge back	تعذر الدمج
+Could not open the parent thread	تعذر فتح المحادثة الأم
+Delegated from a linked environment. Connect to it to open the parent thread.	مفوَّضة من بيئة مرتبطة. اتصل بها لفتح المحادثة الأم.
+Disconnect agent session	قطع جلسة الوكيل
+Merge back to source conversation	دمج في المحادثة الأصلية
+Merge this conversation back into its source	دمج هذه المحادثة في أصلها
+More thread actions	إجراءات أكثر
+Open context transfer in this chat	فتح نقل السياق هنا
+Open fork in this chat	فتح التفرع هنا
+Open parent agent in this chat	فتح الوكيل الأم هنا
+Open parent thread in this chat	فتح المحادثة الأم هنا
+Open side chat	فتح محادثة جانبية
+Open subagents in panel	فتح الوكلاء الفرعيين في اللوحة
+Previous agents	الوكلاء السابقون
+Related threads	محادثات مرتبطة
+The parent thread was deleted	حُذفت المحادثة الأم
+Detached HEAD	HEAD منفصل
+Loading repositories...	جارٍ تحميل المستودعات...
+No other repositories	لا توجد مستودعات أخرى
+Not a Git repository	ليس مستودع Git
+Other repositories...	مستودعات أخرى...
+Remove from this thread	إزالة من هذه المحادثة
+Repositories appear here once this thread changes them.	تظهر المستودعات هنا حين تغيّرها المحادثة.
+This thread has no repository worktrees yet.	لا توجد أشجار عمل لهذه المحادثة بعد.
+Could not stop server	تعذر إيقاف الخادم
+Forward to this machine, for any app here	توجيه إلى هذا الجهاز لأي تطبيق
+Stop server	إيقاف الخادم
+Unable to open in browser	تعذر الفتح في المتصفح
+Unable to open preview	تعذر فتح المعاينة
+Could not load subagents	تعذر تحميل الوكلاء الفرعيين
+Needs approval	يحتاج إلى موافقة
+Needs input	يحتاج إلى إدخال
+No subagents yet	لا وكلاء فرعيين بعد
+Subagents	الوكلاء الفرعيون
+Change project folder	تغيير مجلد المشروع
+Check again	تحقق مجدداً
+Checking…	جارٍ التحقق…
+Choose folder	اختر مجلداً
+Continue without project	المتابعة بدون مشروع
+Could not change the workspace.	تعذر تغيير مجلد العمل.
+Current folder	المجلد الحالي
+Destination project	المشروع الوجهة
+Move thread to project	نقل المحادثة إلى مشروع
+Saving…	جارٍ الحفظ…
+The conversation stays with the thread. Files stay in their current folder.	تبقى الرسائل مع المحادثة والملفات في مجلدها.
+This thread will continue in an empty folder. Its conversation stays here.	ستكمل المحادثة في مجلد فارغ وتبقى رسائلها هنا.
+Thread workspace updated	حُدّث مجلد المحادثة
+(empty response)	(رد فارغ)
+Fork from this response	تفرّع من هذا الرد
+Reply to this response	رد على هذا الرد
+Home	الرئيسية
+Next turn	التالي
+Previous turn	السابق
+User message	رسالتك
+Drop files to attach	أفلت الملفات لإرفاقها
+Scroll to end	انتقل إلى الأسفل
+App access approval	موافقة وصول التطبيق
+App access request	طلب وصول من التطبيق
+App permission approval	موافقة صلاحية التطبيق
+Command approval	موافقة على أمر
+File change	تغيير ملف
+File change approval	موافقة على تغيير ملف
+File read approval	موافقة على قراءة ملف
+File to read	الملف المطلوب قراءته
+Permission request	طلب صلاحية
+Provider process is gone. Interrupt or restart the run to respond.	انتهت عملية المزود. أوقف التشغيل أو أعده للرد.
+Pasted text	نص ملصق
+Copy prompt link	نسخ رابط الرسالة
+Edit from here	التعديل من هنا
+Originally queued, then promoted to steer the active turn	كانت في الانتظار ثم وُجّه بها الرد الحالي
+Sending attachment	جارٍ إرسال المرفق
+Sending…	جارٍ الإرسال…
+Show full message	عرض الرسالة كاملة
+Steer · waiting to be read	توجيه · بانتظار قراءته
+Steered the active turn	وُجّه الرد الحالي
+The snapshot is too large to copy.	اللقطة أكبر من أن تُنسخ.
+Thread moved	نُقلت المحادثة
+Thread moved from	نُقلت من
+Waiting for the agent to read this. It reads steers between steps, after a running command finishes.	بانتظار أن يقرأها الوكيل. يقرأ التوجيهات بين الخطوات.
+from another machine	من جهاز آخر
+Open chat	فتح الدردشة
+Open created thread	فتح المحادثة المنشأة
+Open subagent thread	فتح محادثة الوكيل الفرعي
+Tool call failed	فشل استدعاء الأداة
+Usage limit reached.	بلغت حد الاستخدام.
+Verify Google account	تحقق من حساب Google
+Background setup	إعداد في الخلفية
+Compacting…	جارٍ الضغط…
+Setting up worktree…	جارٍ تجهيز شجرة العمل…
+Setup script	سكربت الإعداد
+Tool calls	استدعاءات الأدوات
+Working...	يعمل...
+Reasoning effort	مستوى التفكير
+on	مفعّل
+Fast mode on	الوضع السريع مفعّل
+Ultrafast mode on	الوضع فائق السرعة مفعّل
+Clipboard API is unavailable while copying command.	تعذر الوصول إلى الحافظة لنسخ الأمر.
+Copy command, for a terminal	نسخ الأمر للطرفية
+Failed to copy command to the clipboard.	تعذر نسخ الأمر إلى الحافظة.
+This machine	هذا الجهاز
+What went wrong?	ما الخطأ؟
+Cancel auto-resume	إلغاء الاستئناف التلقائي
+Could not change auto-resume	تعذر تغيير الاستئناف التلقائي
+Could not snooze thread	تعذر تأجيل المحادثة
+Reset time unavailable; retry manually	وقت التجدد غير معروف؛ أعد المحاولة يدوياً
+Resume at reset	استأنف عند التجدد
+Resume now	استأنف الآن
+Snooze until reset	أجّل حتى التجدد
+The reset time has passed. Retry the thread manually.	مضى وقت التجدد. أعد المحاولة يدوياً.
+Wake now	نبّه الآن
+You've reached your workspace's limit for using your ChatGPT plan in other apps.	بلغت حد مساحة عملك لاستخدام اشتراك ChatGPT في التطبيقات الأخرى.
+Annotated preview crop	مقطع معاينة مشروح
+File excerpt	مقتطف من ملف
+Preview annotation	تعليق على المعاينة
+Review comment	تعليق مراجعة
+Screenshot unavailable	لقطة الشاشة غير متاحة
+This context is no longer available.	هذا السياق لم يعد متاحاً.
+Output is no longer available.	المخرجات لم تعد متاحة.
+Search result	نتيجة بحث
+Tool output image	صورة من الأداة
+Context handoff	تسليم السياق
+Context handoff pending	تسليم السياق معلق
+Conversation fork	تفرع المحادثة
+Created thread	محادثة منشأة
+Forked from conversation	متفرعة من محادثة
+New session	جلسة جديدة
+Open fork	فتح التفرع
+Open source conversation	فتح المحادثة الأصلية
+Run interrupted	توقف التشغيل
+Already recording	التسجيل جارٍ
+Couldn’t finish	تعذر الإكمال
+Couldn’t start	تعذر البدء
+Dismiss voice input error	إغلاق خطأ الصوت
+Draft changed	تغيّرت المسودة
+Draft unavailable	المسودة غير متاحة
+Language unsupported	اللغة غير مدعومة
+Mic blocked	الميكروفون محظور
+Mic disconnected	انفصل الميكروفون
+Mic failed	فشل الميكروفون
+No mic found	لا يوجد ميكروفون
+Open voice settings	فتح إعدادات الصوت
+Record again	سجّل مجدداً
+Recording interrupted	انقطع التسجيل
+Still transcribing	ما زال التفريغ جارياً
+Transcription failed	فشل التفريغ
+Voice input unavailable	الإدخال الصوتي غير متاح
+Choose a model	اختر نموذجاً
+Couldn’t list microphones. The system default still works.	تعذر سرد الميكروفونات. الافتراضي يعمل.
+Download a speech model once. Your audio is transcribed on your transcription environment.	نزّل نموذج الصوت مرة واحدة، ويجري التفريغ على بيئتك.
+Download model	تنزيل النموذج
+Downloading…	جارٍ التنزيل…
+Includes a 1.2 MB silence detector.	يشمل كاشف صمت بحجم 1.2 ميغابايت.
+Loading transcription models…	جارٍ تحميل نماذج التفريغ…
+Microphone	الميكروفون
+Needs an admin to download	يحتاج مسؤولاً للتنزيل
+Other models	نماذج أخرى
+Pick a microphone, then start talking.	اختر ميكروفوناً ثم تحدث.
+Refresh microphones	تحديث الميكروفونات
+Retry loading models	إعادة تحميل النماذج
+Saved microphone	الميكروفون المحفوظ
+Set up voice input	إعداد الإدخال الصوتي
+Speech model download progress	تقدم تنزيل النموذج
+Start dictating	ابدأ الإملاء
+Starting download…	جارٍ بدء التنزيل…
+Verifying…	جارٍ التحقق…
+Voice input is ready	الإدخال الصوتي جاهز
+Voice settings	إعدادات الصوت
+Show full script	عرض السكربت كاملاً
+Workflow started	بدأ سير العمل
+Branch	الفرع
+Open terminal	فتح الطرفية
+Path	المسار
+Work locally	العمل محلياً
+Worktree ready	شجرة العمل جاهزة
+Worktree ready, setup script failed	شجرة العمل جاهزة وفشل سكربت الإعداد
+Worktree setup	إعداد شجرة العمل
+Worktree setup cancelled	أُلغي إعداد شجرة العمل
+Worktree setup failed	فشل إعداد شجرة العمل
+Click to zoom in or return to fit. Pinch or Ctrl+scroll to zoom, scroll or drag to pan. Use Enter to toggle zoom, plus or minus to zoom, and 0 to fit.	اضغط للتكبير أو الملاءمة، وقرّب بإصبعين، واسحب للتحريك.
+Allow retry	السماح بالإعادة
+Failed to revert thread state.	تعذر إرجاع المحادثة.
+Failed to send message.	تعذر إرسال الرسالة.
+Make room for this message's attachments in the composer before rewinding.	أفسح مكاناً لمرفقات الرسالة قبل الإرجاع.
+Some repositories were not rewound	لم تُرجَع بعض المستودعات
+The previous request may already be running. Check its thread first. Allow another send that could create a duplicate thread?	قد يكون الطلب السابق ما زال يعمل. تحقق من محادثته أولاً. هل تسمح بإرسال آخر قد ينشئ نسخة مكررة؟
+The previous request may have started. Open its thread to check before sending again.	ربما بدأ الطلب السابق. افتح محادثته للتحقق قبل الإرسال.
+Wait for attachments to finish preparing before rewinding.	انتظر اكتمال المرفقات قبل الإرجاع.
+Could not load the cited response	تعذر تحميل الرد المقتبس
+It may have been removed. The selected text is still saved in your citation.	ربما حُذف. النص المحدد محفوظ في اقتباسك.
+Load earlier turns, then click the citation to try again. Your saved quote is unchanged.	حمّل الردود الأقدم ثم اضغط الاقتباس مجدداً.
+The citation does not refer to an assistant response	الاقتباس لا يشير إلى رد من المساعد
+The cited response is unavailable	الرد المقتبس غير متاح
+The selected text is still saved in your citation.	النص المحدد محفوظ في اقتباسك.
+Context compacts automatically when needed.	يُضغط السياق تلقائياً عند الحاجة.
+This server does not accept file attachments right now. Remove the files to send.	هذا الخادم لا يقبل المرفقات الآن. احذف الملفات لترسل.
+Waiting for the server before file attachments can send	بانتظار الخادم لإرسال المرفقات
+move	نقل
+An approval is already being answered, so your message wasn't sent.	تجري الإجابة عن موافقة أخرى، فلم تُرسل رسالتك.
+Another approval arrived, so your message wasn't sent.	وصلت موافقة أخرى، فلم تُرسل رسالتك.
+Approval declined. Your message changed, so it wasn't sent.	رُفضت الموافقة. تغيّرت رسالتك فلم تُرسل.
+Checking machine resources	جارٍ فحص موارد الجهاز
+Choose a machine to continue	اختر جهازاً للمتابعة
+No eligible machine has available resources. Choose a machine in the composer to override.	لا يوجد جهاز مؤهل بموارد كافية. اختر جهازاً من حقل الكتابة.
+No machine can read every attached thread. Choose a machine in the composer or remove the threads.	لا يقرأ أي جهاز كل المحادثات المرفقة. اختر جهازاً أو احذفها.
+Resource checks are still running. You can choose a machine in the composer.	ما زال فحص الموارد جارياً. يمكنك اختيار جهاز.
+Your message changed, so it wasn't sent.	تغيّرت رسالتك فلم تُرسل.
+Snapshot copying requires a secure browser connection.	نسخ اللقطة يتطلب اتصالاً آمناً.
+Copy Link	نسخ الرابط
+Link to thread	ربط بالمحادثة
+Open in system browser	فتح في متصفح الجهاز
+Unlink from thread	إلغاء الربط بالمحادثة
+value	قيمة
+Retry or remove failed uploads before saving.	أعد رفع الملفات الفاشلة أو احذفها قبل الحفظ.
+Allow commands and edits without prompts.	السماح بالأوامر والتعديلات دون سؤال.
+Auto-approve edits, ask before other actions.	قبول التعديلات تلقائياً والسؤال قبل غيرها.
+Supported providers approve routine actions; others still ask.	يوافق المزود على الإجراءات المعتادة ويسأل عن غيرها.
+Bottom	الأسفل
+Left	اليسار
+Lineage and side chats	التسلسل والمحادثات الجانبية
+Reply	رد
+Searched files	بحث في الملفات
+Could not apply model selection	تعذر تطبيق اختيار النموذج
+Try again.	أعد المحاولة.
+Dismiss update notice	إغلاق إشعار التحديث
+Manual update required	يلزم تحديث يدوي
+Reconnect this machine to update	أعد الاتصال بالجهاز لتحديثه
+Update all	تحديث الكل
+An unexpected error occurred.	حدث خطأ غير متوقع.
+Chat code block	كتلة كود
+Could not open preview	تعذر فتح المعاينة
+Pasted text is too large for this message	النص الملصق أطول من أن تحمله الرسالة
+Pasted text is too large to attach	النص الملصق أكبر من أن يُرفق
+Reduce the clipboard contents or save a smaller excerpt as a file.	قلل محتوى الحافظة أو احفظ مقتطفاً كملف.
+Remove some text or an attachment, then paste again.	احذف بعض النص أو مرفقاً ثم الصق مجدداً.
+This question cannot accept attachments.	هذا السؤال لا يقبل المرفقات.
+Downloading it from the source failed.	فشل تنزيله من المصدر.
+The attachment limit has been reached.	بلغت حد المرفقات.
+The draft rejected this attachment (duplicate or attachment limit reached).	رُفض المرفق (مكرر أو بلغت الحد).
+The environment it came from is not connected.	البيئة التي جاء منها غير متصلة.
+The environment it came from is not reachable right now.	البيئة التي جاء منها لا يمكن الوصول إليها الآن.
+The original attachment is no longer available.	المرفق الأصلي لم يعد متاحاً.
+Ask a side question in a new side chat	اسأل سؤالاً جانبياً في محادثة جديدة
+No pull requests found in this repository.	لا توجد طلبات دمج في هذا المستودع.
+Pull requests are not available for this project.	طلبات الدمج غير متاحة لهذا المشروع.
+Pull requests could not be read for this project.	تعذرت قراءة طلبات الدمج لهذا المشروع.
+Run provider command	تشغيل أمر المزود
+Run provider skill	تشغيل مهارة المزود
+Same as /side	مثل ‎/side
+Start a fresh session; earlier messages stay visible	ابدأ جلسة جديدة وتبقى الرسائل السابقة ظاهرة
+Switch response model for this thread	تبديل نموذج الرد لهذه المحادثة
+Could not resume thread.	تعذر استئناف المحادثة.
+worktree	شجرة عمل
+A queued message can't move to a side chat. Remove /side or /btw to save it.	لا تُنقل رسالة منتظرة إلى محادثة جانبية. احذف ‎/side أو ‎/btw لحفظها.
+Annotation attached to draft	أُرفق التعليق بالمسودة
+Attached thread is on another machine	المحادثة المرفقة على جهاز آخر
+Background task failed	فشلت مهمة في الخلفية
+Choose a project first	اختر مشروعاً أولاً
+Choose models and a base branch	اختر النماذج وفرع الأساس
+Clipboard API is unavailable while copying failed message.	تعذر الوصول إلى الحافظة لنسخ الرسالة.
+Could not open a fresh composer	تعذر فتح محادثة جديدة
+Could not start a side chat.	تعذر بدء محادثة جانبية.
+Could not start thread	تعذر بدء المحادثة
+Draft changed while preparing this message. Review it and send again.	تغيّرت المسودة أثناء التجهيز. راجعها وأرسل مجدداً.
+Failed to copy failed message to the clipboard.	تعذر نسخ الرسالة إلى الحافظة.
+Message may not have been sent	ربما لم تُرسل الرسالة
+Message not sent	لم تُرسل الرسالة
+Multiple models need a new thread in a Git project. Each gets its own worktree.	تعدد النماذج يحتاج محادثة جديدة في مشروع Git، ولكل نموذج شجرة عمل.
+Not connected: message not sent	غير متصل: لم تُرسل الرسالة
+Open draft	فتح المسودة
+Queued message not updated	لم تُحدّث الرسالة المنتظرة
+Reconnecting to the environment. Try again once it is connected.	جارٍ إعادة الاتصال. حاول بعد الاتصال.
+Remove the attachments and context, then send it again.	احذف المرفقات والسياق ثم أرسل مجدداً.
+Retry or remove failed uploads before sending.	أعد رفع الملفات الفاشلة أو احذفها قبل الإرسال.
+Select a base branch before sending in New worktree mode.	اختر فرع الأساس قبل الإرسال في وضع شجرة العمل.
+Send a message before you submit feedback.	أرسل رسالة قبل إرسال الملاحظات.
+Send again once it goes through or fails.	أعد الإرسال بعد انتهائها.
+Send again when it's ready.	أعد الإرسال حين تجهز.
+Send approval feedback without attachments or added context.	أرسل ملاحظة الموافقة دون مرفقات أو سياق.
+Sending is unavailable right now. Finish the current action, then send.	الإرسال غير متاح الآن. أكمل الإجراء الحالي ثم أرسل.
+Side chat not started	لم تبدأ المحادثة الجانبية
+Start a Codex thread first	ابدأ محادثة Codex أولاً
+Started in background	بدأت في الخلفية
+Still sending your previous message.	ما زالت رسالتك السابقة تُرسل.
+This draft no longer points to an available project.	المسودة لم تعد تشير إلى مشروع متاح.
+Update this server before starting multiple models.	حدّث الخادم قبل تشغيل عدة نماذج.
+Your new draft was kept.	حُفظت مسودتك الجديدة.
+Your new draft was kept. Copy the failed message to send it again.	حُفظت مسودتك الجديدة. انسخ الرسالة الفاشلة لإرسالها مجدداً.
+current	الحالي
+Attach dropped files again or remove them before stashing	أعد إرفاق الملفات أو احذفها قبل الحفظ
+Browser storage is unavailable, so this stash is kept in memory only for this session.	تخزين المتصفح غير متاح، فالنص محفوظ في الذاكرة لهذه الجلسة فقط.
+Browser storage rejected the delete, so this prompt could reappear after a reload.	رفض المتصفح الحذف، فقد يظهر النص بعد إعادة التحميل.
+Browser storage rejected the update, so this entry could still be there after a reload.	رفض المتصفح التحديث، فقد يبقى العنصر بعد إعادة التحميل.
+Browser storage rejected the write, so the composer was left as-is. Free up site data and try again.	رفض المتصفح الحفظ فبقي النص مكانه. حرر مساحة وحاول مجدداً.
+Could not stash this prompt	تعذر حفظ النص
+Restore this prompt after the agent's question is answered.	استعد النص بعد الإجابة عن سؤال الوكيل.
+Restore this prompt in an environment that can read those threads.	استعد النص في بيئة تقرأ تلك المحادثات.
+Restore this prompt in the environment that received its files.	استعد النص في البيئة التي استلمت ملفاته.
+Restore this prompt once its images are saved.	استعد النص بعد حفظ صوره.
+Restored prompt may reappear in the stash	قد يظهر النص المستعاد في المحفوظات
+Retry or remove failed file uploads before stashing this prompt	أعد رفع الملفات الفاشلة أو احذفها قبل الحفظ
+Some attachments were not restored	لم تُستعد بعض المرفقات
+Stash again once it finishes compressing.	احفظ مجدداً بعد انتهاء الضغط.
+Stash again once its chip resolves.	احفظ مجدداً بعد اكتمال المرفق.
+Stash entry may come back	قد يعود العنصر المحفوظ
+Stash is full	المحفوظات ممتلئة
+Stashed files belong to another environment	الملفات المحفوظة تخص بيئة أخرى
+Stashed images did not attach	لم تُرفق الصور المحفوظة
+Stashed images were not saved	لم تُحفظ الصور
+Stashed machines can't go in an answer	لا يمكن وضع الأجهزة المحفوظة في إجابة
+Stashed prompt will not survive a reload	لن يبقى النص المحفوظ بعد إعادة التحميل
+Stashed thread mentions belong to another environment	إشارات المحادثات المحفوظة تخص بيئة أخرى
+Still compressing a pasted image.	ما زالت الصورة الملصقة تُضغط.
+The prompt was stashed, but browser storage rejected its images. They will be missing if you reload.	حُفظ النص لكن المتصفح رفض صوره، وستفقد عند إعادة التحميل.
+Wait for file uploads before stashing this prompt	انتظر رفع الملفات قبل الحفظ
+Auto balance	موازنة تلقائية
+Auto balance unavailable	الموازنة التلقائية غير متاحة
+Checking machines…	جارٍ فحص الأجهزة…
+Could not switch machine	تعذر تبديل الجهاز
+Keep attachments on this machine	أبقِ المرفقات على هذا الجهاز
+Remove attachments before choosing automatic routing, then attach them on the selected machine.	احذف المرفقات قبل اختيار التوجيه التلقائي ثم أرفقها على الجهاز المختار.
+This project is no longer available.	هذا المشروع لم يعد متاحاً.
+Could not force stop the agent	تعذر إيقاف الوكيل قسرياً
+Turn stopped; the agent is still shutting down	توقف الرد والوكيل ما زال يُغلق
+Turn stopped; the agent process kept running	توقف الرد وبقيت عملية الوكيل تعمل
+A background prompt could not be sent	تعذر إرسال طلب في الخلفية
+Failed to send messages.	تعذر إرسال الرسائل.
+Restore prompt	استعادة النص
+Return to the original draft and send or clear its current prompt before restoring.	ارجع إلى المسودة الأصلية وأرسل نصها الحالي أو امسحه قبل الاستعادة.
+Your newer draft is unchanged. Restore the failed prompt when this composer is empty.	مسودتك الأحدث لم تتغير. استعد النص الفاشل حين يفرغ حقل الكتابة.
+Answer changed while preparing attachments. Review it and send again.	تغيّرت الإجابة أثناء تجهيز المرفقات. راجعها وأرسل مجدداً.
+Failed to dismiss the question.	تعذر تجاهل السؤال.
+Failed to submit user input.	تعذر إرسال الإدخال.
+It will be back in the composer once the question is answered.	سيعود إلى حقل الكتابة بعد الإجابة عن السؤال.
+Wait for attachments to finish uploading, or remove failed uploads.	انتظر اكتمال رفع المرفقات أو احذف الفاشلة.
+Your typed text was set aside	حُفظ النص الذي كتبته جانباً
+Cloning repository	جارٍ استنساخ المستودع
+Copying files	جارٍ نسخ الملفات
+Failed to cancel clone	تعذر إلغاء الاستنساخ
+Failed to retry clone	تعذرت إعادة الاستنساخ
+Remove project	حذف المشروع
+Repository not cloned	لم يُستنسخ المستودع
+Retry to bring in the repository.	أعد المحاولة لجلب المستودع.
+Could not delete action	تعذر حذف الإجراء
+Script not found.	السكربت غير موجود.
+The script was deleted, but its keyboard shortcut could not be removed because permission changed.	حُذف السكربت وتعذر حذف اختصاره لتغيّر الصلاحية.
+The script was saved, but this connection can no longer change keyboard shortcuts.	حُفظ السكربت ولا يملك هذا الاتصال تغيير الاختصارات.
+This connection cannot change keyboard shortcuts.	هذا الاتصال لا يملك تغيير اختصارات لوحة المفاتيح.
+No active project is available for this pull request.	لا يوجد مشروع نشط لطلب الدمج هذا.
+Could not move the queued message to the stash	تعذر نقل الرسالة المنتظرة إلى المحفوظات
+Could not save the edited queued message.	تعذر حفظ الرسالة المعدلة.
+Draft changed while preparing this message. Review it and save again.	تغيّرت المسودة أثناء التجهيز. راجعها واحفظ مجدداً.
+Queued message is no longer queued	الرسالة لم تعد في الانتظار
+The earlier edit was saved. Review your newer changes and save again.	حُفظ التعديل السابق. راجع تغييراتك الأحدث واحفظ مجدداً.
+The message is still queued.	الرسالة ما زالت في الانتظار.
+Your unsaved edit was discarded.	أُلغي تعديلك غير المحفوظ.
+Your unsaved edit was kept in the composer.	بقي تعديلك غير المحفوظ في حقل الكتابة.
+Unable to open browser	تعذر فتح المتصفح
+Could not send the side chat message.	تعذر إرسال رسالة المحادثة الجانبية.
+Could not set the side chat's permission mode.	تعذر ضبط صلاحية المحادثة الجانبية.
+The side chat is no longer available.	المحادثة الجانبية لم تعد متاحة.
+The side chat was created, but it did not reach this client.	أُنشئت المحادثة الجانبية لكنها لم تصل إلى هنا.
+Could not disconnect server	تعذر قطع اتصال الخادم
+Could not reconnect environment	تعذرت إعادة الاتصال بالبيئة
+Could not update server	تعذر تحديث الخادم
+Disconnect server	قطع اتصال الخادم
+Failed to disconnect.	تعذر قطع الاتصال.
+Failed to reconnect.	تعذرت إعادة الاتصال.
+Hide this server's threads. Switch it on again in Environments.	إخفاء محادثات هذا الخادم. أعده من البيئات.
+Reconnect	إعادة الاتصال
+Retry now	أعد المحاولة الآن
+Updating server	جارٍ تحديث الخادم
+Checkout switched, but the thread could not be updated	تبدّل الفرع وتعذر تحديث المحادثة
+Failed to stop background work.	تعذر إيقاف عمل الخلفية.
+Failed to switch checkout	تعذر تبديل الفرع
+This thread is no longer available	هذه المحادثة لم تعد متاحة
+Un-settling...	جارٍ التراجع...
+Waking...	جارٍ التنبيه...
+Woke from snooze	استيقظت من التأجيل
+Failed to fork this response.	تعذر التفرع من هذا الرد.
+Interrupt the current turn before reverting checkpoints.	أوقف الرد الحالي قبل إرجاع نقاط الحفظ.
+The fork was created, but its thread data did not reach this client. Reconnect and try opening it from the sidebar.	أُنشئ التفرع ولم تصل بياناته. أعد الاتصال وافتحه من القائمة.
+This provider does not support reverting conversation history. Start a new thread instead.	هذا المزود لا يدعم إرجاع المحادثة. ابدأ محادثة جديدة.
+Usage limits are unavailable for this provider	حدود الاستخدام غير متاحة لهذا المزود
+Accent color	لون الحساب
+Add instance	إضافة حساب
+Adding...	جارٍ الإضافة...
+Configure manually	إعداد يدوي
+Connect a ChatGPT account instead	ربط حساب ChatGPT بدلاً من ذلك
+Continue to sign-in	المتابعة إلى تسجيل الدخول
+Could not add provider instance	تعذرت إضافة الحساب
+Docs	التوثيق
+Enter an official registry ID and any local executable or auth override.	أدخل معرّفاً من السجل الرسمي وأي ملف تشغيل أو دخول بديل.
+Enter manually	إدخال يدوي
+Executable is required.	ملف التشغيل مطلوب.
+Instance ID	معرّف الحساب
+Instance ID is required.	معرّف الحساب مطلوب.
+Instance ID must be 64 characters or fewer.	المعرّف لا يتجاوز 64 حرفاً.
+Instance ID must start with a letter and use only letters, digits, '-', or '_'.	يبدأ المعرّف بحرف ويحوي حروفاً وأرقاماً و- و_ فقط.
+Letters, digits, '-', or '_'.	حروف وأرقام و- و_.
+Local ACP	‏ACP محلي
+Local ACP command	أمر ACP المحلي
+More providers	مزودون آخرون
+Next	التالي
+Optional marker shown in the picker.	علامة اختيارية تظهر في المنتقي.
+Or choose from ACP Registry	أو اختر من سجل ACP
+Provider instance added	أُضيف الحساب
+Search registry	البحث في السجل
+Select an ACP or configure one manually.	اختر وكيل ACP أو أعدّ واحداً يدوياً.
+Shown in the provider list.	يظهر في قائمة المزودين.
+Sign in to Codex	تسجيل الدخول إلى Codex
+The settings update failed.	فشل تحديث الإعدادات.
+This driver has no required configuration. You can add the instance now.	هذا المزود لا يحتاج إعداداً. أضف الحساب الآن.
+e.g. Work	مثل: العمل
+Adjust the contrast of colors and borders across the interface.	ضبط تباين الألوان والحدود في الواجهة.
+Artwork	الرسومات
+Choose how Dev and Nightly environments are identified.	اختر كيف تُميَّز البيئات التجريبية.
+Colors & themes	الألوان والمظاهر
+Dev artwork	رسمة النسخة التجريبية
+Environment identification	تمييز البيئة
+Higher values make menus, dialogs, and the composer more solid.	القيم الأعلى تجعل القوائم وحقل الكتابة أقل شفافية.
+Keep branch and worktree controls below the composer after a thread starts.	إبقاء أدوات الفرع أسفل حقل الكتابة بعد بدء المحادثة.
+Keep composer context visible in active threads	إظهار سياق الكتابة في المحادثات النشطة
+Let HTML previews in a chat grow wider than its messages, which stay centered.	السماح لمعاينات HTML أن تكون أعرض من الرسائل.
+Nightly artwork	رسمة النسخة الليلية
+Only built-in themes show artwork, so this theme shows the version pill.	المظاهر المدمجة فقط تعرض رسومات، وهذا يعرض شارة النسخة.
+Only built-in themes show artwork.	المظاهر المدمجة فقط تعرض رسومات.
+Panel animation duration	مدة حركة اللوحات
+Reset HTML preview width to default	إعادة عرض معاينة HTML للافتراضي
+Reset chat width to default	إعادة عرض المحادثة للافتراضي
+Reset composer context to default	إعادة سياق الكتابة للافتراضي
+Reset contrast to default	إعادة التباين للافتراضي
+Reset effort display to default	إعادة عرض مستوى التفكير للافتراضي
+Reset environment identification to default	إعادة تمييز البيئة للافتراضي
+Reset glass opacity to default	إعادة شفافية الزجاج للافتراضي
+Reset math rendering to default	إعادة عرض المعادلات للافتراضي
+Reset panel animations to default	إعادة حركة اللوحات للافتراضي
+Set how fast panels open and close.	سرعة فتح اللوحات وإغلاقها.
+Set how wide messages and the composer can grow on large screens.	أقصى عرض للرسائل وحقل الكتابة على الشاشات الكبيرة.
+Show Dev or Nightly artwork in the sidebar header.	إظهار رسمة النسخة التجريبية في رأس القائمة.
+Show reasoning effort in the composer as its name, such as High, or as bars.	إظهار مستوى التفكير باسمه أو كأعمدة.
+Version pill	شارة النسخة
+Add header	إضافة ترويسة
+Client ID	معرّف العميل
+Client registration	تسجيل العميل
+Client secret	المفتاح السري للعميل
+Command	الأمر
+Enter a value, or remove it.	أدخل قيمة أو احذفها.
+Enter an http:// or https:// URL.	أدخل عنواناً يبدأ بـ http:// أو https://.
+Enter the client ID you registered.	أدخل معرّف العميل الذي سجلته.
+Enter the command that starts the server.	أدخل أمر تشغيل الخادم.
+Enter the server's URL.	أدخل عنوان الخادم.
+Every agent gets it from T3 Code. The agent's own config stays as it is.	يصل إلى كل الوكلاء من التطبيق، وإعداد الوكيل نفسه لا يتغير.
+Give it a name without spaces.	سمّه دون مسافات.
+Header name	اسم الترويسة
+Headers	الترويسات
+How T3 Code reaches it	طريقة الوصول إليه
+Issuer, if not the server's own	جهة الإصدار إن اختلفت عن الخادم
+Name	الاسم
+Only if the client has one	فقط إن كان للعميل
+Remove header	حذف الترويسة
+Remove variable	حذف المتغير
+Saved. Type to replace it.	محفوظ. اكتب لاستبداله.
+Secret	سري
+T3 Code already has a server with this name.	يوجد خادم بهذا الاسم.
+This MCP server no longer exists.	خادم MCP لم يعد موجوداً.
+This name is already used above.	هذا الاسم مستخدم بالأعلى.
+Token endpoint, if not on the issuer's address	عنوان الرموز إن لم يكن على عنوان الجهة
+Use lowercase letters, digits, - and _, starting with a letter.	استخدم حروفاً صغيرة وأرقاماً و- و_ تبدأ بحرف.
+Value	القيمة
+Variable name	اسم المتغير
+Add a project from the sidebar to configure it here.	أضف مشروعاً من القائمة لإعداده هنا.
+Checkouts	النسخ المسحوبة
+Choose a project icon	اختر أيقونة المشروع
+Choose a project icon file	اختر ملف أيقونة
+Choose file	اختر ملفاً
+Choose icon	اختر أيقونة
+Could not save grouping rule	تعذر حفظ قاعدة التجميع
+Danger	خطر
+Deletes the project entry and its threads. Files on disk are not touched.	يحذف المشروع ومحادثاته. ملفاتك على الجهاز لا تُمس.
+Deletes the selected machine's checkout entries and their threads. Other machines and files on disk are not touched.	يحذف نسخ الجهاز المحدد ومحادثاتها. بقية الأجهزة والملفات لا تُمس.
+Failed to archive project	تعذرت أرشفة المشروع
+Failed to pin project	تعذر تثبيت المشروع
+Failed to remove project	تعذر حذف المشروع
+Failed to rename project	تعذرت إعادة تسمية المشروع
+Failed to unarchive project	تعذر إلغاء الأرشفة
+Failed to unpin project	تعذر إلغاء التثبيت
+Failed to update project icon	تعذر تحديث أيقونة المشروع
+Hidden from project pickers. Threads and files are kept.	مخفي من قوائم المشاريع مع بقاء المحادثات والملفات.
+Hides the project from project pickers. Threads and files are kept.	يخفي المشروع من القوائم مع بقاء محادثاته وملفاته.
+Keep separate	إبقاؤها منفصلة
+Pinned projects come first in project pickers.	المشاريع المثبتة تظهر أولاً.
+Project title cannot be empty	لا يمكن ترك اسم المشروع فارغاً
+Remove all entries	حذف كل العناصر
+Remove checkout	حذف النسخة
+Remove this project everywhere	حذف المشروع من كل مكان
+Reset project icon to default	إعادة الأيقونة للافتراضي
+Reset project name to default	إعادة الاسم للافتراضي
+Shared settings require permission to change every checkout in this group.	الإعدادات المشتركة تحتاج صلاحية على كل النسخ.
+The shared name for this project group in the sidebar and thread lists.	الاسم المشترك لمجموعة المشروع في القوائم.
+This checkout is no longer available in the selected project and environment.	هذه النسخة لم تعد متاحة.
+This connection cannot change this project.	هذا الاتصال لا يملك تغيير المشروع.
+Unarchive	إلغاء الأرشفة
+Use global default	استخدم الافتراضي العام
+Accent color hue	درجة لون الحساب
+Change accent color	تغيير لون الحساب
+Clear color	مسح اللون
+Custom hex accent color	رمز لون مخصص
+Could not load the sign-in terminal. Cancel and retry sign-in.	تعذر تحميل طرفية الدخول. ألغِ وأعد المحاولة.
+Could not open the provider link.	تعذر فتح رابط المزود.
+Provider sign-in terminal	طرفية دخول المزود
+Cancel sign-in	إلغاء الدخول
+Change account	تغيير الحساب
+Checking credentials and loading models…	جارٍ التحقق وتحميل النماذج…
+Checking your account…	جارٍ التحقق من حسابك…
+Click to hide email	اضغط لإخفاء البريد
+Click to reveal email	اضغط لإظهار البريد
+Clipboard API is unavailable while copying Provider sign-in link.	تعذر الوصول إلى الحافظة لنسخ رابط الدخول.
+Complete sign-in in the terminal below.	أكمل الدخول في الطرفية بالأسفل.
+Connect	ربط
+Connecting…	جارٍ الربط…
+Copy sign-in link	نسخ رابط الدخول
+Could not copy the sign-in link.	تعذر نسخ رابط الدخول.
+Could not open the sign-in page. Copy the link and open it in your browser.	تعذر فتح صفحة الدخول. انسخ الرابط وافتحه في المتصفح.
+Could not send input to the provider sign-in terminal.	تعذر إرسال الإدخال إلى طرفية الدخول.
+Discovering sign-in methods…	جارٍ البحث عن طرق الدخول…
+Enter your credentials below.	أدخل بياناتك بالأسفل.
+Failed to copy Provider sign-in link to the clipboard.	تعذر نسخ رابط الدخول إلى الحافظة.
+Finish signing in in your browser.	أكمل الدخول في متصفحك.
+If the final localhost page does not load, paste its full URL here.	إن لم تُحمّل صفحة localhost الأخيرة فالصق عنوانها كاملاً هنا.
+Loading sign-in terminal…	جارٍ تحميل طرفية الدخول…
+No in-app sign-in advertised. Follow the provider's docs to finish setup.	لا يوجد دخول داخل التطبيق. اتبع توثيق المزود.
+Open browser	فتح المتصفح
+Open docs	فتح التوثيق
+Provider sign-in failed. Try again.	فشل الدخول. أعد المحاولة.
+Retry connection	إعادة الاتصال
+Retry sign-in	إعادة محاولة الدخول
+Sign-in method	طريقة الدخول
+Signed in.	تم تسجيل الدخول.
+Starting sign-in…	جارٍ بدء الدخول…
+The provider sign-in terminal is no longer available.	طرفية الدخول لم تعد متاحة.
+This sign-in link is not a web address, so it was not opened.	رابط الدخول ليس عنوان ويب فلم يُفتح.
+Toggle account email visibility	إظهار أو إخفاء البريد
+API keys, base URLs, and other per-instance CLI settings.	مفاتيح API والعناوين وإعدادات الحساب الأخرى.
+Continue authentication	متابعة المصادقة
+Copy command	نسخ الأمر
+Copy update command	نسخ أمر التحديث
+Driver	المزود
+Incompatible	غير متوافق
+Instance label	اسم الحساب
+Limited support	دعم محدود
+Overridden for this project	مغيَّر لهذا المشروع
+Overridden for this project. Show where this value comes from	مغيَّر لهذا المشروع. اعرض مصدر القيمة
+Plain text	نص عادي
+Reinstall	إعادة التثبيت
+Reinstall needed	يلزم إعادة التثبيت
+Reset to the device setting	إعادة لإعداد الجهاز
+Run it in a terminal when you are ready to update.	شغّله في الطرفية حين تريد التحديث.
+Sensitive values are stored separately and never returned to the app.	القيم الحساسة تُحفظ منفصلة ولا تعود إلى التطبيق.
+Sensitive values are stored separately and never returned to the app. Enter a new value to rename a saved one or make it plain text.	القيم الحساسة تُحفظ منفصلة ولا تعود. أدخل قيمة جديدة لتغيير اسمها أو جعلها نصاً.
+Sensitive, stored separately	حساس ومحفوظ منفصلاً
+Starting update	جارٍ بدء التحديث
+This installation is missing files it needs to start. Reinstall it to fix it.	ينقص التثبيت ملفات لازمة. أعد تثبيته.
+Unsupported	غير مدعوم
+Update now	حدّث الآن
+Updating	جارٍ التحديث
+or, update manually using	أو حدّث يدوياً باستخدام
+Custom models are always shown in the picker	النماذج المخصصة تظهر دائماً في المنتقي
+Disable all	تعطيل الكل
+Edit name and options	تعديل الاسم والخيارات
+Enable all	تفعيل الكل
+Enter a model slug.	أدخل معرّف النموذج.
+Fast mode	الوضع السريع
+Filter models	تصفية النماذج
+Hidden from picker	مخفي من المنتقي
+Move down	تحريك لأسفل
+Move up	تحريك لأعلى
+No models match.	لا توجد نماذج مطابقة.
+No reasoning	بلا تفكير
+Remove custom model	حذف النموذج المخصص
+Shown in picker	ظاهر في المنتقي
+That custom model is already saved.	هذا النموذج المخصص محفوظ.
+That model is already built in.	هذا النموذج مدمج أصلاً.
+A git.cafe token, used before CAFE_TOKEN and the cafe login, so GitCafe works without the CLI signed in.	رمز git.cafe يُستخدم قبل CAFE_TOKEN ودخول cafe.
+ACP source	مصدر ACP
+API token	رمز API
+Access token	رمز الوصول
+Account-specific Codex home. Keeps auth.json separate while sharing state from CODEX_HOME.	مجلد Codex خاص بالحساب يفصل auth.json ويشارك بقية الحالة.
+Add argument	إضافة وسيط
+Additional CLI arguments passed on session start.	وسائط إضافية تُمرر عند بدء الجلسة.
+Additional CLI arguments passed to codex app-server on session start.	وسائط إضافية تُمرر إلى codex app-server.
+Additional CLI arguments passed to pi --mode rpc on session start.	وسائط إضافية تُمرر إلى pi --mode rpc.
+Agent identifier from the official ACP Registry, for example 'devin'.	معرّف الوكيل من سجل ACP الرسمي مثل devin.
+Arguments	الوسائط
+Atlassian account email	بريد حساب Atlassian
+Authentication method	طريقة المصادقة
+Auto-compact after	الضغط التلقائي بعد
+Before the cache expires (beta)	قبل انتهاء الكاش (تجريبي)
+CLAUDE_CONFIG_DIR path	مسار CLAUDE_CONFIG_DIR
+Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default.	اضغط بعد 100 ألف إلى مليون توكن. اتركه فارغاً للافتراضي.
+Custom ACP executable. Leave empty to select automatically.	ملف ACP مخصص. اتركه فارغاً للاختيار التلقائي.
+Custom Claude home and config directory. Keeps .claude.json and .claude separate.	مجلد Claude مخصص يفصل ملفاته لكل حساب.
+Custom Codex home and config directory.	مجلد Codex مخصص.
+Enter a valid value. It was not saved.	أدخل قيمة صحيحة. لم تُحفظ.
+Executable	ملف التشغيل
+Executable name or path on this environment.	اسم ملف التشغيل أو مساره في هذه البيئة.
+Executable on this environment. For registry agents, this overrides the distribution executable while keeping its arguments and environment.	ملف التشغيل في هذه البيئة، ويتجاوز ملف التوزيعة مع إبقاء وسائطها.
+Executable override	ملف تشغيل بديل
+GCP location	موقع GCP
+GCP project	مشروع GCP
+Gemini API key	مفتاح Gemini API
+Gemini or Vertex AI express key. Stored separately on the host.	مفتاح Gemini أو Vertex AI ويُحفظ منفصلاً على الجهاز.
+Google account	حساب Google
+Google account and Gemini Enterprise use your existing plan. Gemini API key and Agent Platform charge per use to your key or Google Cloud project.	حساب Google يستخدم اشتراكك، أما مفتاح API فيحاسب لكل استخدام.
+Leave blank to let T3 Code spawn the server when needed.	اتركه فارغاً ليشغّل التطبيق الخادم عند الحاجة.
+Local command	أمر محلي
+Never	أبداً
+One literal argument per row, in launch order.	وسيط واحد في كل سطر بترتيب التشغيل.
+Optional	اختياري
+Optional ACP authentication method ID. By default, the first agent-managed method is selected.	معرّف طريقة دخول ACP اختياري.
+Path to the Claude binary used by this instance.	مسار ملف Claude لهذا الحساب.
+Path to the Codex binary used by this instance.	مسار ملف Codex لهذا الحساب.
+Path to the Kiro CLI binary.	مسار ملف Kiro.
+Path to the Muse Code binary on this environment. Sign in with muse login on that host.	مسار Muse Code. سجّل الدخول بأمر muse login.
+Path to the OpenCode binary.	مسار ملف OpenCode.
+Path to the Pi coding agent binary.	مسار وكيل Pi.
+Path to the fx binary. All fx instances on this machine share its fx login.	مسار ملف fx. كل حساباته تشترك في دخول واحد.
+Reaches every repository your Atlassian account can. Give it read and write access to repositories and pull requests, plus read:user:bitbucket and read:workspace:bitbucket.	يصل إلى كل مستودعات حسابك. امنحه قراءة وكتابة للمستودعات وطلبات الدمج مع read:user:bitbucket و read:workspace:bitbucket.
+Region for Gemini Enterprise or Agent Platform.	منطقة Gemini Enterprise أو Agent Platform.
+Registry agent ID	معرّف الوكيل في السجل
+Registry default	افتراضي السجل
+Required for Gemini Enterprise. Agent Platform uses it when no API key is set.	مطلوب لـ Gemini Enterprise وتستخدمه Agent Platform دون مفتاح.
+Scoped to one repository, project, or workspace. Create it in that item's Bitbucket settings.	محصور في مستودع أو مشروع واحد. أنشئه من إعدادات Bitbucket.
+Server URL	عنوان الخادم
+Server password	كلمة مرور الخادم
+Stored separately on the host.	يُحفظ منفصلاً على الجهاز.
+Token	الرمز
+Use default	استخدم الافتراضي
+When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Overrides the default in Providers > Advanced.	متى تُضغط محادثة خاملة تجاوزت 200 ألف توكن: بعد عودتك، أو قبل انتهاء الكاش، أو أبداً.
+With an API token instead of an access token.	برمز API بدلاً من رمز الوصول.
+e.g. --chrome	مثل --chrome
+e.g. 300000	مثل 300000
+e.g. dsh	مثل dsh
+Authentication request expired	انتهى طلب المصادقة
+Checked unavailable	فُحص وهو غير متاح
+Checking what this session is allowed to change.	جارٍ فحص صلاحيات هذه الجلسة.
+Connect an execution environment before configuring providers.	اتصل ببيئة تشغيل قبل إعداد المزودين.
+Could not connect to this device	تعذر الاتصال بهذا الجهاز
+Could not continue authentication	تعذرت متابعة المصادقة
+Could not delete provider instance	تعذر حذف الحساب
+Could not reset provider instance	تعذرت إعادة ضبط الحساب
+Could not update provider instance	تعذر تحديث الحساب
+Decrease provider health check interval	تقليل فترة فحص المزود
+Device unavailable	الجهاز غير متاح
+Grok Build account	حساب Grok Build
+Increase provider health check interval	زيادة فترة فحص المزود
+It will also be turned off.	وسيُعطَّل أيضاً.
+Its saved settings, including any custom binary path, will be removed.	ستُحذف إعداداته المحفوظة ومنها مسار الملف المخصص.
+Limited permissions	صلاحيات محدودة
+Loading devices	جارٍ تحميل الأجهزة
+Loading provider settings	جارٍ تحميل إعدادات المزود
+Local device	هذا الجهاز
+Managed binary cleanup failed.	تعذر تنظيف الملف المُدار.
+No connected devices	لا توجد أجهزة متصلة
+No providers configured.	لا يوجد مزودون مُعدّون.
+Primary device	الجهاز الأساسي
+Provider deleted, but managed files remain	حُذف المزود وبقيت ملفاته
+Provider health check interval in seconds	فترة فحص المزود بالثواني
+Provider settings are unavailable	إعدادات المزود غير متاحة
+Reading connected execution environments.	جارٍ قراءة بيئات التشغيل.
+Reconnect this device to set up its provider, or select another device.	أعد توصيل الجهاز لإعداد مزوده أو اختر جهازاً آخر.
+Refresh provider status, versions, and models in the background. Set to 0 to disable.	تحديث حالة المزود ونماذجه في الخلفية. 0 للتعطيل.
+Refresh the provider and start the authentication flow again.	حدّث المزود وابدأ المصادقة من جديد.
+Refreshing providers	جارٍ تحديث المزودين
+Remote device	جهاز بعيد
+Reset provider health check interval to default	إعادة فترة الفحص للافتراضي
+T3 Connect	اتصال T3
+The authentication request expired.	انتهى طلب المصادقة.
+The provider update command could not be started.	تعذر بدء أمر تحديث المزود.
+This environment does not support this setting. Update T3 Code on it.	هذه البيئة لا تدعم الإعداد. حدّث التطبيق عليها.
+This interval is configured here, then the shared Background activity policy decides whether provider probes may run when the timer fires. Custom intervals appear as Advanced in Maintenance settings.	تضبط الفترة هنا، وتقرر سياسة الخلفية متى يعمل الفحص.
+This provider instance is no longer available on this device.	هذا الحساب لم يعد متاحاً على هذا الجهاز.
+Using CURSOR_API_KEY. Remove it from this provider's environment to use browser sign-in.	يُستخدم CURSOR_API_KEY. احذفه لتسجّل الدخول من المتصفح.
+Automatic installation unavailable. Set a binary path or use another environment.	التثبيت التلقائي غير متاح. حدد مسار الملف أو استخدم بيئة أخرى.
+Cancel installation	إلغاء التثبيت
+Cancelling installation	جارٍ إلغاء التثبيت
+Install managed runtime	تثبيت بيئة التشغيل
+Not installed.	غير مثبت.
+Provider setup failed.	فشل إعداد المزود.
+Provider setup failed. Try again.	فشل إعداد المزود. أعد المحاولة.
+Provider setup is read-only.	إعداد المزود للقراءة فقط.
+Remove downloaded runtime	حذف البيئة المنزلة
+Removing runtime	جارٍ الحذف
+Retry installation	إعادة التثبيت
+Retry setup status	إعادة فحص الإعداد
+Setup unavailable	الإعداد غير متاح
+Starting installation	جارٍ بدء التثبيت
+Update required	يلزم تحديث
+Uses the custom binary path below. Installation keeps that path.	يستخدم المسار المخصص بالأسفل ويبقى بعد التثبيت.
+downloading	جارٍ التنزيل
+Skip for now	تخطَّ الآن
+Add project base directory	مجلد المشاريع الأساسي
+All selected connected environments must support restart continuation.	يجب أن تدعم كل البيئات المحددة الاستئناف.
+Also include skills in the / command menu. Skills always appear when you type $.	أظهر المهارات في قائمة / أيضاً. تظهر دائماً عند كتابة $.
+Any new activity un-settles a thread automatically.	أي نشاط جديد يعيد المحادثة تلقائياً.
+Ask before closing terminals and stopping their running processes.	اسأل قبل إغلاق الطرفيات وإيقاف عملياتها.
+Ask before deleting a thread and its chat history.	اسأل قبل حذف محادثة وسجلها.
+Ask before unpinning a thread from the pinned section.	اسأل قبل إلغاء تثبيت محادثة.
+Automatic updates are not available in this build.	التحديث التلقائي غير متاح في هذه النسخة.
+Automatically resume interrupted threads after an update, crash, or machine restart on the selected environments.	استئناف المحادثات المقطوعة تلقائياً بعد تحديث أو تعطل.
+Automatically resume threads when their usage limits reset. You can cancel auto-resume in each thread.	استئناف المحادثات عند تجدد حدود الاستخدام.
+Check for Updates	البحث عن تحديثات
+Check installed provider CLIs for newer available versions and fetch model catalog updates. When off, new models may not appear.	التحقق من إصدارات أدوات المزودين وتحديث قائمة النماذج.
+Check provider versions	فحص إصدارات المزودين
+Choose colors for additions and deletions, including change counts.	اختر ألوان الإضافات والحذف.
+Choose when Enter sends a prompt or inserts a new line	اختر متى يرسل Enter أو يضيف سطراً
+Clones go to github.com/owner/repo under the folder above, like ghq.	تُستنسخ المستودعات تحت المجلد بالأعلى.
+Combine matching repositories across environments.	ضم المستودعات المتطابقة عبر البيئات.
+Composer context	سياق الكتابة
+Confirm terminal closing	تأكيد إغلاق الطرفية
+Confirm thread archiving	تأكيد أرشفة المحادثة
+Confirm thread deletion	تأكيد حذف المحادثة
+Confirm thread unpinning	تأكيد إلغاء التثبيت
+Connect an environment to choose its text generation model.	اتصل ببيئة لاختيار نموذج توليد النصوص.
+Could not check for updates	تعذر البحث عن تحديثات
+Could not confirm update	تعذر تأكيد التحديث
+Could not install update	تعذر تثبيت التحديث
+Couldn’t restore theme settings	تعذرت استعادة إعدادات المظهر
+Diff whitespace changes	المسافات في التغييرات
+Direct	مباشر
+Double press	ضغطتان
+Download	تنزيل
+Each paragraph or code block appears as soon as it is complete.	تظهر كل فقرة أو كتلة كود فور اكتمالها.
+Follow system	حسب الجهاز
+For thread titles and other generated text. Source control has its own setting. Text generators from Providers also appear here.	لعناوين المحادثات والنصوص المولدة.
+Get help	المساعدة
+Hide the commands, edits, and searches agents run. Hide successful keeps failures. Zen shows only final answers. Approvals, questions, and errors always show.	إخفاء الأوامر والتعديلات التي ينفذها الوكيل. الموافقات والأسئلة والأخطاء تظهر دائماً.
+Hide whitespace changes by default	إخفاء تغييرات المسافات افتراضياً
+Hold	استمرار الضغط
+Hold mode also quits on two quick presses.	وضع الاستمرار يخرج أيضاً بضغطتين سريعتين.
+How we handle your data, including the pseudonymous product usage data T3 Code collects.	كيف نتعامل مع بياناتك، ومنها بيانات الاستخدام المجهولة.
+Inactivity does not settle threads with a pull request. Merge and close still do.	الخمول لا ينهي محادثة لها طلب دمج. الدمج والإغلاق ينهيانها.
+Inspect processes, resource use, and logs on one environment at a time.	افحص العمليات والموارد والسجلات لبيئة واحدة كل مرة.
+Inspect processes, resource use, and logs on this environment.	افحص العمليات والموارد والسجلات لهذه البيئة.
+Install failed.	فشل التثبيت.
+Latest	الأحدث
+Leave empty to use "~/" when the Add Project browser opens.	اتركه فارغاً لاستخدام "~/".
+Mixed	مختلط
+New thread mode	وضع المحادثة الجديدة
+New worktrees start from remote	شجرات العمل الجديدة تبدأ من البعيد
+Nightly	الليلية
+No text generation providers available.	لا يوجد مزود لتوليد النصوص.
+Notices for dependencies, assets, and optional tools used by T3 Code.	إشعارات المتطلبات والأدوات الاختيارية.
+Open active subagents and linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.	افتح الوكلاء الفرعيين وطلبات الدمج أولاً، وإلا فالتغييرات الكبيرة.
+Order of projects in the sidebar project picker and command palette.	ترتيب المشاريع في القائمة والمنتقي.
+Organization	التنظيم
+Panel animations	حركة اللوحات
+Project Grouping	تجميع المشاريع
+Quit shortcut	اختصار الخروج
+Quit shortcut behavior	سلوك اختصار الخروج
+Require a second click on the inline archive action before a thread is archived.	اطلب ضغطة ثانية قبل أرشفة المحادثة.
+Reset add project base directory to default	إعادة مجلد المشاريع للافتراضي
+Reset archive confirmation to default	إعادة تأكيد الأرشفة للافتراضي
+Reset auto-settle on merge to default	إعادة الإنهاء عند الدمج للافتراضي
+Reset auto-settle to default	إعادة الإنهاء التلقائي للافتراضي
+Reset clone into host folders to default	إعادة مجلدات الاستنساخ للافتراضي
+Reset compact idle threads to default	إعادة ضغط المحادثات الخاملة للافتراضي
+Reset continue threads after restarts to default	إعادة الاستئناف بعد التشغيل للافتراضي
+Reset default diff file state to default	إعادة حالة ملفات التغييرات للافتراضي
+Reset delete confirmation to default	إعادة تأكيد الحذف للافتراضي
+Reset diff colors to default	إعادة ألوان التغييرات للافتراضي
+Reset diff layout to default	إعادة تخطيط التغييرات للافتراضي
+Reset diff whitespace changes to default	إعادة المسافات للافتراضي
+Reset follow-up behavior to default	إعادة سلوك المتابعة للافتراضي
+Reset image attachment resizing to default	إعادة تصغير الصور للافتراضي
+Reset keep awake while agents work to default	إعادة إبقاء الجهاز مستيقظاً للافتراضي
+Reset language to default	إعادة اللغة للافتراضي
+Reset proactive panels to default	إعادة اللوحات الاستباقية للافتراضي
+Reset project grouping to default	إعادة تجميع المشاريع للافتراضي
+Reset project order to default	إعادة ترتيب المشاريع للافتراضي
+Reset provider update checks to default	إعادة فحص التحديثات للافتراضي
+Reset quit shortcut behavior to default	إعادة سلوك الخروج للافتراضي
+Reset response streaming to default	إعادة بث الردود للافتراضي
+Reset rich text composer to default	إعادة محرر النص المنسق للافتراضي
+Reset screen reader announcements to default	إعادة إعلانات قارئ الشاشة للافتراضي
+Reset screen reader window title to default	إعادة عنوان النافذة للافتراضي
+Reset send shortcut to default	إعادة اختصار الإرسال للافتراضي
+Reset skills in slash menu to default	إعادة مهارات القائمة للافتراضي
+Reset suggest next prompt to default	إعادة اقتراح الرسالة للافتراضي
+Reset terminal close confirmation to default	إعادة تأكيد إغلاق الطرفية للافتراضي
+Reset text generation model to default	إعادة نموذج توليد النصوص للافتراضي
+Reset time format to default	إعادة صيغة الوقت للافتراضي
+Reset tool calls in chat to default	إعادة استدعاءات الأدوات للافتراضي
+Reset unpin confirmation to default	إعادة تأكيد إلغاء التثبيت للافتراضي
+Reset usage limit bar direction to default	إعادة اتجاه شريط الحدود للافتراضي
+Reset where subagents and side chats open to default	إعادة مكان الوكلاء الفرعيين للافتراضي
+Reset working section to default	إعادة قسم العمل الجاري للافتراضي
+Response streaming	بث الردود
+Restore default settings?	استعادة الإعدادات الافتراضية؟
+Scale attached images to at most 2000px on the longest edge. Turn off to keep original dimensions up to 10 MB; some providers reject oversized images in long threads. Saved on this device.	تصغير الصور المرفقة إلى 2000 بكسل. أوقفه للإبقاء على الأصل حتى 10 ميغابايت.
+See your agents, import projects, and set up your phone.	اعرض وكلاءك واستورد مشاريعك وأعدّ جوالك.
+Set whether the diff panel ignores whitespace-only edits by default.	هل تتجاهل لوحة التغييرات فروق المسافات افتراضياً.
+Settle a thread when its pull request merges. Closed pull requests still settle automatically.	أنهِ المحادثة حين يُدمج طلبها.
+Show a predicted next message in the empty composer after a Claude or Codex turn. Tab uses it. Each is an extra cached request on your plan. Needs Codex 0.165+. Claude threads update on restart.	اعرض رسالة مقترحة بعد رد Claude أو Codex. كل اقتراح طلب إضافي من اشتراكك.
+Show diffs stacked or side by side. The toggle in the diff toolbar changes this too.	عرض التغييرات متراصة أو متجاورة.
+Show finished paragraphs	إظهار الفقرات المكتملة
+Show skills in slash menu	إظهار المهارات في قائمة /
+Sidebar threads with no activity for this long settle automatically.	تُنهى المحادثات الخاملة لهذه المدة تلقائياً.
+Snooze threads until their usage limits reset. Enable auto-resume to continue the agent after the reset.	أجّل المحادثات حتى تتجدد حدود الاستخدام.
+Stable	المستقرة
+Start the window title with the thread's status, like Needs approval, and its name, so screen readers read them first when you switch apps. Taskbars, shared screens, and time trackers see it too.	ابدأ عنوان النافذة بحالة المحادثة واسمها.
+Start with files expanded or collapsed when opening diffs or a pull request's Code tab.	ابدأ بالملفات مفتوحة أو مطوية عند عرض التغييرات.
+Stop the computer from going to sleep while agents are working, and let it sleep once they finish. Closing a laptop lid still puts it to sleep.	منع الجهاز من السكون أثناء عمل الوكلاء.
+Switches the hosted app release channel.	تبديل قناة إصدار التطبيق.
+Switches this app and every connected machine whose database the target release supports.	تبديل هذا التطبيق وكل جهاز متصل يدعمه الإصدار.
+System default follows your browser or OS clock preference.	افتراضي النظام يتبع ساعة جهازك.
+System default follows your browser or OS language.	افتراضي النظام يتبع لغة جهازك.
+Text appears once the agent finishes its turn.	يظهر النص حين ينهي الوكيل رده.
+Text generation model not saved	لم يُحفظ نموذج توليد النصوص
+The selected targets use different streaming modes.	البيئات المحددة تستخدم أوضاع بث مختلفة.
+Theme mix	مزج المظهر
+Thread title instructions	تعليمات عنوان المحادثة
+Timestamp format	صيغة الوقت
+Up to Date	محدّث
+Update available.	يوجد تحديث.
+Update check failed.	فشل البحث عن تحديث.
+Update confirmation failed.	فشل تأكيد التحديث.
+Update track	مسار التحديث
+Wait for the full response	انتظار الرد كاملاً
+What a screen reader hears from the open thread: a turn starting, needing you, and ending. Status and messages adds what the agent writes before its last message. Everything adds each step.	ما يقرؤه قارئ الشاشة من المحادثة المفتوحة.
+When to compact an idle Claude thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Each Claude provider can override this.	متى تُضغط محادثة Claude خاملة تجاوزت 200 ألف توكن.
+confirm	تأكيد
+Hidden account	حساب مخفي
+Signed in as	مسجل باسم
+Toggle source control account visibility	إظهار أو إخفاء حساب المصدر
+Use active login	استخدم الدخول الحالي
+A far higher GitHub API rate limit than a personal token or gh login.	حد أعلى بكثير لطلبات GitHub من الرمز الشخصي.
+Approve the app on GitHub to finish signing in.	وافق على التطبيق في GitHub لإكمال الدخول.
+Clipboard API is unavailable while copying sign-in code.	تعذر الوصول إلى الحافظة لنسخ رمز الدخول.
+Copy code & open GitHub	انسخ الرمز وافتح GitHub
+Failed to copy sign-in code to the clipboard.	تعذر نسخ رمز الدخول.
+Hide account	إخفاء الحساب
+Install on an organization	التثبيت على منظمة
+Manage on GitHub	إدارة على GitHub
+Reaches repositories in accounts and organizations that installed the app.	يصل إلى مستودعات الحسابات التي ثبتت التطبيق.
+Show account	إظهار الحساب
+Sign in with GitHub	الدخول بحساب GitHub
+Signed in, but the token saved below is used while it can be read.	تم الدخول، لكن الرمز المحفوظ بالأسفل هو المستخدم.
+Signed-in GitHub account	حساب GitHub المسجل
+Authenticated	تم التحقق
+Connect an environment to inspect its version control tools and hosting integrations.	اتصل ببيئة لفحص أدوات Git وخدمات الاستضافة.
+Could not scan the server environment	تعذر فحص بيئة الخادم
+Install Git on the server, add optional hosting integrations or credentials your workspace needs, then rescan.	ثبّت Git على الخادم وأضف ما تحتاجه ثم أعد الفحص.
+Nothing detected yet	لم يُكتشف شيء بعد
+Offer when adding or publishing a project	اعرضه عند إضافة مشروع أو نشره
+Or use your own credentials	أو استخدم بياناتك
+Rescan Git and hosting integrations	إعادة فحص Git وخدمات الاستضافة
+Rescan server environment	إعادة فحص بيئة الخادم
+Scan	فحص
+Server environment	بيئة الخادم
+Status unknown	الحالة غير معروفة
+Create a token	إنشاء رمز
+read and write access to pull requests and contents	صلاحية قراءة وكتابة لطلبات الدمج والمحتوى
+Add a Guide tab to pull requests. An agent explains the changes and points out decisions that need review.	أضف تبويب دليل لطلبات الدمج يشرح فيه الوكيل التغييرات.
+Apply instructions to all	تطبيق التعليمات على الكل
+Commit messages and pull request titles and descriptions match each project's history.	رسائل الحفظ وعناوين طلبات الدمج تتبع تاريخ كل مشروع.
+Connect an environment to choose its review guide model.	اتصل ببيئة لاختيار نموذج دليل المراجعة.
+Connect an environment to choose its source control writer model.	اتصل ببيئة لاختيار نموذج كتابة Git.
+Conventional Commit prefixes, with short pull request titles and descriptions.	بادئات Conventional Commit مع عناوين ووصف قصير.
+Conventional Commits	الحفظ الاصطلاحي
+Custom commit and pull request instructions	تعليمات مخصصة للحفظ وطلبات الدمج
+Custom commit and pull request instructions for all selected environments	تعليمات مخصصة لكل البيئات المحددة
+Follow pull request templates	اتباع قوالب طلبات الدمج
+Keep commit subjects under 60 characters. Keep pull request descriptions short and plain.	عناوين الحفظ أقل من 60 حرفاً ووصف طلبات الدمج قصير وواضح.
+Mixed. Enter instructions to apply to all selected targets.	مختلط. أدخل تعليمات لكل البيئات المحددة.
+Model for commit messages, pull request text, and branch or bookmark names. When disabled, use the text generation model configured for this environment.	نموذج رسائل الحفظ ونصوص طلبات الدمج وأسماء الفروع.
+Must be a coding agent: it reads the pull request over many steps. Off uses the writer model, or Codex or Claude if that model is a text generator.	يجب أن يكون وكيل برمجة لأنه يقرأ طلب الدمج على خطوات.
+Reset commit and pull request writing to default	إعادة كتابة الحفظ وطلبات الدمج للافتراضي
+Reset pull request templates to default	إعادة قوالب طلبات الدمج للافتراضي
+Reset review guide instructions to default	إعادة تعليمات دليل المراجعة للافتراضي
+Review guide instructions	تعليمات دليل المراجعة
+Review guide model	نموذج دليل المراجعة
+Review guide model not saved	لم يُحفظ نموذج المراجعة
+Review guides	أدلة المراجعة
+Show service interfaces before implementations. Skip test files unless they change behavior. Keep summaries to two sentences.	اعرض الواجهات قبل التنفيذ وتخطَّ ملفات الاختبار واجعل الملخص جملتين.
+Source control writer model	نموذج كتابة Git
+Source control writer model not saved	لم يُحفظ نموذج الكتابة
+Use a separate review guide model	نموذج منفصل لدليل المراجعة
+Use a separate source control writer model	نموذج منفصل لكتابة Git
+Use the repository's pull request template when it has one.	استخدم قالب طلب الدمج في المستودع إن وجد.
+Write custom instructions for all	اكتب تعليمات للكل
+Write the instructions each selected environment should use.	اكتب التعليمات لكل بيئة محددة.
+Writer model not saved	لم يُحفظ نموذج الكتابة
+Your instructions shape commit messages and pull request titles and descriptions.	تعليماتك تشكل رسائل الحفظ وعناوين طلبات الدمج ووصفها.
+Your preferences for review guides: what to show first, dwell on, or skip. The guide's format and coverage stay the same.	تفضيلاتك لأدلة المراجعة: ما يُعرض أولاً وما يُتخطى.
+custom	مخصص
+Add one here, or from the servers your agents use below.	أضف خادماً هنا أو من الخوادم التي يستخدمها وكلاؤك بالأسفل.
+Agents stop getting it from T3 Code.	يتوقف الوكلاء عن استلامه من التطبيق.
+All agents	كل الوكلاء
+Already in T3 Code.	موجود في التطبيق.
+Checking your MCP servers…	جارٍ فحص خوادم MCP…
+Couldn't check your MCP servers	تعذر فحص خوادم MCP
+Couldn't reach it to check for a sign-in.	تعذر الوصول إليه للتحقق من الدخول.
+Couldn't read your agents' configs	تعذرت قراءة إعدادات وكلائك
+MCP servers apply to the whole environment. Select All projects to change them.	خوادم MCP تخص البيئة كلها. اختر كل المشاريع لتغييرها.
+Needs attention	يحتاج انتباهك
+Needs no sign-in. Every agent gets it.	لا يحتاج دخولاً ويصل إلى كل الوكلاء.
+No MCP servers configured on this environment.	لا توجد خوادم MCP على هذه البيئة.
+No MCP servers found	لا توجد خوادم MCP
+None of Claude, Codex, Grok Build, Kiro, Antigravity or fx names one in its config.	لا يذكر أي وكيل خادماً في إعداداته.
+Open Labs	فتح التجارب
+Plain HTTP to another machine; T3 Code won't send it a sign-in.	اتصال HTTP غير مشفر لجهاز آخر، فلن يُرسل إليه دخول.
+Plain HTTP to another machine; T3 Code won't send it a sign-in. T3 Code still holds its sign-in.	اتصال HTTP غير مشفر لجهاز آخر، فلن يُرسل إليه دخول مع بقاء الدخول محفوظاً.
+Reading your agents' configs…	جارٍ قراءة إعدادات الوكلاء…
+Runs on this machine. T3 Code still holds its sign-in.	يعمل على هذا الجهاز ويبقى الدخول محفوظاً.
+Runs on this machine; agents start it themselves.	يعمل على هذا الجهاز ويشغله الوكلاء.
+SSE transport	نقل SSE
+Show servers from	عرض الخوادم من
+Signing out…	جارٍ تسجيل الخروج…
+T3 Code signs out unless another configuration uses this sign-in.	يُسجل الخروج إلا إن استخدمه إعداد آخر.
+The MCP gateway is off, so agents don't use these sign-ins.	بوابة MCP متوقفة فلا يستخدم الوكلاء هذا الدخول.
+The MCP gateway is off, so you can't sign in here.	بوابة MCP متوقفة فلا يمكن الدخول هنا.
+The MCP gateway is off. Turn it on in Labs to use sign-ins here.	بوابة MCP متوقفة. شغلها من التجارب.
+This connection lacks permission to change settings on the selected environment.	هذا الاتصال لا يملك صلاحية تغيير إعدادات البيئة.
+Turn on	تشغيل
+Turned off in settings.	متوقف من الإعدادات.
+Turned off in settings. T3 Code still holds its sign-in.	متوقف من الإعدادات ويبقى الدخول محفوظاً.
+Uses SSE, which T3 Code doesn't support.	يستخدم SSE وهو غير مدعوم.
+Uses the headers set here. Every agent gets it.	يستخدم الترويسات المحددة هنا ويصل لكل الوكلاء.
+Code	الكود
+T3 Code home	مجلد التطبيق
+Add to group	إضافة إلى مجموعة
+Add to group…	إضافة إلى مجموعة…
+Auto-settle behavior	سلوك الإنهاء التلقائي
+Continue on another machine…	تابع على جهاز آخر…
+Follow settings	حسب الإعدادات
+Mark unread	تعليم كغير مقروء
+Move to group	نقل إلى مجموعة
+Move to group…	نقل إلى مجموعة…
+Move to project…	نقل إلى مشروع…
+New group…	مجموعة جديدة…
+Pop out into window	فتح في نافذة
+Regenerate title	توليد عنوان جديد
+Regenerating…	جارٍ التوليد…
+Remove from group	إزالة من المجموعة
+Return to main window	العودة للنافذة الرئيسية
+Share with guest…	مشاركة مع ضيف…
+Thread ID	معرّف المحادثة
+Turn into project	تحويل إلى مشروع
+Un-settle thread	التراجع عن الإنهاء
+Wake thread	تنبيه المحادثة
+API estimate	تقدير API
+Breakdown	التفصيل
+Cache savings	توفير الكاش
+Cached input	إدخال من الكاش
+ChatGPT shared usage	الاستخدام المشترك مع ChatGPT
+Connect an environment to see limits.	اتصل ببيئة لعرض الحدود.
+Connect an environment to see usage.	اتصل ببيئة لعرض الاستهلاك.
+Cost by speed	التكلفة حسب السرعة
+Cost by type	التكلفة حسب النوع
+Daily cost	التكلفة اليومية
+Daily processed tokens	التوكنز اليومية
+Day	يوم
+Hour	ساعة
+Hourly cost	التكلفة بالساعة
+Hourly processed tokens	التوكنز بالساعة
+No activity in this window.	لا نشاط في هذه الفترة.
+No environments connected.	لا توجد بيئات متصلة.
+No providers	لا يوجد مزودون
+Processed tokens	التوكنز المعالجة
+Refresh limits	تحديث الحدود
+Refresh usage	تحديث الاستهلاك
+Refreshing…	جارٍ التحديث…
+Scanning…	جارٍ الفحص…
+Select an environment to see limits.	اختر بيئة لعرض الحدود.
+Select an environment to see usage.	اختر بيئة لعرض الاستهلاك.
+Some environments could not report usage	بعض البيئات لم ترسل استهلاكها
+Tokens by type	التوكنز حسب النوع
+Total	الإجمالي
+Totals	المجاميع
+Totals are partial while selected environments scan.	المجاميع جزئية أثناء الفحص.
+Uncached input	إدخال دون كاش
+Unpriced	بلا سعر
+Unpriced usage details	تفاصيل غير المسعّر
+Usage breadcrumb	مسار الاستهلاك
+Usage breakdown	تفصيل الاستهلاك
+Usage breakdown by time	الاستهلاك حسب الوقت
+Usage metric	مقياس الاستهلاك
+Usage period	فترة الاستهلاك
+Could not create thread	تعذر إنشاء المحادثة
+Failed to update auto-settle	تعذر تحديث الإنهاء التلقائي
+This thread has not loaded yet.	هذه المحادثة لم تُحمّل بعد.
+Add a project to start your first thread.	أضف مشروعًا لتبدأ أول محادثة.
