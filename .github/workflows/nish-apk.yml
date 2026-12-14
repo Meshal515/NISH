@@ -124,6 +124,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      # the stability rules (load levels, restart backoff, crash-loop safe mode, process trees): no APK if they fail
+      - name: Stability tests
+        run: sh tools/nish/stability-test.sh
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
       - name: Build the native libraries
         run: |
@@ -306,7 +309,7 @@ jobs:
           if [ "$GITHUB_REF" = refs/heads/redesign ]; then
             gh release create "beta-${{ github.run_number }}" out/*.apk out/*.sha256 -R "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" --prerelease --title "NISH Beta 1.0.${{ github.run_number }}" \
-              --notes "NISH Beta: installs beside NISH, and over the previous Beta (same key, higher versionCode, checked)."
+              --notes-file tools/nish/whats-new-beta.md
           else
             gh release create "app-${{ github.run_number }}" out/*.apk out/*.sha256 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "NISH 1.0.${{ github.run_number }}" \
