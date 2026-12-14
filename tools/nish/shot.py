@@ -155,6 +155,13 @@ with sync_playwright() as p:
         popups("composer-home", 6)
         try:
             home()
+            page.locator('[data-sidebar="trigger"]').first.click(timeout=3000)
+            page.wait_for_timeout(1200)
+            shot("drawer")
+        except Exception as e:
+            print("FAIL drawer", str(e).split("\n")[0][:200])
+        try:
+            home()
             page.locator("[data-nish-model-title]").first.click(timeout=3000)
             page.wait_for_timeout(1500)
             shot("model-sheet")
