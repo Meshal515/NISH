@@ -276,7 +276,9 @@ jobs:
   release:
     needs: [engine, apk, linux, emulator, upgrade]
     # only an APK signed with the lasting key: the next one can then install over it
-    if: needs.apk.outputs.permanent == 'true' && github.ref == 'refs/heads/main'
+    # main publishes NISH; redesign publishes NISH Beta as a prerelease (a direct download with its checksum, not a
+    # zipped CI artifact, which did not always arrive whole on the phone; and never GitHub's "latest")
+    if: needs.apk.outputs.permanent == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/redesign')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -297,6 +299,12 @@ jobs:
           # the file that is published is the file that was checked: its checksum still matches
           (cd out && sha256sum -c ./*.sha256)
           case "$(ls out/*.apk)" in *TEST-KEY*) echo "::error::a test-key APK is never published"; exit 1 ;; esac
-          gh release create "app-${{ github.run_number }}" out/*.apk out/*.sha256 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "NISH 1.0.${{ github.run_number }}" \
-            --notes-file tools/nish/whats-new.md
+          if [ "$GITHUB_REF" = refs/heads/redesign ]; then
+            gh release create "beta-${{ github.run_number }}" out/*.apk out/*.sha256 -R "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --prerelease --title "NISH Beta 1.0.${{ github.run_number }}" \
+              --notes "NISH Beta: installs beside NISH, and over the previous Beta (same key, higher versionCode, checked)."
+          else
+            gh release create "app-${{ github.run_number }}" out/*.apk out/*.sha256 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "NISH 1.0.${{ github.run_number }}" \
+              --notes-file tools/nish/whats-new.md
+          fi
