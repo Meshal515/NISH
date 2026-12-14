@@ -1,0 +1,55 @@
+name: Feature request
+description: Propose an improvement or new capability
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues before proposing a new feature. Explain the problem, not just the implementation.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues for similar proposals.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to accomplish, and what makes it difficult today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the expected user experience and behavior.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Feature area
+      options:
+        - Accounts / Providers
+        - Agent engine / Chat
+        - Android runtime
+        - Developer workflow
+        - Design / User experience
+        - Performance / Resource usage
+        - Security / Privacy
+        - Documentation
+        - Other
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and trade-offs
+  - type: textarea
+    id: risks
+    attributes:
+      label: Security, privacy or compatibility implications
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context or mockups
