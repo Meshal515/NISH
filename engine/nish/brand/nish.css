@@ -135,7 +135,8 @@ a,
   }
 }
 
-/* Arabic reads from the right, message by message, without flipping the app. */
+/* Message text takes its own direction. The app itself is mirrored for Arabic at build time: brand.mjs
+   turns the sides logical and merges nish/i18n/ar.tsv into ar.json, so neither shows in these sources. */
 .chat-markdown :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, summary),
 .composer-tiptap p,
 [data-app-sidebar] .truncate {
