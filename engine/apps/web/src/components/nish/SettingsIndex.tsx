@@ -41,7 +41,7 @@ const GROUPS: ReadonlyArray<readonly [string, string, ReadonlyArray<Entry>]> = [
     "Agents",
     "الوكلاء",
     [
-      ["/settings/providers", "user", "Providers", "المزودين"],
+      ["/settings/providers", "user", "Providers", "المزودون"],
       ["/settings/tools", "plugins", "Tools and MCP", "الأدوات و MCP"],
       ["/settings/secrets", "shield", "Secrets", "الأسرار"],
     ],
@@ -101,7 +101,7 @@ export function NishSettingsIndex() {
         : theme === "light"
           ? isArabic ? "فاتح" : "Light"
           : theme === "system"
-            ? isArabic ? "مثل الجوال" : "Same as phone"
+            ? isArabic ? "حسب الجهاز" : "Same as phone"
             : "",
     "/settings/providers": ready ? (isArabic ? `${ready} جاهز` : `${ready} ready`) : "",
   };
@@ -179,7 +179,7 @@ export function NishSettingsIndex() {
         <div className="mt-2">
           {results.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">
-              {isArabic ? "ما فيه نتائج" : "No results"}
+              {isArabic ? "لا توجد نتائج" : "No results"}
             </p>
           ) : null}
           {results.map((item) => (

@@ -1,3 +1,4 @@
+import { useDirection } from "@base-ui/react/direction-provider";
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import { useGT } from "gt-react";
 import { XIcon } from "lucide-react";
@@ -76,6 +77,7 @@ function SheetPopup({
   variant?: "default" | "inset";
 }) {
   const gt = useGT();
+  const direction = useDirection();
   const transitionStyle =
     transitionDurationMs === undefined
       ? undefined
@@ -92,8 +94,9 @@ function SheetPopup({
         }
         style={transitionStyle}
       />
-      <SheetViewport side={side} variant={variant}>
+      <SheetViewport side={side} variant={variant} dir="ltr">
         <SheetPrimitive.Popup
+          dir={direction}
           className={cn(
             "relative flex max-h-full min-h-0 w-full min-w-0 flex-col bg-popover not-dark:bg-clip-padding text-popover-foreground shadow-lg/5 transition-[opacity,translate] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:duration-[280ms] motion-reduce:translate-none! will-change-transform before:pointer-events-none before:absolute before:inset-0 before:shadow-[0_1px_--theme(--color-black/4%)] data-ending-style:opacity-0 data-starting-style:opacity-0 max-sm:before:hidden dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
             side === "bottom" &&

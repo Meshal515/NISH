@@ -54,7 +54,7 @@ in_linux claude --version
 done_ claude
 
 check accounts
-for spec in "claude claude-1 Claude-work" "codex codex-1 Codex-work"; do
+for spec in "claude claude-1 العمل" "codex codex-1 العمل"; do
   # shellcheck disable=SC2086
   set -- $spec
   in_linux /bin/sh /root/.nish/bin/account.sh "$1" "$2" "$3" 2>&1 | tee "$work/account-$1.log"

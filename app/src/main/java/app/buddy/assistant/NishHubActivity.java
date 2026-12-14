@@ -30,6 +30,9 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class NishHubActivity extends Activity {
     private static final int CARD = 0xFF131210, LINE = 0x24FAF8F2;
     private LinearLayout page;
+    /** Extra: add an account of this kind at once, then go back. */
+    static final String ADD = "add";
+    private boolean onlyAdding;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -48,6 +51,35 @@ public final class NishHubActivity extends Activity {
         page.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         scroll.addView(page);
         setContentView(scroll);
+        String kind = getIntent().getStringExtra(ADD);
+        if (saved == null && kind != null && Nish.installed(this)) addAnother(kind);
+    }
+
+    /** One more account of a kind: ask what to call it, add it, go back. */
+    private void addAnother(String kind) {
+        String label = "claude".equals(kind) ? "Claude" : "codex".equals(kind) ? "Codex"
+                : "antigravity".equals(kind) ? "Antigravity" : null;
+        if (label == null) return;
+        JSONObject all = Nish.accounts(this);
+        int have = 1;
+        for (Iterator<String> ids = all.keys(); ids.hasNext(); ) {
+            if (ids.next().startsWith(kind + "-")) have++;
+        }
+        onlyAdding = true;
+        String numbered = label + " " + (have + 1);
+        EditText name = new EditText(this);
+        name.setHint(R.string.nish_account_name);
+        name.setSingleLine(true);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.nish_add_account)
+                .setView(name)
+                .setNegativeButton(android.R.string.cancel, (d, w) -> finish())
+                .setOnCancelListener(d -> finish())
+                .setPositiveButton(R.string.nish_add, (d, w) -> {
+                    String typed = name.getText().toString().trim();
+                    add(kind, kind + "-" + (System.currentTimeMillis() / 1000), typed.isEmpty() ? numbered : typed);
+                })
+                .show();
     }
 
     @Override
@@ -188,7 +220,7 @@ public final class NishHubActivity extends Activity {
                 .setPositiveButton(R.string.nish_add, (d, w) -> {
                     String kind = kinds[chosen[0]];
                     String typed = name.getText().toString().trim();
-                    String display = typed.isEmpty() ? labels[chosen[0]] : labels[chosen[0]] + " · " + typed;
+                    String display = typed.isEmpty() ? labels[chosen[0]] : typed;
                     add(kind, kind + "-" + (System.currentTimeMillis() / 1000), display);
                 })
                 .show();
@@ -216,13 +248,15 @@ public final class NishHubActivity extends Activity {
                 if (isDestroyed()) return;
                 wait.dismiss();
                 if (cancelled.get()) {
-                    draw();
+                    if (onlyAdding) finish();
+                    else draw();
                     return;
                 }
                 if (failed != null) new AlertDialog.Builder(this).setMessage(failed)
                         .setPositiveButton(android.R.string.ok, null).show();
                 else Toast.makeText(this, R.string.nish_added, Toast.LENGTH_LONG).show();
-                draw();
+                if (failed == null && onlyAdding) finish();
+                else draw();
             });
         }, "nish-account").start();
     }

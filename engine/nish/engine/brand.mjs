@@ -110,7 +110,7 @@ patch(
 
 const draftHero = `${web}/chat/DraftHeroHeadline.tsx`;
 importMark(draftHero, "../T3Wordmark");
-const draftColumn = '<div className="mx-auto flex w-full max-w-5xl flex-col items-center">';
+const draftColumn = '<div data-nish-home className="mx-auto flex w-full max-w-5xl flex-col items-center">';
 patch(
   draftHero,
   draftColumn,
@@ -245,3 +245,52 @@ for (const [key, value] of Object.entries(english)) {
 }
 NodeFS.writeFileSync(inRoot(translations, "ar.json"), JSON.stringify(arabic));
 console.log(`brand: ${translated} strings in Arabic`);
+
+// Upstream lays screens out with left/right utilities. Their start/end twins are identical in English and
+// mirror in Arabic. Side-specific variants and lines that translate sideways keep their own sides.
+const PHYSICAL = [
+  [/^(-?)ml-(?=\d|\[|\(|auto|px)/, "$1ms-"],
+  [/^(-?)mr-(?=\d|\[|\(|auto|px)/, "$1me-"],
+  [/^pl-(?=\d|\[|\(|px)/, "ps-"],
+  [/^pr-(?=\d|\[|\(|px)/, "pe-"],
+  [/^(-?)left-(?=\d|\[|\(|auto|px|full)/, "$1start-"],
+  [/^(-?)right-(?=\d|\[|\(|auto|px|full)/, "$1end-"],
+  [/^text-left$/, "text-start"],
+  [/^text-right$/, "text-end"],
+  [/^rounded-(t|b)?l(?=$|-)/, (_, row) => (row === "t" ? "rounded-ss" : row === "b" ? "rounded-es" : "rounded-s")],
+  [/^rounded-(t|b)?r(?=$|-)/, (_, row) => (row === "t" ? "rounded-se" : row === "b" ? "rounded-ee" : "rounded-e")],
+  [/^border-l(?=$|-)/, "border-s"],
+  [/^border-r(?=$|-)/, "border-e"],
+];
+let mirrored = 0;
+for (const file of textFiles(inRoot("apps/web/src"))) {
+  if (!file.endsWith(".tsx") || file.includes(".test.")) continue;
+  const before = NodeFS.readFileSync(file, "utf8");
+  const after = before
+    .split("\n")
+    .map((line) => {
+      if (/^\s*[?:] "(left|right)-|\bside\b|translate-x|translate-1\/2|slide-(in|out)-(from|to)-(left|right)/.test(line)) return line;
+      // only tokens inside quotes: class lists, never identifiers
+      return line.replace(/(["'`])((?:(?!\1).)*)\1/g, (quoted, quote, body) => {
+        const next = body
+          .split(" ")
+          .map((token) => {
+            const cut = token.lastIndexOf(":") + 1;
+            const variants = token.slice(0, cut);
+            if (/=[^\]]*(left|right)|ltr:|rtl:/.test(variants)) return token;
+            let utility = token.slice(cut);
+            const important = utility.startsWith("!") ? "!" : "";
+            utility = utility.slice(important.length);
+            for (const [from, to] of PHYSICAL) utility = utility.replace(from, to);
+            return variants + important + utility;
+          })
+          .join(" ");
+        return next === body ? quoted : quote + next + quote;
+      });
+    })
+    .join("\n");
+  if (after === before) continue;
+  NodeFS.writeFileSync(file, after);
+  mirrored += 1;
+}
+console.log(`brand: ${mirrored} files mirror for Arabic`);

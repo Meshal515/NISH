@@ -3,6 +3,7 @@ import { NishIcon } from "../nish/icons";
 import { isArabic } from "../nish/text";
 import type { DraftId } from "~/composerDraftStore";
 import { useComposerDraftStore } from "~/composerDraftStore";
+import { NishHomeCards } from "../nish/HomeCards";
 import {
   resolveEnvironmentMachineKind,
   type EnvironmentId,
@@ -250,10 +251,10 @@ export function DraftHeroHeadline({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
+    <div data-nish-home className="mx-auto flex w-full max-w-5xl flex-col items-center">
       {/* Figma 04: one short question; the project sits under it. */}
       <h1 className="w-full text-center text-[22px] font-medium text-foreground">
-        {isArabic ? "وش نبني اليوم؟" : "What are we building today?"}
+        {isArabic ? "ماذا نبني اليوم؟" : "What are we building today?"}
       </h1>
       {isScratchDraft ? null : (
         <div
@@ -279,6 +280,7 @@ export function DraftHeroHeadline({
           <span className="min-w-0 truncate">{gt`In group ${{ name: groupName }}`}</span>
         </p>
       )}
+      <NishHomeCards draftId={draftId} />
     </div>
   );
 }
@@ -315,7 +317,7 @@ function DraftHeroProjectPicker({
     ? isArabic
       ? "بدون مشروع"
       : gt`No project`
-    : (resolvedProjectTitle ?? (isArabic ? "اختر مشروع" : gt`Choose a project`));
+    : (resolvedProjectTitle ?? (isArabic ? "اختر مشروعاً" : gt`Choose a project`));
   const [pickerOpen, setPickerOpen] = useState(false);
   const [popupMounted, setPopupMounted] = useState(false);
   const hasPopupContent = pickerOpen || popupMounted;

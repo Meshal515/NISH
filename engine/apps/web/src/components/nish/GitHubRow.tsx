@@ -58,18 +58,18 @@ export function NishGitHubRow() {
   const linked = Boolean(state.login) && state.step === "IDLE";
   const status =
     state.step === "INSTALLING"
-      ? t("أجهّز أداة GitHub…", "Getting GitHub ready…")
+      ? t("جارٍ تجهيز أداة GitHub…", "Getting GitHub ready…")
       : state.step === "WAITING"
         ? t("أدخل الرمز في GitHub", "Enter the code on GitHub")
         : state.step === "FINISHING"
-          ? t("أكمّل الربط…", "Finishing…")
+          ? t("جارٍ إكمال الربط…", "Finishing…")
           : state.step === "ERROR"
-            ? t("ما تم الربط", "Sign-in failed")
+            ? t("لم يتم الربط", "Sign-in failed")
             : state.login === null
-              ? t("أتحقق…", "Checking…")
+              ? t("جارٍ التحقق…", "Checking…")
               : state.login
                 ? `@${state.login}`
-                : t("عشان الوكلاء يرفعون الكود", "So agents can push your code");
+                : t("ليرفع الوكلاء الكود", "So agents can push your code");
 
   return (
     <NishFold
@@ -79,7 +79,7 @@ export function NishGitHubRow() {
       done={linked}
       open={open}
       onToggle={setOpen}
-      action={state.step === "IDLE" && state.login === "" ? t("اربط", "Connect") : undefined}
+      action={state.step === "IDLE" && state.login === "" ? t("ربط", "Connect") : undefined}
       onAction={() => native.githubSignIn()}
     >
       {state.step === "WAITING" ? (
@@ -102,7 +102,7 @@ export function NishGitHubRow() {
             {state.error}
           </p>
           <button type="button" onClick={() => native.githubSignIn()} className={`h-11 rounded-xl px-1 text-sm ${press}`}>
-            {t("جرّب مرة ثانية", "Try again")}
+            {t("أعد المحاولة", "Try again")}
           </button>
         </>
       ) : null}
@@ -121,7 +121,7 @@ export function NishGitHubRow() {
           onClick={() => native.githubSignOut()}
           className={`h-11 rounded-xl px-1 text-sm text-muted-foreground ${press}`}
         >
-          {t("افصل الحساب", "Disconnect")}
+          {t("فصل الحساب", "Disconnect")}
         </button>
       ) : null}
     </NishFold>

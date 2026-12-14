@@ -45,30 +45,47 @@ const arabic: typeof english = {
   reasoning: "تفكير",
   price: "سعر API التقريبي",
   unavailable: "غير متوفر",
-  priceNote: "بأسعار API المعلنة. اشتراكك ما يتحاسب على كل رد.",
-  partial: "النموذج أرسل جزء من الاستهلاك فقط.",
-  subagents: "ما يشمل الوكلاء الفرعيين.",
+  priceNote: "بأسعار API المعلنة. اشتراكك لا يُحاسب على كل رد.",
+  partial: "أرسل النموذج جزءاً من الاستهلاك فقط.",
+  subagents: "لا يشمل الوكلاء الفرعيين.",
   details: "تفاصيل الرد",
   avatars: "إظهار الصور في المحادثة",
-  avatarsHint: "صورتك جنب رسايلك، وشعار النموذج فوق ردوده.",
+  avatarsHint: "صورتك بجانب رسائلك، وشعار النموذج فوق ردوده.",
   yourPhoto: "صورتك",
   yourPhotoHint: "تبقى على جهازك فقط.",
   choose: "اختر",
   remove: "حذف",
   chat: "المحادثة",
-  signInWaiting: "وافق في المتصفح، وبترجع هنا لحالك.",
-  signInOpen: "افتح صفحة الدخول مرة ثانية",
-  signInPaste: "ما رجعت؟ الصق العنوان",
-  quickTitle: "اربط خدمة",
-  quickHint: "اضغط، وافق في المتصفح، وخلاص.",
-  quickHintGateway: "اضغط، وافق في المتصفح، وخلاص. وبيشغّل بوابة MCP (تجريبية).",
+  signInWaiting: "وافق في المتصفح وستعود تلقائياً.",
+  signInOpen: "فتح صفحة الدخول مرة أخرى",
+  signInPaste: "لم تعد؟ الصق العنوان",
+  quickTitle: "ربط خدمة",
+  quickHint: "اضغط ثم وافق في المتصفح.",
+  quickHintGateway: "اضغط ثم وافق في المتصفح. ستُشغّل بوابة MCP (تجريبية).",
   quickConnect: "ربط",
   quickToken: "رمز الوصول (Token)",
 };
 
-export const isArabic = typeof navigator !== "undefined" && navigator.language.startsWith("ar");
+/** The app's language setting when one was picked, otherwise the phone's. */
+function chosenLanguage(): string {
+  if (typeof navigator === "undefined") return "en";
+  try {
+    const saved = window.localStorage.getItem("t3code:client-settings:v1");
+    const picked: unknown = saved ? JSON.parse(saved).language : null;
+    // the engine starts on "en" until the choice has been handed to the phone once
+    const followed = window.localStorage.getItem("nish:language-follows-phone");
+    if (typeof picked === "string" && picked !== "system" && (picked !== "en" || followed)) {
+      return picked;
+    }
+  } catch {
+    // unreadable settings: the phone's language still works
+  }
+  return navigator.language;
+}
 
-/** NISH's own screens mirror for Arabic; upstream screens stay left-to-right for now. */
+export const isArabic = chosenLanguage().startsWith("ar");
+
+/** The whole app mirrors for Arabic. */
 export const nishDir = isArabic ? "rtl" : "ltr";
 
 /** NISH's own words, in the phone's language. */

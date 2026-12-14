@@ -8,7 +8,7 @@ import type {
   RuntimeMode,
 } from "@t3tools/contracts";
 import { CheckIcon } from "lucide-react";
-import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { usePersistEnvironmentProviderInstanceMutation } from "../../hooks/useSettings";
@@ -20,7 +20,8 @@ import type { RuntimeModeOption } from "../chat/ComposerFooterControls";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { useTraitsSelection, type TraitsSelectionInput } from "../chat/TraitsPicker";
 import { paintTrack, type TrackState } from "./spaceTrack";
-import { nishDir } from "./text";
+import { accountFamily, FAMILY } from "./family";
+import { isArabic, nishDir } from "./text";
 import { shellText as t } from "./textShell";
 
 const COLORS = [
@@ -149,21 +150,20 @@ export function NishModelSheet(props: Props) {
                 className="flex w-[66px] shrink-0 flex-col items-center gap-1 text-[11px] text-[#a29d92] outline-none focus-visible:ring-2 focus-visible:ring-white/40 aria-pressed:text-[#f4f1e9]"
               >
                 <span
-                  className="relative size-[52px] rounded-full p-[3px] transition-[scale,box-shadow] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] motion-reduce:transition-none"
-                  style={
-                    {
-                      background: `conic-gradient(${c} ${left ?? 100}%, #2a2620 0)`,
-                      boxShadow: on ? `0 0 18px -2px ${c}` : "none",
-                      scale: on ? "1.08" : "1",
-                    } as CSSProperties
-                  }
+                  className="relative size-[52px] rounded-full p-[3px]"
+                  style={{ background: `conic-gradient(${c} ${left ?? 100}%, #2a2620 0)` }}
                 >
                   <span
-                    className="grid size-full place-items-center rounded-full border-2 border-[#0f0e0c] text-[17px] font-semibold"
-                    style={{ background: on ? c : "#0f0e0c", color: on ? "#0e0d0c" : c }}
+                    className="grid size-full place-items-center rounded-full border-2 border-[#0f0e0c] bg-[#0f0e0c] text-[17px] font-semibold"
+                    style={{ color: c }}
                   >
                     {entry.displayName.replace(/^ال/, "").slice(0, 1).toUpperCase()}
                   </span>
+                  {on ? (
+                    <span className="absolute -top-0.5 -right-0.5 grid size-[18px] place-items-center rounded-full bg-[#f4f1e9] text-[#0e0d0c] ring-2 ring-[#0f0e0c]">
+                      <CheckIcon aria-hidden className="size-3" strokeWidth={3} />
+                    </span>
+                  ) : null}
                   <span className="absolute -bottom-0.5 -left-0.5 grid size-[18px] place-items-center rounded-md border border-white/10 bg-[#1a1815]">
                     <ProviderInstanceIcon
                       driverKind={entry.driverKind}
@@ -308,7 +308,7 @@ function AccountLine(props: {
     <>
       <div className="flex items-center justify-between gap-2 border-b border-white/10 py-1 text-xs text-[#a29d92]">
         <span className="min-w-0 truncate">
-          {props.entry.driverKind === "claudeAgent" ? "Claude" : props.entry.driverKind}
+          {accountName(props.entry)}
           {left === null ? "" : ` · ${t.quotaLeft} ${left}%`}
         </span>
         <button
@@ -355,6 +355,25 @@ function AccountLine(props: {
   );
 }
 
+const LEVELS: Record<string, string> = {
+  minimal: "أدنى",
+  low: "خفيف",
+  medium: "متوسط",
+  high: "عالٍ",
+  xhigh: "عالٍ جداً",
+  max: "الأقصى",
+};
+
+function levelName(level: { readonly id: string; readonly label: string } | undefined): string {
+  if (!level) return "";
+  return (isArabic ? LEVELS[level.id] : undefined) ?? level.label;
+}
+
+function accountName(entry: ProviderInstanceEntry): string {
+  const family = accountFamily({ driver: entry.driverKind, instanceId: entry.instanceId, displayName: entry.displayName });
+  return family ? FAMILY[family].name : entry.displayName;
+}
+
 const CHIP =
   "min-h-11 flex-1 rounded-full bg-[#1a1815] px-3 text-sm font-medium whitespace-nowrap outline-none transition-[background-color,color,scale] duration-200 active:scale-95 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-white/40 aria-pressed:bg-[#f4f1e9] aria-pressed:text-[#0e0d0c]";
 
@@ -391,19 +410,19 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
         <>
           <div className="mb-2 flex items-center justify-between">
             <span className="text-[13px] text-[#a29d92]">{t.thinking}</span>
-            <span dir="ltr" className="text-base font-semibold">
-              {red ? ultracode.label : ultrathink ? "Ultrathink" : levels[index]?.label}
+            <span dir="auto" className="text-base font-semibold">
+              {red ? t.ultracode : ultrathink ? t.ultrathink : levelName(levels[index])}
             </span>
           </div>
           <EffortTrack
             label={t.thinking}
-            text={levels[index]?.label ?? ""}
+            text={levelName(levels[index])}
             state={{ count: levels.length, index, fast, red }}
             onSet={set}
           />
         </>
       ) : null}
-      <div dir="ltr" className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         {fastToggle ? (
           <button
             type="button"
@@ -414,7 +433,7 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
             }}
             className={`${CHIP} aria-pressed:!bg-[#6fe3ff]`}
           >
-            ⚡ Fast
+            ⚡ {t.fast}
           </button>
         ) : null}
         {ultracode ? (
@@ -427,7 +446,7 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
             }}
             className={`${CHIP} aria-pressed:!bg-[#d23a44] aria-pressed:!text-white`}
           >
-            {ultracode.label}
+            {t.ultracode}
           </button>
         ) : null}
         {ultrathinkOffered && effort ? (
@@ -441,7 +460,7 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
             }}
             className={CHIP}
           >
-            Ultrathink
+            {t.ultrathink}
           </button>
         ) : null}
         {extras.map((item) => (

@@ -77,7 +77,7 @@ export function NishMicButton(props: { disabled: boolean; onText: (text: string)
           className="absolute end-0 bottom-full mb-3 flex w-[min(20rem,80vw)] items-center gap-2 rounded-2xl border bg-popover py-1 ps-4 pe-1 text-sm text-popover-foreground shadow-lg duration-200 animate-in fade-in slide-in-from-bottom-1 motion-reduce:animate-none"
         >
           <span dir="auto" className="min-w-0 flex-1 truncate">
-            {heard || status || (isArabic ? "أسمعك…" : "Listening…")}
+            {heard || status || (isArabic ? "أستمع إليك…" : "Listening…")}
           </span>
           <button
             type="button"

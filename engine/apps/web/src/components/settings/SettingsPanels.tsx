@@ -1227,6 +1227,8 @@ export function GeneralSettingsPanel() {
               onValueChange={(value) => {
                 if (value) {
                   updateSettings({ language: value });
+                  // screen direction and NISH's own words are read once, at start
+                  window.setTimeout(() => window.location.reload(), 300);
                 }
               }}
             >

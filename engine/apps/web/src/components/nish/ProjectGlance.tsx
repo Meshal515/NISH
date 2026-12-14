@@ -24,8 +24,8 @@ export function NishProjectGlance(props: { environmentId: EnvironmentId; cwd: st
   const { files, insertions, deletions } = status.workingTree;
   const count = status.workingTree.fileCount ?? files.length;
   const sync = [
-    status.aheadCount > 0 ? t(`${status.aheadCount} ما ارتفع`, `${status.aheadCount} to push`) : "",
-    status.behindCount > 0 ? t(`${status.behindCount} ما نزل`, `${status.behindCount} to pull`) : "",
+    status.aheadCount > 0 ? t(`${status.aheadCount} لم يُرفع`, `${status.aheadCount} to push`) : "",
+    status.behindCount > 0 ? t(`${status.behindCount} لم يُنزّل`, `${status.behindCount} to pull`) : "",
   ].filter(Boolean);
 
   return (
@@ -35,7 +35,7 @@ export function NishProjectGlance(props: { environmentId: EnvironmentId; cwd: st
         title={status.refName ?? t("بدون فرع", "No branch")}
         status={
           [
-            count > 0 ? t(`${count} ملف متغيّر`, `${count} changed`) : t("ما فيه تغييرات", "No changes"),
+            count > 0 ? t(`${count} ملف متغيّر`, `${count} changed`) : t("لا توجد تغييرات", "No changes"),
             ...sync,
           ].join(" · ")
         }

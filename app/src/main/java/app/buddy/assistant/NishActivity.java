@@ -337,6 +337,12 @@ public final class NishActivity extends Activity {
                 }
 
                 @JavascriptInterface
+                public void addAccount(String kind) {
+                    runOnUiThread(() -> startActivity(new Intent(NishActivity.this, NishHubActivity.class)
+                            .putExtra(NishHubActivity.ADD, kind)));
+                }
+
+                @JavascriptInterface
                 public void openHub() {
                     runOnUiThread(() -> startActivity(new Intent(NishActivity.this, NishHubActivity.class)));
                 }

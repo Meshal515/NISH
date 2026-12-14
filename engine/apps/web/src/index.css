@@ -2873,3 +2873,12 @@ code {
 .messages-timeline-scroll:focus-visible {
   outline: none;
 }
+
+/* Arabic mirrors the app; code, terminals and diffs still read left to right. */
+html[dir="rtl"] :is(pre, code, kbd, .xterm, diffs-container, [data-diff], [data-code-view]) {
+  direction: ltr;
+  text-align: left;
+}
+html[dir="rtl"] pre {
+  unicode-bidi: isolate;
+}

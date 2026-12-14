@@ -1,3 +1,4 @@
+import { useDirection } from "@base-ui/react/direction-provider";
 import { Drawer } from "@base-ui/react/drawer";
 import { NishIcon } from "../nish/icons";
 import { mergeProps } from "@base-ui/react/merge-props";
@@ -304,6 +305,7 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none";
   resizable?: boolean | SidebarResizableOptions;
 }) {
+  const direction = useDirection();
   const { isMobile, state, openMobile, setOpenMobile, setMobileSheetMounted } = useSidebar();
   const gt = useGT();
   const portalContainer = usePortalContainer();
@@ -355,12 +357,14 @@ function Sidebar({
           <Drawer.Portal container={portalContainer} keepMounted>
             <Drawer.Backdrop className="fixed inset-0 z-(--z-sheet) bg-black opacity-[calc(0.6*(1-var(--drawer-swipe-progress,0)))] transition-opacity duration-[360ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-swiping:duration-0 motion-reduce:transition-none" />
             <Drawer.Viewport
+              dir="ltr"
               className={cn(
                 "fixed inset-0 z-(--z-sheet) flex [-webkit-app-region:no-drag]",
                 side === "left" ? "justify-start" : "justify-end",
               )}
             >
               <Drawer.Popup
+                dir={direction}
                 className={cn(
                   "relative flex h-full max-h-full min-h-0 w-(--sidebar-width) flex-col bg-sidebar surface-grain text-sidebar-foreground outline-none will-change-transform [transform:translateX(var(--drawer-swipe-movement-x,0px))] transition-transform duration-[360ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:duration-[calc(var(--drawer-swipe-strength,1)*360ms)] data-swiping:duration-0 data-swiping:select-none motion-reduce:transition-none",
                   offscreen,

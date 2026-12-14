@@ -569,7 +569,7 @@ button[data-nish~="you-avatar"]::after {
   }
 }
 
-/* NISH home on a phone (Figma 04): the composer sits at the bottom, the headline above the middle. */
+/* NISH home on a phone: the composer sits at the bottom, the headline in the middle above it. */
 [data-nish-topbar] [data-slot="sidebar-trigger"],
 [data-nish-topbar] [data-sidebar="trigger"] {
   translate: none;
@@ -588,11 +588,10 @@ button[data-nish~="you-avatar"]::after {
   [data-nish-hero]::before {
     display: none;
   }
-  /* the project is the first of the chips over the composer; the headline rises away from it */
-  [data-nish-hero] [data-nish-project-row] {
-    justify-content: flex-start;
-    padding-inline: 1.25rem;
-    margin-top: clamp(0.75rem, calc(100dvh - 40rem), 15rem);
+  /* mark, question and starting points sit in the middle of what is left above the composer */
+  [data-nish-hero] [data-nish-home] {
+    height: calc(100dvh - 19rem);
+    justify-content: center;
   }
   /* permissions and branch go over the composer too */
   [data-nish-hero] [data-slot="composer-shell"] {
@@ -627,5 +626,16 @@ button[data-nish~="you-avatar"]::after {
       transition-duration: 340ms;
       transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
     }
+  }
+}
+
+/* With the keyboard up there is room for the question only. */
+@media (height < 38rem) {
+  [data-nish-hero] [data-nish-cards],
+  [data-nish-hero] .nish-hero {
+    display: none;
+  }
+  [data-nish-hero] [data-nish-home] {
+    height: auto;
   }
 }

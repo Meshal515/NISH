@@ -438,8 +438,8 @@ export function AppSidebarLayout({
 }) {
   const gt = useGT();
   const sidebarArea = workspaceAreaProps("sidebar", 0, gt`Threads`);
-  // in Arabic the phone's drawer opens from the side its button is on
-  const nishPhoneSide = useMediaQuery("(width < 48rem)") && isArabic ? "right" : "left";
+  // in Arabic the sidebar sits where reading starts
+  const nishPhoneSide = isArabic ? "right" : "left";
   const [sidebarRouteReveal] = useState<SidebarRouteReveal>(() => ({
     observedKey: null,
     pendingKey: null,

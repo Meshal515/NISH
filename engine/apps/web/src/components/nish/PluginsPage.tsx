@@ -10,7 +10,7 @@ import { isArabic, nishDir } from "./text";
 
 const TABS = [
   { id: "connectors", label: isArabic ? "الموصلات" : "Connectors" },
-  { id: "skills", label: isArabic ? "السكلز" : "Skills" },
+  { id: "skills", label: isArabic ? "المهارات" : "Skills" },
 ] as const;
 
 /** Connectors and skills, side by side (Figma 13). */
@@ -55,7 +55,7 @@ function Skills() {
     return (
       <p className="px-6 py-16 text-center text-sm text-muted-foreground">
         {isArabic
-          ? "ما فيه سكلز ظاهرة لين تسجل دخول وكيل."
+          ? "لا تظهر مهارات حتى تسجّل دخول وكيل."
           : "No skills yet. Sign in to an agent to see them."}
       </p>
     );
