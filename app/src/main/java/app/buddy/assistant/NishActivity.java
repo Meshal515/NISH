@@ -232,6 +232,17 @@ public final class NishActivity extends Activity {
                     runOnUiThread(() -> Updates.showSheet(NishActivity.this));
                 }
 
+                /** Signs in without pasting: listens for the browser's way back and hands it to the page. */
+                @JavascriptInterface
+                public boolean oauthListen(String authorization) {
+                    return NishOAuth.start(NishActivity.this, authorization, url -> runOnUiThread(() -> {
+                        if (web == null) return;
+                        startActivity(new Intent(NishActivity.this, NishActivity.class)); // back from the tab
+                        web.evaluateJavascript("window.dispatchEvent(new CustomEvent('nish-oauth',{detail:"
+                                + org.json.JSONObject.quote(url) + "}))", null);
+                    }));
+                }
+
                 @JavascriptInterface
                 public void openHub() {
                     runOnUiThread(() -> startActivity(new Intent(NishActivity.this, NishHubActivity.class)));
@@ -384,9 +395,23 @@ public final class NishActivity extends Activity {
         super.onPause();
     }
 
+    /** Sends Escape to the topmost open drawer, sheet, dialog or menu; says whether there was one. */
+    private static final String CLOSE_TOP = "(function(){var o=[].filter.call(document.querySelectorAll("
+            + "'[data-open]:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox])'),"
+            + "function(e){return e.getClientRects().length>0});if(!o.length)return false;var t=o[o.length-1];"
+            + "(t.contains(document.activeElement)?document.activeElement:t).dispatchEvent("
+            + "new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));return true})()";
+
     private void back() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else moveTaskToBack(true);
+        if (web == null) {
+            moveTaskToBack(true);
+            return;
+        }
+        web.evaluateJavascript(CLOSE_TOP, closed -> {
+            if ("true".equals(closed)) return;
+            if (web.canGoBack()) web.goBack();
+            else moveTaskToBack(true);
+        });
     }
 
     @Override

@@ -55,4 +55,8 @@
     <string name="nish_pick_files">Files</string>
     <string name="nish_welcome">Welcome</string>
     <string name="nish_welcome_back">Welcome back</string>
+    <string name="nish_update_title">New version</string>
+    <string name="nish_update_now">Update now</string>
+    <string name="nish_update_percent">Downloading %1$d%%</string>
+    <string name="nish_update_keeps">Your chats, accounts and settings stay.</string>
 </resources>

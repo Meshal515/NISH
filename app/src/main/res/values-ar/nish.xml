@@ -55,4 +55,8 @@
     <string name="nish_pick_files">الملفات</string>
     <string name="nish_welcome">مرحبًا بك</string>
     <string name="nish_welcome_back">مرحبًا بك من جديد</string>
+    <string name="nish_update_title">نسخة جديدة</string>
+    <string name="nish_update_now">حدّث الآن</string>
+    <string name="nish_update_percent">جارٍ التنزيل %1$d%%</string>
+    <string name="nish_update_keeps">محادثاتك وحساباتك وإعداداتك تبقى كما هي.</string>
 </resources>

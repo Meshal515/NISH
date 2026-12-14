@@ -1,3 +1,4 @@
+import { Drawer } from "@base-ui/react/drawer";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -8,18 +9,11 @@ import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 import { Input, type InputProps } from "~/components/ui/input";
 import { ScrollArea } from "~/components/ui/scroll-area";
-import {
-  Sheet,
-  SheetDescription,
-  SheetHeader,
-  SheetPopup,
-  SheetTitle,
-} from "~/components/ui/sheet";
+import { usePortalContainer } from "~/components/ui/portal-container";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 import { useResizeDrag } from "~/hooks/useResizeDrag";
 import { useMediaQuery } from "~/hooks/useMediaQuery";
-import { useClientSettings } from "~/hooks/useSettings";
 import {
   getLocalStorageItem,
   setLocalStorageItem,
@@ -30,7 +24,7 @@ import * as Schema from "effect/Schema";
 import { announceSidebarVisibility } from "~/lib/accessibilityAnnouncements";
 
 const SIDEBAR_WIDTH = "16rem";
-const SIDEBAR_WIDTH_MOBILE = "calc(100vw - var(--spacing) * 3)";
+const SIDEBAR_WIDTH_MOBILE = "min(86vw, 22.5rem)";
 const SIDEBAR_WIDTH_ICON = "3rem";
 const SIDEBAR_RESIZE_DEFAULT_MIN_WIDTH = 16 * 16;
 const SIDEBAR_COLLAPSE_DRAG_RATIO = 0.75;
@@ -311,12 +305,7 @@ function Sidebar({
 }) {
   const { isMobile, state, openMobile, setOpenMobile, setMobileSheetMounted } = useSidebar();
   const gt = useGT();
-  // Not usePanelAnimationSettings: its navigation suppression would snap the sheet shut mid-exit when an item navigates.
-  const panelAnimationDurationMs = useClientSettings(
-    (settings) => settings.panelAnimationDurationMs,
-  );
-  const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const panelAnimationsActive = panelAnimationDurationMs > 0 && !prefersReducedMotion;
+  const portalContainer = usePortalContainer();
   const offcanvasCollapsed = !isMobile && collapsible === "offcanvas" && state === "collapsed";
 
   const resolvedResizable = resolveSidebarResizable({ collapsible, isMobile, resizable });
@@ -340,51 +329,65 @@ function Sidebar({
   }
 
   if (isMobile) {
+    // A drawer, not the panel-animation setting: it only moves a transform (no layout
+    // work), and without motion a phone drawer just pops into place.
+    const offscreen =
+      side === "left"
+        ? "data-starting-style:[transform:translateX(-100%)] data-ending-style:[transform:translateX(-100%)]"
+        : "data-starting-style:[transform:translateX(100%)] data-ending-style:[transform:translateX(100%)]";
     return (
       <SidebarInstanceContext value={instanceContextValue}>
-        <Sheet
+        <Drawer.Root
           onOpenChange={setOpenMobile}
           onOpenChangeComplete={(open) => {
             if (!open) setMobileSheetMounted(false);
           }}
           open={openMobile}
+          swipeDirection={side}
         >
+          {/* Pulls the drawer in under the finger. Clear of the header and the composer;
+              the outermost pixels stay with Android's back gesture. */}
+          <Drawer.SwipeArea
+            className={cn("fixed top-16 bottom-32 z-20 w-9", side === "left" ? "left-0" : "right-0")}
+          />
           {/* Children stay mounted while closed so their window shortcuts, like thread jumps, keep working. */}
-          <SheetPopup
-            keepMounted
-            {...(panelAnimationsActive ? {} : { transitionDurationMs: 0 })}
-            className={cn(
-              "w-(--sidebar-width) max-w-none bg-sidebar surface-grain p-0 text-sidebar-foreground",
-              className,
-            )}
-            data-mobile="true"
-            data-sidebar="sidebar"
-            data-slot="sidebar"
-            showCloseButton={false}
-            side={side}
-            style={
-              {
-                "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-              } as React.CSSProperties
-            }
-          >
-            <SheetHeader className="sr-only">
-              <SheetTitle>{props["aria-label"] ?? gt`Sidebar`}</SheetTitle>
-              <SheetDescription>
-                <T>Displays the mobile sidebar.</T>
-              </SheetDescription>
-            </SheetHeader>
-            <div
+          <Drawer.Portal container={portalContainer} keepMounted>
+            <Drawer.Backdrop className="fixed inset-0 z-(--z-sheet) bg-black opacity-[calc(0.6*(1-var(--drawer-swipe-progress,0)))] transition-opacity duration-[360ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-swiping:duration-0 motion-reduce:transition-none" />
+            <Drawer.Viewport
               className={cn(
-                "flex h-full w-full flex-col pb-safe pt-safe",
-                side === "left" ? "pl-safe" : "pr-safe",
+                "fixed inset-0 z-(--z-sheet) flex [-webkit-app-region:no-drag]",
+                side === "left" ? "justify-start" : "justify-end",
               )}
-              {...props}
             >
-              {children}
-            </div>
-          </SheetPopup>
-        </Sheet>
+              <Drawer.Popup
+                className={cn(
+                  "relative flex h-full max-h-full min-h-0 w-(--sidebar-width) flex-col bg-sidebar surface-grain text-sidebar-foreground outline-none will-change-transform [transform:translateX(var(--drawer-swipe-movement-x,0px))] transition-transform duration-[360ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:duration-[calc(var(--drawer-swipe-strength,1)*360ms)] data-swiping:duration-0 data-swiping:select-none motion-reduce:transition-none",
+                  offscreen,
+                  className,
+                )}
+                data-mobile="true"
+                data-sidebar="sidebar"
+                data-slot="sidebar"
+                style={{ "--sidebar-width": SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
+                {...props}
+              >
+                <Drawer.Title className="sr-only">{props["aria-label"] ?? gt`Sidebar`}</Drawer.Title>
+                <Drawer.Description className="sr-only">
+                  <T>Displays the mobile sidebar.</T>
+                </Drawer.Description>
+                <div
+                  className={cn(
+                    "flex h-full w-full flex-col pb-safe pt-safe",
+                    side === "left" ? "pl-safe" : "pr-safe",
+                  )}
+                  {...props}
+                >
+                  {children}
+                </div>
+              </Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
       </SidebarInstanceContext>
     );
   }

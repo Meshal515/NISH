@@ -23,6 +23,14 @@ const english = {
   choose: "Choose",
   remove: "Remove",
   chat: "Chat",
+  signInWaiting: "Approve in the browser. You'll come back here on your own.",
+  signInOpen: "Open the sign-in page again",
+  signInPaste: "Didn't come back? Paste the address",
+  quickTitle: "Connect a service",
+  quickHint: "Tap, approve in your browser, done.",
+  quickHintGateway: "Tap, approve in your browser, done. This also turns on the MCP gateway (beta).",
+  quickConnect: "Connect",
+  quickToken: "Access token",
 };
 
 const arabic: typeof english = {
@@ -48,6 +56,14 @@ const arabic: typeof english = {
   choose: "اختر",
   remove: "حذف",
   chat: "المحادثة",
+  signInWaiting: "وافق في المتصفح، وبترجع هنا لحالك.",
+  signInOpen: "افتح صفحة الدخول مرة ثانية",
+  signInPaste: "ما رجعت؟ الصق العنوان",
+  quickTitle: "اربط خدمة",
+  quickHint: "اضغط، وافق في المتصفح، وخلاص.",
+  quickHintGateway: "اضغط، وافق في المتصفح، وخلاص. وبيشغّل بوابة MCP (تجريبية).",
+  quickConnect: "ربط",
+  quickToken: "رمز الوصول (Token)",
 };
 
 export const isArabic = typeof navigator !== "undefined" && navigator.language.startsWith("ar");

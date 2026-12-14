@@ -134,6 +134,8 @@ public final class Updates extends BroadcastReceiver {
 
     /** What Android's pm said when installing through the helper didn't work (the installer opens then): for the sheet. */
     private static volatile String quietSaid;
+    /** Told how much of the APK has arrived while the sheet is downloading it. */
+    private static volatile java.util.function.IntConsumer progress;
 
     /** {@link #install(Context, Release)}; with user, what went wrong is in the user's language (for the sheet). */
     private static String install(Context c, Release r, boolean user) {
@@ -144,7 +146,16 @@ public final class Updates extends BroadcastReceiver {
             h.setConnectTimeout(10000);
             h.setReadTimeout(60000);
             try (InputStream in = h.getInputStream(); OutputStream o = new FileOutputStream(out)) {
-                copy(in, o);
+                long total = h.getContentLengthLong(), done = 0;
+                byte[] buf = new byte[64 * 1024];
+                int n, shown = -1;
+                while ((n = in.read(buf)) > 0) {
+                    o.write(buf, 0, n);
+                    done += n;
+                    java.util.function.IntConsumer tell = user ? progress : null;
+                    int percent = total > 0 ? (int) (done * 100 / total) : -1;
+                    if (tell != null && percent != shown) tell.accept(shown = percent);
+                }
             } finally {
                 h.disconnect();
             }
@@ -269,37 +280,91 @@ public final class Updates extends BroadcastReceiver {
         }).start();
     }
 
+    private static final int SURFACE = 0xFF121110, IVORY = 0xFFF5F3ED, INK = 0xFF080808,
+            QUIET = 0xFF999999, HAIRLINE = 0x1FF5F3ED;
+
+    /** NISH's own sheet: the mark, the versions, what changed, one clear button. */
     private static void sheet(Activity a, Release r) {
         LinearLayout c = column(a);
-        c.addView(title(a, a.getString(R.string.update_available_title, r.version), 18));
-        TextView sub = text(a, a.getString(R.string.update_sheet_text, installed(a)), 13, MUTED);
-        sub.setPaddingRelative(0, dp(a, 4), 0, dp(a, 12));
-        c.addView(sub);
+
+        LinearLayout head = row(a);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        NishMarkView mark = new NishMarkView(a);
+        mark.setLoading(false);
+        head.addView(mark, new LinearLayout.LayoutParams(dp(a, 40), dp(a, 44)));
+        LinearLayout names = column(a);
+        TextView title = text(a, a.getString(R.string.nish_update_title), 20, IVORY);
+        title.setTypeface(sans(a, 600));
+        names.addView(title);
+        TextView versions = monoText(a, installed(a) + "  \u2192  " + r.version, 13, QUIET);
+        versions.setTextDirection(android.view.View.TEXT_DIRECTION_LTR);
+        versions.setPaddingRelative(0, dp(a, 3), 0, 0);
+        names.addView(versions);
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        np.setMarginStart(dp(a, 14));
+        head.addView(names, np);
+        c.addView(head);
+
         if (!r.notes.isEmpty()) {
+            LinearLayout list = column(a);
+            list.setPaddingRelative(0, dp(a, 8), 0, dp(a, 8));
+            for (String line : r.notes.replace("**", "").split("\n")) {
+                String t = line.trim().replaceFirst("^(#+|[-*\u2022])\\s*", "");
+                if (t.isEmpty()) continue;
+                list.addView(change(a, t));
+            }
             ScrollView sv = new ScrollView(a);
-            TextView notes = text(a, r.notes.replace("**", "").replace("## ", "").replace("### ", ""), 14, TEXT);
-            notes.setPaddingRelative(dp(a, 12), dp(a, 10), dp(a, 12), dp(a, 10));
-            sv.addView(notes);
-            sv.setBackground(rounded(a, BG, 12));
+            sv.setVerticalFadingEdgeEnabled(true);
+            sv.setFadingEdgeLength(dp(a, 24));
+            sv.addView(list);
+            LinearLayout.LayoutParams sp = full();
+            sp.topMargin = dp(a, 18);
+            c.addView(rule(a), sp);
+            // never taller than a third of the screen, never padded out when there is little to say
+            int most = (int) (a.getResources().getDisplayMetrics().heightPixels * 0.34f);
+            list.measure(android.view.View.MeasureSpec.makeMeasureSpec(
+                    a.getResources().getDisplayMetrics().widthPixels - dp(a, 40), android.view.View.MeasureSpec.EXACTLY), 0);
             c.addView(sv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
-                    Math.min(dp(a, 280), (int) (a.getResources().getDisplayMetrics().heightPixels * 0.4f))));
+                    Math.min(list.getMeasuredHeight(), most)));
+            c.addView(rule(a), full());
         }
-        LinearLayout btns = row(a);
+
+        TextView keeps = text(a, a.getString(R.string.nish_update_keeps), 12, QUIET);
+        keeps.setGravity(android.view.Gravity.CENTER);
+        keeps.setPaddingRelative(0, dp(a, 14), 0, dp(a, 10));
+        c.addView(keeps, full());
+
+        Button update = button(a, a.getString(R.string.nish_update_now), true);
+        update.setTextColor(INK);
+        update.setTextSize(16);
+        update.setBackground(rounded(a, IVORY, 16));
+        c.addView(update, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(a, 52)));
         Button later = button(a, a.getString(R.string.update_later), false);
-        Button update = button(a, a.getString(R.string.update_action), true);
-        btns.addView(later, new LinearLayout.LayoutParams(0, dp(a, 44), 1));
-        LinearLayout.LayoutParams up = new LinearLayout.LayoutParams(0, dp(a, 44), 1);
-        up.setMarginStart(dp(a, 10));
-        btns.addView(update, up);
-        LinearLayout.LayoutParams bp = full();
-        bp.topMargin = dp(a, 14);
-        c.addView(btns, bp);
+        later.setTextColor(QUIET);
+        later.setBackground(rounded(a, 0x00000000, 16));
+        c.addView(later, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(a, 48)));
+
         Dialog d = bottomSheet(a, c);
+        ((android.view.View) c.getParent().getParent()).setBackground(Ui.corners(a, SURFACE, 28, 28, 0, 0));
+        if (d.getWindow() != null) d.getWindow().setWindowAnimations(R.style.NishSheet);
         later.setOnClickListener(v -> d.dismiss());
         Handler main = new Handler(Looper.getMainLooper());
+        d.setOnDismissListener(x -> progress = null);
+        Runnable idle = () -> {
+            mark.setLoading(false);
+            update.setEnabled(true);
+            update.setAlpha(1f);
+            update.setText(R.string.nish_update_now);
+        };
         update.setOnClickListener(v -> {
             update.setEnabled(false);
+            update.setAlpha(0.7f);
             update.setText(R.string.update_downloading);
+            mark.setLoading(true);
+            progress = percent -> main.post(() -> {
+                if (percent >= 0 && !update.isEnabled())
+                    update.setText(a.getString(R.string.nish_update_percent, percent));
+            });
             new Thread(() -> {
                 String res = install(a, r, true);
                 main.post(() -> {
@@ -309,18 +374,41 @@ public final class Updates extends BroadcastReceiver {
                         d.dismiss();
                     } else if (NEEDS_PERMISSION.equals(res)) {
                         Toast.makeText(a, R.string.update_needs_permission, Toast.LENGTH_LONG).show();
-                        update.setEnabled(true);
-                        update.setText(R.string.update_action);
+                        idle.run();
                     } else {
                         Toast.makeText(a, a.getString(R.string.update_failed_manual, res, REPO + "/releases/latest",
                                 REPO + "#updating"), Toast.LENGTH_LONG).show();
-                        update.setEnabled(true);
-                        update.setText(R.string.update_action);
+                        idle.run();
                     }
                 });
             }).start();
         });
         d.show();
+    }
+
+    /** One change: the text, led by a small slanted stroke (the mark's cut). */
+    private static LinearLayout change(Activity a, String s) {
+        LinearLayout line = row(a);
+        line.setPaddingRelative(0, dp(a, 7), 0, dp(a, 7));
+        android.view.View cut = new android.view.View(a);
+        cut.setBackground(rounded(a, IVORY, 1));
+        cut.setRotation(33);
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(dp(a, 3), dp(a, 11));
+        cp.topMargin = dp(a, 5);
+        cp.setMarginEnd(dp(a, 12));
+        line.addView(cut, cp);
+        TextView t = text(a, s, 14, IVORY);
+        t.setLineSpacing(0, 1.2f);
+        t.setTextDirection(android.view.View.TEXT_DIRECTION_FIRST_STRONG);
+        line.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        return line;
+    }
+
+    private static android.view.View rule(Activity a) {
+        android.view.View v = new android.view.View(a);
+        v.setBackgroundColor(HAIRLINE);
+        v.setMinimumHeight(Math.max(1, dp(a, 1)));
+        return v;
     }
 
     // ------------------------------------------------------------ helpers

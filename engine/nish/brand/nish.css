@@ -37,29 +37,29 @@
 }
 
 :root.dark:not([data-theme-id]) {
-  --background: #000;
-  --surface-raised: #0e0d0c;
-  --card: #0e0d0c;
-  --card-foreground: #f4f1e9;
-  --popover: #131210;
-  --popover-foreground: #f4f1e9;
-  --foreground: #f4f1e9;
-  --primary: #faf8f2;
-  --primary-foreground: #000;
+  --background: #080808;
+  --surface-raised: #151515;
+  --card: #151515;
+  --card-foreground: #f5f3ed;
+  --popover: #202020;
+  --popover-foreground: #f5f3ed;
+  --foreground: #f5f3ed;
+  --primary: #f5f3ed;
+  --primary-foreground: #080808;
   --secondary: rgb(250 248 242 / 5%);
-  --secondary-foreground: #f4f1e9;
+  --secondary-foreground: #f5f3ed;
   --muted: rgb(250 248 242 / 4%);
-  --muted-foreground: #a29d92;
-  --accent: rgb(250 248 242 / 7%);
+  --muted-foreground: #999999;
+  --accent: rgb(245 243 237 / 9%);
   --accent-foreground: #faf8f2;
-  --border: rgb(250 248 242 / 9%);
+  --border: rgb(245 243 237 / 10%);
   --input: rgb(250 248 242 / 15%);
-  --ring: #faf8f2;
+  --ring: #f5f3ed;
   --message-surface: #171512;
   --error: #ff7a68;
   --success: #7ccfa1;
   --warning: #e6b35a;
-  --sidebar: #0a0908;
+  --sidebar: #080808;
   --terminal-cursor: #faf8f2;
   --terminal-selection-background: rgb(250 248 242 / 22%);
 }
@@ -79,16 +79,24 @@
 }
 
 :root.dark:not([data-theme-id]) [data-app-sidebar] {
-  --background: #0a0908;
-  --card: #0a0908;
+  --background: #080808;
+  --card: #080808;
   --accent: rgb(250 248 242 / 7%);
   --border: rgb(250 248 242 / 9%);
-  --sidebar: #0a0908;
-  --sidebar-foreground: #f4f1e9;
-  --sidebar-muted-foreground: #a29d92;
+  --sidebar: #080808;
+  --sidebar-foreground: #f5f3ed;
+  --sidebar-muted-foreground: #999999;
   --sidebar-row-hover: rgb(250 248 242 / 5%);
   --sidebar-row-active: rgb(250 248 242 / 9%);
   --sidebar-row-selected: rgb(250 248 242 / 7%);
+}
+
+/* The chat bubble keeps the exact colours it had: the new surfaces don't reach it. */
+:root.dark:not([data-theme-id]) [data-user-message-bubble] {
+  --message-surface: #171512;
+  --border: rgb(250 248 242 / 9%);
+  --foreground: #f4f1e9;
+  color: #f4f1e9;
 }
 
 /* True black stays black: no grain on the default look. */

@@ -35,6 +35,7 @@ import { useMcpSignInDialog } from "../chat/McpSignInDialog";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { ManagedControl } from "../ManagedPolicy";
 import { McpServerIcon } from "../McpServerIcon";
+import { McpQuickConnect } from "../nish/quickConnect";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -257,6 +258,19 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
             },
           )}
         </SettingsSection>
+      ) : null}
+      {canManage && settings ? (
+        <McpQuickConnect
+          environmentId={environmentId}
+          configs={configs}
+          gatewayOn={settings.mcpGatewayEnabled}
+          disabled={
+            !canEdit ||
+            addLockedReason !== undefined ||
+            (!settings.mcpGatewayEnabled && isManagedSettingPath(policy, "mcpGatewayEnabled"))
+          }
+          onAdded={setSignInNext}
+        />
       ) : null}
       <SettingsSection
         id="mcp-servers"
