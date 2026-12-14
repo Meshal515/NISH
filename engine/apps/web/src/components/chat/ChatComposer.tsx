@@ -1,4 +1,5 @@
 import { copySnapshot } from "./copySnapshot";
+import { NishPlusButton, openAttachSource } from "../nish/PlusSheet";
 import { NishPlanToggle } from "../nish/ChatPlanToggle";
 import { isArabic } from "../nish/text";
 import { hasPhoneMic, NishMicButton } from "../nish/MicButton";
@@ -321,6 +322,7 @@ import {
   resolveProviderSkillsForCwd,
   resolveProviderSlashCommandsForCwd,
 } from "@t3tools/client-runtime/providerSkills";
+import { isElectron } from "../../env";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { Kbd } from "../ui/kbd";
 import { useSoftwareKeyboardOpen } from "../../hooks/useSoftwareKeyboardOpen";
@@ -4447,12 +4449,26 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         onRemoveFile={removeComposerFileFromDraft}
       />
     ) : null;
-  const composerAttachButton = showComposerAttachAction ? (
+  const composerAttachButton = !showComposerAttachAction ? null : isMobileViewport &&
+    !isElectron ? (
+    <NishPlusButton
+      onAttach={(source) => openAttachSource(composerAttachInputRef.current, source)}
+      planTarget={
+        selectedProviderEntry?.snapshot.showInteractionModeToggle === false
+          ? null
+          : composerDraftTarget
+      }
+      threadMode={activeThread?.interactionMode}
+      onInsert={(text) =>
+        insertComposerTextStable(text, "end", { ensureLeadingBoundary: true })
+      }
+    />
+  ) : (
     <ComposerAttachButton
       onOpenPicker={() => composerAttachInputRef.current?.click()}
       onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
     />
-  ) : null;
+  );
   // Resolved outside the footer's JSX: inline, the prompt becomes a dependency of the whole footer and every typed character rebuilds it.
   const alternateSendShortcutLabel = shortcutLabelForCommand(
     keybindings,

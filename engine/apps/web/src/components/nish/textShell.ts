@@ -3,6 +3,14 @@
 import { isArabic } from "./text";
 
 const english = {
+  add: "Add",
+  photos: "Photos",
+  camera: "Camera",
+  skills: "Skills",
+  commands: "Commands",
+  mentionFile: "Mention a file",
+  tools: "Tools and MCP",
+  planFirst: "Plan first",
   modelTitle: "Model",
   addAccount: "Add",
   quotaLeft: "left",
@@ -69,6 +77,14 @@ const english = {
 };
 
 const arabic: typeof english = {
+  add: "إضافة",
+  photos: "الصور",
+  camera: "الكاميرا",
+  skills: "المهارات",
+  commands: "الأوامر",
+  mentionFile: "اذكر ملف من المشروع",
+  tools: "الأدوات و MCP",
+  planFirst: "خطّط أول",
   modelTitle: "النموذج",
   addAccount: "أضف",
   quotaLeft: "باقي",

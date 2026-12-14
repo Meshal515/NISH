@@ -168,6 +168,13 @@ with sync_playwright() as p:
         except Exception as e:
             print("FAIL model-sheet", str(e).split("\n")[0][:200])
             shot("model-sheet-failed")
+        try:
+            home()
+            page.get_by_role("button", name=re.compile("^(إضافة|Add)$")).first.click(timeout=3000)
+            page.wait_for_timeout(900)
+            shot("plus-sheet")
+        except Exception as e:
+            print("FAIL plus-sheet", str(e).split("\n")[0][:200])
         home()
         page.locator('[contenteditable="true"]').first.fill("سو لي صفحة هبوط بسيطة")
         shot("composer-filled")
