@@ -60,6 +60,10 @@ jobs:
       - name: Publish
         run: |
           set -eu
-          gh release create "beta-$NUM" out/*.apk out/*.sha256 -R "$GH_REPO" --target "$SHA" --prerelease \
+          # the tag is pushed first (git push origin <sha>:refs/tags/beta-N): the job's token may not create a tag on a
+          # commit that changes workflows, and the tag must name the tested commit
+          [ "$(gh api "repos/$GH_REPO/git/ref/tags/beta-$NUM" --jq .object.sha)" = "$SHA" ] \
+            || { echo "::error::push tag beta-$NUM at $SHA first"; exit 1; }
+          gh release create "beta-$NUM" out/*.apk out/*.sha256 -R "$GH_REPO" --verify-tag --prerelease \
             --title "NISH Beta 1.0.$NUM" --notes-file tools/nish/whats-new-beta.md
           gh release view "beta-$NUM" -R "$GH_REPO" --json url,assets --jq '.url, (.assets[] | .url)'
