@@ -60,10 +60,14 @@ jobs:
       - name: Publish
         run: |
           set -eu
-          # the tag is pushed first (git push origin <sha>:refs/tags/beta-N): the job's token may not create a tag on a
-          # commit that changes workflows, and the tag must name the tested commit
-          [ "$(gh api "repos/$GH_REPO/git/ref/tags/beta-$NUM" --jq .object.sha)" = "$SHA" ] \
-            || { echo "::error::push tag beta-$NUM at $SHA first"; exit 1; }
-          gh release create "beta-$NUM" out/*.apk out/*.sha256 -R "$GH_REPO" --verify-tag --prerelease \
-            --title "NISH Beta 1.0.$NUM" --notes-file tools/nish/whats-new-beta.md
+          # The job's token may not create a tag on a commit that changes workflows (HTTP 403). If the tag is there
+          # (pushed by a maintainer), the release is published on it; otherwise it is a draft, and publishing it on
+          # GitHub (by an account that may create the tag) makes it public.
+          if [ "$(gh api "repos/$GH_REPO/git/ref/tags/beta-$NUM" --jq .object.sha 2>/dev/null)" = "$SHA" ]; then
+            gh release create "beta-$NUM" out/*.apk out/*.sha256 -R "$GH_REPO" --verify-tag --prerelease \
+              --title "NISH Beta 1.0.$NUM" --notes-file tools/nish/whats-new-beta.md
+          else
+            gh release create "beta-$NUM" out/*.apk out/*.sha256 -R "$GH_REPO" --draft --prerelease --target "$SHA" \
+              --title "NISH Beta 1.0.$NUM" --notes-file tools/nish/whats-new-beta.md
+          fi
           gh release view "beta-$NUM" -R "$GH_REPO" --json url,assets --jq '.url, (.assets[] | .url)'
