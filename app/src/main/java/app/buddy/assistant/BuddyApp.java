@@ -11,10 +11,18 @@ public class BuddyApp extends Application {
     public void onCreate() {
         super.onCreate();
         ctx = this;
+        // first: how the last process ended, a restart of the phone, crash-loop protection (may turn safe mode on)
+        NishSafety.appStarted(this);
         // Buddy starts (opened, or woken by the phone after a restart or an update): its accessibility service, if
         // Android dropped it and Buddy may put it back
         BuddyService.restoreAccess(this);
         HomeShortcuts.routinesChanged(this); // routine buttons on the home screen: those of deleted routines greyed out
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        NishGovernor.get(this).onTrim(level); // the governor looks at once
     }
 
     static Context context() {

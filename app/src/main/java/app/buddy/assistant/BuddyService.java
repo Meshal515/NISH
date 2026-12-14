@@ -138,9 +138,11 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         else registerReceiver(cardReceiver, cards);
         bubble.setLocked(getSystemService(KeyguardManager.class).isKeyguardLocked());
         if (!Prefs.onboarded(this)) main.postDelayed(this::showGuide, 600);
-        main.postDelayed(() -> RemoteSession.ensure(this), 4000);
-        main.postDelayed(() -> SshServer.ensure(this), 4000);
-        main.postDelayed(() -> CodexRemote.ensure(this), 4000);
+        if (!NishSafety.held(this)) { // safe mode or stopped: none of these start by themselves
+            main.postDelayed(() -> RemoteSession.ensure(this), 4000);
+            main.postDelayed(() -> SshServer.ensure(this), 4000);
+            main.postDelayed(() -> CodexRemote.ensure(this), 4000);
+        }
         main.postDelayed(updateCheck, 20_000);
         Schedules.serviceStarted(this); // scheduled tasks' alarms, again after an update or a restart
         Events.start(this); // and the events that start them (charger, Wi-Fi, Bluetooth, the day's first unlock)
@@ -153,7 +155,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         main.postDelayed(() -> Background.afterUpdate(this), 5000);
         // the helper's answer refreshes Codex's model list
         main.postDelayed(() -> {
-            if (Linux.installed(this)) {
+            if (Linux.installed(this) && !NishSafety.held(this)) {
                 try {
                     Helper.run(this, "ping");
                 } catch (Exception ignored) {

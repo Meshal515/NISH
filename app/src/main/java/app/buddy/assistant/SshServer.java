@@ -94,7 +94,7 @@ final class SshServer {
             proc = null;
             code = null;
         }
-        if (p != null) p.destroy();
+        NishProcs.stopTreeAsync(p); // (with its sessions: proot alone would leave them running)
         quickFails = 0; // turning it off and on again starts with fresh retries
         set(State.OFF, "");
     }

@@ -70,6 +70,10 @@ final class Helper {
      */
     static void runFor(Context c, String chat, final java.util.function.IntConsumer gone, String... args) {
         final Context app = c.getApplicationContext();
+        if (NishSafety.held(app)) { // safe mode or an emergency stop: no agent starts until the user starts NISH
+            throw new IllegalStateException(app.getString(R.string.nish_health_held_run));
+        }
+        NishGovernor.get(app).kick(); // an agent starts: the governor looks after it while it runs
         if (!Linux.installed(app)) {
             throw new IllegalStateException(app.getString(R.string.helper_linux_missing)); // shown to the user
         }

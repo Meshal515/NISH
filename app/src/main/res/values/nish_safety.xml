@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="nish_health_title">NISH Health</string>
+    <string name="nish_health_shortcut">NISH Health and emergency stop</string>
+    <string name="nish_health_channel">NISH health</string>
+    <string name="nish_health_intro">How hard NISH is working the phone, everything it runs, and the switches that stop it.</string>
+    <string name="nish_health_switches">Safety</string>
+    <string name="nish_health_now">Now</string>
+    <string name="nish_health_log">Diagnostics log</string>
+    <string name="nish_health_log_empty">Nothing recorded yet.</string>
+    <string name="nish_health_copy">Copy diagnostics</string>
+    <string name="nish_health_copied">Copied. It holds no keys or tokens.</string>
+    <string name="nish_health_pressure_note">The phone is under pressure: NISH is doing less</string>
+    <string name="nish_health_stopped_note">NISH stopped everything it runs to protect the phone</string>
+    <string name="nish_health_held_run">NISH is stopped or in safe mode. Start it again from NISH or NISH Health.</string>
+    <string name="nish_health_busy">The phone is under pressure (%1$s): try again when it has settled. NISH Health shows why.</string>
+    <string name="nish_emergency_stop">Emergency stop</string>
+    <string name="nish_emergency_stop_body">Stops every agent, the engine, terminals, MCP servers, hidden screens and every retry. The engine is asked to save first. Nothing starts again until you start it.</string>
+    <string name="nish_stopping">Stopping everything…</string>
+    <string name="nish_stopped_by_you">stopped by you</string>
+    <string name="nish_start_again">Start NISH</string>
+    <string name="nish_held_title">NISH is stopped</string>
+    <string name="nish_held_user">Everything NISH runs was stopped, and stays stopped until you start it.</string>
+    <string name="nish_held_governor">NISH stopped everything it runs because the phone was under heavy pressure for a while.</string>
+    <string name="nish_safe_title">Safe mode</string>
+    <string name="nish_safe_body">Nothing starts by itself: no engine, agents, MCP servers, hidden screens or scheduled runs.</string>
+    <string name="nish_safe_hint">Stops everything and keeps it stopped. Settings, NISH Health and the terminal stay open. Turns on by itself after repeated crashes.</string>
+    <string name="nish_safe_by_user">turned on by you</string>
+    <string name="nish_autostart">Start after a phone restart</string>
+    <string name="nish_autostart_hint">Off: NISH runs nothing until you open it.</string>
+    <string name="nish_calm">Calm screen</string>
+    <string name="nish_calm_hint">No animations, transitions or blur on the engine\'s screen. Always on while the phone is under pressure.</string>
+    <string name="nish_renderer_gave_up">The screen\'s renderer stopped several times in a few minutes, so NISH stopped rebuilding it. NISH Health shows the details.</string>
+</resources>

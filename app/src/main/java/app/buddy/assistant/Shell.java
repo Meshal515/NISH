@@ -57,9 +57,14 @@ import java.util.Map;
  */
 public final class Shell {
     /** Raised when the protocol changes: Buddy restarts a helper that answers another number. */
-    static final int VERSION = 14; // (14: no change of its own; started by the earlier one, issue #79)
+    static final int VERSION = 15; // (15: "nopower", never puts the phone's own screen to sleep, at most 3 screens)
     /** A chat's display goes when nothing was asked of it for this long (Buddy keeps the ones in use alive). */
     private static final long IDLE_MS = 10 * 60_000;
+    /**
+     * At most this many hidden screens at once: each is a full-size display the system draws apps into (GPU memory
+     * in the system's compositor, not in NISH), so their number must not grow with the number of chats.
+     */
+    private static final int MAX_SCREENS = 3;
 
     private static final class Screen {
         VirtualDisplay display;
@@ -118,6 +123,9 @@ public final class Shell {
     public static void main(String[] a) throws Exception {
         final int port = Integer.parseInt(a[0]);
         final String token = a[1];
+        // "nopower": the app knows (or the phone is a Samsung, issue #40) that sleeping or waking a hidden screen does
+        // the same to the phone's own: never try, so the phone's screen is never switched off or on by the helper
+        if (a.length > 2 && "nopower".equals(a[2])) sharedPower = true;
         Looper.prepareMainLooper();
         try {
             dm = displayManager();
@@ -282,7 +290,8 @@ public final class Shell {
     private static String run(String[] a) throws Exception {
         switch (a[0]) {
             case "ping": // version, pid, and what's wrong with it if anything
-                return VERSION + " " + android.os.Process.myPid() + (noDisplays == null ? "" : " nodisplays " + noDisplays);
+                return VERSION + " " + android.os.Process.myPid() + (sharedPower ? " sharedpower" : "")
+                        + (noDisplays == null ? "" : " nodisplays " + noDisplays);
             case "open": // open <chat> <w> <h> <dpi>: the chat's display, made now if it has none → its id
                 return String.valueOf(open(a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4])).id);
             case "close":
@@ -505,9 +514,10 @@ public final class Shell {
                     "com.android.shell", s.id);
             // the phone's screen was off: it must still be (one look right away, as in sleep). Lit with this display,
             // they share their power after all: it goes dark again, and no display is woken on this phone any more
+            // (it is not put back to sleep: switching the phone's own screen off is never the helper's to do, and
+            // Android's own timeout darkens it again)
             if (phoneOff && on(android.view.Display.DEFAULT_DISPLAY)) {
                 sharedPower = true;
-                sleepDisplay(android.view.Display.DEFAULT_DISPLAY);
                 return false;
             }
             for (int i = 0; i < 20 && !on(s.id); i++) Thread.sleep(50);
@@ -529,6 +539,9 @@ public final class Shell {
                 return old;
             }
                         if (w < 200 || h < 200 || w > 4096 || h > 4096 || dpi < 80 || dpi > 800) throw new IllegalArgumentException("bad size");
+            if (screens.size() >= MAX_SCREENS) {
+                throw new IllegalStateException("at most " + MAX_SCREENS + " hidden screens at once: finish or stop another chat first");
+            }
             final Screen s = new Screen();
             s.w = w;
             s.h = h;

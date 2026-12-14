@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nish_health_title">صحة NISH</string>
+    <string name="nish_health_shortcut">صحة NISH والإيقاف الطارئ</string>
+    <string name="nish_health_channel">صحة NISH</string>
+    <string name="nish_health_intro">كم يُتعب NISH الجوال، وكل ما يشغّله، ومفاتيح إيقافه.</string>
+    <string name="nish_health_switches">الأمان</string>
+    <string name="nish_health_now">الآن</string>
+    <string name="nish_health_log">سجل التشخيص</string>
+    <string name="nish_health_log_empty">ما فيه شيء مسجّل للحين.</string>
+    <string name="nish_health_copy">نسخ التشخيص</string>
+    <string name="nish_health_copied">انتسخ. ما فيه مفاتيح ولا رموز دخول.</string>
+    <string name="nish_health_pressure_note">الجوال تحت ضغط: NISH يخفف شغله</string>
+    <string name="nish_health_stopped_note">NISH أوقف كل اللي يشغّله حمايةً للجوال</string>
+    <string name="nish_health_held_run">NISH موقوف أو في الوضع الآمن. شغّله من NISH أو من صحة NISH.</string>
+    <string name="nish_health_busy">الجوال تحت ضغط (%1$s): جرّب بعد ما يهدأ. صحة NISH توضح السبب.</string>
+    <string name="nish_emergency_stop">إيقاف طارئ</string>
+    <string name="nish_emergency_stop_body">يوقف كل الوكلاء والمحرك والطرفيات وخوادم MCP والشاشات المخفية وكل إعادة محاولة. يُطلب من المحرك يحفظ أولًا. ما يرجع شيء يشتغل إلا إذا شغّلته أنت.</string>
+    <string name="nish_stopping">جاري إيقاف كل شيء…</string>
+    <string name="nish_stopped_by_you">أوقفته أنت</string>
+    <string name="nish_start_again">شغّل NISH</string>
+    <string name="nish_held_title">NISH موقوف</string>
+    <string name="nish_held_user">كل اللي يشغّله NISH انوقف، ويبقى موقوف لين تشغّله أنت.</string>
+    <string name="nish_held_governor">NISH أوقف كل اللي يشغّله لأن الجوال كان تحت ضغط شديد لفترة.</string>
+    <string name="nish_safe_title">الوضع الآمن</string>
+    <string name="nish_safe_body">ما يشتغل شيء من نفسه: لا محرك ولا وكلاء ولا خوادم MCP ولا شاشات مخفية ولا مهام مجدولة.</string>
+    <string name="nish_safe_hint">يوقف كل شيء ويخليه موقوف. الإعدادات وصحة NISH والطرفية تبقى مفتوحة. يتفعّل من نفسه بعد انهيارات متكررة.</string>
+    <string name="nish_safe_by_user">فعّلته أنت</string>
+    <string name="nish_autostart">التشغيل بعد إعادة تشغيل الجوال</string>
+    <string name="nish_autostart_hint">مقفل: NISH ما يشغّل شيء لين تفتحه.</string>
+    <string name="nish_calm">شاشة هادئة</string>
+    <string name="nish_calm_hint">بدون حركات ولا انتقالات ولا تمويه في شاشة المحرك. تتفعّل دائمًا إذا الجوال تحت ضغط.</string>
+    <string name="nish_renderer_gave_up">عارض الشاشة توقف أكثر من مرة خلال دقائق، فوقف NISH عن إعادة بنائه. التفاصيل في صحة NISH.</string>
+</resources>

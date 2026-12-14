@@ -131,6 +131,7 @@ final class DebugLock {
     }
 
     private static synchronized void check(BuddyService svc) {
+        if (NishSafety.held(svc)) return; // safe mode or stopped: nothing is switched back on by itself
         if (reallyOn(svc)) {
             told = false;
             tried = false;

@@ -252,7 +252,7 @@ final class CodexDictation {
 
     static synchronized void ensureServer(Context c) throws Exception {
         if (server != null && server.isAlive() && threadId != null) return;
-        if (server != null) server.destroy();
+        NishProcs.stopTreeAsync(server); // (a dead or stale server: with whatever it started)
         threadId = null;
         appContext = c.getApplicationContext();
         // Buddy's phone tools are only given to chats (on their command line), never here; no app connectors either

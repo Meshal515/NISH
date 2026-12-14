@@ -1,0 +1,9 @@
+#!/bin/sh
+# NISH's stability rules (NishPolicy) on a plain JVM: load levels, restart backoff, crash-loop protection, the process
+# tree walk and orphan scan on this machine's real /proc, and the phone commands that are never run.
+set -eu
+here=$(cd "$(dirname "$0")/../.." && pwd)
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+javac -d "$out" "$here/app/src/main/java/app/buddy/assistant/NishPolicy.java" "$here/tools/nish/StabilityTest.java"
+java -cp "$out" app.buddy.assistant.StabilityTest

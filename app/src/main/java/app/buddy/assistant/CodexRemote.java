@@ -92,7 +92,7 @@ final class CodexRemote {
             } catch (IOException ignored) {
             }
         }
-        if (p != null) p.destroy();
+        NishProcs.stopTreeAsync(p); // (with what it started: proot alone would leave them running)
         quickFails = 0; // turning it off and on again starts with fresh retries
         paired(null, "stopped");
         set(State.OFF, "");

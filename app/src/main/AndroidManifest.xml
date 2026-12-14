@@ -79,11 +79,21 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- long-press NISH's icon: NISH Health (emergency stop, safe mode), also when the main screen won't open -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/nish_shortcuts" />
         </activity>
 
         <activity
             android:name=".NishHubActivity"
             android:exported="false" />
+
+        <!-- NISH Health: the governor, every process NISH runs, emergency stop, safe mode, diagnostics -->
+        <activity
+            android:name=".NishHealthActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
 
         <service
             android:name=".NishEngineService"

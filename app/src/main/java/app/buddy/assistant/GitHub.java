@@ -111,7 +111,7 @@ final class GitHub {
 
     static synchronized void cancel() {
         step = Step.IDLE;
-        if (process != null) process.destroy();
+        NishProcs.stopTreeAsync(process);
         changed();
     }
 
