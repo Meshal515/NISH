@@ -167,7 +167,7 @@ jobs:
           name=NISH
           if [ "$GITHUB_REF" = refs/heads/redesign ]; then name=NISH-Beta; fi
           cp app/build/outputs/apk/fdroid/release/*.apk "out/$name-1.0.${NISH_BUILD}.apk"
-          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs out/*.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --verbose --print-certs out/*.apk
           ls -l out
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
