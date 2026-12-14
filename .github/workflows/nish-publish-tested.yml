@@ -1,8 +1,12 @@
 # Publishes the APK of a "NISH app" run that already passed every test, without building again: for when only the
 # release step failed. Refuses a run whose engine, apk, linux, emulator or upgrade job did not succeed.
+# Write the run's id to tools/nish/publish-run and push it to redesign (or start it by hand once this is on main).
 name: NISH publish tested build
 
 on:
+  push:
+    branches: [redesign]
+    paths: [tools/nish/publish-run]
   workflow_dispatch:
     inputs:
       run_id:
@@ -22,15 +26,18 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RUN: ${{ inputs.run_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           sparse-checkout: tools/nish
           persist-credentials: false
       - name: Every test of that run passed
+        env:
+          INPUT_RUN: ${{ inputs.run_id }}
         run: |
           set -eu
+          RUN=${INPUT_RUN:-$(tr -d ' \n' < tools/nish/publish-run)}
+          echo "RUN=$RUN" >> "$GITHUB_ENV"
           [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::run_id must be a number"; exit 1; }
           name=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq .name)
           branch=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq .head_branch)
