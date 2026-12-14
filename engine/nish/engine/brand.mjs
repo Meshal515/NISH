@@ -40,6 +40,20 @@ for (const file of ["apps/web/index.html", "apps/web/public/manifest.webmanifest
   if (replaceIn(inRoot(file), names)) renamed += 1;
 }
 
+// Nothing in NISH sends people to T3's own site or repository (their licence file stays in the APK).
+const links = [
+  ["https://t3.codes/download", "https://github.com/Meshal515/NISH/releases/latest"],
+  ["https://t3.codes/mobile", "https://github.com/Meshal515/NISH/releases/latest"],
+  ["https://t3.codes/privacy-policy", "https://github.com/Meshal515/NISH#readme"],
+  [
+    "https://github.com/pingdotgg/t3code/issues/new",
+    "https://github.com/Meshal515/NISH/issues/new",
+  ],
+  ["pingdotgg/t3code/blob/main/", "Meshal515/t3code./blob/nish/"],
+  ["pingdotgg/t3code", "Meshal515/NISH"],
+];
+for (const file of textFiles(inRoot("apps/web/src"))) replaceIn(file, links);
+
 // The mark itself: one component draws it everywhere in the app. Three strokes, so the hero
 // screens can bring them together (see nish.css).
 const strokes = [
@@ -182,3 +196,12 @@ for (const dir of ["apps/web/public", "assets/prod", "assets/dev", "assets/night
 }
 
 console.log(`brand: renamed ${renamed} files, replaced ${replaced} icons`);
+
+// No "star us on GitHub" notice and no "get the T3 phone app" step.
+const starNotice = "function showStarPrompt(environmentId: EnvironmentId) {";
+patch(`${web}/GitHubStarPrompt.tsx`, starNotice, `${starNotice}\n  if (environmentId) return;`);
+patch(
+  welcome,
+  "{projectsOpen && showPhone ? <PhoneSection environmentId={environmentId} /> : null}",
+  "{null}",
+);
