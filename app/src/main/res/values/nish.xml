@@ -59,4 +59,21 @@
     <string name="nish_update_now">Update now</string>
     <string name="nish_update_percent">Downloading %1$d%%</string>
     <string name="nish_update_keeps">Your chats, accounts and settings stay.</string>
+    <string name="nish_backup_title">Backup</string>
+    <string name="nish_backup_about">Saves your chats, projects and settings in one file, locked with your password.</string>
+    <string name="nish_backup_out">Account sign-ins are not included: you sign in again after restoring. Installed packages (node_modules) are left out too.</string>
+    <string name="nish_backup_save">Save a backup</string>
+    <string name="nish_backup_restore">Restore a backup</string>
+    <string name="nish_backup_password">Password (8 characters or more)</string>
+    <string name="nish_backup_again">Password again</string>
+    <string name="nish_backup_forget">Without this password the file can\'t be opened. Nobody can recover it.</string>
+    <string name="nish_backup_replaces">Your current chats and settings will be replaced by the ones in the file.</string>
+    <string name="nish_backup_short">At least 8 characters</string>
+    <string name="nish_backup_differs">The two passwords differ</string>
+    <string name="nish_backup_working">Working… keep NISH open.</string>
+    <string name="nish_backup_saved">Backup saved.</string>
+    <string name="nish_backup_restored">Restored. Opening NISH…</string>
+    <string name="nish_backup_wrong">Wrong password, or the file is damaged.</string>
+    <string name="nish_backup_failed">It didn\'t finish: %1$s</string>
+    <string name="nish_backup_engine">The engine didn\'t stop. Close NISH and try again.</string>
 </resources>

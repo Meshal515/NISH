@@ -59,4 +59,21 @@
     <string name="nish_update_now">حدّث الآن</string>
     <string name="nish_update_percent">جارٍ التنزيل %1$d%%</string>
     <string name="nish_update_keeps">محادثاتك وحساباتك وإعداداتك تبقى كما هي.</string>
+    <string name="nish_backup_title">النسخة الاحتياطية</string>
+    <string name="nish_backup_about">تحفظ محادثاتك ومشاريعك وإعداداتك في ملف واحد مقفل بكلمة سر من عندك.</string>
+    <string name="nish_backup_out">تسجيل دخول الحسابات ما يدخل في النسخة، فتسجل دخولك من جديد بعد الاستعادة. والحزم المثبتة (node_modules) ما تدخل.</string>
+    <string name="nish_backup_save">احفظ نسخة</string>
+    <string name="nish_backup_restore">استعد نسخة</string>
+    <string name="nish_backup_password">كلمة السر (8 خانات أو أكثر)</string>
+    <string name="nish_backup_again">أعد كلمة السر</string>
+    <string name="nish_backup_forget">بدون كلمة السر هذي ما ينفتح الملف، وما أحد يقدر يرجعها.</string>
+    <string name="nish_backup_replaces">محادثاتك وإعداداتك الحالية بتنستبدل باللي في الملف.</string>
+    <string name="nish_backup_short">8 خانات على الأقل</string>
+    <string name="nish_backup_differs">الكلمتين ما تتطابق</string>
+    <string name="nish_backup_working">شغال… خل NISH مفتوح.</string>
+    <string name="nish_backup_saved">انحفظت النسخة.</string>
+    <string name="nish_backup_restored">تمت الاستعادة. جاري فتح NISH…</string>
+    <string name="nish_backup_wrong">كلمة السر غلط، أو الملف تالف.</string>
+    <string name="nish_backup_failed">ما اكتملت: %1$s</string>
+    <string name="nish_backup_engine">المحرك ما وقف. سكّر NISH وجرب مرة ثانية.</string>
 </resources>

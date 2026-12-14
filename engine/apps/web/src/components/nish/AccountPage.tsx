@@ -6,9 +6,10 @@ import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { useCurrentProvider } from "./data";
 import { NishIcon } from "./icons";
 import { NishHead, NishPage, NishRow, NishTitle, press } from "./Page";
+import { collectWebSettings } from "./webSettings";
 import { shellText as t } from "./textShell";
 
-const native = () => (window as unknown as { NishNative?: { openHub(): void } }).NishNative;
+const native = () => (window as unknown as { NishNative?: { openHub(): void; openBackup?(settings: string): void } }).NishNative;
 
 export function NishAccountPage() {
   const navigate = useNavigate();
@@ -55,6 +56,13 @@ export function NishAccountPage() {
       <NishHead>{t.phone}</NishHead>
       {native() ? (
         <NishRow icon="shield" label={t.phoneControl} onClick={() => native()?.openHub()} />
+      ) : null}
+      {native()?.openBackup ? (
+        <NishRow
+          icon="shield"
+          label={t.backup}
+          onClick={() => native()?.openBackup?.(collectWebSettings())}
+        />
       ) : null}
       <NishRow icon="server" label={t.devices} onClick={go("/settings/connections")} />
       <NishRow icon="shield" label={t.security} onClick={go("/settings/access")} />

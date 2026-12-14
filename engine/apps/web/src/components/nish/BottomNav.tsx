@@ -5,6 +5,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { cn } from "../../lib/utils";
 import { NishIcon, type NishIconName } from "./icons";
 import { isArabic, nishDir } from "./text";
+import { applyRestoredWebSettings } from "./webSettings";
 
 const TABS: ReadonlyArray<{ to: string; icon: NishIconName; en: string; ar: string }> = [
   { to: "/", icon: "home", en: "Home", ar: "الرئيسية" },
@@ -20,6 +21,7 @@ const typing = () => {
 
 /** Icons only, no shared container. Gives its room to the keyboard while you type. */
 export function NishBottomNav() {
+  useEffect(applyRestoredWebSettings, []);
   const phone = useMediaQuery("(width < 48rem)");
   const pathname = useLocation({ select: (location) => location.pathname });
   const navigate = useNavigate();

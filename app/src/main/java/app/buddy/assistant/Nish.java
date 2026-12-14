@@ -36,7 +36,7 @@ import javax.crypto.spec.SecretKeySpec;
 final class Nish {
     static final int PORT = 3773;
     static final String URL = "http://127.0.0.1:" + PORT + "/";
-    private static final String[] SCRIPTS = {"setup.sh", "engine.sh", "pair.sh", "phone.sh", "account.sh"};
+    private static final String[] SCRIPTS = {"setup.sh", "engine.sh", "pair.sh", "phone.sh", "account.sh", "backup.sh"};
 
     /** Told about setup progress; called on the setup thread. */
     interface Progress {

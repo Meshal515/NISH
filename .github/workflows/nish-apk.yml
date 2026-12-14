@@ -130,6 +130,10 @@ jobs:
         with:
           name: engine
           path: ${{ runner.temp }}/engine
+      # on the redesign branch the APK is "NISH Beta": it installs beside NISH and leaves its data alone
+      - name: Make this build NISH Beta
+        if: github.ref == 'refs/heads/redesign'
+        run: python3 tools/nish/make-beta.py
       - name: Pack the engine and skills
         run: tools/nish/pack.sh "$RUNNER_TEMP/engine/nish-engine.tar.gz" "${{ needs.engine.outputs.version }}"
       - name: Signing key
@@ -160,7 +164,9 @@ jobs:
         run: |
           ./gradlew --no-daemon assembleFdroidRelease
           mkdir -p out
-          cp app/build/outputs/apk/fdroid/release/*.apk "out/NISH-1.0.${NISH_BUILD}.apk"
+          name=NISH
+          if [ "$GITHUB_REF" = refs/heads/redesign ]; then name=NISH-Beta; fi
+          cp app/build/outputs/apk/fdroid/release/*.apk "out/$name-1.0.${NISH_BUILD}.apk"
           "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs out/*.apk
           ls -l out
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

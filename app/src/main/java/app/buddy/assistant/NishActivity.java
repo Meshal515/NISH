@@ -117,8 +117,15 @@ public final class NishActivity extends Activity {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
+    private boolean waitingForBackup;
+
     private void begin() {
         if (working) return;
+        if (NishBackupActivity.busy) { // back to the screen that shows how it goes
+            waitingForBackup = true;
+            startActivity(new Intent(this, NishBackupActivity.class));
+            return;
+        }
         working = true;
         splash.setVisibility(View.VISIBLE);
         if (web != null) web.setVisibility(View.INVISIBLE);
@@ -242,6 +249,27 @@ public final class NishActivity extends Activity {
                         web.evaluateJavascript("window.dispatchEvent(new CustomEvent('nish-oauth',{detail:"
                                 + org.json.JSONObject.quote(url) + "}))", null);
                     }));
+                }
+
+                /** Opens backup and restore; {@code settings} is this screen's own, to travel in the backup. */
+                @JavascriptInterface
+                public void openBackup(String settings) {
+                    runOnUiThread(() -> startActivity(new Intent(NishActivity.this, NishBackupActivity.class)
+                            .putExtra(NishBackupActivity.EXTRA_WEB, settings)));
+                }
+
+                /** The settings a restore brought back, handed to the page once. */
+                @JavascriptInterface
+                public String restoredSettings() {
+                    java.io.File f = new java.io.File(Nish.dir(NishActivity.this), "data/userdata/nish-web.json");
+                    if (!Nish.prefs(NishActivity.this).getBoolean("web_restore", false) || !f.isFile()) return "";
+                    Nish.prefs(NishActivity.this).edit().remove("web_restore").apply();
+                    try {
+                        return new String(java.nio.file.Files.readAllBytes(f.toPath()),
+                                java.nio.charset.StandardCharsets.UTF_8);
+                    } catch (java.io.IOException e) {
+                        return "";
+                    }
                 }
 
                 @JavascriptInterface
@@ -409,7 +437,9 @@ public final class NishActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (web != null && !NishEngineService.alive && !working) begin();
+        boolean after = waitingForBackup && !NishBackupActivity.busy;
+        if (after) waitingForBackup = false;
+        if ((after || web != null && !NishEngineService.alive) && !working) begin();
         if (web != null) checkForUpdate();
     }
 
