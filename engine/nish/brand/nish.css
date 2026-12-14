@@ -785,6 +785,18 @@ button[data-nish~="you-avatar"]::after {
 .nish-segment {
   background: color-mix(in srgb, var(--foreground) 4%, transparent);
 }
+/* No scroll lines in the sheet: not down its side, not under the accounts (Android's WebView draws them even with
+   scrollbar-width: none, so the old WebKit rule too). */
+.nish-model-sheet,
+.nish-model-sheet * {
+  scrollbar-width: none;
+}
+.nish-model-sheet::-webkit-scrollbar,
+.nish-model-sheet *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
 .nish-account {
   background: color-mix(in srgb, var(--foreground) 4%, transparent);
 }

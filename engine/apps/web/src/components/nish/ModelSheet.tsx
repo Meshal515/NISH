@@ -19,20 +19,22 @@ import { useComposerMenuProps } from "../chat/composerEventScope";
 import type { RuntimeModeOption } from "../chat/ComposerFooterControls";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { useTraitsSelection, type TraitsSelectionInput } from "../chat/TraitsPicker";
+import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import { paintTrack, type TrackState } from "./spaceTrack";
 import { accountFamily, FAMILY } from "./family";
 import { isArabic, nishDir } from "./text";
 import { shellText as t } from "./textShell";
 
+// One lightness and a soft chroma, so any two sit well together and read on the sheet's dark surface.
 const COLORS = [
-  "#ff8a65",
-  "#64b5f6",
-  "#b39ddb",
-  "#81c784",
-  "#ffd54f",
-  "#f06292",
-  "#4dd0e1",
-  "#aed581",
+  "#e8927c",
+  "#7fa9dc",
+  "#a99cd8",
+  "#8dc09a",
+  "#d9b968",
+  "#d98aa8",
+  "#6fbfc4",
+  "#b0c07c",
 ];
 const SHOWN = 5;
 
@@ -160,7 +162,11 @@ export function NishModelSheet(props: Props) {
                     />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span dir="auto" className="block truncate text-[14px] font-medium text-foreground">
+                    <span
+                      dir="auto"
+                      className="block truncate text-[14px] font-medium text-foreground"
+                      style={{ color: normalizeProviderAccentColor(entry.accentColor) }}
+                    >
                       {entry.displayName}
                     </span>
                     {left === null ? (
