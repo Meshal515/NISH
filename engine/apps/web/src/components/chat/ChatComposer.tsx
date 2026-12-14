@@ -4573,6 +4573,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       className="mx-auto w-full min-w-0 max-w-(--chat-content-max-width)"
       data-chat-composer-form="true"
       data-nish-phone={nishPhone ? "" : undefined}
+      // empty on a phone: the mic stands where send would be (send has nothing to send)
+      data-nish-empty={nishPhone && !hasMessageToSend ? "" : undefined}
       {...threadContextDropTargetProps()}
     >
       {dictationPill === null ? null : dictationPillHost ? (

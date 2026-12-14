@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Button } from "../ui/button";
@@ -139,7 +139,14 @@ export function NishMicButton(props: {
   };
 
   return (
-    <span ref={button} className="relative inline-flex">
+    <span
+      ref={button}
+      data-nish-mic=""
+      data-listening={listening ? "" : undefined}
+      // the voice's level, for the ring around the button while it listens
+      style={{ "--nish-mic-level": String(levels[levels.length - 1] ?? 0) } as CSSProperties}
+      className="relative inline-flex"
+    >
       {listening ? (
         <span
           dir={nishDir}

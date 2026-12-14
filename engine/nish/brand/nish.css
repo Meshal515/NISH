@@ -887,3 +887,33 @@ button[data-nish~="you-avatar"]::after {
 [data-nish-phone] [data-chat-composer-footer-controls]:not(:has(> :not([hidden]))) {
   display: none;
 }
+
+/* ── The mic: the clearest button on the phone ──────────────────────────────────────────────────────────────
+   An empty draft has nothing to send, so the mic takes send's place: a large ivory circle. Typing brings send
+   back and the mic steps aside to a quiet icon. While it listens it stays ivory, with a ring that follows the
+   voice's level, so it is plain that it hears. (Resume keeps its button: only a submit button hides.) */
+[data-nish-phone][data-nish-empty] [data-nish-send][type="submit"] {
+  display: none;
+}
+[data-nish-phone][data-nish-empty] [data-nish-mic] > button,
+[data-nish-phone] [data-nish-mic][data-listening] > button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  background: var(--foreground);
+  color: var(--background);
+}
+[data-nish-phone][data-nish-empty] [data-nish-mic] > button svg,
+[data-nish-phone] [data-nish-mic][data-listening] > button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+[data-nish-mic][data-listening] > button {
+  box-shadow: 0 0 0 calc(3px + var(--nish-mic-level, 0) * 9px) color-mix(in srgb, var(--foreground) 16%, transparent);
+  transition: box-shadow 90ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-nish-mic][data-listening] > button {
+    transition: none;
+  }
+}
