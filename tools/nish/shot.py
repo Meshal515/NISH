@@ -46,13 +46,18 @@ AUDIT = """() => {
   return {english: [...seen], sideways: document.documentElement.scrollWidth > innerWidth + 1};
 }"""
 
-audit, errors, count = {}, [], 0
+audit, errors, count = {}, {}, 0
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={"width": 412, "height": 882}, device_scale_factor=1.5, is_mobile=True,
                             has_touch=True, color_scheme="dark", locale="ar-SA")
-    page.on("pageerror", lambda e: errors.append(f"{page.url.split('#')[0][-70:]} after {count}: {str(e)[:260]}"))
+    def broke(e):
+        """Each different error once, with how often it came and the code it came from."""
+        key = f"{page.url.split('#')[0][-70:]}: {str(e)[:260]}"
+        errors[key] = errors.get(key) or {"after": count, "times": 0, "stack": (e.stack or "")[:3000]}
+        errors[key]["times"] += 1
+    page.on("pageerror", broke)
     # Stand in for the Android shell, so the parts only the app has (GitHub, the microphone) are photographed too.
     page.add_init_script("""
       let github = {login: "", step: "IDLE", code: "", error: ""};
@@ -261,8 +266,17 @@ with sync_playwright() as p:
         shot("thread-failed")
 
     print("SHOTS", count)
-    print("ERRORS", errors[:10])
+    print("ERRORS", [f"{k} x{v['times']}" for k, v in errors.items()][:10])
+    # the minified code around each frame, so an error names its component
+    for e in errors.values():
+        e["code"] = []
+        for url, line, col in re.findall(r"(http\S+?\.js):(\d+):(\d+)", e["stack"])[:14]:
+            at = int(col)
+            try:
+                e["code"].append(page.request.get(url).text().split("\n")[int(line) - 1][max(0, at - 160):at + 160])
+            except Exception:
+                pass
     browser.close()
 
 with open(f"{out}/audit.json", "w", encoding="utf-8") as f:
-    json.dump({"pages": audit, "errors": errors[:40]}, f, ensure_ascii=False, indent=1)
+    json.dump({"pages": audit, "errors": errors}, f, ensure_ascii=False, indent=1)
