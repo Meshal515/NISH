@@ -1607,3 +1607,71 @@ export class ServerSelfUpdateError extends Schema.TaggedError<ServerSelfUpdateEr
     return `Server update failed: ${this.reason}`;
   }
 }
+
+export const SERVER_SKILL_SLUG_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+export const ServerSkillSlug = TrimmedNonEmptyString.check(
+  Schema.isMaxLength(64),
+  Schema.isPattern(SERVER_SKILL_SLUG_PATTERN),
+);
+export type ServerSkillSlug = typeof ServerSkillSlug.Type;
+
+export const ServerSkillScope = Schema.Literals(["user", "project", "builtin"]);
+export type ServerSkillScope = typeof ServerSkillScope.Type;
+
+export const ServerReadSkillInput = Schema.Struct({
+  path: TrimmedNonEmptyString,
+});
+export type ServerReadSkillInput = typeof ServerReadSkillInput.Type;
+
+export const ServerReadSkillResult = Schema.Struct({
+  path: TrimmedNonEmptyString,
+  slug: TrimmedNonEmptyString,
+  scope: ServerSkillScope,
+  editable: Schema.Boolean,
+  deletable: Schema.Boolean,
+  content: Schema.String,
+});
+export type ServerReadSkillResult = typeof ServerReadSkillResult.Type;
+
+export const ServerSaveSkillInput = Schema.Struct({
+  slug: ServerSkillSlug,
+  name: Schema.optionalKey(TrimmedNonEmptyString),
+  description: Schema.optionalKey(Schema.String),
+  content: Schema.String,
+  overwrite: Schema.optionalKey(Schema.Boolean),
+});
+export type ServerSaveSkillInput = typeof ServerSaveSkillInput.Type;
+
+export const ServerSaveSkillResult = Schema.Struct({
+  path: TrimmedNonEmptyString,
+  slug: ServerSkillSlug,
+});
+export type ServerSaveSkillResult = typeof ServerSaveSkillResult.Type;
+
+export const ServerDeleteSkillInput = Schema.Struct({
+  path: TrimmedNonEmptyString,
+});
+export type ServerDeleteSkillInput = typeof ServerDeleteSkillInput.Type;
+
+export const ServerDeleteSkillResult = Schema.Struct({
+  deleted: Schema.Boolean,
+  slug: TrimmedNonEmptyString,
+});
+export type ServerDeleteSkillResult = typeof ServerDeleteSkillResult.Type;
+
+export class ServerSkillError extends Schema.TaggedError<ServerSkillError>()("ServerSkillError", {
+  reason: Schema.Literals([
+    "invalid-slug",
+    "not-found",
+    "already-exists",
+    "not-allowed",
+    "too-large",
+    "io-error",
+  ]),
+  detail: TrimmedNonEmptyString,
+}) {
+  override get message(): string {
+    return this.detail;
+  }
+}

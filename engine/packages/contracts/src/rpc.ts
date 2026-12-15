@@ -428,6 +428,13 @@ import {
   ServerSignalProcessResult,
   ServerUpsertKeybindingInput,
   ServerUpsertKeybindingResult,
+  ServerReadSkillInput,
+  ServerReadSkillResult,
+  ServerSaveSkillInput,
+  ServerSaveSkillResult,
+  ServerDeleteSkillInput,
+  ServerDeleteSkillResult,
+  ServerSkillError,
 } from "./server.ts";
 import {
   HostResourcesSnapshot,
@@ -691,6 +698,9 @@ export const WS_METHODS = {
   serverGetUsageSummary: "server.getUsageSummary",
   serverRefreshUsageRates: "server.refreshUsageRates",
   serverPriceTurnUsage: "server.priceTurnUsage",
+  serverReadSkill: "server.readSkill",
+  serverSaveSkill: "server.saveSkill",
+  serverDeleteSkill: "server.deleteSkill",
 
   workflowsSubscribe: "workflows.subscribe",
   workflowsCounts: "workflows.counts",
@@ -1339,6 +1349,24 @@ const WsServerPriceTurnUsageRpc = Rpc.make(WS_METHODS.serverPriceTurnUsage, {
   payload: UsageTurnPriceInput,
   success: UsageTurnPrice,
   error: EnvironmentAuthorizationError,
+});
+
+const WsServerReadSkillRpc = Rpc.make(WS_METHODS.serverReadSkill, {
+  payload: ServerReadSkillInput,
+  success: ServerReadSkillResult,
+  error: Schema.Union([ServerSkillError, EnvironmentAuthorizationError]),
+});
+
+const WsServerSaveSkillRpc = Rpc.make(WS_METHODS.serverSaveSkill, {
+  payload: ServerSaveSkillInput,
+  success: ServerSaveSkillResult,
+  error: Schema.Union([ServerSkillError, EnvironmentAuthorizationError]),
+});
+
+const WsServerDeleteSkillRpc = Rpc.make(WS_METHODS.serverDeleteSkill, {
+  payload: ServerDeleteSkillInput,
+  success: ServerDeleteSkillResult,
+  error: Schema.Union([ServerSkillError, EnvironmentAuthorizationError]),
 });
 
 const WsServerSignalProcessRpc = Rpc.make(WS_METHODS.serverSignalProcess, {
@@ -2809,6 +2837,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerGetUsageSummaryRpc,
   WsServerRefreshUsageRatesRpc,
   WsServerPriceTurnUsageRpc,
+  WsServerReadSkillRpc,
+  WsServerSaveSkillRpc,
+  WsServerDeleteSkillRpc,
   WsServerSignalProcessRpc,
   WsWorkflowsSubscribeRpc,
   WsWorkflowsCountsRpc,

@@ -243,6 +243,7 @@ import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderS
 import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
 import * as ManagedProviders from "./policy/managedProviders.ts";
 import * as ServerSettings from "./serverSettings.ts";
+import * as SkillManager from "./skills/SkillManager.ts";
 import { invalidateSettingsSecrets } from "./sourceControl/sourceControlHostSecrets.ts";
 import * as DatabaseStorage from "./persistence/DatabaseStorage.ts";
 import * as StorageCleanup from "./storageCleanup.ts";
@@ -3801,6 +3802,32 @@ export const layerWsRpc = (
         [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
         [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
         [WS_METHODS.serverPriceTurnUsage]: (input) => usage.priceTurn(input),
+        [WS_METHODS.serverReadSkill]: Effect.fnUntraced(function* (input) {
+          const providers = yield* providerRegistry.getProviders;
+          return yield* SkillManager.readSkill(
+            input,
+            SkillManager.collectKnownSkillPaths(providers),
+          );
+        }),
+        [WS_METHODS.serverSaveSkill]: Effect.fnUntraced(function* (input) {
+          const result = yield* SkillManager.saveSkill(input);
+          yield* providerRegistry.refresh().pipe(Effect.ignore);
+          return result;
+        }),
+        [WS_METHODS.serverDeleteSkill]: Effect.fnUntraced(function* (input) {
+          const result = yield* SkillManager.deleteSkill(input);
+          yield* Effect.gen(function* () {
+            const current = yield* serverSettings.getSettings;
+            const filtered = current.disabledSkills.filter(
+              (name) => name.toLowerCase() !== result.slug.toLowerCase(),
+            );
+            if (filtered.length !== current.disabledSkills.length) {
+              yield* serverSettings.updateSettings({ disabledSkills: filtered });
+            }
+          }).pipe(Effect.ignore);
+          yield* providerRegistry.refresh().pipe(Effect.ignore);
+          return result;
+        }),
         [WS_METHODS.serverRetryResourceTelemetry]: (_input) => resourceTelemetry.retry,
         [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
         [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),

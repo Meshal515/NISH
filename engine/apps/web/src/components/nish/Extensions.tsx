@@ -14,15 +14,14 @@ import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import { CATEGORIES, CONNECTORS, type Connector } from "./connectorCatalog";
 import { NishConnectedServices } from "./ConnectedServices";
-import { NishSkillsList } from "./PluginsPage";
+import { NishSkillsHub } from "./SkillsHub";
 import { McpQuickConnect, nameFor, splitCommand } from "./quickConnect";
 import { ServiceLogo } from "./ServiceLogo";
 import { isArabic, nishDir } from "./text";
 
 const L = isArabic
   ? {
-      hero: "اربط أي شيء.\nوابنِ أي شيء.",
-      heroSub: `${CONNECTORS.length} خدمة مختارة، وآلاف الخوادم من سجل MCP الرسمي.`,
+      hero: "اربط وابنِ",
       tabs: { explore: "استكشف", connected: "المربوطة", library: "المكتبة", skills: "المهارات" },
       search: "ابحث في كل الإضافات",
       seeAll: "عرض الكل",
@@ -39,6 +38,7 @@ const L = isArabic
       plus: "إضافة",
       plusItems: {
         connect: ["اربط خدمة", "اختر من المكتبة وسجّل دخولك بالمتصفح."],
+        skill: ["أضف مهارة", "أنشئ مهارة جديدة أو اختر قالبًا جاهزًا."],
         server: ["أضف خادم MCP", "الصق رابطه أو أمر تشغيله."],
         importJson: ["استورد إعداد MCP", "الصق ملف mcpServers من Claude أو Cursor أو VS Code."],
       },
@@ -68,8 +68,7 @@ const L = isArabic
       close: "إغلاق",
     }
   : {
-      hero: "Connect anything.\nBuild anything.",
-      heroSub: `${CONNECTORS.length} hand-picked services, and thousands more from the official MCP Registry.`,
+      hero: "Connect & build",
       tabs: { explore: "Explore", connected: "Connected", library: "Library", skills: "Skills" },
       search: "Search all extensions",
       seeAll: "See all",
@@ -86,6 +85,7 @@ const L = isArabic
       plus: "Add",
       plusItems: {
         connect: ["Connect a service", "Pick from the library and sign in in your browser."],
+        skill: ["Add a skill", "Create a custom skill or start from a template."],
         server: ["Add an MCP server", "Paste its address or the command that runs it."],
         importJson: ["Import MCP configuration", "Paste an mcpServers file from Claude, Cursor or VS Code."],
       },
@@ -294,7 +294,7 @@ function Fact(props: { readonly label: string; readonly children: ReactNode }) {
  */
 export function NishExtensionsPage() {
   const { environment } = useSettingsScope();
-  if (environment === null) return <NishSkillsList />;
+  if (environment === null) return <NishSkillsHub />;
   return <Extensions key={environment.environmentId} environmentId={environment.environmentId} />;
 }
 
@@ -307,6 +307,9 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [sheet, setSheet] = useState<"plus" | "server" | "import" | null>(null);
+  const [addSkillSignal, setAddSkillSignal] = useState(0);
+  const tabRef = useRef<Tab>(tab);
+  tabRef.current = tab;
   const [detail, setDetail] = useState<Connector | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   // T3's full MCP panel, for addresses, headers and agent servers: one tap away, never the first view
@@ -320,10 +323,16 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
   useEffect(() => {
     const act = (event: Event) => {
       const what = (event as CustomEvent<string>).detail;
-      if (what === "plus") setSheet("plus");
+      if (what === "plus") {
+        if (tabRef.current === "skills") {
+          setAddSkillSignal((n) => n + 1);
+        } else {
+          setSheet("plus");
+        }
+      }
       if (what === "search") {
         setSearching(true);
-        setTab((current) => (current === "explore" || current === "library" ? current : "library"));
+        setTab((current) => (current === "explore" || current === "library" || current === "skills" ? current : "library"));
         requestAnimationFrame(() => searchRef.current?.focus());
       }
     };
@@ -484,11 +493,10 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
         {tab === "explore" && !showLibrary ? (
           <>
             <section className="pt-3 pb-5">
-              <h2 className="nish-ext-hero px-5 text-[30px] leading-[1.15] font-semibold tracking-tight whitespace-pre-line text-foreground">
+              <h2 className="nish-ext-hero px-5 text-[30px] leading-[1.15] font-semibold tracking-tight text-foreground">
                 {L.hero}
               </h2>
-              <p className="mt-2 px-5 text-[14px] leading-5 text-muted-foreground">{L.heroSub}</p>
-              <div className="mt-5">
+              <div className="mt-4">
                 <ConnectorFlow onOpen={setDetail} />
               </div>
             </section>
@@ -570,7 +578,13 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
             />
           )
         ) : null}
-        {tab === "skills" ? <NishSkillsList /> : null}
+        {tab === "skills" ? (
+          <NishSkillsHub
+            environmentId={environmentId}
+            {...(searching ? { query } : {})}
+            openAddSignal={addSkillSignal}
+          />
+        ) : null}
       </div>
 
       {detail ? (
@@ -625,6 +639,11 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
                   setTab("library");
                   setSearching(true);
                   requestAnimationFrame(() => searchRef.current?.focus());
+                }],
+                ["skill", "M12 3l2.6 5.4L20.5 9.3l-4.2 4.1 1 5.9L12 16.5l-5.3 2.8 1-5.9-4.2-4.1 5.9-.9z", () => {
+                  setSheet(null);
+                  setTab("skills");
+                  setAddSkillSignal((n) => n + 1);
                 }],
                 ["server", "M5 6h14v5H5zM5 13h14v5H5zM8 8.5h.01M8 15.5h.01", () => {
                   setField("");

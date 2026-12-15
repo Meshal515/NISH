@@ -2021,6 +2021,21 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:price-turn-usage",
       tag: WS_METHODS.serverPriceTurnUsage,
     }),
+    /** Reads a skill's SKILL.md and reports whether it belongs to the user's editable folder. */
+    readSkill: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:read-skill",
+      tag: WS_METHODS.serverReadSkill,
+    }),
+    /** Creates or updates a user skill on disk and refreshes providers. */
+    saveSkill: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:save-skill",
+      tag: WS_METHODS.serverSaveSkill,
+    }),
+    /** Removes a user-installed skill directory and refreshes providers. */
+    deleteSkill: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:delete-skill",
+      tag: WS_METHODS.serverDeleteSkill,
+    }),
     /** The environment's MCP servers as the Labs gateway sees them, sign-in state included. */
     mcpGatewayServers: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:mcp-gateway-servers",
