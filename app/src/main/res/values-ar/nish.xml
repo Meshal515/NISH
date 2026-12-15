@@ -76,4 +76,5 @@
     <string name="nish_backup_wrong">كلمة السر خاطئة أو الملف تالف.</string>
     <string name="nish_backup_failed">لم تكتمل: %1$s</string>
     <string name="nish_backup_engine">لم يتوقف المحرك. أغلق NISH وأعد المحاولة.</string>
+    <string name="nish_accent_ink">حبر</string>
 </resources>

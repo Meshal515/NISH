@@ -644,10 +644,14 @@ final class Prefs {
         if (android.os.Build.VERSION.SDK_INT >= 31 && accentFromWallpaper(c)) { // (the check here too: for lint)
             return c.getColor(android.R.color.system_accent1_500) | 0xFF000000;
         }
-        return sp(c).getInt("accent", 0xFFD97757);
+        return sp(c).contains("accent") ? sp(c).getInt("accent", 0) : Theme.ink(c);
     }
 
     static void setAccent(Context c, int color) {
+        if ((color | 0xFF000000) == Theme.ink(c)) { // NISH's own: kept unset, so it turns with light and dark
+            sp(c).edit().remove("accent").putBoolean("accent_wallpaper", false).apply();
+            return;
+        }
         sp(c).edit().putInt("accent", color | 0xFF000000).putBoolean("accent_wallpaper", false).apply();
     }
 
@@ -696,9 +700,9 @@ final class Prefs {
         sp(c).edit().putBoolean("accent_wallpaper", true).apply();
     }
 
-    /** Surface style: "warm", "neutral" or "black" (black applies in dark mode only). */
+    /** Surface style: "nish", "warm", "neutral" or "black" (black applies in dark mode only). */
     static String surface(Context c) {
-        return sp(c).getString("surface", "warm");
+        return sp(c).getString("surface", "nish");
     }
 
     static void setSurface(Context c, String s) {

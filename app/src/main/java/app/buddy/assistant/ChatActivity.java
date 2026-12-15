@@ -3771,7 +3771,6 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         hr.addView(icon(this, R.drawable.ms_shield_person, ACCENT_TEXT, 18));
         TextView lab = text(this, getString(options != null ? R.string.chat_card_question : R.string.chat_card_needs_ok), 12, ACCENT_TEXT);
         lab.setTypeface(sans(this, 600));
-        lab.setLetterSpacing(0.06f);
         lab.setPaddingRelative(dp(this, 8), 0, 0, 0);
         hr.addView(lab);
         card.addView(hr);

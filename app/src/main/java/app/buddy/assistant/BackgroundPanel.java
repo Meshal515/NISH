@@ -60,7 +60,6 @@ final class BackgroundPanel extends LinearLayout {
         side.setPaddingRelative(dp(a, 12), 0, 0, 0);
         TextView label = text(a, a.getString(R.string.chat_background), 11, ACCENT_TEXT);
         label.setTypeface(sans(a, 600));
-        label.setLetterSpacing(0.06f);
         side.addView(label);
         app = single(text(a, "", 13, MUTED));
         side.addView(app);

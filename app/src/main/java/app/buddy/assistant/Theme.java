@@ -8,15 +8,15 @@ import android.view.View;
 import android.view.Window;
 
 /**
- * Computes Buddy's palette from the user's appearance settings (mode, accent, surface style) and
+ * Computes NISH's palette from the user's appearance settings (mode, accent, surface style) and
  * writes it into the {@link Ui} colour fields. Every screen calls {@link #apply(Activity)} in onCreate.
  */
 final class Theme {
     static final String[][] ACCENTS = {
-            {"#D97757", "Coral"}, {"#4F8BFF", "Ocean"}, {"#3FB98A", "Mint"},
+            {"#F5F3ED", "Ink"}, {"#D97757", "Coral"}, {"#4F8BFF", "Ocean"}, {"#3FB98A", "Mint"},
             {"#9A7CFF", "Violet"}, {"#E5678F", "Rose"}, {"#E0A43A", "Amber"},
     };
-    static final String[][] SURFACES = {{"warm", "Warm"}, {"neutral", "Neutral"}, {"black", "Black"}};
+    static final String[][] SURFACES = {{"nish", "NISH"}, {"warm", "Warm"}, {"neutral", "Neutral"}, {"black", "Black"}};
     static final String[][] MODES = {{"system", "System"}, {"light", "Light"}, {"dark", "Dark"}};
 
     private static String applied = "";
@@ -26,13 +26,20 @@ final class Theme {
 
     /** {@link #ACCENTS} with the colour names in the user's language (the labels above are English). */
     static String[][] accents(Context c) {
-        return labeled(c, ACCENTS, R.string.prefs_accent_coral, R.string.prefs_accent_ocean, R.string.prefs_accent_mint,
+        String[][] all = labeled(c, ACCENTS, R.string.nish_accent_ink, R.string.prefs_accent_coral, R.string.prefs_accent_ocean, R.string.prefs_accent_mint,
                 R.string.prefs_accent_violet, R.string.prefs_accent_rose, R.string.prefs_accent_amber);
+        all[0][0] = hex(ink(c));
+        return all;
+    }
+
+    /** NISH's accent is its ink: ivory on black, black on ivory. Colour is kept for meaning. */
+    static int ink(Context c) {
+        return isDark(c) ? 0xFFF5F3ED : 0xFF0B0A08;
     }
 
     /** {@link #SURFACES} with labels in the user's language. */
     static String[][] surfaces(Context c) {
-        return labeled(c, SURFACES, R.string.prefs_surface_warm, R.string.prefs_surface_neutral, R.string.prefs_surface_black);
+        return labeled(c, SURFACES, R.string.app_name, R.string.prefs_surface_warm, R.string.prefs_surface_neutral, R.string.prefs_surface_black);
     }
 
     /** {@link #MODES} with labels in the user's language. */
@@ -73,24 +80,28 @@ final class Theme {
                 case "black":
                     set(0xFF000000, 0xFF151413, 0xFF262420, 0xFF1C1B19, 0xFF000000);
                     break;
-                default: // warm, the original tone
+                case "warm":
                     set(0xFF121110, 0xFF1D1B19, 0xFF2A2724, 0xFF24221F, 0xFF0F0E0D);
+                    break;
+                default: // the web screens' own ink
+                    set(0xFF080808, 0xFF151515, 0xFF222222, 0xFF1A1A1A, 0xFF0E0E0E);
             }
-            Ui.TEXT = 0xFFF3EFE8;
+            Ui.TEXT = 0xFFF5F3ED;
             Ui.TEXT2 = 0xFFC9C3B9;
             Ui.MUTED = 0xFFA39D93;
             Ui.OK = 0xFF5CC08A;
             Ui.ERR = 0xFFF0A090;
-            Ui.USER = blend(accent, Ui.BG, 0.32f);
+            Ui.USER = accent == ink(c) ? Ui.CARD2 : blend(accent, Ui.BG, 0.32f);
         } else {
             if ("neutral".equals(surface)) set(0xFFF4F4F3, 0xFFFFFFFF, 0xFFEAEAE8, 0xFFFFFFFF, 0xFF1C1C1C);
-            else set(0xFFF6F2EC, 0xFFFFFFFF, 0xFFEEE7DE, 0xFFFFFFFF, 0xFF24211E);
-            Ui.TEXT = 0xFF1F1B17;
+            else if ("warm".equals(surface)) set(0xFFF6F2EC, 0xFFFFFFFF, 0xFFEEE7DE, 0xFFFFFFFF, 0xFF24211E);
+            else set(0xFFFAF8F2, 0xFFF0ECE1, 0xFFE3DFD3, 0xFFFFFFFF, 0xFF151515);
+            Ui.TEXT = 0xFF0B0A08;
             Ui.TEXT2 = 0xFF4A443D;
             Ui.MUTED = 0xFF6B635A;
             Ui.OK = 0xFF2F9E66;
             Ui.ERR = 0xFFC5483A;
-            Ui.USER = blend(accent, Ui.CARD, 0.22f);
+            Ui.USER = accent == ink(c) ? Ui.CARD2 : blend(accent, Ui.CARD, 0.22f);
         }
         Ui.ACCENT = accent;
         Ui.ON_ACCENT = luminance(accent) > 0.45 ? 0xFF1A1714 : 0xFFFFFFFF;

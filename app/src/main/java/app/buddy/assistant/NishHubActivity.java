@@ -331,6 +331,7 @@ public final class NishHubActivity extends Activity {
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        t.setTypeface(Ui.sans(this, 400));
         return t;
     }
 

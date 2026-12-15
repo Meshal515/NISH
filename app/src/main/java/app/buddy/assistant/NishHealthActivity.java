@@ -237,6 +237,7 @@ public final class NishHealthActivity extends Activity implements NishGovernor.L
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        t.setTypeface(Ui.sans(this, 400));
         return t;
     }
 

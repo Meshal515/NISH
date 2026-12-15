@@ -324,6 +324,7 @@ public final class NishBackupActivity extends Activity {
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setLayoutParams(params(LinearLayout.LayoutParams.MATCH_PARENT, top));
+        t.setTypeface(Ui.sans(this, 400));
         return t;
     }
 

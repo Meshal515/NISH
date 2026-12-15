@@ -64,7 +64,6 @@ final class BrowserPanel extends LinearLayout implements Browser.Listener {
         LinearLayout titles = column(a);
         TextView label = text(a, a.getString(R.string.browser_live_title), 11, ACCENT_TEXT);
         label.setTypeface(sans(a, 600));
-        label.setLetterSpacing(0.06f);
         titles.addView(label);
         address = single(monoText(a, "", 12, MUTED));
         address.setEllipsize(TextUtils.TruncateAt.MIDDLE);

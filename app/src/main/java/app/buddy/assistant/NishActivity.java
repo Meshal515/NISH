@@ -130,7 +130,7 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
         splash.addView(mark, new LinearLayout.LayoutParams(dp(150), dp(168)));
         TextView name = text("NISH", 30, IVORY);
         name.setLetterSpacing(0.34f);
-        name.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        name.setTypeface(Ui.sans(this, 700));
         name.setPadding(0, dp(12), 0, dp(28));
         splash.addView(name);
         greeting = text("", 20, IVORY);
@@ -161,6 +161,7 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setGravity(Gravity.CENTER);
+        t.setTypeface(Ui.sans(this, 400));
         return t;
     }
 

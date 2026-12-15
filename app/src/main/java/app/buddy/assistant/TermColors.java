@@ -2,7 +2,7 @@ package app.buddy.assistant;
 
 /** The terminal's palette (follows Buddy's light/dark mode and accent) and character widths. */
 final class TermColors {
-    static int DEFAULT_FG = 0xFFE6E1D8, DEFAULT_BG = 0xFF151311, CURSOR = 0xFFD97757, SELECTION = 0x55D97757;
+    static int DEFAULT_FG = 0xFFE6E1D8, DEFAULT_BG = 0xFF080808, CURSOR = 0xFFF5F3ED, SELECTION = 0x55F5F3ED;
     /** 16 base colours: a soft modern palette, readable on the background. */
     static final int[] PALETTE = new int[256];
 
@@ -16,7 +16,7 @@ final class TermColors {
     };
 
     static {
-        apply(true, 0xFFD97757);
+        apply(true, 0xFFF5F3ED);
     }
 
     private TermColors() {
@@ -35,7 +35,7 @@ final class TermColors {
             PALETTE[232 + i] = 0xFF000000 | (v << 16) | (v << 8) | v;
         }
         DEFAULT_FG = dark ? 0xFFE6E1D8 : 0xFF2B2622;
-        DEFAULT_BG = dark ? 0xFF151311 : 0xFFFBF8F4;
+        DEFAULT_BG = dark ? 0xFF080808 : 0xFFFAF8F2;
         CURSOR = accent | 0xFF000000;
         SELECTION = (accent & 0x00FFFFFF) | 0x55000000;
     }

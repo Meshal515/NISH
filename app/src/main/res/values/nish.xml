@@ -76,4 +76,5 @@
     <string name="nish_backup_wrong">Wrong password, or the file is damaged.</string>
     <string name="nish_backup_failed">It didn\'t finish: %1$s</string>
     <string name="nish_backup_engine">The engine didn\'t stop. Close NISH and try again.</string>
+    <string name="nish_accent_ink">Ink</string>
 </resources>

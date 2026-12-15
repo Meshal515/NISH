@@ -30,17 +30,17 @@ import java.util.Map;
 /** Shared look for the app screens: theme colours (set by {@link Theme}), type, and building blocks. */
 final class Ui {
     // Palette: filled by Theme.load() from the appearance settings (dark/light, accent, surface).
-    static int BG = 0xFF121110, CARD = 0xFF1D1B19, CARD2 = 0xFF2A2724, TEXT = 0xFFF3EFE8, MUTED = 0xFFA39D93,
+    static int BG = 0xFF080808, CARD = 0xFF151515, CARD2 = 0xFF222222, TEXT = 0xFFF5F3ED, MUTED = 0xFFA39D93,
             TEXT2 = 0xFFC9C3B9,       // secondary text: previews, body copy under titles
-            ACCENT = 0xFFD97757, OK = 0xFF5CC08A, USER = 0xFF4A3A2E, ERR = 0xFFE58A7A,
+            ACCENT = 0xFFF5F3ED, OK = 0xFF5CC08A, USER = 0xFF222222, ERR = 0xFFE58A7A,
             ON_ACCENT = 0xFF1A1714,   // text on ACCENT
-            ACCENT_TEXT = 0xFFD97757, // accent used as text on BG/CARD (darker in light mode)
-            NAV = 0xFF24221F,         // the floating bottom nav pill
-            CODE = 0xFF0F0E0D,        // terminal/code block background
+            ACCENT_TEXT = 0xFFF5F3ED, // accent used as text on BG/CARD (darker in light mode)
+            NAV = 0xFF1A1A1A,         // the floating bottom nav pill
+            CODE = 0xFF0E0E0E,        // terminal/code block background
             CODE_TEXT = 0xFFF4EFE6,
             LINE = 0x0FF4EFE6,        // dividers
             OUTLINE = 0x1FF4EFE6,     // chip/input borders
-            ACCENT_SOFT = 0x29D97757,
+            ACCENT_SOFT = 0x29F5F3ED,
             ERR_SOFT = 0x1FE58A7A;
     static boolean DARK = true;
 
@@ -60,7 +60,7 @@ final class Ui {
         return c.getResources().getConfiguration().getLocales().get(0);
     }
 
-    /** Geist at a weight (400…700); falls back to the system font. */
+    /** Geist for Latin and Alexandria for Arabic, at a weight (400…700); then the system font. */
     static Typeface sans(Context c, int weight) {
         return font(c, "fonts/Geist.ttf", weight, weight >= 600 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
     }
@@ -75,7 +75,9 @@ final class Ui {
         Typeface t = FONTS.get(k);
         if (t == null) {
             try {
-                t = new Typeface.Builder(c.getAssets(), path).setFontVariationSettings("'wght' " + weight).build();
+                t = new Typeface.CustomFallbackBuilder(family(c, path, weight))
+                        .addCustomFallback(family(c, "fonts/Alexandria.ttf", weight))
+                        .setSystemFallback("sans-serif").build();
             } catch (Exception e) {
                 t = fallback;
             }
@@ -83,6 +85,11 @@ final class Ui {
             FONTS.put(k, t);
         }
         return t;
+    }
+
+    private static android.graphics.fonts.FontFamily family(Context c, String path, int weight) throws java.io.IOException {
+        return new android.graphics.fonts.FontFamily.Builder(new android.graphics.fonts.Font.Builder(c.getAssets(), path)
+                .setFontVariationSettings("'wght' " + weight).setWeight(weight).build()).build();
     }
 
     static TextView text(Context c, String s, int sp, int color) {
@@ -270,22 +277,22 @@ final class Ui {
         b.setAllCaps(false);
         b.setSingleLine(true);
         b.setTextColor(primary ? ON_ACCENT : TEXT);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         b.setTypeface(sans(c, 600));
-        b.setPaddingRelative(dp(c, 16), dp(c, 8), dp(c, 16), dp(c, 8));
-        b.setMinHeight(dp(c, 44));
-        b.setMinimumHeight(dp(c, 44));
+        b.setPaddingRelative(dp(c, 20), dp(c, 8), dp(c, 20), dp(c, 8));
+        b.setMinHeight(dp(c, 48));
+        b.setMinimumHeight(dp(c, 48));
         b.setMinWidth(0);
         b.setMinimumWidth(0);
         b.setStateListAnimator(null);
-        b.setBackground(rounded(c, primary ? ACCENT : CARD2, 14));
+        b.setBackground(rounded(c, primary ? ACCENT : CARD2, 24));
         return b;
     }
 
     static Button outlinedButton(Context c, String label, int color) {
         Button b = button(c, label, false);
         b.setTextColor(color);
-        b.setBackground(outlined(c, 0x00000000, 14, Theme.withAlpha(color, 0x80), 1));
+        b.setBackground(outlined(c, 0x00000000, 24, Theme.withAlpha(color, 0x50), 1));
         return b;
     }
 
@@ -324,11 +331,10 @@ final class Ui {
         return t;
     }
 
-    /** A screen's large title (34sp, tight), as on Chats and Settings. */
+    /** A screen's large title, as on Chats and Settings. */
     static TextView largeTitle(Context c, String s) {
-        TextView t = text(c, s, 34, TEXT);
+        TextView t = text(c, s, 28, TEXT);
         t.setTypeface(sans(c, 600));
-        t.setLetterSpacing(-0.02f);
         t.setPaddingRelative(dp(c, 20), dp(c, 12), dp(c, 20), dp(c, 4));
         return t;
     }

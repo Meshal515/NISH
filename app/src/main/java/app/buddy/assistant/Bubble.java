@@ -489,7 +489,6 @@ final class Bubble implements ChatHub.Listener {
         confirmCard.setBackground(rounded(Ui.CARD, 18, Theme.withAlpha(Ui.ACCENT, 0x73), 1));
         confirmLabel = new TextView(svc);
         confirmLabel.setText(R.string.card_label_approval);
-        confirmLabel.setLetterSpacing(0.06f);
         confirmLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         confirmLabel.setTextColor(Ui.ACCENT_TEXT);
         confirmLabel.setTypeface(Ui.sans(svc, 600));

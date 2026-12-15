@@ -362,7 +362,6 @@ final class TeamScreens {
         }
         TextView head = text(a, a.getString(R.string.team_without_screen).toUpperCase(java.util.Locale.getDefault()), 11, MUTED);
         head.setTypeface(sans(a, 600));
-        head.setLetterSpacing(0.06f);
         LinearLayout.LayoutParams hp = full();
         hp.topMargin = dp(a, 16);
         box.addView(head, hp);

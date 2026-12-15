@@ -101,7 +101,6 @@ public class WaitingActivity extends Screen {
             head.addView(icon(a, R.drawable.ms_chat_bubble, ACCENT_TEXT, 18));
             TextView lab = text(a, a.getString(R.string.waiting_title), 12, ACCENT_TEXT);
             lab.setTypeface(sans(a, 600));
-            lab.setLetterSpacing(0.06f);
             lab.setPaddingRelative(dp(a, 8), 0, 0, 0);
             head.addView(lab, weight1());
         } else {
