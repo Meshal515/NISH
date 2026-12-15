@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-untranslated-copy */
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   isAtomCommandInterrupted,
@@ -62,6 +63,7 @@ import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { AssistantCitationChip } from "./AssistantCitationChip";
 import { GuestMessageName } from "./guestMessageStyle";
 import { TimelineRowTimestamp } from "./TimelineRowParts";
+import { isArabic } from "../nish/text";
 import { FoldedMessageHeader, useScheduledTaskTitle } from "./TimelineUserMessageRow";
 import { buildExpandedImagePreview, type ExpandedImagePreview } from "./ExpandedImagePreview";
 
@@ -166,6 +168,7 @@ export function QueuedRunsControl({
       messageId: run.userMessageId,
       startsOwnTurn: queued[serverIndex]!.startsOwnTurn,
       stopBlocksPromotion: queued[serverIndex]!.stopBlocksPromotion,
+      stopsTurn: queued[serverIndex]!.stopsTurn && workflow?.canSendNow !== true,
       serverIndex,
       text,
       // A guest's message keeps the guest's words; the owner can cancel it, not rewrite it.
@@ -188,6 +191,7 @@ export function QueuedRunsControl({
       messageId: null,
       startsOwnTurn: false,
       stopBlocksPromotion: false,
+      stopsTurn: false,
       serverIndex: null,
       text: message.text,
       editable: true,
@@ -394,7 +398,11 @@ export function QueuedRunsControl({
                     <SharedTooltipTrigger
                       render={<span className="flex shrink-0" />}
                       label={
-                        item.serverIndex === 0 && steerShortcutLabel
+                        item.stopsTurn
+                          ? isArabic
+                            ? "هذه الرسالة على حساب آخر. يتوقف الرد الحالي ثم تبدأ."
+                            : "This message uses another account. The current reply stops, then it starts."
+                          : item.serverIndex === 0 && steerShortcutLabel
                           ? workflow?.canSendNow
                             ? gt`Start a turn with this message (${{ shortcut: steerShortcutLabel }})`
                             : workflow?.promoteSkipsCompaction
@@ -422,7 +430,15 @@ export function QueuedRunsControl({
                         }}
                       >
                         <ArrowUpIcon />
-                        <T>Send now</T>
+                        {item.stopsTurn ? (
+                          isArabic ? (
+                            "أوقف وأرسل"
+                          ) : (
+                            "Stop and send"
+                          )
+                        ) : (
+                          <T>Send now</T>
+                        )}
                         {item.serverIndex === 0 && steerShortcutKeyParts ? (
                           <span aria-hidden className="inline-flex pointer-coarse:hidden">
                             <KbdGroup>

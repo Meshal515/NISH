@@ -13363,6 +13363,27 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     },
   );
 
+  /**
+   * The running turn cannot take this message: it was written for another account, or carries files the
+   * turn cannot receive, and its provider cannot restart a turn with them. Such a message needs a run of
+   * its own; steering it was refused every time, and nobody was told.
+   */
+  const steerNeedsOwnRun = Effect.fn("Orchestrator.steerNeedsOwnRun")(
+    function* (input: {
+      readonly target: OrchestrationV2Run;
+      readonly modelSelection: ModelSelection;
+      readonly attachments: ReadonlyArray<ChatAttachment>;
+    }) {
+      const otherInstance = input.target.providerInstanceId !== input.modelSelection.instanceId;
+      if (!otherInstance && input.attachments.length === 0) return false;
+      const adapter = yield* providerAdapters.get(input.target.providerInstanceId);
+      const { turns } = yield* adapter.getCapabilities();
+      const needsRestart = otherInstance || turns.activeSteeringAcceptsAttachments === false;
+      return needsRestart && turns.supportsInterrupt && !turns.supportsSteeringByInterruptRestart;
+    },
+    Effect.orElseSucceed(() => false),
+  );
+
   const dispatchQueuedMessagePromoteToSteer = Effect.fn(
     "Orchestrator.dispatchQueuedMessagePromoteToSteer",
   )(function* (
@@ -13558,6 +13579,34 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         queuedRunId: queuedRun.id,
         targetRunId: stops ? target.id : undefined,
         reason: "Stopped to apply /goal",
+        now,
+      });
+    }
+    // Sent now for another account: the turn stops and the message starts next, with its own account.
+    if (
+      target !== undefined &&
+      isLiveRun(target) &&
+      (yield* steerNeedsOwnRun({ target, modelSelection, attachments: queuedMessage.attachments }))
+    ) {
+      yield* emitEvent({
+        type: "run.updated",
+        threadId: command.threadId,
+        runId: queuedRun.id,
+        nodeId: queuedRootNode.id,
+        providerInstanceId: queuedRun.providerInstanceId,
+        occurredAt: now,
+        payload: { ...queuedRun, queuePosition: 1 },
+      });
+      return yield* stopRunForQueuedCommand({
+        command,
+        events,
+        effects,
+        projection,
+        queuedRunId: queuedRun.id,
+        targetRunId: (yield* stopReachedRun(command, command.threadId, target.id))
+          ? undefined
+          : target.id,
+        reason: "Stopped to send a message with another account",
         now,
       });
     }
@@ -19272,7 +19321,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                     threadId,
                     runId: queued.id,
                     cause,
-                  }),
+                  }).pipe(
+                    // Its receipt says rejected for good: the next update of this turn would only
+                    // ask the same again. The message runs when the turn ends.
+                    Effect.andThen(
+                      Effect.sync(() => {
+                        if (turn.runAttemptId !== null)
+                          checkedSteers.set(threadId, turn.runAttemptId);
+                      }),
+                    ),
+                  ),
                 ),
               );
             }

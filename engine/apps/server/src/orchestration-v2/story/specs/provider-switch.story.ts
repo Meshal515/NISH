@@ -86,6 +86,39 @@ describe("Spec: Provider Switch & Context Handoff", () => {
     },
   );
 
+  it.effect("stops the turn and starts a message sent now with another account", () => {
+    // As Claude reports itself: it cannot restart its turn with new input, so the steer was
+    // refused, and refused again on every later update of the turn.
+    const accounts = Story.make({
+      name: "send-now-other-account",
+      defaultModel: claudeModel,
+      providers: {
+        codex: { driver: "codex" },
+        claude: {
+          driver: "claudeAgent",
+          capabilities: { turns: { supportsSteeringByInterruptRestart: false } },
+        },
+      },
+    });
+    const { codex, claude } = accounts.providers;
+    const t1 = Thread.ref("send-now-other-account");
+    return accounts(
+      Story.when(Thread.create(t1, { modelSelection: claudeModel })),
+      Story.when(Thread.send(t1, "long claude work")),
+      Story.turnStarts(t1, "long claude work", { provider: claude }),
+      Story.when(Thread.queue(t1, "another claude message")),
+      Story.when(Thread.queue(t1, "now with codex", { modelSelection: codexModel })),
+      Story.runs(t1, ["running", "queued", "queued"]),
+
+      Story.when(Thread.promoteQueued(t1, 1)),
+      Story.turnInterrupts(t1),
+      Story.call(claude.unloadThread, { threadId: t1 }),
+      Story.succeed(claude.unloadThread),
+      Story.turnStarts(t1, /now with codex/, { provider: codex, model: "gpt-5.4" }),
+      Story.runs(t1, ["interrupted", "queued", "running"]),
+    );
+  });
+
   it.effect(
     "starts a clean context boundary on freshContext and never leaks earlier runs to a later provider",
     () => {

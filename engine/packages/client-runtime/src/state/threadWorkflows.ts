@@ -35,6 +35,8 @@ export interface QueuedThreadRun {
   readonly stopBlocksPromotion: boolean;
   /** A fresh session or a requested result needs its own turn: it may skip compaction, not steer. */
   readonly startsOwnTurn: boolean;
+  /** Sending it now stops the running turn: it was written for another account. */
+  readonly stopsTurn: boolean;
   /** Carries the attribution a sent message shows: automation, agent sender, or guest. */
   readonly message?: Message;
 }
@@ -221,6 +223,15 @@ export function deriveThreadQueueWorkflowState(
       messageId: run.userMessageId,
       stopBlocksPromotion: stopRequested && !(message !== undefined && isSlashCommand(message)),
       startsOwnTurn: run.freshContext === true || run.outputSchema !== undefined,
+      // The server stops the turn for such a message and starts it next; it cannot join the turn.
+      stopsTurn:
+        activeRun !== null &&
+        !promoteSkipsCompaction &&
+        capabilities !== undefined &&
+        run.providerInstanceId !== activeRun.providerInstanceId &&
+        capabilities.supportsInterrupt &&
+        !capabilities.supportsSteeringByInterruptRestart &&
+        !(message !== undefined && isSlashCommand(message)),
       ...(message?.context ? { context: message.context } : {}),
       ...(message ? { message } : {}),
     };
