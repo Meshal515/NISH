@@ -9,6 +9,7 @@ import {
   ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE,
   type EnvironmentId,
   type ThreadId,
+  type ToolActivityIcon,
 } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { useSyncLayout } from "@legendapp/list/react";
@@ -77,9 +78,18 @@ import {
 } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, TimelineRowTimestamp } from "./TimelineRowParts";
 import {
+  extractActivityFilePath,
+  FileTypeBadge,
+  formatCompactActivityPath,
+  hasActivityDrawing,
+} from "../nish/ActivityIcon";
+import { isArabic } from "../nish/text";
+import { observeVisibleAnimation } from "../../lib/visibleAnimation";
+import {
   failedToolIconClassName,
   toolIconAcceptsTint,
   ToolActivityIconView,
+  type WorkEntryIconName,
 } from "./TimelineToolActivityIcon";
 import {
   workToneIcon,
@@ -266,6 +276,35 @@ export function ThreadReadLabel({
 
 const toolCallExpandedBodyClassName =
   "max-h-64 cursor-text overflow-auto whitespace-pre-wrap break-words font-mono text-secondary-label text-(length:--font-size-code,var(--text-2xs)) leading-relaxed select-text";
+
+/** Subscribes to TimelineRowActivityCtx only for in-progress rows so settled rows never re-render during streaming. */
+function InProgressToolActivityIcon(props: {
+  runId: TimelineWorkEntry["runId"];
+  icon: ToolActivityIcon | undefined;
+  fallbackName: WorkEntryIconName;
+  wrapperClassName: string;
+  role: "img" | undefined;
+  ariaLabel: string | undefined;
+}) {
+  const { isWorking, latestRunId } = use(TimelineRowActivityCtx);
+  const active = isWorking && (latestRunId === null || props.runId === latestRunId);
+  return (
+    <span
+      ref={active ? observeVisibleAnimation : undefined}
+      className={props.wrapperClassName}
+      role={props.role}
+      aria-label={props.ariaLabel}
+    >
+      <ToolActivityIconView
+        icon={props.icon}
+        fallbackName={props.fallbackName}
+        className="block size-4 shrink-0 stroke-2"
+        muted={!active}
+        moving={active}
+      />
+    </span>
+  );
+}
 
 const stopRowToggle = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
@@ -659,6 +698,14 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
               workEntry.detail?.trim() || (item.type === "reasoning" && item.textOmitted === true),
             )
           : Boolean(viewedImage || workEntry.questionAnswer || inspectorHasDetail(item));
+  const entryActive = workEntry.toolLifecycleStatus === "inProgress";
+  const entryFilePath =
+    !isReasoning && (entryIconName === "eye" || entryIconName === "square-pen")
+      ? extractActivityFilePath(workEntry)
+      : null;
+  const compactFilePath = entryFilePath
+    ? formatCompactActivityPath(entryFilePath, workspaceRoot)
+    : null;
   const iconWrapperClass = cn(
     "flex size-4 items-center justify-center",
     showWarningIndicator
@@ -667,9 +714,11 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         ? "text-destructive"
         : showFailedIndicator
           ? failedToolIconClassName
-          : workEntry.tone === "tool"
-            ? "text-icon-muted"
-            : iconConfig.className,
+          : hasActivityDrawing(entryIconName) && !entryToolIcon
+            ? undefined
+            : workEntry.tone === "tool"
+              ? "text-icon-muted"
+              : iconConfig.className,
   );
   const headingClass = showWarningIndicator
     ? "font-medium text-warning"
@@ -727,22 +776,34 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       toggle={rowToggleProps}
       wrapLabel={wrapLabel}
       icon={
-        <span
-          className={iconWrapperClass}
-          role={showFailedIndicator ? "img" : undefined}
-          aria-label={showFailedIndicator ? gt`Tool call failed` : undefined}
-        >
-          <ToolActivityIconView
+        entryActive ? (
+          <InProgressToolActivityIcon
+            runId={workEntry.runId}
             icon={entryToolIcon}
             fallbackName={entryIconName}
-            className="block size-4 shrink-0 stroke-2"
-            muted
+            wrapperClassName={iconWrapperClass}
+            role={showFailedIndicator ? "img" : undefined}
+            ariaLabel={showFailedIndicator ? gt`Tool call failed` : undefined}
           />
-        </span>
+        ) : (
+          <span
+            className={iconWrapperClass}
+            role={showFailedIndicator ? "img" : undefined}
+            aria-label={showFailedIndicator ? gt`Tool call failed` : undefined}
+          >
+            <ToolActivityIconView
+              icon={entryToolIcon}
+              fallbackName={entryIconName}
+              className="block size-4 shrink-0 stroke-2"
+              muted
+              moving={false}
+            />
+          </span>
+        )
       }
       label={
         <div className="min-w-0 flex-1 overflow-hidden">
-          <p className="flex min-w-0 w-full items-baseline gap-1.5 text-sm leading-relaxed">
+          <p className="flex min-w-0 w-full items-center gap-1.5 text-sm leading-relaxed">
             <span
               ref={labelRef}
               className={cn(
@@ -766,6 +827,34 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                 />
               ) : threadLabel ? (
                 <ThreadReadLabel label={threadLabel} linked={ctx.threadRef !== null} />
+              ) : entryFilePath && compactFilePath && !displayLabel && !expanded ? (
+                <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
+                  {isArabic ? (
+                    <span className="shrink-0">
+                      {entryIconName === "eye"
+                        ? entryActive
+                          ? "يقرأ"
+                          : "قرأ"
+                        : entryActive
+                          ? "يعدّل"
+                          : "عدّل"}
+                    </span>
+                  ) : (
+                    <span className="shrink-0">
+                      {entryIconName === "eye"
+                        ? entryActive
+                          ? "Reading"
+                          : "Read"
+                        : entryActive
+                          ? "Editing"
+                          : "Edited"}
+                    </span>
+                  )}
+                  <FileTypeBadge path={entryFilePath} />
+                  <bdi dir="ltr" className="min-w-0 truncate">
+                    {compactFilePath}
+                  </bdi>
+                </span>
               ) : (
                 previewText
               )}

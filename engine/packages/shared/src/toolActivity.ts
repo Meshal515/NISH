@@ -150,10 +150,14 @@ function extractToolCommand(data: Record<string, unknown> | undefined, title: st
   const rawInput = asRecord(data?.rawInput);
   const candidates = [
     normalizeCommandValue(item?.command),
+    normalizeCommandValue(item?.CommandLine),
     normalizeCommandValue(itemInput?.command),
+    normalizeCommandValue(itemInput?.CommandLine),
     normalizeCommandValue(itemResult?.command),
     normalizeCommandValue(data?.command),
+    normalizeCommandValue(data?.CommandLine),
     normalizeCommandValue(rawInput?.command),
+    normalizeCommandValue(rawInput?.CommandLine),
   ];
   const direct = candidates.find((candidate) => candidate !== undefined);
   if (direct) {
@@ -172,13 +176,18 @@ function extractToolCommand(data: Record<string, unknown> | undefined, title: st
 
 const PATH_KEYS = [
   "path",
+  "Path",
   "filePath",
   "file_path",
+  "TargetFile",
+  "AbsolutePath",
   "relativePath",
   "filename",
   "fileName",
   "newPath",
   "oldPath",
+  "DirectoryPath",
+  "SearchPath",
 ] as const;
 
 function collectPaths(value: unknown, paths: string[], seen: Set<string>, depth: number): void {
@@ -323,7 +332,13 @@ export function classifyToolActivity(input: {
     kind === "edit" ||
     kind === "move" ||
     kind === "delete" ||
-    kind === "write"
+    kind === "write" ||
+    toolName === "editfile" ||
+    toolName === "writefile" ||
+    toolName === "writetofile" ||
+    toolName === "replacefilecontent" ||
+    toolName === "multireplacefilecontent" ||
+    toolName === "multiedit"
   ) {
     return "file_change";
   }
@@ -333,17 +348,22 @@ export function classifyToolActivity(input: {
     toolName === "grep" ||
     toolName === "glob" ||
     toolName === "rg" ||
-    toolName === "ls"
+    toolName === "ls" ||
+    toolName === "searchweb" ||
+    toolName === "grepsearch" ||
+    toolName === "findbyname" ||
+    toolName === "filesearch" ||
+    toolName === "codebasesearch"
   ) {
     return "search";
   }
   if (requestKind === "file-read" || kind === "read") {
     return "read";
   }
-  if (toolName === "terminal" || toolName === "bash" || toolName === "shell") {
+  if (toolName === "terminal" || toolName === "bash" || toolName === "shell" || toolName === "runcommand") {
     return "command";
   }
-  if (toolName === "read" || toolName === "readfile") {
+  if (toolName === "read" || toolName === "readfile" || toolName === "viewfile" || toolName === "listfiles" || toolName === "listdir") {
     return "read";
   }
   return "other";

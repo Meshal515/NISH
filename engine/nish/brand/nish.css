@@ -1108,26 +1108,124 @@ button[data-nish~="you-avatar"]::after {
   [data-slot="command-shortcut"] { display: none; }
 }
 
-/* Activity drawings. Transforms and opacity only; the live row pauses them when nobody can see them. */
+/* Semantic activity icon palette: refined, legible on OLED #080808 and ivory #FAF8F2. */
+:root {
+  --nish-act-read: #0e74b8;
+  --nish-act-edit: #b4690e;
+  --nish-act-cmd: #137a48;
+  --nish-act-search: #2563eb;
+  --nish-act-web: #4f46e5;
+  --nish-act-think: #7c3aed;
+  --nish-act-bot: #0f766e;
+  --nish-act-todo: #15803d;
+  --nish-act-git: #9333ea;
+  --nish-act-code: #0284c7;
+  --nish-act-tool: #b45309;
+  --nish-act-ask: #a16207;
+  --nish-act-err: #dc2626;
+}
+:root.dark {
+  --nish-act-read: #60bfff;
+  --nish-act-edit: #f5b759;
+  --nish-act-cmd: #6bd69b;
+  --nish-act-search: #7aaeff;
+  --nish-act-web: #96a5ff;
+  --nish-act-think: #c4a0ff;
+  --nish-act-bot: #5cd6c6;
+  --nish-act-todo: #7ed8a0;
+  --nish-act-git: #d49bff;
+  --nish-act-code: #67d4fa;
+  --nish-act-tool: #eba66c;
+  --nish-act-ask: #f2c56b;
+  --nish-act-err: #ff7a68;
+}
+
+/* Geometric NISH working mark: the 3 chamfered strokes separate smoothly along their 30° axis,
+   reassemble with optical precision, and breathe calmly while the agent is actively working. */
+[data-nish-working-mark] svg {
+  display: block;
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-nish-working-mark] svg {
+    animation: nish-work-orbit 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+    animation-play-state: var(--visible-animation-state, running);
+  }
+  [data-nish-working-mark] .nish-s1 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nish-work-s1 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+    animation-play-state: var(--visible-animation-state, running);
+  }
+  [data-nish-working-mark] .nish-s2 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nish-work-s2 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+    animation-play-state: var(--visible-animation-state, running);
+  }
+  [data-nish-working-mark] .nish-s3 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: nish-work-s3 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+    animation-play-state: var(--visible-animation-state, running);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-nish-working-mark] svg {
+    animation: nish-live-mark 2s ease-in-out infinite;
+    animation-play-state: var(--visible-animation-state, running);
+  }
+}
+@keyframes nish-work-orbit {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  42% { transform: rotate(-7deg) scale(0.95); }
+  74% { transform: rotate(2deg) scale(1.02); }
+}
+@keyframes nish-work-s1 {
+  0%, 14%, 84%, 100% { transform: translate(0, 0); opacity: 1; }
+  44% { transform: translate(-72px, -42px); opacity: 0.72; }
+  66% { transform: translate(-10px, -6px); opacity: 0.96; }
+}
+@keyframes nish-work-s2 {
+  0%, 14%, 84%, 100% { transform: translate(0, 0); opacity: 1; }
+  44% { transform: translate(72px, 42px); opacity: 0.72; }
+  66% { transform: translate(10px, 6px); opacity: 0.96; }
+}
+@keyframes nish-work-s3 {
+  0%, 14%, 84%, 100% { transform: scale(1); opacity: 1; }
+  40% { transform: scale(0.76); opacity: 0.45; }
+  68% { transform: scale(1.06); opacity: 1; }
+}
+
+/* Activity drawings. Transforms and opacity only; live rows animate immediately and pause when off screen. */
 [data-nish-activity] [data-part] {
   transform-box: fill-box;
   transform-origin: center;
-  animation: 1.6s ease-in-out infinite;
-  animation-play-state: var(--visible-animation-state, paused);
 }
-[data-nish-activity] [data-part="glow"] { animation-name: nish-a-glow; }
-[data-nish-activity] [data-turn="2"] { animation-delay: 0.27s; }
-[data-nish-activity] [data-turn="3"] { animation-delay: 0.54s; }
-[data-nish-activity] [data-part="scan"] { animation-name: nish-a-scan; }
-[data-nish-activity] [data-part="pen"] { animation-name: nish-a-pen; }
-[data-nish-activity] [data-part="grow"] { transform-origin: left; animation-name: nish-a-grow; }
-[data-nish-activity] [data-part="look"] { animation-name: nish-a-look; animation-duration: 2s; }
-[data-nish-activity] [data-part="turn"] { animation-name: nish-a-turn; animation-duration: 2.2s; }
-[data-nish-activity] [data-part="cursor"] { transform-origin: left; animation: nish-a-cursor 1.1s steps(1) infinite; animation-play-state: var(--visible-animation-state, paused); }
-[data-nish-activity] [data-part="strike"] { transform-origin: 20% 90%; animation-name: nish-a-strike; animation-duration: 1.2s; }
-[data-nish-activity] [data-part="gaze"] { animation-name: nish-a-gaze; animation-duration: 2.6s; }
-[data-nish-activity] [data-part="draw"] { stroke-dasharray: 1; animation-name: nish-a-draw; animation-duration: 2s; }
+[data-nish-activity][data-nish-moving="true"] [data-part] {
+  animation: 1.6s ease-in-out infinite;
+  animation-play-state: var(--visible-animation-state, running);
+}
+[data-nish-activity][data-nish-moving="true"] [data-part="glow"] { animation-name: nish-a-glow; }
+[data-nish-activity][data-nish-moving="true"] [data-turn="2"] { animation-delay: 0.27s; }
+[data-nish-activity][data-nish-moving="true"] [data-turn="3"] { animation-delay: 0.54s; }
+[data-nish-activity][data-nish-moving="true"] [data-part="eye-scan"] { animation-name: nish-a-eye-scan; animation-duration: 2.1s; }
+[data-nish-activity][data-nish-moving="true"] [data-part="eye-lid"] { animation-name: nish-a-eye-lid; animation-duration: 3.4s; }
+[data-nish-activity][data-nish-moving="true"] [data-part="scan"] { animation-name: nish-a-scan; }
+[data-nish-activity][data-nish-moving="true"] [data-part="pen"] { animation-name: nish-a-pen; }
+[data-nish-activity][data-nish-moving="true"] [data-part="grow"] { transform-origin: left; animation-name: nish-a-grow; }
+[data-nish-activity][data-nish-moving="true"] [data-part="look"] { animation-name: nish-a-look; animation-duration: 2s; }
+[data-nish-activity][data-nish-moving="true"] [data-part="turn"] { animation-name: nish-a-turn; animation-duration: 2.2s; }
+[data-nish-activity][data-nish-moving="true"] [data-part="cursor"] { transform-origin: left; animation: nish-a-cursor 1.1s steps(1) infinite; animation-play-state: var(--visible-animation-state, running); }
+[data-nish-activity][data-nish-moving="true"] [data-part="strike"] { transform-origin: 20% 90%; animation-name: nish-a-strike; animation-duration: 1.2s; }
+[data-nish-activity][data-nish-moving="true"] [data-part="gaze"] { animation-name: nish-a-gaze; animation-duration: 2.6s; }
+[data-nish-activity][data-nish-moving="true"] [data-part="draw"] { animation-name: nish-a-draw; animation-duration: 1.8s; }
+@media (prefers-reduced-motion: reduce) {
+  [data-nish-activity][data-nish-moving="true"] [data-part] { animation: none; }
+}
 @keyframes nish-a-glow { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+@keyframes nish-a-eye-scan { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+@keyframes nish-a-eye-lid { 0%, 84%, 100% { transform: scaleY(1); } 92% { transform: scaleY(0.18); } }
 @keyframes nish-a-scan { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(8px); } }
 @keyframes nish-a-pen { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(3px) rotate(4deg); } }
 @keyframes nish-a-grow { 0%, 100% { transform: scaleX(0.35); } 50% { transform: scaleX(1); } }
@@ -1136,7 +1234,7 @@ button[data-nish~="you-avatar"]::after {
 @keyframes nish-a-cursor { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
 @keyframes nish-a-strike { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-16deg); } 60% { transform: rotate(3deg); } }
 @keyframes nish-a-gaze { 0%, 20%, 100% { transform: translateX(-1.5px); } 50%, 70% { transform: translateX(1.5px); } }
-@keyframes nish-a-draw { 0% { stroke-dashoffset: 1; } 45%, 100% { stroke-dashoffset: 0; } }
+@keyframes nish-a-draw { 0%, 100% { transform: scale(0.82); opacity: 0.45; } 45% { transform: scale(1.06); opacity: 1; } }
 
 /* Send keeps the corner and the mic the place beside it, whatever the field holds: nothing moves under a finger. */
 [data-nish-phone] [data-nish-mic] > button {

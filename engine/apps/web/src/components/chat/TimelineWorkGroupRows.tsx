@@ -1,4 +1,11 @@
-import { hasActivityDrawing, NishActivityIcon } from "../nish/ActivityIcon";
+import {
+  extractActivityFilePath,
+  FileTypeBadge,
+  formatCompactActivityPath,
+  hasActivityDrawing,
+  NishActivityIcon,
+  NishWorkingMark,
+} from "../nish/ActivityIcon";
 import { isArabic } from "../nish/text";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import { WorkLogButton, WorkLogList, WorkLogRow } from "./WorkLog";
@@ -417,13 +424,14 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
   );
   const agents = row.agents;
   return (
-    <div className="border-b border-border/60 pb-2 pt-1">
+    <div ref={observeVisibleAnimation} className="border-b border-border/60 pb-2 pt-1">
       <div
         className={cn(
-          "flex min-w-0 gap-2 text-sm leading-relaxed text-muted-foreground tabular-nums",
-          agents ? "min-h-6 items-center" : "h-6 items-baseline px-1",
+          "flex min-w-0 items-center gap-2 text-sm leading-relaxed text-muted-foreground tabular-nums",
+          agents ? "min-h-6" : "h-6 px-1",
         )}
       >
+        <NishWorkingMark size="md" />
         {agents ? (
           <WorkDisclosure
             label={label}
@@ -432,10 +440,7 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
             onToggle={() => onToggleWorkGroup(agents.groupId, row.id)}
           />
         ) : (
-          <span
-            ref={shimmer ? observeVisibleAnimation : undefined}
-            className="relative shrink-0 overflow-hidden whitespace-nowrap"
-          >
+          <span className="relative shrink-0 overflow-hidden whitespace-nowrap">
             {label}
             {shimmer ? <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay> : null}
           </span>
@@ -595,7 +600,7 @@ function LiveActivityRow({
             iconNode={iconNode}
             toolIcon={toolIcon}
             highlighted
-            moving
+            moving={false}
           />
         </ActivityShimmerOverlay>
       ) : null}
@@ -647,13 +652,14 @@ function LiveActivityContent({
             {iconNode ? (
               <span className={cn("flex", !highlighted && "opacity-70")}>{iconNode}</span>
             ) : moving && !toolIcon && hasActivityDrawing(iconName) ? (
-              <NishActivityIcon name={iconName} />
+              <NishActivityIcon name={iconName} moving />
             ) : (
               <ToolActivityIconView
                 icon={toolIcon}
                 fallbackName={iconName}
                 className="block size-4 shrink-0 stroke-2"
                 muted={!highlighted}
+                moving={moving}
               />
             )}
           </span>
@@ -704,11 +710,71 @@ export function LiveWorkEntryTimelineRow({
   if (pendingApproval) return <TimelinePendingApprovalRow approval={pendingApproval} />;
 
   const failed = workEntryDisplayIndicatesToolFailure(row.entry);
+  const entryIconName = workEntryIconName(row.entry);
+  const entryFilePath =
+    entryIconName === "eye" || entryIconName === "square-pen"
+      ? extractActivityFilePath(row.entry)
+      : null;
+  const compactFilePath = entryFilePath
+    ? formatCompactActivityPath(entryFilePath, ctx.workspaceRoot)
+    : null;
   const thoughtLine =
     row.thought && !row.expanded
       ? liveThoughtLine(sliceThoughtPreviewSource(row.thought.detail ?? ""))
       : "";
   const thoughtIsStatus = thoughtLine !== "" && row.entry === row.thought;
+
+  const formattedLiveLabel: ReactNode = thoughtIsStatus ? (
+    executing ? (
+      gt`Thinking`
+    ) : (
+      gt`Thought`
+    )
+  ) : row.entry.itemType === "reasoning" ? (
+    <ChatMarkdown
+      inline
+      text={sliceThoughtPreviewSource(row.entry.detail ?? label)}
+      cwd={ctx.markdownCwd}
+      parseRawHtml={false}
+      extensions={
+        executing
+          ? thoughtPreviewMarkdown(gt`Thinking`)
+          : thoughtPreviewMarkdown(gt`Thought`)
+      }
+    />
+  ) : threadLabel ? (
+    <ThreadReadLabel label={threadLabel} linked={false} />
+  ) : entryFilePath && compactFilePath ? (
+    <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
+      {isArabic ? (
+        <span className="shrink-0">
+          {entryIconName === "eye"
+            ? executing
+              ? "يقرأ"
+              : "قرأ"
+            : executing
+              ? "يعدّل"
+              : "عدّل"}
+        </span>
+      ) : (
+        <span className="shrink-0">
+          {entryIconName === "eye"
+            ? executing
+              ? "Reading"
+              : "Read"
+            : executing
+              ? "Editing"
+              : "Edited"}
+        </span>
+      )}
+      <FileTypeBadge path={entryFilePath} />
+      <bdi dir="ltr" className="min-w-0 truncate">
+        {compactFilePath}
+      </bdi>
+    </span>
+  ) : (
+    label
+  );
 
   return (
     <button
@@ -728,7 +794,7 @@ export function LiveWorkEntryTimelineRow({
       {thoughtLine ? (
         <WorkLogRow
           icon={
-            <span className="flex size-4 items-center justify-center text-icon-muted">
+            <span className="flex size-4 items-center justify-center">
               <ToolActivityIconView
                 icon={undefined}
                 fallbackName="brain"
@@ -751,43 +817,26 @@ export function LiveWorkEntryTimelineRow({
           wrapLabel
         />
       ) : null}
-      <div className="flex w-full min-w-0 items-center gap-2" data-nish-live={executing || undefined}>
-      <LiveActivityRow
-        label={
-          thoughtIsStatus ? (
-            executing ? (
-              gt`Thinking`
-            ) : (
-              gt`Thought`
-            )
-          ) : row.entry.itemType === "reasoning" ? (
-            <ChatMarkdown
-              inline
-              text={sliceThoughtPreviewSource(row.entry.detail ?? label)}
-              cwd={ctx.markdownCwd}
-              parseRawHtml={false}
-              extensions={
-                executing
-                  ? thoughtPreviewMarkdown(gt`Thinking`)
-                  : thoughtPreviewMarkdown(gt`Thought`)
-              }
-            />
-          ) : threadLabel ? (
-            <ThreadReadLabel label={threadLabel} linked={false} />
-          ) : (
-            label
-          )
-        }
-        iconName={workEntryIconName(row.entry)}
-        toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon}
-        failed={failed}
-        active={executing}
-      />
-      {(row.runningTools ?? 0) > 1 && (
-        <span className="shrink-0 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
-          {isArabic ? `${row.runningTools} قيد التنفيذ` : `${row.runningTools} running`}
-        </span>
-      )}
+      <div
+        ref={row.active && !executing ? observeVisibleAnimation : undefined}
+        className="flex w-full min-w-0 items-center gap-2"
+        data-nish-live={executing || undefined}
+      >
+        <LiveActivityRow
+          label={formattedLiveLabel}
+          iconName={entryIconName}
+          toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon}
+          failed={failed}
+          active={executing}
+        />
+        {row.active && !executing && !failed ? (
+          <NishWorkingMark size="sm" className="opacity-80" />
+        ) : null}
+        {(row.runningTools ?? 0) > 1 && (
+          <span className="shrink-0 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
+            {isArabic ? `${row.runningTools} قيد التنفيذ` : `${row.runningTools} running`}
+          </span>
+        )}
       </div>
     </button>
   );

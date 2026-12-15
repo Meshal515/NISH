@@ -82,10 +82,20 @@ export function ToolActivityIconView(props: {
   fallbackName: WorkEntryIconName;
   className: string;
   muted: boolean;
+  moving?: boolean | undefined;
 }) {
-  const fallbackClassName = cn(props.className, props.muted && "opacity-70 light:brightness-60");
+  const fallbackClassName = cn(
+    props.className,
+    props.muted && !hasActivityDrawing(props.fallbackName) && "opacity-70 light:brightness-60",
+  );
   if (!props.icon) {
-    return <WorkEntryIcon name={props.fallbackName} className={fallbackClassName} />;
+    return (
+      <WorkEntryIcon
+        name={props.fallbackName}
+        className={fallbackClassName}
+        moving={props.moving ?? false}
+      />
+    );
   }
   if (props.icon._tag === "website") {
     const { resolvedTheme } = use(TimelineRowCtx);
@@ -231,9 +241,19 @@ function ToolActivityImageIcon(props: {
   );
 }
 
-function WorkEntryIcon({ name, className }: { name: WorkEntryIconName; className: string }) {
-  // NISH: one family in the chat; its drawing stays still here and moves only on the live row
-  if (hasActivityDrawing(name)) return <NishActivityIcon name={name} className={className} />;
+function WorkEntryIcon({
+  name,
+  className,
+  moving = false,
+}: {
+  name: WorkEntryIconName;
+  className: string;
+  moving?: boolean | undefined;
+}) {
+  // NISH: one colored SVG family in the chat; stays crisp when settled and animates live when moving
+  if (hasActivityDrawing(name)) {
+    return <NishActivityIcon name={name} className={className} moving={moving} />;
+  }
   switch (name) {
     case "pull-request":
       return <PullRequestGlyph.pullRequest className={className} aria-hidden />;
