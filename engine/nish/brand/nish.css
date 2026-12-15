@@ -673,46 +673,57 @@ button[data-nish~="you-avatar"]::after {
   background: color-mix(in srgb, var(--foreground) 10%, transparent);
 }
 
-/* Dictation: one panel laid over the composer, a meter that follows the voice. */
-.nish-mic-panel {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--foreground) 8%, transparent),
-    0 12px 32px -12px rgb(0 0 0 / 0.35);
-  transform-origin: bottom center;
-  overscroll-behavior: contain;
+/* The editor holds the transcript. Its footer becomes the recording transport in place. */
+[data-chat-composer-main-surface]:has([data-nish-mic][data-listening]) [data-nish-composer-plus],
+[data-chat-composer-actions]:has(> [data-nish-mic][data-listening]) > :not([data-nish-mic]) { display: none; }
+[data-chat-composer-main-surface] [data-chat-composer-surface]:has([data-nish-mic][data-listening]) {
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 1.625rem;
 }
-.nish-mic-words { overflow-wrap: anywhere; scrollbar-width: none; }
-.nish-mic-cleanup { color: var(--muted-foreground); }
-.nish-mic-cleanup[aria-pressed="true"] {
-  color: var(--foreground);
-  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+[data-chat-composer-surface]:has([data-nish-mic][data-listening]) [data-chat-composer-body] {
+  flex: none;
+  width: 100%;
+  align-self: stretch;
+  padding: 1rem 1.125rem .625rem;
 }
-.nish-mic-polish { color: color-mix(in srgb, var(--foreground) 55%, transparent); }
-.nish-mic-bar {
-  transition: height 90ms linear;
+[data-chat-composer-surface]:has([data-nish-mic][data-listening]) [data-chat-composer-footer] {
+  width: 100%;
+  padding: .25rem .5rem .5rem;
 }
+[data-chat-composer-footer]:has([data-nish-mic][data-listening]) [data-chat-composer-actions],
+[data-nish-mic][data-listening] { min-width: 0; flex: 1 1 auto; width: 100%; }
+.nish-mic-inline {
+  display: flex; align-items: center; gap: .375rem; width: 100%; min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.nish-mic-inline button {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: 50%; color: var(--foreground); touch-action: manipulation;
+}
+.nish-mic-inline button:first-child { background: color-mix(in srgb, var(--foreground) 7%, transparent); }
+.nish-mic-inline button[aria-pressed="false"] { color: var(--muted-foreground); }
+.nish-mic-inline button[aria-pressed="true"] { background: color-mix(in srgb, var(--foreground) 10%, transparent); }
+.nish-mic-inline button[data-accept] { color: var(--background); background: var(--foreground); }
+.nish-mic-inline button:disabled { opacity: .5; }
+.nish-mic-inline svg { width: 19px; height: 19px; }
+.nish-voice-center { display: grid; min-width: 0; flex: 1; gap: 2px; padding-inline: .25rem; }
+.nish-voice-state { display: flex; align-items: center; gap: .375rem; justify-content: space-between; font-size: .8125rem; line-height: 1.5; }
+.nish-voice-state > span { overflow-wrap: anywhere; }
+@media (max-width: 22rem) {
+  .nish-mic-inline { gap: .125rem; }
+  .nish-voice-state { gap: .25rem; font-size: .75rem; }
+}
+.nish-voice-state time { color: var(--muted-foreground); }
+.nish-voice-wave { display: flex; height: 18px; align-items: center; justify-content: space-between; }
+.nish-voice-wave i { height: 100%; width: min(2.4%, 4px); border-radius: 4px; background: currentColor; transform: scaleY(.13); }
 @media (prefers-reduced-motion: no-preference) {
-  .nish-mic-panel {
-    animation: nish-mic-rise 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
-  }
+  .nish-voice-wave i { transition: transform 84ms linear; }
+  .nish-mic-inline button { transition: scale 120ms ease-out; }
+  .nish-mic-inline button:active { scale: .94; }
+  .nish-mic-inline { animation: nish-transport-in 160ms cubic-bezier(.2,.8,.2,1); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .nish-mic-polish, .nish-mic-spark { animation: nish-mic-breathe 1.2s ease-in-out infinite; }
-}
-@keyframes nish-mic-breathe {
-  50% { opacity: 0.45; }
-}
-@keyframes nish-mic-rise {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.98);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nish-mic-bar {
-    transition: none;
-  }
-}
+@keyframes nish-transport-in { from { opacity: .4; transform: translateY(3px); } }
 
 /* Connector store */
 .nish-store-search {
@@ -1006,9 +1017,6 @@ button[data-nish~="you-avatar"]::after {
   color: var(--background);
 }
 [data-nish-phone] [data-nish-mic] > button svg { width: 1.25rem; height: 1.25rem; }
-[data-nish-mic][data-listening] > button {
-  box-shadow: 0 0 0 calc(2px + var(--nish-mic-level, 0) * 4px) color-mix(in srgb, var(--foreground) 22%, transparent);
-}
 [data-nish-cards][hidden] { display: none; }
 [data-nish-ideas][data-open] > button svg { transform: rotate(180deg); }
 [data-nish-hero] [data-nish-home]:has([data-nish-ideas][data-open]) { overflow-y: auto; justify-content: safe center; }
@@ -1132,7 +1140,8 @@ button[data-nish~="you-avatar"]::after {
 
 /* Send keeps the corner and the mic the place beside it, whatever the field holds: nothing moves under a finger. */
 [data-nish-phone] [data-nish-mic] > button {
-  width: 2.25rem;
+  width: 2.75rem;
+  min-height: 2.75rem;
 }
 [data-nish-phone] [data-nish-mic]:not([data-listening]) > button {
   background: transparent;
@@ -1143,12 +1152,6 @@ button[data-nish~="you-avatar"]::after {
   color: var(--muted-foreground);
   opacity: 1;
 }
-[data-nish-mic][data-listening] svg {
-  animation: nish-mic-live 1.4s ease-in-out infinite;
-}
-@keyframes nish-mic-live { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-@media (prefers-reduced-motion: reduce) { [data-nish-mic][data-listening] svg { animation: none; } }
-
 /* Project and branch by name: the branch keeps its whole name while it fits, the project gives way first. */
 @media (width < 48rem) {
   [data-nish-context-strip] > :last-child:not([data-nish-access]) { flex: 0 1 auto; }

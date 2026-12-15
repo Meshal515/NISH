@@ -564,12 +564,14 @@ final class Voice {
             return;
         }
         Listener l = current;
+        phoneRun = null; // cancel may synchronously invoke onError
         if (recognizer != null) recognizer.cancel();
         finish();
         if (l != null) l.onEnd(null);
     }
 
     private static void finish() {
+        phoneRun = null; // ignore a second terminal callback from the same recognizer
         current = null;
         if (phoneCap != null) {
             phoneCap.end();

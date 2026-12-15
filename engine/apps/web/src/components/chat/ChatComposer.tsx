@@ -2441,9 +2441,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       setComposerCursor(collapseExpandedComposerCursor(text, text.length, isLiteralPendingAnswer));
     }
   };
+  const [phoneRecording, setPhoneRecording] = useState(false);
   const speechControls =
     // Another draft's recording dims this mic in place, so the footer keeps its width.
-    speechInput.available || speechDownload || speechInput.busyElsewhere ? (
+    !phoneRecording && (speechInput.available || speechDownload || speechInput.busyElsewhere) ? (
       <>
         <ComposerSpeechNotice
           state={speechInput.state}
@@ -2467,15 +2468,19 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           onSkipPostProcessing={() => speechInput.skipPostProcessing()}
         />
       </>
-    ) : hasPhoneMic() ? (
-      <NishMicButton
-        key={composerDraftTargetKey}
-        disabled={dictationDisabled}
-        readDraft={() => readComposerSnapshot().value}
-        writeDraft={setDraftText}
-        cleanup={dictationCleanup}
-      />
     ) : null;
+  // Keep this owner outside the stop/send/resume variants. The first partial makes the
+  // draft sendable. Swapping the primary action must not dispose the recording.
+  const phoneMic = !speechControls && hasPhoneMic() ? (
+    <NishMicButton
+      key={dictationOwnerKey}
+      disabled={dictationDisabled}
+      readDraft={() => readComposerSnapshot().value}
+      writeDraft={setDraftText}
+      cleanup={dictationCleanup}
+      onRecordingChange={setPhoneRecording}
+    />
+  ) : null;
 
   const resolveActiveComposerTrigger = (): {
     snapshot: { value: string; cursor: number; expandedCursor: number };
@@ -2740,6 +2745,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       readonly ctrlEnter?: boolean;
     },
   ) => {
+    if (phoneRecording) {
+      event?.preventDefault();
+      return false;
+    }
     if (voiceInputActive && !options?.afterDictation) {
       event?.preventDefault();
       const queuedOwnerKey = attachmentTargetKey;
@@ -4985,6 +4994,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   "flex min-w-0 flex-nowrap items-center overflow-visible px-2 pb-2",
                   pendingUserInputs.length > 0 && "pt-2",
                   showMobilePendingAnswerActions &&
+                    !phoneRecording &&
                     speechInput.state.phase === "idle" &&
                     "hidden sm:flex",
                 )}
@@ -5017,6 +5027,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       {composerControls}
                     </div>
                   )}
+                  {phoneMic}
                   <ComposerFooterPrimaryActions
                     // Stop state belongs to one thread; the composer stays mounted across threads.
                     key={`${environmentId}:${activeThreadId ?? "new"}`}

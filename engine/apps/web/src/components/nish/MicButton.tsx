@@ -1,5 +1,4 @@
-import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef, useState } from "react";
 
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Button } from "../ui/button";
@@ -9,6 +8,7 @@ import { isArabic, nishDir } from "./text";
 /** The phone's own dictation, offered by the app around this screen (Android's recognizer or the chosen engine). */
 interface MicBridge {
   micStart(): void;
+  micStartSession?(key: string): void;
   micFinish(): void;
   micCancel(): void;
 }
@@ -26,10 +26,16 @@ export interface DictationCleanup {
   readonly available: boolean;
   readonly on: boolean;
   readonly toggle: () => void;
-  readonly clean: (transcript: string, before: string, signal: AbortSignal) => Promise<string> | null;
+  readonly clean: (
+    transcript: string,
+    before: string,
+    signal: AbortSignal,
+  ) => Promise<string> | null;
 }
 
-const BARS = 28;
+type MicEvent = CustomEvent<{ type: string; text: string; session?: string }>;
+const BARS = 22;
+let nextRecording = 0;
 
 function clock(seconds: number) {
   const m = Math.floor(seconds / 60);
@@ -41,29 +47,24 @@ const joinWords = (base: string, words: string) =>
   !words ? base : base && !/\s$/.test(base) ? `${base} ${words}` : `${base}${words}`;
 
 type Phase = "listening" | "finishing" | "polishing";
-type Frame = { left: number; width: number; bottom: number; height: number };
-
-/**
- * Tap to talk, ✓ to finish. Only ✓ or ✕ ends it: the phone restarts its recognizer through pauses and keeps what
- * it heard. The panel lies over the composer itself (one bar, never a second one above it), shows the settled words
- * plainly and the ones still changing faded, and on ✓ runs T3's transcript cleanup when it is on. The words are
- * written into the draft as they are heard, so nothing shown is ever lost; ✕ takes them out again.
- */
+/** A stable child of the editor surface. The editor itself is the only transcript. */
 export function NishMicButton(props: {
   disabled: boolean;
   readDraft: () => string;
   writeDraft: (text: string) => void;
   cleanup?: DictationCleanup;
+  onRecordingChange?: (active: boolean) => void;
 }) {
   const [phase, setPhase] = useState<Phase | null>(null);
-  const [heard, setHeard] = useState({ text: "", kept: 0 });
-  const [status, setStatus] = useState("");
-  const [levels, setLevels] = useState<ReadonlyArray<number>>(() => Array(BARS).fill(0));
   const [seconds, setSeconds] = useState(0);
-  const [frame, setFrame] = useState<Frame | null>(null);
-  const button = useRef<HTMLSpanElement>(null);
-  const words = useRef<HTMLSpanElement>(null);
+  const [status, setStatus] = useState("");
+  const meter = useRef<HTMLSpanElement>(null);
+  const levels = useRef(new Float32Array(BARS));
+  const root = useRef<HTMLSpanElement>(null);
   const polishing = useRef<AbortController | null>(null);
+  const live = useRef<Phase | null>(null);
+  const recording = useRef("");
+  const started = useRef(0);
   const draft = useRef(props);
   draft.current = props;
   // the draft before this recording, the words of it shown, and words already in the draft after typing meanwhile
@@ -81,25 +82,25 @@ export function NishMicButton(props: {
     s.shown = fresh;
     draft.current.writeDraft(joinWords(s.base, fresh));
   };
-  const showRef = useRef(show);
-  showRef.current = show;
-  const listening = phase !== null;
-
-  const close = () => {
-    setPhase(null);
-    setFrame(null);
+  const changePhase = (next: Phase | null) => {
+    live.current = next;
+    setPhase(next);
+    draft.current.onRecordingChange?.(next !== null);
   };
+  const close = () => changePhase(null);
 
   /** ✓ heard everything: cleanup, when on, replaces the words it wrote, unless the draft changed meanwhile. */
   const settle = (text: string) => {
-    showRef.current(text);
+    if (text.trim()) show(text);
     const s = session.current;
     const controller = new AbortController();
-    const job = s.shown && draft.current.cleanup?.on ? draft.current.cleanup.clean(s.shown, s.base, controller.signal) : null;
+    const job =
+      s.shown && draft.current.cleanup?.on
+        ? draft.current.cleanup.clean(s.shown, s.base, controller.signal)
+        : null;
     if (!job) return close();
     polishing.current = controller;
-    setHeard({ text: s.shown, kept: 0 });
-    setPhase("polishing");
+    changePhase("polishing");
     const raw = joinWords(s.base, s.shown);
     job
       .then((cleaned) => {
@@ -114,7 +115,9 @@ export function NishMicButton(props: {
         toastManager.add(
           stackedThreadToast({
             type: "warning",
-            title: isArabic ? "تعذّر تصحيح النص، فبقي كما سُمع." : "Cleanup failed; the words stay as heard.",
+            title: isArabic
+              ? "تعذّر تصحيح النص، فبقي كما سُمع."
+              : "Cleanup failed. Your original words are still in the draft.",
           }),
         );
       })
@@ -123,152 +126,155 @@ export function NishMicButton(props: {
         if (!controller.signal.aborted) close();
       });
   };
-  const settleRef = useRef(settle);
-  settleRef.current = settle;
+  const receive = useRef<((event: MicEvent) => void) | null>(null);
+  receive.current = ({ detail }) => {
+    if (!detail || (live.current !== "listening" && live.current !== "finishing")) return;
+    if (detail.session && detail.session !== recording.current) return;
+    const { type, text } = detail;
+    if (type === "level") {
+      // Meter updates stay out of the editor's render loop. The narrowest meter
+      // still includes its newest sample because all of its bars share the width.
+      const bars = meter.current?.children;
+      if (bars?.length) {
+        const values = levels.current;
+        values.copyWithin(0, 1);
+        values[BARS - 1] = Math.max(0, Math.min(1, Number(text) || 0));
+        for (let i = 0; i < bars.length; i++) {
+          const bar = bars[i] as HTMLElement;
+          bar.style.transform = `scaleY(${0.13 + (values[i] ?? 0) * 0.87})`;
+        }
+      }
+    } else if (type === "partial" && text?.trim()) {
+      setStatus("");
+      show(text);
+      const editor = root.current?.closest("form")?.querySelector<HTMLElement>(".composer-tiptap");
+      if (editor)
+        requestAnimationFrame(() => {
+          if (editor.isConnected && live.current) editor.scrollTop = editor.scrollHeight;
+        });
+    } else if (type === "status") {
+      setStatus(text || "");
+    } else if (type === "final") {
+      settle(text);
+    } else if (type === "end") {
+      close();
+      if (text) toastManager.add(stackedThreadToast({ type: "warning", title: text }));
+    }
+  };
 
   useEffect(() => {
-    if (phase !== "listening" && phase !== "finishing") return;
-    const hear = (event: Event) => {
-      const { type, text, kept } = (event as CustomEvent<{ type: string; text: string; kept?: number }>).detail;
-      if (type === "partial") {
-        setHeard({ text, kept: Math.min(kept ?? 0, text.length) });
-        showRef.current(text);
-      } else if (type === "level") {
-        const value = Math.max(0, Math.min(1, Number(text) || 0));
-        setLevels((previous) => [...previous.slice(1), value]);
-      } else if (type === "status") setStatus(text);
-      else if (type === "final" && text) settleRef.current(text);
-      else {
-        // what was shown stays in the draft; a message (no microphone, an error) is told, not written
-        close();
-        if (text) toastManager.add(stackedThreadToast({ type: "warning", title: text }));
-      }
-    };
+    // Install before the first tap, including permission failures delivered synchronously.
+    const hear = (event: Event) => receive.current?.(event as MicEvent);
     window.addEventListener("nish-mic", hear);
-    return () => window.removeEventListener("nish-mic", hear);
+    return () => {
+      window.removeEventListener("nish-mic", hear);
+      const active = live.current;
+      live.current = null;
+      polishing.current?.abort();
+      if (active === "listening" || active === "finishing") bridge()?.micCancel();
+      if (active) draft.current.onRecordingChange?.(false);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "listening") return;
+    const timer = window.setInterval(
+      () => setSeconds(Math.floor((performance.now() - started.current) / 1000)),
+      1000,
+    );
+    return () => window.clearInterval(timer);
   }, [phase]);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a one-second clock for the recording's length
   useEffect(() => {
-    if (!listening) return;
-    const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
-    return () => window.clearInterval(timer);
-  }, [listening]);
-
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- follows the composer's box (keyboard, growing draft) so the panel never strands mid-screen
-  useEffect(() => {
-    if (!listening) return;
-    const form = button.current?.closest("form");
-    if (!form) return;
-    const measure = () => {
-      const box = form.getBoundingClientRect();
-      setFrame({
-        left: box.left,
-        width: box.width,
-        bottom: Math.max(0, window.innerHeight - box.bottom),
-        height: box.height,
-      });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(form);
-    window.addEventListener("resize", measure);
-    window.visualViewport?.addEventListener("resize", measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-      window.visualViewport?.removeEventListener("resize", measure);
-    };
-  }, [listening]);
-
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the newest words stay in sight as the text grows
-  useEffect(() => {
-    const box = words.current;
-    if (box) box.scrollTop = box.scrollHeight;
-  }, [heard.text]);
-
-  // Leaving this draft drops the recording, so words never land in another chat.
-  const live = useRef(false);
-  live.current = phase === "listening" || phase === "finishing";
-  useEffect(
-    () => () => {
-      if (live.current) bridge()?.micCancel();
-      polishing.current?.abort();
-    },
-    [],
-  );
+    if (phase !== "finishing" && phase !== "polishing") return;
+    const timer = window.setTimeout(
+      () => {
+        if (live.current !== phase) return;
+        cancel(true);
+        toastManager.add(
+          stackedThreadToast({
+            type: "warning",
+            title: isArabic
+              ? "انتهت المهلة. حُفظ النص في المسودة."
+              : "Timed out. The draft was kept.",
+          }),
+        );
+      },
+      phase === "finishing" ? 9000 : 30000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [phase]);
 
   const start = () => {
-    setHeard({ text: "", kept: 0 });
+    const native = bridge();
+    if (!native || live.current) return;
     session.current = { base: draft.current.readDraft(), shown: "", skip: "" };
-    setStatus("");
-    setLevels(Array(BARS).fill(0));
+    recording.current = `${Date.now()}-${++nextRecording}`;
+    started.current = performance.now();
+    levels.current.fill(0);
     setSeconds(0);
-    setPhase("listening");
-    bridge()?.micStart();
+    setStatus("");
+    changePhase("listening");
+    if (native.micStartSession) native.micStartSession(recording.current);
+    else native.micStart();
   };
   const finish = () => {
-    setPhase("finishing");
+    if (live.current !== "listening") return;
+    changePhase("finishing");
     bridge()?.micFinish();
   };
-  const cancel = () => {
-    if (phase === "polishing") {
-      // the words stay as heard: only the cleanup is skipped
+  function cancel(keep = false) {
+    const previous = live.current;
+    if (!previous) return;
+    close();
+    if (previous === "polishing") {
       polishing.current?.abort();
       polishing.current = null;
-      return close();
+      return;
     }
     bridge()?.micCancel();
     const s = session.current;
-    if (draft.current.readDraft() === joinWords(s.base, s.shown)) draft.current.writeDraft(s.base);
-    close();
-  };
+    if (!keep && draft.current.readDraft() === joinWords(s.base, s.shown))
+      draft.current.writeDraft(s.base);
+  }
 
   const cleanup = props.cleanup;
-  const settled = heard.text.slice(0, heard.kept);
-  const changing = heard.text.slice(heard.kept);
   const hint =
-    status ||
-    (phase === "finishing"
+    phase === "polishing"
       ? isArabic
-        ? "أكتب ما قلته…"
-        : "Writing it down…"
-      : isArabic
-        ? "تكلّم، أنا أسمعك."
-        : "Go ahead, I'm listening.");
-
-  const panel =
-    listening && frame ? (
-      <span
-        dir={nishDir}
-        role="status"
-        aria-live="polite"
-        data-nish-mic-panel
-        data-phase={phase}
-        style={{ left: frame.left, width: frame.width, bottom: frame.bottom, minHeight: frame.height }}
-        className="nish-mic-panel fixed z-50 flex flex-col justify-end gap-1.5 rounded-[22px] bg-popover p-2 text-popover-foreground"
-      >
-        <span
-          ref={words}
-          dir="auto"
-          className="nish-mic-words block max-h-[38vh] min-h-6 overflow-y-auto px-3 pt-1.5 text-[15px] leading-6 whitespace-pre-wrap"
+        ? "تصحيح النص…"
+        : "Cleaning up…"
+      : phase === "finishing"
+        ? isArabic
+          ? "جارٍ إنهاء الإملاء…"
+          : "Finishing…"
+        : status || (isArabic ? "أستمع إليك" : "Listening");
+  return (
+    <span ref={root} data-nish-mic="" data-listening={phase ?? undefined} className="inline-flex">
+      {phase === null ? (
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          disabled={props.disabled}
+          aria-label={isArabic ? "إدخال صوتي" : "Voice input"}
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={start}
+          className="rounded-full"
         >
-          {heard.text ? (
-            phase === "polishing" ? (
-              <span className="nish-mic-polish">{heard.text}</span>
-            ) : (
-              <>
-                {settled}
-                <span className="text-foreground/45">{changing}</span>
-              </>
-            )
-          ) : (
-            <span className="text-muted-foreground">{hint}</span>
-          )}
-        </span>
-        <span className="flex items-center gap-2">
+          <MicIcon />
+        </Button>
+      ) : (
+        <span
+          data-nish-mic-panel=""
+          data-phase={phase}
+          dir={nishDir}
+          className="nish-mic-inline"
+          onPointerDown={(event) => event.preventDefault()}
+        >
           <button
             type="button"
+            onClick={() => cancel()}
             aria-label={
               phase === "polishing"
                 ? isArabic
@@ -278,85 +284,45 @@ export function NishMicButton(props: {
                   ? "إلغاء التسجيل"
                   : "Discard recording"
             }
-            onPointerDown={(event) => event.preventDefault()}
-            onClick={cancel}
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)] text-muted-foreground outline-none transition-[scale] duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-foreground/30"
           >
-            <XIcon className="size-4" />
+            <XIcon />
           </button>
-          {phase === "polishing" ? (
-            <span className="flex h-10 min-w-0 flex-1 items-center gap-2 px-1 text-sm text-muted-foreground">
-              <SparklesIcon className="nish-mic-spark size-4 shrink-0" />
-              {isArabic ? "أصحّح النص…" : "Cleaning up…"}
+          <span className="nish-voice-center">
+            <span role="status" className="nish-voice-state">
+              <span>{hint}</span>
+              <time dir="ltr">{clock(seconds)}</time>
             </span>
-          ) : (
-            <>
-              <span dir="ltr" aria-hidden className="flex h-10 min-w-0 flex-1 items-center gap-[3px] overflow-hidden px-1">
-                {levels.map((level, index) => (
-                  <span
-                    // oxlint-disable-next-line react/no-array-index-key -- fixed slots of a rolling meter
-                    key={index}
-                    className="nish-mic-bar w-[3px] shrink-0 rounded-full bg-foreground/70"
-                    style={{ height: `${Math.max(3, Math.round(4 + level * 26))}px` }}
-                  />
+            {phase === "listening" && (
+              <span className="nish-voice-wave" aria-hidden dir="ltr" ref={meter}>
+                {Array.from({ length: BARS }, (_, i) => (
+                  <i key={i} />
                 ))}
               </span>
-              {cleanup?.available ? (
-                <button
-                  type="button"
-                  aria-pressed={cleanup.on}
-                  aria-label={isArabic ? "تصحيح النص بعد الانتهاء" : "Clean up the text when done"}
-                  onPointerDown={(event) => event.preventDefault()}
-                  onClick={cleanup.toggle}
-                  className="nish-mic-cleanup grid size-8 shrink-0 place-items-center rounded-full outline-none transition-[scale,background-color,color] duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-foreground/30"
-                >
-                  <SparklesIcon className="size-4" />
-                </button>
-              ) : null}
-              <span dir="ltr" className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-                {clock(seconds)}
-              </span>
-            </>
+            )}
+          </span>
+          {cleanup?.available && phase === "listening" && (
+            <button
+              type="button"
+              aria-pressed={cleanup.on}
+              onClick={cleanup.toggle}
+              aria-label={isArabic ? "تصحيح النص بعد الانتهاء" : "Clean up the text when done"}
+            >
+              <SparklesIcon />
+            </button>
           )}
-          <button
-            type="button"
-            aria-label={isArabic ? "تم، أضف النص" : "Done, add the text"}
-            disabled={phase !== "listening"}
-            onPointerDown={(event) => event.preventDefault()}
-            onClick={finish}
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-background outline-none transition-[scale,opacity] duration-150 active:scale-95 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-foreground/30"
-          >
-            <CheckIcon className="size-4" />
-          </button>
+          {phase !== "polishing" && (
+            <button
+              type="button"
+              data-accept=""
+              onClick={finish}
+              aria-label={isArabic ? "تم، أضف النص" : "Done, add the text"}
+              disabled={phase !== "listening"}
+            >
+              <CheckIcon />
+            </button>
+          )}
         </span>
-      </span>
-    ) : null;
-
-  return (
-    <span
-      ref={button}
-      data-nish-mic=""
-      data-listening={listening ? "" : undefined}
-      // the voice's level, for the ring around the button while it listens
-      style={{ "--nish-mic-level": String(levels[levels.length - 1] ?? 0) } as CSSProperties}
-      className="relative inline-flex"
-    >
-      {panel ? createPortal(panel, document.body) : null}
-      <Button
-        type="button"
-        size="icon-sm"
-        variant={listening ? "default" : "ghost"}
-        disabled={props.disabled}
-        aria-label={
-          listening ? (isArabic ? "إنهاء التسجيل" : "Finish recording") : isArabic ? "إدخال صوتي" : "Voice input"
-        }
-        aria-pressed={listening}
-        onPointerDown={(event) => event.preventDefault()}
-        onClick={phase === "listening" ? finish : phase === null ? start : undefined}
-        className="rounded-full"
-      >
-        <MicIcon />
-      </Button>
+      )}
     </span>
   );
 }
