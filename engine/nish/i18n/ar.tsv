@@ -6518,3 +6518,393 @@ This app's updates are off here, so reinstall it yourself to switch.	تحديث�
 This browser	هذا المتصفح
 This browser cannot draw slides.	تعذّر رسم الشرائح هنا.
 This browser cannot play this device's WebRTC stream.	تعذّر تشغيل بث هذا الجهاز هنا.
+This change has more files than the host will report ticks for in one read, so the count is short and some boxes below start empty.	في هذا التغيير ملفات أكثر مما يرسله الموقع مرة واحدة، فالعدد ناقص وبعض المربعات تبدأ فارغة.
+This choice applies only to this device. Choose Off to stop sharing.	هذا الاختيار لهذا الجهاز فقط. اختر «إيقاف» لوقف المشاركة.
+This client can change who can issue pairing credentials.	يستطيع هذا الجهاز تغيير من يُصدر رموز الاقتران.
+This client can create or revoke access for other devices.	يستطيع هذا الجهاز منح الوصول لأجهزة أخرى أو إلغاءه.
+This commit has no file changes.	لا تغييرات في ملفات عملية الحفظ هذه.
+This connection can create access links but cannot view authorized clients.	يستطيع هذا الاتصال إنشاء روابط الوصول ولا يرى الأجهزة المصرّح لها.
+This connection can view keybindings but cannot change them.	يستطيع هذا الاتصال رؤية الاختصارات دون تغييرها.
+This connection cannot browse host folders.	لا يستطيع هذا الاتصال تصفح مجلدات المضيف.
+This connection cannot change projects in this environment.	لا يستطيع هذا الاتصال تغيير المشاريع على هذا الجهاز.
+This connection cannot control terminals.	لا يستطيع هذا الاتصال التحكم في الطرفيات.
+This connection cannot import projects or thread history.	لا يستطيع هذا الاتصال استيراد المشاريع أو المحادثات.
+This connection cannot manage agents.	لا يستطيع هذا الاتصال إدارة الوكلاء.
+This connection cannot reveal files on this environment.	لا يستطيع هذا الاتصال إظهار الملفات على هذا الجهاز.
+This connection cannot upload attachments.	لا يستطيع هذا الاتصال رفع المرفقات.
+This connection cannot view or change network exposure.	لا يستطيع هذا الاتصال رؤية الوصول عبر الشبكة أو تغييره.
+This connection lacks permission to change settings on the primary environment.	لا صلاحية لهذا الاتصال لتغيير إعدادات الجهاز الأساسي.
+This connection needs permission to write source control and add projects.	يحتاج هذا الاتصال صلاحية الكتابة وإضافة المشاريع.
+This context is no longer available. Remove it or attach it again.	لم يعد هذا السياق متاحًا. احذفه أو أرفقه من جديد.
+This count covers only part of the change	هذا العدد لجزء من التغيير فقط
+This device can't reach T3 Connect	لا يصل هذا الجهاز إلى NISH Connect
+This device could not prepare the connection	تعذّر تجهيز الاتصال على هذا الجهاز
+This device could not sign the pairing request.	تعذّر توقيع طلب الاقتران.
+This device is no longer available. Open it again to continue.	لم يعد هذا الجهاز متاحًا. افتحه من جديد.
+This device's clock is off	ساعة هذا الجهاز غير مضبوطة
+This draft is no longer available.	لم تعد هذه المسودة متاحة.
+This environment can't be reached right now. Try again once it reconnects.	تعذّر الوصول إلى هذا الجهاز الآن. حاول عند عودته.
+This environment is available through T3 Connect.	هذا الجهاز متاح عبر NISH Connect.
+This environment is linked only to publish agent activity, so it cannot accept connections. On that computer, open Settings > Sharing & access and turn T3 Connect on.	هذا الجهاز مربوط لنشر النشاط فقط ولا يقبل الاتصال. افتح عليه الإعدادات ← المشاركة والوصول وشغّل NISH Connect.
+This environment is no longer available through T3 Connect.	لم يعد هذا الجهاز متاحًا عبر NISH Connect.
+This environment is no longer saved.	لم يعد هذا الجهاز محفوظًا.
+This environment runs an older T3 Code. Update it to schedule a one-time task, or pick another schedule.	NISH على هذا الجهاز قديم. حدّثه لجدولة مهمة لمرة واحدة أو اختر موعدًا آخر.
+This environment was removed from T3 Connect. Run `t3 connect link` on the host to link it again.	أُزيل هذا الجهاز من NISH Connect. شغّل `t3 connect link` على المضيف لربطه.
+This environment was removed from T3 Connect. Turn it on to link it again.	أُزيل هذا الجهاز من NISH Connect. شغّله لربطه من جديد.
+This environment will stop publishing agent activity.	سيتوقف هذا الجهاز عن نشر نشاط الوكلاء.
+This file can’t be shown here	لا يمكن عرض هذا الملف هنا
+This file changed since the diff was loaded. Refresh the diff to expand it.	تغيّر الملف بعد تحميل التغييرات. حدّثها لتوسيعه.
+This file has been pushed to since you marked it viewed.	تغيّر هذا الملف بعد أن قرأته.
+This file is not in the loaded diff.	هذا الملف ليس في التغييرات المحمّلة.
+This folder is empty.	المجلد فارغ.
+This folder is no longer available.	لم يعد هذا المجلد متاحًا.
+This host could not be read.	تعذّرت قراءة هذا المضيف.
+This host keeps no shared record of which files you have read, so these ticks are kept by this environment. They follow you between the apps connected to it, but the host's own web UI will not show them.	لا يحفظ هذا الموقع ما قرأته من الملفات، فتُحفظ العلامات على هذا الجهاز وتظهر في التطبيقات المتصلة به.
+This install is using the correct architecture.	هذه النسخة مناسبة لمعالج الجهاز.
+This instance uses the shared Codex home directly.	تستخدم هذه النسخة مجلد Codex المشترك مباشرة.
+This is T3 Code. Your agent’s response is ready to read aloud.	أنا NISH. رد وكيلك جاهز للقراءة الصوتية.
+This link does not say which run this is from.	لا يبين هذا الرابط من أي تشغيل هو.
+This link has ended	انتهى هذا الرابط
+This link has ended or is not valid	انتهى هذا الرابط أو أنه غير صحيح
+This machine cannot clone from a link. Update T3 Code on it, or clone the repository from the command palette.	لا يستطيع هذا الجهاز الاستنساخ من رابط. حدّث NISH عليه أو استنسخ من البحث السريع.
+This machine is on your T3 Connect account. Use it as a fallback route.	هذا الجهاز في حسابك على NISH Connect. استخدمه كطريق احتياطي.
+This machine request no longer exists.	لم يعد طلب هذا الجهاز موجودًا.
+This machine request was already handled.	عولج طلب هذا الجهاز من قبل.
+This machine's key changed. Refresh and compare the code again.	تغيّر مفتاح هذا الجهاز. حدّث وقارن الرمز من جديد.
+This may take a moment.	قد يستغرق لحظة.
+This model already has a row. Edit its prices there.	لهذا النموذج صف من قبل. عدّل أسعاره هناك.
+This model can transcribe speech while you record.	يستطيع هذا النموذج التفريغ أثناء التسجيل.
+This model doesn’t support native streaming.	هذا النموذج لا يدعم التفريغ المباشر.
+This model is unavailable on a selected environment. Select that environment to choose its model separately.	النموذج غير متاح على أحد الأجهزة المحددة. اختر ذلك الجهاز وحده لتحديد نموذجه.
+This model uses one fixed language.	يستخدم هذا النموذج لغة واحدة ثابتة.
+This notebook is empty.	الدفتر فارغ.
+This project's Claude settings turn auto mode off.	إعدادات Claude لهذا المشروع توقف الوضع التلقائي.
+This question was closed somewhere else, so nothing here can answer it. Press J for the next one.	أُغلق هذا السؤال في مكان آخر. اضغط J للتالي.
+This repository has more labels than are listed here. Apply the rest on the host.	في المستودع وسوم أكثر مما يظهر. طبّق البقية في الموقع.
+This repository has no labels.	لا وسوم في هذا المستودع.
+This route changed or was removed while pairing.	تغيّر هذا العنوان أو حُذف أثناء الاقتران.
+This row or column could not be resized.	تعذّر تغيير حجم هذا الصف أو العمود.
+This run no longer lists it.	لم يعد هذا التشغيل يعرضه.
+This saved view was removed	حُذف هذا العرض المحفوظ
+This scheduled task no longer exists.	لم تعد هذه المهمة المجدولة موجودة.
+This server cannot install it for you. Install it in a terminal here.	لا يستطيع هذا الخادم تثبيته لك. ثبّته من طرفية هنا.
+This shared policy gates background work such as Git refreshes and provider health probes after their individual intervals elapse.	تتحكم هذه السياسة في أعمال الخلفية مثل تحديث Git وفحص المزوّدين بعد انقضاء مددها.
+This sheet has values beyond the previewed columns.	في الورقة قيم بعد الأعمدة المعروضة.
+This sheet is empty.	الورقة فارغة.
+This shortcut is already set up.	هذا الاختصار مُعدّ من قبل.
+This sign-in cannot continue	تعذّرت متابعة هذا الدخول
+This site can’t be reached	تعذّر الوصول إلى الموقع
+This slide could not be drawn.	تعذّر رسم هذه الشريحة.
+This stops the running process and clears its history.	يوقف العملية ويمسح سجلها.
+This task uses a legacy interval below one minute. Saving updates it to at least one minute.	مدة هذه المهمة القديمة أقل من دقيقة. الحفظ يجعلها دقيقة على الأقل.
+This task was deleted or belongs to a different project. Check your project filter.	حُذفت هذه المهمة أو أنها لمشروع آخر. راجع شرط المشروع.
+This text generator no longer exists.	لم يعد مولّد النصوص هذا موجودًا.
+This will move the group's threads out of your pinned section.	ستنتقل محادثات المجموعة خارج قسم المثبتة.
+This will move the thread out of your pinned section.	ستنتقل المحادثة خارج قسم المثبتة.
+Thread Panel: Toggle	لوحة المحادثة: إظهار أو إخفاء
+Thread created	أُنشئت المحادثة
+Thread forked	نُسخت المحادثة
+Thread search is unavailable on this server.	البحث في المحادثات غير متاح على هذا الخادم.
+Thread titles and other generated text	عناوين المحادثات والنصوص المولّدة
+Thread: Pop Out into Window	المحادثة: افتحها في نافذة
+Thread: Regenerate Title	المحادثة: عنوان جديد
+Thread: Settle	المحادثة: إنهاء
+Thread: Stop	المحادثة: إيقاف
+Thread: Undo	المحادثة: تراجع
+Timed out	انتهت المهلة
+Toggle	تبديل
+Toggle task	بدّل المهمة
+Toggle theme editor	أظهر محرر السمات أو أخفه
+Too large to copy.	أكبر من أن يُنسخ.
+Too many machines are waiting for this address.	أجهزة كثيرة تنتظر هذا العنوان.
+Too old	قديم جدًا
+Tool call	استخدام أداة
+Top level only	المستوى الأول فقط
+Trace	التتبع
+Trace Diagnostics	تشخيص التتبع
+Trace ID	رقم التتبع
+Transcribe while recording. Either way, the draft updates after you stop. Turn off to transcribe after stopping, which may help when transcription falls behind.	فرّغ أثناء التسجيل. تتحدث المسودة بعد التوقف في الحالتين. أوقفه للتفريغ بعد التوقف إن كان التفريغ يتأخر.
+Transcript	النص
+Transcription hardware	معالج التفريغ
+Translate	ترجمة
+Translate to English	ترجم إلى الإنجليزية
+Triage an issue	افرز مهمة
+Troubleshooting	حل المشكلات
+Try a shortcut such as Ctrl+Shift+2.	جرّب اختصارًا مثل Ctrl+Shift+2.
+Try again in a moment.	حاول بعد لحظة.
+Try sign-in in your browser	جرّب الدخول من المتصفح
+Try:	جرّب:
+Turn	الرد
+Turn it on to link without a pairing code.	شغّله للربط دون رمز اقتران.
+Turn off accessibility frames to use 3D	أوقف إطارات الوصول لاستخدام العرض ثلاثي الأبعاد
+Two colors, rest derived	لونان والبقية مشتقة
+Two-way	بالاتجاهين
+Type a port number to forward it	اكتب رقم منفذ لوصله
+Type to search across your project.	اكتب للبحث في مشروعك.
+Type your answer	اكتب إجابتك
+Typeset LaTeX math, such as $x^2$ or \[x^2\], in messages and Markdown previews. The composer keeps TeX source editable.	اعرض معادلات LaTeX مثل $x^2$ منسقة في الرسائل ومعاينات Markdown. تبقى في الكتابة نصًا قابلًا للتعديل.
+URL copied	نُسخ الرابط
+Un-settle	أعدها إلى النشطة
+Unable to change the browser tab	تعذّر تغيير تبويب المتصفح
+Unable to copy recording path	تعذّر نسخ مسار التسجيل
+Unable to copy screenshot path	تعذّر نسخ مسار لقطة الشاشة
+Unable to load audio.	تعذّر تحميل الصوت.
+Unable to load file preview.	تعذّر تحميل المعاينة.
+Unable to load folder.	تعذّر تحميل المجلد.
+Unable to load image.	تعذّر تحميل الصورة.
+Unable to load video.	تعذّر تحميل الفيديو.
+Unable to load workspace image.	تعذّر تحميل صورة المشروع.
+Unable to move the browser tab	تعذّر نقل تبويب المتصفح
+Unable to open PDF.	تعذّر فتح PDF.
+Unable to open link in browser	تعذّر فتح الرابط في المتصفح
+Unable to open logs folder.	تعذّر فتح مجلد السجلات.
+Unable to remove keybinding	تعذّر حذف الاختصار
+Unable to resize browser viewport	تعذّر تغيير مقاس المتصفح
+Unable to run command	تعذّر تشغيل الأمر
+Unable to save keybinding	تعذّر حفظ الاختصار
+Unable to start recording	تعذّر بدء التسجيل
+Unable to stop recording	تعذّر إيقاف التسجيل
+Unavailable checkout	نسخة غير متاحة
+Unavailable environment	جهاز غير متاح
+Unavailable project	مشروع غير متاح
+Unchanged	لم يتغير
+Unchanged lines are unavailable in a file with cut lines.	الأسطر التي لم تتغير غير متاحة في ملف أسطره مقصوصة.
+Uncommitted	غير محفوظة
+Uncommitted changes	تغييرات غير محفوظة
+Undo reset	تراجع عن الإرجاع
+Unit	الوحدة
+Unknown IndexedDB cursor error	خطأ غير معروف في التخزين المحلي
+Unknown IndexedDB error	خطأ غير معروف في التخزين المحلي
+Unknown IndexedDB read error	خطأ غير معروف في قراءة التخزين المحلي
+Unknown IndexedDB remove error	خطأ غير معروف في الحذف من التخزين المحلي
+Unknown IndexedDB write error	خطأ غير معروف في الكتابة إلى التخزين المحلي
+Unlink from this thread	فك ربطه بهذه المحادثة
+Unlinking…	جارٍ فك الربط…
+Unload model	أخلِ النموذج من الذاكرة
+Unload now	أخلِه الآن
+Unmute tab	شغّل صوت التبويب
+Unpin	ألغِ التثبيت
+Unpin thread	ألغِ تثبيت المحادثة
+Unpin thread "this thread"?	تلغي تثبيت هذه المحادثة؟
+Unsaved changes	تغييرات غير محفوظة
+Unsettle	أعدها إلى النشطة
+Unsnooze	ألغِ التأجيل
+Unsupported diff format. Showing raw patch.	صيغة التغييرات غير مدعومة. تظهر كنص خام.
+Unsupported image type	نوع الصورة غير مدعوم
+Unsupported version	الإصدار غير مدعوم
+Until it clears	حتى ينتهي
+Until tomorrow	حتى الغد
+Untitled commit	عملية حفظ بلا عنوان
+Up next	التالي
+Update Codex	حدّث Codex
+Update T3 Code on this environment to pair directly.	حدّث NISH على هذا الجهاز للاقتران المباشر.
+Update available ready to download	يوجد تحديث جاهز للتنزيل
+Update command copied	نُسخ أمر التحديث
+Update did not apply	لم يُطبّق التحديث
+Update existing	حدّث الموجود
+Update extension	حدّث الإضافة
+Update for full support.	حدّث للحصول على الدعم الكامل.
+Update helper	حدّث المساعد
+Update older servers to save this setting.	حدّث الخوادم القديمة لحفظ هذا الإعداد.
+Update ready downloaded. Click to restart and install.	نُزّل التحديث. اضغط لإعادة التشغيل والتثبيت.
+Update ready to download	التحديث جاهز للتنزيل
+Update ready to install	التحديث جاهز للتثبيت
+Update saved view	حدّث العرض المحفوظ
+Update the client and server to compatible versions.	حدّث التطبيق والخادم إلى إصدارين متوافقين.
+Update the selected environments to use storage cleanup, or choose a machine that supports it.	حدّث الأجهزة المحددة لاستخدام تنظيف التخزين أو اختر جهازًا يدعمه.
+Update the selected machines to configure project worktree cleanup.	حدّث الأجهزة المحددة لإعداد تنظيف نسخ العمل.
+Update the server to enable it.	حدّث الخادم لتشغيله.
+Update time unavailable	وقت التحديث غير متاح
+Update your T3 Code servers to browse pull requests.	حدّث خوادم NISH لتصفح طلبات الدمج.
+Updating agent access…	جارٍ تحديث وصول الوكيل…
+Updating device hub…	جارٍ تحديث مركز الأجهزة…
+Updating pull requests	جارٍ تحديث طلبات الدمج
+Updating the key keeps dictation enabled.	تحديث المفتاح يُبقي الإملاء يعمل.
+Updating the key keeps read aloud on.	تحديث المفتاح يُبقي القراءة الصوتية تعمل.
+Updating...	جارٍ التحديث…
+Upload cancelled	أُلغي الرفع
+Upload could not start	تعذّر بدء الرفع
+Upload timed out	انتهت مهلة الرفع
+Uploaded file could not be verified. Retry when the server reconnects.	تعذّر التحقق من الملف. حاول عند عودة الخادم.
+Uploaded file expired.	انتهت صلاحية الملف المرفوع.
+Uploaded file expired. Remove it and attach it again.	انتهت صلاحية الملف المرفوع. احذفه وأرفقه من جديد.
+Usage: Cost	الاستخدام: التكلفة
+Usage: Limits	الاستخدام: الحدود
+Usage: Period: 30 days	الاستخدام: 30 يومًا
+Usage: Period: 7 days	الاستخدام: 7 أيام
+Usage: Period: 90 days	الاستخدام: 90 يومًا
+Usage: Period: Past 24h	الاستخدام: آخر 24 ساعة
+Usage: Toggle	الاستخدام: إظهار أو إخفاء
+Usage: Tokens	الاستخدام: التوكنز
+Use %s where the search terms go.	ضع %s مكان كلمات البحث.
+Use Set up another way.	استخدم «أعدّه بطريقة أخرى».
+Use T3 Code on your phone	استخدم NISH على جوالك
+Use a pull request URL, 123, or #123.	اكتب رابط طلب الدمج أو رقمه مثل 123.
+Use a reset credit?	تستخدم رصيد تجديد؟
+Use a separate cleanup model	استخدم نموذج تنظيف مستقل
+Use a sign-in code instead	استخدم رمز دخول بدلًا منه
+Use advanced theme colors	استخدم ألوان السمة المتقدمة
+Use another account	استخدم حسابًا آخر
+Use arrow keys to adjust the focused value. Hold Shift for larger steps. Use Home and End for the minimum and maximum. Press Tab to move between saturation and brightness.	غيّر القيمة بالأسهم، ومع Shift بخطوات أكبر. Home وEnd للأدنى والأعلى، وTab للتنقل.
+Use credit	استخدم الرصيد
+Use dark mode	استخدم الوضع الداكن
+Use each machine's worktree cleanup settings.	استخدم إعدادات التنظيف لكل جهاز.
+Use existing	استخدم الموجود
+Use existing CLI	استخدم البرنامج المثبت
+Use folder	استخدم المجلد
+Use for both light and dark	استخدمها للفاتح والداكن
+Use for dark mode only	استخدمها للداكن فقط
+Use for light mode only	استخدمها للفاتح فقط
+Use it	استخدمه
+Use julius/ followed by the issue ID and a short description.	استخدم julius/ ثم رقم المهمة ووصفًا قصيرًا.
+Use light mode	استخدم الوضع الفاتح
+Use model	استخدم النموذج
+Use non-negative numbers for prices.	اكتب أسعارًا لا تقل عن صفر.
+Use regular expression	استخدم التعبير النمطي
+Use the arrow keys to move this item: left and right within its line, up and down to another line.	حرّك العنصر بالأسهم: يمينًا ويسارًا في سطره، وأعلى وأسفل إلى سطر آخر.
+Use the first variants for light and dark	استخدم أول نوعين للفاتح والداكن
+Use these rules for this project.	استخدم هذه القواعد لهذا المشروع.
+Use variables with !, &&, ||, and parentheses.	استخدم المتغيرات مع ! و&& و|| والأقواس.
+Use without project	استخدمه بلا مشروع
+Use your ChatGPT subscription.	استخدم اشتراكك في ChatGPT.
+Used by everyone who dictates on this environment.	يستخدمه كل من يملي على هذا الجهاز.
+Username	اسم المستخدم
+Uses headers	يستخدم الترويسات
+Using reset credit…	جارٍ استخدام الرصيد…
+Using your installed Codex.	يستخدم Codex المثبت عندك.
+Using…	جارٍ الاستخدام…
+VS Code theme	سمة VS Code
+Verifying download…	جارٍ التحقق من التنزيل…
+Version unknown	الإصدار غير معروف
+Versions	الإصدارات
+Versions have not been checked.	لم تُفحص الإصدارات.
+Versions unavailable	الإصدارات غير متاحة
+Via	عبر
+Video decoder fell behind. Reconnecting…	تأخر عرض الفيديو. جارٍ إعادة الاتصال…
+Video decoder restarted.	أُعيد تشغيل عارض الفيديو.
+Viewed	قُرئ
+Visibility	الظهور
+Voice input uses the first connected microphone in this list.	يستخدم الإدخال الصوتي أول ميكروفون متصل في القائمة.
+Voice transcript cleanup	تنظيف نص الصوت
+Voice transcription is not available for this language.	التفريغ غير متاح لهذه اللغة.
+Voice transcription is not available.	التفريغ الصوتي غير متاح.
+Voice transcription is still finishing. Try again shortly.	ما زال التفريغ ينتهي. حاول بعد قليل.
+Wait a few minutes. T3 Code retries on its own.	انتظر بضع دقائق. يعيد NISH المحاولة وحده.
+Wait a minute. T3 Code retries on its own.	انتظر دقيقة. يعيد NISH المحاولة وحده.
+Wait a moment. T3 Code retries on its own.	انتظر لحظة. يعيد NISH المحاولة وحده.
+Wait for it to finish before the agent starts	انتظر حتى ينتهي قبل أن يبدأ الوكيل
+Waiting for an answer in the original thread	بانتظار إجابة في المحادثة الأصل
+Waiting for device video…	بانتظار فيديو الجهاز…
+Waiting for host state	بانتظار حالة المضيف
+Waiting for the environment to connect	بانتظار اتصال الجهاز
+Waiting on a background task	ينتظر مهمة في الخلفية
+Waiting on a command	ينتظر أمرًا
+Waiting on a monitor	ينتظر المراقبة
+Wake	إيقاظ
+Wake thread now	أيقظ المحادثة الآن
+Watch and open subagents running for this thread.	تابع وافتح الوكلاء الفرعيين لهذه المحادثة.
+Watch for changes	تابع التغييرات
+Watch live	شاهد مباشرة
+Watching: the agent wakes when checks finish, someone comments, or the branch conflicts	يتابع: يستيقظ الوكيل عند انتهاء الفحوص أو وصول تعليق أو ظهور تعارض
+Watching: the agent wakes when checks finish, someone comments, or the branch conflicts. Click to stop.	يتابع: يستيقظ الوكيل عند انتهاء الفحوص أو وصول تعليق أو ظهور تعارض. اضغط للإيقاف.
+Webhook URL	رابط الويب هوك
+Webhooks held while offline	تُحفظ الويب هوك عند الانقطاع
+Webhooks no longer held	لم تعد الويب هوك تُحفظ
+What can the app do?	ماذا يُسمح للتطبيق؟
+What happened	ماذا حدث
+What it may do	ما يُسمح به
+What should the agent do each time this runs?	ماذا يفعل الوكيل في كل تشغيل؟
+What the address bar searches when you type something that isn't a URL.	ما يبحث به شريط العنوان عندما تكتب غير رابط.
+What the run did	ماذا فعل التشغيل
+What the run touched	ما الذي تأثر بالتشغيل
+When expression	شرط الاستخدام
+When the app opens the sign-in page, choose what it may do and approve with your T3 Connect account.	عندما يفتح التطبيق صفحة الدخول، اختر ما يُسمح به ووافق بحسابك على NISH Connect.
+Where links in the chat and terminal open. Hold ⌘ or Ctrl while clicking a link to open it in your default browser either way.	أين تُفتح الروابط من المحادثة والطرفية.
+Which app?	أي تطبيق؟
+White	أبيض
+Why am I being asked this?	لماذا يُطلب هذا مني؟
+Why it paused	لماذا توقف
+Why, in a sentence. It goes with whichever answer you pick.	السبب في جملة. يُرسل مع أي إجابة تختارها.
+Widen the state, involvement or project filter to see more.	وسّع شروط الحالة أو المشاركة أو المشروع لرؤية المزيد.
+Woke	استيقظ
+Word timing	توقيت الكلمات
+Work waits for a free CPU most of the time, so agents and builds run slowly.	ينتظر العمل المعالج أغلب الوقت، فيبطؤ الوكلاء والبناء.
+Work waits on disk reads and writes most of the time, so agents run slowly.	ينتظر العمل القرص أغلب الوقت، فيبطؤ الوكلاء.
+Workflows approved	ووفق على سير العمل
+Workflows breadcrumb	مسار سير العمل
+Working…	يعمل…
+Worktree	نسخة العمل
+Worktree cleanup	تنظيف نسخ العمل
+Worktree is clean. Make changes before committing.	لا تغييرات في نسخة العمل لحفظها.
+Wrap to two lines	لفّ إلى سطرين
+Write Total	إجمالي الكتابة
+Write/s	كتابة/ث
+Writes thread titles, commit messages, and other short text without starting a coding agent. Your API key is stored on this environment.	يكتب عناوين المحادثات ورسائل الحفظ دون تشغيل وكيل. يُحفظ مفتاحك على هذا الجهاز.
+Writing guide...	جارٍ كتابة الدليل…
+You approved	وافقت
+You are signed out of its sites. Server browser tabs open in this profile close now.	خرجت من مواقعه. تُغلق الآن تبويبات المتصفح المفتوحة بهذا الملف.
+You can bring it back anytime by importing its JSON file.	تستطيع استرجاعها في أي وقت باستيراد ملف JSON.
+You can read this question but not answer it here.	تستطيع قراءة هذا السؤال ولا تستطيع الإجابة عنه هنا.
+You can use either platform. Fixing a missing platform does not block the other one.	تستطيع استخدام أي من النظامين. نقص أحدهما لا يمنع الآخر.
+You cannot check secrets on this environment	لا تستطيع فحص الأسرار على هذا الجهاز
+You cannot comment here.	لا تستطيع التعليق هنا.
+You confirm the link on t3.chat.	تؤكد الربط على t3.chat.
+You signed out of T3 Connect while pairing.	خرجت من NISH Connect أثناء الاقتران.
+You're not connected to a server yet.	لست متصلًا بخادم بعد.
+You're out of tunnels (they cost us money).	انتهت المسارات المتاحة لك.
+You've reached the profile limit. Choose an existing profile to import into.	وصلت حد الملفات. اختر ملفًا موجودًا للاستيراد إليه.
+You've reached the profile limit. Delete a profile or import into an existing one.	وصلت حد الملفات. احذف ملفًا أو استورد إلى ملف موجود.
+Your Claude settings turn auto mode off.	إعداداتك في Claude توقف الوضع التلقائي.
+Your T3 Connect account is out of tunnels.	انتهت المسارات في حسابك على NISH Connect.
+Your code	رمزك
+Your installed themes changed while this package was downloading. Try again.	تغيّرت سماتك أثناء التنزيل. حاول من جديد.
+Your name	اسمك
+Your name has been kept. Save it as a new view or cancel.	احتُفظ باسمك. احفظه كعرض جديد أو ألغِ.
+Your next message restarts the agent. This conversation is kept.	رسالتك القادمة تعيد تشغيل الوكيل. المحادثة محفوظة.
+Your organization's Claude settings turn auto mode off.	إعدادات مؤسستك في Claude توقف الوضع التلقائي.
+Your own instructions for cleanup.	تعليماتك للتنظيف.
+Your phone can reach this computer. Sign in to the app with the same account.	يصل جوالك إلى هذا الجهاز. ادخل إلى التطبيق بالحساب نفسه.
+Your prompt contains "ultrathink" in the text. Remove it to change this option.	في نصك كلمة "ultrathink". احذفها لتغيير هذا الخيار.
+Your session does not have permission to manage T3 Connect access.	لا صلاحية لجلستك لإدارة NISH Connect.
+Your session does not have permission to manage access.	لا صلاحية لجلستك لإدارة الوصول.
+Your ticks could not be read	تعذّرت قراءة علاماتك
+You’ve reached the profile limit	وصلت حد الملفات
+Zoom	تكبير
+_No description provided._	_بلا وصف._
+about to try again by itself	يوشك أن يعيد المحاولة وحده
+about to wake	يوشك أن يستيقظ
+added a label	أضاف وسمًا
+ago	مضت
+already updating	يُحدّث الآن
+assigned someone	عيّن مسؤولًا
+attach again	أرفقه من جديد
+cannot go on until its workflow version is registered again	لا يكمل حتى يُسجل إصداره من جديد
+change the update track on that machine	غيّر مسار التحديث على ذلك الجهاز
+closed this	أغلق هذا
+no cookies	بلا كوكيز
+no permission	بلا صلاحية
+optional	اختياري
+or import a file	أو استورد ملفًا
+paired directly	مقترن مباشرة
+referenced this	أشار إلى هذا
+removed a label	أزال وسمًا
+renamed this	أعاد تسمية هذا
+reopened this	أعاد فتح هذا
+restarting	جارٍ إعادة التشغيل
+restarts after the servers	يُعاد تشغيله بعد الخوادم
+restarts last	يُعاد تشغيله أخيرًا
+runs a preview build	على إصدار تجريبي
+seconds, 10–3600	ثوانٍ، 10–3600
+still loading	ما زال يُحمّل
+template, optional	قالب، اختياري
+the sign-in page	صفحة الدخول
+turned off	متوقف
+unassigned someone	أزال مسؤولًا
+unavailable environment	جهاز غير متاح
+updating providers	جارٍ تحديث المزوّدين
+upload failed	لم ينجح الرفع
+used	مستخدم
+vs	مقابل
+waits for you to resume it	ينتظر أن تستأنفه
+waits for your approval	ينتظر موافقتك
+… columns	… أعمدة
