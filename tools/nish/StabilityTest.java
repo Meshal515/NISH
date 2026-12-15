@@ -217,7 +217,10 @@ public class StabilityTest {
      */
     private static void orphans() throws Exception {
         String mark = "nish-orphan-" + System.nanoTime();
-        Process p = new ProcessBuilder("bash", "-c", "(exec -a " + mark + " sleep 60) >/dev/null 2>&1 &").start();
+        // Alpine's multicall sleep exits immediately if exec -a changes its applet name.
+        // Mark the shell instead, with a bounded wait even if the test is interrupted.
+        Process p = new ProcessBuilder("bash", "-c", "(exec -a " + mark
+                + " bash -c 'for i in {1..60}; do sleep 1; done') >/dev/null 2>&1 &").start();
         p.waitFor(5, TimeUnit.SECONDS);
         Thread.sleep(300);
         int parent = pidOf(p);
