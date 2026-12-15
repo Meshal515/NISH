@@ -197,3 +197,719 @@ in {duration}	بعد {duration}
 {remaining}% left	باقي {remaining}%
 {label} · {count} left	{label} · باقي {count}
 {label}: {left}% left	{label}: باقي {left}%
+Tried to delegate {count} tasks	تعذّر تفويض مهمة | تعذّر تفويض مهمتين | تعذّر تفويض {count} مهام | تعذّر تفويض {count} مهمة
+Requested interrupts for {count} threads	تمت مقاطعة محادثة | تمت مقاطعة محادثتين | تمت مقاطعة {count} محادثات | تمت مقاطعة {count} محادثة
+Tried to interrupt {count} threads	تعذّرت مقاطعة محادثة | تعذّرت مقاطعة محادثتين | تعذّرت مقاطعة {count} محادثات | تعذّرت مقاطعة {count} محادثة
+Requested stops for {count} workflows	تم إيقاف سير عمل | تم إيقاف مساري عمل | تم إيقاف {count} مسارات عمل | تم إيقاف {count} مسار عمل
+Tried to stop {count} workflows	تعذّر إيقاف سير عمل | تعذّر إيقاف مساري عمل | تعذّر إيقاف {count} مسارات عمل | تعذّر إيقاف {count} مسار عمل
+Requested cancellation of {count} tasks	تم إلغاء مهمة | تم إلغاء مهمتين | تم إلغاء {count} مهام | تم إلغاء {count} مهمة
+Tried to cancel {count} tasks	تعذّر إلغاء مهمة | تعذّر إلغاء مهمتين | تعذّر إلغاء {count} مهام | تعذّر إلغاء {count} مهمة
+Scheduled {count} tasks	تمت جدولة مهمة | تمت جدولة مهمتين | تمت جدولة {count} مهام | تمت جدولة {count} مهمة
+Tried to schedule {count} tasks	تعذّرت جدولة مهمة | تعذّرت جدولة مهمتين | تعذّرت جدولة {count} مهام | تعذّرت جدولة {count} مهمة
+Updated {count} scheduled tasks	تم تحديث مهمة مجدولة | تم تحديث مهمتين مجدولتين | تم تحديث {count} مهام مجدولة | تم تحديث {count} مهمة مجدولة
+Tried to update {count} scheduled tasks	تعذّر تحديث مهمة مجدولة | تعذّر تحديث مهمتين مجدولتين | تعذّر تحديث {count} مهام مجدولة | تعذّر تحديث {count} مهمة مجدولة
+Requested deletion of {count} scheduled tasks	تم حذف مهمة مجدولة | تم حذف مهمتين مجدولتين | تم حذف {count} مهام مجدولة | تم حذف {count} مهمة مجدولة
+Tried to delete {count} scheduled tasks	تعذّر حذف مهمة مجدولة | تعذّر حذف مهمتين مجدولتين | تعذّر حذف {count} مهام مجدولة | تعذّر حذف {count} مهمة مجدولة
+Requested {count} thread forks	تم طلب تفريع محادثة | تم طلب تفريعين | تم طلب {count} تفريعات | تم طلب {count} تفريعًا
+Tried to request {count} thread forks	تعذّر طلب تفريع محادثة | تعذّر طلب تفريعين | تعذّر طلب {count} تفريعات | تعذّر طلب {count} تفريعًا
+Requested {count} context merges	تم طلب دمج سياق | تم طلب دمجين | تم طلب {count} عمليات دمج | تم طلب {count} عملية دمج
+Tried to request {count} context merges	تعذّر طلب دمج سياق | تعذّر طلب دمجين | تعذّر طلب {count} عمليات دمج | تعذّر طلب {count} عملية دمج
+Updated {count} threads	تم تحديث محادثة | تم تحديث محادثتين | تم تحديث {count} محادثات | تم تحديث {count} محادثة
+Tried to update {count} threads	تعذّر تحديث محادثة | تعذّر تحديث محادثتين | تعذّر تحديث {count} محادثات | تعذّر تحديث {count} محادثة
+Read {count} queued messages	تمت قراءة رسالة منتظرة | تمت قراءة رسالتين منتظرتين | تمت قراءة {count} رسائل منتظرة | تمت قراءة {count} رسالة منتظرة
+Tried to read {count} queued messages	تعذّرت قراءة رسالة منتظرة | تعذّرت قراءة رسالتين منتظرتين | تعذّرت قراءة {count} رسائل منتظرة | تعذّرت قراءة {count} رسالة منتظرة
+Edited {count} queued messages	تم تعديل رسالة منتظرة | تم تعديل رسالتين منتظرتين | تم تعديل {count} رسائل منتظرة | تم تعديل {count} رسالة منتظرة
+Tried to edit {count} queued messages	تعذّر تعديل رسالة منتظرة | تعذّر تعديل رسالتين منتظرتين | تعذّر تعديل {count} رسائل منتظرة | تعذّر تعديل {count} رسالة منتظرة
+Requested cancellation of {count} queued runs	تم إلغاء تشغيل منتظر | تم إلغاء تشغيلين منتظرين | تم إلغاء {count} تشغيلات منتظرة | تم إلغاء {count} تشغيلًا منتظرًا
+Tried to cancel {count} queued runs	تعذّر إلغاء تشغيل منتظر | تعذّر إلغاء تشغيلين منتظرين | تعذّر إلغاء {count} تشغيلات منتظرة | تعذّر إلغاء {count} تشغيلًا منتظرًا
+Reordered {count} queued runs	تمت إعادة ترتيب تشغيل منتظر | تمت إعادة ترتيب تشغيلين منتظرين | تمت إعادة ترتيب {count} تشغيلات منتظرة | تمت إعادة ترتيب {count} تشغيلًا منتظرًا
+Tried to reorder {count} queued runs	تعذّرت إعادة ترتيب تشغيل منتظر | تعذّرت إعادة ترتيب تشغيلين منتظرين | تعذّرت إعادة ترتيب {count} تشغيلات منتظرة | تعذّرت إعادة ترتيب {count} تشغيلًا منتظرًا
+Requested steering with {count} queued messages	تم التوجيه بـ رسالة منتظرة | تم التوجيه بـ رسالتين منتظرتين | تم التوجيه بـ {count} رسائل منتظرة | تم التوجيه بـ {count} رسالة منتظرة
+Tried to steer with {count} queued messages	تعذّر التوجيه بـ رسالة منتظرة | تعذّر التوجيه بـ رسالتين منتظرتين | تعذّر التوجيه بـ {count} رسائل منتظرة | تعذّر التوجيه بـ {count} رسالة منتظرة
+Read {count} pending question requests	تمت قراءة سؤال معلّق | تمت قراءة سؤالين معلّقين | تمت قراءة {count} أسئلة معلّقة | تمت قراءة {count} سؤالًا معلّقًا
+Tried to read {count} pending question requests	تعذّرت قراءة سؤال معلّق | تعذّرت قراءة سؤالين معلّقين | تعذّرت قراءة {count} أسئلة معلّقة | تعذّرت قراءة {count} سؤالًا معلّقًا
+Answered {count} pending question requests	تمت إجابة سؤال معلّق | تمت إجابة سؤالين معلّقين | تمت إجابة {count} أسئلة معلّقة | تمت إجابة {count} سؤالًا معلّقًا
+Tried to answer {count} pending question requests	تعذّرت إجابة سؤال معلّق | تعذّرت إجابة سؤالين معلّقين | تعذّرت إجابة {count} أسئلة معلّقة | تعذّرت إجابة {count} سؤالًا معلّقًا
+Asked for {count} secrets	تم طلب سر | تم طلب سرين | تم طلب {count} أسرار | تم طلب {count} سرًا
+Tried to ask for {count} secrets	تعذّر طلب سر | تعذّر طلب سرين | تعذّر طلب {count} أسرار | تعذّر طلب {count} سرًا
+Handed off to {count} worktrees	تم النقل إلى نسخة عمل | تم النقل إلى نسختي عمل | تم النقل إلى {count} نسخ عمل | تم النقل إلى {count} نسخة عمل
+Tried to hand off to {count} worktrees	تعذّر النقل إلى نسخة عمل | تعذّر النقل إلى نسختي عمل | تعذّر النقل إلى {count} نسخ عمل | تعذّر النقل إلى {count} نسخة عمل
+Read {count} projects	تمت قراءة مشروع | تمت قراءة مشروعين | تمت قراءة {count} مشاريع | تمت قراءة {count} مشروعًا
+Tried to read {count} projects	تعذّرت قراءة مشروع | تعذّرت قراءة مشروعين | تعذّرت قراءة {count} مشاريع | تعذّرت قراءة {count} مشروعًا
+Registered {count} projects	تم تسجيل مشروع | تم تسجيل مشروعين | تم تسجيل {count} مشاريع | تم تسجيل {count} مشروعًا
+Tried to register {count} projects	تعذّر تسجيل مشروع | تعذّر تسجيل مشروعين | تعذّر تسجيل {count} مشاريع | تعذّر تسجيل {count} مشروعًا
+Updated {count} projects	تم تحديث مشروع | تم تحديث مشروعين | تم تحديث {count} مشاريع | تم تحديث {count} مشروعًا
+Tried to update {count} projects	تعذّر تحديث مشروع | تعذّر تحديث مشروعين | تعذّر تحديث {count} مشاريع | تعذّر تحديث {count} مشروعًا
+Deleted {count} projects	تم حذف مشروع | تم حذف مشروعين | تم حذف {count} مشاريع | تم حذف {count} مشروعًا
+Tried to delete {count} projects	تعذّر حذف مشروع | تعذّر حذف مشروعين | تعذّر حذف {count} مشاريع | تعذّر حذف {count} مشروعًا
+Cloned {count} repositories	تم استنساخ مستودع | تم استنساخ مستودعين | تم استنساخ {count} مستودعات | تم استنساخ {count} مستودعًا
+Tried to clone {count} repositories	تعذّر استنساخ مستودع | تعذّر استنساخ مستودعين | تعذّر استنساخ {count} مستودعات | تعذّر استنساخ {count} مستودعًا
+Asked to link {count} environments	تم طلب ربط جهاز | تم طلب ربط جهازين | تم طلب ربط {count} أجهزة | تم طلب ربط {count} جهازًا
+Tried to ask to link {count} environments	تعذّر طلب ربط جهاز | تعذّر طلب ربط جهازين | تعذّر طلب ربط {count} أجهزة | تعذّر طلب ربط {count} جهازًا
+Forgot {count} linked environments	تم نسيان جهاز مرتبط | تم نسيان جهازين مرتبطين | تم نسيان {count} أجهزة مرتبطة | تم نسيان {count} جهازًا مرتبطًا
+Tried to forget {count} linked environments	تعذّر نسيان جهاز مرتبط | تعذّر نسيان جهازين مرتبطين | تعذّر نسيان {count} أجهزة مرتبطة | تعذّر نسيان {count} جهازًا مرتبطًا
+Prepared {count} attachment uploads	تم تجهيز رفع مرفق | تم تجهيز رفع مرفقين | تم تجهيز {count} مرفقات | تم تجهيز {count} مرفقًا
+Tried to prepare {count} attachment uploads	تعذّر تجهيز رفع مرفق | تعذّر تجهيز رفع مرفقين | تعذّر تجهيز {count} مرفقات | تعذّر تجهيز {count} مرفقًا
+Discarded {count} pending attachments	تم تجاهل مرفق معلّق | تم تجاهل مرفقين معلّقين | تم تجاهل {count} مرفقات معلّقة | تم تجاهل {count} مرفقًا معلّقًا
+Tried to discard {count} pending attachments	تعذّر تجاهل مرفق معلّق | تعذّر تجاهل مرفقين معلّقين | تعذّر تجاهل {count} مرفقات معلّقة | تعذّر تجاهل {count} مرفقًا معلّقًا
+Watching {count} pull requests	تمت متابعة PR واحد | تمت متابعة طلبي PR | تمت متابعة {count} طلبات PR | تمت متابعة {count} طلب PR
+Tried to watch {count} pull requests	تعذّرت متابعة PR واحد | تعذّرت متابعة طلبي PR | تعذّرت متابعة {count} طلبات PR | تعذّرت متابعة {count} طلب PR
+Stopped watching {count} pull requests	تم إيقاف متابعة PR واحد | تم إيقاف متابعة طلبي PR | تم إيقاف متابعة {count} طلبات PR | تم إيقاف متابعة {count} طلب PR
+Tried to stop watching {count} pull requests	تعذّر إيقاف متابعة PR واحد | تعذّر إيقاف متابعة طلبي PR | تعذّر إيقاف متابعة {count} طلبات PR | تعذّر إيقاف متابعة {count} طلب PR
+Read {count} review guides	تمت قراءة دليل مراجعة | تمت قراءة دليلي مراجعة | تمت قراءة {count} أدلة مراجعة | تمت قراءة {count} دليل مراجعة
+Tried to read {count} review guides	تعذّرت قراءة دليل مراجعة | تعذّرت قراءة دليلي مراجعة | تعذّرت قراءة {count} أدلة مراجعة | تعذّرت قراءة {count} دليل مراجعة
+Read {count} issues	تمت قراءة مهمة | تمت قراءة مهمتين | تمت قراءة {count} مهام | تمت قراءة {count} مهمة
+Tried to read {count} issues	تعذّرت قراءة مهمة | تعذّرت قراءة مهمتين | تعذّرت قراءة {count} مهام | تعذّرت قراءة {count} مهمة
+Filed {count} issues	تم إنشاء مهمة | تم إنشاء مهمتين | تم إنشاء {count} مهام | تم إنشاء {count} مهمة
+Tried to file {count} issues	تعذّر إنشاء مهمة | تعذّر إنشاء مهمتين | تعذّر إنشاء {count} مهام | تعذّر إنشاء {count} مهمة
+Commented on {count} issues	تم التعليق على مهمة | تم التعليق على مهمتين | تم التعليق على {count} مهام | تم التعليق على {count} مهمة
+Tried to comment on {count} issues	تعذّر التعليق على مهمة | تعذّر التعليق على مهمتين | تعذّر التعليق على {count} مهام | تعذّر التعليق على {count} مهمة
+Changed the state of {count} issues	تم تغيير حالة مهمة | تم تغيير حالة مهمتين | تم تغيير حالة {count} مهام | تم تغيير حالة {count} مهمة
+Tried to change the state of {count} issues	تعذّر تغيير حالة مهمة | تعذّر تغيير حالة مهمتين | تعذّر تغيير حالة {count} مهام | تعذّر تغيير حالة {count} مهمة
+Linked {count} issues	تم ربط مهمة | تم ربط مهمتين | تم ربط {count} مهام | تم ربط {count} مهمة
+Tried to link {count} issues	تعذّر ربط مهمة | تعذّر ربط مهمتين | تعذّر ربط {count} مهام | تعذّر ربط {count} مهمة
+Unlinked {count} issues	تم فك ربط مهمة | تم فك ربط مهمتين | تم فك ربط {count} مهام | تم فك ربط {count} مهمة
+Tried to unlink {count} issues	تعذّر فك ربط مهمة | تعذّر فك ربط مهمتين | تعذّر فك ربط {count} مهام | تعذّر فك ربط {count} مهمة
+Previewed {count} HTML pages	تمت معاينة صفحة HTML | تمت معاينة صفحتي HTML | تمت معاينة {count} صفحات HTML | تمت معاينة {count} صفحة HTML
+Tried to preview {count} HTML pages	تعذّرت معاينة صفحة HTML | تعذّرت معاينة صفحتي HTML | تعذّرت معاينة {count} صفحات HTML | تعذّرت معاينة {count} صفحة HTML
+Rendered {count} HTML pages	تم عرض صفحة HTML | تم عرض صفحتي HTML | تم عرض {count} صفحات HTML | تم عرض {count} صفحة HTML
+Tried to render {count} HTML pages	تعذّر عرض صفحة HTML | تعذّر عرض صفحتي HTML | تعذّر عرض {count} صفحات HTML | تعذّر عرض {count} صفحة HTML
+Tried to send {count} messages	تعذّر إرسال رسالة | تعذّر إرسال رسالتين | تعذّر إرسال {count} رسائل | تعذّر إرسال {count} رسالة
+Set up {count} MCP servers	تم إعداد خادم MCP | تم إعداد خادمي MCP | تم إعداد {count} خوادم MCP | تم إعداد {count} خادم MCP
+Tried to set up {count} MCP servers	تعذّر إعداد خادم MCP | تعذّر إعداد خادمي MCP | تعذّر إعداد {count} خوادم MCP | تعذّر إعداد {count} خادم MCP
+Removed {count} MCP servers	تم حذف خادم MCP | تم حذف خادمي MCP | تم حذف {count} خوادم MCP | تم حذف {count} خادم MCP
+Tried to remove {count} MCP servers	تعذّر حذف خادم MCP | تعذّر حذف خادمي MCP | تعذّر حذف {count} خوادم MCP | تعذّر حذف {count} خادم MCP
+Read {count} threads	تمت قراءة محادثة | تمت قراءة محادثتين | تمت قراءة {count} محادثات | تمت قراءة {count} محادثة
+Tried to read {count} threads	تعذّرت قراءة محادثة | تعذّرت قراءة محادثتين | تعذّرت قراءة {count} محادثات | تعذّرت قراءة {count} محادثة
+Waited on {count} threads	تم انتظار محادثة | تم انتظار محادثتين | تم انتظار {count} محادثات | تم انتظار {count} محادثة
+Tried to wait on {count} threads	تعذّر انتظار محادثة | تعذّر انتظار محادثتين | تعذّر انتظار {count} محادثات | تعذّر انتظار {count} محادثة
+Linked {count} pull requests	تم ربط PR واحد | تم ربط طلبي PR | تم ربط {count} طلبات PR | تم ربط {count} طلب PR
+Tried to link {count} pull requests	تعذّر ربط PR واحد | تعذّر ربط طلبي PR | تعذّر ربط {count} طلبات PR | تعذّر ربط {count} طلب PR
+Unlinked {count} pull requests	تم فك ربط PR واحد | تم فك ربط طلبي PR | تم فك ربط {count} طلبات PR | تم فك ربط {count} طلب PR
+Tried to unlink {count} pull requests	تعذّر فك ربط PR واحد | تعذّر فك ربط طلبي PR | تعذّر فك ربط {count} طلبات PR | تعذّر فك ربط {count} طلب PR
+Read {count} pull requests	تمت قراءة PR واحد | تمت قراءة طلبي PR | تمت قراءة {count} طلبات PR | تمت قراءة {count} طلب PR
+Tried to read {count} pull requests	تعذّرت قراءة PR واحد | تعذّرت قراءة طلبي PR | تعذّرت قراءة {count} طلبات PR | تعذّرت قراءة {count} طلب PR
+Opened {count} pull requests	تم فتح PR واحد | تم فتح طلبي PR | تم فتح {count} طلبات PR | تم فتح {count} طلب PR
+Tried to open {count} pull requests	تعذّر فتح PR واحد | تعذّر فتح طلبي PR | تعذّر فتح {count} طلبات PR | تعذّر فتح {count} طلب PR
+Updated {count} pull requests	تم تحديث PR واحد | تم تحديث طلبي PR | تم تحديث {count} طلبات PR | تم تحديث {count} طلب PR
+Tried to update {count} pull requests	تعذّر تحديث PR واحد | تعذّر تحديث طلبي PR | تعذّر تحديث {count} طلبات PR | تعذّر تحديث {count} طلب PR
+Merged {count} pull requests	تم دمج PR واحد | تم دمج طلبي PR | تم دمج {count} طلبات PR | تم دمج {count} طلب PR
+Tried to merge {count} pull requests	تعذّر دمج PR واحد | تعذّر دمج طلبي PR | تعذّر دمج {count} طلبات PR | تعذّر دمج {count} طلب PR
+Reviewed {count} pull requests	تمت مراجعة PR واحد | تمت مراجعة طلبي PR | تمت مراجعة {count} طلبات PR | تمت مراجعة {count} طلب PR
+Tried to review {count} pull requests	تعذّرت مراجعة PR واحد | تعذّرت مراجعة طلبي PR | تعذّرت مراجعة {count} طلبات PR | تعذّرت مراجعة {count} طلب PR
+Found {count} open pull requests	وجد PR واحد | وجد طلبي PR | وجد {count} طلبات PR | وجد {count} طلب PR
+Queued {count} pull requests to merge	تمت جدولة دمج PR واحد | تمت جدولة دمج طلبي PR | تمت جدولة دمج {count} طلبات PR | تمت جدولة دمج {count} طلب PR
+Listed issues {count} times	تم عرض المهام | تم عرض المهام مرتين | تم عرض المهام {count} مرات | تم عرض المهام {count} مرة
+Tried to list issues {count} times	تعذّر عرض المهام | تعذّر عرض المهام مرتين | تعذّر عرض المهام {count} مرات | تعذّر عرض المهام {count} مرة
+Checked linked issues {count} times	تم فحص المهام المرتبطة | تم فحص المهام المرتبطة مرتين | تم فحص المهام المرتبطة {count} مرات | تم فحص المهام المرتبطة {count} مرة
+Tried to check linked issues {count} times	تعذّر فحص المهام المرتبطة | تعذّر فحص المهام المرتبطة مرتين | تعذّر فحص المهام المرتبطة {count} مرات | تعذّر فحص المهام المرتبطة {count} مرة
+Listed threads {count} times	تم عرض المحادثات | تم عرض المحادثات مرتين | تم عرض المحادثات {count} مرات | تم عرض المحادثات {count} مرة
+Tried to list threads {count} times	تعذّر عرض المحادثات | تعذّر عرض المحادثات مرتين | تعذّر عرض المحادثات {count} مرات | تعذّر عرض المحادثات {count} مرة
+Checked task status {count} times	تم فحص حالة المهمة | تم فحص حالة المهمة مرتين | تم فحص حالة المهمة {count} مرات | تم فحص حالة المهمة {count} مرة
+Tried to check task status {count} times	تعذّر فحص حالة المهمة | تعذّر فحص حالة المهمة مرتين | تعذّر فحص حالة المهمة {count} مرات | تعذّر فحص حالة المهمة {count} مرة
+Updated background waits {count} times	تم تحديث الانتظار | تم تحديث الانتظار مرتين | تم تحديث الانتظار {count} مرات | تم تحديث الانتظار {count} مرة
+Tried to update background waits {count} times	تعذّر تحديث الانتظار | تعذّر تحديث الانتظار مرتين | تعذّر تحديث الانتظار {count} مرات | تعذّر تحديث الانتظار {count} مرة
+Listed scheduled tasks {count} times	تم عرض المهام المجدولة | تم عرض المهام المجدولة مرتين | تم عرض المهام المجدولة {count} مرات | تم عرض المهام المجدولة {count} مرة
+Tried to list scheduled tasks {count} times	تعذّر عرض المهام المجدولة | تعذّر عرض المهام المجدولة مرتين | تعذّر عرض المهام المجدولة {count} مرات | تعذّر عرض المهام المجدولة {count} مرة
+Checked thread configuration {count} times	تم فحص إعداد المحادثة | تم فحص إعداد المحادثة مرتين | تم فحص إعداد المحادثة {count} مرات | تم فحص إعداد المحادثة {count} مرة
+Tried to check thread configuration {count} times	تعذّر فحص إعداد المحادثة | تعذّر فحص إعداد المحادثة مرتين | تعذّر فحص إعداد المحادثة {count} مرات | تعذّر فحص إعداد المحادثة {count} مرة
+Set thread model {count} times	تم تحديد نموذج المحادثة | تم تحديد نموذج المحادثة مرتين | تم تحديد نموذج المحادثة {count} مرات | تم تحديد نموذج المحادثة {count} مرة
+Tried to set thread model {count} times	تعذّر تحديد نموذج المحادثة | تعذّر تحديد نموذج المحادثة مرتين | تعذّر تحديد نموذج المحادثة {count} مرات | تعذّر تحديد نموذج المحادثة {count} مرة
+Tried to search threads {count} times	تعذّر البحث في المحادثات | تعذّر البحث في المحادثات مرتين | تعذّر البحث في المحادثات {count} مرات | تعذّر البحث في المحادثات {count} مرة
+Checked thread transfers {count} times	تم فحص نقل المحادثات | تم فحص نقل المحادثات مرتين | تم فحص نقل المحادثات {count} مرات | تم فحص نقل المحادثات {count} مرة
+Tried to check thread transfers {count} times	تعذّر فحص نقل المحادثات | تعذّر فحص نقل المحادثات مرتين | تعذّر فحص نقل المحادثات {count} مرات | تعذّر فحص نقل المحادثات {count} مرة
+Organized threads {count} times	تم ترتيب المحادثات | تم ترتيب المحادثات مرتين | تم ترتيب المحادثات {count} مرات | تم ترتيب المحادثات {count} مرة
+Tried to organize threads {count} times	تعذّر ترتيب المحادثات | تعذّر ترتيب المحادثات مرتين | تعذّر ترتيب المحادثات {count} مرات | تعذّر ترتيب المحادثات {count} مرة
+Listed queued messages {count} times	تم عرض الرسائل المنتظرة | تم عرض الرسائل المنتظرة مرتين | تم عرض الرسائل المنتظرة {count} مرات | تم عرض الرسائل المنتظرة {count} مرة
+Tried to list queued messages {count} times	تعذّر عرض الرسائل المنتظرة | تعذّر عرض الرسائل المنتظرة مرتين | تعذّر عرض الرسائل المنتظرة {count} مرات | تعذّر عرض الرسائل المنتظرة {count} مرة
+Listed pending questions {count} times	تم عرض الأسئلة المعلّقة | تم عرض الأسئلة المعلّقة مرتين | تم عرض الأسئلة المعلّقة {count} مرات | تم عرض الأسئلة المعلّقة {count} مرة
+Tried to list pending questions {count} times	تعذّر عرض الأسئلة المعلّقة | تعذّر عرض الأسئلة المعلّقة مرتين | تعذّر عرض الأسئلة المعلّقة {count} مرات | تعذّر عرض الأسئلة المعلّقة {count} مرة
+Listed workspace branches {count} times	تم عرض الفروع | تم عرض الفروع مرتين | تم عرض الفروع {count} مرات | تم عرض الفروع {count} مرة
+Tried to list workspace branches {count} times	تعذّر عرض الفروع | تعذّر عرض الفروع مرتين | تعذّر عرض الفروع {count} مرات | تعذّر عرض الفروع {count} مرة
+Checked worktree status {count} times	تم فحص نسخة العمل | تم فحص نسخة العمل مرتين | تم فحص نسخة العمل {count} مرات | تم فحص نسخة العمل {count} مرة
+Tried to check worktree status {count} times	تعذّر فحص نسخة العمل | تعذّر فحص نسخة العمل مرتين | تعذّر فحص نسخة العمل {count} مرات | تعذّر فحص نسخة العمل {count} مرة
+Listed projects {count} times	تم عرض المشاريع | تم عرض المشاريع مرتين | تم عرض المشاريع {count} مرات | تم عرض المشاريع {count} مرة
+Tried to list projects {count} times	تعذّر عرض المشاريع | تعذّر عرض المشاريع مرتين | تعذّر عرض المشاريع {count} مرات | تعذّر عرض المشاريع {count} مرة
+Checked environment preferences {count} times	تم فحص إعدادات الجهاز | تم فحص إعدادات الجهاز مرتين | تم فحص إعدادات الجهاز {count} مرات | تم فحص إعدادات الجهاز {count} مرة
+Tried to check environment preferences {count} times	تعذّر فحص إعدادات الجهاز | تعذّر فحص إعدادات الجهاز مرتين | تعذّر فحص إعدادات الجهاز {count} مرات | تعذّر فحص إعدادات الجهاز {count} مرة
+Updated environment preferences {count} times	تم تحديث إعدادات الجهاز | تم تحديث إعدادات الجهاز مرتين | تم تحديث إعدادات الجهاز {count} مرات | تم تحديث إعدادات الجهاز {count} مرة
+Tried to update environment preferences {count} times	تعذّر تحديث إعدادات الجهاز | تعذّر تحديث إعدادات الجهاز مرتين | تعذّر تحديث إعدادات الجهاز {count} مرات | تعذّر تحديث إعدادات الجهاز {count} مرة
+Checked themes {count} times	تم فحص المظاهر | تم فحص المظاهر مرتين | تم فحص المظاهر {count} مرات | تم فحص المظاهر {count} مرة
+Tried to check themes {count} times	تعذّر فحص المظاهر | تعذّر فحص المظاهر مرتين | تعذّر فحص المظاهر {count} مرات | تعذّر فحص المظاهر {count} مرة
+Set the theme {count} times	تم تغيير المظهر | تم تغيير المظهر مرتين | تم تغيير المظهر {count} مرات | تم تغيير المظهر {count} مرة
+Tried to set the theme {count} times	تعذّر تغيير المظهر | تعذّر تغيير المظهر مرتين | تعذّر تغيير المظهر {count} مرات | تعذّر تغيير المظهر {count} مرة
+Checked MCP servers {count} times	تم فحص خوادم MCP | تم فحص خوادم MCP مرتين | تم فحص خوادم MCP {count} مرات | تم فحص خوادم MCP {count} مرة
+Tried to check MCP servers {count} times	تعذّر فحص خوادم MCP | تعذّر فحص خوادم MCP مرتين | تعذّر فحص خوادم MCP {count} مرات | تعذّر فحص خوادم MCP {count} مرة
+Listed linked environments {count} times	تم عرض الأجهزة المرتبطة | تم عرض الأجهزة المرتبطة مرتين | تم عرض الأجهزة المرتبطة {count} مرات | تم عرض الأجهزة المرتبطة {count} مرة
+Tried to list linked environments {count} times	تعذّر عرض الأجهزة المرتبطة | تعذّر عرض الأجهزة المرتبطة مرتين | تعذّر عرض الأجهزة المرتبطة {count} مرات | تعذّر عرض الأجهزة المرتبطة {count} مرة
+Used browser {count} times	تم استخدام المتصفح | تم استخدام المتصفح مرتين | تم استخدام المتصفح {count} مرات | تم استخدام المتصفح {count} مرة
+Tried to use browser {count} times	تعذّر استخدام المتصفح | تعذّر استخدام المتصفح مرتين | تعذّر استخدام المتصفح {count} مرات | تعذّر استخدام المتصفح {count} مرة
+Used device controls {count} times	تم التحكم بالجهاز | تم التحكم بالجهاز مرتين | تم التحكم بالجهاز {count} مرات | تم التحكم بالجهاز {count} مرة
+Tried to use device controls {count} times	تعذّر التحكم بالجهاز | تعذّر التحكم بالجهاز مرتين | تعذّر التحكم بالجهاز {count} مرات | تعذّر التحكم بالجهاز {count} مرة
+Read threads {count} times	تمت قراءة المحادثات | تمت قراءة المحادثات مرتين | تمت قراءة المحادثات {count} مرات | تمت قراءة المحادثات {count} مرة
+Tried to read threads {count} times	تعذّرت قراءة المحادثات | تعذّرت قراءة المحادثات مرتين | تعذّرت قراءة المحادثات {count} مرات | تعذّرت قراءة المحادثات {count} مرة
+Waited on threads {count} times	تم انتظار المحادثات | تم انتظار المحادثات مرتين | تم انتظار المحادثات {count} مرات | تم انتظار المحادثات {count} مرة
+Tried to wait on threads {count} times	تعذّر انتظار المحادثات | تعذّر انتظار المحادثات مرتين | تعذّر انتظار المحادثات {count} مرات | تعذّر انتظار المحادثات {count} مرة
+Sent attachments {count} times	تم إرسال المرفقات | تم إرسال المرفقات مرتين | تم إرسال المرفقات {count} مرات | تم إرسال المرفقات {count} مرة
+Tried to send attachments {count} times	تعذّر إرسال المرفقات | تعذّر إرسال المرفقات مرتين | تعذّر إرسال المرفقات {count} مرات | تعذّر إرسال المرفقات {count} مرة
+Checked linked pull requests {count} times	تم فحص طلبات الدمج المرتبطة | تم فحص طلبات الدمج المرتبطة مرتين | تم فحص طلبات الدمج المرتبطة {count} مرات | تم فحص طلبات الدمج المرتبطة {count} مرة
+Tried to check linked pull requests {count} times	تعذّر فحص طلبات الدمج المرتبطة | تعذّر فحص طلبات الدمج المرتبطة مرتين | تعذّر فحص طلبات الدمج المرتبطة {count} مرات | تعذّر فحص طلبات الدمج المرتبطة {count} مرة
+Started writing review guides {count} times	تم بدء كتابة أدلة المراجعة | تم بدء كتابة أدلة المراجعة مرتين | تم بدء كتابة أدلة المراجعة {count} مرات | تم بدء كتابة أدلة المراجعة {count} مرة
+Tried to start writing review guides {count} times	تعذّر بدء كتابة أدلة المراجعة | تعذّر بدء كتابة أدلة المراجعة مرتين | تعذّر بدء كتابة أدلة المراجعة {count} مرات | تعذّر بدء كتابة أدلة المراجعة {count} مرة
+Listed pull requests {count} times	تم عرض طلبات الدمج | تم عرض طلبات الدمج مرتين | تم عرض طلبات الدمج {count} مرات | تم عرض طلبات الدمج {count} مرة
+Tried to list pull requests {count} times	تعذّر عرض طلبات الدمج | تعذّر عرض طلبات الدمج مرتين | تعذّر عرض طلبات الدمج {count} مرات | تعذّر عرض طلبات الدمج {count} مرة
+Searched pull requests {count} times	تم البحث في طلبات الدمج | تم البحث في طلبات الدمج مرتين | تم البحث في طلبات الدمج {count} مرات | تم البحث في طلبات الدمج {count} مرة
+Tried to search pull requests {count} times	تعذّر البحث في طلبات الدمج | تعذّر البحث في طلبات الدمج مرتين | تعذّر البحث في طلبات الدمج {count} مرات | تعذّر البحث في طلبات الدمج {count} مرة
+Responded on pull requests {count} times	تم الرد على طلبات الدمج | تم الرد على طلبات الدمج مرتين | تم الرد على طلبات الدمج {count} مرات | تم الرد على طلبات الدمج {count} مرة
+Tried to respond on pull requests {count} times	تعذّر الرد على طلبات الدمج | تعذّر الرد على طلبات الدمج مرتين | تعذّر الرد على طلبات الدمج {count} مرات | تعذّر الرد على طلبات الدمج {count} مرة
+Read CI logs {count} times	تمت قراءة سجلات الفحوص | تمت قراءة سجلات الفحوص مرتين | تمت قراءة سجلات الفحوص {count} مرات | تمت قراءة سجلات الفحوص {count} مرة
+Tried to read CI logs {count} times	تعذّرت قراءة سجلات الفحوص | تعذّرت قراءة سجلات الفحوص مرتين | تعذّرت قراءة سجلات الفحوص {count} مرات | تعذّرت قراءة سجلات الفحوص {count} مرة
+Re-ran CI {count} times	تمت إعادة الفحوص | تمت إعادة الفحوص مرتين | تمت إعادة الفحوص {count} مرات | تمت إعادة الفحوص {count} مرة
+Tried to re-run CI {count} times	تعذّرت إعادة الفحوص | تعذّرت إعادة الفحوص مرتين | تعذّرت إعادة الفحوص {count} مرات | تعذّرت إعادة الفحوص {count} مرة
+Checked orchestration capabilities {count} times	تم فحص الإمكانات | تم فحص الإمكانات مرتين | تم فحص الإمكانات {count} مرات | تم فحص الإمكانات {count} مرة
+Tried to check orchestration capabilities {count} times	تعذّر فحص الإمكانات | تعذّر فحص الإمكانات مرتين | تعذّر فحص الإمكانات {count} مرات | تعذّر فحص الإمكانات {count} مرة
+{count} agents	وكيل واحد | وكيلان | {count} وكلاء | {count} وكيلًا
+{count} subagents	وكيل فرعي | وكيلان فرعيان | {count} وكلاء فرعيين | {count} وكيلًا فرعيًا
+{count} commands	أمر واحد | أمران | {count} أوامر | {count} أمرًا
+{count} monitors	مراقب واحد | مراقبان | {count} مراقبين | {count} مراقبًا
+{count} background tasks	مهمة في الخلفية | مهمتان في الخلفية | {count} مهام في الخلفية | {count} مهمة في الخلفية
+{count} checks	فحص واحد | فحصان | {count} فحوص | {count} فحصًا
+{count} repositories	مستودع واحد | مستودعان | {count} مستودعات | {count} مستودعًا
+{count} agents done	انتهى وكيل | انتهى وكيلان | {count} وكلاء انتهوا | {count} وكيلًا انتهوا
+{count} changed files	ملف تغيّر | ملفان تغيّرا | {count} ملفات تغيّرت | {count} ملفًا تغيّر
+{count} others	شخص آخر | شخصان آخران | {count} آخرين | {count} آخرين
+{count} people	شخص واحد | شخصان | {count} أشخاص | {count} شخصًا
++ {count} files	+ ملف | + ملفان | {count} ملفات أخرى | {count} ملفًا آخر
+{count} providers updated	حُدّث مزوّد | حُدّث مزوّدان | {count} مزوّدين حُدّثوا | {count} مزوّدًا حُدّث
+{count} runs under way	تشغيل جارٍ | تشغيلان جاريان | {count} تشغيلات جارية | {count} تشغيلًا جاريًا
+{count} reset credits banked	رصيد تجديد واحد | رصيدا تجديد | {count} أرصدة تجديد | {count} رصيد تجديد
+Waiting on {count} subagents	ينتظر وكيلًا فرعيًا | ينتظر وكيلين فرعيين | ينتظر {count} وكلاء فرعيين | ينتظر {count} وكيلًا فرعيًا
+Used {count} tools	استخدم أداة | استخدم أداتين | استخدم {count} أدوات | استخدم {count} أداة
+Used {names} integrations	استخدم {names}
+Updating {count} providers	جارٍ تحديث مزوّد | جارٍ تحديث مزوّدين | جارٍ تحديث {count} مزوّدين | جارٍ تحديث {count} مزوّدًا
+Updating {count} providers…	جارٍ تحديث مزوّد… | جارٍ تحديث مزوّدين… | جارٍ تحديث {count} مزوّدين… | جارٍ تحديث {count} مزوّدًا…
+Updating {count} environments…	جارٍ تحديث جهاز… | جارٍ تحديث جهازين… | جارٍ تحديث {count} أجهزة… | جارٍ تحديث {count} جهازًا…
+Reconnecting {count} environments	جارٍ إعادة الاتصال بجهاز | جارٍ إعادة الاتصال بجهازين | جارٍ إعادة الاتصال بـ{count} أجهزة | جارٍ إعادة الاتصال بـ{count} جهازًا
+Show {count} hidden test files	أظهر ملف اختبار مخفيًا | أظهر ملفي اختبار مخفيين | أظهر {count} ملفات اختبار مخفية | أظهر {count} ملف اختبار مخفيًا
+{count} test files hidden	ملف اختبار مخفي | ملفا اختبار مخفيان | {count} ملفات اختبار مخفية | {count} ملف اختبار مخفيًا
+Showing latest {count} commits	آخر حفظ | آخر حفظين | آخر {count} عمليات حفظ | آخر {count} عملية حفظ
+Showing the first {count} files. Search to find the rest.	يظهر أول {count} ملف. ابحث للوصول إلى الباقي.
+Showing the first {count} files.	يظهر أول {count} ملف.
+This removes {count} grouped project entries.	يحذف مشروعًا من المجموعة. | يحذف مشروعين من المجموعة. | يحذف {count} مشاريع من المجموعة. | يحذف {count} مشروعًا من المجموعة.
+Remove checkout "{label}" and delete its {count} threads?	تحذف النسخة "{label}" ومحادثتها؟ | تحذف النسخة "{label}" ومحادثتيها؟ | تحذف النسخة "{label}" ومحادثاتها الـ{count}؟ | تحذف النسخة "{label}" ومحادثاتها الـ{count}؟
+Remove project "{label}" and delete its {count} threads?	تحذف المشروع "{label}" ومحادثته؟ | تحذف المشروع "{label}" ومحادثتيه؟ | تحذف المشروع "{label}" ومحادثاته الـ{count}؟ | تحذف المشروع "{label}" ومحادثاته الـ{count}؟
+Connected as {account} · {count} projects linked	متصل باسم {account} · مشروع واحد مرتبط | متصل باسم {account} · مشروعان مرتبطان | متصل باسم {account} · {count} مشاريع مرتبطة | متصل باسم {account} · {count} مشروعًا مرتبطًا
+Close {count} browsers while the agent is using them?	تغلق المتصفح والوكيل يستخدمه؟ | تغلق متصفحين والوكيل يستخدمهما؟ | تغلق {count} متصفحات والوكيل يستخدمها؟ | تغلق {count} متصفحًا والوكيل يستخدمها؟
+{count} provider updates failed	تعذّر تحديث مزوّد | تعذّر تحديث مزوّدين | تعذّر تحديث {count} مزوّدين | تعذّر تحديث {count} مزوّدًا
+{count} providers still need updates	مزوّد يحتاج تحديثًا | مزوّدان يحتاجان تحديثًا | {count} مزوّدين يحتاجون تحديثًا | {count} مزوّدًا يحتاجون تحديثًا
+{failed} of {total} provider updates failed	تعذّر {failed} من {total} تحديثات
+Usage limit reached after {progress} retries	وصلت إلى الحد بعد {progress} محاولات
+{count} banked	المخزون: {count}
+{count} banked · expires in {expires}	المخزون: {count} · ينتهي بعد {expires}
+{count} reset credits banked · next expires in {expires}	أرصدة التجديد: {count} · أقربها ينتهي بعد {expires}
+{label} · {count} left · expires in {expires}	{label} · المتبقي {count} · ينتهي بعد {expires}
+{count} working	{count} يعمل
+{count} done	{count} انتهى
+{count} failed	{count} فشل
+{count} stopped	{count} توقف
+{count} idle	{count} خامل
+{live} of {total} agents working	{live} من {total} وكلاء يعملون
+{count}s	{count} ث
+{size} KB	{size} ك.ب
+{size} MB	{size} م.ب
+{count} MB	{count} م.ب
+{count} KB	{count} ك.ب
+{count} bytes	{count} بايت
+{label} in {elapsed}	{label} خلال {elapsed}
+{items} and {last}	{items} و{last}
+{first}, and {last}	{first}، و{last}
+{first}, {rest}	{first}، {rest}
+Waiting · {label}	ينتظر · {label}
+Running · {label}	يعمل · {label}
+Waiting on {groups}	ينتظر {groups}
+{used} tokens	{used} رمز
+{used} / {budget} tokens	{used} / {budget} رمز
+Loading {provider} hooks	جارٍ تحميل إضافات {provider}
+Running {hook}...	جارٍ تشغيل {hook}…
+Updating {provider}…	جارٍ تحديث {provider}…
+Updating {provider}	جارٍ تحديث {provider}
+Updating {environment}…	جارٍ تحديث {environment}…
+{path} +{count} more	{path} و{count} أخرى
+Link {target}	اربط {target}
+{completed}/{total} completed	اكتمل {completed} من {total}
+Skill: {name}	مهارة: {name}
+{hour} today	{hour} اليوم
+{hour} yesterday	{hour} أمس
+{provider} on {environment}	{provider} على {environment}
+↻ {duration}	يتجدد بعد {duration}
+resets in {duration}	يتجدد بعد {duration}
+Open in {editor}	افتح في {editor}
+Could not open in {editor}	تعذّر الفتح في {editor}
+{time}, {date}	{time}، {date}
+Downloaded {fileName}	نُزّل {fileName}
+{url} failed	تعذّر {url}
+Folder on {machine}	مجلد على {machine}
+{selected} of {total}	{selected} من {total}
+({selected} of {total})	({selected} من {total})
+Clone to {machine}	استنسخ إلى {machine}
+Toggle main sidebar ({shortcut})	إظهار القائمة أو إخفاؤها
+Previous worktree ({branch})	نسخة العمل السابقة ({branch})
+Repositories start from {branch} where they have it	تبدأ المستودعات من {branch} إن وُجد
+Showing {shown} of {total} refs	يظهر {shown} من {total}
+{name} template	قالب {name}
+The file was not found on {machine} at {path}.	الملف غير موجود على {machine} في {path}.
+Could not restore attachment: {name}	تعذّر استرجاع المرفق: {name}
+{reason} Start a new thread to use this model.	{reason} ابدأ محادثة جديدة لاستخدام هذا النموذج.
+Review: {label}	مراجعة: {label}
+Could not download {name}	تعذّر تنزيل {name}
+Enter {source} repository ({hint})	اكتب مستودع {source} ({hint})
+{source} repository	مستودع {source}
+Clone {source} {hint}	استنسخ {source} {hint}
+{environment} is not connected.	{environment} غير متصل.
+{host} is not connected.	{host} غير متصل.
+Create private repository on {host}	أنشئ مستودعًا خاصًا على {host}
+Your {host} account	حسابك في {host}
+Create ({shortcut})	إنشاء
+{action} (Enter)	{action}
+{action} ({shortcut})	{action}
+Creates {path}	ينشئ {path}
+Creates {path} on {environment}	ينشئ {path} على {environment}
+Goes in {root}	يُحفظ في {root}
+Goes in {root} on {environment}	يُحفظ في {root} على {environment}
+{label} (Local)	{label} (محلي)
+Port {port} on {environment}	المنفذ {port} على {environment}
+Preview {path}	معاينة {path}
+Expand {path}	افتح {path}
+Collapse {path}	اطوِ {path}
+Turn {count}	الرد {count}
+Diff scope: {scope}	نطاق التغييرات: {scope}
+Open commit {sha}	افتح الحفظ {sha}
+Repository: {name}	المستودع: {name}
+Comparing {head} against {base}	مقارنة {head} مع {base}
+Change comparison target. Currently {base}	غيّر فرع المقارنة. الآن {base}
+Use remote version of {ref}	استخدم النسخة البعيدة من {ref}
+{section} files	ملفات {section}
+View {shortLabel}	عرض {shortLabel}
+Create {shortLabel}	إنشاء {shortLabel}
+Commit, push & {shortLabel}	حفظ ورفع و{shortLabel}
+Commit, push & create {shortLabel}	حفظ ورفع وإنشاء {shortLabel}
+Push & create {shortLabel}	رفع وإنشاء {shortLabel}
+View {shortLabel} is currently unavailable.	عرض {shortLabel} غير متاح الآن.
+Create {shortLabel} is currently unavailable.	إنشاء {shortLabel} غير متاح الآن.
+Commit, push & create {shortLabel} from default branch?	تحفظ وترفع وتنشئ {shortLabel} من الفرع الرئيسي؟
+Push & create {shortLabel} from default branch?	ترفع وتنشئ {shortLabel} من الفرع الرئيسي؟
+This action will commit and push changes on "{branch}". You can continue on this branch or create a feature branch and run the same action there.	سيحفظ التغييرات ويرفعها على "{branch}". أكمل عليه، أو أنشئ فرعًا جديدًا ونفّذ عليه.
+This action will push local commits on "{branch}". You can continue on this branch or create a feature branch and run the same action there.	سيرفع الحفظ المحلي على "{branch}". أكمل عليه، أو أنشئ فرعًا جديدًا ونفّذ عليه.
+This action will commit and push changes on "{branch}". You can continue on this ref or create a feature ref and run the same action there.	سيحفظ التغييرات ويرفعها على "{branch}". أكمل عليه، أو أنشئ فرعًا جديدًا ونفّذ عليه.
+This action will push local commits on "{branch}". You can continue on this ref or create a feature ref and run the same action there.	سيرفع الحفظ المحلي على "{branch}". أكمل عليه، أو أنشئ فرعًا جديدًا ونفّذ عليه.
+{branch} is now live on {provider}.	{branch} صار على {provider}.
+Remote "{remote}" is set up. Make a commit and push it to share your code.	أُعدّ الموقع البعيد "{remote}". احفظ وارفع لمشاركة الكود.
+vs {ref}	مقابل {ref}
+Updated {ref} from {upstream}	حُدّث {ref} من {upstream}
+Updated {ref} from upstream	حُدّث {ref} من الموقع
+{ref} is already synchronized.	{ref} محدّث.
+Git actions for {name}	إجراءات Git لـ{name}
+Include {path}	ضمّ {path}
+Open {path} in editor	افتح {path} في المحرر
+Cloning {name}	جارٍ استنساخ {name}
+Cloned {name}	اكتمل استنساخ {name}
+Cancelled cloning {name}	أُلغي استنساخ {name}
+Failed to clone {name}	تعذّر استنساخ {name}
+Also on {labels}	موجود أيضًا على {labels}
+On {labels}	على {labels}
+Unpin {name}	ألغِ تثبيت {name}
+Pin {name}	ثبّت {name}
+Failed to import {name}.	تعذّر استيراد {name}.
+Run {name}	شغّل {name}
+{provider} updated: {version}	حُدّث {provider}: {version}
+{provider} updated	حُدّث {provider}
+{provider} {version} update failed	تعذّر تحديث {provider} إلى {version}
+{provider} update failed	تعذّر تحديث {provider}
+{provider} still needs an update	{provider} ما زال يحتاج تحديثًا
+Thread on {label}	محادثة على {label}
+Thread on {machine}	محادثة على {machine}
+Close {title}	أغلق {title}
+Unmute {title}	شغّل صوت {title}
+Mute {title}	اكتم {title}
+{title}, {state}	{title}، {state}
+Workspace panel: {title}	اللوحة: {title}
+Add panel surface ({shortcut})	أضف تبويبًا
+{serverLabel} not updated	لم يُحدَّث {serverLabel}
+{serverLabel} update failed	تعذّر تحديث {serverLabel}
+{serverLabel} updated	حُدّث {serverLabel}
+Path: {path}	المسار: {path}
+Environment: {environment}	الجهاز: {environment}
+Remove checkout "{label}"?	تحذف النسخة "{label}"؟
+Remove project "{label}"?	تحذف المشروع "{label}"؟
+File: {name}	ملف: {name}
+'{name}' exceeds the {size} attachment limit.	«{name}» أكبر من حد المرفقات ({size}).
+This connection requires {scope}.	يحتاج هذا الاتصال صلاحية {scope}.
+Authenticated as {account} · {detail}	الدخول باسم {account} · {detail}
+Could not verify {provider}. {detail}	تعذّر التحقق من {provider}. {detail}
+Use {max} characters or fewer.	حتى {max} حرفًا.
+{label} On	{label} يعمل
+{label} Off	{label} متوقف
+closed this as {reason}	أغلقها: {reason}
+added the {label} label	أضاف الوسم {label}
+removed the {label} label	حذف الوسم {label}
+assigned {person}	أسندها إلى {person}
+unassigned {person}	ألغى إسنادها إلى {person}
+renamed this to “{title}”	غيّر العنوان إلى «{title}»
+referenced this from {source}	أشار إليها من {source}
+moved this to {state}	نقلها إلى {state}
+Starts on {triggers}	يبدأ عند {triggers}
+{step} is working	{step} يعمل
+Waiting for {step}	ينتظر {step}
+{host} disconnected.	انقطع {host}.
+{host} stopped responding for {seconds}s.	توقف {host} عن الرد {seconds} ث.
+{host} froze for {seconds}s	تأخر رد {host} {seconds} ث
+{host} did not answer in time	لم يرد {host} في الوقت المحدد
+{action} for {serverLabel}	{action} لـ{serverLabel}
+Regenerate titles ({count})	ولّد عناوين جديدة ({count})
+Unpin ({count})	ألغِ التثبيت ({count})
+Settle ({count})	أنهِ ({count})
+Snooze ({count})	أجّل ({count})
+Mark unread ({count})	اجعلها غير مقروءة ({count})
+Delete ({count})	احذف ({count})
+Projects: {projects}	المشاريع: {projects}
+Project settings for {project}	إعدادات {project}
+Thread, {title}	محادثة، {title}
+Worktree: {path} ({branch})	نسخة العمل: {path} ({branch})
+Worktree: {path}	نسخة العمل: {path}
+{message}. Close and reopen the terminal to retry.	{message}. أغلق الطرفية وافتحها للمحاولة من جديد.
+Close {terminal} ({shortcut})	أغلق {terminal}
+Close {terminal}	أغلق {terminal}
+New Terminal ({shortcut})	طرفية جديدة
+Close Terminal ({shortcut})	أغلق الطرفية
+Split Terminal Horizontally ({shortcut})	اقسم الطرفية أفقيًا
+Split Terminal Vertically ({shortcut})	اقسم الطرفية عموديًا
+Split Terminal Horizontally (max {max} per group)	اقسم الطرفية أفقيًا (حتى {max})
+Split Terminal Vertically (max {max} per group)	اقسم الطرفية عموديًا (حتى {max})
+{label}. Show details	{label}. أظهر التفاصيل
+File attachment, {name}, {size}	ملف مرفق، {name}، {size}
+File attachment, {label}, {size}	ملف مرفق، {label}، {size}
+Video attachment, {label}, {size}	فيديو مرفق، {label}، {size}
+Image attachment, {name}, {size}, {status}	صورة مرفقة، {name}، {size}، {status}
+Image attachment, {name}, {size}	صورة مرفقة، {name}، {size}
+{name} was not saved with this draft. Attach it again to send it.	لم يُحفظ {name} مع المسودة. أرفقه من جديد لإرساله.
+Download failed for {version}. Click to retry.	تعذّر تنزيل {version}. اضغط للمحاولة من جديد.
+Update {version} ready to download	التحديث {version} جاهز للتنزيل
+Downloading update ({percent}%)	جارٍ تنزيل التحديث ({percent}%)
+Install failed for {version}. Click to retry.	تعذّر تثبيت {version}. اضغط للمحاولة من جديد.
+Update {version} downloaded. Click to restart and install.	نُزّل التحديث {version}. اضغط لإعادة التشغيل والتثبيت.
+Kept {kept} of {total} titles	بقي {kept} من {total} عناوين
+{shortcut} to undo	{shortcut} للتراجع
+{summary}, {label}	{summary}، {label}
+Failed to copy {target} to the clipboard.	تعذّر نسخ {target}.
+Published to {label}	نُشر على {label}
+Created {name}	أُنشئ {name}
+Connect {environment} and try again.	اتصل بـ{environment} ثم حاول.
+{title} on {environment}	{title} على {environment}
+Could not save on {label}: {error}	تعذّر الحفظ على {label}: {error}
+Saved on {environments}.	حُفظ على {environments}.
+Unpin group "{name}"?	تلغي تثبيت المجموعة "{name}"؟
+Unpin thread "{title}"?	تلغي تثبيت المحادثة "{title}"؟
+Could not remove {path}. {message}	تعذّر حذف {path}. {message}
+L{start} (before)	السطر {start} (قبل)
+L{start} to L{end} (before)	الأسطر {start} إلى {end} (قبل)
+L{start} to L{end}	الأسطر {start} إلى {end}
+{start} to {end}	{start} إلى {end}
+This stops their running processes and clears their histories: {labels}.	يوقف العمليات العاملة ويمسح سجلها: {labels}.
+{terminalLabel} line {lineStart}	{terminalLabel} السطر {lineStart}
+{terminalLabel} lines {lineStart}-{lineEnd}	{terminalLabel} الأسطر {lineStart}-{lineEnd}
+{provider} via {environment}	{provider} عبر {environment}
+Managed by {organization}.	تديره {organization}.
+Managed by {owner}.	يديره {owner}.
+Search is limited to {count} characters.	البحث حتى {count} حرفًا.
+{environment} is saved in this browser.	حُفظ {environment} هنا.
+… {hidden} characters in the middle are not shown. The text ends with:	… {hidden} حرفًا في الوسط غير معروض. وينتهي النص بـ:
+Go to quoted response: {label}	اذهب إلى الرد المقتبس: {label}
+Go to the response this replies to: {label}	اذهب إلى الرد الأصل: {label}
+View cited assistant text: {label}	اعرض النص المقتبس: {label}
+Save to composer ({shortcut})	احفظ في حقل الكتابة
+Save and send ({shortcut})	احفظ وأرسل
+Couldn't get the path of "{name}"	تعذّر معرفة مسار "{name}"
+Message {title}	راسل {title}
+Open parent thread: {title}	افتح المحادثة الأصل: {title}
+Thread actions for {title}	إجراءات {title}
+Preview {name}	معاينة {name}
+Preview {label}	معاينة {label}
+Retry upload for {name}	أعد رفع {name}
+Play {name}	شغّل {name}
+Pause {name}	أوقف {name} مؤقتًا
+Show full title: {title}	العنوان كاملًا: {title}
+Show details: {title}	التفاصيل: {title}
+Code language: {language}	لغة الكود: {language}
+Language: {language}	اللغة: {language}
+{option} On	{option} يعمل
+{option} Off	{option} متوقف
+{provider} needs an answer	{provider} ينتظر إجابتك
+Summarize {tokens} tokens of history, then send	لخّص {tokens} رمز من السجل ثم أرسل
+Compact {tokens} tokens of history before sending	لخّص {tokens} رمز من السجل قبل الإرسال
+Stashed prompts: {count}. Open stash.	نصوص محفوظة جانبًا: {count}. افتحها.
+Restore stashed prompt: {snippet}	استرجع النص: {snippet}
+Using {model}	يستخدم {model}
+Use {model}	استخدم {model}
+{provider} is out of usage · resets {time}	انتهت حصة {provider} · تتجدد {time}
+{provider} is out of usage	انتهت حصة {provider}
+{additions} additions, {deletions} deletions	{additions} إضافة، {deletions} حذف
+What should we build in {project}?	ماذا نبني في {project}؟
+{guestName} is a guest	{guestName} ضيف
+Expanded {title} preview	معاينة {title} مكبّرة
+Draw on {name}	ارسم على {name}
+Link {targetName}	اربط {targetName}
+On {label} via {via}	على {label} عبر {via}
+On {label} via {via} · Working	على {label} عبر {via} · يعمل
+Connecting to {label}…	جارٍ الاتصال بـ{label}…
+{label} is not reachable from this device	تعذّر الوصول إلى {label} من هذا الجهاز
+{label} needs a pairing code	{label} يحتاج رمز اقتران
+File options for {label}	خيارات {label}
+{server} needs a sign-in in NISH	{server} يحتاج تسجيل الدخول
+{title} {before} → {after} tokens	{title}: من {before} إلى {after} رمز
+Model {label}	النموذج {label}
+Model {model}	النموذج {model}
+Set up {provider}	أعدّ {provider}
+Set up {agent}	أعدّ {agent}
+{provider} is unavailable in this thread. Start a new thread to switch providers.	{provider} غير متاح في هذه المحادثة. ابدأ محادثة جديدة لتغييره.
+{label}: Disabled in settings.	{label}: متوقف من الإعدادات.
+{label}: Unavailable. {message}	{label}: غير متاح. {message}
+{label}: Limited. {message}	{label}: محدود. {message}
+{label}: Not ready. {message}	{label}: غير جاهز. {message}
+{label}: Unavailable.	{label}: غير متاح.
+{label}: Limited.	{label}: محدود.
+{label}: Not ready.	{label}: غير جاهز.
+Opened in {editor}	فُتح في {editor}
+Toggle thread details ({shortcut})	تفاصيل المحادثة
+Toggle terminal drawer ({shortcut})	الطرفية
+Toggle right panel ({shortcut})	اللوحة الجانبية
+Restore panel size ({shortcut})	أرجع حجم اللوحة
+Maximize panel ({shortcut})	كبّر اللوحة
+{model} (Unavailable)	{model} (غير متاح)
+{models}, {count} more	{models} و{count} أخرى
+{provider} provider is unavailable.	{provider} غير متاح.
+{provider} provider has limited availability.	{provider} متاح جزئيًا.
+{provider} is not set up on {computer}	{provider} غير مُعدّ على {computer}
+{provider} is not signed in on {computer}	{provider} بلا تسجيل دخول على {computer}
+{provider} is unauthenticated	{provider} بلا تسجيل دخول
+{provider} {version} is known to be broken	{provider} {version} فيه خلل معروف
+{provider} {version} is unsupported	{provider} {version} غير مدعوم
+{provider} provider status	حالة {provider}
+Refresh {provider} provider status	حدّث حالة {provider}
+{model} subagent: {status}	وكيل فرعي {model}: {status}
+Start a turn with this message ({shortcut})	ابدأ ردًا بهذه الرسالة
+Send into the current turn ({shortcut})	أضفها إلى الرد الحالي
+Edit in the composer ({shortcut})	عدّلها في حقل الكتابة
+Show {label}	أظهر {label}
+Delete side chat "{title}"?	تحذف المحادثة الجانبية "{title}"؟
+Skill {label}	مهارة {label}
+Terminal excerpt, {label}	مقتطف من الطرفية، {label}
+Terminal excerpt, {label}, expired	مقتطف من الطرفية، {label}، منتهٍ
+Run {title} now	شغّل {title} الآن
+Pause {title}	أوقف {title} مؤقتًا
+Resume {title}	استأنف {title}
+Move {name}	انقل {name}
+Issue {key}: {title}	مهمة {key}: {title}
+Assignees: {names}	المسؤولون: {names}
+{available} available	المتاح {available}
+Collapse tasks, {done} of {total} completed	اطوِ المهام، اكتمل {done} من {total}
+Expand tasks, {done} of {total} completed	افتح المهام، اكتمل {done} من {total}
+{used}% used	استُخدم {used}%
+{usedTokens} tokens used	استُخدم {usedTokens} رمز
+{used} of {max} tokens	{used} من {max} رمز
+{timeLeft}% of the window left	بقي {timeLeft}% من المدة
+From {sources}	من {sources}
+{label}: {left}% left across {accounts} accounts	{label}: المتبقي {left}% في {accounts} حسابات
+{label}: {value}	{label}: {value}
+Moving to {machine}	ينتقل إلى {machine}
+Moving to {machine}…	ينتقل إلى {machine}…
+Moving to {machine} when this turn ends	ينتقل إلى {machine} بعد هذا الرد
+Continues on {machine}	تكمل على {machine}
+This thread continues on {machine}	تكمل هذه المحادثة على {machine}
+Open on {machine}	افتح على {machine}
+Could not move to {machine}	تعذّر النقل إلى {machine}
+Could not move the thread to {machine}	تعذّر نقل المحادثة إلى {machine}
+Move to {machine}	انقل إلى {machine}
+Open {title} chat	افتح محادثة {title}
+Stop workflow {label}	أوقف {label}
+Collapse {title} phase, {status}	اطوِ مرحلة {title}، {status}
+Expand {title} phase, {status}	افتح مرحلة {title}، {status}
+{settled}/{count} agents	{settled}/{count} وكلاء
+Open on {label}	افتح على {label}
+Merge back to {parentTitle}	ادمج في {parentTitle}
+Merge this conversation back into {parentTitle}	ادمج هذه المحادثة في {parentTitle}
+Stop subagent {threadTitle}	أوقف الوكيل الفرعي {threadTitle}
+Lineage · {runningCount} running	التفرعات · {runningCount} يعمل
+Side chats · {runningSideChats} running	محادثات جانبية · {runningSideChats} تعمل
+Could not add {name}	تعذّرت إضافة {name}
+Repository {name}	المستودع {name}
+Repository {repository}	المستودع {repository}
+Adding a worktree of {name}...	جارٍ إضافة نسخة عمل من {name}…
+Stop localhost:{port}	أوقف localhost:{port}
+Jump to message: {text}	اذهب إلى الرسالة: {text}
+{name} (guest)	{name} (ضيف)
+Usage limit reached. Retry after {resetTime}.	وصلت إلى حد الاستخدام. حاول بعد {resetTime}.
+{label}, tool call failed	{label}، لم تنجح
+Background setup is still running: {scriptName}. Show setup progress.	التجهيز ما زال يعمل: {scriptName}. اعرض التقدم.
+{kind}, {label}, {title}	{kind}، {label}، {title}
+{kind}, {label}	{kind}، {label}
+on {environment}	على {environment}
+Dismiss ({shortcut})	إخفاء
+{progress}% downloaded	نُزّل {progress}%
+Workflow started: {title}	بدأ سير العمل: {title}
+{title} phase	مرحلة {title}
+{name}, zoomable image	{name}، صورة قابلة للتكبير
+{percent}% zoom	تكبير {percent}%
+Could not start {model}	تعذّر بدء {model}
+{repositories} had no snapshot from before these turns, so they keep the changes. Check the uncommitted changes there.	لا توجد نسخة سابقة لـ{repositories}، فبقيت تغييراتها. راجع غير المحفوظ فيها.
+Provider for {model} is unavailable.	مزوّد {model} غير متاح.
+Attachment '{name}' failed to upload.	تعذّر رفع «{name}».
+Prompt is {excess} characters over the {limit}-character limit. Shorten or split it before sending.	النص أطول من الحد ({limit}) بـ{excess} حرفًا. اختصره أو قسّمه.
+Editing {label}	تعديل {label}
+{text} More in the thread.	{text} الباقي في المحادثة.
+This model pick was not saved. {detail}	لم يُحفظ اختيار النموذج. {detail}
+{title}. View machines	{title}. اعرض الأجهزة
+Ready to update to {version}	جاهز للتحديث إلى {version}
+Failed to run script "{name}".	تعذّر تشغيل "{name}".
+'{name}' could not be read as an image.	تعذّرت قراءة «{name}» كصورة.
+'{name}' is not a supported image type. Attach GIF, HEIC, HEIF, JPEG, PNG, or WebP images.	نوع الصورة «{name}» غير مدعوم. المدعوم: GIF وHEIC وHEIF وJPEG وPNG وWebP.
+'{name}' is empty or could not be read.	«{name}» فارغ أو تعذّرت قراءته.
+{size} · Use {shortcut} to keep a large paste inline.	{size} · حُوّل النص الطويل إلى ملف.
+'{name}' is too large to attach, even after compression.	«{name}» كبير جدًا حتى بعد الضغط.
+{names} could not be restored: the composer is at its {limit}-attachment limit.	تعذّر استرجاع {names}: وصلت المرفقات إلى الحد ({limit}).
+Remove {name} from the message?	تحذف {name} من الرسالة؟
+Couldn't bring {name} into this message	تعذّر إدخال {name} في الرسالة
+{reason} Remove the chip or attach the file again.	{reason} احذفه أو أرفقه من جديد.
+{scope} skill	مهارة {scope}
+No pull request matches {query}.	لا يوجد PR يطابق {query}.
+Deleted action "{name}"	حُذف الإجراء "{name}"
+Your unsaved edit in “{title}” was kept in the composer.	تعديلك في «{title}» محفوظ في حقل الكتابة.
+Your unsaved edit in “{title}” was discarded.	أُهمل تعديلك غير المحفوظ في «{title}».
+A message can have at most {max} attachments.	الرسالة حتى {max} مرفقات.
+You can attach up to {max} files per message.	تستطيع إرفاق {max} ملفات في الرسالة.
+{environment} server	خادم {environment}
+{environment} is waiting to approve this device	{environment} ينتظر الموافقة على هذا الجهاز
+{environment} is reconnecting	{environment} يعيد الاتصال
+{environment} is offline	{environment} غير متصل
+Could not update {environment} server	تعذّر تحديث خادم {environment}
+Updating {environment} server	جارٍ تحديث خادم {environment}
+Snoozed, {remaining} left	مؤجلة، بقي {remaining}
+Reconnect {environment} before reverting checkpoints.	أعد الاتصال بـ{environment} قبل الاسترجاع.
+{title} fork	نسخة من {title}
+{label}: On	{label}: يعمل
+{label}: Off	{label}: متوقف
+Connecting to {environment} through NISH Connect.	جارٍ الاتصال بـ{environment} عبر NISH Connect.
+{step} of {total}	{step} من {total}
+Step {step} of {total}	الخطوة {step} من {total}
+{platform} available	{platform} متاح
+{platform} unavailable	{platform} غير متاح
+Stop {name}	أوقف {name}
+Start {name}	شغّل {name}
+Details for {host}	تفاصيل {host}
+{tool}: version {version}. Show details	{tool}: الإصدار {version}. أظهر التفاصيل
+{tool}: not installed. Show details	{tool}: غير مثبت. أظهر التفاصيل
+{tool}: version unknown. Show details	{tool}: الإصدار غير معروف. أظهر التفاصيل
+Comment on lines {rangeLabel}	علّق على الأسطر {rangeLabel}
+{shortcut} to send	{shortcut} للإرسال
+Preview limited to the first 1 MB of a {size} byte file. Save the file to read it in full.	المعاينة لأول 1 ميغابايت من {size} بايت. احفظ الملف لقراءته كاملًا.
+Preview limited to the first 1 MB of a {formatted} byte file.	المعاينة لأول 1 ميغابايت من {formatted} بايت.
+Audio unavailable. Open {name}	الصوت غير متاح. افتح {name}
+Audio unavailable. Retry {name}	الصوت غير متاح. أعد تحميل {name}
+{start}–{end} of {total}	{start}–{end} من {total}
+{formatted} entries	{formatted} عنصر
+{formatted} rows	{formatted} صف
+{formatted} columns	{formatted} عمود
+{formatted} lines	{formatted} سطر
+{formatted} cells	{formatted} خلية
+{formatted} files	{formatted} ملف
+{formatted} changed files	{formatted} ملف تغيّر
+{formatted} comments	{formatted} تعليق
+{formatted} commits	{formatted} عملية حفظ
+{formatted} approvals	{formatted} موافقة
+Chapter {page} of {count}	الفصل {page} من {count}
+Slide {page} of {count}	الشريحة {page} من {count}
+Page {page} of {count}	الصفحة {page} من {count}
+Sheet {page} of {count}	الورقة {page} من {count}
+{current} / {count} pages	{current} / {count} صفحة
+Browse {folder}	تصفح {folder}
+{error} Click to retry.	{error} اضغط للمحاولة من جديد.
+{projectName} files	ملفات {projectName}
+{error} Save it to open in another app.	{error} احفظه لفتحه في تطبيق آخر.
+{error} Save it or open it in another app.	{error} احفظه أو افتحه في تطبيق آخر.
+Zoom {name}	كبّر {name}
+'{path}' does not exist.	«{path}» غير موجود.
+Open on {provider}	افتح في {provider}
+Open {issue} on {provider}	افتح {issue} في {provider}
+Issue state, {state}	حالة المهمة، {state}
+Activity ({count})	النشاط ({count})
+{hidden} hidden	{hidden} مخفي
+Open {app}	افتح {app}
+Get {app}	احصل على {app}
+{app} help	مساعدة {app}
+Could not start sign-in to {agent}.	تعذّر بدء الدخول إلى {agent}.
+Installing · {downloaded} of {total} MB	جارٍ التثبيت · {downloaded} من {total} م.ب
+Cancel setup: {agent}	ألغِ إعداد {agent}
+Installed · {version}	مثبت · {version}
+Install {agent}	ثبّت {agent}
+Install {name}	ثبّت {name}
+Install {version}	ثبّت {version}
+{host} opened	فُتح {host}
+Sign in at {host}	سجّل الدخول في {host}
+Finish signing in at {host}. This page updates when you are done.	أكمل الدخول في {host}. تتحدث هذه الصفحة عند انتهائك.
+This opens {host} in a new tab. Sign in with your account, then come back here.	يفتح {host} في تبويب جديد. سجّل الدخول ثم ارجع هنا.
+Open {host}	افتح {host}
+{host} shows a code when you finish. Paste it here.	يعرض {host} رمزًا عند الانتهاء. الصقه هنا.
+Code from {host}	رمز {host}
+Enter it at {host}	اكتبه في {host}
+Finish at {host}. This page updates when you are done.	أكمل في {host}. تتحدث هذه الصفحة عند انتهائك.
+This opens {host} in a new tab. Paste your code there.	يفتح {host} في تبويب جديد. الصق رمزك هناك.
+Set up your agents on {computer}.	جهّز وكلاءك على {computer}.
+Could not turn on {agent}	تعذّر تشغيل {agent}
+{action}: {agent}	{action}: {agent}
+Turn on: {agent}	شغّل: {agent}
+Could not check projects. {error}	تعذّر فحص المشاريع. {error}
+Could not check projects again. {error}	تعذّر فحص المشاريع من جديد. {error}
+Review all {count}	راجع الكل ({count})
+{selected} of {total} selected	اخترت {selected} من {total}
+Cloning {repository}	جارٍ استنساخ {repository}
+You don't have {repository}	{repository} غير موجود عندك
+Clone {repository}	استنسخ {repository}
+Check out {pullRequest}?	تسحب {pullRequest}؟
+This branch is out-of-date with {baseBranch}.	هذا الفرع متأخر عن {baseBranch}.
+This branch is out-of-date with {baseBranch} by {formatted} commits.	هذا الفرع متأخر عن {baseBranch} بـ{formatted} عملية حفظ.
+Stacked on {baseBranch}	فوق {baseBranch}
+Open checks: {summary}	افتح الفحوص: {summary}
+Checks: {summary}	الفحوص: {summary}
+viewed in {app}	قُرئ في {app}
+Review ({count})	مراجعة ({count})
+{label}: the host will merge this on its own once its requirements are met	{label}: يُدمج تلقائيًا عند اكتمال المتطلبات
+Open {repository} repository	افتح مستودع {repository}
+Delete branch {branch}?	تحذف الفرع {branch}؟
+This deletes {branch} from {repository}. Local branches and worktrees are not changed.	يحذف {branch} من {repository}. لا تتأثر فروعك ونسخك المحلية.
+New commits were pushed. A merge or review still applies to {sha}.	رُفعت تغييرات جديدة. الدمج أو المراجعة ما زالا على {sha}.
+{used} of {limit} tunnels in use	{used} من {limit} مسارات مستخدمة
+{count} comments	تعليق | تعليقان | {count} تعليقات | {count} تعليقًا
+{count} conversations	نقاش | نقاشان | {count} نقاشات | {count} نقاشًا
+{count} projects	مشروع | مشروعان | {count} مشاريع | {count} مشروعًا
+{count} folders	مجلد | مجلدان | {count} مجلدات | {count} مجلدًا
+{count} pages	صفحة | صفحتان | {count} صفحات | {count} صفحة
+{count} slides	شريحة | شريحتان | {count} شرائح | {count} شريحة
+{count} matches	نتيجة | نتيجتان | {count} نتائج | {count} نتيجة
+{count} accounts	حساب | حسابان | {count} حسابات | {count} حسابًا
+{count} queued messages	رسالة منتظرة | رسالتان منتظرتان | {count} رسائل منتظرة | {count} رسالة منتظرة
+{count} labels	وسم | وسمان | {count} وسوم | {count} وسمًا
+{count} elements	عنصر | عنصران | {count} عناصر | {count} عنصرًا
+{count} regions	منطقة | منطقتان | {count} مناطق | {count} منطقة
+{count} drawings	رسم | رسمان | {count} رسومات | {count} رسمًا
+{count} CPUs	نواة | نواتان | {count} أنوية | {count} نواة
+{count} agents ready.	وكيل جاهز. | وكيلان جاهزان. | {count} وكلاء جاهزون. | {count} وكيلًا جاهزًا.
+Settled {count} threads	أُنهيت محادثة | أُنهيت محادثتين | أُنهيت {count} محادثات | أُنهيت {count} محادثة
+Snoozed {count} threads	أُجّلت محادثة | أُجّلت محادثتين | أُجّلت {count} محادثات | أُجّلت {count} محادثة
+Unpinned {count} threads	أُلغي تثبيت محادثة | أُلغي تثبيت محادثتين | أُلغي تثبيت {count} محادثات | أُلغي تثبيت {count} محادثة
+Archived {count} threads	أُرشفت محادثة | أُرشفت محادثتين | أُرشفت {count} محادثات | أُرشفت {count} محادثة
+Imported {count} threads	استُوردت محادثة | استُوردت محادثتين | استُوردت {count} محادثات | استُوردت {count} محادثة
+Undid settle of {count} threads	تراجعت عن إنهاء محادثة | تراجعت عن إنهاء محادثتين | تراجعت عن إنهاء {count} محادثات | تراجعت عن إنهاء {count} محادثة
+Undid snooze of {count} threads	تراجعت عن تأجيل محادثة | تراجعت عن تأجيل محادثتين | تراجعت عن تأجيل {count} محادثات | تراجعت عن تأجيل {count} محادثة
+Undid archive of {count} threads	تراجعت عن أرشفة محادثة | تراجعت عن أرشفة محادثتين | تراجعت عن أرشفة {count} محادثات | تراجعت عن أرشفة {count} محادثة
+Undid unpin of {count} threads	تراجعت عن إلغاء تثبيت محادثة | تراجعت عن إلغاء تثبيت محادثتين | تراجعت عن إلغاء تثبيت {count} محادثات | تراجعت عن إلغاء تثبيت {count} محادثة
+Failed to snooze {count} threads	تعذّر تأجيل محادثة | تعذّر تأجيل محادثتين | تعذّر تأجيل {count} محادثات | تعذّر تأجيل {count} محادثة
+Started {count} threads in background	بدأت في الخلفية: محادثة | بدأت في الخلفية: محادثتين | بدأت في الخلفية: {count} محادثات | بدأت في الخلفية: {count} محادثة
