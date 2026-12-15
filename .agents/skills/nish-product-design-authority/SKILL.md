@@ -11,6 +11,13 @@ Design for someone holding a phone, switching between a task and its evidence. T
 
 - Keep the sidebar and the navigation bar in place with their existing order, destinations, gestures, back behavior and shortcuts. Polish focus, text, feedback, and spacing only. Check both on a narrow screen.
 - Use the genuine NISH mark. Keep the tilted, colored, animated star segments of the existing effort selector. Do not substitute a generic slider or mirror the mark.
+- Composer in Arabic, by physical side: + on the right of the field, microphone and Send on the left. The row above has the model and the effort on the right; permissions, branch and project on the left, project outermost. Nothing in it changes place or size when a run starts or ends, or when the keyboard opens or closes. Stop takes Send's exact place.
+- Effort opens on its own, apart from choosing a model. Scrolling past the track never changes it. Its look lives in `spaceTrack.ts`: do not edit that file for style.
+- Fast appears only where the model supports it, and reaches the provider when on.
+- A quota without data says it is unavailable. Never show a full quota for a missing one. Show the age of an old reading.
+- Dictation adds to the draft. A pause never removes words already heard.
+- Inside a chat there is no bottom bar, and no avatar unless the person chose a photo. A reply's header shows the provider's logo, the model and the account in its colour. Message actions are icons.
+- Panels opened from a chat (files, changes, terminal, details) fill a phone's screen or rise as a sheet, with their own way back. They never split the chat into two small halves.
 - Keep engine contracts, auth, approval boundaries, data and preferences intact. Route UI actions to existing handlers. Leave missing data absent or explain why it is unavailable. Test data belongs in the lab and tests.
 - No production release or merge to main without owner approval. Keep the old interface recoverable from the base commit.
 
@@ -29,3 +36,7 @@ For each surface, open the current version, name the task, trace its data and re
 Use instant feedback for typing and stream updates, short interruptible press feedback, and 160–220 ms transitions to explain changes of context. Remove nonessential movement under reduced motion. Measure frame intervals on the target and distinguish browser samples from device measurements.
 
 Review Arabic and English in light and dark at small and large widths, landscape, large fonts, keyboard, screen reader and reduced motion. Check mixed code, long names, focus return, disabled, pressed, empty, pending, error, retry, success, destructive actions, network loss and restoration where applicable. Open secondary menus and test the reverse path. Use an isolated build and disposable project. Keep private data out of captures. Log observed results and unresolved cases separately. A build, screenshot or route count alone cannot establish functional coverage.
+
+## Changes to this document
+
+- 2026-12-15: protected decisions now hold the owner's latest composer sides, separate effort, quota honesty, dictation and phone panel rules. They replace the older composer layout (model beside +) and the bottom bar inside a chat.

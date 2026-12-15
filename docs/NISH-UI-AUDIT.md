@@ -37,9 +37,9 @@ screen consistently, and each screen is then reworked for layout and flow on top
 |---|---|---|
 | 01 | Logo analysis and identity | Done: design system page (ink, ivory `#FAF8F2`, chamfer, strips, hexagon, 42 icons) |
 | 02 | Design system and shared primitives | Not Started |
-| 03 | Chat experience | Audited; approved layout (calm of A, actions of B) on the design canvas |
+| 03 | Chat experience | Implemented on `design/nish-beta-chat`; see the log below |
 | 04 | Message rendering and streaming | Not Started |
-| 05 | Composer and keyboard | In progress: live dictation into the draft, + no longer opens the keyboard |
+| 05 | Composer and keyboard | Implemented; positions measured frame by frame; a real microphone is not tested |
 | 06 | Navigation bar and sidebar | Not Started |
 | 07 | Home and projects | Not Started |
 | 08 | Models, accounts and usage | In progress: model sheet without scroll lines, coloured account names, near-black surface |
@@ -54,12 +54,32 @@ screen consistently, and each screen is then reworked for layout and flow on top
 
 - Chat: no bottom bar, no user avatar; message actions as icons (edit, copy, link / copy, fork, reply); the reply's
   header shows the provider's own logo, the model, and the account name in its colour.
-- Composer: the model chip outside the field on the right, project · branch · permissions on the left (the shield
-  always shows: it is how access is changed; the branch shows in full, a tap opens its details and switching);
-  below them + as a plain circle and a one-line field with send (mic while empty) inside.
-- Model sheet: unchanged except no scroll lines, account names in their colours, harmonious palette, near-black
-  surface like the + sheet.
+- Composer (Arabic, physical sides): + on the right of the field, mic and Send on the left; above it, model and effort
+  on the right, then permissions, branch and project on the left with the project outermost. Nothing jumps when a run
+  starts or ends or the keyboard moves.
+- Model sheet: the owner's approved design, kept. Effort opens on its own; permissions have their own list.
 - Dictation: words go into the draft live, survive pauses and errors, only ✓ or ✕ ends it.
+
+## Work log of `design/nish-beta-chat`
+
+Evidence: "walk" is the cloud's screen walk (real engine, Alpine, 412 px); "measured" is a script reading each
+button's position frame by frame. A phone, a real account and a real microphone were not used unless stated.
+
+| ID | Surface | Sources | Was wrong | Changed | Verified | Remaining |
+|---|---|---|---|---|---|---|
+| C01 | Message list | `chat/MessagesTimeline.tsx`, `nish.css` | Arabic laid out from the left | Reads from the right; code and output stay left to right | Walk | Long chats on a phone |
+| C02 | Work steps | `chat/TimelineWorkGroupRows.tsx`, `nish/ActivityIcon.tsx` | English labels, stuck activity, two icons under the passing light | Arabic acts, moving drawing per activity, one icon | Walk; logic tests | Motion on a phone |
+| C03 | Composer | `chat/ChatComposer.tsx`, `ComposerControlsBar.tsx`, `nish/ModelChip.tsx` | Reversed sides, buttons appearing and leaving | Fixed places for every button; Stop replaces Send in place | Measured: identical pixels in every state | Two small moves after Send: fixed, to be measured again |
+| C04 | Dictation | `DictatedText.java`, `NishActivity.java` | A pause replaced earlier words | Heard phrases are kept, then the live one | 8 tests | A real microphone |
+| C05 | Model and effort | `nish/ModelSheet.tsx`, `modelTraits.ts` | One sheet; effort changed while scrolling; Codex Fast never showed | Two sheets; change only on a tap or a sideways drag; `priority` is Fast | Walk | Fast on a real account |
+| C06 | Usage in the sheet | `nish/ModelSheet.tsx` | 100% left when nothing was known | Each window by name, age of the reading, "unavailable" | Code | Real accounts |
+| C07 | Permissions | `chat/ComposerFooterControls.tsx` | Hidden inside the model sheet | Own button and list with name, meaning and current mark | Walk | |
+| C08 | Panels from the chat | `RightPanelSheet.tsx`, `RightPanelTabs.tsx`, `FilePreviewPanel.tsx` | Narrow drawer without a way back | Full width, back button, tree or file | Waiting for the next walk | |
+| C09 | Terminal | `ThreadTerminalDrawer.tsx`, `nish/PhoneTerminal.tsx` | A strip under the composer with tiny icons | Full screen, its own bar, a row of keys phones lack, Android's back closes it | Waiting for the next walk | Typing on a phone |
+| C10 | Chat details | `ThreadDetailsCard.tsx`, `nish.css` | Small floating card, English | A sheet from the bottom, 44 px rows | Waiting for the next walk | |
+| C11 | Text | `nish/i18n/*.tsv` | About 5,500 texts had no Arabic | 2,300 more texts, sentences with variables and plurals | Build | Rare provider and relay errors, desktop only screens |
+| C12 | Digits and dates | `nishDigits.ts` | Arabic-Indic digits and Hijri dates in places | 0-9 and Gregorian everywhere | Waiting for the next walk | |
+| S01 | Git inside the app | `Linux.java` | Checkpoints could leave a repository with unreadable objects (hard links become symlinks to deleted files) | Git renames into place | Found and repaired on this repository | The setting inside a built app |
 
 ## Web routes
 
