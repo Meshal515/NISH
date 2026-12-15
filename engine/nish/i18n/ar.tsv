@@ -6908,3 +6908,44 @@ vs	مقابل
 waits for you to resume it	ينتظر أن تستأنفه
 waits for your approval	ينتظر موافقتك
 … columns	… أعمدة
+in under a minute	خلال أقل من دقيقة
+just now	الآن
+needs approval	ينتظر موافقتك
+needs input	ينتظر ردك
+known only through a link	معروف عبر ربط فقط
+minutes, optional	دقائق، اختياري
+its version is no longer registered	لم يعد إصداره مسجلًا
+e.g. My local model	مثل: نموذجي المحلي
+e.g. Personal or Work	مثل: شخصي أو عمل
+Android Devices	أجهزة أندرويد
+Android Emulators	محاكيات أندرويد
+Android Emulator screen	شاشة محاكي أندرويد
+iOS Devices	أجهزة iOS
+iOS Simulators	محاكيات iOS
+iOS Simulator screen	شاشة محاكي iOS
+Simulators	المحاكيات
+Add device host	أضف مضيف أجهزة
+Edit device host	عدّل مضيف الأجهزة
+Simulators and emulators installed on each environment's own machine.	المحاكيات المثبتة على كل جهاز.
+No simulators or emulators were found on this environment.	لا محاكيات على هذا الجهاز.
+Watch an iOS Simulator or Android Emulator.	شاهد محاكي iOS أو أندرويد.
+Checkpoint captured	حُفظت نقطة استرجاع
+Checking releases…	جارٍ البحث عن إصدارات…
+Update release notes	ملاحظات الإصدار
+View release on GitHub	اعرض الإصدار على GitHub
+Release control	أعد التحكم
+Release the model’s memory on the environment after it sits idle.	أخلِ ذاكرة النموذج بعد خموله.
+Screenshot capture failed. Try again.	تعذّرت لقطة الشاشة. حاول من جديد.
+Unable to capture screenshot	تعذّرت لقطة الشاشة
+Could not capture the picked element	تعذّر التقاط العنصر المحدد
+Desktop app	تطبيق الكمبيوتر
+Export theme file	صدّر ملف السمة
+Find open-source themes from Open VSX.	ابحث عن سمات مفتوحة المصدر من Open VSX.
+Search Open VSX themes	ابحث في سمات Open VSX
+Open VSX search failed.	لم ينجح البحث في Open VSX.
+Open VSX search is unavailable right now.	البحث في Open VSX غير متاح الآن.
+Simulator input is unavailable	الإدخال إلى المحاكي غير متاح
+The Android SDK is available.	Android SDK متاح.
+Available when this page runs inside the desktop app.	متاح داخل تطبيق الكمبيوتر.
+SSH environments are only available in the desktop app.	أجهزة SSH متاحة في تطبيق الكمبيوتر فقط.
+Use T3 desktop for automatic return	استخدم تطبيق الكمبيوتر للرجوع التلقائي
