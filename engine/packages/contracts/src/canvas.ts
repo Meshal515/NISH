@@ -1,5 +1,6 @@
 import * as Schema from "effect/Schema";
 import {
+  ApprovalRequestId,
   CheckpointRef,
   EnvironmentId,
   NonNegativeInt,
@@ -166,7 +167,90 @@ export const TaskAttempt = Schema.Struct({
 });
 export type TaskAttempt = typeof TaskAttempt.Type;
 
+export const TaskContract = Schema.Struct({
+  objective: Id,
+  writeScope: Schema.Array(target),
+  permissionRefs: refs,
+  constraints: refs,
+  acceptanceCriteria: refs,
+  expectedOutputs: refs,
+  stopConditions: refs,
+  interventionConditions: refs,
+});
+export type TaskContract = typeof TaskContract.Type;
+
+const decision = {
+  decisionId: Id,
+  summary: Id,
+  rationale: Id,
+  sourceRefs: Schema.NonEmptyArray(Id),
+  rejectedAlternatives: refs,
+  constraints: refs,
+  supersedes: Schema.NullOr(Id),
+};
+export const DecisionLog = Schema.Array(
+  Schema.Struct({
+    ...decision,
+    ...revision,
+    approvedBy: Id,
+    approvedAt: NonNegativeInt,
+  }),
+);
+export type DecisionLog = typeof DecisionLog.Type;
+
+const evidence = {
+  evidenceId: Id,
+  kind: Schema.Literals(["test", "diff", "checkpoint", "image", "report", "commit"]),
+  refId: Id,
+  commit: Schema.NullOr(Id),
+  environmentId: EnvironmentId,
+  result: Schema.Literals(["verified", "failed"]),
+  criteria: refs,
+};
+export const EvidenceRecord = Schema.Struct({
+  ...evidence,
+  ...revision,
+  taskId: Id,
+  attemptId: Id,
+  agentId: Id,
+  recordedAt: NonNegativeInt,
+});
+export type EvidenceRecord = typeof EvidenceRecord.Type;
+
+export const CanvasVaultRef = Schema.Struct({
+  refId: Id,
+  providerId: Id,
+  sourceId: Id,
+  versionHash: Id,
+  kind: Schema.Literals(["note", "markdown", "folder", "reference", "blueprint"]),
+});
+export type CanvasVaultRef = typeof CanvasVaultRef.Type;
+export const CanvasNoteWrite = Schema.Struct({
+  ...revision,
+  projectId,
+  ref: CanvasVaultRef,
+  content: Schema.String,
+  approvalId: ApprovalRequestId,
+});
+export type CanvasNoteWrite = typeof CanvasNoteWrite.Type;
+
+interface VaultReader {
+  readonly resolveRef: (sourceId: string) => Promise<CanvasVaultRef | null>;
+  readonly readContent: (ref: CanvasVaultRef) => Promise<string>;
+  readonly getVersionHash: (ref: CanvasVaultRef) => Promise<string>;
+  readonly searchRefs: (query: string) => Promise<readonly CanvasVaultRef[]>;
+}
+export type VaultProvider = VaultReader &
+  (
+    | { readonly mode?: "read"; readonly saveNote?: never }
+    | {
+        readonly mode: "approval-required";
+        readonly saveNote: (input: CanvasNoteWrite) => Promise<CanvasVaultRef>;
+      }
+  );
+
 const task = {
+  contract: Schema.optionalKey(TaskContract),
   taskId: Id,
   title: Id,
   assigneeId: Schema.NullOr(Id),
@@ -226,7 +310,10 @@ export const CanvasMessage = Schema.Struct({
 export type CanvasMessage = typeof CanvasMessage.Type;
 
 export const CanvasSnapshot = Schema.Struct({
-  schemaVersion: Schema.Literal(1),
+  schemaVersion: Schema.Literal(2),
+  decisions: DecisionLog,
+  evidence: Schema.Array(EvidenceRecord),
+  vaultRefs: Schema.Array(CanvasVaultRef),
   version: NonNegativeInt,
   project: CanvasProject,
   agents: Schema.Array(AgentRecord),
@@ -246,6 +333,9 @@ const actor = Schema.Union([
 ]);
 const owned = { taskId: Id, leaseId: Id };
 const change = Schema.Union([
+  Schema.Struct({ type: Schema.Literal("decision"), value: Schema.Struct(decision) }),
+  Schema.Struct({ type: Schema.Literal("evidence"), ...owned, value: Schema.Struct(evidence) }),
+  Schema.Struct({ type: Schema.Literal("vaultRef"), value: CanvasVaultRef }),
   Schema.Struct({ type: Schema.Literal("project"), value: CanvasProject }),
   Schema.Struct({ type: Schema.Literal("agent"), value: Schema.Struct(agent) }),
   Schema.Struct({ type: Schema.Literal("task"), value: Schema.Struct(task) }),

@@ -1,6 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import {
+  CanvasNoteWrite,
   type CanvasCommand,
   type CanvasEdge,
   type CanvasViewState,
@@ -59,6 +60,16 @@ const task = (taskId: string, assigneeId: string) => ({
   taskId,
   assigneeId,
   title: taskId,
+  contract: {
+    objective: taskId,
+    writeScope: ["repo", "other"].map((repoId) => ({ repoId, path: "src" })),
+    permissionRefs: [],
+    constraints: [],
+    acceptanceCriteria: ["tested"],
+    expectedOutputs: ["post"],
+    stopConditions: [],
+    interventionConditions: ["unexpected files"],
+  },
   dependencies: [],
   state: "Created" as const,
   worktree: null,
@@ -155,7 +166,90 @@ const expectConflict = Effect.fn("test.expectConflict")(function* <A, E, R>(
   assert.strictEqual(error.reason, reason);
 });
 
+const encodeLegacy = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+const validNoteWrite = Schema.is(CanvasNoteWrite);
 describe("Canvas persistence", () => {
+  it.effect("upgrades revision 137 without losing a project or changing its stream version", () =>
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* runMigrations({ toMigrationInclusive: 137 });
+      const legacy = yield* encodeLegacy({
+        schemaVersion: 1,
+        version: 3,
+        project,
+        agents: [],
+        tasks: [],
+        edges: [],
+        nodes: [],
+      });
+      yield* sql`INSERT INTO canvas_projects(project_id,snapshot) VALUES(${projectId},${legacy})`;
+      yield* runMigrations();
+      const loaded = yield* (yield* CanvasStore.CanvasStore).restore(projectId);
+      assert.strictEqual(loaded?.version, 3);
+      assert.strictEqual(loaded?.schemaVersion, 2);
+      assert.deepStrictEqual(loaded?.project, project);
+      assert.deepStrictEqual(loaded?.decisions, []);
+    }).pipe(Effect.provide(memory)),
+  );
+  it.effect(
+    "keeps decisions immutable and Vault references versioned, without implicit write access",
+    () =>
+      Effect.gen(function* () {
+        const { store, send } = yield* setup();
+        const decision = {
+          decisionId: "d1",
+          summary: "choice",
+          rationale: "test result",
+          sourceRefs: ["report"] as [string],
+          rejectedAlternatives: ["alternative"],
+          constraints: [],
+          supersedes: null,
+        };
+        yield* send({ type: "decision", value: decision });
+        yield* expectConflict(send({ type: "decision", value: decision }), "duplicate");
+        yield* send({
+          type: "decision",
+          value: { ...decision, decisionId: "d2", supersedes: "d1" },
+        });
+        const ref = {
+          refId: "v",
+          sourceId: "source",
+          providerId: "vault",
+          versionHash: "hash1",
+          kind: "markdown" as const,
+        };
+        yield* send({ type: "vaultRef", value: ref });
+        yield* send({
+          type: "node",
+          value: {
+            type: "vault_ref",
+            refId: "v",
+            nodeId: "knowledge",
+            x: 0,
+            y: 0,
+            width: 1,
+            height: 1,
+          },
+        });
+        yield* expectConflict(
+          send({ type: "vaultRef", value: { ...ref, sourceId: "other" } }),
+          "unauthorized",
+        );
+        yield* send({ type: "vaultRef", value: { ...ref, versionHash: "hash2" } });
+        const write = { projectId, ref, content: "note", version: 1, idempotencyKey: "save" };
+        assert.isFalse(validNoteWrite(write));
+        assert.isTrue(validNoteWrite({ ...write, approvalId: "approval" }));
+        const state = yield* store.restore(projectId);
+        assert.deepStrictEqual(state?.project.shared.decisionRefs, ["d2"]);
+        assert.deepStrictEqual(
+          state?.decisions.map((d) => d.decisionId),
+          ["d1", "d2"],
+        );
+        assert.strictEqual(state?.vaultRefs[0]?.versionHash, "hash2");
+        yield* expectConflict(send(start("one", "a", "repo", "outside"), engine), "unauthorized");
+      }).pipe(Effect.provide(memory)),
+  );
+
   it.effect(
     "upgrades a pre-Canvas database, closes it and restores the shared state and separate device views",
     () =>
@@ -324,6 +418,38 @@ describe("Canvas persistence", () => {
         yield* expectConflict(send({ type: "agent", value: agent("missing") }), "reference");
         yield* send(start(), engine);
         yield* send(message, engine);
+        yield* expectConflict(
+          send(
+            {
+              type: "settle",
+              taskId: "one",
+              leaseId: "lease-one",
+              outcome: "Completed",
+              reason: null,
+              outputRefs: [],
+              evidenceRefs: [],
+            },
+            engine,
+          ),
+          "transition",
+        );
+        yield* send(
+          {
+            type: "evidence",
+            taskId: "one",
+            leaseId: "lease-one",
+            value: {
+              evidenceId: "diff",
+              kind: "diff",
+              refId: "native-diff",
+              environmentId,
+              commit: null,
+              result: "verified",
+              criteria: ["tested"],
+            },
+          },
+          engine,
+        );
         yield* send(
           {
             type: "settle",

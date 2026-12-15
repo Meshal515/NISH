@@ -115,7 +115,10 @@ export const decide = Effect.fn("Canvas.decide")(function* (
   if (current) state = { ...current, version };
   else if (change.type === "project")
     state = {
-      schemaVersion: 1,
+      schemaVersion: 2,
+      decisions: [],
+      evidence: [],
+      vaultRefs: [],
       version,
       project: change.value,
       agents: [],
@@ -130,9 +133,53 @@ export const decide = Effect.fn("Canvas.decide")(function* (
   let type: ProjectEvent["type"] = change.type;
   const affectedIds: string[] = [];
   switch (change.type) {
+    case "decision": {
+      if (actor.type !== "user") return yield* denied;
+      const d = change.value;
+      if (state.decisions.some((row) => row.decisionId === d.decisionId))
+        return yield* new CanvasConflict({ reason: "duplicate" });
+      const active = project.shared.decisionRefs;
+      if (d.supersedes !== null && !active.includes(d.supersedes))
+        return yield* new CanvasConflict({ reason: "reference" });
+      const shared = {
+        ...project.shared,
+        decisionRefs: [...active.filter((id) => id !== d.supersedes), d.decisionId],
+      };
+      state = {
+        ...state,
+        project: { ...project, shared },
+        decisions: [
+          ...state.decisions,
+          { ...d, version, idempotencyKey, approvedBy: actor.userId, approvedAt: now },
+        ],
+      };
+      affectedIds.push(d.decisionId, ...(d.supersedes ? [d.supersedes] : []));
+      break;
+    }
+    case "vaultRef": {
+      if (!user) return yield* denied;
+      const ref = change.value;
+      const prior = state.vaultRefs.find((r) => r.refId === ref.refId);
+      if (
+        prior &&
+        (prior.providerId !== ref.providerId ||
+          prior.sourceId !== ref.sourceId ||
+          prior.kind !== ref.kind)
+      )
+        return yield* denied;
+      state = { ...state, vaultRefs: put(state.vaultRefs, ref, "refId") };
+      affectedIds.push(ref.refId);
+      break;
+    }
     case "project": {
       const p = change.value;
-      if (engine || p.projectId !== projectId) return yield* denied;
+      if (
+        engine ||
+        p.projectId !== projectId ||
+        canonicalJsonDigest(p.shared.decisionRefs) !==
+          canonicalJsonDigest(current?.project.shared.decisionRefs ?? [])
+      )
+        return yield* denied;
       if (
         !user &&
         (p.coordinatorId !== project.coordinatorId ||
@@ -230,6 +277,30 @@ export const decide = Effect.fn("Canvas.decide")(function* (
         return yield* illegal;
       if (["Waiting", "Failed", "Needs Intervention"].includes(t.state) && !t.reason)
         return yield* illegal;
+      const contract = t.contract ??
+        old?.contract ?? {
+          objective: t.title,
+          writeScope: [],
+          permissionRefs: [],
+          constraints: [],
+          acceptanceCriteria: t.acceptanceCriteria,
+          expectedOutputs: [],
+          stopConditions: [],
+          interventionConditions: [],
+        };
+      if (
+        canonicalJsonDigest(contract.acceptanceCriteria) !==
+        canonicalJsonDigest(t.acceptanceCriteria)
+      )
+        return yield* illegal;
+      if (
+        !user &&
+        canonicalJsonDigest(contract.permissionRefs) !==
+          canonicalJsonDigest(old?.contract?.permissionRefs ?? [])
+      )
+        return yield* denied;
+      if (contract.writeScope.some((scope) => normalizeTarget(scope.path) !== scope.path))
+        return yield* new CanvasConflict({ reason: "lock" });
       const record: TaskRecord = {
         attempts: [],
         lease: null,
@@ -240,6 +311,7 @@ export const decide = Effect.fn("Canvas.decide")(function* (
         counters: { cycles: 0, messages: 0, repetitions: 0 },
         ...old,
         ...t,
+        contract,
       };
       state = { ...state, tasks: put(tasks, record, "taskId") };
       affectedIds.push(t.taskId);
@@ -251,6 +323,11 @@ export const decide = Effect.fn("Canvas.decide")(function* (
     case "removeEdge": {
       if (engine) return yield* denied;
       if (change.type === "node") {
+        if (
+          change.value.type === "vault_ref" &&
+          !state.vaultRefs.some((r) => r.refId === change.value.refId)
+        )
+          return yield* new CanvasConflict({ reason: "reference" });
         state = { ...state, nodes: put(nodes, change.value, "nodeId") };
         affectedIds.push(change.value.nodeId);
       } else if (change.type === "edge") {
@@ -292,12 +369,21 @@ export const decide = Effect.fn("Canvas.decide")(function* (
         )
       )
         return yield* lost;
+      if (!task.contract) return yield* illegal;
       const ref = { attemptId, runId, leaseId, ownerId };
       const expiresAt = now + change.ttlMs;
       const softFileLocks = [];
       for (const target of change.targets) {
         const path = normalizeTarget(target.path);
         if (!path) return yield* new CanvasConflict({ reason: "lock" });
+        if (
+          !task.contract.writeScope.some(
+            (s) =>
+              s.repoId === target.repoId &&
+              (s.path === "." || s.path === path || path.startsWith(s.path + "/")),
+          )
+        )
+          return yield* denied;
         softFileLocks.push({ ...target, path, leaseId, expiresAt });
       }
       const started: TaskRecord = {
@@ -347,6 +433,7 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       }
       break;
     }
+    case "evidence":
     case "progress":
     case "settle":
     case "message": {
@@ -356,7 +443,39 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       const lease = task && liveLease(task, now);
       if (!task || !lease || lease.leaseId !== change.leaseId) return yield* lost;
       affectedIds.push(id, lease.ownerId);
+      if (change.type === "evidence") {
+        const item = change.value;
+        if (state.evidence.some((e) => e.evidenceId === item.evidenceId))
+          return yield* new CanvasConflict({ reason: "duplicate" });
+        if (!item.criteria.every((c) => task.acceptanceCriteria.includes(c)))
+          return yield* new CanvasConflict({ reason: "reference" });
+        const record = {
+          ...item,
+          version,
+          idempotencyKey,
+          taskId: id,
+          attemptId: lease.attemptId,
+          agentId: lease.ownerId,
+          recordedAt: now,
+        };
+        state = { ...state, evidence: [...state.evidence, record] };
+        affectedIds.push(item.evidenceId);
+        break;
+      }
       if (change.type === "settle") {
+        const records = change.evidenceRefs.map((ref) =>
+          state.evidence.find(
+            (e) => e.evidenceId === ref && e.taskId === id && e.attemptId === lease.attemptId,
+          ),
+        );
+        if (records.some((e) => !e)) return yield* new CanvasConflict({ reason: "reference" });
+        if (
+          change.outcome === "Completed" &&
+          (!records.length ||
+            records.some((e) => e?.result !== "verified") ||
+            task.acceptanceCriteria.some((c) => !records.some((e) => e?.criteria.includes(c))))
+        )
+          return yield* illegal;
         if (change.outcome !== "Completed" && !change.reason) return yield* illegal;
         state = finish(
           state,
