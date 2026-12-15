@@ -347,6 +347,7 @@ import {
   type ComposerPromptHistory,
 } from "./chat/composerPromptHistory";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
+import { useAgentWait } from "./nish/AgentLimit";
 import { NishTopBar } from "./nish/TopBar";
 import { modelSwitchBannerItem, pendingModelSwitch } from "./nish/modelSwitch";
 import { isArabic } from "./nish/text";
@@ -1841,6 +1842,11 @@ export default function ChatView(props: ChatViewProps) {
     dispatchedProviderEntry === undefined
       ? null
       : pendingProviderStartup(serverProjection, dispatchedProviderEntry.instanceId);
+  const agentWait = useAgentWait(
+    activeThread?.environmentId,
+    activeThread?.id,
+    serverConfig?.settings.maxActiveAgents,
+  );
   const providerStartingRun =
     activeActivityRun?.providerStartingLabelMsg !== undefined
       ? activeActivityRun
@@ -4311,7 +4317,7 @@ export default function ChatView(props: ChatViewProps) {
                   activeTurnStartedAt={activeWorkStartedAt}
                   providerStartingLabel={
                     providerStartingRun?.providerStartingLabelMsg
-                      ? messages(providerStartingRun.providerStartingLabelMsg)
+                      ? (agentWait ?? messages(providerStartingRun.providerStartingLabelMsg))
                       : null
                   }
                   providerStarting={

@@ -134,6 +134,7 @@ import {
 import { useSearchableSetting } from "./settingsSearch";
 import { nativeLanguageName, SYSTEM_LANGUAGE } from "@t3tools/client-runtime/locales";
 import { SUPPORTED_LOCALES } from "../../i18n/locales";
+import { AgentLimitSettingsRow } from "../nish/AgentLimit";
 import { BackgroundActivitySettingsRow } from "./BackgroundActivitySettings";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { PullRequestLinksOpenInAppSetting } from "./IntegrationsSettings";
@@ -2543,6 +2544,7 @@ export function MaintenanceSettingsPanel() {
       </SettingsSection>
 
       <SettingsSection id="background" title={gt`Background activity`}>
+        <AgentLimitSettingsRow />
         <BackgroundActivitySettingsRow />
         <SettingsRow
           serverScoped
