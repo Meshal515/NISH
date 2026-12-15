@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>NISH Canvas — نموذج تصميم تفاعلي</title>
-<meta name="claude:search" content="An interactive Arabic (RTL) design prototype for a multi-agent project canvas: agent cards joined by curved links, message packets moving between them, a Mission Control side panel and an agent inspector. A second view holds a knowledge vault with automatic memory, Markdown notes, a link graph and an edit-approval diff. All data is sample data, marked as such.">
+<meta name="claude:search" content="NISH Canvas and Vault. Interactive Arabic design lab with agent routing, message arcs, bottom sheets, memory decisions, knowledge layers and manual blueprints." />
 <style>
 @font-face {
   font-family: "Alexandria";
@@ -25,228 +25,391 @@
   --run: #5fbf86; --wait: #d6a557; --stop: #e0735f; --idle: #6f6c66; --review: #86a6ec;
   --grid: rgb(245 243 237 / 6%); --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 30px rgb(0 0 0 / 35%);
 }
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.55 "Alexandria", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
-input, textarea { font: inherit; color: inherit; }
-svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.muted { color: var(--fg-2); } .faint { color: var(--fg-3); }
-.num { font-variant-numeric: tabular-nums; }
-bdi { unicode-bidi: isolate; }
-
-/* shell */
-.app { display: grid; grid-template-columns: 56px 1fr; height: 100dvh; }
-.rail { border-inline-end: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0; background: var(--surface); }
-.rail .logo { width: 28px; height: 28px; margin-bottom: 10px; }
-.rail button { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--fg-2); position: relative; }
-.rail button[aria-current="page"] { background: var(--raised); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
-.rail button:hover { color: var(--fg); }
-.rail .sp { flex: 1; }
-.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; position: relative; }
-.top { height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); }
-.top h1 { min-width: 0; flex: 0 1 auto; font-size: 15px; font-weight: 600; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.demo { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px dashed var(--wait); color: var(--wait); white-space: nowrap; }
-.top .sp { flex: 1; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 12.5px; white-space: nowrap; }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--idle); flex: none; }
-.dot.run { background: var(--run); } .dot.wait { background: var(--wait); } .dot.stop { background: var(--stop); } .dot.review { background: var(--review); }
-.btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--raised); font-size: 13px; white-space: nowrap; }
-.btn:hover { border-color: var(--line-2); }
-.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
-.icon-btn { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: var(--fg-2); }
-.icon-btn:hover { background: var(--surface); color: var(--fg); }
-.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
-.seg button { height: 26px; padding: 0 12px; border-radius: 7px; font-size: 13px; color: var(--fg-2); }
-.seg button[aria-pressed="true"] { background: var(--raised); color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
-
-/* canvas view */
-.view { flex: 1; min-height: 0; display: none; }
-.view.on { display: flex; }
-.mc { width: 312px; flex: none; border-inline-start: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--bg); order: 2; }
-.stage { flex: 1; position: relative; overflow: hidden; touch-action: none; order: 1;
-  background-image: radial-gradient(var(--grid) 1px, transparent 1.2px); background-size: 22px 22px; }
-.world { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; direction: ltr; will-change: transform; }
-.edges { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
-.edges path.e { fill: none; stroke: var(--line-2); stroke-width: 1.6; }
-.edges path.e.delegate { stroke: var(--fg-3); }
-.edges path.e.read { stroke-dasharray: 4 5; }
-.edges path.e.hot { stroke: var(--fg); stroke-width: 2; }
-.edges path.hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
-.edge-tag { position: absolute; transform: translate(-50%,-50%); font-size: 10.5px; padding: 1px 7px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--fg-2); white-space: nowrap; pointer-events: none; direction: rtl; }
-.lod-far .edge-tag { display: none; }
-
-.node { position: absolute; width: 228px; direction: rtl; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); cursor: grab; user-select: none; transition: box-shadow .2s, border-color .2s, opacity .3s; }
-.node:hover { border-color: var(--line-2); }
-.node.sel { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg), var(--shadow); }
-.node.dim { opacity: .35; }
-.node .h { display: flex; align-items: center; gap: 8px; padding: 10px 12px 0; }
-.node .kind { font-size: 11px; color: var(--fg-3); display: flex; align-items: center; gap: 5px; }
-.node .kind svg { width: 14px; height: 14px; }
-.node .t { font-weight: 600; font-size: 13.5px; padding: 4px 12px 0; }
-.node .b { padding: 4px 12px 12px; font-size: 12.5px; color: var(--fg-2); }
-.node .meta { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
-.chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--fg-2); white-space: nowrap; }
-.chip.warn { color: var(--wait); border-color: color-mix(in srgb, var(--wait) 40%, transparent); }
-.chip.bad { color: var(--stop); border-color: color-mix(in srgb, var(--stop) 40%, transparent); }
-.av { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--accent-fg); background: var(--accent); flex: none; letter-spacing: -.02em; }
-.av.claude { background: #c2643f; color: #fff; } .av.codex { background: #2b2b2b; color: #fff; } .av.gemini { background: #3b5ea8; color: #fff; } .av.kimi { background: #5a5a5a; color: #fff; }
-[data-theme="dark"] .av.codex { background: #e8e5dd; color: #111; }
-.port { position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--bg); border: 1.6px solid var(--fg-3); cursor: crosshair; opacity: 0; transition: opacity .15s; }
-.port.l { left: -7px; } .port.r { right: -7px; }
-.node:hover .port, .connecting .port { opacity: 1; }
-.node.agent .prog { height: 3px; margin: 0 12px 12px; background: var(--surface); border-radius: 3px; overflow: hidden; }
-.node.agent .prog i { display: block; height: 100%; background: var(--run); border-radius: 3px; }
-.node.note { background: #f7efd3; } [data-theme="dark"] .node.note { background: #26221a; }
-.node.note .b[contenteditable] { outline: none; min-height: 40px; color: var(--fg); cursor: text; }
-.node.img .pic { margin: 6px 12px 12px; height: 110px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
-.node.group { width: 260px; border-style: dashed; background: color-mix(in srgb, var(--raised) 70%, transparent); }
-.stack { display: flex; padding: 0 12px 12px; }
-.stack .av { width: 22px; height: 22px; font-size: 9.5px; margin-inline-start: -6px; box-shadow: 0 0 0 2px var(--raised); }
-.stack .av:first-child { margin-inline-start: 0; }
-.node.drift { border-color: var(--stop); box-shadow: 0 0 0 1px var(--stop), var(--shadow); }
-
-/* LOD: far away, cards become compact */
-.lod-far .node { width: 200px; }
-.lod-far .node .b, .lod-far .node .meta, .lod-far .node .pic, .lod-far .node .prog, .lod-far .node .stack, .lod-far .node .kind span { display: none; }
-.lod-far .node .t { padding-bottom: 12px; font-size: 22px; line-height: 1.35; }
-.lod-far .node.agent .h div div:first-child { font-size: 22px !important; }
-.lod-far .node.agent .h .faint, .lod-far .node .h .dot { display: none; }
-.lod-far .node .av { width: 34px; height: 34px; font-size: 15px; }
-
-.packet { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent); z-index: 5; }
-.packet svg { width: 10px; height: 10px; stroke-width: 2.2; }
-.packet.urgent { background: var(--stop); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--stop) 20%, transparent); }
-.packet.read { background: var(--review); color: #fff; }
-
-.hud { position: absolute; inset-inline-start: 12px; bottom: 84px; display: flex; flex-direction: column; gap: 4px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; padding: 4px; box-shadow: var(--shadow); z-index: 10; }
-.hud .zl { font-size: 10.5px; text-align: center; color: var(--fg-3); }
-.toast { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 13px; max-width: calc(100% - 24px); }
-.toast.bad { border-color: color-mix(in srgb, var(--stop) 50%, transparent); }
-.toast[hidden] { display: none; }
-.state-bar { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 9; display: flex; gap: 6px; flex-wrap: wrap; }
-
-/* popovers */
-.pop { position: absolute; z-index: 30; width: 300px; background: var(--raised); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 12px; direction: rtl; animation: rise .18s var(--ease); }
-@keyframes rise { from { opacity: 0; transform: translateY(4px) scale(.98); } }
-.pop h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12.5px; margin: 8px 0; }
-.kv dt { color: var(--fg-3); } .kv dd { margin: 0; }
-.msg { font-size: 13px; background: var(--surface); border-radius: 10px; padding: 8px 10px; white-space: pre-line; }
-.addmenu { width: 240px; padding: 6px; }
-.addmenu .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
-.addmenu button { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; font-size: 12.5px; text-align: start; }
-.addmenu button:hover { background: var(--surface); }
-.addmenu .lbl { font-size: 11px; color: var(--fg-3); padding: 4px 8px; }
-
-/* mission control */
-.mc-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
-.mc-head .row { display: flex; align-items: center; gap: 8px; }
-.mc-head .name { font-weight: 600; flex: 1; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.stat b { display: block; font-size: 18px; font-weight: 600; line-height: 1.2; }
-.stat span { font-size: 11px; color: var(--fg-3); }
-.bar { height: 6px; border-radius: 6px; background: var(--surface); overflow: hidden; margin-top: 10px; }
-.bar i { display: block; height: 100%; background: var(--fg); border-radius: 6px; }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
-.insp .tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
-.tabs button { height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; color: var(--fg-2); white-space: nowrap; }
-.tabs button[aria-selected="true"] { background: var(--surface); color: var(--fg); }
-.mc-body { flex: 1; overflow-y: auto; padding: 6px 8px 16px; }
-.li { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 10px; cursor: pointer; }
-.li:hover { background: var(--surface); }
-.li .grow { flex: 1; min-width: 0; }
-.li .l1 { font-size: 13px; font-weight: 500; display: flex; gap: 6px; align-items: center; }
-.li .l2 { font-size: 12px; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sec { font-size: 11px; color: var(--fg-3); padding: 12px 8px 4px; display: flex; justify-content: space-between; }
-.meter { display: grid; gap: 4px; padding: 8px; }
-.meter .top2 { display: flex; justify-content: space-between; font-size: 12.5px; }
-.ev { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; padding: 7px 8px; font-size: 12.5px; border-radius: 8px; align-items: start; }
-.ev:hover { background: var(--surface); }
-.ev svg { width: 15px; height: 15px; margin-top: 2px; color: var(--fg-2); }
-.ev time { color: var(--fg-3); font-size: 11px; }
-.ev.new { animation: flash 1.2s var(--ease); }
-@keyframes flash { from { background: color-mix(in srgb, var(--fg) 8%, transparent); } }
-
-/* inspector */
-.insp { position: absolute; top: 0; bottom: 0; inset-inline-end: 0; width: 360px; background: var(--bg); border-inline-start: 1px solid var(--line); z-index: 25; display: flex; flex-direction: column; box-shadow: var(--shadow); transform: translateX(-102%); transition: transform .28s var(--ease); }
-[dir="ltr"] .insp { transform: translateX(102%); }
-.insp.on { transform: none; }
-.insp-h { padding: 14px 16px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--line); }
-.insp-h .grow { flex: 1; }
-.insp-b { flex: 1; overflow-y: auto; padding: 12px 16px; }
-.bubble { padding: 8px 10px; border-radius: 12px; background: var(--surface); margin: 6px 0; font-size: 13px; }
-.bubble.me { background: var(--accent); color: var(--accent-fg); margin-inline-start: 40px; }
-.tool { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--fg-2); padding: 4px 2px; }
-.tool svg { width: 15px; height: 15px; }
-
-/* canvas chat */
-.chat { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); width: min(620px, calc(100% - 24px)); z-index: 15; background: var(--raised); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 6px; display: flex; align-items: center; gap: 6px; direction: rtl; }
-.chat input { flex: 1; border: 0; outline: 0; background: none; padding: 8px 4px; min-width: 0; }
-.target { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 10px; background: var(--surface); font-size: 12.5px; white-space: nowrap; }
-.send { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; }
-
-/* vault */
-.vault { flex-direction: column; }
-.vbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.vbody { flex: 1; min-height: 0; display: flex; }
-.vside { width: 260px; flex: none; border-inline-end: 1px solid var(--line); overflow-y: auto; padding: 8px; }
-.vmain { flex: 1; min-width: 0; overflow-y: auto; padding: 20px 28px; }
-.search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 8px; }
-.search input { border: 0; outline: 0; background: none; flex: 1; min-width: 0; font-size: 13px; }
-.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.filters button { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--fg-2); }
-.filters button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
-.mem { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 8px; cursor: pointer; background: var(--raised); }
-.mem:hover { border-color: var(--line-2); }
-.mem .l1 { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--fg-3); margin-bottom: 4px; }
-.mem p { margin: 0; font-size: 13.5px; }
-.src { margin-top: 12px; border-inline-start: 2px solid var(--line-2); padding-inline-start: 12px; font-size: 13px; color: var(--fg-2); }
-.tree .f { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; font-size: 13px; cursor: pointer; }
-.tree .f:hover, .tree .f.on { background: var(--surface); }
-.tree .f.sub { padding-inline-start: 26px; }
-.tree svg { width: 15px; height: 15px; color: var(--fg-3); }
-.doc { max-width: 720px; margin: 0 auto; }
-.doc h1 { font-size: 22px; margin: 0 0 12px; } .doc h2 { font-size: 16px; margin: 20px 0 8px; }
-.doc p, .doc li { font-size: 14px; color: var(--fg); }
-.doc td, .diff div { unicode-bidi: plaintext; }
-.doc table { border-collapse: collapse; width: 100%; font-size: 13px; }
-.doc td, .doc th { border: 1px solid var(--line); padding: 6px 10px; text-align: start; }
-.doc code { background: var(--surface); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; direction: ltr; unicode-bidi: isolate; }
-.doc a.wl { color: var(--review); text-decoration: none; border-bottom: 1px dashed; }
-.editor { width: 100%; min-height: 420px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); padding: 16px; font: 13.5px/1.8 ui-monospace, "Alexandria", monospace; resize: vertical; outline: none; direction: rtl; }
-.req { border: 1px solid color-mix(in srgb, var(--wait) 45%, transparent); border-radius: 14px; padding: 14px; background: var(--raised); margin-bottom: 16px; }
-.diff { font: 13px/1.8 "Alexandria", sans-serif; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); margin: 10px 0; direction: rtl; }
-.diff div { padding: 2px 10px; white-space: pre-wrap; }
-.diff .del { background: color-mix(in srgb, var(--stop) 12%, transparent); }
-.diff .add { background: color-mix(in srgb, var(--run) 14%, transparent); }
-.diff .ctx { color: var(--fg-3); }
-.diff .del::before { content: "− "; color: var(--stop); } .diff .add::before { content: "+ "; color: var(--run); }
-.graph { width: 100%; height: 100%; min-height: 480px; }
-.graph text { font: 12px "Alexandria", sans-serif; fill: var(--fg); }
-.graph line { stroke: var(--line-2); }
-.graph circle { cursor: pointer; transition: r .2s; }
-.bp { position: relative; height: 520px; border-radius: 14px; border: 1px solid var(--line); background-image: radial-gradient(var(--grid) 1px, transparent 1.2px); background-size: 22px 22px; overflow: hidden; }
-.bp .card { position: absolute; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 8px; font-size: 12.5px; }
-.empty-note { font-size: 12px; color: var(--fg-3); margin-top: 8px; }
-
-/* mobile */
-.mc-toggle { display: none; }
-@media (max-width: 860px) {
-  .app { grid-template-columns: 1fr; }
-  .rail { display: none; }
-  .mc { position: absolute; inset: auto 0 0 0; width: auto; height: 62dvh; z-index: 28; border: 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; box-shadow: var(--shadow); transform: translateY(105%); transition: transform .3s var(--ease); }
-  .mc.on { transform: none; }
-  .mc-toggle { display: grid; }
-  .insp { width: 100%; }
-  .top .hide-s, .top h1 { display: none; }
-  .top { gap: 8px; padding: 0 10px; }
-  .btn span { display: none; } .btn { padding: 0 9px; }
-  .vside { display: none; }
-  .vmain { padding: 16px; }
-  .hud { bottom: 80px; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--fg);font:14px/1.65 Alexandria,system-ui,sans-serif}
+:root{color-scheme:light}
+[data-theme=dark]{color-scheme:dark}
+input,textarea,button,select{font:inherit;color:inherit;min-width:0}
+input,textarea,select{width:100%;padding:10px 12px;background:var(--surface);border:1px solid var(--line-2);border-radius:12px}
+textarea{min-height:110px;resize:vertical;line-height:1.8}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:0;border-radius:12px;min-height:44px;min-width:44px;padding:0 10px;cursor:pointer;touch-action:manipulation;transition:background .15s,color .15s,scale .14s}
+@media(hover:hover){button:hover{background:var(--line)}}
+button:active{scale:.96}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--review);outline-offset:-2px}
+b,strong{font-weight:570}h1,h2,h3,p,blockquote{margin:0}
+h1{font-size:21px}h2{font-size:17px;font-weight:580}h3{font-size:15px;font-weight:550}
+small,.muted,.sub{color:var(--fg-2);font-size:12px}
+bdi,span,p{overflow-wrap:anywhere}
+.i,.robot{width:21px;height:21px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+.row,.top,.seg,.actions,.chat,.sectionhead,.tools,.viewtools,.identity,.navrow,.tabs,.vbar{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.flexcol{display:flex;flex-direction:column;gap:12px}
+.primary,.primary:hover{background:var(--fg);color:var(--bg);font-weight:550}
+.soft{background:var(--line)}
+.bad{color:var(--stop)}
+.good,.run{color:var(--run)}
+.wait{color:var(--wait)}
+.top{flex:none;height:66px;padding:0 18px;gap:18px;border-bottom:1px solid var(--line)}
+.demo{margin-inline-start:auto;font-size:11px;white-space:nowrap}
+.seg{background:var(--surface);border-radius:14px;padding:3px;gap:0}
+.seg button,.tabs button{font-size:13px;white-space:nowrap;color:var(--fg-2);padding:0 15px}
+button[aria-pressed=true]{color:var(--fg);background:var(--line)}
+#canvas,#vault{display:flex;min-height:0;flex:1}
+#stage{flex:1;min-width:0;position:relative;isolation:isolate;direction:ltr;overflow:hidden;touch-action:none;user-select:none}\n#dots{position:absolute;inset:-65px;pointer-events:none;background-image:radial-gradient(var(--grid) 1px,transparent 1.2px);will-change:transform}\n#world{will-change:transform}\n.node{contain:layout style}
+#world{position:absolute;transform-origin:0 0;left:0;top:0}
+#links,#trails{position:absolute;overflow:visible;top:0;left:0;pointer-events:none}
+#trails{z-index:2}
+#links path,#trails path{stroke:var(--fg-3);fill:none;stroke-width:1.35;vector-effect:non-scaling-stroke}
+#links .ref{stroke-dasharray:4 6;opacity:.75}
+#links .hit{stroke:transparent;stroke-width:22;pointer-events:stroke;cursor:pointer}
+#links .hit:hover + path{stroke:var(--fg);stroke-width:2}
+#links path.live,#trails path{stroke:var(--fg)}
+#links circle{fill:var(--fg-2)}
+#trails path.urgent{stroke:var(--wait)}
+.node{position:absolute;width:216px;display:flex;flex-direction:column;direction:rtl;align-items:stretch;justify-content:center;gap:8px;border-radius:18px;padding:15px 16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2);text-align:start;cursor:grab;touch-action:none}
+.node:is(:focus-visible,:hover),.node.selected{box-shadow:inset 0 0 0 2px var(--fg-2)}
+.node.agent{background:var(--raised);width:226px}
+.node[data-id=parent]{border-radius:22px;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
+.node .row{gap:8px}.node .role{color:var(--fg-2);font-size:13px}.node .name{font-size:16px;line-height:1.45;display:block}
+.node .summary,.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.node .summary{font-size:13px;line-height:1.7}
+.node img{width:100%;height:70px;object-fit:cover;border-radius:9px}
+.port{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:44px;display:grid;place-items:center;cursor:crosshair;touch-action:none}
+.port:after{content:"";border:1px solid var(--fg-3);border-radius:50%;background:var(--surface);width:7px;height:7px}
+.port:hover:after,.linking .port:after{background:var(--fg);width:11px;height:11px}
+.far .node{gap:0;padding:14px;height:94px}
+.far .node .detail{display:none}.far .node .name{font-size:21px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.far .node .robot{width:38px;height:38px}
+.robot{width:31px;height:31px;color:var(--brand);stroke-width:1.8}
+.active .eyes{transform-origin:12px 13px;animation:blink 4s infinite}
+.active .aerial{transform-origin:12px 7px;animation:tilt 2s ease-in-out infinite alternate}
+@keyframes blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes tilt{from{transform:rotate(-12deg)}to{transform:rotate(15deg)}}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:currentColor;flex:none}
+.track{height:4px;border-radius:5px;background:var(--line);overflow:hidden;direction:ltr}
+.track i{display:block;height:100%;background:var(--fg);border-radius:inherit}
+.agent .track i{background:var(--brand)}
+.tools,.bottom,#event,.packet{position:absolute;direction:rtl;z-index:3;font-size:13px}
+.tools{top:14px;right:14px;gap:5px}
+.tools button,.viewtools,.chat,#event,.packet{background:var(--surface);box-shadow:0 0 0 1px var(--line-2)}
+.tools .primary,.chat .primary{background:var(--fg)}
+.bottom{bottom:max(14px,env(safe-area-inset-bottom));width:min(620px,96%);left:50%;transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;pointer-events:none;gap:10px}
+.viewtools,.chat{pointer-events:auto;gap:0}
+.viewtools{border-radius:16px;font-size:12px;direction:ltr}
+.viewtools .i{width:18px;height:18px}
+.chat{width:100%;border-radius:25px;gap:6px;padding:6px;background:var(--raised);user-select:text}
+.chat input{flex:1;border:none;background:none;font-size:15px;padding:8px 6px}
+.chat #target{max-width:40%;border-radius:18px;background:var(--line)}
+.chat #target bdi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat #send{border-radius:50%}
+.packet{transform:translate(-50%,-50%);border-radius:25px;min-height:44px;white-space:nowrap;box-shadow:0 0 0 1px currentColor;background:var(--raised);font-weight:550}
+#event{top:14px;left:14px;max-width:45%;padding:6px 14px;border-radius:24px}
+#mission{width:302px;display:flex;flex-direction:column;border-inline-start:1px solid var(--line);background:var(--surface);overflow:auto}
+.stats{padding:20px;display:grid;gap:14px}.stats h2{font-size:19px}.stats .row{justify-content:space-between}
+.tabs,.scroll{gap:4px;overflow:auto;scrollbar-width:none;padding:4px 12px;flex-shrink:0}
+.tabs button{padding:0 11px;font-size:12px}
+#mission .tabs{display:grid;grid-template-columns:repeat(3,1fr);padding:6px 15px}
+#mission .list{padding:6px 10px}
+.navrow{width:100%;min-height:55px;text-align:start;justify-content:flex-start;gap:12px;padding:10px 8px}
+.navrow .i{color:var(--fg-2)}
+.navrow>.i:last-child{width:18px;margin-inline-start:auto}
+.navrow small{display:block}
+.list>button + button{border-top:1px solid var(--line);border-radius:0}
+.item{padding:14px 6px;display:grid;gap:7px;border-bottom:1px solid var(--line)}
+.sectionhead{justify-content:space-between}
+dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line-2);width:min(480px,100%);max-width:100vw;max-height:92dvh;overflow:auto;margin:auto auto 0;padding:0 20px max(22px,env(safe-area-inset-bottom));border-radius:27px 27px 0 0;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(0 0 0 / 52%)}
+dialog[open]{animation:rise 240ms cubic-bezier(.18,.84,.25,1)}
+dialog[open]::backdrop{animation:fade .2s}
+@keyframes rise{from{transform:translateY(60px);opacity:.1}}
+@keyframes fade{from{opacity:0}}
+.grab{height:24px;display:grid;place-items:center;touch-action:none}
+.grab:after{content:"";width:38px;height:4px;border-radius:6px;background:var(--line-2)}
+.sheetHead{position:sticky;top:0;z-index:5;background:var(--bg);margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sheetHead button{color:var(--fg-2);padding:0}
+.sheetHead .identity{gap:14px;padding:6px 0}
+.identity .robot{width:39px;height:39px}
+.identity b{font-size:19px}.identity small{display:block;margin-top:3px}
+.agentlist .navrow{padding:8px 2px;min-height:51px;font-size:15px}
+.actions{flex-wrap:wrap;margin-top:14px;gap:6px}
+.actions button{flex:1;white-space:nowrap;background:var(--line);font-size:13px}
+.actions .primary{background:var(--fg)}
+.actions:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid button{justify-content:flex-start;padding:9px;background:var(--surface)}
+label{display:block;color:var(--fg-2);font-size:13px;margin:12px 0}
+label :is(input,textarea,select){color:var(--fg);margin-top:6px;font-size:16px}
+#toast{position:fixed;bottom:9rem;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:20px;max-width:85vw;z-index:10;pointer-events:none;font-size:13px}
+.mobile{display:none}
+@media(max-width:860px){
+.desktop{display:none!important}.mobile{display:flex}
+.top{height:58px;padding:0 8px;gap:4px}
+.top .seg button{padding:0 10px;font-size:12px}
+.top img{width:23px;height:23px;margin-inline-end:4px}
+.demo{font-size:10px}
+.top>button{padding:0}
+.tools{right:10px;top:10px}
+.tools button{font-size:12px;padding:0 9px}
+#event{left:50%;transform:translateX(-50%);max-width:93%;top:65px;white-space:nowrap;min-height:36px;font-size:12px}
+.bottom{width:calc(100% - 24px)}
+#target{padding:0 8px}.chat{gap:3px}.chat input{font-size:16px}
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+@media(max-width:380px){.top img{display:none}.top .seg button{padding:0 7px}.tools{gap:3px}.tools button{padding:0 7px}.demo{font-size:9px}dialog{padding-inline:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.medium .summary,.medium .track{display:none}
+.medium .node{height:100px;gap:3px}
+.medium .name{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.medium .node .role,.medium .node .muted{font-size:15px}
+.medium .robot{height:36px;width:36px}
+.node .row .robot{filter:none}
+@media(max-width:860px){
+.node .name{font-size:17px}
+.node .summary,.node .role{font-size:14px}
+#trails{z-index:1}
+.tools{left:10px;justify-content:center}
+}
+
+
+.identity small.row{display:inline-flex;gap:6px;margin:0}
+#message{text-align:start}
+#message:placeholder-shown{direction:rtl;text-align:right}
+#vault{flex-direction:column}
+.vbar,.libraryBar{display:flex;align-items:center;gap:6px;padding:10px 20px;border-bottom:1px solid var(--line)}
+.libraryBar{padding:4px 14px}
+#library,.studio,.work{min-height:0;min-width:0;flex:1;display:flex;flex-direction:column}
+.memory{overflow:auto;width:min(860px,100%);margin-inline:auto;padding:32px 22px}
+.memory h1{margin-bottom:4px}
+.memory>.row>.i{width:32px;height:32px}
+.memory .tabs{padding:0;margin:20px 0}
+.memoryrow{border-radius:0;border-bottom:1px solid var(--line);padding:20px 0;width:100%;display:flex;align-items:center;text-align:start;gap:20px}
+.memoryrow>.row{width:142px;font-size:13px}
+.memoryrow>.grow{line-height:1.9}
+.memoryrow small,blockquote small{display:block;margin-top:7px}
+.memoryrow>.i{color:var(--fg-2);width:18px}
+blockquote{padding:14px 16px;background:var(--surface);border-inline-start:3px solid var(--line-2);line-height:1.9}
+.studio{flex-direction:row}
+.studio aside{width:254px;background:var(--surface);padding:16px;overflow:auto}
+.studio .tree{width:280px;border-inline-end:1px solid var(--line)}
+.studio .props{border-inline-start:1px solid var(--line)}
+.props .sectionhead,.tree .sectionhead{min-height:44px;margin-bottom:10px}
+.treeitem{display:flex;align-items:center;padding-inline-start:min(calc(var(--depth,0) * 15px),45px);border-radius:10px}
+.treeitem.chosen{background:var(--line)}
+.treeitem button{padding:0;color:var(--fg-2)}
+.treeitem button.grow{color:var(--fg);justify-content:flex-start;padding-inline-start:6px;touch-action:none;font-size:13px;cursor:grab}
+.treeitem button.grow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.treeitem .i{width:17px;height:17px}
+.treeitem+.sub{padding:18px 6px;font-size:11px;line-height:2}
+fieldset{border:0;padding:0;margin:0 0 14px;min-inline-size:0}
+fieldset:disabled{opacity:.5}
+label.check{display:flex;align-items:center;gap:6px;margin:0;min-height:44px}
+label.check input{width:18px;height:18px;margin:0}
+summary{line-height:44px;cursor:pointer}
+.board,.mapwrap{min-height:0;flex:1;display:flex;gap:18px;overflow:auto;align-items:flex-start;padding:16px 20px 24px;scroll-snap-type:x proximity}
+.column{flex:1 0 235px;min-width:0;max-width:360px;display:grid;gap:14px;scroll-snap-align:center}
+.column>.sectionhead{padding-inline-start:8px;color:var(--fg-2);min-height:44px}
+.doc{min-width:0;background:var(--surface);border-radius:18px;padding:12px 16px 6px;box-shadow:inset 0 0 0 1px var(--line)}
+.doc.selected{box-shadow:inset 0 0 0 1px var(--fg-2)}
+.doc .cardmain{width:100%;display:flex;flex-direction:column;align-items:stretch;text-align:start;gap:9px;padding:4px 0;min-height:99px;justify-content:flex-start}
+.doc .cardmain:hover{background:none}
+.cardmain .muted{font-size:11px}
+.cardmain img{width:100%;max-height:185px;object-fit:contain;border-radius:10px}
+.cardmain .sub{font-size:13px;line-height:1.85}
+.doc.weight0 .cardmain{min-height:150px}
+.doc.weight0 b{font-size:18px}
+.doc.weight0 .clamp{-webkit-line-clamp:4}
+.doc.weight2 .cardmain{min-height:65px}.weight2 .clamp{display:none}
+.doc .sectionhead button,.doc .wait{font-size:12px;padding:0}
+.doc .sectionhead button:not(.wait){color:var(--fg-2)}
+.doc .i{width:18px}
+.empty{border:1px dashed var(--line-2);border-radius:14px;padding:26px 16px;text-align:center;color:var(--fg-2);font-size:13px}
+.mapwrap{display:block}
+.map{position:relative;direction:ltr;width:430px;margin-inline:auto}
+.map path{stroke:var(--fg-3);fill:none;stroke-width:1.6}
+.map button{position:absolute;transform:translate(-50%,-50%);width:168px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line-2)}
+.markdown{line-height:1.9;padding:20px 2px;overflow-wrap:anywhere}
+.markdown h1,.markdown h2,.markdown p{margin-bottom:12px}
+.markdown a{color:var(--review)}
+#markdown,#proposal{min-height:36dvh}
+.proposalChat{display:flex;align-items:center;gap:6px;padding:12px 16px}
+#sheet .tabs{scroll-snap-type:x proximity}
+#sheet .tabs button{scroll-snap-align:center}
+@media(max-width:860px){
+ .vbar{padding:8px 12px}
+ .memory{padding:22px 16px}
+ .memoryrow{display:grid;grid-template-columns:1fr auto;gap:5px 12px;padding:16px 2px}
+ .memoryrow>.row{width:auto}
+ .memoryrow>.grow{grid-area:2/1}
+ .memoryrow>.i{grid-area:1/2/3/3}
+ .memory .tabs{margin:14px 0 2px}
+ .libraryBar{padding:5px;gap:2px}
+ .libraryBar button:first-child{justify-content:start;max-width:calc(100% - 144px)}
+ .libraryBar bdi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .board{padding:10px 14px 24px;gap:12px}
+ .column{flex:1 0 min(82vw,322px)}
+ .sheetBody .sectionhead:has(h3){display:none}
+ .sheetBody .treeitem+.sub{margin-top:16px}
+}
+
+.actions button{flex:1 0 auto;white-space:normal;padding-block:6px}
+.sheetBody{overflow-wrap:anywhere}
+.row bdi{min-width:0}
+#sheet .row small{flex-shrink:0}
+#event{min-height:44px}
+#sheet .identity small.row{display:inline-flex}
+.map{width:min(100%,430px)}
+.map button{width:40%;overflow-wrap:anywhere;font-size:13px;padding:3px}
+#sheet .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
+#sheet .tabs button{padding:0 4px}
+@media(max-width:860px){
+ .board:has(.column:nth-child(3)) {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+ .board:has(.column:nth-child(3)) .column{width:100%;max-width:none;gap:6px}
+ .board:has(.column:nth-child(3)) .empty{padding:14px}
+ .board .column:only-child{max-width:none;flex-basis:100%}
+}
+.provider{width:26px;height:26px;flex:none;color:var(--fg);overflow:visible}
+.provider.claude{color:#d97757}
+.provider.gemini{color:#719cfb}
+.provider.kimi{color:var(--fg)}
+.node .provider{width:32px;height:32px}
+.identity .provider{width:38px;height:38px}
+#target .provider{width:20px;height:20px}
+.node .robot,.identity .robot{width:21px;height:21px;stroke-width:2;color:var(--run)}
+.medium .provider,.far .provider{width:36px;height:36px}
+#sheet .identity .row{gap:5px}
+
+/* Blueprint sockets */
+.port{top:50%;left:50%;right:auto;transform:translate(-50%,-50%);width:var(--plug);height:var(--plug);z-index:2}
+.port[data-side=l]{left:0}
+.port[data-side=r]{left:100%}
+.port[data-side=t]{top:0}
+.port[data-side=b]{top:100%}
+.port::after{width:9px;height:9px;background:var(--surface);border:1.5px solid var(--fg-3)}
+#world.vertical .port:is([data-side=r],[data-side=l])::after,
+#world:not(.vertical) .port:is([data-side=t],[data-side=b])::after{opacity:0}
+#world .node:hover .port::after,#world.linking .port::after{opacity:1}
+.urgent{--ink:var(--wait)}.redirect{--ink:var(--review)}.delivery{--ink:var(--fg)}
+#trails path{stroke:var(--ink);opacity:.38;stroke-width:1.6}
+#trails .trace{stroke-dasharray:1;stroke-linecap:round;stroke-width:2;opacity:1}
+#trails circle{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+button.packet{width:44px;height:44px;min-width:44px;top:0;left:0;padding:0;box-shadow:none;background:none;pointer-events:auto;will-change:transform}
+button.packet span{color:var(--ink);background:var(--surface);border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;width:32px;height:32px;box-shadow:0 0 0 3px var(--bg)}
+button.packet .i{width:18px;height:18px;stroke-width:1.8}
+.tools{gap:4px}
+#event{position:static;transform:none;max-width:none;min-width:44px;padding:0 8px;border-radius:12px}
+#event[hidden]{display:none}
+#event.redirect{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,var(--surface))}
+#event.wait{background:color-mix(in srgb,var(--wait) 10%,var(--surface))}
+#world .node.agent .name{font-size:18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#world .node.agent .role{font-size:14px}
+#world.far .node.agent .name{font-size:22px}
+.node .robot{width:23px;height:23px}
+.node .summary{font-weight:390}
+.node .track{margin-top:2px}
+@media(max-width:860px){
+ .node.agent{padding:15px 13px}
+ .node .summary{font-size:15px;line-height:1.52}
+ #world .node.agent .role{font-size:15px}
+ .node .row{gap:8px}
+ .node .provider{width:33px;height:33px}
+ .node .name{font-size:18px}
+}
+@media(max-width:380px){.tools{gap:3px}.tools button{padding-inline:5px}}
+
+
+#quick,#more,#collapseChat{display:none}
+.shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.shortcuts button{display:grid;justify-items:center;align-content:center;gap:7px;font-size:12px;min-height:76px;background:var(--surface);border-radius:15px}
+@media(max-width:860px){
+ .top{height:52px;padding:0 10px;gap:8px;border-bottom-color:var(--line)}
+ .top .seg{background:none;gap:4px;padding:0;border-radius:0}
+ .top .seg button{font-size:13px;padding:0 10px;position:relative;border-radius:0;background:none}
+ .top .seg .i{width:17px;height:17px}
+ .top button[aria-pressed=true]::after{content:"";position:absolute;inset-inline:8px;bottom:-4px;height:2px;background:var(--fg);border-radius:1px}
+ .top img{display:none}
+ .top .demo{font-size:10px;color:var(--fg-2)}
+ #tools,#zoom,#control,#theme,#chat{display:none}
+ #more,#quick,#collapseChat,.writing #chat{display:flex}
+ #quick{position:absolute;left:16px;bottom:max(env(safe-area-inset-bottom),16px);z-index:4;width:48px;height:48px;border-radius:50%;background:var(--fg);color:var(--bg)}
+ .writing #quick{display:none}
+ .writing #chat{animation:rise 190ms var(--ease)}
+ .writing .bottom{bottom:calc(var(--keyboard,0px) + 10px)}
+ #chat #target{max-width:32%}
+ #collapseChat{padding:0;color:var(--fg-2)}
+ #message{font-size:15px}
+ .node.agent{background:var(--surface);box-shadow:inset 0 0 0 1.2px var(--line-2)}
+ .node.agent:has(.robot){background:var(--raised)}
+ .node .summary{color:var(--fg-2);font-size:15px}
+ .node .row{gap:9px}
+ .node .role{font-size:14px}
+ .node .agent .name{letter-spacing:-.25px}
+}
+
+
+/* Obsidian-smooth Vault, clear Vault location, and Kiro-style visual Blueprint Map */
+.vaultPathBar{display:flex;align-items:center;gap:8px;padding:6px 14px;background:var(--surface);border-bottom:1px solid var(--line);font-size:12px;color:var(--fg-2);overflow-x:auto;scrollbar-width:none}
+.vaultPathBar::-webkit-scrollbar{display:none}
+.vaultPathBar .pathChip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--raised);color:var(--fg);font-size:11.5px;min-height:30px;white-space:nowrap;flex:none}
+.vaultPathBar .pathText{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+.vaultPathBar .kindTag{padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--review) 18%,transparent);color:var(--review);font-size:11px;font-weight:600;white-space:nowrap;flex:none}
+.vaultPathBar .kindTag.bp{background:color-mix(in srgb,var(--run) 18%,transparent);color:var(--run)}
+.vaultPathBar .kindTag.chat{background:color-mix(in srgb,var(--wait) 18%,transparent);color:var(--wait)}
+.vaultPathBar .countPill{white-space:nowrap;flex:none;font-size:11.5px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+
+.kiroStages{display:flex;gap:8px;padding:8px 14px 4px;overflow-x:auto;scrollbar-width:none}
+.kiroStages::-webkit-scrollbar{display:none}
+.kiroStage{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:12px;white-space:nowrap;flex:none}
+.kiroStage .idx{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--raised);font-size:11px;font-weight:700;color:var(--fg)}
+.kiroStage.done .idx{background:var(--run);color:var(--bg)}
+.kiroStage small{color:var(--fg-2);font-size:11px;font-variant-numeric:tabular-nums}
+
+.bmapWrap{min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}
+.bmapToolbar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.bmapToolbar::-webkit-scrollbar{display:none}
+.bmapToolbar button{min-height:36px;padding:0 13px;font-size:12px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap;flex:none}
+.bmapToolbar button.primary{background:var(--fg);color:var(--bg);box-shadow:none}
+.bmapViewport{position:relative;flex:1;min-height:280px;overflow:auto;padding:16px 16px 28px;overscroll-behavior:contain;direction:rtl}
+.bmapCanvas{position:relative;margin-inline:auto;direction:ltr}
+.bmapSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.bmapEdge{fill:none;stroke:var(--fg-3);stroke-width:2;opacity:.82;transition:stroke 160ms ease,opacity 160ms ease}
+.bmapEdge.kiro{stroke:var(--run);stroke-dasharray:6 4;opacity:.92}
+.bmapEdge.wiki{stroke:var(--review);opacity:.92}
+.bmapColHead{position:absolute;top:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 12px;border-radius:11px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:12px;font-weight:600;color:var(--fg-2);direction:rtl}
+.bmapNode{position:absolute;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:11px 13px;border-radius:16px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line-2);text-align:start;direction:rtl;cursor:pointer;transition:transform 140ms var(--ease),box-shadow 140ms ease}
+.bmapNode:active{transform:scale(.97)}
+.bmapNode.active{box-shadow:inset 0 0 0 1.6px var(--run)}
+.bmapNode .bmeta{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--fg-2)}
+.bmapNode .bmeta .i{width:13px;height:13px}
+.bmapNode b{font-size:13.5px;line-height:1.35;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bmapNode .bsub{font-size:11.5px;color:var(--fg-2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bmapNode .bport{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--run);transform:translateY(-50%)}
+.bmapNode .bport.in{right:-4.5px}
+.bmapNode .bport.out{left:-4.5px}
+
+.noteCrumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--fg-2);margin-bottom:8px;padding:6px 10px;border-radius:10px;background:var(--surface)}
+.mdBar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.mdBar button{min-height:34px;padding:0 10px;font-size:12px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.noteLinks{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.noteLinks h4{font-size:12px;color:var(--fg-2);margin:0}
+.linkPills{display:flex;flex-wrap:wrap;gap:6px}
+.linkPills button{min-height:34px;padding:0 11px;font-size:12px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.todoItem{display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 6px;border-radius:10px;cursor:pointer}
+.todoItem:active{background:var(--surface)}
+.todoItem input{width:17px;height:17px;margin:0;accent-color:var(--run)}
+.todoItem.done span{text-decoration:line-through;color:var(--fg-2)}
+.vaultCardRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:14px;background:var(--surface);margin-bottom:10px}
+.vaultCardRow code{font-size:11px;color:var(--fg-2);word-break:break-all}
+@media(max-width:860px){
+ .vbar{padding:6px 10px}
+ .libraryBar{padding:4px 10px;gap:4px}
+ .vaultPathBar{padding:5px 10px}
+ .vaultPathBar .pathText{max-width:44vw}
+ .kiroStages{padding:6px 10px 2px}
+ .bmapToolbar{padding:6px 10px}
+ .board{padding:12px 12px 24px;gap:12px}
+ .column{flex:0 0 86vw;max-width:86vw}
+}
 </style>
 </head>
 <body>
@@ -295,96 +458,55 @@ bdi { unicode-bidi: isolate; }
     <symbol id="i-graph" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="13" cy="17.5" r="2.3"/><path d="M8.2 7.6 15.8 6.4M7.3 9 11.8 15.5M17 8.1l-3 7.3"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.5M4.5 12h.5M4.5 17.5h.5"/></symbol>
     <symbol id="i-hand" viewBox="0 0 24 24"><path d="M6.5 12.5 4 10M12 3.5v8M8 5.5v7M16 5.5v7M20 9.5v5a6.5 6.5 0 0 1-13 0"/></symbol>
-  </defs>
-</svg>
-
-<div class="app">
-  <nav class="rail" aria-label="تنقل NISH">
-    <svg class="logo" viewBox="0 0 32 32" aria-label="NISH"><rect x="2" y="2" width="28" height="28" rx="8" fill="var(--fg)"/><path d="M10 22V10l12 12V10" stroke="var(--bg)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <button title="المحادثات"><svg class="i"><use href="#i-chat"/></svg></button>
-    <button title="المشاريع"><svg class="i"><use href="#i-folder"/></svg></button>
-    <button title="Canvas" data-go="canvas" aria-current="page"><svg class="i"><use href="#i-canvas"/></svg></button>
-    <button title="Vault" data-go="vault"><svg class="i"><use href="#i-vault"/></svg></button>
-    <button title="الإضافات والمهارات"><svg class="i"><use href="#i-plug"/></svg></button>
-    <button title="الأتمتة"><svg class="i"><use href="#i-auto"/></svg></button>
-    <span class="sp"></span>
-    <button title="الوضع الداكن" id="theme"><svg class="i"><use href="#i-moon"/></svg></button>
-    <button title="الإعدادات"><svg class="i"><use href="#i-gear"/></svg></button>
-  </nav>
-
-  <div class="main">
-    <header class="top">
-      <div class="seg" role="group" aria-label="القسم">
-        <button data-go="canvas" aria-pressed="true">Canvas</button>
-        <button data-go="vault" aria-pressed="false">Vault</button>
-      </div>
-      <h1 id="title">إعادة تصميم واجهات NISH</h1>
-      <span class="demo" title="كل ما في هذه الصفحة بيانات تجريبية لعرض التصميم">بيانات تجريبية</span>
-      <span class="sp"></span>
-      <span class="pill hide-s" id="statePill"><span class="dot run"></span><span>يعمل</span></span>
-      <button class="btn" id="runBtn"><svg class="i"><use href="#i-pause"/></svg><span>إيقاف مؤقت</span></button>
-      <button class="icon-btn mc-toggle" id="mcToggle" title="Mission Control"><svg class="i"><use href="#i-panel"/></svg></button>
-    </header>
-
-    <!-- CANVAS -->
-    <section class="view on" id="v-canvas">
-      <div class="stage" id="stage">
-        <div class="state-bar" id="stateBar"></div>
-        <div class="toast" id="toast" hidden></div>
-        <div class="world" id="world">
-          <svg class="edges" id="edges" width="1" height="1"></svg>
-        </div>
-        <div class="hud">
-          <button class="icon-btn" id="zin" title="تكبير"><svg class="i"><use href="#i-plus"/></svg></button>
-          <div class="zl num" id="zl">100%</div>
-          <button class="icon-btn" id="zout" title="تصغير"><svg class="i"><use href="#i-minus"/></svg></button>
-          <button class="icon-btn" id="zfit" title="عرض المشروع كاملًا"><svg class="i"><use href="#i-fit"/></svg></button>
-          <button class="icon-btn" id="replay" title="أعد تشغيل الأحداث التجريبية"><svg class="i"><use href="#i-play"/></svg></button>
-        </div>
-        <form class="chat" id="chat" autocomplete="off">
-          <button type="button" class="target" id="targetBtn"><svg class="i" style="width:15px;height:15px"><use href="#i-at"/></svg><span id="targetLbl">الأب</span></button>
-          <input id="chatIn" placeholder="اكتب للأب، أو اختر وكيلًا أو مجموعة…" />
-          <button class="send" title="إرسال"><svg class="i"><use href="#i-send"/></svg></button>
-        </form>
-        <aside class="insp" id="insp" aria-label="تفاصيل الوكيل"></aside>
-      </div>
-      <aside class="mc" id="mc" aria-label="Mission Control">
-        <div class="mc-head">
-          <div class="row"><span class="name">Mission Control</span><span class="pill"><span class="dot run" id="mcDot"></span><span id="mcState">يعمل</span></span></div>
-          <div class="stats">
-            <div class="stat"><b class="num" id="sAll">50</b><span>وكيلًا</span></div>
-            <div class="stat"><b class="num" id="sRun">2</b><span>يعمل · الحد 2</span></div>
-            <div class="stat"><b class="num" id="sWait">46</b><span>ينتظر</span></div>
-          </div>
-          <div class="bar"><i id="prog" style="width:23%"></i></div>
-          <div class="faint num" style="font-size:11.5px;margin-top:6px" id="progLbl">76 من 331 عنصرًا مكتمل ومراجَع</div>
-        </div>
-        <div class="tabs" role="tablist" id="tabs"></div>
-        <div class="mc-body" id="mcBody"></div>
-      </aside>
-    </section>
-
-    <!-- VAULT -->
-    <section class="view vault" id="v-vault">
-      <div class="vbar">
-        <div class="seg" role="group" aria-label="Vault">
-          <button data-vt="memory" aria-pressed="true">Memory</button>
-          <button data-vt="knowledge" aria-pressed="false">Knowledge</button>
-        </div>
-        <div class="seg" role="group" id="kmodes" hidden>
-          <button data-km="library" aria-pressed="true"><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-list"/></svg> المكتبة</button>
-          <button data-km="graph" aria-pressed="false"><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-graph"/></svg> الخريطة</button>
-          <button data-km="blueprint" aria-pressed="false"><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-bp"/></svg> Blueprint</button>
-        </div>
-        <span class="faint" style="font-size:12px" id="vhint">ذاكرة يستخلصها NISH تلقائيًا من المحادثات، ولكل معلومة مصدرها.</span>
-      </div>
-      <div class="vbody">
-        <aside class="vside" id="vside"></aside>
-        <div class="vmain" id="vmain"></div>
-      </div>
-    </section>
+<symbol id="i-delegate" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><path d="M8 12h1q3 0 3-3t3-3h6m-3-3 3 3-3 3M9 12q3 0 3 3t3 3h6m-3-3 3 3-3 3"/></symbol>
+<symbol id="i-deliver" viewBox="0 0 24 24"><path d="m3.5 7.5 8.5-5 8.5 5v9l-8.5 5-8.5-5zM12 12l8.5-4.5M12 12 3.5 7.5M12 12v9m-4-16 8 4.5"/></symbol>
+<symbol id="i-replay" viewBox="0 0 24 24"><path d="M3.5 10A8.5 8.5 0 1 1 5 17m-2-12 .5 5 5-1"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="3.5" d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+<symbol id="i-stack" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0m-4 7v3"/></symbol>
+<symbol id="i-hide" viewBox="0 0 24 24"><path d="M3 3l18 18M6 7Q4 8 2 12q4 8 14 6M10 6q8-1 12 6l-3 4"/></symbol>
+<symbol id="i-usage" viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7" stroke-width="3.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 4v6q0 6-8 10-8-4-8-10V6zM9 12l2 2 4-5"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="m7 9 3 3-3 3m6 0h3"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h16l-4-4M20 16H4l4 4"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+<!-- Claude and OpenAI: mobile-nitro model picker. Kimi and Gemini: ACP registry v1. -->
+<symbol id="brand-claude" viewBox="0 0 256 257"><path fill="currentColor" fill-rule="evenodd" d="m50.228 170.321 50.357-28.257.843-2.463-.843-1.361h-2.462l-8.426-.518-28.775-.778-24.952-1.037-24.175-1.296-6.092-1.297L0 125.796l.583-3.759 5.12-3.434 7.324.648 16.202 1.101 24.304 1.685 17.629 1.037 26.118 2.722h4.148l.583-1.685-1.426-1.037-1.101-1.037-25.147-17.045-27.22-18.017-14.258-10.37-7.713-5.25-3.888-4.925-1.685-10.758 7-7.713 9.397.649 2.398.648 9.527 7.323 20.35 15.75L94.817 91.9l3.889 3.24 1.555-1.102.195-.777-1.75-2.917-14.453-26.118-15.425-26.572-6.87-11.018-1.814-6.61c-.648-2.723-1.102-4.991-1.102-7.778l7.972-10.823L71.42 0 82.05 1.426l4.472 3.888 6.61 15.101 10.694 23.786 16.591 32.34 4.861 9.592 2.592 8.879.973 2.722h1.685v-1.556l1.36-18.211 2.528-22.36 2.463-28.776.843-8.1 4.018-9.722 7.971-5.25 6.222 2.981 5.12 7.324-.713 4.73-3.046 19.768-5.962 30.98-3.889 20.739h2.268l2.593-2.593 10.499-13.934 17.628-22.036 7.778-8.749 9.073-9.657 5.833-4.601h11.018l8.1 12.055-3.628 12.443-11.342 14.388-9.398 12.184-13.48 18.147-8.426 14.518.778 1.166 2.01-.194 30.46-6.481 16.462-2.982 19.637-3.37 8.88 4.148.971 4.213-3.5 8.62-20.998 5.184-24.628 4.926-36.682 8.685-.454.324.519.648 16.526 1.555 7.065.389h17.304l32.21 2.398 8.426 5.574 5.055 6.805-.843 5.184-12.962 6.611-17.498-4.148-40.83-9.721-14-3.5h-1.944v1.167l11.666 11.406 21.387 19.314 26.767 24.887 1.36 6.157-3.434 4.86-3.63-.518-23.526-17.693-9.073-7.972-20.545-17.304h-1.36v1.814l4.73 6.935 25.017 37.59 1.296 11.536-1.814 3.76-6.481 2.268-7.13-1.297-14.647-20.544-15.1-23.138-12.185-20.739-1.49.843-7.194 77.448-3.37 3.953-7.778 2.981-6.48-4.925-3.436-7.972 3.435-15.749 4.148-20.544 3.37-16.333 3.046-20.285 1.815-6.74-.13-.454-1.49.194-15.295 20.999-23.267 31.433-18.406 19.702-4.407 1.75-7.648-3.954.713-7.064 4.277-6.286 25.47-32.405 15.36-20.092 9.917-11.6-.065-1.686h-.583L44.07 198.125l-12.055 1.555-5.185-4.86.648-7.972 2.463-2.593 20.35-13.999-.064.065Z"/></symbol>
+<symbol id="brand-codex" viewBox="100 100 411 411"><path fill="currentColor" fill-rule="evenodd" d="M252.794 108.802C289.191 99.0484 326.265 110.305 351.148 135.135C385.113 126.072 422.85 134.862 449.492 161.505C476.136 188.149 484.925 225.888 475.862 259.85V259.854C500.696 284.735 511.95 321.81 502.198 358.207C492.447 394.602 464.161 421.084 430.215 430.217C421.083 464.162 394.603 492.448 358.206 502.199C321.812 511.951 284.734 500.693 259.852 475.864C225.887 484.927 188.15 476.137 161.507 449.495C134.864 422.851 126.073 385.111 135.136 351.149C110.304 326.266 99.0496 289.192 108.801 252.795C118.552 216.4 146.84 189.918 180.784 180.785C189.917 146.841 216.396 118.553 252.794 108.802ZM374.292 407.145C374.292 411.271 372.092 415.086 368.517 417.148L283.723 466.102C302.487 480.585 327.555 486.459 352.217 479.852C386.997 470.532 410.068 439.312 410.555 405.006V317.717C410.555 315.08 409.125 312.621 406.843 311.303L374.292 292.509V407.145ZM251.868 415.897C248.296 417.959 243.893 417.959 240.317 415.897L155.526 366.942C152.366 390.436 159.811 415.08 177.866 433.136H177.863C203.325 458.594 241.896 462.962 271.85 446.232L347.449 402.586C349.735 401.268 351.148 398.8 351.148 396.163V358.579L251.868 415.897ZM368.602 220.628C366.319 219.309 363.474 219.318 361.191 220.637L328.641 239.431L427.921 296.749C431.496 298.811 433.697 302.627 433.697 306.752V404.661C455.622 395.654 473.244 376.881 479.851 352.218C489.169 317.442 473.668 281.85 444.201 264.274L368.602 220.628ZM177.303 206.34C155.377 215.348 137.756 234.122 131.148 258.783C121.832 293.561 137.331 329.153 166.799 346.727L242.398 390.373C244.68 391.692 247.525 391.684 249.807 390.366L282.357 371.572L183.078 314.253C179.504 312.189 177.303 308.375 177.303 304.251V206.34ZM259.849 279.145V331.858L305.5 358.213L351.15 331.858V279.145L305.5 252.789L259.849 279.145ZM327.276 144.9C308.512 130.418 283.445 124.543 258.782 131.15C224.002 140.471 200.931 171.691 200.445 205.995V293.286C200.445 295.923 201.875 298.381 204.158 299.7L236.707 318.493V203.856C236.707 199.731 238.909 195.916 242.483 193.853L327.276 144.9ZM433.137 177.867C407.675 152.407 369.103 148.038 339.149 164.769L263.55 208.415C261.265 209.734 259.852 212.202 259.852 214.838V252.423L359.132 195.105C362.703 193.041 367.108 193.041 370.682 195.105L455.473 244.06C458.635 220.567 451.189 195.922 433.135 177.867H433.137Z"/></symbol>
+<symbol id="brand-kimi" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M19.514 7.342C19.711 7.862 19.814 8.413 19.816 8.969C19.816 12.494 15.998 14.697 12.946 12.934C11.529 12.116 10.657 10.605 10.657 8.969C10.657 5.646 14.085 3.431 17.115 4.793C15.26 3.373 12.99 2.607 10.655 2.612C4.772 2.614 0.005 7.381 0 13.265C0.002 19.148 4.772 23.918 10.655 23.92C16.538 23.916 21.306 19.147 21.31 13.265C21.312 11.155 20.687 9.095 19.514 7.342ZM14.841 4.666C14.841 8.191 18.657 10.395 21.709 8.632C23.127 7.814 24 6.302 24 4.666C24 1.14 20.184-1.061 17.13 0.699C15.714 1.519 14.841 3.03 14.841 4.666"/></symbol>
+<symbol id="brand-gemini" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></symbol>
+</defs></svg>
+<header class="top">
+  <img alt="NISH" width="28" height="28" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAABmJLR0QA/wD/AP+gvaeTAAAD2ElEQVRIiWNgGEDAxMRERWUogIWFJTcn89nT+60tjWxsbHhUBgcHPnp4u6+3i5ubi1jTbW2sz54+9uvHJwg6e/qYiYkRpjIZGZktm9fDld24dtHdzYWA0ZISEvPnzfr5/SNcGwR9+/IO041cXJytLY3fv75HVrl+3SpZWRnspvPx8b59/QxZ9cMHt5C5Vy+fs7G2QtNlYmJ05tRRZGVvXz/j4+PFYoGwkBBc0fu3L0pLCpmZmYODA18+fwQX//n947SpE9H0QyLs/dsXcGXCQkIELEAOTTk52Z07NiO78d6da54ebmja42KjsVqAPYX9+PETzn706LGHp19Wdv7Xr98gIjIyMhs3rFm+dKGoiAhCy8+f2EzCYQEa+P///5y5841MLI4eOw4XDA4OvHzpbEpyIn69JOSR+/cfuLp5NzS2/P79GyIiJCQ4bepEZydHiixQVlYSFBSAsP/8+dPW3mVuaXfx4iW4AjY2VjItYGJiSklOPHPq2KWLZ3x8vODiV65ctbJxbG5p//v3L0H3IQByKrK3s4VkaeQEOmP6ZF5eHmQtFuZm166ch6SosLAQElIRBHz/8f3///8QNiMjY1Ji/LkzJxzs7eAKTpw8ZWZhc+HiZXzBgEfuzJlzzi6et2/fgYvIy8vt3LF52tSJ8GLjy5evz58/J9MCBgaGI0ePmZhZd/f0w4ObkZExJTnx3JkTtjbW+PUSZQEDA8P379+ra+odndxv3LgJF1RUVNi9a2tfbxc7Ozv5FjAyMsLZJ06eMrOw7ezq/fPnD1QnE1NOdsbxowdwFp8ELbC2spw/b5aQkCCE++PHj9q6RnNLu3PnLsDV6Oho62hrke+D6KiI8+dO+vv7wgUvX75ia+/c2NT6E1b4wFMayRZAgKSExOqVS5GLtt+/f7e2dZpb2u3bfyAvv3jX7r0EDWHAmtEMDfV/fPsAF3z65F5YWAgu7eRktPPnLzo4ul2/fgPCFRURWbJo3sYNa2Rk8MUqUT5AruhZWVlLSwq/fHoDl3398kluTiZya8XayvLShdMEajQBAX7kAPn25V17WzMnJydEVldX5/jRg8j12s4dmxUVFfj5+aZNnYjcTvj6+S0/Px92TxgY6B07cgDZlJvXL7k4Q4t7ZmbmosK8D+9ewmU/vHv56OFtZPX79u7Q0tLEF1AsLCwF+Tnv3jxHblsoKMjDFSgqKmzfthGtXfPrx6cXzx6ihRs+ICkpuXzpwl8/Pi1fuhAzQBkZGWOiI188ewgvyefPmyUiLEyU0chARUUZj6yEuPjK5YvPnj5maWFOstHEA3JavtQFACIzoweervt7AAAAAElFTkSuQmCC">
+  <nav class="seg" aria-label="مساحة المشروع"><button id="canvasTab" aria-pressed="true">Canvas</button><button id="vaultTab" aria-pressed="false">Vault</button></nav>
+  <b class="desktop">مساحة العمل</b>
+  <small class="demo">بيانات تجريبية</small>
+  <button id="theme" title="المظهر"></button>
+  <button id="control" class="mobile" title="مركز المتابعة"></button>
+<button id="more" aria-label="المزيد" aria-haspopup="dialog"></button></header>
+<main id="canvas">
+ <section id="stage" aria-label="مساحة المشروع">
+  <div id="dots" aria-hidden="true"></div><div id="world"><svg id="links" width="1" height="1"></svg></div>
+  <svg id="trails" width="100%" height="100%"></svg>
+  <div class="tools" id="tools"></div>
+  
+  <button id="quick" aria-label="محادثة المشروع"></button><div class="bottom">
+    <div class="viewtools" id="zoom"></div>
+    <form class="chat" id="chat">
+      <button type="button" id="collapseChat" aria-label="طي المحادثة"></button><button id="target" type="button"></button>
+      <input id="message" aria-label="رسالة" autocomplete="off" placeholder="اكتب توجيهًا…" dir="auto" required>
+      <button title="إرسال" class="primary" type="submit" id="send"></button>
+    </form>
   </div>
-</div>
+ </section>
+ <aside id="mission" class="desktop"></aside>
+</main>
+<main id="vault" hidden></main>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="toast" role="status" hidden></div>
 
 <script>
 "use strict";
@@ -394,7 +516,7 @@ const ic = (id, cls = "i") => `<svg class="${cls}"><use href="#i-${id}"/></svg>`
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* ───────── demo data (all of it is invented to show the design) ───────── */
-const ENG = { claude: "C", codex: "X", gemini: "G", kimi: "K" };
+
 const STATE = {
   running: ["يعمل", "run"], sleeping: ["نائم حتى حدث", ""], queued: ["ينتظر دوره", "wait"], quota: ["ينتظر تجدد الحصة", "wait"],
   reviewing: ["يراجع", "review"], blocked: ["متوقف: يحتاج قرارًا", "stop"], done: ["مكتمل", ""], paused: ["موقوف", ""],
@@ -404,13 +526,13 @@ const agents = {
   c1: { name: "Claude 01", eng: "claude", model: "Claude · تفكير متوسط", role: "التصميم: الواجهات والأزرار", scope: "components/, nish.css", state: "running", task: "إعادة رسم شاشة الإعدادات (12 من 38 عنصرًا)", p: 32 },
   x1: { name: "Codex 01", eng: "codex", model: "Codex · تفكير عالٍ", role: "الأنظمة: المنطق والبيانات", scope: "server/, runtime/", state: "running", task: "نظام حفظ مسودات المحادثة", p: 58 },
   g1: { name: "Gemini 01", eng: "gemini", model: "Gemini", role: "المراجعة", scope: "قراءة فقط", state: "queued", task: "مراجعة شاشة المحادثة بعد اكتمالها", p: 0 },
-  k1: { name: "Kimi 01", eng: "kimi", model: "Kimi", role: "الاختبار", scope: "tests/", state: "quota", task: "اختبار الاتجاه RTL · يستأنف 03:40 تلقائيًا", p: 0 },
-  c2: { name: "Claude 02", eng: "claude", model: "Claude · تفكير منخفض", role: "التقارير والتسليم", scope: "reports/", state: "reviewing", task: "يكتب تقرير شاشة الإعدادات", p: 80 },
+  k1: { name: "Kimi 01", eng: "kimi", model: "Kimi", role: "الاختبار", scope: "tests/", state: "quota", task: "اختبار الاتجاه RTL · تتجدد الحصة 03:40", p: 0 },
+  c2: { name: "Claude 02", eng: "claude", model: "Claude · تفكير منخفض", role: "التقارير والتسليم", scope: "reports/", state: "queued", task: "يكتب تقرير شاشة الإعدادات", p: 80 },
 };
 const nodes = [
   { id: "goal", type: "goal", x: 40, y: 250, title: "أعد تصميم 331 عنصرًا بهوية NISH", body: "معيار الإنجاز: كل عنصر مرسوم، ومراجَع، ومختبر في RTL وLTR." },
   { id: "parent", type: "agent", x: 340, y: 240 },
-  { id: "know", type: "knowledge", x: 40, y: 40, title: "هوية NISH", body: "مجلد في Knowledge · 14 ملفًا", chips: ["مشترك مع 4 وكلاء"] },
+  { id: "know", type: "knowledge", x: 40, y: 40, title: "هوية NISH", body: "الألوان والخطوط والأيقونات", chips: ["مشترك مع 4 وكلاء"] },
   { id: "img", type: "image", x: 40, y: 470, title: "مرجع: شاشة الإعدادات", chips: ["صورة · من المستخدم"] },
   { id: "dec", type: "decision", x: 340, y: 40, title: "Alexandria للعربية", body: "قرار المستخدم · 14 ديسمبر", chips: ["يُقرأ قبل أي تصميم"] },
   { id: "c1", type: "agent", x: 660, y: 90 },
@@ -423,378 +545,12 @@ const nodes = [
   { id: "team", type: "group", x: 660, y: 560, title: "فريق العناصر", body: "44 وكيلًا متخصصًا، كل وكيل لمجموعة عناصر", count: 44 },
   { id: "note", type: "note", x: 340, y: 520, title: "ملاحظة", body: "لا تغيّر ترتيب الإعدادات؛ المستخدمون اعتادوه." },
 ];
-const edges = [
-  { a: "goal", b: "parent", k: "plan", tag: "الهدف" },
-  { a: "dec", b: "parent", k: "read", tag: "قرار" },
-  { a: "parent", b: "c1", k: "delegate", tag: "تفويض" },
-  { a: "parent", b: "x1", k: "delegate", tag: "تفويض" },
-  { a: "parent", b: "g1", k: "delegate", tag: "مراجعة" },
-  { a: "parent", b: "team", k: "delegate", tag: "تفويض" },
-  { a: "know", b: "c1", k: "read", tag: "قراءة" },
-  { a: "img", b: "c1", k: "read", tag: "مرجع" },
-  { a: "x1", b: "c1", k: "msg", tag: "إشارة" },
-  { a: "c1", b: "c2", k: "msg", tag: "تسليم" },
-  { a: "c2", b: "rep", k: "msg", tag: "تقرير" },
-  { a: "x1", b: "k1", k: "depend", tag: "يعتمد عليه" },
-  { a: "k1", b: "test", k: "msg", tag: "نتيجة" },
-  { a: "c1", b: "g1", k: "msg", tag: "طلب مراجعة" },
-  { a: "note", b: "parent", k: "read", tag: "ملاحظة" },
-];
 const NODE_KIND = {
   agent: ["agent", "وكيل"], goal: ["goal", "الهدف"], task: ["task", "مهمة"], note: ["note", "ملاحظة"], markdown: ["md", "Markdown"],
   image: ["img", "صورة"], reference: ["ref", "مرجع"], file: ["file", "ملف"], knowledge: ["know", "Knowledge"], memory: ["mem", "ذاكرة"],
   vault: ["folder", "مجلد Vault"], report: ["report", "تقرير"], blueprint: ["bp", "Blueprint"], group: ["group", "مجموعة"],
   decision: ["decide", "قرار"], test: ["test", "نتيجة اختبار"],
 };
-// Demo events. In the product these come only from the engine's real events.
-const script = [
-  { from: "know", to: "c1", kind: "read", icon: "read", title: "قراءة", text: "قرأ Claude 01: هوية NISH/الألوان.md", back: true },
-  { from: "x1", to: "c1", kind: "urgent", icon: "at", title: "إشارة عاجلة",
-    text: "ما أنجزته: نظام حفظ مسودات المحادثة (saveDraft / restoreDraft).\nما أحتاجه: زر «استعادة المسودة» فوق مربع الكتابة، يظهر عند وجود مسودة.\nالعجلة: عاجل، يمنع اختبار النظام.\nالمراجع: server/drafts.ts، صورة الحالة المقترحة.",
-    attach: ["drafts.ts", "draft-state.png"], task: "نظام حفظ المسودات" },
-  { from: "c1", to: "x1", kind: "msg", icon: "arrow", title: "رد", text: "تم. الزر في ChatComposer، يستدعي restoreDraft(). جاهز للاختبار.", attach: ["RestoreDraftButton.tsx"], task: "نظام حفظ المسودات" },
-  { drift: "x1", title: "انحراف عن الدور", text: "Codex 01 (الأنظمة) عدّل nish.css، وهو خارج نطاق دوره. أُوقظ الأب." },
-  { from: "parent", to: "x1", kind: "delegate", icon: "hand", title: "توجيه من الأب", text: "التصميم من اختصاص Claude 01. أرجِع تعديل nish.css، وأرسل له ما تحتاجه بإشارة.", task: "نظام حفظ المسودات" },
-  { from: "c1", to: "c2", kind: "msg", icon: "report", title: "تسليم", text: "اكتملت 38 عنصرًا في شاشة الإعدادات. الصور قبل/بعد مرفقة.", attach: ["settings-before.png", "settings-after.png"], task: "شاشة الإعدادات" },
-  { from: "c2", to: "rep", kind: "msg", icon: "report", title: "تقرير", text: "تقرير شاشة الإعدادات: 38 عنصرًا، قراران، ولا مشكلات معلقة.", task: "شاشة الإعدادات" },
-  { from: "c1", to: "g1", kind: "msg", icon: "read", title: "طلب مراجعة", text: "راجع شاشة الإعدادات قبل دمجها.", task: "شاشة الإعدادات" },
-];
-const activity = [
-  { icon: "test", text: "<b>Kimi 01</b> توقف: انتهت حصة الاستخدام. يستأنف تلقائيًا 03:40 (سمحتَ بذلك).", t: "02:51" },
-  { icon: "edit", text: "<b>Claude 01</b> عدّل 6 ملفات في شاشة الإعدادات (+214 −90).", t: "02:48" },
-  { icon: "read", text: "<b>Codex 01</b> قرأ قرار «Alexandria للعربية».", t: "02:44" },
-  { icon: "hand", text: "<b>الأب</b> وزّع 44 مهمة على فريق العناصر.", t: "02:30" },
-];
-
-/* ───────── view switching & theme ───────── */
-function go(v) {
-  document.querySelectorAll(".view").forEach((s) => s.classList.toggle("on", s.id === "v-" + v));
-  document.querySelectorAll("[data-go]").forEach((b) => {
-    const on = b.dataset.go === v;
-    if (b.closest(".rail")) b.toggleAttribute("aria-current", on), on && b.setAttribute("aria-current", "page");
-    else b.setAttribute("aria-pressed", on);
-  });
-  $("#title").textContent = v === "canvas" ? "إعادة تصميم واجهات NISH" : "Vault";
-  $("#runBtn").hidden = $("#statePill").hidden = v !== "canvas";
-  $("#mcToggle").hidden = v !== "canvas";
-  if (v === "vault") renderVault();
-}
-document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
-$("#theme").onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "dark" ? "light" : "dark"; if (vstate.km === "graph") renderVault(); };
-$("#mcToggle").onclick = () => $("#mc").classList.toggle("on");
-
-/* ───────── canvas: nodes ───────── */
-const world = $("#world"), stage = $("#stage"), svg = $("#edges");
-const els = {};
-function agentHTML(id) {
-  const a = agents[id], [lbl, cls] = STATE[a.state];
-  return `<div class="h"><span class="av ${a.eng}">${ENG[a.eng]}</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13.5px"><bdi>${a.name}</bdi></div><div class="faint" style="font-size:11px">${esc(a.model)}</div></div><span class="dot ${cls}" title="${lbl}"></span></div>
-    <div class="b"><div style="color:var(--fg);font-size:12px;margin-bottom:2px">${esc(a.role)}</div>${esc(a.task)}</div>
-    ${a.p ? `<div class="prog"><i style="width:${a.p}%"></i></div>` : `<div class="meta"><span class="chip ${cls === "wait" ? "warn" : cls === "stop" ? "bad" : ""}">${lbl}</span></div>`}`;
-}
-function nodeHTML(n) {
-  if (n.type === "agent") return agentHTML(n.id);
-  const [icn, kind] = NODE_KIND[n.type];
-  let extra = "";
-  if (n.type === "image") extra = `<div class="pic"><svg viewBox="0 0 200 110" width="100%" height="100%"><rect width="200" height="110" fill="var(--surface)"/><rect x="14" y="14" width="80" height="8" rx="4" fill="var(--line-2)"/>${[0,1,2,3].map(i=>`<rect x="14" y="${34+i*18}" width="172" height="12" rx="4" fill="var(--raised)" stroke="var(--line)"/><circle cx="174" cy="${40+i*18}" r="4" fill="var(--fg-3)"/>`).join("")}</svg></div>`;
-  if (n.type === "group") extra = `<div class="stack">${Array.from({ length: 8 }, (_, i) => `<span class="av ${["claude","codex","gemini","kimi"][i % 4]}">${"CXGK"[i % 4]}</span>`).join("")}<span class="chip" style="margin-inline-start:6px">+${n.count - 8}</span></div><div class="meta"><span class="chip warn">44 ينتظر دوره</span><span class="chip">0 يعمل</span></div>`;
-  const body = n.type === "note" ? `<div class="b" contenteditable="true" spellcheck="false">${esc(n.body)}</div>` : n.body ? `<div class="b">${esc(n.body)}</div>` : "";
-  return `<div class="h"><span class="kind">${ic(icn)}<span>${kind}</span></span></div><div class="t">${esc(n.title)}</div>${body}${extra}${n.chips ? `<div class="meta">${n.chips.map((c) => `<span class="chip ${n.bad ? "bad" : ""}">${esc(c)}</span>`).join("")}</div>` : ""}`;
-}
-function mountNode(n) {
-  const el = h(`<div class="node ${n.type}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px"></div>`);
-  el.innerHTML = nodeHTML(n) + `<span class="port l"></span><span class="port r"></span>`;
-  world.appendChild(el); els[n.id] = el;
-  return el;
-}
-nodes.forEach(mountNode);
-function refreshAgent(id) { const n = nodes.find((x) => x.id === id); if (n) { els[id].innerHTML = nodeHTML(n) + `<span class="port l"></span><span class="port r"></span>`; } }
-
-/* ───────── canvas: edges (Blueprint-style curves) ───────── */
-const pathEls = [];
-function rect(id) { const n = nodes.find((x) => x.id === id), el = els[id]; return { x: n.x, y: n.y, w: el.offsetWidth, h: el.offsetHeight }; }
-function curve(a, b) {
-  const A = rect(a), B = rect(b);
-  const fwd = B.x + B.w / 2 >= A.x + A.w / 2;
-  const x1 = fwd ? A.x + A.w : A.x, y1 = A.y + A.h / 2, x2 = fwd ? B.x : B.x + B.w, y2 = B.y + B.h / 2;
-  const d = Math.max(40, Math.abs(x2 - x1) * 0.5) * (fwd ? 1 : -1);
-  return { d: `M${x1},${y1} C${x1 + d},${y1} ${x2 - d},${y2} ${x2},${y2}`, mx: (x1 + x2) / 2, my: (y1 + y2) / 2 };
-}
-function drawEdges() {
-  svg.innerHTML = ""; world.querySelectorAll(".edge-tag").forEach((t) => t.remove()); pathEls.length = 0;
-  edges.forEach((e, i) => {
-    const c = curve(e.a, e.b);
-    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    p.setAttribute("d", c.d); p.setAttribute("class", "e " + e.k); svg.appendChild(p); pathEls[i] = p;
-    const tag = h(`<span class="edge-tag" style="left:${c.mx}px;top:${c.my}px">${esc(e.tag)}</span>`); world.appendChild(tag);
-  });
-}
-requestAnimationFrame(drawEdges);
-
-/* ───────── pan / zoom / LOD ───────── */
-const cam = { x: 0, y: 0, s: 1 };
-function apply() {
-  world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
-  stage.style.backgroundPosition = `${cam.x}px ${cam.y}px`; stage.style.backgroundSize = `${22 * cam.s}px ${22 * cam.s}px`;
-  world.classList.toggle("lod-far", cam.s < 0.55);
-  $("#zl").textContent = Math.round(cam.s * 100) + "%";
-}
-function zoomAt(f, cx, cy) {
-  const s = Math.min(2.2, Math.max(0.25, cam.s * f)); f = s / cam.s;
-  cam.x = cx - (cx - cam.x) * f; cam.y = cy - (cy - cam.y) * f; cam.s = s; apply();
-  if ((cam.s < 0.55) !== world._far) { world._far = cam.s < 0.55; requestAnimationFrame(drawEdges); }
-}
-function fit() {
-  const r = stage.getBoundingClientRect(), xs = nodes.map((n) => n.x), ys = nodes.map((n) => n.y);
-  const minX = Math.min(...xs), minY = Math.min(...ys), maxX = Math.max(...xs) + 260, maxY = Math.max(...ys) + 200;
-  const s = Math.min(1.1, Math.max(0.3, Math.min(r.width / (maxX - minX + 80), (r.height - 90) / (maxY - minY + 80))));
-  cam.s = s; cam.x = (r.width - (maxX - minX) * s) / 2 - minX * s; cam.y = (r.height - 70 - (maxY - minY) * s) / 2 - minY * s; apply();
-  world._far = cam.s < 0.55; requestAnimationFrame(drawEdges);
-}
-$("#zin").onclick = () => { const r = stage.getBoundingClientRect(); zoomAt(1.25, r.width / 2, r.height / 2); };
-$("#zout").onclick = () => { const r = stage.getBoundingClientRect(); zoomAt(0.8, r.width / 2, r.height / 2); };
-$("#zfit").onclick = fit;
-stage.addEventListener("wheel", (e) => { e.preventDefault(); const r = stage.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.1 : 0.9, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-
-const ptrs = new Map(); let drag = null, pinch = null, link = null;
-stage.addEventListener("pointerdown", (e) => {
-  if (e.target.closest(".hud,.chat,.insp,.pop,.packet,.state-bar,.toast,[contenteditable]")) return;
-  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 2) { const [p, q] = [...ptrs.values()]; pinch = { d: Math.hypot(p.x - q.x, p.y - q.y) }; drag = null; return; }
-  closePops();
-  const port = e.target.closest(".port"), node = e.target.closest(".node");
-  if (port) { link = { from: node.dataset.id }; stage.classList.add("connecting"); stage.setPointerCapture(e.pointerId); return; }
-  if (node) { const n = nodes.find((x) => x.id === node.dataset.id); drag = { kind: "node", n, el: node, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y, moved: false }; }
-  else drag = { kind: "pan", sx: e.clientX, sy: e.clientY, ox: cam.x, oy: cam.y, moved: false };
-  stage.setPointerCapture(e.pointerId);
-});
-stage.addEventListener("pointermove", (e) => {
-  if (!ptrs.has(e.pointerId)) return;
-  const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch && ptrs.size === 2) { const [p, q] = [...ptrs.values()], d = Math.hypot(p.x - q.x, p.y - q.y), r = stage.getBoundingClientRect(); zoomAt(d / pinch.d, (p.x + q.x) / 2 - r.left, (p.y + q.y) / 2 - r.top); pinch.d = d; return; }
-  if (!drag) return;
-  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-  if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
-  if (drag.kind === "pan") { cam.x = drag.ox + dx; cam.y = drag.oy + dy; apply(); }
-  else if (drag.moved) { drag.n.x = drag.ox + dx / cam.s; drag.n.y = drag.oy + dy / cam.s; drag.el.style.left = drag.n.x + "px"; drag.el.style.top = drag.n.y + "px"; drawEdges(); }
-});
-stage.addEventListener("pointerup", (e) => {
-  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
-  if (link) {
-    stage.classList.remove("connecting");
-    const t = document.elementFromPoint(e.clientX, e.clientY)?.closest(".node");
-    if (t && t.dataset.id !== link.from) { edges.push({ a: link.from, b: t.dataset.id, k: "read", tag: "مرجع مشترك" }); drawEdges(); toast(`ربطتَ «${label(link.from)}» بـ«${label(t.dataset.id)}». في المنتج يختار المستخدم نوع العلاقة.`); }
-    link = null; return;
-  }
-  if (!drag) return;
-  const d = drag; drag = null;
-  if (d.moved) return;
-  if (d.kind === "node") select(d.n.id);
-  else select(null);
-});
-stage.addEventListener("dblclick", (e) => { if (e.target.closest(".node,.hud,.chat,.insp,.pop")) return; addMenu(e.clientX, e.clientY); });
-let pressT; stage.addEventListener("touchstart", (e) => { if (e.touches.length !== 1 || e.target.closest(".node,.hud,.chat,.insp,.pop")) return; const t = e.touches[0]; pressT = setTimeout(() => addMenu(t.clientX, t.clientY), 550); }, { passive: true });
-["touchmove", "touchend"].forEach((ev) => stage.addEventListener(ev, () => clearTimeout(pressT), { passive: true }));
-
-function label(id) { return agents[id]?.name ?? nodes.find((n) => n.id === id)?.title ?? (id === "you" ? "أنت" : id); }
-function select(id) {
-  Object.entries(els).forEach(([k, el]) => el.classList.toggle("sel", k === id));
-  svg.querySelectorAll("path.e").forEach((p, i) => p.classList.toggle("hot", !!id && (edges[i].a === id || edges[i].b === id)));
-  if (id && agents[id]) openInspector(id); else closeInspector();
-}
-
-/* ───────── add menu ───────── */
-function closePops() { document.querySelectorAll(".pop").forEach((p) => p.remove()); }
-function placePop(pop, cx, cy) {
-  const r = stage.getBoundingClientRect(); stage.appendChild(pop);
-  const w = pop.offsetWidth, hh = pop.offsetHeight;
-  pop.style.left = Math.min(Math.max(8, cx - r.left - w / 2), r.width - w - 8) + "px";
-  pop.style.top = Math.min(Math.max(8, cy - r.top + 14), r.height - hh - 8) + "px";
-}
-function addMenu(cx, cy) {
-  closePops();
-  const r = stage.getBoundingClientRect(), wx = (cx - r.left - cam.x) / cam.s, wy = (cy - r.top - cam.y) / cam.s;
-  const groups = [["العمل", ["agent", "goal", "task", "decision", "group"]], ["المحتوى", ["note", "markdown", "image", "file", "reference"]], ["من Vault", ["knowledge", "memory", "vault", "blueprint", "report", "test"]]];
-  const pop = h(`<div class="pop addmenu">${groups.map(([g, ks]) => `<div class="lbl">${g}</div><div class="grid">${ks.map((k) => `<button data-k="${k}">${ic(NODE_KIND[k][0])}${NODE_KIND[k][1]}</button>`).join("")}</div>`).join("")}</div>`);
-  pop.addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    const k = b.dataset.k, id = "n" + Date.now();
-    const n = { id, type: k, x: wx - 114, y: wy - 30, title: k === "note" ? "ملاحظة" : k === "agent" ? "وكيل جديد" : NODE_KIND[k][1], body: k === "note" ? "اكتب هنا…" : k === "agent" ? "اختر النموذج والدور والصلاحيات (في المنتج: نافذة إنشاء وكيل)." : "في المنتج: تختار العنصر من مصدره، ولا تُنسخ نسخة منه." };
-    if (k === "agent") n.type = "task";
-    nodes.push(n); mountNode(n); closePops();
-    if (k === "note") { const b2 = els[id].querySelector("[contenteditable]"); b2.focus(); document.getSelection().selectAllChildren(b2); }
-  });
-  placePop(pop, cx, cy);
-}
-
-/* ───────── packets (only from events) ───────── */
-let live = [], raf = 0, last = 0;
-function edgeIndex(a, b) { return edges.findIndex((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a)); }
-function sendPacket(ev) {
-  let i = edgeIndex(ev.from, ev.to);
-  if (i < 0) { edges.push({ a: ev.from, b: ev.to, k: "msg", tag: ev.title }); drawEdges(); i = edges.length - 1; }
-  const p = pathEls[i], rev = edges[i].a !== ev.from;
-  const el = h(`<div class="packet ${ev.kind === "urgent" ? "urgent" : ev.kind === "read" ? "read" : ""}" title="${esc(ev.title)}">${ic(ev.icon)}</div>`);
-  el.onclick = (e) => { e.stopPropagation(); packetPop(ev, e.clientX, e.clientY); };
-  world.appendChild(el);
-  live.push({ el, p, len: p.getTotalLength(), t: 0, rev, ev, dur: ev.kind === "urgent" ? 2600 : 2000 });
-  if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
-}
-function tick(now) {
-  const dt = now - last; last = now;
-  live = live.filter((k) => {
-    k.t += dt / k.dur;
-    if (k.t >= 1) { k.el.remove(); arrived(k.ev); return false; }
-    const pt = k.p.getPointAtLength((k.rev ? 1 - k.t : k.t) * k.len);
-    k.el.style.left = pt.x + "px"; k.el.style.top = pt.y + "px";
-    return true;
-  });
-  raf = live.length ? requestAnimationFrame(tick) : 0; // stops when nothing moves
-}
-function arrived(ev) {
-  if (ev.back) { sendPacket({ ...ev, from: ev.to, to: ev.from, back: false, title: "رجوع البيانات", text: "عادت محتويات الملف إلى " + label(ev.to) + "." }); return; }
-  logEvent(ev.icon, `<b>${esc(label(ev.from))}</b> ← <b>${esc(label(ev.to))}</b>: ${esc(ev.title)}`);
-}
-function packetPop(ev, cx, cy) {
-  closePops();
-  const pop = h(`<div class="pop"><h3>${ic(ev.icon)} ${esc(ev.title)} <span class="chip" style="margin-inline-start:auto">في الطريق</span></h3>
-    <dl class="kv"><dt>من</dt><dd><bdi>${esc(label(ev.from))}</bdi></dd><dt>إلى</dt><dd><bdi>${esc(label(ev.to))}</bdi></dd><dt>الوقت</dt><dd class="num">${clock()}</dd>${ev.task ? `<dt>المهمة</dt><dd>${esc(ev.task)}</dd>` : ""}</dl>
-    <div class="msg">${esc(ev.text)}</div>
-    ${ev.attach ? `<div class="meta" style="padding:8px 0 0">${ev.attach.map((a) => `<span class="chip">${ic(a.endsWith(".png") ? "img" : "file", "i")} <bdi>${esc(a)}</bdi></span>`).join("")}</div>` : ""}
-    <div style="display:flex;gap:6px;margin-top:10px"><button class="btn">افتح كاملة</button><button class="btn">سجل الرسائل</button></div></div>`);
-  placePop(pop, cx, cy);
-}
-const clock = () => new Date().toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
-
-let step = 0, timer = 0, paused = false;
-function play() {
-  clearTimeout(timer); if (paused) return;
-  if (step >= script.length) return;
-  const ev = script[step++];
-  if (ev.drift) drift(ev); else sendPacket(ev);
-  timer = setTimeout(play, ev.kind === "urgent" ? 4200 : 3000);
-}
-function drift(ev) {
-  els[ev.drift].classList.add("drift");
-  agents.parent.state = "running"; agents.parent.task = "استيقظ: انحراف عن الدور"; refreshAgent("parent");
-  toast(`${ic("warn")} <span>${esc(ev.text)}</span>`, true);
-  logEvent("warn", `<b>انحراف</b>: ${esc(ev.text)}`);
-  setTimeout(() => { els[ev.drift].classList.remove("drift"); agents.parent.state = "sleeping"; agents.parent.task = "يستيقظ عند اكتمال مهمة أو وصول تقرير"; refreshAgent("parent"); }, 6000);
-}
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closePops(); select(null); } });
-$("#replay").onclick = () => { step = 0; paused = false; setRun(true); play(); };
-setTimeout(play, 1200);
-
-let toastT;
-function toast(html, bad) { const t = $("#toast"); t.innerHTML = html; t.className = "toast" + (bad ? " bad" : ""); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 5200); }
-
-/* ───────── run / pause / states ───────── */
-function setRun(on) {
-  paused = !on;
-  $("#runBtn").innerHTML = on ? `${ic("pause")}<span>إيقاف مؤقت</span>` : `${ic("play")}<span>استئناف</span>`;
-  const [lbl, cls] = on ? ["يعمل", "run"] : ["موقوف بطلبك", ""];
-  $("#statePill").innerHTML = `<span class="dot ${cls}"></span><span>${lbl}</span>`;
-  $("#mcState").textContent = lbl; $("#mcDot").className = "dot " + cls;
-  $("#stateBar").innerHTML = on ? "" : `<span class="pill"><span class="dot"></span>موقوف بطلبك. لن يُستأنف إلا عندما تضغط «استئناف».</span>`;
-  if (on) play(); else clearTimeout(timer);
-}
-$("#runBtn").onclick = () => setRun(paused);
-
-/* ───────── mission control ───────── */
-const TABS = [["agents", "الوكلاء"], ["usage", "الاستهلاك"], ["activity", "النشاط"], ["tasks", "المهام"], ["reports", "التقارير"], ["res", "الموارد"]];
-let tab = "agents";
-$("#tabs").innerHTML = TABS.map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${l}</button>`).join("");
-$("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; $("#tabs").querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", x === b)); renderMC(); };
-function meter(name, used, cap, note) {
-  return `<div class="meter"><div class="top2"><span>${name}</span><span class="num muted">${used}</span></div><div class="bar" style="margin:0"><i style="width:${cap}%"></i></div><div class="faint" style="font-size:11px">${note}</div></div>`;
-}
-function renderMC() {
-  const b = $("#mcBody");
-  if (tab === "agents") {
-    b.innerHTML = `<div class="sec"><span>يعمل الآن</span><span class="num">2 من 2</span></div>` +
-      ["c1", "x1"].map(row).join("") + `<div class="sec"><span>ينتظر أو يراجع</span></div>` + ["c2", "parent", "g1", "k1"].map(row).join("") +
-      `<div class="sec"><span>فريق العناصر</span><span class="num">44</span></div><div class="li" data-focus="team"><span class="av">44</span><div class="grow"><div class="l1">فريق العناصر</div><div class="l2">كلهم ينتظرون دورهم · يعمل اثنان فقط في وقت واحد على الهاتف</div></div></div>`;
-  } else if (tab === "usage") {
-    b.innerHTML = `<div class="sec"><span>الحسابات</span><span>حتى التجدد</span></div>` +
-      meter("Claude · حساب Max", "62% من الحد الأسبوعي", 62, "يتجدد الخميس 09:00 · تكلفة فعلية: ضمن الاشتراك") +
-      meter("Codex · ChatGPT Pro", "41% من حد الساعات الخمس", 41, "يتجدد بعد ساعتين و10 دقائق") +
-      meter("Kimi · مفتاح API", "انتهت الحصة", 100, "يتجدد 03:40 · تكلفة فعلية 3.12$") +
-      `<div class="sec"><span>لكل وكيل (عند توفر البيانات)</span></div>` +
-      [["Claude 01", "1.24M توكن · 71% من التخزين المؤقت"], ["Codex 01", "0.88M توكن"], ["الأب", "96K توكن · يعمل عند الأحداث فقط"], ["Gemini 01", "لا بيانات استهلاك من هذا المزوّد"]]
-        .map(([n, v]) => `<div class="li"><div class="grow"><div class="l1"><bdi>${n}</bdi></div><div class="l2">${v}</div></div></div>`).join("") +
-      `<div class="sec"><span>إجمالي المشروع</span></div><div class="li"><div class="grow"><div class="l1 num">3.12$ فعلية + ~18.40$ تقديرية</div><div class="l2">التقديرية محسوبة من أسعار القائمة للاشتراكات</div></div></div>`;
-  } else if (tab === "activity") {
-    b.innerHTML = `<div id="evs">${activity.map((a) => evHTML(a)).join("")}</div>`;
-  } else if (tab === "tasks") {
-    const t = [["شاشة الإعدادات", "مراجعة", "review", "Claude 01 → Gemini 01"], ["نظام حفظ المسودات", "يعمل", "run", "Codex 01"], ["زر استعادة المسودة", "مكتمل", "", "Claude 01 · بطلب من Codex 01"], ["شاشة المحادثة", "ينتظر اعتمادًا", "wait", "تعتمد على: شاشة الإعدادات"], ["اختبار RTL", "ينتظر الحصة", "wait", "Kimi 01"], ["3 أخطاء في RTL", "يحتاج قرارًا", "stop", "من نتيجة الاختبار"]];
-    b.innerHTML = `<div class="sec"><span>الهدف: 331 عنصرًا</span><span class="num">76 مكتمل</span></div>` + t.map(([n, s, c, w]) => `<div class="li"><span class="dot ${c}"></span><div class="grow"><div class="l1">${n}</div><div class="l2">${s} · ${w}</div></div></div>`).join("");
-  } else if (tab === "reports") {
-    b.innerHTML = `<div style="display:flex;gap:4px;padding:8px">${["claude", "codex", "gemini"].map((e) => `<span class="av ${e}">${ENG[e]}</span>`).join("")}<span class="faint" style="font-size:12px;align-self:center;margin-inline-start:6px">3 نماذج شاركت</span></div>` +
-      [["تقرير: شاشة الإعدادات", "Claude 02 · 38 عنصرًا · صور قبل/بعد"], ["نتيجة اختبار RTL", "Kimi 01 · 3 أخطاء"], ["تسليم: نظام المسودات", "Codex 01 · الواجهة البرمجية والقيود"]]
-        .map(([n, w]) => `<div class="li">${ic("report")}<div class="grow"><div class="l1">${n}</div><div class="l2">${w}</div></div><button class="chip">إلى Canvas</button></div>`).join("");
-  } else {
-    b.innerHTML = `<div class="li">${ic("phone")}<div class="grow"><div class="l1">هذا الهاتف</div><div class="l2 num">ذاكرة 5.1 من 11 GB · 38° · وكيلان رئيسيان + 3 وكلاء فرعيين</div></div><span class="dot run"></span></div>
-      <div class="li">${ic("laptop")}<div class="grow"><div class="l1">الكمبيوتر</div><div class="l2">غير متصل · عند اتصاله يمكن رفع التزامن</div></div><span class="dot"></span></div>
-      <div class="sec"><span>حدود الحماية على الهاتف</span></div>
-      ${[["وكلاء رئيسيون بالتزامن", "2"], ["وكلاء فرعيون أصليون", "4 لكل وكيل"], ["عمق التفويض", "2"], ["متصفحات", "1"], ["عمليات بناء", "1"]].map(([k, v]) => `<div class="li"><div class="grow"><div class="l1">${k}</div></div><span class="num muted">${v}</span></div>`).join("")}`;
-  }
-  b.querySelectorAll("[data-focus]").forEach((r) => (r.onclick = () => focusNode(r.dataset.focus)));
-}
-function row(id) {
-  const a = agents[id], [lbl, cls] = STATE[a.state];
-  return `<div class="li" data-focus="${id}"><span class="av ${a.eng}">${ENG[a.eng]}</span><div class="grow"><div class="l1"><bdi>${a.name}</bdi> <span class="faint" style="font-weight:400;font-size:11.5px">${esc(a.role.split(":")[0])}</span></div><div class="l2">${esc(a.task)}</div></div><span class="dot ${cls}" title="${lbl}"></span></div>`;
-}
-function evHTML(a, fresh) { return `<div class="ev ${fresh ? "new" : ""}">${ic(a.icon)}<div>${a.text}</div><time class="num">${a.t}</time></div>`; }
-function logEvent(icon, text) { const a = { icon, text, t: clock() }; activity.unshift(a); if (tab === "activity") $("#evs")?.insertAdjacentHTML("afterbegin", evHTML(a, true)); }
-function focusNode(id) {
-  const n = nodes.find((x) => x.id === id), r = stage.getBoundingClientRect(), el = els[id];
-  cam.s = Math.max(cam.s, 0.8); cam.x = r.width / 2 - (n.x + el.offsetWidth / 2) * cam.s; cam.y = r.height / 2 - (n.y + el.offsetHeight / 2) * cam.s;
-  world.style.transition = "transform .35s cubic-bezier(.2,.8,.2,1)"; apply(); setTimeout(() => (world.style.transition = ""), 360);
-  select(id); $("#mc").classList.remove("on");
-}
-renderMC();
-
-/* ───────── inspector ───────── */
-const convo = {
-  c1: [["me", "الأب: أعد رسم شاشة الإعدادات وفق «هوية NISH». لا تغير ترتيب العناصر."], ["tool", "read", "هوية NISH/الألوان.md"], ["tool", "read", "قرار: Alexandria للعربية"], ["tool", "edit", "SettingsPage.tsx (+88 −41)"], ["a", "أنهيت 12 من 38 عنصرًا. الأزرار تستخدم الرموز الجديدة."], ["me", "Codex 01 (إشارة): أحتاج زر «استعادة المسودة»…"], ["a", "تم. RestoreDraftButton جاهز ويستدعي restoreDraft()."]],
-  x1: [["me", "الأب: ابنِ نظام حفظ مسودات المحادثة. التصميم ليس من دورك."], ["tool", "edit", "server/drafts.ts (+120)"], ["tool", "at", "إشارة إلى Claude 01: زر استعادة المسودة"], ["a", "النظام جاهز. أنتظر الزر من Claude 01 لأختبره."]],
-};
-function openInspector(id) {
-  const a = agents[id], [lbl, cls] = STATE[a.state], c = convo[id] ?? [["a", "لا رسائل بعد. سيظهر هنا عمل الوكيل عندما يبدأ."]];
-  $("#insp").innerHTML = `<div class="insp-h"><span class="av ${a.eng}">${ENG[a.eng]}</span><div class="grow"><div style="font-weight:600"><bdi>${a.name}</bdi></div><div class="faint" style="font-size:12px">${esc(a.model)}</div></div><button class="icon-btn" id="ix" title="إغلاق">${ic("x")}</button></div>
-    <div class="tabs" style="border-bottom:1px solid var(--line)"><button aria-selected="true">المحادثة</button><button>الملفات</button><button>الرسائل</button><button>الاستهلاك</button><button>الصلاحيات</button></div>
-    <div class="insp-b">
-      <dl class="kv"><dt>الدور</dt><dd>${esc(a.role)}</dd><dt>النطاق</dt><dd><bdi>${esc(a.scope)}</bdi></dd><dt>الحالة</dt><dd><span class="dot ${cls}" style="display:inline-block;margin-inline-end:6px"></span>${lbl}</dd><dt>المهمة</dt><dd>${esc(a.task)}</dd></dl>
-      <div class="sec" style="padding-inline:0"><span>المحادثة</span><span>وكلاء فرعيون: ${id === "c1" ? "1" : "0"}</span></div>
-      ${c.map((m) => m[0] === "tool" ? `<div class="tool">${ic(m[1])}<bdi>${esc(m[2])}</bdi></div>` : `<div class="bubble ${m[0] === "me" ? "me" : ""}">${esc(m[1])}</div>`).join("")}
-    </div>
-    <div style="padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" id="steer">${ic("hand")} وجّهه</button><button class="btn">${ic("pause")} أوقفه</button><button class="btn">استبدله</button><button class="btn">أعد تكليفه</button></div>`;
-  $("#insp").classList.add("on");
-  $("#ix").onclick = () => select(null);
-  $("#steer").onclick = () => { setTarget({ id, label: a.name }); $("#chatIn").focus(); };
-}
-function closeInspector() { $("#insp").classList.remove("on"); }
-
-/* ───────── canvas chat with target ───────── */
-let target = { id: "parent", label: "الأب" };
-function setTarget(t) { target = t; $("#targetLbl").textContent = t.label; }
-$("#targetBtn").onclick = (e) => {
-  closePops();
-  const opts = [["project", "المشروع كله"], ["parent", "الأب"], ...Object.keys(agents).filter((k) => k !== "parent").map((k) => [k, agents[k].name]), ["team", "فريق العناصر"], ["all-claude", "كل وكلاء Claude"]];
-  const pop = h(`<div class="pop addmenu"><div class="lbl">إلى من؟</div>${opts.map(([k, l]) => `<button data-k="${k}" style="width:100%">${agents[k] ? `<span class="av ${agents[k].eng}" style="width:20px;height:20px;font-size:9px">${ENG[agents[k].eng]}</span>` : ic(k === "team" || k === "all-claude" ? "group" : k === "project" ? "goal" : "agent")}<bdi>${esc(l)}</bdi></button>`).join("")}</div>`);
-  pop.onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; setTarget({ id: b.dataset.k, label: b.textContent.trim() }); closePops(); };
-  const r = e.currentTarget.getBoundingClientRect(); placePop(pop, r.left + r.width / 2, r.top - 330);
-};
-$("#chat").onsubmit = (e) => {
-  e.preventDefault(); const v = $("#chatIn").value.trim(); if (!v) return; $("#chatIn").value = "";
-  const to = nodes.find((n) => n.id === target.id) ? target.id : "parent";
-  if (!nodes.find((n) => n.id === "you")) { const n = { id: "you", type: "note", x: 340, y: 700, title: "أنت", body: "رسائلك تبدأ من هنا" }; nodes.push(n); mountNode(n); }
-  sendPacket({ from: "you", to, kind: "msg", icon: "send", title: "رسالة منك", text: v });
-  toast(`أُرسلت إلى <bdi>${esc(target.label)}</bdi>. تصل عند نهاية دوره الحالي.`);
-};
-
-/* ───────── vault ───────── */
-const vstate = { vt: "memory", km: "library", filter: "all", mem: null, doc: "colors", edit: false };
 const MEM = [
   { k: "decision", kl: "قرار", text: "Alexandria هو خط العربية في NISH.", who: "قرار صريح من المستخدم", src: "محادثة «هوية NISH» · 14 ديسمبر", quote: "خلاص Alexandria للعربي، لا تغيره.", ver: 2 },
   { k: "conflict", kl: "تناقض", text: "خط العربية: IBM Plex Sans Arabic (12 ديسمبر) ثم Alexandria (14 ديسمبر).", who: "يحتاج مراجعتك", src: "محادثتان", quote: "12 ديسمبر: «استخدم IBM Plex Sans Arabic»\n14 ديسمبر: «خلاص Alexandria للعربي»", ver: 2, conflict: true },
@@ -810,8 +566,6 @@ const DOCS = {
   icons: { name: "الأيقونات.md", dir: "هوية NISH", md: "# الأيقونات\n\nSVG بخط 1.6، زوايا دائرية، ولا تعبئة.\n\nمرتبط بـ [[الألوان]]." },
   plan: { name: "خطة المشروع.md", dir: "مشروع: الواجهات", md: "# خطة المشروع\n\n331 عنصرًا، على مراحل. يعتمد على [[الألوان]] و[[الخطوط]]." },
 };
-document.querySelectorAll("[data-vt]").forEach((b) => (b.onclick = () => { vstate.vt = b.dataset.vt; renderVault(); }));
-document.querySelectorAll("[data-km]").forEach((b) => (b.onclick = () => { vstate.km = b.dataset.km; renderVault(); }));
 function mdToHtml(md) {
   const lines = md.split("\n"); let out = "", inList = false, table = [];
   const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[\[([^\]]+)\]\]/g, '<a class="wl" href="#">$1</a>');
@@ -824,90 +578,1375 @@ function mdToHtml(md) {
   }
   flushT(); if (inList) out += "</ul>"; return out;
 }
-function renderVault() {
-  document.querySelectorAll("[data-vt]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.vt === vstate.vt));
-  document.querySelectorAll("[data-km]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.km === vstate.km));
-  $("#kmodes").hidden = vstate.vt !== "knowledge";
-  $("#vhint").textContent = vstate.vt === "memory" ? "ذاكرة يستخلصها NISH تلقائيًا من المحادثات الخاملة، ولكل معلومة مصدرها." : "خزنتك: ملفات Markdown حقيقية تفتح في Obsidian. لا يعدّلها نموذج دون موافقتك.";
-  const side = $("#vside"), main = $("#vmain");
-  if (vstate.vt === "memory") {
-    side.innerHTML = `<div class="search">${ic("search")}<input placeholder="ابحث في الذاكرة"></div><div class="sec"><span>المشاريع</span></div>${["NISH", "إعادة تصميم الواجهات", "كل المحادثات"].map((p, i) => `<div class="tree"><div class="f ${i === 0 ? "on" : ""}">${ic("folder")}${p}</div></div>`).join("")}<div class="sec"><span>الذاكرة التلقائية</span></div><div class="li"><div class="grow"><div class="l1">تعمل لهذا المشروع</div><div class="l2">آخر معالجة: منذ 12 دقيقة · تزايدية</div></div></div>`;
-    const list = MEM.filter((m) => vstate.filter === "all" || m.k === vstate.filter);
-    if (vstate.mem != null) {
-      const m = MEM[vstate.mem];
-      main.innerHTML = `<div class="doc"><button class="btn" id="back">${ic("arrow")} رجوع</button><h1 style="margin-top:16px">${esc(m.text)}</h1>
-        <dl class="kv"><dt>النوع</dt><dd>${m.kl}</dd><dt>الثقة</dt><dd>${esc(m.who)}</dd><dt>المصدر</dt><dd>${esc(m.src)}</dd><dt>الإصدار</dt><dd class="num">${m.ver}</dd><dt>المشروع</dt><dd>NISH</dd></dl>
-        <div class="sec" style="padding-inline:0"><span>الجزء الذي استُخلصت منه</span></div><div class="src" style="white-space:pre-line">${esc(m.quote)}</div>
-        ${m.conflict ? `<div class="req" style="margin-top:16px"><b>أيهما الصحيح الآن؟</b><div class="faint" style="font-size:12.5px;margin:4px 0 10px">لا يحذف NISH قرارًا قديمًا بصمت؛ يحفظ الاثنين حتى تختار.</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary">Alexandria (الأحدث)</button><button class="btn">IBM Plex Sans Arabic</button></div></div>` : ""}
-        <div style="display:flex;gap:6px;margin-top:20px;flex-wrap:wrap"><button class="btn">${ic("edit")} صحّحها</button><button class="btn">استبعدها من الاسترجاع</button><button class="btn" style="color:var(--stop)">احذفها</button><button class="btn">افتح المحادثة</button></div>
-        <p class="empty-note">الحذف نهائي: لن يعيد NISH استخلاص هذه المعلومة من المصدر نفسه.</p></div>`;
-      $("#back").onclick = () => { vstate.mem = null; renderVault(); };
-    } else {
-      main.innerHTML = `<div class="doc"><div class="filters">${FILTERS.map(([k, l]) => `<button data-f="${k}" aria-pressed="${vstate.filter === k}">${l}${k === "conflict" ? " · 1" : ""}</button>`).join("")}</div>
-        ${list.map((m) => `<div class="mem" data-i="${MEM.indexOf(m)}"><div class="l1"><span class="chip ${m.conflict ? "warn" : m.weak ? "" : ""}">${m.kl}</span><span>${esc(m.who)}</span><span style="margin-inline-start:auto">${esc(m.src)}</span></div><p ${m.weak ? 'style="color:var(--fg-2)"' : ""}>${esc(m.text)}</p></div>`).join("")}</div>`;
-      main.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { vstate.filter = b.dataset.f; renderVault(); }));
-      main.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => { vstate.mem = +b.dataset.i; renderVault(); }));
-    }
-    return;
-  }
-  // knowledge
-  side.innerHTML = `<div class="search">${ic("search")}<input placeholder="ابحث في الخزنة"></div>
-    <div class="req" style="padding:10px;margin:4px 0 10px;cursor:pointer" id="pendingBtn"><div style="font-size:12.5px;font-weight:600">طلب تعديل ينتظرك</div><div class="faint" style="font-size:11.5px">Claude 01 · الألوان.md</div></div>
-    <div class="sec"><span>الملفات</span></div><div class="tree">
-    <div class="f">${ic("folder")}هوية NISH</div>${["colors", "fonts", "icons"].map((k) => `<div class="f sub ${vstate.doc === k ? "on" : ""}" data-d="${k}">${ic("md")}${DOCS[k].name}</div>`).join("")}
-    <div class="f">${ic("folder")}مشروع: الواجهات</div><div class="f sub ${vstate.doc === "plan" ? "on" : ""}" data-d="plan">${ic("md")}${DOCS.plan.name}</div>
-    <div class="f sub">${ic("bp")}مرجع الإعدادات.blueprint</div><div class="f">${ic("img")}مراجع</div></div>
-    <div class="sec"><span>روابط راجعة إلى الملف المفتوح</span></div>${Object.entries(DOCS).filter(([k, d]) => k !== vstate.doc && d.md.includes("[[" + DOCS[vstate.doc].name.replace(".md", "") + "]]")).map(([k, d]) => `<div class="tree"><div class="f" data-d="${k}">${ic("ref")}${d.name}</div></div>`).join("") || '<div class="empty-note" style="padding:0 8px">لا روابط راجعة.</div>'}`;
-  side.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { vstate.doc = b.dataset.d; vstate.km = "library"; vstate.pending = false; renderVault(); }));
-  $("#pendingBtn").onclick = () => { vstate.km = "library"; vstate.pending = true; vstate.doc = "colors"; renderVault(); };
-  if (vstate.km === "graph") return renderGraph(main);
-  if (vstate.km === "blueprint") return renderBlueprint(main);
-  const d = DOCS[vstate.doc];
-  const req = vstate.pending ? `<div class="req"><div style="display:flex;align-items:center;gap:8px"><span class="av claude">C</span><div style="flex:1"><b>Claude 01 يقترح تعديل «الألوان.md»</b><div class="faint" style="font-size:12px">السبب: شاشة الإعدادات احتاجت لون حالة للتحذير، ولا يوجد في الهوية.</div></div></div>
-    <div class="diff"><div class="ctx">- لون واحد للتأكيد، ولا تدرجات.</div><div class="ctx">- الحالة بنقطة صغيرة، لا بلون الخلفية.</div><div class="add">- لون التحذير: <bdi>#A0742A</bdi> (الفاتح) و<bdi>#D6A557</bdi> (الداكن).</div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" id="acc">اقبله</button><button class="btn">عدّله قبل القبول</button><button class="btn" id="rej">ارفضه</button></div><p class="empty-note">الموافقة على هذا الملف لا تعطي الوكيل صلاحية تعديل غيره.</p></div>` : "";
-  main.innerHTML = `<div class="doc">${req}<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span class="faint" style="font-size:12px">${esc(d.dir)} /</span><b style="font-size:13px">${esc(d.name)}</b><span style="flex:1"></span>
-    <div class="seg"><button id="mEdit" aria-pressed="${vstate.edit}">تحرير</button><button id="mPrev" aria-pressed="${!vstate.edit}">معاينة</button></div><button class="btn">السجل</button></div>
-    ${vstate.edit ? `<textarea class="editor" id="ed">${esc(d.md)}</textarea><p class="empty-note">يُحفظ تلقائيًا. كل حفظ إصدار يمكن الرجوع إليه.</p>` : mdToHtml(d.md)}</div>`;
-  $("#mEdit").onclick = () => { vstate.edit = true; renderVault(); };
-  $("#mPrev").onclick = () => { const ed = $("#ed"); if (ed) d.md = ed.value; vstate.edit = false; renderVault(); };
-  const ed = $("#ed"); if (ed) ed.oninput = () => (d.md = ed.value);
-  if ($("#acc")) { $("#acc").onclick = () => { d.md = d.md.replace("لا بلون الخلفية.", "لا بلون الخلفية.\n- لون التحذير: #A0742A (الفاتح) و#D6A557 (الداكن)."); vstate.pending = false; renderVault(); }; $("#rej").onclick = () => { vstate.pending = false; renderVault(); }; }
-  main.querySelectorAll("a.wl").forEach((a) => (a.onclick = (e) => { e.preventDefault(); const k = Object.keys(DOCS).find((k) => DOCS[k].name === a.textContent + ".md"); if (k) { vstate.doc = k; renderVault(); } }));
+
+const compact=matchMedia("(max-width:860px)"), reduce=matchMedia("(prefers-reduced-motion:reduce)");
+const stage=$("#stage"), world=$("#world"), links=$("#links"), sheet=$("#sheet");
+const all=(s,r=document)=>[...r.querySelectorAll(s)];
+const get=id=>nodes.find(n=>n.id===id);
+const nameOf=id=>agents[id]?.name ?? get(id)?.title ?? (id==="me"?"أنت":"المشروع");
+const txt=value=>`<bdi>${esc(value)}</bdi>`;
+const button=(id,title,icon="",cls="")=>`<button type="button" data-do="${id}" class="${cls}">${icon?ic(icon):""}${title}</button>`;
+const iconBtn=(id,title,icon)=>`<button type="button" data-do="${id}" title="${esc(title)}" aria-label="${esc(title)}">${ic(icon)}</button>`;
+const row=(id,icon,title,sub="")=>`<button type="button" class="navrow" data-do="${id}">${icon.startsWith("<")?icon:ic(icon)}<span class="grow">${title}${sub?`<small>${sub}</small>`:""}</span>${ic("next")}</button>`;
+const opts=(items,key)=>items.map(([v,t])=>`<option value="${esc(v)}" ${v===key?"selected":""}>${esc(t)}</option>`).join("");
+const field=(title,id,value="",long=false)=>`<label>${title}${long?`<textarea id="${id}" dir="auto">${esc(value)}</textarea>`:`<input id="${id}" dir="auto" value="${esc(value)}">`}</label>`;
+const pick=(title,id,items,key)=>`<label>${title}<select id="${id}">${opts(items,key)}</select></label>`;
+const bar=n=>`<div class="track"><i style="width:${n}%"></i></div>`;
+const now=()=>new Date().toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"});
+const providers={claude:["Claude","#dd8764"],codex:["Codex","#69b59e"],gemini:["Gemini","#87a8ec"],kimi:["Kimi","#b597df"]};
+const parts=Object.entries(providers).map(([id,[name]])=>[id,name]);
+const states={run:"يعمل",paused:"موقوف بطلبك",quota:"ينتظر الحصة",resources:"ينتظر الموارد",blocked:"يحتاج قرارًا",done:"مكتمل"};
+let project="run",serial=0,tab=0,view="canvas",target="parent",notice,backAction,activeId;
+const uid=()=> "new"+(++serial);
+const stateOf=id=>project==="run"?agents[id].state:({resources:"queued",paused:"paused",quota:"quota",blocked:"blocked",done:"done"})[project];
+function brand(eng){
+ const title=eng==="codex"?"OpenAI":providers[eng][0];
+ return `<svg class="provider ${eng}" role="img" aria-label="${title}"><use href="#brand-${eng}"/></svg>`;
 }
-function renderGraph(main) {
-  const N = [["colors", "الألوان", 360, 220, "md"], ["fonts", "الخطوط", 220, 120, "md"], ["icons", "الأيقونات", 500, 110, "md"], ["plan", "خطة المشروع", 230, 340, "md"], ["dir", "هوية NISH", 380, 70, "folder"], ["bp", "مرجع الإعدادات", 520, 340, "bp"], ["img", "صورة الإعدادات", 650, 250, "img"], ["mem", "قرار: Alexandria", 110, 230, "mem"]];
-  const L = [["colors", "fonts"], ["colors", "icons"], ["plan", "colors"], ["plan", "fonts"], ["dir", "colors"], ["dir", "fonts"], ["dir", "icons"], ["bp", "img"], ["bp", "colors"], ["mem", "fonts"]];
-  const P = Object.fromEntries(N.map((n) => [n[0], n]));
-  const col = { md: "var(--fg)", folder: "var(--fg-3)", bp: "var(--review)", img: "var(--wait)", mem: "var(--run)" };
-  main.innerHTML = `<div class="doc" style="max-width:none"><div class="filters">${[["md", "ملفات"], ["folder", "مجلدات"], ["bp", "Blueprint"], ["img", "صور"], ["mem", "ذاكرة"]].map(([k, l]) => `<button aria-pressed="true"><span class="dot" style="display:inline-block;background:${col[k]};margin-inline-end:6px"></span>${l}</button>`).join("")}</div>
-    <svg class="graph" viewBox="0 0 760 440" id="g">${L.map(([a, b]) => `<line x1="${P[a][2]}" y1="${P[a][3]}" x2="${P[b][2]}" y2="${P[b][3]}" data-a="${a}" data-b="${b}"/>`).join("")}
-    ${N.map(([id, l, x, y, k]) => `<g data-n="${id}"><circle cx="${x}" cy="${y}" r="${id === "colors" ? 11 : 8}" fill="${col[k]}"/><text x="${x}" y="${y + 26}" text-anchor="middle">${l}</text></g>`).join("")}</svg>
-    <p class="empty-note">مرّر فوق عقدة لترى علاقاتها المباشرة، واضغطها لفتح الملف. العرض ثنائي الأبعاد هو الأساس على الهاتف.</p></div>`;
-  const g = $("#g");
-  g.querySelectorAll("g[data-n]").forEach((n) => {
-    const id = n.dataset.n;
-    n.onmouseenter = () => { g.querySelectorAll("line").forEach((l) => (l.style.stroke = l.dataset.a === id || l.dataset.b === id ? "var(--fg)" : "")); g.querySelectorAll("g[data-n]").forEach((o) => (o.style.opacity = o === n || [...g.querySelectorAll("line")].some((l) => (l.dataset.a === id && l.dataset.b === o.dataset.n) || (l.dataset.b === id && l.dataset.a === o.dataset.n)) ? 1 : 0.3)); };
-    n.onmouseleave = () => { g.querySelectorAll("line").forEach((l) => (l.style.stroke = "")); g.querySelectorAll("g[data-n]").forEach((o) => (o.style.opacity = 1)); };
-    n.onclick = () => { if (DOCS[id]) { vstate.doc = id; vstate.km = "library"; renderVault(); } };
+function logo(id){return brand(agents[id].eng)}
+function robot(id){
+ const a=agents[id],live=stateOf(id)==="running";
+ return `<svg viewBox="0 0 24 24" class="robot ${live?"active":""}" style="--brand:${providers[a.eng][1]}" aria-hidden="true"><g class="aerial"><path d="M12 7V3"/><circle cx="12" cy="3" r="1.1" fill="currentColor"/></g><rect x="3" y="7" width="18" height="14" rx="5.4"/><path d="M1.3 12v3m21.4-3v3"/><path class="eyes" stroke-width="2.8" d="M9 13v1.2m6-1.2v1.2"/></svg>`;
+}
+function status(id){
+ const [label,color]=STATE[stateOf(id)];
+ return `<small class="row ${color}">${stateOf(id)==="running"?robot(id):'<i class="dot"></i>'}${label}</small>`;
+}
+function toast(s){const t=$("#toast");clearTimeout(notice);t.textContent=s;t.hidden=false;notice=setTimeout(()=>t.hidden=true,2500)}
+function dismiss(){sheet.close();activeId=null;sheet.innerHTML=""}
+function openSheet(title,content,callback,back=null){
+ interrupt();backAction=back;
+ sheet.innerHTML=`<div class="sheetHead"><div class="grab"></div><div class="row">${back?iconBtn("back","رجوع","arrow"):""}<div class="grow" id="sheetTitle">${typeof title==="object"?title.html:`<h2>${esc(title)}</h2>`}</div>${iconBtn("close","إغلاق","x")}</div></div><section class="sheetBody">${content}</section>`;
+ if(!sheet.open)sheet.showModal();
+ else if(!reduce.matches)$(".sheetBody").animate([{opacity:.2,transform:"translateX(10px)"},{}],{duration:160});
+ sheet.scrollTop=0;
+ sheet.onclick=e=>{
+   if(e.target===sheet && e.clientY<sheet.getBoundingClientRect().top)return dismiss();
+   const b=e.target.closest("[data-do]");if(!b||!sheet.contains(b))return;
+   if(b.dataset.do==="back")return back?.();
+   if(b.dataset.do==="close")return dismiss();
+   callback?.(b.dataset.do,b);
+ };
+ const grab=$(".grab");let y;
+ grab.onpointerdown=e=>{y=e.clientY;grab.setPointerCapture(e.pointerId)};
+ grab.onpointermove=e=>{if(y!=null)sheet.style.translate="0 "+Math.max(0,e.clientY-y)+"px"};
+ grab.onpointercancel=grab.onpointerup=e=>{sheet.style.translate="";if(e.clientY-y>76)dismiss();y=null};
+}
+sheet.oncancel=e=>{e.preventDefault();if(backAction)backAction();else dismiss()};
+function go(v){
+ interrupt();resetGesture();dismiss();view=v;$("#canvas").hidden=v!=="canvas";$("#vault").hidden=v!=="vault";
+ for(const t of ["canvas","vault"])$("#"+t+"Tab").setAttribute("aria-pressed",String(t===v));
+ $("#control").hidden=v!=="canvas";
+ if(v==="vault"){clearFlights();drawVault()}else{paint();schedule()}transition(v==="vault"?vault:stage)
+}
+$("#canvasTab").onclick=()=>go("canvas");$("#vaultTab").onclick=()=>go("vault");
+function theme(t){document.documentElement.dataset.theme=t;$("#theme").innerHTML=ic(t==="dark"?"sun":"moon")}
+$("#theme").onclick=()=>theme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+$("#control").innerHTML=ic("panel");$("#control").onclick=()=>showMission();
+
+
+const edges=[
+ ["goal","parent","plan"],["know","c1","ref"],["img","c1","ref"],["dec","parent","ref"],["note","parent","ref"],
+ ...["c1","x1","g1","k1","c2","team"].map(id=>["parent",id,"delegate"]),
+ ["c2","rep","result"],["k1","test","result"]
+].map(([a,b,k])=>({a,b,k}));
+const kinds={plan:"هدف",ref:"مرجع",delegate:"تفويض",result:"نتيجة"};
+const els={},cam={x:0,y:0,s:1};
+let overview=false,vertical=false,anim;
+const card=id=>{
+ const n=get(id),a=agents[id],data=NODE_KIND[n.type];
+ return (a?`<div class="row">${logo(id)}<span class="grow"><b class="name">${txt(a.name)}</b><span class="role detail">${esc(a.role.split(":")[0])}</span></span>${stateOf(id)==="running"?robot(id):`<i class="dot ${STATE[stateOf(id)][1]||"muted"}"></i>`}</div>
+ <div class="detail summary">${esc(a.task)}</div>${a.p?`<div class="detail">${bar(a.p)}</div>`:""}`:
+ `<div class="row muted detail">${ic(data[0])} ${data[1]}</div><b class="name">${txt(n.title)}</b>
+ ${n.image?`<img class="detail" src="${n.image}" alt="">`:`<div class="muted detail summary">${esc(n.body||"")}</div>`}`)
+ +["l","r","t","b"].map(side=>`<i class="port" data-side="${side}"></i>`).join("");
+};
+function mount(n){
+ const el=h(`<div class="node ${n.type}" data-id="${n.id}" tabindex="0" role="button"></div>`);
+ el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inspect(n.id)}};
+ world.append(el);els[n.id]=el;refresh(n.id);
+}
+function refresh(id){const el=els[id];el.innerHTML=card(id);el.setAttribute("aria-label",nameOf(id))}
+function position(n){els[n.id].style.transform=`translate(${n.x}px,${n.y}px)`}
+let dragSizes;
+function rect(id){
+ const n=get(id),size=dragSizes?.get(id),el=els[id];
+ return {x:n.x,y:n.y,w:size?.w??el.offsetWidth,h:size?.h??el.offsetHeight}
+}
+function finishCardDrag(){
+ if(drag?.id)els[drag.id].style.willChange="";
+ dragSizes=null;
+}
+const center=id=>{const {x,y,w,h}=rect(id);return {x:x+w/2,y:y+h/2}};
+const screen=p=>({x:p.x*cam.s+cam.x,y:p.y*cam.s+cam.y});
+function curve(a,b){
+ const A=rect(a),B=rect(b),p=center(a),q=center(b);
+ if(vertical&&a==="parent"&&q.y>p.y){
+  const y=p.y+A.h/2, end=q.y-B.h/2;
+  return `M${p.x} ${y} V${end-62} C${p.x} ${end-24} ${q.x} ${end-50} ${q.x} ${end}`;
+ }
+ if(vertical||Math.abs(p.x-q.x)<75){
+  const f=Math.sign(q.y-p.y)||1,u=p.y+f*A.h/2,v=q.y-f*B.h/2;
+  return `M${p.x} ${u}C${p.x} ${(u+v)/2} ${q.x} ${(u+v)/2} ${q.x} ${v}`;
+ }
+ const f=Math.sign(q.x-p.x),u=p.x+f*A.w/2,v=q.x-f*B.w/2;
+ return `M${u} ${p.y}C${(u+v)/2} ${p.y} ${(u+v)/2} ${q.y} ${v} ${q.y}`;
+}
+let connections=[];
+function wires(changedId){
+ if(connections.length!==edges.length){
+  links.replaceChildren();
+  connections=edges.map((_,i)=>{
+   const hit=document.createElementNS("http://www.w3.org/2000/svg","path");
+   const stroke=hit.cloneNode();
+   hit.setAttribute("class","hit");hit.dataset.link=i;links.append(hit,stroke);
+   return {hit,stroke};
   });
+ }
+ edges.forEach(({a,b,k},i)=>{
+  if(changedId&&a!==changedId&&b!==changedId)return;
+  const {hit,stroke}=connections[i],d=curve(a,b);
+  if(!changedId)stroke.setAttribute("class",k);
+  hit.setAttribute("d",d);stroke.setAttribute("d",d);
+ });
 }
-function renderBlueprint(main) {
-  main.innerHTML = `<div class="doc" style="max-width:none"><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><b>مرجع الإعدادات.blueprint</b><span class="chip">مرتبط بـ Canvas: Claude 01</span><span style="flex:1"></span><button class="btn">${ic("plus")} أضف مرجعًا</button></div>
-    <div class="bp">
-      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><path d="M250,120 C320,120 330,210 400,210" stroke="var(--line-2)" stroke-width="1.6" fill="none"/><path d="M250,330 C320,330 330,230 400,230" stroke="var(--line-2)" stroke-width="1.6" fill="none"/><path d="M640,220 C680,220 680,120 720,120" stroke="var(--line-2)" stroke-width="1.6" fill="none" stroke-dasharray="4 5"/></svg>
-      <div class="card" style="left:30px;top:40px;width:220px"><div class="faint" style="font-size:11px">صورة مرجع</div><svg viewBox="0 0 200 110" width="100%" height="110"><rect width="200" height="110" rx="8" fill="var(--surface)"/>${[0,1,2,3].map(i=>`<rect x="12" y="${14+i*22}" width="176" height="14" rx="5" fill="var(--raised)" stroke="var(--line)"/>`).join("")}</svg><div>الترتيب الحالي للإعدادات</div></div>
-      <div class="card" style="left:30px;top:270px;width:220px"><div class="faint" style="font-size:11px">صورة مرجع</div><svg viewBox="0 0 200 80" width="100%" height="80"><rect width="200" height="80" rx="8" fill="var(--surface)"/><circle cx="40" cy="40" r="16" fill="var(--fg)"/><rect x="70" y="30" width="110" height="20" rx="10" fill="var(--line-2)"/></svg><div>شكل المفتاح المعتمد</div></div>
-      <div class="card" style="left:400px;top:170px;width:240px"><div class="faint" style="font-size:11px">ملاحظة</div><div>خذ الترتيب من الأولى، وشكل المفتاح من الثانية. الألوان من [[الألوان]].</div></div>
-      <div class="card" style="left:720px;top:80px;width:180px"><div class="faint" style="font-size:11px">Markdown</div><div>الألوان.md</div></div>
-    </div>
-    <p class="empty-note">تصور مبدئي: Blueprint مساحة لتركيب المراجع والملاحظات في «مرجع مركب» يفهمه الوكيل. وظيفته النهائية تنتظر اعتمادك.</p></div>`;
+const grid=$("#dots");
+let lastScale,previousVertical;
+function apply(){
+ world.style.transform=`translate3d(${cam.x}px,${cam.y}px,0) scale(${cam.s})`;
+ const size=Math.max(15,26*cam.s);
+ grid.style.transform=`translate3d(${cam.x%size}px,${cam.y%size}px,0)`;
+ if(lastScale===cam.s&&previousVertical===vertical)return;
+ lastScale=cam.s;previousVertical=vertical;
+ world.classList.toggle("vertical",vertical);
+ world.style.setProperty("--plug",Math.min(50,44/cam.s)+"px");
+ grid.style.backgroundSize=`${size}px ${size}px`;
+ const percent=$("#percent"),label=Math.round(cam.s*100)+"%";if(percent.textContent!==label)percent.textContent=label;
+ const medium=cam.s>=.58&&cam.s<.84&&!vertical,far=cam.s<.58;
+ const changed=world.classList.contains("medium")!==medium||world.classList.contains("far")!==far;
+ world.classList.toggle("medium",medium);world.classList.toggle("far",far);
+ if(changed)wires();
+}
+function zoom(f,x=stage.clientWidth/2,y=stage.clientHeight/2){
+ const s=Math.max(.12,Math.min(2.4,cam.s*f));f=s/cam.s;
+ Object.assign(cam,{x:x-(x-cam.x)*f,y:y-(y-cam.y)*f,s});overview=false;apply();
+}
+function frame(ids,limit=1){
+ const rs=ids.map(rect),left=Math.min(...rs.map(n=>n.x)),top=Math.min(...rs.map(n=>n.y));
+ const w=Math.max(...rs.map(n=>n.x+n.w))-left,h=Math.max(...rs.map(n=>n.y+n.h))-top;
+ const W=stage.clientWidth,H=stage.clientHeight-(compact.matches?80:205);
+ const s=Math.max(.12,Math.min(limit,(W-32)/w,(H-26)/h));
+ Object.assign(cam,{s,x:(W-w*s)/2-left*s,y:(compact.matches?10:78)+(H-h*s)/2-top*s});apply();
+}
+function fit(){overview=true;frame(nodes.map(n=>n.id),1);wires()}
+function focus(id){if(sheet.open)dismiss();overview=false;frame([id],1.08);mark(id)}
+function mark(id){for(const node of nodes)els[node.id].classList.toggle("selected",node.id===id)}
+function arrange(animate=true){
+ const mobile=compact.matches,columns=[[],[],[],[]];vertical=mobile;
+ for(const n of nodes)columns[n.id==="parent"?1:["agent","group"].includes(n.type)?2:["report","test"].includes(n.type)?3:0].push(n);
+ const targetPositions={};
+ if(mobile){
+  const place=(id,x,y)=>targetPositions[id]={x,y};
+  place("parent",130,0);
+  columns[2].forEach(({id},i)=>place(id,i%2?0:260,214+Math.floor(i/2)*202));
+  columns[0].forEach(({id},i)=>place(id,i%2?0:260,-332-Math.floor(i/2)*198));
+  columns[3].forEach(({id},i)=>place(id,i%2?0:260,245+Math.ceil(columns[2].length/2)*202+Math.floor(i/2)*198));
+ }else{
+  columns.forEach((group,i)=>group.forEach((n,j)=>targetPositions[n.id]={x:i*310,y:(j-(group.length-1)/2)*138+410}));
+ }
+ const from=nodes.map(n=>({...n}));cancelAnimationFrame(anim);
+ const t0=performance.now();
+ function step(t){
+  const f=animate&&!reduce.matches?1-Math.pow(1-Math.min(1,(t-t0)/340),3):1;
+  from.forEach(n=>{const p=targetPositions[n.id],dest=get(n.id);dest.x=n.x+(p.x-n.x)*f;dest.y=n.y+(p.y-n.y)*f;position(dest)});
+  wires();if(f<1){anim=requestAnimationFrame(step);return}
+  if(!animate&&mobile){overview=false;home()}
+  else if(!animate){frame(nodes.map(n=>n.id),.82);frame(nodes.map(n=>n.id),.82)}
+  else fit();
+ }
+ step(t0);
 }
 
-/* boot */
-apply();
-requestAnimationFrame(() => { if (stage.clientWidth < 700) { cam.s = 0.7; const n = nodes.find((x) => x.id === "parent"); cam.x = stage.clientWidth / 2 - (n.x + 114) * cam.s; cam.y = stage.clientHeight / 2 - (n.y + 60) * cam.s; apply(); requestAnimationFrame(drawEdges); } else fit(); });
-window.addEventListener("resize", () => drawEdges());
+const pointers=new Map();
+let lastPinchTap=0;
+let drag,longTimer,paintFrame=0,inertia=0,dirty=false,bounds;
+const toWorld=p=>({x:(p.x-cam.x)/cam.s,y:(p.y-cam.y)/cam.s});
+const skip=".tools,.bottom,.packet,#event,#quick";
+function local(e){
+ const r=bounds||stage.getBoundingClientRect();
+ return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+function interrupt(){
+ cancelAnimationFrame(anim);cancelAnimationFrame(inertia);clearTimeout(longTimer);
+ inertia=0;anim=0;
+}
+function settleMovement(){
+ cancelAnimationFrame(paintFrame);paintFrame=0;
+ if(!drag||!dirty)return;
+ dirty=false;
+ if(drag.link){
+  const p=toWorld(drag.port),q=toWorld(drag.last);
+  if(!drag.line){
+   world.classList.add("linking");
+   drag.line=document.createElementNS("http://www.w3.org/2000/svg","path");
+   drag.line.setAttribute("class","live");links.append(drag.line);
+  }
+  drag.line.setAttribute("d",`M${p.x} ${p.y}L${q.x} ${q.y}`);
+ }else if(drag.id){
+  position(get(drag.id));wires(drag.id)
+ }else apply()
+}
+function invalidate(){
+ dirty=true;
+ if(!paintFrame)paintFrame=requestAnimationFrame(settleMovement)
+}
+function coast(vx,vy){
+ if(reduce.matches||Math.hypot(vx,vy)<.12)return;
+ let last=performance.now(),since=0;
+ function step(t){
+  const dt=Math.max(0,Math.min(t-last,32));last=t;since+=dt;
+  const friction=Math.exp(-dt/112);
+  cam.x+=vx*112*(1-friction);cam.y+=vy*112*(1-friction);
+  vx*=friction;vy*=friction;
+  apply();
+  if(since<440&&Math.hypot(vx,vy)>.025)inertia=requestAnimationFrame(step);else inertia=0
+ }
+ inertia=requestAnimationFrame(step)
+}
+function pinchInfo(){
+ const [a,b]=[...pointers.values()];
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+}
+function beginPan(p,time){
+ return {p,x:cam.x,y:cam.y,time,last:p,vx:0,vy:0,moved:false}
+}
+stage.onwheel=e=>{
+ if(e.target.closest(skip)||pointers.size)return;
+ e.preventDefault();interrupt();const p=local(e);zoom(Math.exp(-e.deltaY*.0015),p.x,p.y)
+};
+stage.ondblclick=e=>{if(!e.target.closest(skip+",.node,.hit")){interrupt();addMenu(toWorld(local(e)))}};
+stage.onpointerdown=e=>{
+ if(e.target.closest(skip)||e.button!==0||pointers.size>=2)return;
+ interrupt();settleMovement();bounds=stage.getBoundingClientRect();
+ const p=local(e),id=e.target.closest(".node")?.dataset.id;
+ stage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,p);
+ if(pointers.size===2){
+  finishCardDrag();drag?.line?.remove();world.classList.remove("linking");
+  const start=pinchInfo();drag={pinch:true,at:performance.now(),anchor:toWorld(start),start,scale:cam.s,moved:true};return;
+ }
+ drag=beginPan(p,e.timeStamp);
+ drag.edge=e.target.dataset.link;
+ if(id){
+  const n=get(id);Object.assign(drag,{id,x:n.x,y:n.y});
+  // Keep geometry reads out of the frame that updates the SVG.
+  dragSizes=new Map(nodes.map(node=>[node.id,rect(node.id)]));
+  els[id].style.willChange="transform";
+  if(e.target.matches(".port")){
+   const r=e.target.getBoundingClientRect();
+   drag.port={x:r.left+r.width/2-bounds.left,y:r.top+r.height/2-bounds.top};drag.link=true;
+  }
+ }else if(drag.edge==null)longTimer=setTimeout(()=>{
+  if(pointers.size!==1||drag?.moved)return;
+  resetGesture();addMenu(toWorld(p))
+ },500);
+};
+stage.onpointermove=e=>{
+ if(!pointers.has(e.pointerId)||!drag)return;
+ const p=local(e);pointers.set(e.pointerId,p);
+ if(drag.pinch){
+  const mid=pinchInfo();if(Math.hypot(mid.x-drag.start.x,mid.y-drag.start.y,mid.d-drag.start.d)>6)drag.changed=true;
+  cam.s=Math.min(2.4,Math.max(.12,drag.scale*mid.d/drag.start.d));
+  cam.x=mid.x-drag.anchor.x*cam.s;cam.y=mid.y-drag.anchor.y*cam.s;
+  overview=false;invalidate();return;
+ }
+ const dx=p.x-drag.p.x,dy=p.y-drag.p.y;
+ if(!drag.moved&&Math.hypot(dx,dy)<(e.pointerType==="touch"?7:4))return;
+ clearTimeout(longTimer);drag.moved=true;overview=false;
+ if(drag.id&&!drag.link){
+  const n=get(drag.id);n.x=drag.x+dx/cam.s;n.y=drag.y+dy/cam.s;
+ }else if(!drag.id){
+  const delta=Math.max(6,e.timeStamp-drag.time);
+  const speed=value=>Math.min(1.65,Math.max(-1.65,value/delta));
+  drag.vx=.6*drag.vx+.4*speed(p.x-drag.last.x);
+  drag.vy=.6*drag.vy+.4*speed(p.y-drag.last.y);
+  cam.x=drag.x+dx;cam.y=drag.y+dy;
+ }
+ drag.time=e.timeStamp;drag.last=p;invalidate()
+};
+function resetGesture(){
+ clearTimeout(longTimer);settleMovement();
+ finishCardDrag();drag?.line?.remove();world.classList.remove("linking");pointers.clear();bounds=null;drag=null;
+}
+stage.onpointercancel=stage.onlostpointercapture=e=>{if(pointers.has(e.pointerId))resetGesture()};
+stage.onpointerup=e=>{
+ if(!pointers.has(e.pointerId))return;
+ clearTimeout(longTimer);settleMovement();
+ const d=drag;pointers.delete(e.pointerId);
+ if(pointers.size===1){
+  if(d?.pinch&&!d.changed&&performance.now()-d.at<260){
+    if(lastPinchTap&&performance.now()-lastPinchTap<430){lastPinchTap=0;home()}else lastPinchTap=performance.now();
+  }
+  drag=beginPan([...pointers.values()][0],e.timeStamp);drag.moved=true;
+  return;
+ }
+ resetGesture();
+ if(!d||d.pinch)return;
+ if(d.link&&d.moved){
+  const id=document.elementFromPoint(e.clientX,e.clientY)?.closest(".node")?.dataset.id;
+  if(id&&id!==d.id)connect(d.id,id);
+  return;
+ }
+ if(d.moved){
+  if(!d.id&&e.pointerType==="touch"&&e.timeStamp-d.time<70)coast(d.vx,d.vy);
+  return;
+ }
+ if(d.id)inspect(d.id);else if(d.edge!=null)editLink(edges[d.edge]);else{mark(null);showChat(false)}
+};
+window.addEventListener("blur",()=>{interrupt();resetGesture()});
+
+
+function connect(a,b,show=true){
+ if(agents[a]&&agents[b]&&a!=="parent"&&b!=="parent"){
+   toast("التواصل بين الزملاء برسالة مؤقتة");
+   if(show)send({from:a,to:b,title:"منشن",text:"طلب تنسيق المهمة",icon:"at"});
+   return;
+ }
+ let edge=edges.find(e=>[e.a,e.b].includes(a)&&[e.a,e.b].includes(b));
+ if(!edge){
+  if(a==="parent"&& !agents[b]&&get(b).type!=="group"||b==="parent"&&agents[a])[a,b]=[b,a];
+  edge={a,b,k:a==="parent"?"delegate":agents[a]?"result":"ref"};edges.push(edge);wires()
+ }
+ if(show)editLink(edge);
+}
+function editLink(e){
+ const back=()=>editLink(e);
+ openSheet("تعديل الرابط",`<div class="row">${txt(nameOf(e.a))} ${ic("next")} ${txt(nameOf(e.b))}</div>${pick("العلاقة","kind",Object.entries(kinds),e.k)}<div class="actions">${button("save","حفظ","","primary")}${button("reverse","عكس الاتجاه","swap")}${button("remove","فصل","","bad")}</div>`,action=>{
+  e.k=$("#kind").value;
+  if(action==="reverse"){[e.a,e.b]=[e.b,e.a];back()}
+  else{if(action==="remove")edges.splice(edges.indexOf(e),1);dismiss()}wires();
+ });
+}
+function addMenu(point=toWorld({x:stage.clientWidth/2,y:stage.clientHeight/2})){
+ openSheet("إضافة إلى المساحة",`<div class="grid">${Object.entries(NODE_KIND).map(([id,[icon,label]])=>button(id,label,icon)).join("")}</div>`,type=>editNode({type,x:point.x-110,y:point.y-50},()=>addMenu(point)));
+}
+function inspect(id){
+ mark(id);if(agents[id])return inspector(id);
+ if(id==="team")return showMission(0);
+ if(get(id).vaultRef){go("vault");chooseVault(get(id).vaultRef);return}
+ editNode(get(id));
+}
+function editNode(n,back){
+ if(!n.id&&n.type==="vault")return vaultPicker(true);
+ const [icon,kind]=NODE_KIND[n.type],agent=n.type==="agent",isFile=["file","image"].includes(n.type);
+ const options=nodes.filter(o=>o.id!==n.id&&(!agent||!agents[o.id]||o.id==="parent")).map(o=>[o.id,nameOf(o.id)]);
+ const connections=edges.filter(e=>e.a===n.id||e.b===n.id);
+ openSheet((n.id?"تعديل ":"إضافة ")+kind,
+  (n.image?`<img src="${n.image}" style="width:100%;max-height:210px;object-fit:contain" alt="">`:"")+
+  (isFile?`<label>اختر من الجهاز<input id="attachment" type="file" ${n.type==="image"?'accept="image/*"':""}></label>`:"")+
+  field("الاسم","name",n.title)+
+  (agent?pick("المزوّد","engine",parts,"claude")+field("الدور","role")+field("المهمة","body"):field("التفاصيل","body",n.body,true))+
+  pick("الربط","relation",[["","دون رابط جديد"],...options],n.id?"":"parent")+
+  `<div class="actions">${button("auto","دع الأب يربطه","graph")}${button("save",n.id?"حفظ":"إضافة",icon,"primary")}</div>`+
+  connections.map((e,i)=>row("edge"+i,"ref",txt(nameOf(e.a===n.id?e.b:e.a)),kinds[e.k])).join(""),
+  action=>{
+   if(action.startsWith("edge"))return editLink(connections[+action.slice(4)]);
+   const file=$("#attachment")?.files[0],title=$("#name").value.trim()||file?.name;
+   if(!title){$("#name").focus();return}
+   if(n.type==="image"&&!n.id&&!file){$("#attachment").focus();return}
+   const body=$("#body").value.trim();
+   Object.assign(n,{title,body});
+   if(file?.type.startsWith("image/"))n.image=URL.createObjectURL(file);
+   if(!n.id){
+    n.id=uid();if(agent){const eng=$("#engine").value;agents[n.id]={name:title,eng,model:providers[eng][0],scope:$("#role").value,role:$("#role").value||"عضو الفريق",task:body||"بانتظار التكليف",p:0,state:"queued"}}
+    nodes.push(n);mount(n);position(n);
+   }else refresh(n.id);
+   const parent=action==="auto"?(agent?"parent":(["test","report"].includes(n.type)?"c2":n.type==="image"?"c1":"parent")):$("#relation").value;
+   if(parent)connect(parent,n.id,false);
+   dismiss();paint();focus(n.id);
+  },back);
+ if(isFile)$("#attachment").onchange=e=>{if(e.target.files.length)$("#name").value=e.target.files[0].name};
+}
+function attachDrop(el,handler){
+ el.ondragover=e=>{if(e.dataTransfer.types.includes("Files"))e.preventDefault()};
+ el.ondrop=e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();[...e.dataTransfer.files].forEach((file,i)=>handler(file,i,e))};
+}
+function addCard(data){
+ const n={id:uid(),...data};nodes.push(n);mount(n);position(n);return n;
+}
+attachDrop(stage,(file,i,e)=>{
+ const p=toWorld(local(e)),image=file.type.startsWith("image/");
+ const n=addCard({type:image?"image":"file",image:image?URL.createObjectURL(file):null,title:file.name,body:Math.ceil(file.size/1024)+" KB",x:p.x+i*230-110,y:p.y-50});
+ connect(n.id,"parent",false);mark(n.id);
+});
+const events=[
+ {from:"x1",to:"c1",title:"منشن",urgent:true,icon:"at",text:"ما أنجزته · نظام حفظ المسودات واستعادتها.\nما أحتاجه · زر استعادة المسودة داخل المحادثة.\nالعجلة · قبل اختبار اليوم.",attach:["drafts.ts","draft-state.png"],task:"استعادة المسودات"},
+ {from:"c1",to:"x1",title:"تسليم",icon:"deliver",text:"أضفت زر الاستعادة وربطته بالدالة restoreDraft.",attach:["ChatComposer.tsx"]},
+ {from:"parent",to:"x1",title:"تفويض",icon:"delegate",text:"تراجع عن تعديل nish.css واترك الواجهة لمصمم الفريق. تابع اختبار حفظ المسودات.",drift:true},
+ {from:"c1",to:"g1",title:"طلب مراجعة",icon:"read",text:"راجع موضع زر الاستعادة عند فتح لوحة المفاتيح."},
+ {from:"c1",to:"c2",title:"تسليم",icon:"deliver",text:"أرفقت لقطات المراجعة.",attach:["composer.png"]}
+];
+const historyLog=[],flights=new Set();
+let stepIndex=0,timer;
+function clearFlights(){clearTimeout(timer);for(const cleanup of [...flights])cleanup()}
+function showEvent(ev,back){
+ openSheet(ev.drift?"انحراف عن الدور":ev.title,`<div class="flexcol">
+ <div class="row"><b>${txt(nameOf(ev.from))}</b>${ic("next")}${txt(ev.destination||nameOf(ev.to))}<small>${ev.time}</small></div>
+ ${ev.drift?'<p class="bad">عدّل وكيل الأنظمة ملف التصميم nish.css خارج نطاقه، فاستيقظ الأب لتوجيهه.</p>':""}
+ <p style="white-space:pre-line;line-height:2">${esc(ev.text)}</p>
+ <small>المهمة · ${esc(ev.task||agents[ev.to]?.task||"المشروع")}</small>
+ ${ev.attach?.length?`<div class="row">${ic("file")}${ev.attach.map(txt).join(" · ")}</div>`:""}
+ </div>${row("agent","agent","عرض المستلم",txt(nameOf(ev.to)))}`,()=>inspect(ev.to),back);
+}
+function log(ev){
+ ev.time=now();historyLog.unshift(ev);
+ const event=$("#event");event.hidden=false;
+ event.innerHTML=ic(ev.icon);
+ event.setAttribute("aria-label",(ev.drift?"انحراف عن الدور":ev.title)+" · "+nameOf(ev.from));
+ event.className=ev.drift?"redirect":ev.urgent?"wait":"";
+ event.onclick=()=>showEvent(ev);renderMission()
+}
+
+/** Ports and links share coordinates. Packet paths never use a card's centre as an endpoint. */
+function route(ev){
+ const to=rect(ev.to),p=center(ev.to),from=ev.from==="me"?null:rect(ev.from);
+ const q=from?center(ev.from):null;
+ let a,b,c,d;
+ if(!from){
+  const box=$("#chat").getBoundingClientRect(),s=stage.getBoundingClientRect();
+  a={x:box.left+box.width/2-s.left,y:box.top-s.top};
+  b=screen({x:p.x,y:to.y+to.h});
+  c={x:a.x,y:a.y-64};d={x:b.x,y:b.y+64};
+ }else if(Math.abs(q.y-p.y)<(from.h+to.h)/2){
+  // Adjacent cards use the two upper sockets with a lane above their titles.
+  a=screen({x:q.x,y:from.y});b=screen({x:p.x,y:to.y});
+  const y=Math.min(a.y,b.y)-Math.min(54,75*cam.s);
+  c={x:a.x,y};d={x:b.x,y};
+ }else if(!vertical&&Math.abs(q.x-p.x)<(from.w+to.w)/2){
+  a=screen({x:from.x+from.w,y:q.y});b=screen({x:to.x+to.w,y:p.y});
+  const x=Math.max(a.x,b.x)+Math.min(60,68*cam.s);
+  c={x,y:a.y};d={x,y:b.y};
+ }else if(vertical||Math.abs(q.x-p.x)<(from.w+to.w)/2){
+  const down=p.y>q.y;
+  a=screen({x:q.x,y:from.y+(down?from.h:0)});b=screen({x:p.x,y:to.y+(down?0:to.h)});
+  const mid=(a.y+b.y)/2;
+  c={x:a.x,y:mid};d={x:b.x,y:mid};
+ }else{
+  const right=p.x>q.x;
+  a=screen({x:from.x+(right?from.w:0),y:q.y});b=screen({x:to.x+(right?0:to.w),y:p.y});
+  const mid=(a.x+b.x)/2;
+  c={x:mid,y:a.y};d={x:mid,y:b.y};
+ }
+ return {a,b,d:`M${a.x} ${a.y} C${c.x} ${c.y} ${d.x} ${d.y} ${b.x} ${b.y}`};
+}
+function send(data){
+ const ev={...data};log(ev);
+ const ns="http://www.w3.org/2000/svg";
+ const trail=document.createElementNS(ns,"g");
+ trail.setAttribute("class",ev.urgent?"urgent":ev.drift?"redirect":"delivery");
+ trail.innerHTML='<path/><path class="trace" pathLength="1"/><circle r="4"/><circle r="4"/>';
+ $("#trails").append(trail);
+ const [path,trace,source,sink]=trail.children;
+ const pill=h(`<button class="packet ${ev.urgent?"urgent":ev.drift?"redirect":"delivery"}" aria-label="${esc(ev.title+" · "+nameOf(ev.from)+" ← "+nameOf(ev.to))}"><span>${ic(ev.icon)}</span></button>`);
+ stage.append(pill);pill.onclick=()=>showEvent(ev);
+ let frameId,timeout,previous,length,held=false,holdTime=0;
+ const done=()=>{cancelAnimationFrame(frameId);clearTimeout(timeout);pill.remove();trail.remove();flights.delete(done)};
+ flights.add(done);
+ let start=performance.now();
+ function tick(time){
+  if(held)return;
+  const line=route(ev);
+  if(previous!==line.d){
+   previous=line.d;
+   path.setAttribute("d",line.d);trace.setAttribute("d",line.d);
+   for(const [el,pt] of [[source,line.a],[sink,line.b]]){
+    el.setAttribute("cx",pt.x);el.setAttribute("cy",pt.y);
+   }
+   length=path.getTotalLength();
+  }
+  // Stop in the clear part of the route long enough to tap, even with a slow pointer.
+  const elapsed=Math.max(0,time-start);
+  const t=reduce.matches?.5:Math.min(1,(elapsed-Math.min(850,Math.max(0,elapsed-950)))/1900);
+  const progress=t*t*(3-2*t);
+  const p=path.getPointAtLength(length*progress);
+  trace.style.strokeDashoffset=String(1-progress);
+  const scale=.36+.64*Math.min(1,progress*7,(1-progress)*7);
+  pill.style.transform=`translate3d(${p.x-22}px,${p.y-22}px,0) scale(${scale})`;
+  if(reduce.matches)timeout=setTimeout(done,2400);
+  else if(elapsed>=950&&elapsed<1800)timeout=setTimeout(()=>{frameId=requestAnimationFrame(tick)},1800-elapsed);
+  else if(t<1)frameId=requestAnimationFrame(tick);
+  else{
+   trail.animate([{opacity:1},{opacity:0}],{duration:240,fill:"forwards"});
+   pill.hidden=true;timeout=setTimeout(done,250)
+  }
+ }
+ pill.onpointerdown=e=>{if(reduce.matches)return;held=true;clearTimeout(timeout);holdTime=performance.now();pill.setPointerCapture(e.pointerId)};
+ pill.onlostpointercapture=()=>{if(!held)return;held=false;start+=performance.now()-holdTime;cancelAnimationFrame(frameId);frameId=requestAnimationFrame(tick)};
+ tick(start)
+}
+
+function schedule(delay=5000){
+ clearTimeout(timer);
+ if(project!=="run"||view!=="canvas"||document.hidden||stepIndex>=events.length)return;
+ timer=setTimeout(()=>{
+  if(sheet.open||drag||inertia)return schedule(1200);
+  const ev=events[stepIndex++];
+  if(ev.drift&&agents.parent.state!=="paused"&&agents.x1.state!=="paused"){agents.parent.state="running";agents.x1.state="blocked";paint()}
+  if(stepIndex===4){
+   if(agents.parent.state==="running")agents.parent.state="sleeping";
+   if(agents.x1.state==="blocked")agents.x1.state="running";paint()
+  }
+  if(![ev.from,ev.to].some(id=>agents[id].state==="paused"))send(ev);
+  schedule();
+ },delay)
+}
+document.addEventListener("visibilitychange",()=>document.hidden?clearFlights():schedule());
+
+
+const tasks=[["توثيق الهوية",true],["تصميم الصفحة الرئيسية",true],["اختبار اتجاه الأزرار",true],["التحقق من الاستعادة",false],["إعادة بناء الإعدادات",false],["مراجعة التباين",false],["الاختبار على الهاتف",false],["تقرير التسليم",false]];
+const tabs=["الوكلاء","الاستهلاك","النشاط","المهام","التقارير","الموارد"];
+const agentIds=()=>Object.keys(agents);
+const idsWorking=()=>agentIds().filter(id=>stateOf(id)==="running");
+function usage(id){
+ const data={parent:[1920,280],c1:[14200,3200],x1:[9800,1900],c2:[3200,390]};
+ const values=id?[data[id]||[0,0]]:Object.values(data);
+ const total=i=>values.reduce((n,a)=>n+a[i],0).toLocaleString("en-US");
+ return `<div class="item"><b>${total(0)} رمزًا</b><small>الاستخدام المسجّل في المثال</small></div><div class="item"><b>≈ ${total(1)} رمزًا</b><small>تقدير المهام المتبقية</small></div><div class="item">تجدد حصة Kimi · 03:40<small>بيانات تجريبية</small></div>`;
+}
+function logRows(list){return list.map(ev=>row("event"+historyLog.indexOf(ev),ev.icon,esc(ev.drift?"انحراف عن الدور":ev.title),txt(nameOf(ev.from))+" · "+ev.time)).join("")||'<p class="item muted">ستظهر الرسائل هنا عند وصولها.</p>'}
+function agentRow(id){return row("open"+id,logo(id),txt(nameOf(id)),esc(agents[id].role.split(":")[0])+" · "+STATE[stateOf(id)][0])}
+function missionHTML(){
+ const ids=agentIds(),active=idsWorking().length,total=ids.length+get("team").count;
+ const done=tasks.filter(t=>project==="done"||t[1]).length;
+ const box=`<section class="stats"><div class="row"><h2>مشروع الواجهات</h2>${iconBtn("toggle",project==="run"?"إيقاف مؤقت":"استئناف",project==="run"?"pause":"play")}</div>
+ <button data-do="state" class="soft">${states[project]} ${ic("next")}</button>
+ <div class="row"><b>${total} وكيلًا</b><small>${active} يعمل · ${total-active} بانتظار التنفيذ</small></div>
+ ${bar(100*done/tasks.length)}<div class="sectionhead"><small>${done} من ${tasks.length} مهام مكتملة</small><b dir="ltr">${Math.round(100*done/tasks.length)}%</b></div></section>`;
+ let body="";
+ switch(tab){
+ case 0:body=ids.map(agentRow).join("")+row("team","group","فريق العناصر","44 وكيلًا في الانتظار");break;
+ case 1:body=usage();break;
+ case 2:body=logRows(historyLog);break;
+ case 3:body=tasks.map(([name,done],i)=>row("task"+i,done||project==="done"?"task":"goal",name,done||project==="done"?"مكتملة":"قيد المتابعة")).join("");break;
+ case 4:body=nodes.filter(n=>["test","report"].includes(n.type)).map(n=>row("open"+n.id,NODE_KIND[n.type][0],txt(n.title),esc(n.body))).join("");break;
+ case 5:body=`<div class="item">${ic("phone")}التنفيذ على الهاتف<small>الحد الأقصى وكيلان في الوقت نفسه.</small>${bar(active*50)}</div><div class="item">ذاكرة متاحة · 3.2 GB<small>قراءة تجريبية</small></div>`;
+ }
+ return box+`<div class="tabs">${tabs.map((t,i)=>`<button aria-pressed="${i===tab}" data-do="tab${i}">${t}</button>`).join("")}</div><div class="list">${body}</div>`;
+}
+function renderMission(){
+ if(compact.matches)return;
+ const m=$("#mission"),pos=m.scrollTop;m.innerHTML=missionHTML();m.scrollTop=pos;
+ m.onclick=e=>{const b=e.target.closest("[data-do]");if(b)missionAction(b.dataset.do)};
+}
+function showMission(i=tab){
+ tab=i;
+ if(compact.matches){openSheet("مركز المتابعة",missionHTML(),missionAction);$(".tabs",sheet).querySelector("[aria-pressed=true]").scrollIntoView({inline:"nearest",block:"nearest"})}
+ else{dismiss();renderMission();$("#mission").scrollTop=0}
+}
+function missionAction(id){
+ if(id.startsWith("tab"))showMission(+id.slice(3));
+ if(id.startsWith("open")){const key=id.slice(4);focus(key);inspect(key)}
+ if(id.startsWith("event"))showEvent(historyLog[+id.slice(5)],()=>showMission());
+ if(id.startsWith("task")){const t=tasks[+id.slice(4)];t[1]=!t[1];showMission()}
+ if(id==="team"){chooseTarget("team");focus("team");showChat()}
+ if(id==="toggle"){setProject(project==="run"?"paused":"run");showMission()}
+ if(id==="state")openSheet("حالة المشروع التجريبية",Object.entries(states).map(([k,v])=>row(k,"canvas",v)).join(""),value=>{setProject(value);showMission()},()=>showMission());
+}
+function setProject(value){project=value;clearFlights();paint();schedule()}
+function paint(){
+ for(const id of agentIds())refresh(id);
+ wires();renderMission();
+ $("#run").innerHTML=ic(project==="run"?"pause":"play");
+ $("#run").title=project==="run"?"إيقاف مؤقت":"استئناف";
+ $("#run").setAttribute("aria-label",$("#run").title);
+ $("#send").disabled=project!=="run";
+ $("#message").placeholder=project==="run"?"اكتب توجيهًا…":states[project];
+}
+const targets=()=>[["project","المشروع"],...agentIds().map(id=>[id,nameOf(id)]),...nodes.filter(n=>n.type==="group").map(n=>[n.id,n.title]),...parts.map(([id,v])=>["model"+id,"فريق "+v])];
+function chooseTarget(id){
+ target=id;$("#target").innerHTML=(agents[id]?logo(id):id.startsWith("model")?brand(id.slice(5)):ic("at"))+txt(targets().find(x=>x[0]===id)[1]);dismiss()
+}
+$("#target").onclick=()=>openSheet("توجيه الرسالة",targets().map(([id,label])=>row(id,agents[id]?logo(id):id.startsWith("model")?brand(id.slice(5)):"group",txt(label))).join(""),chooseTarget);
+$("#chat").onsubmit=e=>{
+ e.preventDefault();const input=$("#message"),text=input.value.trim();if(project!=="run"||!text)return;
+ const ids=target.startsWith("model")?agentIds().filter(id=>agents[id].eng===target.slice(5)):[target==="project"?"parent":target];
+ if(!ids.length)return toast("لا يوجد وكيل لهذا المزوّد");
+ for(const to of ids)send({from:"me",to,title:"توجيه",text,icon:"send",destination:$("#target").textContent});
+ input.value="";
+};
+
+
+const sections=[["chat","المحادثة"],["goal","المهمة الحالية"],["graph","الوكلاء الفرعيون"],["mem","الذاكرة والمعرفة"],["swap","الرسائل الواردة والصادرة"],["file","الملفات والتعديلات"],["usage","الاستهلاك"],["shield","الصلاحيات والأدوات"],["term","سجل التنفيذ"]];
+function inspector(id,section=-1){
+ activeId=id;
+ const a=agents[id],back=()=>inspector(id),messages=historyLog.filter(ev=>ev.from===id||ev.to===id);
+ if(section===-1){
+  const head=`<div class="identity">${logo(id)}<span class="grow"><b>${txt(a.name)}</b><small>${txt(a.model)}</small></span>${status(id)}</div>`;
+  openSheet({html:head},'<div class="agentlist">'+sections.map(([icon,label],i)=>row("s"+i,icon,label)).join("")+"</div>"+
+   `<div class="actions">${button("direct","وجّهه","","primary")}${button("toggle",a.state==="paused"?"استأنف":"أوقفه")}${button("replace","استبدله")}${button("task","أعد تكليفه")}</div>`,action=>{
+    if(/^s\d$/.test(action))return inspector(id,+action.slice(1));
+    if(action==="direct"){chooseTarget(id);showChat();return}
+    if(action==="toggle"){
+      if(a.state==="paused"){a.state=a.previous==="running"&&idsWorking().length>=2?"queued":a.previous}
+      else{a.previous=a.state;a.state="paused"}
+      paint();back();return
+    }
+    const change=action==="replace";
+    openSheet(change?"استبدال الوكيل":"إعادة التكليف",(change?pick("المزوّد","provider",parts,a.eng)+field("اسم الوكيل","agentName",a.name):field("الدور","role",a.role)+field("نطاق العمل","scope",a.scope))+field("المهمة","task",a.task,true)+button("save","حفظ","","primary"),()=>{
+      if(!$("#task").value.trim())return $("#task").focus();
+      if(change){
+       a.eng=$("#provider").value;a.model=providers[a.eng][0];a.name=$("#agentName").value.trim()||a.model;
+      }else{a.role=$("#role").value;a.scope=$("#scope").value}
+      a.task=$("#task").value;a.p=0;paint();back()
+    },back);
+    if(change)$("#provider").onchange=e=>$("#agentName").value=providers[e.target.value][0]+" 01";
+   });
+  return;
+ }
+ const files={c1:[["ChatComposer.tsx",31,14],["nish.css",42,21]],x1:[["drafts.ts",86,21]],c2:[["report.md",18,0]]};
+ let body="";
+ if(section===0)body=messages.map(ev=>`<div class="item"><small>${txt(nameOf(ev.from))} · ${ev.time}</small><p>${esc(ev.text)}</p></div>`).join("")+row("reply","send","توجيه رسالة",txt(a.name));
+ if(section===1)body=`<div class="flexcol"><small>${esc(a.role)}</small><h2>${esc(a.task)}</h2>${bar(a.p)}<span>${a.p}%</span><small>نطاق العمل · ${txt(a.scope)}</small></div>`;
+ if(section===2)body=edges.filter(e=>e.a===id&&agents[e.b]).map(e=>agentRow(e.b)).join("")||"لا يوجد وكلاء فرعيون.";
+ if(section===3)body=row("memory","mem","قرارات المشروع","المعلومات المستخلصة ومصادرها")+row("knowledge","know","معرفة المشروع","المراجع المتاحة لهذا الدور");
+ if(section===4)body=logRows(messages);
+ if(section===5)body=files[id]?.map(([f,plus,minus])=>`<div class="item"><bdi>${f}</bdi><span dir="ltr"><b class="good">+${plus}</b> <b class="bad">−${minus}</b></span></div>`).join("")||"لم تتغير ملفات بعد.";
+ if(section===6)body=usage(id);
+ if(section===7)body=`<div class="item">${txt(a.scope)}<small>الملفات ضمن نطاق الدور</small></div><div class="item">الإجراءات الحساسة<small>تتطلب موافقة المستخدم</small></div>`;
+ if(section===8)body=`<div class="item">${status(id)}${esc(a.task)}</div>`+logRows(messages);
+ openSheet(sections[section][1],body,action=>{
+   if(action==="reply"){chooseTarget(id);showChat()}
+   if(action.startsWith("event"))showEvent(historyLog[+action.slice(5)],()=>inspector(id,section));
+   if(action.startsWith("open"))inspector(action.slice(4));
+   if(["memory","knowledge"].includes(action)){vaultMode=action;go("vault")}
+ },back);
+}
+
+
+let vaultMode="memory",filter="all",layout="board",selection="colors",activeVault="main";
+const vaults=[{id:"main",name:"مشروع الواجهات",kind:"manual"}];
+const removed=new Set();
+const vault=$("#vault");
+function drawVault(){
+ const know=vaultMode==="knowledge";
+ vault.innerHTML=`<div class="vbar">
+ <nav class="seg"><button data-do="memory" aria-pressed="${!know}">Memory</button><button data-do="knowledge" aria-pressed="${know}">Knowledge</button></nav>
+ <span class="grow"></span>
+ ${button("new",'<span class="desktop">خزنة جديدة</span>',"plus","primary")}
+ </div>
+ <div id="library" class="grow"></div>`;
+ $('[data-do="new"]',vault).setAttribute("aria-label","خزنة جديدة");
+ vault.onclick=e=>{
+  const b=e.target.closest("[data-do]");if(!b)return;
+  const action=b.dataset.do;
+  if(["memory","knowledge"].includes(action)){vaultMode=action;return drawVault()}
+  if(action==="new")return newVault();
+  if(action.startsWith("filter")){filter=action.slice(6);renderMemory();return}
+  if(action.startsWith("mem:"))return memoryEntry(+action.split(":")[1]);
+  libraryAction(action);
+ };
+ know?drawLibrary():renderMemory();
+}
+function renderMemory(){
+ const items=MEM.map((m,i)=>({...m,i})).filter(m=>!removed.has(m.i)&&(filter==="all"||filter===m.k));
+ $("#library").innerHTML=`<section class="memory">
+ <div class="row"><div class="grow"><h1>ذاكرة المشروع</h1><p class="muted">استُخلصت من محادثاتك. راجع المصادر وحدّد ما يُسترجع.</p></div>${ic("mem")}</div>
+ <nav class="tabs">${FILTERS.map(([key,title])=>`<button data-do="filter${key}" aria-pressed="${filter===key}">${title}</button>`).join("")}</nav>
+ ${items.map(m=>`<button data-do="mem:${m.i}" class="memoryrow">
+ <span class="row ${m.k==="conflict"?"wait":"muted"}">${ic(({decision:"decide",pref:"gear",conflict:"warn",fix:"test",fact:"know"})[m.k])}${esc(m.excluded?"مستبعدة":m.kl)}</span>
+ <span class="grow">${txt(m.text)}<small>${esc(m.src)} · ${esc(m.who)}</small></span>${ic("next")}</button>`).join("")||'<p class="muted">لا توجد معلومات بهذا التصنيف.</p>'}</section>`;
+ $('.tabs [aria-pressed="true"]',vault)?.scrollIntoView({block:"nearest",inline:"center"});
+}
+function memoryEntry(i){
+ const m=MEM[i],back=()=>memoryEntry(i);
+ const conflict=m.k==="conflict",confidence=m.kl.includes("اقتراح")?"منخفضة":m.ver>1||m.k==="pref"?"عالية":"متوسطة";
+ openSheet(conflict?"حسم التناقض":m.kl,`<div class="flexcol"><h3>${txt(m.text)}</h3>
+ <small>${esc(m.who)} · الثقة ${confidence}</small>
+ <blockquote>${esc(m.quote)}<small>${esc(m.src)}</small></blockquote>
+ ${conflict?row("old","decide",txt("IBM Plex Sans Arabic"),"12 ديسمبر · اعتماد هذا القرار")+row("latest","decide",txt("Alexandria"),"14 ديسمبر · اعتماد هذا القرار"):""}
+ </div><div class="actions">${button("fix","صحّح","edit")}${button("mute",m.excluded?"أعِد الاسترجاع":"استبعد من الاسترجاع")}${button("delete","احذف","","bad")}</div>`,action=>{
+   if(action==="fix")return openSheet("تصحيح المعلومة",field("النص المصحح","correction",m.text,true)+button("save","حفظ","","primary"),()=>{
+    const value=$("#correction").value.trim();if(!value)return;
+    Object.assign(m,{text:value,who:"صحّحتها بنفسك",ver:m.ver+1});dismiss();renderMemory()
+   },back);
+   if(action==="delete")return openSheet("حذف المعلومة",'<p>لن تُستخلص هذه المعلومة من جديد في هذه التجربة.</p>'+button("confirm","تأكيد الحذف","","bad"),()=>{removed.add(i);dismiss();renderMemory()},back);
+   if(action==="mute")m.excluded=!m.excluded;
+   else{
+    const font=action==="old"?"IBM Plex Sans Arabic":"Alexandria";
+    Object.assign(MEM[0],{text:font+" هو خط العربية في NISH.",who:"قرارك بعد مراجعة التناقض",ver:3});
+    removed.delete(0);removed.add(i);filter="decision";
+   }
+   dismiss();renderMemory()
+ });
+}
+
+
+const folders=[{id:"design",name:"هوية NISH",type:"folder",vault:"main"},{id:"project",name:"مشروع الواجهات",type:"folder",vault:"main"}];
+const layers=[folders[0],...Object.entries(DOCS).slice(0,3).map(([id,d],i)=>({
+ id,name:d.name,md:d.md,parent:"design",vault:"main",type:"md",importance:i,users:i?["c1"]:["c1","parent"],
+ proposal:i===0?d.md+"\n- راعِ تباين النص مع السطح في المظهرين.":null
+})),folders[1],{...DOCS.plan,id:"plan",type:"md",parent:"project",importance:0,vault:"main",users:["parent","x1"]}];
+const layer=id=>layers.find(d=>d.id===id),currentVault=()=>vaults.find(d=>d.id===activeVault);
+const icons={md:"Markdown",note:"ملاحظة",img:"صورة",ref:"مرجع",task:"مهمة"};
+const priorities=["الأهم","مهم","ثانوي"];
+const sectionsOfVault=()=>layers.filter(d=>d.vault===activeVault&&d.type==="folder");
+const children=id=>layers.filter(d=>d.vault===activeVault&&d.parent===id);
+function ancestors(d){return d.parent?[layer(d.parent),...ancestors(layer(d.parent))]:[]}
+const locked=d=>!!d&&(d.locked||ancestors(d).some(a=>a.locked));
+const visible=d=>!d.hidden&&!ancestors(d).some(a=>a.hidden);
+function tree(id,depth=0){
+ return children(id).map(d=>{
+ const folder=d.type==="folder";
+ return `<div class="treeitem ${selection===d.id?"chosen":""}" style="--depth:${depth}" data-layer="${d.id}" draggable="${!locked(d)}">
+ <button type="button" data-do="choose:${d.id}" class="grow">${ic(folder?(d.fold?"next":"folder"):d.type)}<span>${txt(d.name)}</span></button>
+ ${iconBtn("hide:"+d.id,d.hidden?"إظهار":"إخفاء",d.hidden?"hide":"read")}
+ ${iconBtn("lock:"+d.id,d.locked?"فتح القفل":"قفل",locked(d)?"lock":"unlock")}</div>
+ ${folder&&!d.fold?tree(d.id,depth+1):""}`;
+ }).join("")
+}
+function layerList(){
+ return `<div class="sectionhead"><h3>الطبقات</h3>${iconBtn("folder","قسم جديد","plus")}</div>${tree(undefined)}<p class="sub">اسحب لترتيب الطبقات، أو أفلتها على مجلد لنقلها إليه.</p>`;
+}
+function properties(){
+ const d=layer(selection);
+ if(!d||d.vault!==activeVault)return '<p class="muted">اختر بطاقة لتعديل خصائصها.</p>';
+ const off=locked(d),folder=d.type==="folder";
+ return `<div class="sectionhead"><h3>الخصائص</h3>${ic(off?"lock":folder?"folder":d.type)}</div>
+ <fieldset ${off?"disabled":""}>
+ ${field("الاسم","docName",d.name)}
+ ${!folder?pick("النوع","docType",Object.entries(icons),d.type)+pick("الأهمية","importance",priorities.map((v,i)=>[i,v]),d.importance):""}
+ ${pick("القسم","section",[...(folder?[["","المستوى الأول"]]:[]),...sectionsOfVault().filter(f=>f!==d&&!locked(f)&&!ancestors(f).includes(d)).map(f=>[f.id,f.name])],d.parent||"")}
+ ${folder?"":`<details><summary>الوكلاء · ${d.users.length}</summary>${agentIds().map(id=>`<label class="check"><input type="checkbox" value="${id}" ${d.users.includes(id)?"checked":""}>${txt(nameOf(id))}</label>`).join("")}</details>`}
+ <div class="actions">${button("save","حفظ","","primary")}${folder?"":button("editor","افتح","md")}</div></fieldset>
+ ${off?'<small>هذه الطبقة مقفلة.</small>':""}
+ ${button("pin","أضفها إلى Canvas","canvas")}
+ ${d.proposal?button("review","طلب تعديل","edit","wait"):""}
+ ${d.pending?button("approve","اعتماد الاقتراح","task","good"):""}`
+}
+function boardCard(d){
+ return `<article class="doc weight${d.importance} ${selection===d.id?"selected":""}" data-layer="${d.id}" draggable="${!locked(d)}">
+ <button class="cardmain" data-do="choose:${d.id}">
+ <span class="row muted">${ic(d.type)}${priorities[d.importance]}${locked(d)?ic("lock"):""}</span>
+ ${d.image?`<img src="${d.image}" alt="">`:""}<b>${txt(d.name)}</b>
+ <span class="sub clamp">${txt(d.md.split("\n").filter(l=>l&&!l.startsWith("#")&&!l.startsWith("|")).slice(0,2).join(" ").replace(/[`\[\]]/g,""))}</span>
+ </button>
+ ${d.pending?button("approve:"+d.id,"من النموذج · تنتظر موافقتك","agent","wait"):""}
+ <div class="sectionhead">${d.proposal?button("review:"+d.id,"طلب تعديل","edit","wait"):button("editor:"+d.id,"فتح","read")}${iconBtn("props:"+d.id,"الخصائص","gear")}</div></article>`;
+}
+function board(){
+ const groups=sectionsOfVault().filter(visible);
+ return `<div class="board">${groups.map(d=>`<section class="column" data-layer="${d.id}"><div class="sectionhead"><b>${txt(d.name)}</b>${locked(d)?ic("lock"):iconBtn("add:"+d.id,"إضافة عنصر","plus")}</div>
+ ${children(d.id).filter(c=>c.type!=="folder"&&visible(c)).map(boardCard).join("")||'<p class="empty">أضف ملاحظة أو اسحب صورة إلى هنا.</p>'}</section>`).join("")||'<p class="muted">افتح الطبقات لإظهار أقسام الخزنة.</p>'}</div>`;
+}
+function mapView(){
+ const docs=layers.filter(d=>d.type!=="folder"&&visible(d)&&d.vault===activeVault);
+ const pos=i=>({x:i%2?336:90,y:62+Math.floor(i/2)*112+(i%2?38:0)});
+ const paths=[];
+ docs.forEach((d,i)=>docs.forEach((other,j)=>{
+  if(i===j||!d.md.includes("[["+other.name.replace(/\.md$/,"")+"]]"))return;
+  const a=pos(i),b=pos(j);paths.push(`<path d="M${a.x} ${a.y} C210 ${a.y},210 ${b.y},${b.x} ${b.y}"/>`);
+ }));
+ return `<div class="mapwrap"><div class="map" style="height:${Math.ceil(docs.length/2)*112+80}px"><svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 430 ${Math.ceil(docs.length/2)*112+80}">${paths.join("")}</svg>
+ ${docs.map((d,i)=>`<button data-do="editor:${d.id}" style="left:${pos(i).x/430*100}%;top:${pos(i).y}px">${txt(d.name)}</button>`).join("")}</div>
+ ${paths.length?"":'<p class="muted">أضف رابطًا مثل [[الألوان]] داخل نص البطاقة.</p>'}</div>`;
+}
+function drawLibrary(){
+ const v=currentVault();
+ const area=$("#library"),scroll=$(".board",area)?.scrollLeft||0;
+ area.innerHTML=`<div class="libraryBar">
+ ${button("vaults",txt(v.name),"vault")}<span class="grow"></span>
+ ${button("layers",'<span class="desktop">الطبقات</span>',"stack","mobile")}
+ ${iconBtn("map",layout==="board"?"الخريطة":"البطاقات",layout==="board"?"graph":"canvas")}
+ ${iconBtn("add","بطاقة جديدة","plus")}
+ </div><div class="studio">
+ <aside class="tree desktop">${compact.matches?"":layerList()}</aside>
+ <div class="work">${layout==="board"?board():mapView()}
+ ${v.kind==="chat"?`<form class="proposalChat"><input required id="suggest" placeholder="صف ما تريد إضافته للخزنة…" aria-label="رسالة الخزنة"><button title="اقتراح تجريبي" class="primary">${ic("send")}</button></form>`:""}</div>
+ <aside class="props desktop">${compact.matches?"":properties()}</aside></div>`;
+ if($(".board",area))$(".board",area).scrollLeft=scroll;
+ $('[data-do="layers"]',area).setAttribute("aria-label","الطبقات");
+ if(v.kind==="chat")$(".proposalChat").onsubmit=e=>{
+  e.preventDefault();const text=$("#suggest").value.trim();
+  if(!text)return;
+  const section=sectionsOfVault().find(f=>visible(f)&&!locked(f));
+  if(!section)return toast("أظهر قسمًا وافتح قفله أولًا");
+  createDoc(section.id,{name:text.length>42?text.slice(0,42)+"…":"اقتراح للمشروع",md:text,type:"note",pending:true});
+ };
+ all(".column",area).forEach(el=>attachDrop(el,(file,i,e)=>{
+   if(locked(layer(el.dataset.layer)))return;
+   createDoc(el.dataset.layer,{name:file.name,md:"",type:file.type.startsWith("image/")?"img":"ref",image:file.type.startsWith("image/")?URL.createObjectURL(file):null});
+ }));
+ bindDrag(area)
+}
+function showLayers(){
+ openSheet("طبقات الخزنة",layerList(),libraryAction);bindDrag(sheet)
+}
+function showProperties(){openSheet("بطاقة المعرفة",properties(),libraryAction)}
+function moveLayer(from,to){
+ const d=layer(from),dest=layer(to);
+ if(!d||!dest||dest===d||locked(d)||locked(dest)||ancestors(dest).includes(d))return;
+ const parent=dest.type==="folder"?dest.id:dest.parent;
+ if(!parent&&d.type!=="folder")return;
+ layers.splice(layers.indexOf(d),1);d.parent=parent;
+ if(dest.type==="folder"){dest.fold=false;layers.push(d)}
+ else layers.splice(layers.indexOf(dest),0,d);
+ drawLibrary();if(sheet.open)showLayers();
+}
+function bindDrag(el){
+ let start;
+ el.ondragstart=e=>{const node=e.target.closest("[data-layer]");if(!node||locked(layer(node.dataset.layer)))return e.preventDefault();e.dataTransfer.setData("text/nish",node.dataset.layer)};
+ el.ondragover=e=>{if(e.dataTransfer.types.includes("text/nish"))e.preventDefault()};
+ el.ondrop=e=>{const from=e.dataTransfer.getData("text/nish");if(!from)return;e.preventDefault();moveLayer(from,e.target.closest("[data-layer]")?.dataset.layer)};
+ all(".treeitem>.grow",el).forEach(handle=>{
+  handle.onpointerdown=e=>{if(e.pointerType==="mouse")return;start={y:e.clientY,id:handle.parentNode.dataset.layer};handle.setPointerCapture(e.pointerId)};
+  handle.onpointermove=e=>{if(!start||Math.abs(e.clientY-start.y)<7)return;handle.parentNode.style.translate="0 "+(e.clientY-start.y)+"px";handle.parentNode.style.pointerEvents="none"};
+  handle.onpointerup=handle.onpointercancel=e=>{
+   if(!start)return;const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-layer]");
+   handle.parentNode.style.translate="";handle.parentNode.style.pointerEvents="";const old=start;start=null;
+   if(e.type==="pointerup"&&Math.abs(e.clientY-old.y)>7)moveLayer(old.id,dest?.dataset.layer)
+  }
+ })
+}
+
+
+function chooseVault(id){
+ activeVault=id;vaultMode="knowledge";selection=layers.find(d=>d.vault===id&&d.type!=="folder")?.id||sectionsOfVault()[0]?.id;
+ layout="board";dismiss();drawVault()
+}
+function newVault(){
+ openSheet("خزنة جديدة",row("chat","chat","بالمحادثة","راجع كل اقتراح قبل اعتماده.")+row("blueprint","bp","Blueprint يدوي","أضف المتطلبات والمراجع والقرارات والمهام بنفسك."),kind=>{
+  const manual=kind==="blueprint",names=manual?["المتطلبات","المراجع البصرية","قرارات التصميم","المهام"]:["اقتراحات المحادثة"];
+  openSheet(manual?"Blueprint جديد":"خزنة بالمحادثة",field("اسم الخزنة","vaultName",manual?"مخطط المشروع":"خزنة المحادثة")+
+  `<div class="flexcol">${names.map((t,i)=>`<p class="row">${ic(["note","img","decide","task"][i])}${t}</p>`).join("")}${button("create","إنشاء الخزنة","plus","primary")}</div>`,()=>{
+   const name=$("#vaultName").value.trim();if(!name)return;
+   const id=uid();vaults.push({name,id,kind});
+   for(const title of names)layers.push({id:uid(),type:"folder",name:title,vault:id});
+   chooseVault(id);
+  },newVault);
+ });
+}
+function createDoc(parent,input){
+ const doc={id:uid(),parent,vault:activeVault,importance:1,users:[],...input};
+ layers.push(doc);selection=doc.id;layer(parent).fold=false;layout="board";dismiss();drawLibrary();
+ const target=all(".doc").find(el=>el.dataset.layer===doc.id);
+ target?.scrollIntoView({inline:"nearest",block:"nearest"});
+}
+function addDoc(parent){
+ const groups=sectionsOfVault().filter(d=>!locked(d)&&visible(d));
+ if(!groups.length)return toast("أظهر قسمًا وافتح قفله أولًا");
+ openSheet("بطاقة جديدة",field("العنوان","title")+pick("القسم","dest",groups.map(d=>[d.id,d.name]),parent)+
+ pick("النوع","type",Object.entries(icons),"note")+field("النص أو الرابط","content","",true)+
+ '<label>صورة من الجهاز<input id="photo" type="file" accept="image/*"></label>'+button("save","إضافة","","primary"),()=>{
+  const file=$("#photo").files[0],name=$("#title").value.trim()||file?.name;if(!name)return $("#title").focus();
+  if($("#type").value==="img"&&!file)return $("#photo").focus();
+  createDoc($("#dest").value,{name,type:file?"img":$("#type").value,md:$("#content").value,image:file?URL.createObjectURL(file):null});
+ });
+}
+function libraryAction(value){
+ const [action,id]=value.split(":");
+ if(action==="layers")return showLayers();
+ if(action==="map"){layout=layout==="board"?"map":"board";return drawLibrary()}
+ if(action==="vaults")return openSheet("الخزنات",vaults.map(v=>row(v.id,v.kind==="chat"?"chat":"vault",txt(v.name))).join(""),chooseVault);
+ if(action==="add")return addDoc(id||layer(selection)?.parent);
+ if(action==="folder")return openSheet("قسم جديد",field("الاسم","folderName")+button("save","إضافة","","primary"),()=>{
+  const name=$("#folderName").value.trim();if(!name)return;
+  selection=uid();layers.push({id:selection,type:"folder",name,vault:activeVault});dismiss();drawLibrary()
+ });
+ const d=layer(id||selection);if(!d)return;
+ if(action==="choose"||action==="props"){
+  selection=d.id;
+  if(d.type==="folder"&&action==="choose"){d.fold=!d.fold;drawLibrary();if(sheet.open)showLayers();return}
+  if(sheet.open)dismiss();drawLibrary();
+  if(compact.matches)showProperties();return;
+ }
+ if(["lock","hide"].includes(action)){
+  if(ancestors(d).some(p=>p.locked))return;
+  if(action==="lock")d.locked=!d.locked;
+  else d.hidden=!d.hidden;
+  drawLibrary();if(sheet.open)showLayers();return
+ }
+ if(action==="save"&&!locked(d)){
+   const prop=sheet.open?sheet:vault;
+   const name=$("#docName",prop).value.trim();if(!name)return;
+   d.name=name;d.parent=$("#section",prop).value||undefined;
+   if(d.type!=="folder"){
+    d.type=$("#docType",prop).value;d.importance=+$("#importance",prop).value;
+    d.users=all("input:checked",prop).map(el=>el.value);
+   }
+   dismiss();drawLibrary();toast("حُفظت خصائص الطبقة");return
+ }
+ if(action==="editor")return editor(d);
+ if(action==="review")return review(d);
+ if(action==="approve")return openSheet("اقتراح من النموذج",`<div class="flexcol"><p>${txt(d.md)}</p><small>محاكاة محلية مبنية على رسالتك</small></div><div class="actions">${button("ok","قبول","","primary")}${button("no","رفض")}</div>`,a=>{
+   if(a==="ok")d.pending=false;else{layers.splice(layers.indexOf(d),1);selection=d.parent}
+   dismiss();drawLibrary()
+ });
+ if(action==="pin"){
+  if(d.pending)return openSheet("اقتراح معلّق","اعتمد الاقتراح قبل ربطه بالمشروع.");
+  const n=addCard({type:d.type==="folder"?"vault":"knowledge",title:d.name,body:d.md||"مجلد معرفة",image:d.image,x:-295,y:rect("parent").y});
+  for(const id of d.users?.length?d.users:["parent"])connect(n.id,id,false);
+  go("canvas");focus(n.id);toast("أُضيفت إلى المساحة");return;
+ }
+}
+function editor(d,edit=false,draft=d.md){
+ const disabled=locked(d);
+ openSheet(d.name,`<div class="sectionhead">
+ <span class="sub">Markdown</span>${disabled?"مقفل":button("mode",edit?"معاينة":"تحرير",edit?"read":"edit")}
+ </div>${d.image?`<img style="max-width:100%" src="${d.image}" alt="">`:""}
+ ${edit?field("النص","markdown",draft,true):`<article class="markdown">${mdToHtml(draft)}</article>`}
+ ${disabled?"":button("save","حفظ","","primary")}`,action=>{
+  const value=edit?$("#markdown").value:draft;
+  if(action==="mode")return editor(d,!edit,value);
+  if(!disabled){d.md=value;dismiss();drawLibrary()}
+ });
+ all(".wl",sheet).forEach(a=>a.onclick=e=>{
+  e.preventDefault();const found=layers.find(x=>x.vault===activeVault&&x.name.replace(/\.md$/,"")===a.textContent);
+  if(found&&found.type!=="folder")editor(found);else a.textContent+=" · غير موجود";
+ });
+}
+function review(d,edit=false){
+ const before=d.md.split("\n"),after=d.proposal.split("\n");
+ const diff=before.filter(l=>!after.includes(l)).map(l=>`<p class="bad">− ${esc(l)}</p>`).join("")+
+ after.map(l=>before.includes(l)?`<p class="muted">${esc(l)}</p>`:`<p class="good">+ ${esc(l)}</p>`).join("");
+ openSheet("طلب تعديل",`<div class="sectionhead"><b>${txt(d.name)}</b><small>من النموذج · ينتظر موافقتك</small></div>${edit?field("النص المقترح","proposal",d.proposal,true):`<article class="markdown">${diff}</article>`}
+ ${locked(d)?"هذه الطبقة مقفلة.":`<div class="actions">${button("yes","قبول","","primary")}${!edit?button("edit","عدّله قبل القبول"):""}${button("no","رفض","","bad")}</div>`}`,action=>{
+   if(action==="edit")return review(d,true);
+   if(action==="yes")d.md=edit?$("#proposal").value:d.proposal;
+   d.proposal=null;dismiss();drawLibrary();toast(action==="yes"?"حُفظ التعديل":"بقي النص الأصلي");
+ });
+}
+
+
+const shortcut=$("#quick"),more=$("#more"),topBar=$(".top");
+$("#canvasTab").innerHTML=ic("canvas")+"المساحة";
+$("#vaultTab").innerHTML=ic("vault")+"الخزنة";
+more.innerHTML=ic("more");
+shortcut.innerHTML=ic("chat");
+$("#collapseChat").innerHTML=ic("down");
+function showChat(open=true){
+ stage.classList.toggle("writing",open);
+ if(open)$("#message").focus({preventScroll:true});else $("#message").blur()
+}
+shortcut.onclick=()=>showChat();
+$("#collapseChat").onclick=()=>showChat(false);
+function overviewMenu(){
+ const items=[["add","plus","إضافة"],["fit","fit","ملاءمة"],["arrange","stack","ترتيب"],["chat","chat","رسالة"]];
+ const recent=historyLog[0];
+ openSheet("مشروع الواجهات",
+  `<div class="shortcuts">${items.map(([id,icon,title])=>button(id,title,icon)).join("")}</div>`+
+  row("mission","panel","مركز المتابعة",states[project]+" · "+idsWorking().length+" يعمل الآن")+
+  row("activity","auto","النشاط",recent?txt(nameOf(recent.from))+" · "+esc(recent.title):"الرسائل والتسليمات")+
+  row("run",project==="run"?"pause":"play",project==="run"?"إيقاف مؤقت":"استئناف")+
+  row("replay","replay","إعادة المشهد التجريبي")+
+  row("preferences","gear","العرض والاختصارات")+
+  '<p class="sub">اضغط مطولًا على مساحة فارغة للإضافة. اسحب من فتحة البطاقة للربط.</p>',
+  id=>{
+   if(id==="preferences")return openSheet("العرض والاختصارات",
+   row("theme","moon","تغيير المظهر")+row("enlarge","plus","تكبير")+row("shrink","minus","تصغير")+row("center","fit","العودة إلى الفريق")+
+   '<div class="item muted">ضغط مطوّل أو نقرتان في الفراغ لإضافة عنصر.<br>قرّب إصبعين أو باعد بينهما لتغيير المقياس.<br>انقر مرتين بإصبعين للعودة إلى الفريق.</div>',
+   action=>{dismiss();if(action==="theme")$("#theme").click();else if(action==="center")home();else zoom(action==="enlarge"?1.22:.82)},overviewMenu);
+   dismiss();
+   if(id==="mission"||id==="activity")return showMission(id==="mission"?0:2);
+   if(id==="chat")return showChat();
+   if(id==="fit")return fit();
+   if(id==="add")return addMenu();
+   $("#tools [data-do="+id+"]").click()
+  });
+}
+function home(){interrupt();overview=false;frame(["parent","c1","x1","g1","k1","team","c2"],.95)}
+more.onclick=()=>{if(view==="canvas")overviewMenu();else vaultMenu()};
+document.addEventListener("keydown",e=>{
+ if(sheet.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==="Escape"&&stage.classList.contains("writing"))return showChat(false);
+ if(e.target.closest("input,textarea,select,[contenteditable]"))return;
+ if(view==="canvas"){
+  if(e.key==="0")fit();
+  if(e.key==="1")home();
+  if(e.key==="+"||e.key==="=")zoom(1.2);
+  if(e.key==="-")zoom(1/1.2);
+  if(e.key==="a")addMenu();
+ }
+});
+function keyboard(){
+ const vv=window.visualViewport;
+ if(!vv)return;
+ const inset=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+ document.body.style.setProperty("--keyboard",inset+"px");
+}
+window.visualViewport?.addEventListener("resize",keyboard);
+function transition(el){
+ if(!reduce.matches)el.animate([{opacity:.5,transform:"translateY(5px)"},{opacity:1,transform:"none"}],{duration:160,easing:"cubic-bezier(.2,.8,.2,1)"})
+}
+
+
+/* Enrich Vaults with explicit paths, Kiro Spec-Driven Blueprint vault, Obsidian note workflow, and interactive visual Blueprint Map */
+vaults[0].path="~/Documents/NISH-Vault/مشروع-الواجهات/";
+vaults[0].desc="ملاحظات هوية NISH والملفات المرتبطة بالوكلاء";
+
+const KIRO_VAULT_ID="kiro-blueprint";
+vaults.push({
+ id:KIRO_VAULT_ID,
+ name:"مخطط NISH · Kiro",
+ kind:"blueprint",
+ path:"~/Documents/NISH-Vault/مخطط-NISH-Kiro/",
+ desc:"مخطط يدوي على طريقة Kiro يربط المتطلبات بالمراجع والتصميم والمهام"
+});
+
+const KIRO_SECTIONS=[
+ {id:"k-req",name:"المتطلبات",type:"folder",vault:KIRO_VAULT_ID,stage:0},
+ {id:"k-ref",name:"المراجع البصرية",type:"folder",vault:KIRO_VAULT_ID,stage:1},
+ {id:"k-des",name:"قرارات التصميم",type:"folder",vault:KIRO_VAULT_ID,stage:2},
+ {id:"k-tsk",name:"المهام والتنفيذ",type:"folder",vault:KIRO_VAULT_ID,stage:3}
+];
+
+const KIRO_DOCS=[
+ {
+  id:"k-req-1",parent:"k-req",vault:KIRO_VAULT_ID,type:"md",importance:0,users:["parent","c1"],
+  name:"requirements.md",
+  linksTo:["k-ref-1","k-des-1"],
+  md:"# المتطلبات الأساسية\n\n- مساحة رسم تشغل 90% من شاشة الهاتف دون تكدّس.\n- خزنة سلسة مثل Obsidian بملفات Markdown حقيقية.\n- ربط بصري يوضح كيف يغذّي كل متطلب [[design.md]] و[[مرجع صفحة الوكيل]].\n\n- [x] تحديد قيود شاشة 360px\n- [x] اعتماد مسار الخزنة المفتوح\n- [ ] مراجعة التزامن بين الأجهزة"
+ },
+ {
+  id:"k-ref-1",parent:"k-ref",vault:KIRO_VAULT_ID,type:"ref",importance:1,users:["c1"],
+  name:"مرجع صفحة الوكيل",
+  linksTo:["k-des-1"],
+  md:"# المرجع البصري\n\n- ورقة تصعد من الأسفل على كل المقاسات.\n- روبوت SVG يتحرك عند العمل فقط، وشعار المزوّد ثابت بجوار الاسم.\n- يرتبط مباشرة بقرار [[design.md]]."
+ },
+ {
+  id:"k-des-1",parent:"k-des",vault:KIRO_VAULT_ID,type:"md",importance:0,users:["parent","c1","x1"],
+  name:"design.md",
+  linksTo:["k-tsk-1","k-tsk-2"],
+  md:"# التصميم والمعمارية\n\n- الخطوط الدائمة للهيكل والمراجع فقط؛ التواصل المؤقت بأقواس SVG من منافذ البطاقات.\n- ربط الخريطة ينطلق من [[requirements.md]] إلى [[tasks.md]] و[[اختبار سلاسة الهاتف]].\n- ألوان داكنة OLED `#080808` مع نص عاجي `#F5F3ED`."
+ },
+ {
+  id:"k-tsk-1",parent:"k-tsk",vault:KIRO_VAULT_ID,type:"task",importance:0,users:["c1"],
+  name:"tasks.md",
+  linksTo:[],
+  md:"# قائمة مهام التنفيذ\n\n- [x] تفريغ مساحة الرسم على الهاتف وجمع الأدوات في ⋯\n- [x] بناء خريطة ربط تفاعلية لـ Blueprint\n- [ ] ربط بطاقات الخزنة المباشرة بجلسات الوكلاء في المحرك"
+ },
+ {
+  id:"k-tsk-2",parent:"k-tsk",vault:KIRO_VAULT_ID,type:"task",importance:1,users:["c2"],
+  name:"اختبار سلاسة الهاتف",
+  linksTo:[],
+  md:"# تحقق الهاتف (360px / 400px)\n\n- [x] قياس فواصل الإطارات عند السحب والتكبير\n- [x] التأكد من عدم وجود تمدد أفقي\n- [ ] اختبار لمس حي على الجهاز الفعلي"
+ }
+];
+layers.push(...KIRO_SECTIONS,...KIRO_DOCS);
+
+function vaultPathOf(v){
+ return v.path||("~/Documents/NISH-Vault/"+v.name.trim().replace(/\s+/g,"-")+"/");
+}
+function vaultKindMeta(v){
+ if(v.kind==="blueprint")return["Blueprint · Kiro","bp"];
+ if(v.kind==="chat")return["خزنة بالمحادثة","chat"];
+ return["خزنة Obsidian",""];
+}
+function countTodos(md=""){
+ const done=(md.match(/^\s*-\s*\[[xX]\]/gm)||[]).length;
+ const open=(md.match(/^\s*-\s*\[\s\]/gm)||[]).length;
+ return{done,total:done+open};
+}
+function docLinks(d,docs){
+ const targets=new Set();
+ for(const id of d.linksTo||[])if(docs.some(x=>x.id===id&&x.id!==d.id))targets.add(id);
+ for(const other of docs){
+  if(other.id===d.id)continue;
+  const bare=other.name.replace(/\.md$/,"");
+  if((d.md||"").includes("[["+other.name+"]]")||(d.md||"").includes("[["+bare+"]]"))targets.add(other.id);
+ }
+ return[...targets];
+}
+function backlinksOf(target,docs){
+ return docs.filter(d=>d.id!==target.id&&docLinks(d,docs).includes(target.id));
+}
+
+function vaultMenu(){
+ const v=currentVault();
+ const [kLabel]=vaultKindMeta(v);
+ const items=[["add","plus","بطاقة"],["new","bp","خزنة جديدة"],["map","graph",layout==="map"?"البطاقات":"الخريطة"],["layers","stack","الطبقات"]];
+ openSheet("إدارة الخزنة",
+  `<div class="shortcuts">${items.map(([id,icon,title])=>button(id,title,icon)).join("")}</div>`+
+  `<div class="vaultCardRow"><div class="grow"><b>${txt(v.name)}</b><small>${esc(kLabel)}</small><br><code dir="ltr">${esc(vaultPathOf(v))}</code></div>${button("copyPath","نسخ","note")}</div>`+
+  row("switchVault","vault","تبديل الخزنة",vaults.map(x=>x.name).join(" · "))+
+  row("toggleMode","mem",vaultMode==="knowledge"?"الانتقال إلى Memory":"الانتقال إلى Knowledge",vaultMode==="knowledge"?"الذاكرة التلقائية والتناقضات":"الملاحظات والطبقات وخريطة Blueprint")+
+  row("theme","moon","تغيير المظهر",document.documentElement.dataset.theme==="dark"?"داكن حاليًا":"فاتح حاليًا")+
+  '<p class="sub">كل بطاقة ملف Markdown عادي بصيغة Obsidian يدعم روابط [[البطاقة]] ويمكن فتحه مباشرة دون تحويل.</p>',
+  id=>{
+   if(id==="copyPath"){navigator.clipboard?.writeText(vaultPathOf(v));toast("نُسخ مسار الخزنة");return}
+   if(id==="theme"){dismiss();$("#theme").click();return}
+   if(id==="toggleMode"){vaultMode=vaultMode==="knowledge"?"memory":"knowledge";dismiss();drawVault();return}
+   if(id==="switchVault")return openSheet("الخزنات",vaults.map(x=>row(x.id,x.kind==="blueprint"?"bp":x.kind==="chat"?"chat":"vault",txt(x.name),vaultPathOf(x))).join("")+button("new","خزنة جديدة","plus","primary"),pickId=>{
+    if(pickId==="new")return newVault();
+    chooseVault(pickId);
+   },vaultMenu);
+   dismiss();
+   if(id==="new")return newVault();
+   if(id==="add")return addDoc(layer(selection)?.parent);
+   if(id==="layers")return showLayers();
+   if(id==="map"){vaultMode="knowledge";layout=layout==="map"?"board":"map";drawVault()}
+  });
+}
+
+function linkCardsSheet(preselectedFrom=null){
+ const docs=layers.filter(d=>d.type!=="folder"&&d.vault===activeVault);
+ if(docs.length<2)return toast("أضف بطاقتين على الأقل للربط");
+ const optsList=docs.map(d=>[d.id,d.name]);
+ const fromId=preselectedFrom&&docs.some(d=>d.id===preselectedFrom)?preselectedFrom:docs[0].id;
+ const toDefault=docs.find(d=>d.id!==fromId)?.id||docs[0].id;
+ openSheet("ربط بطاقتين في الخريطة",
+  pick("من البطاقة","linkFrom",optsList,fromId)+
+  pick("إلى البطاقة","linkTo",optsList,toDefault)+
+  '<p class="sub">يُضاف رابط [[البطاقة]] داخل النص ويظهر قوس الربط فورًا في خريطة Kiro وObsidian.</p>'+
+  button("connect","إنشاء الرابط","graph","primary"),
+  ()=>{
+   const a=layer($("#linkFrom").value),b=layer($("#linkTo").value);
+   if(!a||!b||a===b)return toast("اختر بطاقتين مختلفتين");
+   if(!a.linksTo)a.linksTo=[];
+   if(!a.linksTo.includes(b.id))a.linksTo.push(b.id);
+   const token="[["+b.name.replace(/\.md$/,"")+"]]";
+   if(!(a.md||"").includes(token))a.md=(a.md?a.md.trimEnd()+"\n\n":"")+"- مرتبط بـ "+token;
+   dismiss();drawLibrary();toast("تم الربط في الخريطة");
+  });
+}
+
+function kiroStagesStrip(){
+ const v=currentVault();
+ const groups=sectionsOfVault().filter(visible);
+ if(!groups.length)return"";
+ if(v.kind!=="blueprint")return"";
+ return`<div class="kiroStages" aria-label="مراحل Blueprint">${groups.map((g,i)=>{
+  const kids=children(g.id).filter(c=>c.type!=="folder"&&visible(c));
+  const totals=kids.reduce((acc,c)=>{const t=countTodos(c.md);acc.done+=t.done;acc.total+=t.total;return acc},{done:0,total:0});
+  const done=totals.total>0?totals.done===totals.total:kids.length>0;
+  return`<div class="kiroStage ${done?"done":""}"><span class="idx">${i+1}</span><b>${txt(g.name)}</b><small>${totals.total?`${totals.done}/${totals.total}`:`${kids.length} بطاقة`}</small></div>`;
+ }).join("")}</div>`;
+}
+
+// Upgrade mapView into an interactive RTL Kiro-style linked Blueprint & Obsidian Graph Map
+mapView=function(){
+ const groups=sectionsOfVault().filter(visible);
+ const docs=layers.filter(d=>d.type!=="folder"&&visible(d)&&d.vault===activeVault);
+ const colW=196,colGap=48,cardH=108,cardGap=18,padX=20,headH=48;
+ const cols=groups.length?groups:[{id:"_all",name:"البطاقات"}];
+ const totalW=Math.max(340,padX*2+cols.length*colW+Math.max(0,cols.length-1)*colGap);
+ // Place stage 0 (المتطلبات) on the FAR RIGHT so Arabic flows naturally right-to-left!
+ const colX=ci=>totalW-padX-(ci+1)*colW-ci*colGap;
+ const placements=new Map();
+ let maxRows=1;
+ cols.forEach((col,ci)=>{
+  const kids=groups.length?children(col.id).filter(c=>c.type!=="folder"&&visible(c)):docs;
+  maxRows=Math.max(maxRows,kids.length||1);
+  kids.forEach((d,ri)=>{
+   placements.set(d.id,{x:colX(ci),y:headH+ri*(cardH+cardGap),col:ci});
+  });
+ });
+ const totalH=Math.max(260,headH+maxRows*(cardH+cardGap)+28);
+ const edgeSvg=[];
+ const seen=new Set();
+ docs.forEach(d=>{
+  const a=placements.get(d.id);if(!a)return;
+  docLinks(d,docs).forEach(tid=>{
+   const b=placements.get(tid);if(!b)return;
+   const key=d.id+"->"+tid;if(seen.has(key))return;seen.add(key);
+   // RTL forward means target is to the LEFT (b.x < a.x): exit left port -> enter right port
+   const rtlForward=b.x<=a.x;
+   const x1=rtlForward?a.x:a.x+colW,y1=a.y+cardH/2;
+   const x2=rtlForward?b.x+colW:b.x,y2=b.y+cardH/2;
+   const dx=Math.max(34,Math.abs(x2-x1)*0.55);
+   const cx1=rtlForward?x1-dx:x1+dx,cx2=rtlForward?x2+dx:x2-dx;
+   const cls=currentVault().kind==="blueprint"?"bmapEdge kiro":"bmapEdge wiki";
+   edgeSvg.push(`<path class="${cls}" marker-end="url(#bmapArrow)" d="M${x1} ${y1} C${cx1} ${y1},${cx2} ${y2},${x2} ${y2}"/>`);
+  });
+ });
+ const colHeaders=cols.map((col,ci)=>`<div class="bmapColHead" style="left:${colX(ci)}px;width:${colW}px"><span>${txt(col.name)}</span><small>${(groups.length?children(col.id).filter(c=>c.type!=="folder"&&visible(c)):docs).length}</small></div>`).join("");
+ const nodeHtml=docs.map(d=>{
+  const p=placements.get(d.id);if(!p)return"";
+  const snippet=(d.md||"").split("\n").map(l=>l.replace(/^\s*[-*]\s*(\[[ xX]\]\s*)?/,"").trim()).filter(l=>l&&!l.startsWith("#")).slice(0,2).join(" · ").replace(/[`\[\]]/g,"");
+  return`<button type="button" class="bmapNode ${selection===d.id?"active":""}" data-do="editor:${d.id}" style="left:${p.x}px;top:${p.y}px;width:${colW}px;height:${cardH}px">
+   <span class="bport in" aria-hidden="true"></span><span class="bport out" aria-hidden="true"></span>
+   <span class="bmeta">${ic(d.type)}<span>${priorities[d.importance]||"مهم"}</span></span>
+   <b>${txt(d.name)}</b>
+   <span class="bsub">${txt(snippet||"افتح البطاقة للتحرير والربط")}</span>
+  </button>`;
+ }).join("");
+ return`<div class="bmapWrap">
+  <div class="bmapToolbar">
+   ${button("linkmap","ربط بطاقتين","graph","primary")}
+   ${button("add","بطاقة جديدة","plus")}
+   ${button("pinVault","أرسل إلى Canvas","canvas")}
+  </div>
+  <div class="bmapViewport">
+   <div class="bmapCanvas" style="width:${totalW}px;height:${totalH}px">
+    <svg class="bmapSvg" viewBox="0 0 ${totalW} ${totalH}">
+     <defs><marker id="bmapArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 2l7 3-7 3z" fill="currentColor" style="color:var(--run)"/></marker></defs>
+     ${edgeSvg.join("")}
+    </svg>
+    ${colHeaders}${nodeHtml}
+   </div>
+   ${edgeSvg.length?"":'<p class="muted" style="text-align:center;margin-top:8px">اضغط «ربط بطاقتين» أو أضف [[اسم البطاقة]] لرسم روابط الخريطة.</p>'}
+  </div>
+ </div>`;
+};
+
+// Upgrade drawLibrary to always show clear Vault path, Kiro stages, and Obsidian-smooth card taps
+const _origDrawLibrary=drawLibrary;
+drawLibrary=function(){
+ _origDrawLibrary();
+ const v=currentVault();
+ const [kLabel,kCls]=vaultKindMeta(v);
+ const area=$("#library");
+ const barEl=$(".libraryBar",area);
+ if(barEl){
+  const strip=document.createElement("div");
+  strip.className="vaultPathBar";
+  strip.innerHTML=`<span class="kindTag ${kCls}">${esc(kLabel)}</span>`+
+   `<button type="button" class="pathChip" data-do="vaultInfo" title="مسار الخزنة">${ic("folder")}<span class="pathText" dir="ltr">${esc(vaultPathOf(v))}</span></button>`+
+   `<span class="grow"></span>`+
+   `<span class="countPill">${layers.filter(d=>d.vault===activeVault&&d.type!=="folder").length} بطاقة</span>`;
+  barEl.after(strip);
+ }
+ const workEl=$(".work",area);
+ if(workEl&&v.kind==="blueprint"){
+  const wrap=document.createElement("div");
+  wrap.innerHTML=kiroStagesStrip();
+  if(wrap.firstElementChild)workEl.prepend(wrap.firstElementChild);
+ }
+};
+
+// Extend libraryAction with Vault path info, interactive map linking, sending Blueprint to Canvas, and direct Obsidian card opening
+const _origLibraryAction=libraryAction;
+libraryAction=function(value){
+ if(value==="vaultInfo")return vaultMenu();
+ if(value==="linkmap")return linkCardsSheet(selection);
+ if(value==="pinVault"){
+  const v=currentVault();
+  const n=addCard({type:v.kind==="blueprint"?"blueprint":"vault",title:v.name,body:vaultPathOf(v),vaultRef:v.id,x:-295,y:rect("parent").y});
+  connect(n.id,"parent",false);
+  go("canvas");focus(n.id);toast("أُضيف المخطط إلى المساحة");return;
+ }
+ const [action,id]=value.split(":");
+ if(action==="choose"&&id){
+  const targetDoc=layer(id);
+  if(targetDoc&&targetDoc.type!=="folder"&&!sheet.open&&compact.matches){
+   selection=targetDoc.id;
+   return editor(targetDoc,false);
+  }
+ }
+ return _origLibraryAction(value);
+};
+
+// Upgrade newVault so new vaults also get explicit clean paths & Kiro defaults
+const _origNewVault=newVault;
+newVault=function(){
+ openSheet("خزنة جديدة",
+  row("blueprint","bp","Blueprint يدوي · Kiro","أقسام المتطلبات والمراجع البصرية وقرارات التصميم والمهام مع خريطة ربط.")+
+  row("chat","chat","بالمحادثة","تتحدث فيبنيها النموذج وتراجع كل اقتراح قبل اعتماده.")+
+  row("manual","vault","خزنة ملاحظات · Obsidian","ملفات Markdown عادية مع روابط [[البطاقة]] وطبقات."),
+  kind=>{
+   const bp=kind==="blueprint",chat=kind==="chat";
+   const names=bp?["المتطلبات","المراجع البصرية","قرارات التصميم","المهام"]:chat?["اقتراحات المحادثة"]:["الملاحظات","المراجع"];
+   const defName=bp?"مخطط المشروع":chat?"خزنة المحادثة":"خزنة الملاحظات";
+   openSheet(bp?"Blueprint جديد · Kiro":chat?"خزنة بالمحادثة":"خزنة جديدة",
+    field("اسم الخزنة","vaultName",defName)+
+    field("مسار الحفظ (اختياري)","vaultPath","~/Documents/NISH-Vault/"+defName.replace(/\s+/g,"-")+"/")+
+    `<div class="flexcol">${names.map((t,i)=>`<p class="row">${ic(["note","img","decide","task"][i]||"folder")}${t}</p>`).join("")}${button("create","إنشاء الخزنة","plus","primary")}</div>`,
+    ()=>{
+     const name=$("#vaultName").value.trim();if(!name)return;
+     const pathVal=$("#vaultPath").value.trim()||("~/Documents/NISH-Vault/"+name.replace(/\s+/g,"-")+"/");
+     const id=uid();vaults.push({name,id,kind,path:pathVal});
+     for(const title of names)layers.push({id:uid(),type:"folder",name:title,vault:id});
+     chooseVault(id);toast("أُنشئت الخزنة في "+pathVal);
+    },newVault);
+  });
+};
+
+// Upgrade Obsidian-fluid editor with breadcrumb, interactive checklist, quick insert bar, backlinks, and live linking
+editor=function(d,edit=false,draft=d.md||""){
+ const disabled=locked(d);
+ const v=currentVault(),sec=layer(d.parent);
+ const docs=layers.filter(x=>x.type!=="folder"&&x.vault===activeVault);
+ const outLinks=docLinks(d,docs).map(id=>layer(id)).filter(Boolean);
+ const inLinks=backlinksOf(d,docs);
+ const renderBody=()=>{
+  if(edit)return `<div class="mdBar">${button("ins:link","[[رابط]]")}${button("ins:h2","## عنوان")}${button("ins:todo","- [ ] مهمة")}</div>${field("النص (Markdown)","markdown",draft,true)}`;
+  let idx=0;
+  const html=mdToHtml(draft).replace(/<li>\s*\[( |x|X)\]\s*([\s\S]*?)<\/li>/g,(_,mark,body)=>{
+   const checked=mark.toLowerCase()==="x";
+   return`<label class="todoItem ${checked?"done":""}" data-todo="${idx++}"><input type="checkbox" ${checked?"checked":""}><span>${body}</span></label>`;
+  });
+  return`<article class="markdown">${html||'<p class="muted">بطاقة فارغة — اضغط «تحرير» للكتابة.</p>'}</article>`;
+ };
+ openSheet(d.name,
+  `<div class="noteCrumb">${ic("vault")}<span>${txt(v.name)}</span><span>/</span><span>${txt(sec?sec.name:"الجذر")}</span><span>/</span><bdi dir="ltr">${esc(d.name)}</bdi></div>`+
+  `<div class="sectionhead"><span class="sub">Markdown · Obsidian</span>${disabled?"مقفل":`<div class="row">${button("mode",edit?"معاينة":"تحرير",edit?"read":"edit")}${button("linkFrom","اربط","graph")}</div>`}</div>`+
+  (d.image?`<img style="max-width:100%;border-radius:12px" src="${d.image}" alt="">`:"")+
+  renderBody()+
+  `<div class="noteLinks">`+
+   (outLinks.length?`<div><h4>روابط هذه البطاقة</h4><div class="linkPills">${outLinks.map(x=>button("jump:"+x.id,txt(x.name),"next")).join("")}</div></div>`:"")+
+   (inLinks.length?`<div><h4>الروابط الواردة (Backlinks)</h4><div class="linkPills">${inLinks.map(x=>button("jump:"+x.id,txt(x.name),"ref")).join("")}</div></div>`:"")+
+  `</div>`+
+  `<div class="actions">${disabled?"":button("save","حفظ","","primary")}${button("pinDoc","أضف إلى Canvas","canvas")}${button("propsDoc","الخصائص","gear")}</div>`,
+  action=>{
+   const currentText=edit?$("#markdown").value:draft;
+   if(action==="mode")return editor(d,!edit,currentText);
+   if(action==="linkFrom")return linkCardsSheet(d.id);
+   if(action==="propsDoc"){selection=d.id;return showProperties()}
+   if(action==="pinDoc"){selection=d.id;return libraryAction("pin:"+d.id)}
+   if(action.startsWith("jump:")){const t=layer(action.slice(5));if(t)return editor(t,false)}
+   if(action.startsWith("ins:")){
+    const ta=$("#markdown");if(!ta)return;
+    const snippet=action==="ins:link"?"[[اسم البطاقة]]":action==="ins:h2"?"\n## عنوان جديد\n":"\n- [ ] مهمة جديدة";
+    const s=ta.selectionStart??ta.value.length;
+    ta.value=ta.value.slice(0,s)+snippet+ta.value.slice(ta.selectionEnd??s);
+    ta.focus();return;
+   }
+   if(action==="save"&&!disabled){d.md=currentText;dismiss();drawLibrary();toast("حُفظت البطاقة")}
+  });
+ all(".wl",sheet).forEach(a=>a.onclick=e=>{
+  e.preventDefault();
+  const targetName=a.textContent.trim();
+  const found=layers.find(x=>x.vault===activeVault&&x.type!=="folder"&&(x.name===targetName||x.name.replace(/\.md$/,"")===targetName));
+  if(found)editor(found);
+  else{
+   const parent=d.parent||sectionsOfVault()[0]?.id;
+   if(parent&&!locked(layer(parent))){
+    createDoc(parent,{name:targetName,md:"# "+targetName+"\n\nمرتبط من [["+d.name.replace(/\.md$/,"")+"]].",type:"md"});
+    editor(layer(selection),true);
+   }
+  }
+ });
+ all(".todoItem input",sheet).forEach(cb=>cb.onchange=()=>{
+  let n=0;const targetIdx=+cb.parentNode.dataset.todo;
+  d.md=(d.md||"").replace(/^(\s*-\s*\[)( |x|X)(\])/gm,(m,a,_,b)=>n++===targetIdx?a+(cb.checked?"x":" ")+b:m);
+  cb.parentNode.classList.toggle("done",cb.checked);
+  drawLibrary();
+ });
+};
+
+$("#tools").innerHTML=button("add","إضافة","plus","primary")+button("arrange","رتّب","stack")+iconBtn("run","إيقاف مؤقت","pause")+iconBtn("replay","إعادة المشهد","replay")+'<button id="event" aria-label="النشاط"></button>';
+
+$('[data-do="run"]').id="run";
+$("#zoom").innerHTML=iconBtn("less","تصغير","minus")+'<span id="percent"></span>'+iconBtn("more","تكبير","plus")+iconBtn("fit","ملاءمة","fit");
+$("#send").innerHTML=ic("send");
+$("#event").innerHTML=ic("auto");
+$("#event").onclick=()=>showMission(2);
+for(const place of [$("#tools"),$("#zoom")])place.onclick=e=>{
+ interrupt();const action=e.target.closest("[data-do]")?.dataset.do;
+ if(action==="add")addMenu();
+ if(action==="arrange")arrange();
+ if(action==="fit")fit();
+ if(action==="more")zoom(1.22);
+ if(action==="less")zoom(.82);
+ if(action==="run")setProject(project==="run"?"paused":"run");
+ if(action==="replay"){
+  if(project!=="run")return toast("استأنف المشروع لعرض المشهد");
+  clearFlights();stepIndex=0;schedule(120)
+ }
+};
+theme("dark");chooseTarget("parent");nodes.forEach(mount);paint();arrange(false);
+document.fonts.ready.then(()=>{if(view==="canvas"&&!drag)wires()});
+compact.onchange=()=>{if(view==="canvas"){paint();arrange(false)}else drawVault()};
+schedule(1700);
+
 </script>
 </body>
 </html>
