@@ -950,7 +950,7 @@ button[data-nish~="you-avatar"]::after {
   line-height: 1.5;
 }
 [data-nish-phone] .composer-tiptap {
-  max-height: min(7.5em, 29dvh);
+  max-height: min(10.5em, 32dvh);
   min-height: 1.5em;
   overflow-y: auto;
   overflow-wrap: anywhere;
@@ -967,8 +967,6 @@ button[data-nish~="you-avatar"]::after {
   color: var(--background);
 }
 [data-nish-phone] [data-nish-mic] > button svg { width: 1.25rem; height: 1.25rem; }
-[data-nish-phone][data-nish-empty]:not([data-nish-busy]):has([data-nish-mic]) [data-nish-send][type="submit"]:disabled,
-[data-nish-phone]:has([data-nish-mic][data-listening]) [data-nish-send][type="submit"] { display: none; }
 [data-nish-mic][data-listening] > button {
   box-shadow: 0 0 0 calc(2px + var(--nish-mic-level, 0) * 4px) color-mix(in srgb, var(--foreground) 22%, transparent);
 }
@@ -1093,12 +1091,18 @@ button[data-nish~="you-avatar"]::after {
 @keyframes nish-a-gaze { 0%, 20%, 100% { transform: translateX(-1.5px); } 50%, 70% { transform: translateX(1.5px); } }
 @keyframes nish-a-draw { 0% { stroke-dashoffset: 1; } 45%, 100% { stroke-dashoffset: 0; } }
 
-/* With words in the field, Send takes the corner and the mic stays beside it, quiet, to add more by voice. */
-[data-nish-phone]:is(:not([data-nish-empty]), [data-nish-busy]) [data-nish-mic]:not([data-listening]) > button,
-[data-nish-phone]:has([data-nish-stop]) [data-nish-mic]:not([data-listening]) > button {
-  background: transparent;
-  color: var(--muted-foreground);
+/* Send keeps the corner and the mic the place beside it, whatever the field holds: nothing moves under a finger. */
+[data-nish-phone] [data-nish-mic] > button {
   width: 2.25rem;
+}
+[data-nish-phone] [data-nish-mic]:not([data-listening]) > button {
+  background: transparent;
+  color: var(--foreground);
+}
+:root [data-nish-phone] [data-nish-send]:disabled {
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+  color: var(--muted-foreground);
+  opacity: 1;
 }
 [data-nish-mic][data-listening] svg {
   animation: nish-mic-live 1.4s ease-in-out infinite;
@@ -1117,7 +1121,6 @@ button[data-nish~="you-avatar"]::after {
   [data-nish-context-strip] [data-composer-label-motion] { max-width: 5.25rem; opacity: 1; }
   [data-surface-list] kbd { display: none; }
 }
-[data-nish-phone][data-nish-empty]:not([data-nish-busy]):not(:has([data-nish-stop])) [data-nish-mic] > button svg { color: var(--background); opacity: 1; }
 
 /* Entering a chat the bottom bar leaves and the composer takes its place in one movement. */
 @media (width < 48rem) and (prefers-reduced-motion: no-preference) {

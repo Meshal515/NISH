@@ -95,8 +95,9 @@ function SyntaxTokens({
   ]);
 }
 
+// Commands, output and paths read from the left in every language.
 const monoClassName =
-  "font-mono text-(length:--font-size-code,var(--text-2xs)) leading-relaxed whitespace-pre-wrap break-words select-text";
+  "[direction:ltr] text-start font-mono text-(length:--font-size-code,var(--text-2xs)) leading-relaxed whitespace-pre-wrap break-words select-text";
 
 function StructuredValue({
   value,

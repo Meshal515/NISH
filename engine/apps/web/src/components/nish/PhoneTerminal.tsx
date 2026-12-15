@@ -8,6 +8,10 @@ import { isArabic, nishDir } from "./text";
 const ROUND =
   "grid size-11 shrink-0 place-items-center rounded-full outline-none active:bg-[var(--nish-raised)] focus-visible:ring-2 focus-visible:ring-foreground/30 disabled:opacity-40";
 
+/** The engine numbers its terminals in English; a name the user gave stays as it is. */
+const terminalName = (label: string) =>
+  isArabic ? label.replace(/^Terminal(?= \d+$|$)/, "الطرفية") : label;
+
 /** The terminal's own bar on a phone: the way back, each open terminal by name, a new one, and closing this one. */
 export function PhoneTerminalBar(props: {
   readonly terminals: ReadonlyArray<{ readonly id: string; readonly label: string }>;
@@ -48,13 +52,13 @@ export function PhoneTerminalBar(props: {
                   : "bg-[var(--nish-raised)] text-muted-foreground",
               )}
             >
-              <bdi>{terminal.label}</bdi>
+              <bdi>{terminalName(terminal.label)}</bdi>
             </button>
           ))}
         </div>
       ) : (
         <div className="min-w-0 flex-1 truncate px-1 text-base font-medium">
-          <bdi>{props.terminals[0]?.label ?? (isArabic ? "الطرفية" : "Terminal")}</bdi>
+          <bdi>{terminalName(props.terminals[0]?.label ?? "Terminal")}</bdi>
         </div>
       )}
       <button

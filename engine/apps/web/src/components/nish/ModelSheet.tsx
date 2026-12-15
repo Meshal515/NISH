@@ -20,6 +20,7 @@ import { useComposerMenuProps } from "../chat/composerEventScope";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { useTraitsSelection, type TraitsSelectionInput } from "../chat/TraitsPicker";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
+import { effortName } from "./effortNames";
 import { paintTrack, type TrackState } from "./spaceTrack";
 import { ACCOUNT_COLOURS, accountColour, accountFamily, FAMILY } from "./family";
 import { isArabic, nishDir } from "./text";
@@ -391,18 +392,8 @@ function AccountLine(props: {
   );
 }
 
-const LEVELS: Record<string, string> = {
-  minimal: "أدنى",
-  low: "خفيف",
-  medium: "متوسط",
-  high: "عالٍ",
-  xhigh: "عالٍ جداً",
-  max: "الأقصى",
-};
-
 function levelName(level: { readonly id: string; readonly label: string } | undefined): string {
-  if (!level) return "";
-  return (isArabic ? LEVELS[level.id] : undefined) ?? level.label;
+  return level ? effortName(level.id, level.label) : "";
 }
 
 function accountName(entry: ProviderInstanceEntry): string {

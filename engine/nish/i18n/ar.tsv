@@ -534,7 +534,7 @@ What should we work on?	على ماذا نعمل؟
 Start without a project	ابدأ بدون مشروع
 Add a project, or start without one.	أضف مشروع، أو ابدأ بدونه.
 # Screens reachable on the phone: chat, thread menus, providers, settings, usage.
-Available once the thread's worktree is set up.	يتاح بعد تجهيز شجرة العمل للمحادثة.
+Available once the thread's worktree is set up.	يتاح بعد تجهيز نسخة العمل للمحادثة.
 Conversation	المحادثة
 Could not send the app's message.	تعذر إرسال رسالة التطبيق.
 Failed to compact context.	تعذر ضغط السياق.
@@ -1202,7 +1202,7 @@ Usage limit reached.	بلغت حد الاستخدام.
 Verify Google account	تحقق من حساب Google
 Background setup	إعداد في الخلفية
 Compacting…	جارٍ الضغط…
-Setting up worktree…	جارٍ تجهيز شجرة العمل…
+Setting up worktree…	جارٍ تجهيز نسخة العمل…
 Setup script	سكربت الإعداد
 Tool calls	استدعاءات الأدوات
 Working...	يعمل...
@@ -1287,11 +1287,11 @@ Branch	الفرع
 Open terminal	فتح الطرفية
 Path	المسار
 Work locally	العمل محلياً
-Worktree ready	شجرة العمل جاهزة
-Worktree ready, setup script failed	شجرة العمل جاهزة وفشل سكربت الإعداد
-Worktree setup	إعداد شجرة العمل
-Worktree setup cancelled	أُلغي إعداد شجرة العمل
-Worktree setup failed	فشل إعداد شجرة العمل
+Worktree ready	نسخة العمل جاهزة
+Worktree ready, setup script failed	نسخة العمل جاهزة وفشل سكربت الإعداد
+Worktree setup	إعداد نسخة العمل
+Worktree setup cancelled	أُلغي إعداد نسخة العمل
+Worktree setup failed	فشل إعداد نسخة العمل
 Click to zoom in or return to fit. Pinch or Ctrl+scroll to zoom, scroll or drag to pan. Use Enter to toggle zoom, plus or minus to zoom, and 0 to fit.	اضغط للتكبير أو الملاءمة، وقرّب بإصبعين، واسحب للتحريك.
 Allow retry	السماح بالإعادة
 Failed to revert thread state.	تعذر إرجاع المحادثة.
@@ -1365,7 +1365,7 @@ Same as /side	مثل ‎/side
 Start a fresh session; earlier messages stay visible	ابدأ جلسة جديدة وتبقى الرسائل السابقة ظاهرة
 Switch response model for this thread	تبديل نموذج الرد لهذه المحادثة
 Could not resume thread.	تعذر استئناف المحادثة.
-worktree	شجرة عمل
+worktree	نسخة عمل
 A queued message can't move to a side chat. Remove /side or /btw to save it.	لا تُنقل رسالة منتظرة إلى محادثة جانبية. احذف ‎/side أو ‎/btw لحفظها.
 Annotation attached to draft	أُرفق التعليق بالمسودة
 Attached thread is on another machine	المحادثة المرفقة على جهاز آخر
@@ -1380,14 +1380,14 @@ Draft changed while preparing this message. Review it and send again.	تغيّر
 Failed to copy failed message to the clipboard.	تعذر نسخ الرسالة إلى الحافظة.
 Message may not have been sent	ربما لم تُرسل الرسالة
 Message not sent	لم تُرسل الرسالة
-Multiple models need a new thread in a Git project. Each gets its own worktree.	تعدد النماذج يحتاج محادثة جديدة في مشروع Git، ولكل نموذج شجرة عمل.
+Multiple models need a new thread in a Git project. Each gets its own worktree.	تعدد النماذج يحتاج محادثة جديدة في مشروع Git، ولكل نموذج نسخة عمل.
 Not connected: message not sent	غير متصل: لم تُرسل الرسالة
 Open draft	فتح المسودة
 Queued message not updated	لم تُحدّث الرسالة المنتظرة
 Reconnecting to the environment. Try again once it is connected.	جارٍ إعادة الاتصال. حاول بعد الاتصال.
 Remove the attachments and context, then send it again.	احذف المرفقات والسياق ثم أرسل مجدداً.
 Retry or remove failed uploads before sending.	أعد رفع الملفات الفاشلة أو احذفها قبل الإرسال.
-Select a base branch before sending in New worktree mode.	اختر فرع الأساس قبل الإرسال في وضع شجرة العمل.
+Select a base branch before sending in New worktree mode.	اختر فرع الأساس قبل الإرسال في وضع نسخة العمل.
 Send a message before you submit feedback.	أرسل رسالة قبل إرسال الملاحظات.
 Send again once it goes through or fails.	أعد الإرسال بعد انتهائها.
 Send again when it's ready.	أعد الإرسال حين تجهز.
@@ -1862,7 +1862,7 @@ Latest	الأحدث
 Leave empty to use "~/" when the Add Project browser opens.	اتركه فارغاً لاستخدام "~/".
 Mixed	مختلط
 New thread mode	وضع المحادثة الجديدة
-New worktrees start from remote	شجرات العمل الجديدة تبدأ من البعيد
+New worktrees start from remote	نسخ العمل الجديدة تبدأ من البعيد
 Nightly	الليلية
 No text generation providers available.	لا يوجد مزود لتوليد النصوص.
 Notices for dependencies, assets, and optional tools used by T3 Code.	إشعارات المتطلبات والأدوات الاختيارية.
@@ -2141,7 +2141,7 @@ CPU Time	وقت المعالج
 Peak CPU	ذروة المعالج
 Peak Mem	ذروة الذاكرة
 No retained process samples in this window.	لا قياسات محفوظة في هذه الفترة.
-Live process tree	شجرة العمليات الحيّة
+Live process tree	نسخة العمليات الحيّة
 Waiting for the native process monitor.	بانتظار مراقب العمليات.
 Instrumented application I/O	قراءة التطبيق وكتابته
 Logical bytes by operation	البيانات حسب العملية

@@ -768,7 +768,11 @@ function joinClauses(items: ReadonlyArray<string>, resolve: M): string {
   if (items.length === 2) {
     return resolve(msg`${{ first: items[0]! }} and ${{ second: items[1]! }}`);
   }
-  return resolve(msg`${{ items: items.slice(0, -1).join(", ") }}, and ${{ last: items.at(-1)! }}`);
+  // The same message as listFormat.ts, so each language brings its own comma.
+  const leading = items.slice(0, -1).reduceRight((rest, first) =>
+    resolve(msg({ context: "an item followed by the rest of a list" })`${{ first }}, ${{ rest }}`),
+  );
+  return resolve(msg`${{ items: leading }}, and ${{ last: items.at(-1)! }}`);
 }
 
 function t3ToolSummaryCall(entry: WorkLogPresentationEntry): T3ToolSummaryCall {
