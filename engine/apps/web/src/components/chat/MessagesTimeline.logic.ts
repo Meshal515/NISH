@@ -1540,7 +1540,7 @@ function deriveTurnFolds(input: {
     const { resolve } = input;
     const duration = elapsedMs !== null ? formatDuration(elapsedMs, resolve) : null;
     const label = isArabic
-      ? `${isStoppedTurn ? "أوقفت الرد" : "انتهى العمل"}${duration ? ` بعد \u2068${duration}\u2069` : ""}`
+      ? arabicTurnSummary(isStoppedTurn, elapsedMs, group.entries)
       : isStoppedTurn
       ? duration
         ? resolve(msg`You stopped after ${{ duration }}`)
@@ -1591,6 +1591,37 @@ function deriveTurnFolds(input: {
     }
   }
   return foldsByAnchorEntryId;
+}
+
+/** What a finished turn took, in one line: time, steps and files changed, all counted from its own events. */
+export function arabicTurnSummary(
+  stopped: boolean,
+  elapsedMs: number | null,
+  entries: ReadonlyArray<TimelineEntry>,
+) {
+  const steps = new Set<string>();
+  const files = new Set<string>();
+  for (const entry of entries) {
+    if (entry.kind !== "work" || !workLogEntryIsToolLike(entry.entry)) continue;
+    steps.add(entry.entry.toolCallId ?? entry.entry.id);
+    for (const file of entry.entry.changedFiles ?? []) files.add(file);
+  }
+  const parts = [stopped ? "أوقفت الرد" : "انتهى"];
+  if (elapsedMs !== null) parts[0] += `${stopped ? " بعد" : " في"} ${arabicDuration(elapsedMs)}`;
+  if (steps.size > 0)
+    parts.push(steps.size === 1 ? "خطوة" : steps.size === 2 ? "خطوتان" : `${steps.size} ${steps.size <= 10 ? "خطوات" : "خطوة"}`);
+  if (files.size > 0)
+    parts.push(files.size === 1 ? "ملف تغيّر" : files.size === 2 ? "ملفان تغيّرا" : `${files.size} ${files.size <= 10 ? "ملفات" : "ملفًا"} تغيّرت`);
+  return parts.join(" · ");
+}
+
+function arabicDuration(ms: number) {
+  if (ms < 10_000) return `${Math.max(0.1, Math.round(ms / 100) / 10)} ث`;
+  const seconds = Math.round(ms / 1000);
+  if (seconds < 60) return `${seconds} ث`;
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  return hours > 0 ? `${hours} س ${minutes} د` : `${minutes} د ${seconds % 60} ث`;
 }
 
 function attachTrailingToolGroupsToAssistant(

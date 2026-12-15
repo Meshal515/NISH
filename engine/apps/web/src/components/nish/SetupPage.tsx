@@ -201,7 +201,7 @@ export function NishSetupPage(props: {
           {checking
             ? t("جارٍ التحقق من الوكلاء…", "Checking agents…")
             : readyNames.length > 0
-              ? t(`${readyNames.join(" و")} ${readyNames.length > 1 ? "جاهزة" : "جاهز"}. أضف غيره متى شئت.`, `${readyNames.join(" and ")} ready. Add more any time.`)
+              ? t(`\u200f${readyNames.join(" و")} ${readyNames.length > 1 ? "جاهزة" : "جاهز"}. أضف غيره متى شئت.`, `${readyNames.join(" and ")} ready. Add more any time.`)
               : t("اربط وكيلًا واحدًا لتبدأ.", "Connect one agent to start.")}
         </p>
       </header>

@@ -52,7 +52,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={"width": 412, "height": 882}, device_scale_factor=1.5, is_mobile=True,
                             has_touch=True, color_scheme="dark", locale="ar-SA")
-    page.on("pageerror", lambda e: errors.append(str(e)[:300]))
+    page.on("pageerror", lambda e: errors.append(f"{page.url.split('#')[0][-70:]} after {count}: {str(e)[:260]}"))
     # Stand in for the Android shell, so the parts only the app has (GitHub, the microphone) are photographed too.
     page.add_init_script("""
       let github = {login: "", step: "IDLE", code: "", error: ""};
@@ -109,10 +109,20 @@ with sync_playwright() as p:
         except Exception as e:
             print("FAIL", name, str(e).split("\n")[0][:200])
 
+    def home():
+        """The composer; "Start" gets past the first-run page when no agent counts as ready."""
+        go("/")
+        # past the first-run page, then past "no project yet": either one hides the composer
+        for label in ("^(Start|ابدأ)$", "^(Start without a project|ابدأ بدون مشروع)$"):
+            button = page.get_by_role("button", name=re.compile(label))
+            if button.count():
+                button.first.click(timeout=2000)
+                page.wait_for_timeout(1800)
+
     def step(name, path, *clicks):
         """A state reached by tapping: each click is a CSS selector or visible text."""
         try:
-            go(path)
+            home() if path == "/" else go(path)
             for target in clicks:
                 found = page.locator(target) if re.match(r"^[\[\.#]|^button", target) else page.get_by_text(target)
                 found.first.click(timeout=2500)
@@ -139,16 +149,6 @@ with sync_playwright() as p:
     step("add-server", "/settings/tools", "Add server")
     step("composer-typing", "/", '[data-testid="composer-editor"], [contenteditable="true"]')
     step("plan-on", "/", "button[aria-pressed]")
-    def home():
-        """The composer; "Start" gets past the first-run page when no agent counts as ready."""
-        go("/")
-        # past the first-run page, then past "no project yet": either one hides the composer
-        for label in ("^(Start|ابدأ)$", "^(Start without a project|ابدأ بدون مشروع)$"):
-            button = page.get_by_role("button", name=re.compile(label))
-            if button.count():
-                button.first.click(timeout=2000)
-                page.wait_for_timeout(1800)
-
     try:
         home()
         shot("composer-home")
@@ -213,8 +213,10 @@ with sync_playwright() as p:
         shot("thread-approval")
         popups("thread", 8)
         thread = page.url
-        page.get_by_role("button", name=re.compile("Approve|Allow|اسمح|وافق")).first.click(timeout=3000)
-        page.wait_for_timeout(3000)
+        ask = page.get_by_role("button", name=re.compile("Approve|Allow|اسمح|وافق"))
+        if ask.count():  # with full access nothing asks
+            ask.first.click(timeout=3000)
+            page.wait_for_timeout(3000)
         shot("thread-done")
         page.mouse.wheel(0, -700)
         page.wait_for_timeout(900)

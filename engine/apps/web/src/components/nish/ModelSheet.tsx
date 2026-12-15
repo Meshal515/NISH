@@ -21,21 +21,12 @@ import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { useTraitsSelection, type TraitsSelectionInput } from "../chat/TraitsPicker";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import { paintTrack, type TrackState } from "./spaceTrack";
-import { accountFamily, FAMILY } from "./family";
+import { ACCOUNT_COLOURS, accountColour, accountFamily, FAMILY } from "./family";
 import { isArabic, nishDir } from "./text";
 import { shellText as t } from "./textShell";
 
 // One lightness and a soft chroma, so any two sit well together and read on the sheet's dark surface.
-const COLORS = [
-  "#e8927c",
-  "#7fa9dc",
-  "#a99cd8",
-  "#8dc09a",
-  "#d9b968",
-  "#d98aa8",
-  "#6fbfc4",
-  "#b0c07c",
-];
+const COLORS = ACCOUNT_COLOURS;
 const SHOWN = 5;
 
 const buzz = (pattern: number | number[]) => {
@@ -91,7 +82,7 @@ export function NishModelSheet(props: Props) {
   );
   const active = accounts.find((entry) => entry.instanceId === props.activeInstanceId) ?? null;
   const colour = (entry: ProviderInstanceEntry) =>
-    entry.accentColor ?? COLORS[Math.max(0, accounts.indexOf(entry)) % COLORS.length]!;
+    accountColour(props.entries, entry);
   const models = props.modelsByInstance.get(props.activeInstanceId) ?? [];
   const chosen = models.findIndex((item) => item.slug === props.model);
   const listed =

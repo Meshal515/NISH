@@ -1,4 +1,3 @@
-import { UserRoundIcon } from "lucide-react";
 import { useRef } from "react";
 
 import { choosePhoto, useNishPreferences } from "./preferences";
@@ -9,7 +8,8 @@ export function UserAvatar({ lead }: { lead: boolean }) {
   const { t: nishText } = useNishText();
   const { showAvatars, photo } = useNishPreferences();
   const input = useRef<HTMLInputElement>(null);
-  if (!showAvatars) return null;
+  // Pick one in Appearance; until then the bubble stands alone.
+  if (!showAvatars || !photo) return null;
   // Grouped follow-ups keep the space so their bubbles stay aligned.
   if (!lead) return <span aria-hidden data-nish="you-avatar" className="invisible" />;
   return (
@@ -20,7 +20,7 @@ export function UserAvatar({ lead }: { lead: boolean }) {
         aria-label={nishText.changePhoto}
         onClick={() => input.current?.click()}
       >
-        {photo ? <img src={photo} alt="" /> : <UserRoundIcon aria-hidden />}
+        <img src={photo} alt="" />
       </button>
       <input
         ref={input}

@@ -268,14 +268,102 @@ const wanted = new Map(
     .filter((line) => line && !line.startsWith("#"))
     .map((line) => line.split("\t")),
 );
+// A sentence that opens with a Latin name or a variable would otherwise be laid out left to right.
+const rightToLeft = (text) =>
+  /[\u0600-\u06ff]/.test(text) && /^[^\u0600-\u06ff]*[A-Za-z{]/.test(text) ? `\u200f${text}` : text;
 let translated = 0;
 for (const [key, value] of Object.entries(english)) {
   if (typeof value !== "string" || !wanted.has(value.trim())) continue;
-  arabic[key] = wanted.get(value.trim());
+  arabic[key] = rightToLeft(wanted.get(value.trim()));
   translated += 1;
 }
+
+// Sentences with variables, counts or states are stored as nested arrays: [["count","plural",{...}]],
+// [["status","select",{...}]], ["Read ",["path"]]. Two lists give their Arabic by their flattened English.
+const list = (file) =>
+  new Map(
+    NodeFS.readFileSync(inRoot(file), "utf8")
+      .split("\n")
+      .filter((line) => line && !line.startsWith("#"))
+      .map((line) => line.split("\t"))
+      .map(([from, to]) => [upstreamName(from), to]),
+  );
+const upstreamName = (text) => text.replace(/\b(T3 Code|NISH|T3)\b/g, "T3");
+const patterns = list("nish/i18n/ar-patterns.tsv");
+const actions = list("nish/i18n/ar-actions.tsv");
+const isVariable = (node) => Array.isArray(node) && node.length === 1 && typeof node[0] === "string";
+const isChoice = (node, kind) =>
+  Array.isArray(node) && node[1] === kind && node[2] !== null && typeof node[2] === "object";
+function flatten(node) {
+  if (typeof node === "string") return node;
+  if (!Array.isArray(node)) return null;
+  if (isVariable(node)) return `{${node[0]}}`;
+  if (isChoice(node, "plural")) return flatten(node[2].other ?? "");
+  if (node.length >= 2 && typeof node[0] === "string" && /^(select|number|date|time|n|d|t|c)$/.test(node[1])) return null;
+  const parts = node.map(flatten);
+  return parts.includes(null) ? null : parts.join("");
+}
+const parse = (text) =>
+  rightToLeft(text)
+    .split(/(\{\w+\})/)
+    .filter((part) => part !== "")
+    .map((part) => (/^\{\w+\}$/.test(part) ? [part.slice(1, -1)] : part));
+const plain = (parts) => (parts.length === 1 && typeof parts[0] === "string" ? parts[0] : parts);
+const countOf = (node) =>
+  Array.isArray(node)
+    ? isChoice(node, "plural") ? node[0] : node.map(countOf).find((name) => name !== undefined)
+    : undefined;
+function inArabic(node) {
+  const text = flatten(node);
+  const found = text === null ? undefined : patterns.get(upstreamName(text.trim())) ?? wanted.get(text.trim());
+  if (found !== undefined) {
+    const forms = found.split(" | ");
+    const count = countOf(node);
+    if (forms.length === 1 || count === undefined) return plain(parse(forms.at(-1)));
+    const [one, two, few, many] = forms.map((form) => plain(parse(form)));
+    return [[count, "plural", { one, two, few, many, other: many }]];
+  }
+  if (!Array.isArray(node)) return undefined;
+  if (isChoice(node, "select")) {
+    const states = node[2];
+    const declined = flatten(states.declined);
+    const act = declined?.startsWith("Declined to ")
+      ? actions.get(upstreamName(declined.slice("Declined to ".length)))
+      : undefined;
+    const feminine = /^\S+ة(\s|$)/.test(act ?? "") ? "ت" : "";
+    const said = {
+      inProgress: "جارٍ",
+      ...Object.fromEntries(
+        Object.entries({ completed: "تم", failed: "تعذّر", declined: "رُفض", stopped: "أُوقف", other: "تم" }).map(
+          ([state, word]) => [state, word + feminine],
+        ),
+      ),
+    };
+    let changed = false;
+    const next = {};
+    for (const [state, value] of Object.entries(states)) {
+      const arabicState = act && said[state] ? plain(parse(`${said[state]} ${act}`)) : inArabic(value);
+      next[state] = arabicState ?? value;
+      changed ||= arabicState !== undefined;
+    }
+    return changed ? [node[0], "select", next, ...node.slice(3)] : undefined;
+  }
+  if (node.length === 1 && Array.isArray(node[0])) {
+    const inner = inArabic(node[0]);
+    return inner === undefined ? undefined : [inner];
+  }
+  return undefined;
+}
+let composed = 0;
+for (const [key, value] of Object.entries(english)) {
+  if (typeof value === "string" || key in arabic) continue;
+  const result = inArabic(value);
+  if (result === undefined) continue;
+  arabic[key] = result;
+  composed += 1;
+}
 NodeFS.writeFileSync(inRoot(translations, "ar.json"), JSON.stringify(arabic));
-console.log(`brand: ${translated} strings in Arabic`);
+console.log(`brand: ${translated} strings and ${composed} sentences with variables in Arabic`);
 
 // Upstream lays screens out with left/right utilities. Their start/end twins are identical in English and
 // mirror in Arabic. Side-specific variants and lines that translate sideways keep their own sides.
@@ -295,7 +383,7 @@ const PHYSICAL = [
 ];
 let mirrored = 0;
 for (const file of textFiles(inRoot("apps/web/src"))) {
-  if (!file.endsWith(".tsx") || file.includes(".test.")) continue;
+  if (!/\.tsx$|workspaceTitlebar\.ts$/.test(file) || file.includes(".test.")) continue;
   const before = NodeFS.readFileSync(file, "utf8");
   const after = before
     .split("\n")

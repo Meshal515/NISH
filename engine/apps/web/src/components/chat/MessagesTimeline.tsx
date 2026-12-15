@@ -1,3 +1,4 @@
+import { nishDir } from "../nish/text";
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
@@ -1834,8 +1835,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
             ref={attachTimelineViewportElement}
             className="relative h-full min-h-0"
             data-assistant-citation-viewport="true"
-            // bubbles keep their sides in Arabic; only the text inside reads right to left
-            dir="ltr"
+            // Everything starts from the reading side; code, paths and diffs set their own direction.
+            dir={nishDir}
             data-timeline-loading={loading ? "true" : undefined}
             // Scopes the find ::highlight rules in index.css to a timeline that is searching.
             data-thread-find-highlights={findActive ? "" : undefined}

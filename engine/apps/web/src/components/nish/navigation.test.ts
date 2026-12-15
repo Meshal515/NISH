@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { phoneDestination } from "./navigation";
+import { isPhoneChat, phoneDestination } from "./navigation";
 
 describe("phone navigation", () => {
   it.each([
@@ -8,5 +8,11 @@ describe("phone navigation", () => {
     ["/nish/projector", -1], ["/nish/canvas", -1], ["/settings/appearance", -1], ["/usage", -1],
   ] as const)("selects the correct tab on %s", (path, expected) => {
     expect(phoneDestination(path)).toBe(expected);
+  });
+  it.each([
+    ["/", false], ["/new", false], ["/draft/example", false], ["/local/chat-id", true], ["/threads/a/b", true],
+    ["/nish/projects", false], ["/settings/appearance", false], ["/projects/one", false],
+  ] as const)("knows whether %s is a chat", (path, expected) => {
+    expect(isPhoneChat(path)).toBe(expected);
   });
 });

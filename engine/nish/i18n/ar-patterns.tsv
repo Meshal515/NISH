@@ -1,0 +1,177 @@
+# English with {variables}, its "many" form	العربية. Forms of a count, when it has one: واحد | اثنان | 3-10 | أكثر
+Worked for {duration}	انتهى في {duration}
+You stopped after {duration}	أوقفت الرد بعد {duration}
+Continued for {duration}	تابع لمدة {duration}
+{ms}ms	{ms} مللي ث
+{seconds}s	{seconds} ث
+{minutes}m {seconds}s	{minutes} د {seconds} ث
+{hours}h {minutes}m {seconds}s	{hours} س {minutes} د {seconds} ث
+{hours}h {seconds}s	{hours} س {seconds} ث
+{hours}h	{hours} س
+{hours}h {minutes}m	{hours} س {minutes} د
+Read {path}	قرأ {path}
+Reading {path}	يقرأ {path}
+Read {count} files	قرأ ملفًا واحدًا | قرأ ملفين | قرأ {count} ملفات | قرأ {count} ملفًا
+Read {path} +{count} more	قرأ {path} وملفًا آخر | قرأ {path} وملفين آخرين | قرأ {path} و{count} ملفات أخرى | قرأ {path} و{count} ملفًا آخر
+Read file +{count} more	قرأ ملفًا وملفًا آخر | قرأ ملفًا وملفين آخرين | قرأ ملفًا و{count} ملفات أخرى | قرأ ملفًا و{count} ملفًا آخر
+Changed {fileName}	عدّل {fileName}
+Changed {count} files	عدّل ملفًا واحدًا | عدّل ملفين | عدّل {count} ملفات | عدّل {count} ملفًا
+Ran {program}	شغّل {program}
+Running {program}	يشغّل {program}
+Failed {program}	فشل {program}
+Stopped {program}	أُوقف {program}
+Declined {program}	رُفض {program}
+Ran {count} commands	شغّل أمرًا واحدًا | شغّل أمرين | شغّل {count} أوامر | شغّل {count} أمرًا
+Ran {count} subagents	شغّل وكيلًا فرعيًا | شغّل وكيلين فرعيين | شغّل {count} وكلاء فرعيين | شغّل {count} وكيلًا فرعيًا
+Running {groups}	يشغّل {groups}
+Searched {query}	بحث عن {query}
+Searched {query} in {target}	بحث عن {query} في {target}
+Searched in {target}	بحث في {target}
+Searched files {glob}	بحث عن ملفات {glob}
+Searched files {glob} in {target}	بحث عن ملفات {glob} في {target}
+Searched code {count} times	بحث في الكود مرة | بحث في الكود مرتين | بحث في الكود {count} مرات | بحث في الكود {count} مرة
+Searched the web {count} times	بحث في الويب مرة | بحث في الويب مرتين | بحث في الويب {count} مرات | بحث في الويب {count} مرة
+Searched threads {count} times	بحث في المحادثات مرة | بحث في المحادثات مرتين | بحث في المحادثات {count} مرات | بحث في المحادثات {count} مرة
+Searching the web for {label}	يبحث في الويب عن {label}
+Searching for {label}	يبحث عن {label}
+Used {names}	استخدم {names}
+Performed {count} other actions	ونفّذ إجراءً آخر | ونفّذ إجراءين آخرين | ونفّذ {count} إجراءات أخرى | ونفّذ {count} إجراءً آخر
+Received {count} updates	وصله تحديث | وصله تحديثان | وصلته {count} تحديثات | وصله {count} تحديثًا
+Thought (×{count})	فكّر (×{count})
+{first} and {second}	{first} و{second}
+{items}, and {last}	{items}، و{last}
+Tasks {done}/{total}	المهام {done}/{total}
+Tasks {done}/{total} · {current}	المهام {done}/{total} · {current}
+{count} active agents	وكيل يعمل | وكيلان يعملان | {count} وكلاء يعملون | {count} وكيلًا يعمل
+Retrying provider ({progress})	يعيد الاتصال بالمزوّد ({progress})
+Provider recovered ({progress} retries)	رجع المزوّد بعد {progress} محاولات
+Provider error after {progress} retries	تعذّر المزوّد بعد {progress} محاولات
+Provider retry stopped ({progress})	توقفت إعادة المحاولة ({progress})
+Retrying in {delay}ms.	يعيد المحاولة بعد {delay} مللي ث.
+Retrying in {delay}s.	يعيد المحاولة بعد {delay} ث.
+Context compacted {before} → {after} tokens	اختُصر السياق من {before} إلى {after} رمز
+Context compacted after {age} idle	اختُصر السياق بعد خمول {age}
+Context: {used}% used	السياق: استُهلك {used}%
+Context: {usedTokens} tokens used	السياق: استُهلك {usedTokens} رمز
+Compacts automatically at about {tokens} tokens.	يُختصر تلقائيًا عند {tokens} رمز تقريبًا.
+Next send compacts {tokens} tokens first.	الإرسال التالي يختصر {tokens} رمز أولًا.
+Next send keeps all {tokens} tokens.	الإرسال التالي يُبقي كل الرموز ({tokens}).
+Sent {count} messages	أرسل رسالة | أرسل رسالتين | أرسل {count} رسائل | أرسل {count} رسالة
+Created {count} threads	أنشأ محادثة | أنشأ محادثتين | أنشأ {count} محادثات | أنشأ {count} محادثة
+Delegated {count} tasks	فوّض مهمة | فوّض مهمتين | فوّض {count} مهام | فوّض {count} مهمة
+Kicked off {count} subagents	بدأ وكيلًا فرعيًا | بدأ وكيلين فرعيين | بدأ {count} وكلاء فرعيين | بدأ {count} وكيلًا فرعيًا
+{count} queued	رسالة تنتظر | رسالتان تنتظران | {count} رسائل تنتظر | {count} رسالة تنتظر
+Show all {count} queued	عرض الرسالة المنتظرة | عرض الرسالتين المنتظرتين | عرض {count} رسائل منتظرة | عرض {count} رسالة منتظرة
+Queued message {position} of {total}, not sent	رسالة منتظرة {position} من {total}، لم تُرسل
+Permissions: {mode}	الصلاحيات: {mode}
+Permissions: {mode}. {description}	الصلاحيات: {mode}. {description}
+Permissions: {label}	الصلاحيات: {label}
+Approve the {kind} command	الموافقة على أمر {kind}
+Allow {server} to run {tool}?	تسمح لـ {server} بتشغيل {tool}؟
+Approval from {title}	موافقة من {title}
+Asks: {question}	يسأل: {question}
+Asks: {question} and {more} more	يسأل: {question} و{more} غيره
+Model: {model}	النموذج: {model}
+Model: {name}	النموذج: {name}
+Branch: {branch}	الفرع: {branch}
+From {branch}	من {branch}
+From {branch} (remote)	من {branch} (البعيد)
+New thread in {project}	محادثة جديدة في {project}
+New thread on {branch}	محادثة جديدة على {branch}
+No threads in {project} yet	لا محادثات في {project} بعد
+No active threads in {project}	لا محادثات نشطة في {project}
+Connecting to {environment}	يتصل بـ {environment}
+Connecting to {provider}	يتصل بـ {provider}
+Connected to {label}	متصل بـ {label}
+Reconnecting to {environment}	يعيد الاتصال بـ {environment}
+Connection failed: {error}	فشل الاتصال: {error}
+Connection failed. Reason: {error}	فشل الاتصال. السبب: {error}
+Failed to connect. Reconnecting... Reason: {error}	فشل الاتصال ويُعاد الآن. السبب: {error}
+Starting {provider}	يبدأ {provider}
+Resuming {provider} session	يستأنف جلسة {provider}
+Starting {provider} MCP servers	يشغّل خوادم MCP لـ {provider}
+Loading {provider} plugins	يحمّل إضافات {provider}
+Loading {provider} rules and skills	يحمّل تعليمات {provider} ومهاراته
+Loading {name}	يحمّل {name}
+Switch to {label}	التبديل إلى {label}
+Switch to {label}?	التبديل إلى {label}؟
+Remove {name}	إزالة {name}
+Remove {label}	إزالة {label}
+Remove {server}	إزالة {server}
+Remove {server}?	إزالة {server}؟
+Add {name}	إضافة {name}
+Added {server}	أُضيف {server}
+Removed {server}	أُزيل {server}
+Saved {server}	حُفظ {server}
+Edit {name}	تعديل {name}
+Edit {label}	تعديل {label}
+Edit {title}	تعديل {title}
+Edit {server}	تعديل {server}
+Rename {name}	إعادة تسمية {name}
+Open {name}	فتح {name}
+Open {title}	فتح {title}
+Open in {app}	فتح في {app}
+Copy {label}	نسخ {label}
+Delete {name}	حذف {name}
+Delete "{title}"?	حذف «{title}»؟
+Delete thread "{title}"?	حذف المحادثة «{title}»؟
+Delete {count} threads?	حذف المحادثة؟ | حذف المحادثتين؟ | حذف {count} محادثات؟ | حذف {count} محادثة؟
+Archive thread "{title}"?	أرشفة المحادثة «{title}»؟
+Close terminal "{label}"?	إغلاق الطرفية «{label}»؟
+Download {label}	تنزيل {label}
+Downloading {name}	ينزّل {name}
+Downloading {percent}%	ينزّل {percent}%
+Downloading model {percent}%	ينزّل النموذج {percent}%
+Sign in to {server}	تسجيل الدخول إلى {server}
+Sign in to {agent}	تسجيل الدخول إلى {agent}
+Sign out of {server}	تسجيل الخروج من {server}
+Signed in to {server}	سُجّل الدخول إلى {server}
+Signed out of {server}	سُجّل الخروج من {server}
+Authenticated as {account}	مسجّل باسم {account}
+Not authenticated · {method}	غير مسجّل · {method}
+Authenticated · {method}	مسجّل · {method}
+Authenticated · {detail}	مسجّل · {detail}
+Enable {name}	تفعيل {name}
+Expand {name}	توسيع {name}
+Collapse {name}	طي {name}
+Expand {label}	توسيع {label}
+Collapse {label}	طي {label}
+Show {count} more	عرض واحد إضافي | عرض اثنين إضافيين | عرض {count} إضافية | عرض {count} إضافيًا
+Show more ({count} left)	عرض المزيد (باقي {count})
+Retry {name}	إعادة {name}
+Commit & push to {branch}	حفظ ورفع إلى {branch}
+Push to {branch}	رفع إلى {branch}
+Commit {sha}	الحفظ {sha}
+Lines {lineStart}–{lineEnd}	السطور {lineStart}–{lineEnd}
+Line {lineStart}	السطر {lineStart}
+Resets {time}	يتجدد {time}
+Resets in {duration} · {time}	يتجدد بعد {duration} · {time}
+Resets {resetsAt}	يتجدد {resetsAt}
+Resets {resetsAt} · {resetsIn}	يتجدد {resetsAt} · {resetsIn}
+In {count} minutes	بعد دقيقة | بعد دقيقتين | بعد {count} دقائق | بعد {count} دقيقة
+In {count} hours	بعد ساعة | بعد ساعتين | بعد {count} ساعات | بعد {count} ساعة
+In {count} days	بعد يوم | بعد يومين | بعد {count} أيام | بعد {count} يومًا
+Menu now: {options}	القائمة الآن: {options}
+Daily at {time}	يوميًا {time}
+Every {minutes} min	كل {minutes} دقيقة
+Last run {when}. {bytes} recovered.	آخر تشغيل {when}، واستُعيد {bytes}.
+Expires {date}	تنتهي {date}
+Expires in {duration}	تنتهي بعد {duration}
+{count} models	نموذج | نموذجان | {count} نماذج | {count} نموذجًا
+{count} clients	جهاز | جهازان | {count} أجهزة | {count} جهازًا
+{count} notices	إشعار | إشعاران | {count} إشعارات | {count} إشعارًا
+{count} items	عنصر | عنصران | {count} عناصر | {count} عنصرًا
+{count} processes	عملية | عمليتان | {count} عمليات | {count} عملية
+{count} files	ملف | ملفان | {count} ملفات | {count} ملفًا
+{count} messages	رسالة | رسالتان | {count} رسائل | {count} رسالة
+{count} threads	محادثة | محادثتان | {count} محادثات | {count} محادثة
+{enabled} of {total} on	{enabled} من {total} مفعّلة
+Navigation entries: {enabled} of {total} on	عناصر التنقل: {enabled} من {total}
+Available. {hint}	متاح. {hint}
+Not available on this server: {hint}	غير متاح على هذا الجهاز: {hint}
+Reply to {title}	رد على {title}
+Replying to {titles}	ترد على {titles}
+Search in {project}	بحث في {project}
+Search {projectName} files	بحث في ملفات {projectName}
+Attach up to {count} files to a message.	أرفق حتى ملف واحد. | أرفق حتى ملفين. | أرفق حتى {count} ملفات. | أرفق حتى {count} ملفًا.
+Large paste attached as {name}	أُرفق النص الطويل باسم {name}

@@ -1,3 +1,4 @@
+import { hasActivityDrawing, NishActivityIcon } from "../nish/ActivityIcon";
 import { isArabic } from "../nish/text";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import { WorkLogButton, WorkLogList, WorkLogRow } from "./WorkLog";
@@ -584,6 +585,7 @@ function LiveActivityRow({
         failed={failed}
         announceFailure={failed}
         active={animated && !shimmer}
+        moving={animated}
       />
       {showShimmer ? (
         <ActivityShimmerOverlay>
@@ -593,6 +595,7 @@ function LiveActivityRow({
             iconNode={iconNode}
             toolIcon={toolIcon}
             highlighted
+            moving
           />
         </ActivityShimmerOverlay>
       ) : null}
@@ -609,6 +612,7 @@ function LiveActivityContent({
   announceFailure = false,
   active = false,
   highlighted = false,
+  moving = false,
 }: {
   label: ReactNode;
   iconName: WorkEntryIconName | undefined;
@@ -618,6 +622,7 @@ function LiveActivityContent({
   announceFailure?: boolean;
   active?: boolean;
   highlighted?: boolean;
+  moving?: boolean;
 }) {
   const gt = useGT();
   const showTrailingFailureMark =
@@ -641,6 +646,8 @@ function LiveActivityContent({
           >
             {iconNode ? (
               <span className={cn("flex", !highlighted && "opacity-70")}>{iconNode}</span>
+            ) : moving && !toolIcon && hasActivityDrawing(iconName) ? (
+              <NishActivityIcon name={iconName} />
             ) : (
               <ToolActivityIconView
                 icon={toolIcon}

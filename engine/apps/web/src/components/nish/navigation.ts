@@ -1,3 +1,10 @@
+/** A chat fills the screen: its composer sits at the bottom, and the side panel and Back lead out. */
+export function isPhoneChat(pathname: string) {
+  const [, section, page] = pathname.split("/");
+  if (section === "threads" || section === "linked") return true;
+  return phoneDestination(pathname) === 0 && !!page && section !== "draft";
+}
+
 /** Map the route that actually committed. Screens outside the four destinations have no pill. */
 export function phoneDestination(pathname: string) {
   const [, section, page] = pathname.split("/");

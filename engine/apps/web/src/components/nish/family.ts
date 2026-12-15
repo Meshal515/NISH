@@ -1,5 +1,24 @@
 import { ProviderDriverKind, type ServerProvider } from "@t3tools/contracts";
 
+import type { ProviderInstanceEntry } from "../../providerInstances";
+
+export const ACCOUNT_COLOURS = [
+  "#ff8a65",
+  "#64b5f6",
+  "#b39ddb",
+  "#81c784",
+  "#ffd54f",
+  "#f06292",
+  "#4dd0e1",
+  "#aed581",
+];
+
+/** The colour a person picked for an account, or one that stays the same for it. Picker and replies agree. */
+export function accountColour(entries: ReadonlyArray<ProviderInstanceEntry>, entry: ProviderInstanceEntry) {
+  const index = entries.findIndex((candidate) => candidate.instanceId === entry.instanceId);
+  return entry.accentColor ?? ACCOUNT_COLOURS[Math.max(0, index) % ACCOUNT_COLOURS.length]!;
+}
+
 export type AccountKind = "claude" | "codex" | "antigravity";
 
 export const FAMILY = {

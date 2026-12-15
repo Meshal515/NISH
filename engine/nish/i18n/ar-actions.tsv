@@ -1,0 +1,115 @@
+# The agent's tools: English "Declined to <this>"	the Arabic name of the act. brand.mjs builds every state from it (جارٍ / تم / تعذّر / رُفض / أُوقف)
+answer pending questions	الرد على الأسئلة المعلّقة
+ask for a secret	طلب قيمة سرّية
+ask to link an environment	طلب ربط جهاز
+cancel a delegated task	إلغاء مهمة مفوّضة
+cancel a queued run	إلغاء تشغيل منتظر
+change an issue's state	تغيير حالة مشكلة
+check linked issues	فحص المشاكل المرتبطة
+check linked pull requests	فحص طلبات الدمج المرتبطة
+choose an option in the preview browser	اختيار من قائمة في المتصفح
+click in the preview browser	الضغط في المتصفح
+clone a repository	استنساخ مستودع
+close a device	إغلاق جهاز
+close a preview tab	إغلاق تبويب المعاينة
+comment on an issue	التعليق على مشكلة
+create T3 threads	إنشاء محادثات
+delegate a child task	تفويض مهمة فرعية
+delete a project	حذف مشروع
+delete a scheduled task	حذف مهمة مجدولة
+discard a pending attachment	تجاهل مرفق معلّق
+drag in the preview browser	السحب في المتصفح
+edit a queued message	تعديل رسالة منتظرة
+evaluate script in the preview browser	تشغيل كود في المتصفح
+file an issue	فتح مشكلة
+forget a linked environment	إزالة جهاز مرتبط
+fork this thread	تفريع المحادثة
+get delegated task status	قراءة حالة المهمة المفوّضة
+get orchestration capabilities	قراءة قدرات المحرك
+get preview browser status	قراءة حالة المتصفح
+get thread worktree status	قراءة حالة نسخة العمل
+hand off thread to a git worktree	نقل المحادثة إلى نسخة عمل
+handle pending questions	معالجة الأسئلة المعلّقة
+hover in the preview browser	التحويم في المتصفح
+interrupt a T3 thread	إيقاف محادثة
+launch a project thread	بدء محادثة في مشروع
+link a pull request	ربط طلب دمج
+link an issue	ربط مشكلة
+link pull requests	ربط طلبات دمج
+link {changeRequest} #{number}	ربط {changeRequest} #{number}
+list MCP servers	عرض خوادم MCP
+list T3 threads	عرض المحادثات
+list issues	عرض المشاكل
+list linked environments	عرض الأجهزة المرتبطة
+list pending questions	عرض الأسئلة المعلّقة
+list preview tabs	عرض تبويبات المعاينة
+list projects	عرض المشاريع
+list queued messages	عرض الرسائل المنتظرة
+list scheduled tasks	عرض المهام المجدولة
+list simulators and emulators	عرض المحاكيات
+list workspace branches	عرض الفروع
+manage queued messages	إدارة الرسائل المنتظرة
+merge thread context	دمج سياق المحادثة
+navigate the preview browser	التنقّل في المتصفح
+open a device in the Device panel	فتح جهاز في لوحة الأجهزة
+open a page in the preview browser	فتح صفحة في المتصفح
+organize a thread	ترتيب محادثة
+prepare an attachment upload	تجهيز رفع مرفق
+press a key in the preview browser	ضغط مفتاح في المتصفح
+preview an HTML page	معاينة صفحة HTML
+read a T3 thread	قراءة محادثة
+read a project	قراءة مشروع
+read a queued message	قراءة رسالة منتظرة
+read a review guide	قراءة دليل مراجعة
+read an issue	قراءة مشكلة
+read environment preferences	قراءة إعدادات الجهاز
+read pending questions	قراءة الأسئلة المعلّقة
+read themes	قراءة الثيمات
+read thread configuration	قراءة إعداد المحادثة
+read thread transfers	قراءة عمليات النقل
+read thread “{title}”	قراءة محادثة «{title}»
+register a project	تسجيل مشروع
+remove an MCP server	إزالة خادم MCP
+render an HTML page	عرض صفحة HTML
+reorder a queued run	إعادة ترتيب المنتظر
+resize the preview browser	تغيير حجم المتصفح
+respond to a preview browser dialog	الرد على نافذة المتصفح
+run a scheduled task	تشغيل مهمة مجدولة
+schedule a task	جدولة مهمة
+scroll the preview browser	التمرير في المتصفح
+search pull requests	البحث في طلبات الدمج
+search thread content	البحث في المحادثات
+send a message	إرسال رسالة
+send attachments	إرسال مرفقات
+send to a T3 thread	الإرسال إلى محادثة
+set preview browser appearance	ضبط مظهر المتصفح
+set the theme	ضبط الثيم
+set up an MCP server	إعداد خادم MCP
+start a T3 thread	بدء محادثة
+start recording the preview browser	بدء تسجيل المتصفح
+steer with a queued message	توجيه الوكيل برسالة منتظرة
+stop a workflow	إيقاف سير عمل
+stop recording the preview browser	إيقاف تسجيل المتصفح
+stop watching a pull request	إيقاف متابعة طلب دمج
+stop watching {changeRequest} #{number}	إيقاف متابعة {changeRequest} #{number}
+take a screenshot of the device	تصوير شاشة الجهاز
+take a snapshot of the preview page	التقاط صفحة المعاينة
+type in the preview browser	الكتابة في المتصفح
+unlink a pull request	فك ربط طلب دمج
+unlink an issue	فك ربط مشكلة
+unlink pull requests by state	فك ربط طلبات الدمج حسب حالتها
+unlink {changeRequest} #{number}	فك ربط {changeRequest} #{number}
+update T3 thread metadata	تحديث بيانات محادثة
+update a project	تحديث مشروع
+update a scheduled task	تحديث مهمة مجدولة
+update background waits	تحديث انتظار الخلفية
+update environment preferences	تحديث إعدادات الجهاز
+upload files to the preview browser	رفع ملفات إلى المتصفح
+use the preview browser	استخدام المتصفح
+use thread model settings	استخدام إعدادات نموذج المحادثة
+use thread transfers	استخدام نقل المحادثات
+wait for a T3 thread	انتظار محادثة
+wait for the preview page	انتظار صفحة المعاينة
+watch a pull request	متابعة طلب دمج
+watch {changeRequest} #{number}	متابعة {changeRequest} #{number}
+write review guides	كتابة أدلة مراجعة

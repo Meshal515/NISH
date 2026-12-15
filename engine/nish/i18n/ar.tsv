@@ -2112,3 +2112,107 @@ Past 24h	آخر ٢٤ ساعة
 7 days	٧ أيام
 30 days	٣٠ يومًا
 90 days	٩٠ يومًا
+Resource monitor	مراقب الموارد
+T3 system footprint	ما يستهلكه NISH
+Live native counters for the server, providers, terminals, desktop processes, and the monitor itself.	عدّادات حيّة للمحرك والوكلاء والطرفيات والمراقب نفسه.
+Sampling on demand	يقيس عند الطلب
+Current CPU	المعالج الآن
+Resident memory	الذاكرة المستخدمة
+Process count	عدد العمليات
+Read throughput	سرعة القراءة
+Write throughput	سرعة الكتابة
+CPU speed limit	حد سرعة المعالج
+Backend + agents	المحرك والوكلاء
+Monitor overhead	استهلاك المراقب
+Host & collection	الجهاز والقياس
+Retry monitor	أعد تشغيل المراقب
+Host state	حالة الجهاز
+Desktop host signals not connected	إشارات جهاز الكمبيوتر غير متصلة
+Collection health	سلامة القياس
+Native process monitor	مراقب العمليات
+Desktop only	للكمبيوتر فقط
+Collection time	وقت القياس
+Process scan	فحص العمليات
+Resource timeline	الموارد عبر الوقت
+CPU average	متوسط المعالج
+I/O reads	القراءة
+I/O writes	الكتابة
+CPU Time	وقت المعالج
+Peak CPU	ذروة المعالج
+Peak Mem	ذروة الذاكرة
+No retained process samples in this window.	لا قياسات محفوظة في هذه الفترة.
+Live process tree	شجرة العمليات الحيّة
+Waiting for the native process monitor.	بانتظار مراقب العمليات.
+Instrumented application I/O	قراءة التطبيق وكتابته
+Logical bytes by operation	البيانات حسب العملية
+Logical Read	المقروء
+Logical Write	المكتوب
+Live Processes	العمليات الحيّة
+Child Processes	العمليات الفرعية
+Server PID	رقم عملية المحرك
+No live descendant processes found.	لا عمليات فرعية تعمل.
+Resource History	سجل الموارد
+Memory	الذاكرة
+Unknown	غير معروف
+Restarts	مرات إعادة التشغيل
+Inaccessible	لا يمكن الوصول إليها
+Processes	العمليات
+Samples	القياسات
+Interval	الفاصل
+Category	النوع
+Process	العملية
+Component	المكوّن
+Operation	العملية
+Read	قراءة
+Write	كتابة
+Desktop	الكمبيوتر
+Search keybindings	ابحث في الاختصارات
+Command Palette: Toggle	لوحة الأوامر: فتح أو إغلاق
+Editor: Open Favorite	المحرر: فتح المفضّل
+File Picker: Toggle	اختيار الملفات: فتح أو إغلاق
+Navigation: Back	التنقل: رجوع
+Navigation: Forward	التنقل: تقدّم
+Project Search: Toggle	بحث المشروع: فتح أو إغلاق
+Right Panel: Close	اللوحة الجانبية: إغلاق
+Right Panel: New	اللوحة الجانبية: جديد
+Right Panel: Toggle	اللوحة الجانبية: فتح أو إغلاق
+Right Panel: Toggle Maximized	اللوحة الجانبية: تكبير
+Sidebar: Toggle	القائمة: فتح أو إغلاق
+Chat: Find	المحادثة: بحث
+Chat: New	المحادثة: جديدة
+Chat: New Local	المحادثة: جديدة في النسخة الحالية
+Chat: New Without Project	المحادثة: جديدة بدون مشروع
+Pull Request: Copy Number	طلب الدمج: نسخ الرقم
+Copy Link: Right Panel or Thread	نسخ رابط اللوحة أو المحادثة
+Queue: Edit Last Queued Message	الانتظار: تعديل آخر رسالة
+Thread: Next	المحادثة: التالية
+Thread: Previous	المحادثة: السابقة
+Thread: Pin	المحادثة: تثبيت
+Passed for today	مضى وقته اليوم
+Indefinitely	بلا موعد
+Copy other	نسخ غير ذلك
+Read files	قراءة الملفات
+Browse host files, search workspaces, and inspect local changes.	تصفّح الملفات والبحث فيها ورؤية التغييرات المحلية.
+Open pull requests in T3 Code	افتح طلبات الدمج داخل NISH
+Reconnecting...	يعيد الاتصال...
+Failed to connect. Reconnecting...	فشل الاتصال، ويُعاد الآن...
+Queued message	رسالة منتظرة
+Could not verify your permissions. Retrying automatically.	تعذّر التحقق من صلاحياتك، ويُعاد تلقائيًا.
+The file could not be loaded. Reconnect and try again.	تعذّر تحميل الملف. أعد الاتصال وجرّب.
+Still connecting	ما زال يتصل
+Could not read settings	تعذّرت قراءة الإعدادات
+Your saved settings could not be loaded.	تعذّر تحميل إعداداتك المحفوظة.
+Running command	يشغّل أمرًا
+Ran command	شغّل أمرًا
+Failed command	فشل الأمر
+Declined command	رُفض الأمر
+Stopped command	أُوقف الأمر
+Searched the web	بحث في الويب
+Context compaction failed	تعذّر اختصار السياق
+Context compaction stopped	أُوقف اختصار السياق
+Thinking	يفكّر
+Interrupt	إيقاف
+Stopping	يتوقف
+Stopping…	يتوقف…
+Stop generation	إيقاف الرد
+Reasoning	التفكير

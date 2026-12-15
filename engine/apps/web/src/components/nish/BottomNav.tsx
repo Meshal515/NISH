@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useSoftwareKeyboardOpen } from "../../hooks/useSoftwareKeyboardOpen";
-import { phoneDestination } from "./navigation";
+import { isPhoneChat, phoneDestination } from "./navigation";
 import { cn } from "../../lib/utils";
 import { NishIcon, type NishIconName } from "./icons";
 import { isArabic, nishDir } from "./text";
@@ -61,7 +61,7 @@ export function NishBottomNav() {
   }, [phone]);
   if (!phone) return null;
   const active = phoneDestination(pathname);
-  const hidden = keyboardOpen || resizedForInput;
+  const hidden = keyboardOpen || resizedForInput || isPhoneChat(pathname);
   return (
     <nav
       data-nish-bottom-nav

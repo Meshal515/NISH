@@ -11,6 +11,7 @@ import type { ChatMessage } from "../../types";
 import { getTriggerDisplayModelName } from "../chat/providerIconUtils";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { TimelineRowCtx } from "../chat/timelineRowContext";
+import { accountColour } from "./family";
 import { useNishPreferences } from "./preferences";
 import { useNishText } from "./text";
 import { TurnDetails } from "./TurnDetails";
@@ -58,8 +59,10 @@ export function TurnHeader({ message }: { message: ChatMessage }) {
             />
           </span>
         ) : null}
-        <bdi data-nish="turn-account">{account}</bdi>
         <bdi data-nish="turn-model">{modelName}</bdi>
+        <bdi data-nish="turn-account" style={entry ? { color: accountColour(entries, entry) } : undefined}>
+          {account}
+        </bdi>
         <ChevronDownIcon aria-hidden data-nish="turn-more" />
       </button>
       {open ? (
