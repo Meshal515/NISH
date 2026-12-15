@@ -31,4 +31,10 @@
     <string name="nish_calm">شاشة هادئة</string>
     <string name="nish_calm_hint">بدون حركات ولا انتقالات ولا تمويه في شاشة المحرك. تتفعّل دائمًا إذا الجوال تحت ضغط.</string>
     <string name="nish_renderer_gave_up">عارض الشاشة توقف أكثر من مرة خلال دقائق، فوقف NISH عن إعادة بنائه. التفاصيل في صحة NISH.</string>
+    <string name="nish_limit_title">حد أندرويد للعمليات</string>
+    <string name="nish_limit_body">الآن %1$d من %2$d. يسمح أندرويد بـ%2$d عملية مساعدة فقط ويُنهي الأقدم، وهو محرك NISH. هذا هو السبب المعتاد لانقطاع المحادثة فجأة. يبقى NISH الآن تحت الحد بنفسه. لرفع الحد افتح خيارات المطورين وشغّل «تعطيل قيود العمليات الفرعية».</string>
+    <string name="nish_limit_off">متوقف: لا يحد أندرويد عمليات NISH.</string>
+    <string name="nish_limit_open">افتح خيارات المطورين</string>
+    <string name="nish_limit_unlock">اضغط رقم الإصدار 7 مرات في معلومات البرنامج، ثم ارجع هنا.</string>
+    <string name="nish_limit_note">اقترب NISH من حد أندرويد للعمليات</string>
 </resources>

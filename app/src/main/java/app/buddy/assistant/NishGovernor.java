@@ -32,11 +32,13 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * - Elevated: the screen drops its animations and blur (listeners).
  * - Warning: no new work starts (adding an account, restarting the engine by itself).
  * - Critical: daemons that only cache (Gradle, Kotlin) and retry loops are ended; the user is told.
+ * - Near Android's limit for child processes, at any level: what nothing owns, caches and test browsers are ended
+ *   before Android ends the engine (NishPolicy.shed).
  * - Emergency, two looks in a row: everything NISH runs is stopped, gently first, and stays stopped until the user
  *   starts it again.
  * It only acts on NISH's own processes: Android gives an app no say over anything else, and none is claimed.
  *
- * It looks every 10 s while the engine runs and the screen is on, every 30 s with the screen off, and not at all
+ * It looks every 10 s (every second or two near the limit for child processes) while the engine runs and the screen is on, every 30 s with the screen off, and not at all
  * when nothing of NISH runs and no NISH screen is open; Android's own calls (memory trims, thermal changes) make it
  * look at once.
  */
@@ -63,6 +65,7 @@ final class NishGovernor {
     private final long clockTick;
     private volatile NishPolicy.Level level = NishPolicy.Level.NORMAL;
     private volatile NishPolicy.Sample last;
+    private volatile int peak;
     private volatile List<NishProcs.Info> lastProcs;
     private volatile int trim;
     private volatile long trimAt, busyAt;
@@ -146,6 +149,18 @@ final class NishGovernor {
         s.processes = (int) t[0];
         s.zombies = (int) t[1];
         s.treeRssKb = t[2];
+        s.childLimit = childLimit(app);
+        peak = Math.max(peak, s.processes);
+        if (s.childLimit > 0 && s.processes >= NishPolicy.SHED_AT) {
+            int n = NishProcs.shed(procs, NishPolicy.SHED_TO);
+            NishSafety.log(app, s.processes + " processes, Android allows " + s.childLimit + ": ended " + n);
+            if (n > 0) {
+                procs = NishProcs.scan();
+                t = NishProcs.totals(procs);
+                s.processes = (int) t[0];
+                s.treeRssKb = t[2];
+            }
+        }
         cpu(t[3]);
         PowerManager pm = app.getSystemService(PowerManager.class);
         try {
@@ -208,10 +223,33 @@ final class NishGovernor {
         }
     }
 
+    /**
+     * How many child processes Android lets live, or 0 where it does not count them: before Android 12, and where the
+     * owner turned the limit off (Developer options, "Disable child process restrictions").
+     */
+    static int childLimit(Context c) {
+        if (android.os.Build.VERSION.SDK_INT < 31) return 0;
+        try {
+            String v = android.provider.Settings.Global.getString(c.getContentResolver(), "settings_enable_monitor_phantom_procs");
+            if ("false".equals(v) || "0".equals(v)) return 0;
+        } catch (RuntimeException hidden) { // Android does not let apps read it: assume the limit holds
+        }
+        return NishPolicy.CHILD_LIMIT;
+    }
+
+    /** The most processes seen since the last call: what the log says when the engine was killed. */
+    int takePeak() {
+        int p = peak;
+        peak = 0;
+        return p;
+    }
+
     private void next(NishPolicy.Sample s) {
         boolean engine = NishEngineService.alive;
         if (!engine && listeners.isEmpty() && s.processes == 0) return; // nothing to look after until kicked
         long delay = engine ? (app.getSystemService(PowerManager.class).isInteractive() ? 10_000 : 30_000) : 15_000;
+        if (s.childLimit > 0 && s.processes >= s.childLimit - 8) delay = 1000;
+        else if (s.childLimit > 0 && s.processes >= s.childLimit - 14) delay = 2500;
         scheduled = true;
         handler.postDelayed(this::sample, delay);
     }
@@ -248,6 +286,7 @@ final class NishGovernor {
         PendingIntent open = PendingIntent.getActivity(app, 7, new Intent(app, NishHealthActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE);
         String title = app.getString(NishSafety.stoppedBy(app) != null ? R.string.nish_health_stopped_note
+                : s.childLimit > 0 && s.processes >= s.childLimit - 4 ? R.string.nish_limit_note
                 : R.string.nish_health_pressure_note);
         Notification n = new Notification.Builder(app, CHANNEL)
                 .setSmallIcon(R.drawable.ic_nish_mark)
@@ -277,7 +316,8 @@ final class NishGovernor {
         b.append("memory: ").append(s.availMem >> 20).append(" MB free of ").append(s.totalMem >> 20)
                 .append(" MB, Android's low mark ").append(s.threshold >> 20).append(" MB").append(s.lowMemory ? ", LOW" : "")
                 .append(s.psiSome >= 0 ? ", pressure " + s.psiSome + "% / " + s.psiFull + "%" : "").append('\n');
-        b.append("NISH Linux: ").append(s.processes).append(" processes, ").append(s.zombies).append(" zombies, ")
+        b.append("NISH Linux: ").append(s.processes).append(s.childLimit > 0 ? " of " + s.childLimit : "")
+                .append(" processes, ").append(s.zombies).append(" zombies, ")
                 .append(s.treeRssKb / 1024).append(" MB resident, ").append(busy() ? "busy" : "idle").append('\n');
         b.append("engine service: ").append(NishEngineService.alive ? "on" : "off").append(", wake lock: ")
                 .append(NishEngineService.cpuHeld() ? "held" : "not held").append('\n');

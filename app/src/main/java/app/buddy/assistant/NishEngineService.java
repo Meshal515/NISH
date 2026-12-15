@@ -35,6 +35,8 @@ import java.nio.file.Files;
  *   after 5 such ends within 10 minutes not at all, until the user starts it (NishPolicy).
  * - An engine left over from an earlier process of NISH's is ended and replaced by one this service owns, instead of
  *   being watched from afar.
+ * - Before an engine starts, whatever a killed one left running is ended: leftovers count towards Android's limit for
+ *   child processes, so without this every kill brings the next one closer.
  * - The CPU is kept awake (wake lock) only while NISH's processes are actually working, as the governor measures it,
  *   and for at most 10 minutes per renewal; an idle engine lets the phone sleep.
  * - It does not start in safe mode or after an emergency stop (NishSafety), nor while the governor says Warning or
@@ -174,6 +176,8 @@ public final class NishEngineService extends Service {
                     NishSafety.log(this, "another engine holds the port and is not NISH's to end: stopping");
                     break;
                 }
+                int left = NishProcs.endOrphans(2000);
+                if (left > 0) NishSafety.log(this, "ended " + left + " processes an earlier engine left running");
                 Nish.writeFiles(this);
                 Mirrors.apply(this);
                 Process p = Linux.builder(this, "/bin/sh", "/root/.nish/bin/engine.sh").start();
@@ -198,8 +202,11 @@ public final class NishEngineService extends Service {
                 }
                 int code = p.waitFor();
                 if (stopping) break;
-                NishSafety.log(this, "engine ended by itself with " + code + " after "
-                        + (SystemClock.elapsedRealtime() - began) / 1000 + " s");
+                int most = NishGovernor.get(this).takePeak(), limit = NishGovernor.childLimit(this);
+                boolean killed = code == 137 || code == 9;
+                NishSafety.log(this, (killed ? "engine was killed (" : "engine ended by itself with (") + code + ") after "
+                        + (SystemClock.elapsedRealtime() - began) / 1000 + " s; at most " + most + " processes ran"
+                        + (killed && limit > 0 && most >= limit - 8 ? ": Android's limit of " + limit + " child processes" : ""));
             } catch (InterruptedException e) {
                 break;
             } catch (Exception e) {
@@ -217,11 +224,7 @@ public final class NishEngineService extends Service {
                 prefs.edit().putBoolean("engine_off", true).putBoolean("engine_gave_up", true).apply();
                 break;
             }
-            if (!NishGovernor.get(this).allowNewWork()) {
-                NishSafety.log(this, "engine not restarted: the phone is under pressure ("
-                        + NishGovernor.get(this).level() + ")");
-                break;
-            }
+            if (!waitForRoom()) break;
             long wait = NishPolicy.restartDelayMs(NishPolicy.within(failures, now, NishPolicy.ENGINE_WINDOW_MS));
             try {
                 Thread.sleep(wait);
@@ -230,6 +233,26 @@ public final class NishEngineService extends Service {
             }
         }
         if (!stopping) stopSelf();
+    }
+
+    /**
+     * The phone is under pressure: wait for it to pass, at most 10 minutes. Giving up at once left NISH without an
+     * engine until the user opened it, after a pressure that lasted seconds. False: stop.
+     */
+    private boolean waitForRoom() {
+        NishGovernor g = NishGovernor.get(this);
+        if (g.allowNewWork()) return true;
+        NishSafety.log(this, "engine waits: the phone is under pressure (" + g.level() + ")");
+        for (int i = 0; i < 120 && !stopping; i++) {
+            try {
+                Thread.sleep(5000);
+            } catch (InterruptedException e) {
+                return false;
+            }
+            if (g.allowNewWork()) return true;
+        }
+        if (!stopping) NishSafety.log(this, "engine not restarted: the pressure did not pass (" + g.level() + ")");
+        return false;
     }
 
     /**

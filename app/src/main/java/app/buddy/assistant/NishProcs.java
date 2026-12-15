@@ -121,6 +121,43 @@ final class NishProcs {
         return out;
     }
 
+    private static List<NishPolicy.Proc> plain(List<Info> all) {
+        List<NishPolicy.Proc> out = new ArrayList<>();
+        for (Info i : all) out.add(new NishPolicy.Proc(i.pid, i.ppid, i.state, i.cmd));
+        return out;
+    }
+
+    /**
+     * Ends what no engine or screen of NISH's owns any more (see NishPolicy.orphans), gently first. Called before an
+     * engine starts: whatever the last one ran ended with it, or should have. Returns how many there were.
+     */
+    static int endOrphans(long graceMs) {
+        List<Integer> left = NishPolicy.orphans(plain(scan()), android.os.Process.myPid());
+        end(left, graceMs);
+        return left.size();
+    }
+
+    /** Makes room below Android's limit for child processes (see NishPolicy.shed). Returns how many were ended. */
+    static int shed(List<Info> all, int target) {
+        List<Integer> chosen = NishPolicy.shed(plain(all), android.os.Process.myPid(), target);
+        end(chosen, 800);
+        return chosen.size();
+    }
+
+    private static void end(List<Integer> pids, long graceMs) {
+        for (int pid : pids) signal(pid, 15);
+        long until = System.currentTimeMillis() + graceMs;
+        while (System.currentTimeMillis() < until && anyAlive(pids)) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        for (int pid : pids) if (new File("/proc/" + pid).exists()) signal(pid, 9);
+    }
+
     /** Totals for the governor: [processes, zombies, resident KB, CPU ticks]. */
     static long[] totals(List<Info> all) {
         long rss = 0, cpu = 0, zombies = 0;

@@ -44,6 +44,7 @@ public class StabilityTest {
         parsing();
         tree();
         orphans();
+        childLimit();
         commands();
         System.out.println(passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
@@ -238,6 +239,48 @@ public class StabilityTest {
         Thread.sleep(300);
         check(found.isEmpty() || !new File("/proc/" + found.get(0) + "/cmdline").exists()
                 || readOrEmpty(new File("/proc/" + found.get(0) + "/cmdline")).isEmpty(), "and it can be ended");
+    }
+
+    private static NishPolicy.Proc proc(int pid, int ppid, String cmd) {
+        return new NishPolicy.Proc(pid, ppid, 'S', cmd);
+    }
+
+    /** Android ends the oldest child process above 32, and the oldest is the engine (2026-12-15: four times). */
+    private static void childLimit() {
+        NishPolicy.Sample s = healthy();
+        s.processes = 26;
+        check(NishPolicy.level(s) == NishPolicy.Level.NORMAL, "without a limit 26 processes are nothing");
+        s.childLimit = 32;
+        check(NishPolicy.level(s) == NishPolicy.Level.WARNING, "26 of 32: no new work");
+        s.processes = 28;
+        check(NishPolicy.level(s) == NishPolicy.Level.CRITICAL, "28 of 32 is Critical");
+        s.processes = 20;
+        check(NishPolicy.level(s) == NishPolicy.Level.NORMAL, "two agents (20) are Normal");
+
+        int me = 100;
+        List<NishPolicy.Proc> all = new ArrayList<>();
+        all.add(proc(200, me, "libproot.so -0 -r /data"));
+        all.add(proc(201, 200, "node /root/nish-engine/dist/bin.mjs serve"));
+        all.add(proc(202, 201, "node --input-type=module"));
+        all.add(proc(203, 202, "/root/.local/bin/claude --output-format stream-json"));
+        all.add(proc(204, 203, "bash -c npm test"));
+        check(NishPolicy.orphans(all, me).isEmpty(), "a living engine has no orphans");
+        check(NishPolicy.shed(all, me, 1).isEmpty(), "the engine, its agents and their commands are never chosen");
+
+        all.add(proc(300, 1, "bash /tmp/lbuild.sh"));
+        all.add(proc(301, 300, "node vp build"));
+        check(NishPolicy.orphans(all, me).equals(java.util.Arrays.asList(300, 301)), "what a killed engine left is found, children too");
+
+        all.add(proc(400, 204, "/usr/lib/chromium/chromium --headless"));
+        for (int i = 1; i <= 8; i++) all.add(proc(400 + i, 400, "/usr/lib/chromium/chromium --type=renderer"));
+        all.add(proc(500, 204, "java -cp gradle GradleDaemon 9.1"));
+        List<Integer> few = NishPolicy.shed(all, me, all.size() - 2);
+        check(few.equals(java.util.Arrays.asList(300, 301)), "orphans go first, and only as many as needed: " + few);
+        List<Integer> more = NishPolicy.shed(all, me, all.size() - 3);
+        check(more.contains(500) && !more.contains(400), "then caches: " + more);
+        List<Integer> most = NishPolicy.shed(all, me, 5);
+        check(most.contains(400) && most.contains(408) && !most.contains(201) && !most.contains(203) && !most.contains(204),
+                "then a whole test browser, never the agent that opened it: " + most);
     }
 
     private static String readOrEmpty(File f) {

@@ -31,4 +31,10 @@
     <string name="nish_calm">Calm screen</string>
     <string name="nish_calm_hint">No animations, transitions or blur on the engine\'s screen. Always on while the phone is under pressure.</string>
     <string name="nish_renderer_gave_up">The screen\'s renderer stopped several times in a few minutes, so NISH stopped rebuilding it. NISH Health shows the details.</string>
+    <string name="nish_limit_title">Android\'s limit on processes</string>
+    <string name="nish_limit_body">Now %1$d of %2$d. Android lets only %2$d helper processes live and ends the oldest, which is NISH\'s engine: that is the usual reason a chat suddenly disconnects. NISH now stays below it by itself. To lift the limit, open Developer options and turn on “Disable child process restrictions”.</string>
+    <string name="nish_limit_off">Off: Android does not limit NISH\'s processes.</string>
+    <string name="nish_limit_open">Open Developer options</string>
+    <string name="nish_limit_unlock">Tap the build number 7 times in Software information first, then come back.</string>
+    <string name="nish_limit_note">NISH is close to Android\'s limit on processes</string>
 </resources>

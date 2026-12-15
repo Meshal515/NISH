@@ -119,6 +119,14 @@ public final class NishHealthActivity extends Activity implements NishGovernor.L
         row(getString(R.string.nish_calm), getString(R.string.nish_calm_hint), calm(this),
                 on -> Nish.prefs(this).edit().putBoolean("calm", on).apply());
 
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            section(R.string.nish_limit_title);
+            int limit = NishGovernor.childLimit(this);
+            page.addView(text(limit == 0 ? getString(R.string.nish_limit_off)
+                    : getString(R.string.nish_limit_body, NishProcs.scan().size(), limit), 13, NishActivity.MUTED));
+            if (limit > 0) page.addView(button(getString(R.string.nish_limit_open), v -> developerOptions()));
+        }
+
         section(R.string.nish_health_now);
         state = mono();
         page.addView(state, spaced());
@@ -136,6 +144,16 @@ public final class NishHealthActivity extends Activity implements NishGovernor.L
         state.setText(NishGovernor.get(this).describe());
         String tail = NishSafety.tail(this, 6000);
         log.setText(tail.isEmpty() ? getString(R.string.nish_health_log_empty) : tail);
+    }
+
+    /** Android's own switch for its limit on child processes; the owner sets it, NISH only opens the page. */
+    private void developerOptions() {
+        try {
+            startActivity(new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
+        } catch (android.content.ActivityNotFoundException e) { // hidden until it is unlocked
+            Toast.makeText(this, R.string.nish_limit_unlock, Toast.LENGTH_LONG).show();
+            startActivity(new android.content.Intent(android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS));
+        }
     }
 
     private void confirmStop() {

@@ -33,6 +33,8 @@ final class NishPolicy {
         /** Everything NISH runs: resident memory of its Linux processes, how many there are, zombies among them. */
         long treeRssKb;
         int processes, zombies;
+        /** How many child processes Android lets live ({@link #CHILD_LIMIT}); 0 where it does not count them. */
+        int childLimit;
         /** PowerManager.THERMAL_STATUS_*; -1 unknown. Headroom: 1.0 means the phone is about to throttle. */
         int thermal = -1;
         float headroom = Float.NaN;
@@ -86,9 +88,15 @@ final class NishPolicy {
             }
         }
         Level c = s.processes > 160 ? Level.CRITICAL : s.processes > 80 || s.zombies > 20 ? Level.WARNING : Level.NORMAL;
+        if (s.childLimit > 0) {
+            Level a = s.processes >= s.childLimit - 4 ? Level.CRITICAL : s.processes >= s.childLimit - 8 ? Level.WARNING
+                    : Level.NORMAL;
+            if (a.compareTo(c) > 0) c = a;
+        }
         if (c.compareTo(l) > 0) {
             l = c;
-            why = s.processes + " Linux processes (" + s.zombies + " zombies)";
+            why = s.processes + " Linux processes (" + s.zombies + " zombies)"
+                    + (s.childLimit > 0 ? ", Android ends the oldest above " + s.childLimit : "");
         }
         if (s.thermal >= 0) {
             Level h = s.thermal >= 4 ? Level.EMERGENCY : s.thermal == 3 ? Level.CRITICAL : s.thermal == 2 ? Level.WARNING
@@ -221,6 +229,78 @@ final class NishPolicy {
     }
 
     // ------------------------------------------------------------------ processes
+
+    /**
+     * Android 12 and later keep at most this many child processes of all apps together and end the rest, the ones
+     * known longest first: in NISH that is the engine, which every agent, tool and build starts after. (Android's
+     * ActivityManager, max_phantom_processes.)
+     */
+    static final int CHILD_LIMIT = 32;
+    /** From here on something is ended, down to {@link #SHED_TO}: a burst of processes comes faster than a look. */
+    static final int SHED_AT = CHILD_LIMIT - 5, SHED_TO = CHILD_LIMIT - 9;
+
+    /** One process, for the rules below. */
+    static final class Proc {
+        final int pid, ppid;
+        final char state;
+        final String cmd;
+
+        Proc(int pid, int ppid, char state, String cmd) {
+            this.pid = pid;
+            this.ppid = ppid;
+            this.state = state;
+            this.cmd = cmd == null ? "" : cmd;
+        }
+    }
+
+    /**
+     * Processes that no longer hang below the app (me): what an engine that was killed left running. Nothing of
+     * NISH's owns them, and they count towards Android's limit, so each kill made the next one come sooner.
+     */
+    static List<Integer> orphans(List<Proc> all, int me) {
+        Map<Integer, Integer> parent = new java.util.HashMap<>();
+        for (Proc p : all) parent.put(p.pid, p.ppid);
+        List<Integer> out = new ArrayList<>();
+        for (Proc p : all) {
+            if (p.pid == me) continue;
+            int up = p.ppid;
+            boolean ours = false;
+            for (int hops = 0; up > 1 && hops < 64; hops++) {
+                if (up == me) {
+                    ours = true;
+                    break;
+                }
+                Integer next = parent.get(up);
+                if (next == null) break;
+                up = next;
+            }
+            if (!ours) out.add(p.pid);
+        }
+        return out;
+    }
+
+    private static final Pattern DAEMON = Pattern.compile("GradleDaemon|KotlinCompileDaemon|claude-install\\.sh");
+    private static final Pattern BROWSER = Pattern.compile("(?:^|/)(?:chromium|chromium-browser|chrome|headless_shell)(?:\\s|$)");
+
+    /**
+     * What to end so that Android does not end the engine: first what nothing owns, then daemons that only cache, then
+     * whole test browsers (never one of a browser's parts). Agents, the engine and their connections are never in the
+     * list; when that is not enough the user is told instead.
+     */
+    static List<Integer> shed(List<Proc> all, int me, int target) {
+        java.util.LinkedHashSet<Integer> out = new java.util.LinkedHashSet<>(orphans(all, me));
+        Map<Integer, Integer> parent = new java.util.HashMap<>();
+        for (Proc p : all) parent.put(p.pid, p.ppid);
+        for (Pattern kind : new Pattern[]{DAEMON, BROWSER}) {
+            for (Proc p : all) {
+                if (all.size() - out.size() <= target) return new ArrayList<>(out);
+                if (out.contains(p.pid) || p.cmd.contains("--type=") || !kind.matcher(p.cmd).find()) continue;
+                out.add(p.pid);
+                out.addAll(descendants(parent, p.pid));
+            }
+        }
+        return new ArrayList<>(out);
+    }
 
     /** One line of /proc/<pid>/stat. */
     static final class Stat {
