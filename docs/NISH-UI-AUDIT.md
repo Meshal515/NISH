@@ -75,10 +75,14 @@ button's position frame by frame. A phone, a real account and a real microphone 
 | C06 | Usage in the sheet | `nish/ModelSheet.tsx` | 100% left when nothing was known | Each window by name, age of the reading, "unavailable" | Code | Real accounts |
 | C07 | Permissions | `chat/ComposerFooterControls.tsx` | Hidden inside the model sheet | Own button and list with name, meaning and current mark | Walk | |
 | C08 | Panels from the chat | `RightPanelSheet.tsx`, `RightPanelTabs.tsx`, `FilePreviewPanel.tsx` | Narrow drawer without a way back | Full width, back button, tree or file | Waiting for the next walk | |
-| C09 | Terminal | `ThreadTerminalDrawer.tsx`, `nish/PhoneTerminal.tsx` | A strip under the composer with tiny icons | Full screen, its own bar, a row of keys phones lack, Android's back closes it | Waiting for the next walk | Typing on a phone |
-| C10 | Chat details | `ThreadDetailsCard.tsx`, `nish.css` | Small floating card, English | A sheet from the bottom, 44 px rows | Waiting for the next walk | |
-| C11 | Text | `nish/i18n/*.tsv` | About 5,500 texts had no Arabic | 2,300 more texts, sentences with variables and plurals | Build | Rare provider and relay errors, desktop only screens |
-| C12 | Digits and dates | `nishDigits.ts` | Arabic-Indic digits and Hijri dates in places | 0-9 and Gregorian everywhere | Waiting for the next walk | |
+| C09 | Terminal | `ThreadTerminalDrawer.tsx`, `nish/PhoneTerminal.tsx`, `ghostty/surface.ts` | A strip under the composer; in Arabic its text was drawn off the screen, so it looked empty | Full screen, its own bar, a row of keys phones lack, Android's back closes it; text drawn from the left | Walk: `ls` typed and its output read | Typing on a phone |
+| C10 | Chat details | `ThreadDetailsCard.tsx`, `nish.css` | Small floating card, English | A sheet from the bottom, 44 px rows | Walk | Last English words: fixed, waiting for a picture |
+| C11 | Text | `nish/i18n/*.tsv`, `brand.mjs` | About 5,500 texts had no Arabic; the first scan missed 2,600 of them | Nearly all in Arabic, sentences with variables, plurals and tags in Arabic order | Build | Desktop only capture, relay internals, search keywords |
+| C12 | Digits and dates | `nishDigits.ts` | Arabic-Indic digits where the code named Arabic | 0-9 and Gregorian everywhere | Script | A picture |
+| C13 | Keyboard | `nish/keyboardMotion.ts`, `NishActivity.java` | The page was cut before the keyboard rose, so the composer jumped | Composer, end of the chat and jump button travel with the keyboard; the bottom bar leaves in the same frame | Measured frame by frame in a browser | Android side on a phone |
+| C14 | Mic and Send | `nish.css` | The mic moved when the first letter was typed | Send keeps the corner, dim while empty; the mic stays beside it | Code | Measure again |
+| C15 | Files | `pierre-tree-theme.ts`, `FileBrowserPanel.tsx` | `html.index`, 24 px rows, arrows the wrong way | Names in their own order, 44 px rows, arrows follow the reading side | Code | A picture |
+| C16 | Opening a chat | `rightPanelStore.ts` | A panel left open covered the chat after a restart | The chat shows first on a phone | Code | A picture |
 | S01 | Git inside the app | `Linux.java` | Checkpoints could leave a repository with unreadable objects (hard links become symlinks to deleted files) | Git renames into place | Found and repaired on this repository | The setting inside a built app |
 
 ## Web routes
