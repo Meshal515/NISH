@@ -8,6 +8,7 @@ import type {
 } from "@t3tools/contracts";
 import { canonicalJsonDigest } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
+import { applyDrawing } from "./drawing.ts";
 import { CanvasConflict, liveLease, normalizeTarget, validate } from "./invariants.ts";
 
 function put<T>(rows: readonly T[], value: T, key: keyof T) {
@@ -172,6 +173,13 @@ export const decide = Effect.fn("Canvas.decide")(function* (
   let type: ProjectEvent["type"] = change.type;
   const affectedIds: string[] = [];
   switch (change.type) {
+    case "drawing": {
+      if (!user) return yield* denied;
+      const update = applyDrawing(state, change, actor.userId, now, affectedIds);
+      if ("_tag" in update) return yield* update;
+      state = update;
+      break;
+    }
     case "metadata":
       if (!user) return yield* denied;
       state = { ...state, project: { ...project, title: change.title, pinned: change.pinned } };

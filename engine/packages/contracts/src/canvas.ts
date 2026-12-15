@@ -413,8 +413,21 @@ export const CanvasMessage = Schema.Struct({
 });
 export type CanvasMessage = typeof CanvasMessage.Type;
 
+const caption = Schema.Struct({
+  refId: Id,
+  content: Schema.String.check(Schema.isMaxLength(100000)),
+});
+export const CanvasDrawing = Schema.Struct({
+  type: Schema.Literal("drawing"),
+  nodes: Schema.Array(CanvasNode),
+  edges: Schema.Array(CanvasEdge),
+  texts: Schema.Array(caption),
+});
+export type CanvasDrawing = typeof CanvasDrawing.Type;
+
 export const CanvasSnapshot = Schema.Struct({
   schemaVersion: Schema.Literal(2),
+  texts: Schema.optionalKey(Schema.Array(caption)),
   decisions: DecisionLog,
   evidence: Schema.Array(EvidenceRecord),
   vaultRefs: Schema.Array(CanvasVaultRef),
@@ -443,6 +456,7 @@ const metadata = Schema.Struct({
 });
 const change = Schema.Union([
   metadata,
+  CanvasDrawing,
   Schema.Struct({
     type: Schema.Literal("activity"),
     ...owned,
@@ -526,7 +540,12 @@ export const CanvasRequest = Schema.Union([
   Schema.Struct({ type: Schema.Literal("list") }),
   Schema.Struct({ ...location, type: Schema.Literal("open") }),
   Schema.Struct({ ...location, ...revision, type: Schema.Literal("create"), title: Id }),
-  Schema.Struct({ ...location, ...revision, type: Schema.Literal("edit"), change: metadata }),
+  Schema.Struct({
+    ...location,
+    ...revision,
+    type: Schema.Literal("edit"),
+    change: Schema.Union([metadata, CanvasDrawing]),
+  }),
   Schema.Struct({
     ...location,
     ...revision,

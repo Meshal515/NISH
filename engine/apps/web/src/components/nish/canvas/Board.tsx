@@ -1,0 +1,603 @@
+/* oxlint-disable shadcn/no-unknown-classes -- Scoped workspace styles live in canvas.css. */
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type PointerEvent as Pointer,
+  type ReactNode,
+} from "react";
+import {
+  ArrowLeft,
+  ArrowUpLeft,
+  CheckSquare,
+  Focus,
+  GripHorizontal,
+  LayoutGrid,
+  Maximize,
+  Minus,
+  MousePointer2,
+  Plus,
+  Redo2,
+  Scan,
+  StickyNote,
+  Trash2,
+  Undo2,
+} from "lucide-react";
+import type {
+  CanvasDrawing,
+  CanvasNode,
+  CanvasResult,
+  CanvasRequest,
+  EnvironmentId,
+} from "@t3tools/contracts";
+import { SidebarInset } from "../../ui/sidebar";
+import { nishDir } from "../text";
+import { uid, tr, useCanvas } from "./client";
+import {
+  arrange,
+  distance,
+  fit,
+  midpoint,
+  position,
+  scale,
+  world,
+  type Camera,
+  type Point,
+} from "./geometry";
+
+type Open = Extract<CanvasResult, { type: "open" }>;
+type Edit = Extract<CanvasRequest, { type: "edit" }>["change"];
+type Drag = {
+  start: Point;
+  camera: Camera;
+  nodes: readonly CanvasNode[];
+  ids: readonly string[];
+  resize?: boolean;
+  pinch?: number;
+  timer?: number;
+};
+export function Tool({
+  name,
+  click,
+  children,
+  disabled = false,
+  active = false,
+}: {
+  name: string;
+  click: () => void;
+  children: ReactNode;
+  disabled?: boolean;
+  active?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={name}
+      disabled={disabled}
+      data-active={active}
+      onClick={click}
+      className="nc-action"
+    >
+      {children}
+    </button>
+  );
+}
+const note = tr("ملاحظة", "Note"),
+  task = tr("مهمة", "Task");
+export function Board({
+  initial,
+  environmentId,
+  deviceId,
+  exit,
+}: {
+  initial: Open;
+  environmentId: EnvironmentId;
+  deviceId: string;
+  exit: () => void;
+}) {
+  const call = useCanvas(environmentId);
+  const [record, setRecord] = useState(initial.workspace);
+  const { project } = record;
+  const projectId = project.projectId;
+  const locked = ["Completed", "Archived"].includes(project.state);
+  const [drawing, setDrawing] = useState<CanvasDrawing>({
+    type: "drawing",
+    nodes: record.nodes,
+    edges: record.edges,
+    texts: record.texts ?? [],
+  });
+  const { nodes, texts } = drawing;
+  const [camera, setCamera] = useState(initial.view?.camera ?? { x: 0, y: 0, zoom: 1 });
+  const [selected, select] = useState<readonly string[]>(
+    initial.view?.selectedNodeIds.filter((id) => nodes.some((n) => n.nodeId === id)) ?? [],
+  );
+  const [multi, setMulti] = useState(false);
+  const [menu, showMenu] = useState<Point | null>(null);
+  const [editing, setEditing] = useState("");
+  const [problem, setProblem] = useState(false);
+  const [past, history] = useState<CanvasDrawing[]>([]);
+  const [future, redo] = useState<CanvasDrawing[]>([]);
+  const [previous, remember] = useState<Camera>();
+  const viewport = useRef<HTMLDivElement>(null);
+  const drag = useRef<Drag | null>(null);
+  const points = useRef(new Map<number, Point>());
+  const version = useRef(record.version);
+  const viewVersion = useRef(initial.view?.version ?? 0);
+  const failed = useRef(false);
+  const pending = useRef(Promise.resolve());
+  const latest = useRef(drawing);
+  const [preview, setPreview] = useState<readonly CanvasNode[]>();
+  const savedView = useRef<number | undefined>(undefined);
+  const view = useRef({ camera, selectedNodeIds: selected });
+  function flush() {
+    window.clearTimeout(savedView.current);
+    savedView.current = undefined;
+    const current = view.current;
+    pending.current = pending.current.then(async () => {
+      const r = await call({
+        type: "view",
+        projectId,
+        deviceId,
+        version: viewVersion.current,
+        idempotencyKey: uid(),
+        ...current,
+      });
+      if (r?.type === "view") viewVersion.current = r.version;
+      else setProblem(true);
+    });
+  }
+  function saveView(c: Camera, ids: readonly string[]) {
+    view.current = { camera: c, selectedNodeIds: ids };
+    window.clearTimeout(savedView.current);
+    savedView.current = window.setTimeout(flush, 300);
+  }
+  const flushOnExit = useEffectEvent(() => {
+    if (savedView.current !== undefined) flush();
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- flush the last camera change on route exit
+  useEffect(() => {
+    const leave = () => {
+      flushOnExit();
+    };
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, []);
+  function save(change: Edit) {
+    const key = uid();
+    pending.current = pending.current.then(async () => {
+      if (failed.current) return;
+      const r = await call({
+        type: "edit",
+        change,
+        projectId,
+        deviceId,
+        idempotencyKey: key,
+        version: version.current,
+      });
+      if (r?.type !== "open") {
+        failed.current = true;
+        setProblem(true);
+        return;
+      }
+      version.current = r.workspace.version;
+      setRecord(r.workspace);
+    });
+  }
+  function apply(next: CanvasDrawing, track = true) {
+    if (locked || failed.current) return;
+    if (track) {
+      const before = latest.current;
+      history((h) => [...h.slice(-59), before]);
+      redo([]);
+    }
+    latest.current = next;
+    setDrawing(next);
+    save(next);
+  }
+  function undo(back: boolean) {
+    const next = (back ? past : future).at(-1);
+    if (!next) return;
+    (back ? history : redo)((a) => a.slice(0, -1));
+    (back ? redo : history)((a) => [...a, drawing]);
+    apply(next, false);
+    select([]);
+    saveView(camera, []);
+  }
+  function focus(group: readonly CanvasNode[], ids = selected) {
+    const el = viewport.current;
+    if (!el) return;
+    const c = fit(group, el.clientWidth, el.clientHeight);
+    remember(camera);
+    setCamera(c);
+    saveView(c, ids);
+  }
+  function center() {
+    const el = viewport.current;
+    return { x: (el?.clientWidth ?? 360) / 2, y: (el?.clientHeight ?? 480) / 2 };
+  }
+  function zoom(ratio: number, p = center()) {
+    const c = scale(camera, p, ratio);
+    setCamera(c);
+    saveView(c, selected);
+  }
+  function choose(ids: readonly string[]) {
+    select(ids);
+    saveView(camera, ids);
+  }
+  function add(type: "note" | "task") {
+    const node = {
+      nodeId: uid(),
+      refId: uid(),
+      type,
+      width: 244,
+      height: 156,
+      ...position(nodes, world(camera, menu ?? center())),
+    };
+    const next = { ...drawing, nodes: [...nodes, node] };
+    apply(next);
+    showMenu(null);
+    choose([node.nodeId]);
+    setEditing(node.nodeId);
+    const el = viewport.current;
+    if (
+      el &&
+      (node.x * camera.zoom + camera.x < 15 ||
+        (node.x + node.width) * camera.zoom + camera.x > el.clientWidth - 15 ||
+        node.y * camera.zoom + camera.y < 10 ||
+        (node.y + node.height) * camera.zoom + camera.y > el.clientHeight - 62 ||
+        camera.zoom < 0.75)
+    )
+      focus([node], [node.nodeId]);
+  }
+  function remove() {
+    const keep = nodes.filter((n) => !selected.includes(n.nodeId));
+    apply({
+      ...drawing,
+      nodes: keep,
+      texts: texts.filter((t) => keep.some((n) => n.refId === t.refId)),
+      edges: drawing.edges.filter(
+        (e) => !selected.includes(e.source) && !selected.includes(e.target),
+      ),
+    });
+    choose([]);
+  }
+  function write(refId: string, content: string) {
+    const before = latest.current;
+    if ((before.texts.find((t) => t.refId === refId)?.content ?? "") === content) return;
+    apply({
+      ...before,
+      texts: [...before.texts.filter((t) => t.refId !== refId), { refId, content }],
+    });
+  }
+  function local(e: { clientX: number; clientY: number }) {
+    const r = viewport.current!.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function down(e: Pointer<HTMLDivElement>) {
+    const target = e.target as HTMLElement;
+    if (e.button !== 0 || target.closest("button,input,textarea,select,a")) return;
+    if (menu) {
+      showMenu(null);
+      return;
+    }
+    const p = local(e);
+    const active = points.current;
+    active.set(e.pointerId, p);
+    target.setPointerCapture(e.pointerId);
+    window.clearTimeout(drag.current?.timer);
+    const [a, b] = active.values();
+    if (a && b) {
+      drag.current = {
+        camera,
+        start: midpoint(a, b),
+        pinch: Math.max(1, distance(a, b)),
+        ids: [],
+        nodes,
+      };
+      setPreview(undefined);
+      return;
+    }
+    const id = target.closest<HTMLElement>("[data-node]")?.dataset.node;
+    const ids = id
+      ? multi || e.shiftKey
+        ? selected.includes(id)
+          ? selected.filter((s) => s !== id)
+          : [...selected, id]
+        : selected.includes(id)
+          ? selected
+          : [id]
+      : [];
+    if (id) choose(ids);
+    const timer =
+      id || locked
+        ? undefined
+        : window.setTimeout(() => {
+            showMenu(p);
+            drag.current = null;
+          }, 520);
+    drag.current = {
+      camera,
+      start: p,
+      ids: locked ? [] : ids,
+      nodes,
+      resize: !!target.closest("[data-resize]"),
+      ...(timer !== undefined ? { timer } : {}),
+    };
+  }
+  function move(e: Pointer<HTMLDivElement>) {
+    const d = drag.current;
+    if (!d || !points.current.has(e.pointerId)) return;
+    const p = local(e);
+    points.current.set(e.pointerId, p);
+    const [a, b] = points.current.values();
+    if (d.pinch && a && b) {
+      const c = scale(d.camera, d.start, distance(a, b) / d.pinch, midpoint(a, b));
+      setCamera(c);
+      saveView(c, selected);
+      return;
+    }
+    if (distance(p, d.start) < 3) return;
+    window.clearTimeout(d.timer);
+    const dx = p.x - d.start.x,
+      dy = p.y - d.start.y;
+    if (!d.ids.length) {
+      const c = { ...d.camera, x: d.camera.x + dx, y: d.camera.y + dy };
+      setCamera(c);
+      saveView(c, selected);
+      return;
+    }
+    setPreview(
+      d.nodes.map((n) =>
+        !d.ids.includes(n.nodeId)
+          ? n
+          : d.resize
+            ? {
+                ...n,
+                width: Math.max(190, n.width + dx / camera.zoom),
+                height: Math.max(120, n.height + dy / camera.zoom),
+              }
+            : { ...n, x: n.x + dx / camera.zoom, y: n.y + dy / camera.zoom },
+      ),
+    );
+  }
+  function up(e: Pointer<HTMLDivElement>) {
+    if (!points.current.delete(e.pointerId)) return;
+    const d = drag.current;
+    window.clearTimeout(d?.timer);
+    const [remaining] = points.current.values();
+    drag.current = remaining ? { start: remaining, nodes, ids: [], camera } : null;
+    if (!d || d.pinch) return;
+    if (preview && e.type !== "pointercancel") apply({ ...latest.current, nodes: preview });
+    else if (!d.ids.length && distance(local(e), d.start) < 3) choose([]);
+    setPreview(undefined);
+  }
+  const group = nodes.filter((n) => selected.includes(n.nodeId));
+  const parent = nodes.find((n) => n.refId === project.coordinatorId);
+  return (
+    <SidebarInset data-nish-page dir={nishDir} className="h-dvh min-h-0 overflow-hidden">
+      <header className="nc-top flex items-center gap-1 border-b border-border px-2 pb-1">
+        <Tool
+          name={tr("المشاريع", "Projects")}
+          click={() => {
+            if (savedView.current !== undefined) flush();
+            void pending.current.then(() => {
+              if (!failed.current) exit();
+            });
+          }}
+        >
+          <ArrowLeft className="rtl:rotate-180" />
+        </Tool>
+        <input
+          className="min-w-0 flex-1 rounded-lg px-1 py-2 font-medium focus:bg-muted"
+          dir="auto"
+          aria-label={tr("اسم المشروع", "Project title")}
+          defaultValue={project.title}
+          readOnly={locked}
+          onFocus={(e) => e.currentTarget.select()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+            if (e.key === "Escape") {
+              e.currentTarget.value = project.title;
+              e.currentTarget.blur();
+            }
+          }}
+          onBlur={(e) => {
+            const title = e.currentTarget.value.trim() || project.title;
+            e.currentTarget.value = title;
+            if (title !== project.title)
+              save({ type: "metadata", title, pinned: !!project.pinned });
+          }}
+        />
+        <Tool name={tr("تراجع", "Undo")} disabled={!past.length} click={() => undo(true)}>
+          <Undo2 />
+        </Tool>
+        <Tool name={tr("إعادة", "Redo")} disabled={!future.length} click={() => undo(false)}>
+          <Redo2 />
+        </Tool>
+        <span className="mx-1 h-5 border-s border-border" />
+        <Tool
+          name={tr("إضافة", "Add")}
+          active
+          disabled={locked}
+          click={() => showMenu(menu ? null : center())}
+        >
+          <Plus />
+        </Tool>
+      </header>
+      {problem && (
+        <button
+          className="bg-destructive/10 p-2 text-sm text-destructive"
+          onClick={() => window.location.reload()}
+          type="button"
+        >
+          {tr("تعذّر الحفظ. أعد تحميل النسخة المحفوظة", "Save failed. Reload saved version")}
+        </button>
+      )}
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <div
+          dir="ltr"
+          className="nc-surface absolute inset-0 touch-none select-none overflow-hidden"
+          ref={viewport}
+          style={{
+            backgroundPosition: camera.x + "px " + camera.y + "px",
+            backgroundSize: 20 * camera.zoom + "px " + 20 * camera.zoom + "px",
+          }}
+          onWheel={(e) => {
+            if (!(e.target as HTMLElement).closest("textarea"))
+              zoom(Math.exp(-e.deltaY * 0.0015), local(e));
+          }}
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+        >
+          <div
+            className="absolute left-0 top-0 origin-top-left"
+            style={{
+              transform:
+                "translate(" + camera.x + "px," + camera.y + "px) scale(" + camera.zoom + ")",
+            }}
+          >
+            {(preview ?? nodes).map((n) => {
+              const content = texts.find((t) => t.refId === n.refId)?.content ?? "";
+              const isTask = n.type === "task";
+              const title = isTask ? task : note;
+              const chosen = selected.includes(n.nodeId);
+              return (
+                <article
+                  dir={nishDir}
+                  key={n.nodeId}
+                  data-node={n.nodeId}
+                  data-selected={chosen}
+                  className="nc-card"
+                  style={{ left: n.x, top: n.y, width: n.width, height: n.height }}
+                >
+                  <header className="flex h-10 shrink-0 items-center gap-2 text-xs text-muted-foreground">
+                    {isTask ? <CheckSquare size={16} /> : <StickyNote size={16} />}
+                    <span className="flex-1">{title}</span>
+                    <GripHorizontal size={16} />
+                  </header>
+                  {editing === n.nodeId && !locked ? (
+                    <textarea
+                      dir="auto"
+                      className="min-h-0 flex-1 resize-none touch-auto select-text text-base outline-none"
+                      ref={(el) => {
+                        if (el && document.activeElement !== el) el.focus({ preventScroll: true });
+                      }}
+                      aria-label={title}
+                      placeholder={
+                        isTask
+                          ? tr("ما المطلوب؟", "What needs doing?")
+                          : tr("اكتب هنا…", "Start writing…")
+                      }
+                      defaultValue={content}
+                      onBlur={(e) => {
+                        write(n.refId, e.currentTarget.value);
+                        setEditing("");
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape" || (e.key === "Enter" && (e.metaKey || e.ctrlKey)))
+                          e.currentTarget.blur();
+                      }}
+                    />
+                  ) : (
+                    <div
+                      dir="auto"
+                      className="min-h-0 flex-1 overflow-hidden whitespace-pre-wrap break-words text-start text-sm"
+                      onClick={() => {
+                        if (!multi && !locked) setEditing(n.nodeId);
+                      }}
+                    >
+                      {camera.zoom < 0.55 ? content.slice(0, 28) : content || title}
+                    </div>
+                  )}
+                  {chosen && !locked && <span data-resize="" className="nc-resize" />}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+        {menu && (
+          <div className="nc-popup absolute end-3 top-2">
+            <button type="button" onClick={() => add("note")}>
+              <StickyNote />
+              {note}
+            </button>
+            <button type="button" onClick={() => add("task")}>
+              <CheckSquare />
+              {task}
+            </button>
+          </div>
+        )}
+        <div className="nc-tools">
+          <Tool name={tr("تصغير", "Zoom out")} click={() => zoom(0.8)}>
+            <Minus />
+          </Tool>
+          <button
+            type="button"
+            className="w-11 text-xs tabular-nums"
+            aria-label={tr("عرض الكل", "Fit all")}
+            onClick={() => focus(nodes)}
+          >
+            {Math.round(camera.zoom * 100)}%
+          </button>
+          <Tool name={tr("تكبير", "Zoom in")} click={() => zoom(1.25)}>
+            <Plus />
+          </Tool>
+          <Tool name={tr("إظهار الكل", "Fit canvas")} click={() => focus(nodes)}>
+            <Scan />
+          </Tool>
+          <Tool
+            name={tr("تحديد متعدد", "Select multiple")}
+            active={multi}
+            click={() => setMulti(!multi)}
+          >
+            <MousePointer2 />
+          </Tool>
+          <Tool
+            name={tr("ترتيب تلقائي", "Arrange")}
+            disabled={locked || nodes.length < 2}
+            click={() => {
+              const arranged = arrange(drawing, project.coordinatorId);
+              apply({ ...drawing, nodes: arranged });
+              focus(arranged);
+            }}
+          >
+            <LayoutGrid />
+          </Tool>
+          {previous && (
+            <Tool
+              name={tr("الموضع السابق", "Previous view")}
+              click={() => {
+                setCamera(previous);
+                saveView(previous, selected);
+                remember(camera);
+              }}
+            >
+              <ArrowUpLeft />
+            </Tool>
+          )}
+          {parent && (
+            <Tool name={tr("الأب", "Coordinator")} click={() => focus([parent])}>
+              <Focus />
+            </Tool>
+          )}
+        </div>
+        {group.length > 0 && (
+          <div className="nc-tools nc-selection">
+            <Tool name={tr("عرض المحدد", "Focus selection")} click={() => focus(group)}>
+              <Maximize />
+            </Tool>
+            <Tool name={tr("حذف", "Remove")} disabled={locked} click={remove}>
+              <Trash2 />
+            </Tool>
+          </div>
+        )}
+      </div>
+    </SidebarInset>
+  );
+}

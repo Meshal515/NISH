@@ -1,0 +1,34 @@
+import { describe, it, expect } from "vite-plus/test";
+import { arrange, fit as fitNodes, scale, world } from "./geometry";
+const nodes = ["b", "a"].map((nodeId, i) => ({
+  nodeId,
+  refId: nodeId,
+  type: "task" as const,
+  x: 200 * i,
+  y: 10,
+  width: 180,
+  height: 120,
+}));
+describe("Canvas geometry", () => {
+  it("anchors wheel and translating pinch to the same point", () => {
+    const c = { x: -12, y: 89, zoom: 1.5 },
+      p = { x: 90, y: 23 },
+      q = { x: 190, y: 60 };
+    expect(world(scale(c, p, 2), p)).toEqual(world(c, p));
+    expect(world(scale(c, p, 2, q), q)).toEqual(world(c, p));
+  });
+  it("fits on a phone and arranges prerequisites first without mutating the original", () => {
+    const c = fitNodes(nodes, 360, 650);
+    expect(c.x).toBeGreaterThan(0);
+    expect(c.x + c.zoom * 380).toBeLessThan(360);
+    const arranged = arrange({
+      type: "drawing",
+      nodes,
+      texts: [],
+      edges: [{ source: "b", target: "a", type: "dependency", edgeId: "e" }],
+    });
+    expect(arranged[0]?.nodeId).toBe("a");
+    expect(arranged[1]?.y).toBeGreaterThan(120);
+    expect(nodes[0]?.y).toBe(10);
+  });
+});

@@ -3,13 +3,13 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import type { CanvasResult, CanvasSummary, EnvironmentId } from "@t3tools/contracts";
-import { ArrowLeft, ChevronDown, Layers, MessagesSquare, Pin, Plus, Search } from "lucide-react";
+import { ChevronDown, Layers, MessagesSquare, Pin, Plus, Search } from "lucide-react";
 import { useEffect, useEffectEvent, useState } from "react";
 import { primaryEnvironmentIdAtom } from "../../../state/primaryEnvironment";
-import { SidebarInset } from "../../ui/sidebar";
+import { Board } from "./Board";
 import { NishPage, NishTitle, press } from "../Page";
 import { NishCanvasPage as ActiveChats } from "../VaultPage";
-import { nishDir } from "../text";
+
 import { device, tr, uid, useCanvas } from "./client";
 import "./canvas.css";
 
@@ -118,48 +118,8 @@ function Connected({
   );
   if (board === "live") return <ActiveChats />;
   if (result?.type === "open") {
-    const { workspace } = result;
-    const { project } = workspace;
     return (
-      <SidebarInset data-nish-page dir={nishDir} className="h-dvh min-h-0 overflow-hidden">
-        <header className="flex items-center gap-1 border-b border-border px-2 pb-1 nc-top">
-          <button
-            className="nc-action"
-            type="button"
-            aria-label={tr("المشاريع", "Projects")}
-            onClick={() => go()}
-          >
-            <ArrowLeft className="rtl:rotate-180" />
-          </button>
-          <input
-            className="min-w-0 flex-1 rounded-lg px-2 py-2 font-medium focus:bg-muted"
-            dir="auto"
-            aria-label={tr("اسم المشروع", "Project title")}
-            defaultValue={project.title}
-            onFocus={(e) => e.currentTarget.select()}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur();
-              if (e.key === "Escape") {
-                e.currentTarget.value = project.title;
-                e.currentTarget.blur();
-              }
-            }}
-            onBlur={(e) => {
-              const title = e.currentTarget.value.trim() || project.title;
-              e.currentTarget.value = title;
-              if (title !== project.title)
-                void edit({
-                  projectId: project.projectId,
-                  version: workspace.version,
-                  title,
-                  pinned: !!project.pinned,
-                });
-            }}
-          />
-        </header>
-        {alert}
-        <div className="nc-surface flex-1" />
-      </SidebarInset>
+      <Board initial={result} deviceId={deviceId} environmentId={environmentId} exit={() => go()} />
     );
   }
   const projects =

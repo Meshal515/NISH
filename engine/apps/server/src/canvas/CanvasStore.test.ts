@@ -899,3 +899,69 @@ it.effect("lists, pins and reopens user projects without provisioning an agent",
     assert.isTrue(Exit.isFailure(yield* Effect.exit(call({ ...input, version: 2 }))));
   }).pipe(Effect.provide(memory)),
 );
+it.effect(
+  "commits a whole drawing atomically with its draft and rejects stale or cyclic edits",
+  () =>
+    Effect.gen(function* () {
+      yield* runMigrations();
+      yield* (yield* CanvasStore.CanvasStore).commit(create);
+      const call = yield* makeWorkspace("person");
+      const nodes = ["a", "b"].map((nodeId) => ({
+        nodeId,
+        refId: nodeId,
+        type: "task" as const,
+        x: 10,
+        y: 10,
+        width: 240,
+        height: 160,
+      }));
+      const change = {
+        type: "drawing",
+        nodes,
+        texts: [{ refId: "a", content: "Title\nBody" }],
+        edges: [],
+      } as const;
+      const command = {
+        type: "edit",
+        projectId,
+        deviceId: "test",
+        version: 1,
+        idempotencyKey: "draw",
+        change,
+      } as const;
+      const saved = yield* call(command);
+      yield* call({
+        type: "view",
+        projectId,
+        deviceId: "test",
+        version: 0,
+        idempotencyKey: "view",
+        camera: { x: 1.5, y: 0, zoom: 1 },
+        selectedNodeIds: ["a"],
+      });
+      assert.isTrue(
+        saved.type === "open" &&
+          saved.workspace.tasks[0]?.title === "Title" &&
+          saved.workspace.version === 2,
+      );
+      const invalid = { ...command, idempotencyKey: "stale" };
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(call(invalid))));
+      const edges = nodes.map((n) => ({
+        edgeId: n.nodeId,
+        type: "dependency" as const,
+        source: n.nodeId,
+        target: n.nodeId === "a" ? "b" : "a",
+      }));
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(call({ ...invalid, version: 2, change: { ...change, edges } })),
+        ),
+      );
+      const restored = yield* call({ type: "open", deviceId: "test", projectId });
+      assert.isTrue(
+        restored.type === "open" &&
+          restored.workspace.version === 2 &&
+          restored.workspace.edges.length === 0,
+      );
+    }).pipe(Effect.provide(memory)),
+);
