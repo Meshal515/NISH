@@ -26,6 +26,7 @@ import * as TestClock from "effect/testing/TestClock";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import { runMigrations } from "../persistence/Migrations.ts";
 import * as CanvasStore from "./CanvasStore.ts";
+import { makeWorkspace } from "./Workspace.ts";
 import { CanvasConflict, integrationBranch, newCanvasProject } from "./invariants.ts";
 
 const projectId = "canvas-1";
@@ -863,3 +864,38 @@ describe("Canvas persistence", () => {
     }).pipe(Effect.provide(memory)),
   );
 });
+it.effect("lists, pins and reopens user projects without provisioning an agent", () =>
+  Effect.gen(function* () {
+    yield* runMigrations();
+    const call = yield* makeWorkspace("user");
+    const location = { projectId, deviceId: "desktop" };
+    const input = {
+      type: "create",
+      ...location,
+      title: "New",
+      version: 0,
+      idempotencyKey: "one",
+    } as const;
+    yield* call(input);
+    yield* call(input);
+    yield* call({
+      ...location,
+      type: "edit",
+      change: { type: "metadata", title: "Updated", pinned: true },
+      version: 1,
+      idempotencyKey: "two",
+    });
+    const list = yield* call({ type: "list" });
+    assert.isTrue(
+      list.type === "list" &&
+        list.projects.length === 1 &&
+        list.projects[0]?.pinned &&
+        list.projects[0].title === "Updated",
+    );
+    const open = yield* call({ ...location, type: "open" });
+    assert.isTrue(
+      open.type === "open" && open.workspace.version === 2 && !open.workspace.agents.length,
+    );
+    assert.isTrue(Exit.isFailure(yield* Effect.exit(call({ ...input, version: 2 }))));
+  }).pipe(Effect.provide(memory)),
+);

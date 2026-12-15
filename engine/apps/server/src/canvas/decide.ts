@@ -172,6 +172,11 @@ export const decide = Effect.fn("Canvas.decide")(function* (
   let type: ProjectEvent["type"] = change.type;
   const affectedIds: string[] = [];
   switch (change.type) {
+    case "metadata":
+      if (!user) return yield* denied;
+      state = { ...state, project: { ...project, title: change.title, pinned: change.pinned } };
+      affectedIds.push(projectId);
+      break;
     case "decision": {
       if (actor.type !== "user") return yield* denied;
       const d = change.value;

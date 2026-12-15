@@ -38,6 +38,7 @@ export type SharedState = typeof SharedState.Type;
 export const CanvasProject = Schema.Struct({
   projectId,
   title: Id,
+  pinned: Schema.optionalKey(Schema.Boolean),
   state: Schema.Literals([
     "Created",
     "Planning",
@@ -435,7 +436,13 @@ const actor = Schema.Union([
   Schema.Struct({ type: Schema.Literal("engine"), deviceId: Schema.optionalKey(DeviceId) }),
 ]);
 const owned = { taskId: Id, leaseId: Id };
+const metadata = Schema.Struct({
+  type: Schema.Literal("metadata"),
+  title: Id,
+  pinned: Schema.Boolean,
+});
 const change = Schema.Union([
+  metadata,
   Schema.Struct({
     type: Schema.Literal("activity"),
     ...owned,
@@ -512,3 +519,44 @@ export const ProjectEvent = Schema.Struct({
   ),
 });
 export type ProjectEvent = typeof ProjectEvent.Type;
+
+// Expose only user actions. Engine commands and the identity of the writer stay server-side.
+const location = { projectId, deviceId: Id };
+export const CanvasRequest = Schema.Union([
+  Schema.Struct({ type: Schema.Literal("list") }),
+  Schema.Struct({ ...location, type: Schema.Literal("open") }),
+  Schema.Struct({ ...location, ...revision, type: Schema.Literal("create"), title: Id }),
+  Schema.Struct({ ...location, ...revision, type: Schema.Literal("edit"), change: metadata }),
+  Schema.Struct({
+    ...location,
+    ...revision,
+    type: Schema.Literal("view"),
+    camera: CanvasViewState.fields.camera,
+    selectedNodeIds: refs,
+  }),
+]);
+export type CanvasRequest = typeof CanvasRequest.Type;
+export const CanvasSummary = Schema.Struct({
+  projectId,
+  title: Id,
+  pinned: Schema.Boolean,
+  state: CanvasProject.fields.state,
+  version: NonNegativeInt,
+  count: NonNegativeInt,
+  updated: NonNegativeInt,
+});
+export type CanvasSummary = typeof CanvasSummary.Type;
+export const CanvasResult = Schema.Union([
+  Schema.Struct({ type: Schema.Literal("list"), projects: Schema.Array(CanvasSummary) }),
+  Schema.Struct({
+    type: Schema.Literal("open"),
+    workspace: CanvasRestore,
+    view: Schema.NullOr(CanvasViewState),
+  }),
+  Schema.Struct({ type: Schema.Literal("view"), version: NonNegativeInt }),
+]);
+export type CanvasResult = typeof CanvasResult.Type;
+export class CanvasRequestError extends Schema.TaggedError<CanvasRequestError>()(
+  "CanvasRequestError",
+  { reason: Id },
+) {}
