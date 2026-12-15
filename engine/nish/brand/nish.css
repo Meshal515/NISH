@@ -878,6 +878,11 @@ button[data-nish~="you-avatar"]::after {
   padding-inline: .5rem .625rem;
   gap: .3125rem;
 }
+/* its two buttons bring their own room */
+[data-nish-model-slot] [data-nish-model-chip] {
+  padding-inline: 0;
+  gap: 0;
+}
 [data-nish-model-slot] [data-chat-provider-unavailable] {
   white-space: normal;
   line-height: 1.3;
