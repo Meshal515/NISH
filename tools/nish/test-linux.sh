@@ -89,6 +89,8 @@ link="http://127.0.0.1:3773/pair#${link#*#}"
 done_ pairing
 
 check screen
+# a design branch has no published build to wait for: its manual run photographs everything
+case "${GITHUB_REF:-}" in refs/heads/design/*) NISH_SCREENS=all ;; esac
 if [ "${NISH_SCREENS:-}" = all ]; then
   # every page, with a stand-in agent so there is a chat to look at
   cp tools/nish/demo-agent.mjs "$n/demo-agent.mjs"

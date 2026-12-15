@@ -162,7 +162,7 @@ with sync_playwright() as p:
             print("FAIL drawer", str(e).split("\n")[0][:200])
         try:
             home()
-            page.locator("[data-nish-model-title]").first.click(timeout=3000)
+            page.locator("[data-nish-model-chip], [data-nish-model-title]").first.click(timeout=3000)
             page.wait_for_timeout(1500)
             shot("model-sheet")
             slider = page.get_by_role("slider").first
@@ -207,13 +207,44 @@ with sync_playwright() as p:
         page.locator("[data-nish-send]").first.click(timeout=3000)
         page.wait_for_timeout(1500)
         shot("thread-working")
-        page.wait_for_timeout(6000)
+        page.wait_for_timeout(3500)
+        shot("thread-activity")
+        page.wait_for_timeout(5000)
         shot("thread-approval")
         popups("thread", 8)
         thread = page.url
         page.get_by_role("button", name=re.compile("Approve|Allow|اسمح|وافق")).first.click(timeout=3000)
         page.wait_for_timeout(3000)
         shot("thread-done")
+        page.mouse.wheel(0, -700)
+        page.wait_for_timeout(900)
+        shot("thread-done-up")
+        # what each part of a finished reply opens
+        for name, words in (("summary", "انتهى في|Worked for|Finished"), ("read", "قرأ|Read"), ("edit", "Login.tsx"),
+                            ("command", "npm test")):
+            try:
+                page.get_by_text(re.compile(words)).last.click(timeout=2500)
+                page.wait_for_timeout(1500)
+                shot(f"thread-open-{name}")
+            except Exception as e:
+                print("SKIP open", name, str(e).split("\n")[0][:120])
+        go(thread[len(base):])
+        for label in ("الملفات والتغييرات", "الطرفية", "لوحة المهام"):
+            try:
+                page.locator("[data-nish-topbar]").get_by_role("button", name=re.compile("المزيد|More")).first.click(timeout=2500)
+                page.wait_for_timeout(700)
+                page.get_by_text(label).last.click(timeout=2500)
+                page.wait_for_timeout(2500)
+                shot({"الملفات والتغييرات": "panel-files", "الطرفية": "panel-terminal", "لوحة المهام": "panel-tasks"}[label])
+                go(thread[len(base):])
+            except Exception as e:
+                print("SKIP panel", str(e).split("\n")[0][:120])
+        page.emulate_media(color_scheme="light")
+        for name, path in (("light-thread", thread[len(base):]), ("light-home", "/"), ("light-settings", "/settings"),
+                           ("light-usage", "/usage"), ("light-tools", "/settings/tools")):
+            go(path)
+            shot(name)
+        page.emulate_media(color_scheme="dark")
         go("/")
         step("drawer-with-chat", "/", '[data-sidebar="trigger"]')
         go("/nish/projects")

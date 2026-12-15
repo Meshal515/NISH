@@ -26,6 +26,31 @@ const config = [
   },
 ];
 
+// One reply with everything the chat can draw, so a change to any of it shows in the pictures.
+const RICH = `تم البناء. هذه مقارنة سريعة:
+
+| الصفحة | قبل | بعد |
+|---|---:|---:|
+| الدخول | 820ms | 310ms |
+| المتجر | 1.4s | 640ms |
+
+معادلة التحسن: $1 - \\frac{310}{820} \\approx 62\\%$
+
+\`\`\`mermaid
+flowchart LR
+  A[الدخول] --> B{صحيح؟}
+  B -- نعم --> C[المتجر]
+  B -- لا --> A
+\`\`\`
+
+> الملف المعدّل: \`src/Login.tsx\`
+
+1. شغّل \`npm run dev\`
+2. افتح [الصفحة](http://localhost:5173)
+- [x] الاختبارات
+- [ ] النشر
+`;
+
 async function turn(sessionId) {
   update(sessionId, {
     sessionUpdate: "plan",
@@ -36,10 +61,27 @@ async function turn(sessionId) {
     ],
   });
   update(sessionId, { sessionUpdate: "agent_message_chunk", content: text("أبدأ بقراءة المشروع.\n\n") });
-  for (const [id, title, kind] of [["t1", "Read index.html", "read"], ["t2", "ls -la", "execute"]]) {
-    update(sessionId, { sessionUpdate: "tool_call", toolCallId: id, title, kind, status: "in_progress" });
-    await pause(300);
-    update(sessionId, { sessionUpdate: "tool_call_update", toolCallId: id, status: "completed" });
+  const steps = [
+    { id: "t1", title: "Read index.html", kind: "read", locations: [{ path: "index.html" }] },
+    { id: "t2", title: "Read src/styles.css", kind: "read", locations: [{ path: "src/styles.css" }] },
+    { id: "t4", title: "grep -rn login src", kind: "search" },
+    {
+      id: "t5", title: "Edit src/Login.tsx", kind: "edit", locations: [{ path: "src/Login.tsx" }],
+      content: [{
+        type: "diff", path: "src/Login.tsx",
+        oldText: "export function Login() {\n  return null;\n}\n",
+        newText: "export function Login() {\n  const top = useInsets();\n  return <main style={{ paddingTop: top }}>\n    <h1>دخول</h1>\n  </main>;\n}\n",
+      }],
+    },
+    {
+      id: "t6", title: "npm test", kind: "execute", ms: 5000,
+      content: [{ type: "content", content: text("> vitest run\n\n ✓ src/Login.test.tsx (4 tests) 212ms\n\n Test Files  1 passed (1)\n      Tests  4 passed (4)") }],
+    },
+  ];
+  for (const { id, ms = 300, content, ...call } of steps) {
+    update(sessionId, { sessionUpdate: "tool_call", toolCallId: id, ...call, status: "in_progress" });
+    await pause(ms);
+    update(sessionId, { sessionUpdate: "tool_call_update", toolCallId: id, status: "completed", ...(content ? { content } : {}) });
   }
   update(sessionId, {
     sessionUpdate: "agent_message_chunk",
@@ -53,7 +95,7 @@ async function turn(sessionId) {
       { optionId: "no", name: "Reject", kind: "reject_once" },
     ],
   });
-  update(sessionId, { sessionUpdate: "agent_message_chunk", content: text("تم البناء.") });
+  update(sessionId, { sessionUpdate: "agent_message_chunk", content: text(RICH) });
 }
 
 createInterface({ input: process.stdin }).on("line", async (line) => {
