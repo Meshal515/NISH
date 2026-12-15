@@ -913,3 +913,417 @@ Undid archive of {count} threads	تراجعت عن أرشفة محادثة | ت�
 Undid unpin of {count} threads	تراجعت عن إلغاء تثبيت محادثة | تراجعت عن إلغاء تثبيت محادثتين | تراجعت عن إلغاء تثبيت {count} محادثات | تراجعت عن إلغاء تثبيت {count} محادثة
 Failed to snooze {count} threads	تعذّر تأجيل محادثة | تعذّر تأجيل محادثتين | تعذّر تأجيل {count} محادثات | تعذّر تأجيل {count} محادثة
 Started {count} threads in background	بدأت في الخلفية: محادثة | بدأت في الخلفية: محادثتين | بدأت في الخلفية: {count} محادثات | بدأت في الخلفية: {count} محادثة
+PR	طلب دمج
+MR	طلب دمج
+pull request	طلب دمج
+merge request	طلب دمج
+change request	طلب دمج
+Pull request	طلب دمج
+Merge request	طلب دمج
+Change request	طلب دمج
+pull requests	طلبات دمج
+merge requests	طلبات دمج
+change requests	طلبات دمج
+Open pull request	طلب دمج مفتوح
+Open merge request	طلب دمج مفتوح
+Open change request	طلب دمج مفتوح
+Draft pull request	مسودة طلب دمج
+Draft merge request	مسودة طلب دمج
+Draft change request	مسودة طلب دمج
+Merged pull request	طلب مدموج
+Merged merge request	طلب مدموج
+Merged change request	طلب مدموج
+Closed pull request	طلب مغلق
+Closed merge request	طلب مغلق
+Closed change request	طلب مغلق
+fast-forward	تقديم سريع
+squash	ضغط في عملية واحدة
+rebase	إعادة ترتيب
+merge	دمج
+closed	مغلق
+merged	مدموج
+open	مفتوح
+Saved issue views	عروض المهام المحفوظة
+Saved pull request views	عروض طلبات الدمج المحفوظة
+Could not save issue views	تعذّر حفظ عروض المهام
+Could not save PR views	تعذّر حفظ عروض طلبات الدمج
+Rename issue view	أعد تسمية العرض
+Rename PR view	أعد تسمية العرض
+Save issue view	احفظ العرض
+Save PR view	احفظ العرض
+Appearance: Light	المظهر: فاتح
+Appearance: Dark	المظهر: داكن
+Appearance: System	المظهر: حسب الجهاز
+Subagent needs approval	وكيل فرعي ينتظر موافقتك
+Subagent needs input	وكيل فرعي ينتظر ردك
+Subagent needs you	وكيل فرعي يحتاجك
+Side chat needs approval	محادثة جانبية تنتظر موافقتك
+Side chat needs input	محادثة جانبية تنتظر ردك
+Side chat needs you	محادثة جانبية تحتاجك
+{count} threads need approval	{count} محادثات تنتظر موافقتك
+{count} threads need input	{count} محادثات تنتظر ردك
+{count} threads need you	{count} محادثات تحتاجك
+{count} side chats need approval	{count} محادثات جانبية تنتظر موافقتك
+{count} side chats need input	{count} محادثات جانبية تنتظر ردك
+{count} side chats need you	{count} محادثات جانبية تحتاجك
+Phase {number}	المرحلة {number}
+Terminal {number}	الطرفية {number}
+Microphone {number}	الميكروفون {number}
+yesterday at {time}	أمس {time}
+tomorrow at {time}	غدًا {time}
+Resumes {time}	يستأنف {time}
+Reset {time}	تجددت {time}
+Settled {time}	انتهت {time}
+Updated {date}	حُدّث {date}
+Linked {date}	رُبط {date}
+PR #{number} review	مراجعة الطلب #{number}
+Stop watching #{number}	أوقف متابعة #{number}
+Clone {1} and bring the local files git does not track.	استنسخ {1} مع الملفات المحلية التي لا يتابعها Git.
+Checkout {term}	اسحب {term}
+Create new ref "{1}"	أنشئ الفرع "{1}"
+Replay in {1}	إعادة بعد {1}
+Turn {1}	الرد {1}
+Create {term}	أنشئ {term}
+Detached HEAD: check out a branch before creating a {term}.	لست على فرع. اختر فرعًا قبل إنشاء {term}.
+Add an "origin" remote before creating a {term}.	أضف مستودعًا بعيدًا باسم origin قبل إنشاء {term}.
+No local commits to include in a {term}.	لا توجد تغييرات محفوظة لإنشاء {term}.
+Branch is behind upstream. Pull/rebase before creating a {term}.	الفرع متأخر. اسحب آخر التغييرات قبل إنشاء {term}.
+Create {term} is currently unavailable.	إنشاء {term} غير متاح الآن.
+Create and checkout a ref before pushing or opening a {term}.	أنشئ فرعًا وانتقل إليه قبل الرفع أو فتح {term}.
+Commit, push & {term}	احفظ وارفع وأنشئ {term}
+Push & create {term}	ارفع وأنشئ {term}
+Commit, push & create {term}	احفظ وارفع وأنشئ {term}
+Commit, push & create {term} from default ref?	تحفظ وترفع وتنشئ {term} من الفرع الرئيسي؟
+Push & create {term} from default ref?	ترفع وتنشئ {term} من الفرع الرئيسي؟
+This action will commit, push, and create a {term} on "{branch}". You can continue on this ref or create a feature ref and run the same action there.	ستُحفظ التغييرات وتُرفع ويُنشأ {term} على "{branch}". تستطيع المتابعة هنا أو إنشاء فرع جديد لها.
+This action will push local commits and create a {term} on "{branch}". You can continue on this ref or create a feature ref and run the same action there.	ستُرفع التغييرات ويُنشأ {term} على "{branch}". تستطيع المتابعة هنا أو إنشاء فرع جديد لها.
+Created {term}	أُنشئ {term}
+Detached HEAD: create and check out a branch to enable push and {term} actions.	لست على فرع. أنشئ فرعًا لتتمكن من الرفع وإنشاء {term}.
+Publishing repository to {1}...	جارٍ نشر المستودع على {1}…
+This environment is managed by {1}.	يدير {1} هذا الجهاز.
+Failed to prepare {term} thread.	تعذّر تجهيز محادثة {term}.
+Paste a {term} URL, checkout command, or enter 123 / #123.	الصق رابط {term} أو أمر سحبه، أو اكتب رقمه مثل 123.
+Use a {term} URL, checkout command, 123, or #123.	استخدم رابط {term} أو أمر سحبه أو رقمه.
+Resolve a {provider} {term}, then create the draft thread in the main repo or in a dedicated worktree.	اختر {term} من {provider}، ثم أنشئ المحادثة في المستودع الأساسي أو في نسخة عمل مستقلة.
+{term} URL, checkout command, or #42	رابط {term} أو أمر سحبه أو #42
+Resolving {term}...	جارٍ البحث عن {term}…
+No active threads on {1}. Threads on other environments can't be linked here.	لا محادثات نشطة على {1}. لا يمكن ربط محادثات الأجهزة الأخرى هنا.
+No matching active threads on {1}. Threads on other environments can't be linked here.	لا محادثات مطابقة على {1}. لا يمكن ربط محادثات الأجهزة الأخرى هنا.
+{term} open	{term} مفتوح
+{term} #{number} - Open	{term} #{number} - مفتوح
+{term} draft	{term} مسودة
+{term} #{number} - Draft	{term} #{number} - مسودة
+{term} closed	{term} مغلق
+{term} #{number} - Closed	{term} #{number} - مغلق
+{term} merged	{term} مدموج
+{term} #{number} - Merged	{term} #{number} - مدموج
+{term} #{number}, status pending	{term} #{number}، حالته قيد التحديث
+{term} #{number}	{term} #{number}
+{term} #{number}, {state}: {title}	{term} #{number}، {state}: {title}
+{term} #{number}, {state}	{term} #{number}، {state}
+{term} #{number}: {title}	{term} #{number}: {title}
++{1} more in Linked items	+{1} في العناصر المرتبطة
+Open {kind} {label}: {title}	افتح {kind} {label}: {title}
+Press a shortcut. Use <1>Backspace</1> to clear. Shortcuts are environment-wide. Projects using the same action share its shortcut.	اضغط الاختصار. <1>Backspace</1> يمسحه. الاختصار مشترك بين المشاريع على هذا الجهاز.
+This link doesn't point to a page in {1}. Go home to choose a project or start a thread.	هذا الرابط لا يفتح صفحة في {1}. ارجع إلى الرئيسية واختر مشروعًا أو ابدأ محادثة.
+Reconnect {1} to change its settings.	أعد الاتصال بـ{1} لتغيير إعداداته.
+This agent wants to use the threads in every project on <1>{2}</1> ({3}).	يريد هذا الوكيل الوصول إلى محادثات كل المشاريع على <1>{2}</1> ({3}).
+This agent wants to use the threads in every project on <1>{2}</1>.	يريد هذا الوكيل الوصول إلى محادثات كل المشاريع على <1>{2}</1>.
+Host: <1>{2}</1>	المضيف: <1>{2}</1>
+Comments can contain up to {1} characters.	التعليق حتى {1} حرفًا.
+Started by an agent on {1} through a linked environment.	بدأها وكيل على {1} من جهاز مرتبط.
+Press {1} with a prompt in the composer to stash it.	اضغط {1} والنص في حقل الكتابة لحفظه جانبًا.
+{1} to start	{1} للبدء
+Unable to load {1}	تعذّر تحميل {1}
+Reading from {1}…	جارٍ القراءة من {1}…
+The {1} app was closed	أُغلق تطبيق {1}
+The {1} app left its page and was stopped	خرج تطبيق {1} من صفحته فأُوقف
+Unable to load the {1} app	تعذّر تحميل تطبيق {1}
+Enter a path relative to <1>{2}</1>.	اكتب مسارًا داخل <1>{2}</1>.
+Enter a path relative to <1>the workspace</1>.	اكتب مسارًا داخل <1>مساحة العمل</1>.
+This thread last ran on {1}. Sending will continue on {2}.	كانت هذه المحادثة على {1}. إذا أرسلت تكمل على {2}.
+next {1}	التالي {1}
+Could not load automations: {1}	تعذّر تحميل الأتمتة: {1}
+Mark this {term} as ready for review	اجعل {term} جاهزًا للمراجعة
+Merge this {term} ({method})	ادمج ({method})
+Merge {term}?	تأكيد الدمج؟
+This merges #{number} using {method}.	سيُدمج #{number} بطريقة {method}.
+{1} failed	فشل {1}
+Forwarded to localhost:{1} on this machine. Click to stop.	متصل بـ localhost:{1} على هذا الجهاز. اضغط للإيقاف.
+<1>Declined to read thread “</1>{2}<3>”</3>	<1>رُفضت قراءة المحادثة «</1>{2}<3>»</3>
+<1>Stopped reading thread “</1>{2}<3>”</3>	<1>أُوقفت قراءة المحادثة «</1>{2}<3>»</3>
+Working for {1}	يعمل منذ {1}
+or run<1>{2}</1>	أو شغّل <1>{2}</1>
+exit {1}	خروج {1}
+Recommended for {1}. Includes a 1.2 MB silence detector.	الأنسب لـ{1}. معه كاشف صمت حجمه 1.2 ميغابايت.
+Remove {1} from this device?	تحذف {1} من هذا الجهاز؟
+“{1}” will be removed from this account.	سيُحذف «{1}» من هذا الحساب.
+NISH will download and install version {1} locally.	ينزّل NISH الإصدار {1} ويثبته هنا.
+Starting {1}… This can take a minute.	جارٍ تشغيل {1}… قد يستغرق دقيقة.
+Save it to open in an app that supports {1} files.	احفظه لفتحه في تطبيق يدعم ملفات {1}.
+Attempted path<1>{2}</1>	المسار <1>{2}</1>
+Workspace folder: <1>{2}</1>. Check the link's path or locate the file in Files.	مجلد العمل: <1>{2}</1>. راجع المسار أو ابحث عن الملف في الملفات.
+opened {1}	فُتح {1}
+closed {1}	أُغلق {1}
+{1} Showing the issues that loaded.	{1} يظهر ما حُمّل من المهام.
+Restart NISH on {1}.	أعد تشغيل NISH على {1}.
+Code to approve <1>{2}</1>	رمز الموافقة على <1>{2}</1>
+NISH can read your {1} session history to find the folders you worked in, and their git remotes.	يقرأ NISH سجل جلسات {1} ليجد المجلدات التي عملت فيها ومستودعاتها.
+Looking for projects in your {1} history…	جارٍ البحث عن مشاريع في سجل {1}…
+From your {1} history	من سجل {1}
+Profile: {1}	الملف: {1}
+<1>{2}</1> from {3} was downloaded instead.	نُزّل <1>{2}</1> من {3} بدلًا منه.
+{1} wants to merge into {2}	{1} يريد الدمج في {2}
+Failed to copy {term} link	تعذّر نسخ الرابط
+Failed to copy {term} number	تعذّر نسخ الرقم
+Refreshing {term}	جارٍ التحديث
+More {term} actions	إجراءات أخرى
+Adds the {term} to this thread's composer.	يضيف {term} إلى حقل الكتابة في هذه المحادثة.
+Opens a thread that knows which {term} you mean.	يفتح محادثة تعرف أي {term} تقصد.
+Explain this {term}	اشرح هذا الطلب
+Close {term}	أغلق الطلب
+Copy {1} number	انسخ رقم {1}
+Reopen {1}	أعد فتح {1}
+Could not load {1} activity	تعذّر تحميل نشاط {1}
+Could not load {term} activity	تعذّر تحميل النشاط
+Loading {term} diff...	جارٍ تحميل التغييرات…
+This {term} has no file changes.	لا تغييرات في الملفات.
+{term} #{number} files	ملفات {term} #{number}
+The boxes below are whatever was last read, and empty if nothing has been read yet. {1}	تظهر هنا آخر قراءة، وتبقى فارغة إن لم يُقرأ شيء. {1}
+Comment on this {term}	علّق على الطلب
+Review {term}	راجع الطلب
+Comment on {term}	علّق على الطلب
+{term} composer	كتابة {term}
+Check out this {1}	اسحب {1}
+Open {term} #{number} on host	افتح {term} #{number} في موقعه
+Could not merge this {term}	تعذّر الدمج
+Could not close this {term}	تعذّر إغلاق الطلب
+Could not reopen this {term}	تعذّر إعادة فتح الطلب
+Could not open a revert {term}	تعذّر فتح طلب تراجع
+The host refused it. Check that you have write access and that this {term} was merged on the host.	رفضه الموقع. تأكد أن لديك صلاحية الكتابة وأن الطلب مدموج فعلًا.
+Clipboard API is unavailable while copying {term} reference.	النسخ غير متاح هنا.
+Failed to copy {term} reference to the clipboard.	تعذّر النسخ.
+Revert {term} opened	فُتح طلب التراجع
+The {term} is in the composer. Type your question, then send.	أُضيف {term} إلى حقل الكتابة. اكتب سؤالك وأرسل.
+Preparing the {term} checkout...	جارٍ تجهيز نسخة {term}…
+Could not prepare the {term} checkout	تعذّر تجهيز نسخة {term}
+This repository is on the {term}'s branch, with a thread open on it.	المستودع على فرع الطلب، وفيه محادثة مفتوحة.
+The {term} is in its own worktree, with a thread open on it.	الطلب في نسخة عمل مستقلة، وفيها محادثة مفتوحة.
+Clipboard API is unavailable while copying {term} checkout command.	النسخ غير متاح هنا.
+Failed to copy {term} checkout command to the clipboard.	تعذّر نسخ الأمر.
+Collapse {term} panel	اطوِ اللوحة
+Copy {term} branch	انسخ اسم الفرع
+{term} #{number} not found	لا يوجد {term} #{number}
+It may be an issue rather than a {term}, or this account can't see it.	قد يكون مهمة وليس {term}، أو لا يستطيع هذا الحساب رؤيته.
+updated {1}	حُدّث {1}
+Loading {term}	جارٍ التحميل
+{term} actions loading	جارٍ تحميل الإجراءات
+Loading {term} conversation	جارٍ تحميل النقاش
+{1} <2>commented</2>	{1} <2>علّق</2>
+{1} <2>reviewed</2>	{1} <2>راجع</2>
+Open attachment on {1}	افتح المرفق في {1}
+Quick actions for {term} #{number}	إجراءات سريعة لـ{term} #{number}
+Open this {term} to merge its stack	افتح الطلب لدمج مجموعته
+Stack #{1}	المجموعة #{1}
+View stack #{1}, layer {2} of {3}	المجموعة #{1}، الطبقة {2} من {3}
+Merge stack ({1})	ادمج المجموعة ({1})
+Auto-merge stack ({1})	ادمج المجموعة تلقائيًا ({1})
+{term} description	وصف {term}
+Describe this {term}	صف هذا الطلب
+Could not unlink the {term}	تعذّر فك الربط
+Could not link the {term}	تعذّر الربط
+Link {1} to a thread	اربط {1} بمحادثة
+{term} opened	فُتح {term}
+{term} reopened	أُعيد فتح {term}
+{term} title	عنوان {term}
+Clipboard API is unavailable while copying {term} link.	النسخ غير متاح هنا.
+Failed to copy {term} link to the clipboard.	تعذّر نسخ الرابط.
+linked {1}	رُبط {1}
+synced {1}	زُومن {1}
+opened this {term}	فتح هذا الطلب
+The environment couldn't load this {term}'s diff. Try again, or view the changes on {providerName}.	تعذّر تحميل التغييرات. حاول من جديد أو شاهدها في {providerName}.
+Copy {term} link	انسخ الرابط
+{term} link copied	نُسخ الرابط
+About {1}	عن {1}
+Add an account or configure a provider on {1}.	أضف حسابًا أو جهّز مزوّدًا على {1}.
+Read quotas from an endpoint on {1}.	اقرأ الحصص من رابط على {1}.
+OpenRouter no longer lists {1}. Dictation stays off until you choose another model.	لم يعد {1} متاحًا في OpenRouter. اختر نموذجًا آخر لتشغيل الإملاء.
+Connect to {1} with dictation access to continue.	اتصل بـ{1} بصلاحية الإملاء للمتابعة.
+Update {1} to use OpenRouter dictation.	حدّث {1} لاستخدام إملاء OpenRouter.
+Ask an administrator on {1} to add an API key.	اطلب من مدير {1} إضافة مفتاح API.
+Uses the API key saved on {1}. This choice applies only to this device.	يستخدم مفتاح API المحفوظ على {1}. هذا الاختيار لهذا الجهاز فقط.
+Use {1}	استخدم {1}
+{1}. Approve only if the device in front of you shows this code.	{1}. وافق فقط إذا ظهر هذا الرمز على الجهاز أمامك.
+Trusted since {1}	موثوق منذ {1}
+attempt {1}	المحاولة {1}
+NISH on {1} stops, rebuilds its database, and starts again. It will be offline for about {2} min. Running agents stop when it restarts.	يتوقف NISH على {1} ويعيد بناء بياناته ثم يعمل. يغيب نحو {2} دقيقة، ويتوقف الوكلاء العاملون.
+Clear “{1}”’s cookies and cache?	تمسح بيانات «{1}» المؤقتة وتسجيل دخوله؟
+Write <1>${NAME}</1> to read a value from the environment's variables instead of saving it here.	اكتب <1>${NAME}</1> لقراءة القيمة من متغيرات الجهاز بدل حفظها هنا.
+We do not recommend managing multiple {1} accounts in NISH. <2>More info</2>	لا ننصح بإدارة عدة حسابات {1} في NISH. <2>معلومات أكثر</2>
+{1} more. Keep typing to narrow the list.	{1} أخرى. أكمل الكتابة لتضييق القائمة.
+Enter code <1>{2}</1> in your browser.	أدخل الرمز <1>{2}</1> في المتصفح.
+This instance uses <1>{2}</1>, which is not available in this build. Its configuration is preserved.	يستخدم <1>{2}</1> غير المتاح في هذا الإصدار. إعداداته محفوظة.
+Identity: <1>PID + start time</1>	الهوية: <1>رقم العملية + وقت بدئها</1>
+Deliveries · {1}	الإرسالات · {1}
+Unsupported provider ({kind})	مزوّد غير مدعوم ({kind})
+{1} of {2} on	{1} من {2} تعمل
+Whoosh <1>(Default)</1>	Whoosh <1>(الافتراضي)</1>
+Up to {1} options	حتى {1} خيارات
+Active {1} account ({2})	حساب {1} الحالي ({2})
+Active {1} account	حساب {1} الحالي
+Waiting for approval · code expires at {1}	بانتظار الموافقة · ينتهي الرمز {1}
+Could not verify {1}. {2}	تعذّر التحقق من {1}. {2}
+{1}: Nothing needed cleanup.	{1}: لا شيء يحتاج تنظيفًا.
+This deletes the API key stored on {1}. Anything set to use this generator falls back to the text generation model.	يحذف مفتاح API المحفوظ على {1}. ما يعتمد عليه ينتقل إلى نموذج النصوص.
+{1} answered. It works.	رد {1}. يعمل.
+Update “{1}”?	تحدّث «{1}»؟
+Alias for {term}	اسم بديل لـ{term}
+Add an alias for {term}	أضف اسمًا بديلًا لـ{term}
+Remove {term}	احذف {term}
+Using your file at {1}	يستخدم ملفك {1}
+Cloud via {1}	سحابي عبر {1}
+Handed off from {1}	سُلّمت من {1}
+Servers to <1>{2}</1>	الخوادم إلى <1>{2}</1>
+API estimate excludes {1} unpriced records.	التقدير لا يشمل {1} سجلًا بلا سعر.
+Counted as {1}	يُحسب ضمن {1}
+Every file in <1>{2}</1> defines workflows. A change to one is picked up without a restart.	كل ملف في <1>{2}</1> يعرّف سير عمل. أي تغيير يُطبق دون إعادة تشغيل.
+<1>A workflow file has a problem.</1> The last version that did keeps running.	<1>في أحد ملفات سير العمل مشكلة.</1> آخر نسخة سليمة ما زالت تعمل.
+This environment has no run with that link. <1>Back to the runs</1>	لا يوجد تشغيل بهذا الرابط. <1>ارجع إلى القائمة</1>
+A workflow ties agents, code, schedules and questions to you into one run that survives restarts. Write one under <1>Definitions</1>, or ask an agent to. <2>Read the guide</2>	سير العمل يجمع الوكلاء والكود والمواعيد والأسئلة في تشغيل واحد يكمل حتى بعد إعادة التشغيل. اكتب واحدًا في <1>التعريفات</1> أو اطلبه من وكيل. <2>اقرأ الدليل</2>
+asked {1}	سأل {1}
+Answered {1}. The run goes on without you.	أُجيب {1}. يكمل التشغيل وحده.
+Not answered: {1}. Nothing changed; try again.	لم تصل الإجابة: {1}. لم يتغير شيء، حاول من جديد.
+Part of {1}	جزء من {1}
+started {1}	بدأ {1}
+answered {1}	أُجيب {1}
+Thread on {1}	محادثة على {1}
+asked {1} · the run waits for you	سأل {1} · ينتظرك
+{1} needs a reason.	{1} يحتاج سببًا.
+<1>{2}</1> lines {3}-{4} are not in the loaded diff.	الأسطر {3}-{4} من <1>{2}</1> ليست في التغييرات المحمّلة.
+Stop {1} of {2}	المحطة {1} من {2}
+Your session on {1} cannot create pairing codes.	جلستك على {1} لا تستطيع إنشاء رموز اقتران.
+{organization} limits threads to {mode}.	{organization} تقصر المحادثات على {mode}.
+Adds the text of your messages and the agent's replies in the last {textTurns}.	يضيف نص رسائلك وردود الوكيل في آخر {textTurns}.
+Accepted for {machine}	قُبل لـ{machine}
+Linked {target}	رُبط {target}
+Linked a machine · {access}	رُبط جهاز · {access}
+Linked {target} · {access}	رُبط {target} · {access}
+Could not link: {failure}	تعذّر الربط: {failure}
+Could not read this thread through {via}	تعذّرت قراءة المحادثة عبر {via}
+{via} may need an update before it can read linked threads.	قد يحتاج {via} إلى تحديث لقراءة المحادثات المرتبطة.
+This thread is no longer on {label}	لم تعد المحادثة على {label}
+{label} needs an update	{label} يحتاج إلى تحديث
+{label} is not answering {via}	{label} لا يرد على {via}
+Every {provider} host is turned off.	كل مواقع {provider} متوقفة.
+Sleeping at {step}	متوقف مؤقتًا عند {step}
+Queued for {pool}	في انتظار {pool}
+This client requires a newer server. Update NISH on {host} to connect.	يحتاج التطبيق خادمًا أحدث. حدّث NISH على {host}.
+{host} is waiting for someone to approve this device	{host} ينتظر الموافقة على هذا الجهاز
+{host} runs an older NISH	NISH على {host} قديم
+NISH on {host} did not answer	لا يرد NISH على {host}
+NISH on {host} did not accept this device	لم يقبل NISH على {host} هذا الجهاز
+Update NISH on {host}.	حدّث NISH على {host}.
+Make sure {host} is awake and NISH is running on it.	تأكد أن {host} يعمل وأن NISH مفتوح عليه.
+Open or restart NISH on {host}.	افتح NISH على {host} أو أعد تشغيله.
+Make sure {host} is awake and online.	تأكد أن {host} يعمل ومتصل بالإنترنت.
+If it keeps failing, remove {host} from this device and add it again.	إن استمرت المشكلة، احذف {host} من هذا الجهاز وأضفه من جديد.
+Make sure NISH is running on {host}.	تأكد أن NISH يعمل على {host}.
+NISH on {host}	NISH على {host}
+{host} did not answer on any saved route.	لا يرد {host} على أي عنوان محفوظ.
+NISH on {host} was too busy to answer.	NISH على {host} مشغول ولم يرد.
+{host} connection failed unexpectedly.	انقطع الاتصال بـ{host}.
+{host} did not respond during connection setup.	لم يرد {host} أثناء الاتصال.
+{host} did not respond to a connection health check.	لم يعد {host} يرد.
+{host} did not confirm the message within 60 seconds.	لم يؤكد {host} وصول الرسالة خلال 60 ثانية.
+{host} could not establish a WebSocket connection.	تعذّر فتح الاتصال بـ{host}.
+Environment {environmentId} is offline.	الجهاز {environmentId} غير متصل.
+Environment {environmentId} is not connected.	الجهاز {environmentId} غير متصل.
+Thread ID: {feedbackId}	رقم المحادثة: {feedbackId}
+This prompt is longer than {maxLength} characters, so NISH did not open it.	النص أطول من {maxLength} حرف، فلم يُفتح.
+After you stop, {environment} sends your recording and vocabulary hints, including project names, to {provider}.	بعد التوقف يُرسل تسجيلك وكلمات مساعدة، منها أسماء المشاريع، من {environment} إلى {provider}.
+{environment} runs an older server version and is excluded from totals.	{environment} على إصدار أقدم ولا يدخل في المجموع.
+{source}: No accounts reported.	{source}: لا حسابات.
+{label}: {description} This cannot be undone.	{label}: {description} لا يمكن التراجع عن هذا.
+{label}. Use arrow keys to resize.	{label}. غيّر الحجم بالأسهم.
+{name} is not configured.	{name} غير مُعدّ.
+Run context: {context}	سياق التشغيل: {context}
+Forwarded port {port}	المنفذ {port} متصل
+Apps on this machine reach it at localhost:{port}.	تصل إليه تطبيقات هذا الجهاز على localhost:{port}.
+Forward localhost:{port}	صِل localhost:{port}
+Could not forward port {port}	تعذّر وصل المنفذ {port}
+Forwarded to :{port}	متصل بـ :{port}
+Stop forwarding localhost:{port}	افصل localhost:{port}
+Forward localhost:{port} to this machine	صِل localhost:{port} بهذا الجهاز
+New device signed in to {environmentLabel}	جهاز جديد دخل إلى {environmentLabel}
+{device} connected through {product}. Not you? Review it.	اتصل {device} عبر {product}. ليس أنت؟ راجعه.
+A device wants to connect to {environmentLabel}	جهاز يريد الاتصال بـ{environmentLabel}
+{device}. Approve only if it shows code {code}.	{device}. وافق فقط إذا ظهر عليه الرمز {code}.
+This tool call changed {recorded} files. The recorded patch omits {omitted} of them.	غيّرت هذه الخطوة {recorded} ملفات، و{omitted} منها غير معروضة.
+Machine, {label}	الجهاز، {label}
+There are no changes to commit, so a feature branch can't be named. Create a branch yourself or continue on {branch}.	لا تغييرات لتسمية الفرع بها. أنشئ فرعًا بنفسك أو أكمل على {branch}.
+This action doesn't commit your changes, so a feature branch can't be named. Create a branch yourself or continue on {branch}.	هذا الإجراء لا يحفظ التغييرات فلا يُسمّى الفرع تلقائيًا. أنشئ فرعًا بنفسك أو أكمل على {branch}.
+Permissions have changed for {label}	تغيّرت صلاحيات {label}
+{providers} update in progress.	جارٍ تحديث {providers}.
+{providers} updates are in progress.	جارٍ تحديث {providers}.
+{providers} failed to update. Check provider settings for details.	تعذّر تحديث {providers}. راجع الإعدادات.
+Regenerating… ({count})	جارٍ التوليد… ({count})
+Preview video attachment, {name}, {size}	معاينة الفيديو، {name}، {size}
+Unavailable context, {label}	سياق غير متاح، {label}
+Update {version} did not apply. Click to retry.	لم يُطبّق التحديث {version}. اضغط للمحاولة من جديد.
+Could not load thread: {cause}	تعذّر تحميل المحادثة: {cause}
+Could not save thread: {cause}	تعذّر حفظ المحادثة: {cause}
+Could not remove thread: {cause}	تعذّر حذف المحادثة: {cause}
+Could not create the {label} repository	تعذّر إنشاء مستودع {label}
+Created {name} without a first commit	أُنشئ {name} بلا حفظ أول
+{title} on the current environment	{title} على هذا الجهاز
+This connection cannot change projects in {environment}.	هذا الاتصال لا يستطيع تغيير المشاريع على {environment}.
+This connection lacks permission to change settings on {environments}.	هذا الاتصال لا يستطيع تغيير إعدادات {environments}.
+Could not copy. Type {command} instead.	تعذّر النسخ. اكتب {command}.
+Upload rejected ({status})	رُفض الرفع ({status})
+Close {count}?	تغلق {count}؟
+Reconnect {label} to set up its providers.	أعد الاتصال بـ{label} لإعداد مزوّديه.
+Connect {app}	اربط {app}
+Approve {level}	وافق على {level}
+Click to steer, {modifier}-click or {shortcut} to queue	اضغط لتوجيه الرد الحالي، أو {shortcut} للانتظار
+Click to steer, {modifier}-click to queue	اضغط لتوجيه الرد الحالي
+Click to queue, {modifier}-click or {shortcut} to steer	اضغط للإضافة إلى الانتظار، أو {shortcut} للتوجيه
+Click to queue, {modifier}-click to steer	اضغط للإضافة إلى الانتظار
+Dismiss message from {guestName}	تجاهل رسالة {guestName}
+Send message from {guestName}	أرسل رسالة {guestName}
+{machine} (not linked yet)	{machine} (غير مرتبط بعد)
+Link {target} to this environment	اربط {target} بهذا الجهاز
+Open this thread on {label} to see this visual.	افتح المحادثة على {label} لرؤية هذا الرسم.
+Read the thread on {label}	اقرأ المحادثة على {label}
+Send this message from {server}?	ترسل هذه الرسالة من {server}؟
+Save {names} from {server}?	تحفظ {names} من {server}؟
+{server} app	تطبيق {server}
+Don't ask to sign in to {server} again	لا تسأل عن دخول {server} مرة أخرى
+Turn off {server} for agents in NISH	أوقف {server} للوكلاء
+Turn {server} back on for agents in NISH	شغّل {server} للوكلاء
+Open provider setup to install {provider} on this environment.	افتح الإعداد لتثبيت {provider} على هذا الجهاز.
+Dismiss {provider} setup	أخفِ إعداد {provider}
+Dismiss {provider} provider error	أخفِ خطأ {provider}
+Dismiss {provider} provider warning	أخفِ تنبيه {provider}
+Dismiss {provider} provider ready	أخفِ تنبيه {provider}
+Dismiss {provider} provider disabled	أخفِ تنبيه {provider}
+Skip compaction and send this message ({shortcut})	أرسل دون تلخيص السجل
+Move this command to the front of the queue ({shortcut})	قدّم هذا الأمر في الانتظار
+Terminal context expired. Remove and re-add {label} to include it in your message.	انتهت صلاحية مقتطف الطرفية. احذف {label} وأضفه من جديد.
+Picked up {item}.	أُمسك {item}.
+{item} is back in its place.	عاد {item} إلى مكانه.
+{item} is over {target}.	{item} فوق {target}.
+Put {item} back.	أُعيد {item}.
+Dropped {item} at {target}.	وُضع {item} عند {target}.
++{percent}% in {duration} · {time}	+{percent}% خلال {duration} · {time}
+Delegated from {label}. Connect to it to open the parent thread.	مفوّضة من {label}. اتصل به لفتح المحادثة الأصل.
+Open parent agent on {label}	افتح الوكيل الأصل على {label}
+Browser element, {label}	عنصر من المتصفح، {label}
+Preview annotation, {label}	ملاحظة على المعاينة، {label}
+Download a speech model once. Your audio is transcribed on {destination}.	نزّل نموذج الصوت مرة واحدة. يُفرَّغ كلامك على {destination}.
+This machine's agent can't read "{title}". Remove it, or switch back to its machine to send.	لا يستطيع وكيل هذا الجهاز قراءة "{title}". احذفه أو ارجع إلى جهازه للإرسال.
+This machine's agent can't read "{title}". Remove it, or switch back to {owner} to send.	لا يستطيع وكيل هذا الجهاز قراءة "{title}". احذفه أو ارجع إلى {owner} للإرسال.
+{names} exceeded the stash size limit when this prompt was saved.	{names} أكبر من حد الحفظ الجانبي.
+{names} could not be read when this prompt was saved.	تعذّرت قراءة {names} عند الحفظ.
+{names}: stashed files are kept for 24 hours and this upload expired. Attach the file again.	{names}: تُحفظ الملفات 24 ساعة وانتهت المدة. أرفقها من جديد.
+The stash holds {max} prompts. Restore or delete one to make room; the composer was left as-is.	الحد {max} نصوص محفوظة. استرجع واحدًا أو احذفه. نصك لم يتغير.
+Alerts enabled for {alerts}.	التنبيهات تعمل لـ{alerts}.

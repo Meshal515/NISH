@@ -300,7 +300,7 @@ function flatten(node) {
   if (!Array.isArray(node)) return null;
   if (isVariable(node)) return `{${node[0]}}`;
   if (isChoice(node, "plural")) return flatten(node[2].other ?? "");
-  if (node.length >= 2 && typeof node[0] === "string" && /^(select|number|date|time|n|d|t|c)$/.test(node[1])) return null;
+  if (node.length >= 2 && typeof node[0] === "string" && typeof node[1] === "string" && /^(select|number|date|time|n|d|t|c)$/.test(node[1])) return null;
   const parts = node.map(flatten);
   return parts.includes(null) ? null : parts.join("");
 }
@@ -377,10 +377,43 @@ function piecesInArabic(node) {
   }
   return node;
 }
+/**
+ * A sentence with tags and choices as one line: `<1>code</1>`, `{2}` for a tag's value and `{term}` for a
+ * choice. Its Arabic in ar-patterns.tsv puts the same pieces in Arabic order.
+ */
+function outline(node, pieces) {
+  if (typeof node === "string") return node;
+  if (isVariable(node)) return `{${node[0]}}`;
+  if (isChoice(node, "select") || isChoice(node, "plural")) {
+    pieces.set(node[0], inArabic(node) ?? node);
+    return `{${node[0]}}`;
+  }
+  if (Array.isArray(node)) return node.map((part) => outline(part, pieces)).join("");
+  pieces.set(String(node.i), node);
+  return "c" in node ? `<${node.i}>${outline(node.c, pieces)}</${node.i}>` : `{${node.i}}`;
+}
+function ordered(node) {
+  const pieces = new Map();
+  const found = patterns.get(upstreamName(outline(node, pieces).trim()));
+  if (found === undefined || found.includes(" | ")) return undefined;
+  const build = (text) =>
+    plain(
+      rightToLeft(text)
+        .split(/(<\d+>.*?<\/\d+>|\{\w+\})/)
+        .filter((part) => part !== "")
+        .map((part) => {
+          const tag = part.match(/^<(\d+)>(.*?)<\/\d+>$/);
+          if (tag) return { ...pieces.get(tag[1]), c: build(tag[2]) };
+          const hole = part.match(/^\{(\w+)\}$/)?.[1];
+          return hole === undefined ? part : (pieces.get(hole) ?? [hole]);
+        }),
+    );
+  return build(found);
+}
 let composed = 0;
 for (const [key, value] of Object.entries(english)) {
   if (typeof value === "string" || key in arabic) continue;
-  const result = inArabic(value) ?? (hasTags(value) ? piecesInArabic(value) : undefined);
+  const result = inArabic(value) ?? ordered(value) ?? (hasTags(value) ? piecesInArabic(value) : undefined);
   if (result === undefined) continue;
   arabic[key] = result;
   composed += 1;
