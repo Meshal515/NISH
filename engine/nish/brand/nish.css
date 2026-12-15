@@ -413,6 +413,16 @@ button[data-nish~="you-avatar"]::after {
   }
 }
 
+/* ...which the keyboard takes, in the same frame: waiting for React would show a step */
+@media (width < 48rem) {
+  html[data-nish-keyboard] [data-nish-bottom-nav] {
+    display: none;
+  }
+  html[data-nish-keyboard] body [data-slot="sidebar-inset"][data-slot] {
+    padding-bottom: 0;
+  }
+}
+
 /* NISH screens on a phone, as drawn in Figma. The user's message bubble is not touched. */
 @media (width < 48rem) {
   :root.dark:not([data-theme-id]) [data-slot="composer-shell"] {

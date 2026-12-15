@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsAnimation;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
@@ -45,6 +46,10 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
     private android.webkit.PermissionRequest micRequest;
     private volatile boolean working;
     private boolean repaired, captured;
+    private boolean keyboardMoving;
+    private volatile boolean composerFocused;
+    private android.graphics.Insets settled;
+    private final Runnable settleLate = this::settle;
     /** The governor's level when last told; the screen drops animations and blur from Elevated up. */
     private NishPolicy.Level load = NishPolicy.Level.NORMAL;
 
@@ -57,8 +62,45 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars()
                     | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-            v.setPadding(i.left, i.top, i.right, i.bottom);
+            boolean opening = keyboardMoving && composerFocused && i.bottom > v.getPaddingBottom()
+                    && i.left == v.getPaddingLeft() && i.right == v.getPaddingRight();
+            settled = i;
+            // The page slides its composer up with the keyboard and is cut only once the keyboard is there:
+            // cutting it first makes the composer jump and shows an empty strip.
+            if (!opening) settle();
             return WindowInsets.CONSUMED;
+        });
+        root.setWindowInsetsAnimationCallback(new WindowInsetsAnimation.Callback(
+                WindowInsetsAnimation.Callback.DISPATCH_MODE_STOP) {
+            @Override
+            public void onPrepare(WindowInsetsAnimation animation) {
+                if ((animation.getTypeMask() & WindowInsets.Type.ime()) != 0) keyboardMoving = true;
+            }
+
+            @Override
+            public WindowInsetsAnimation.Bounds onStart(WindowInsetsAnimation animation,
+                                                        WindowInsetsAnimation.Bounds bounds) {
+                int rise = settled == null ? 0 : settled.bottom - root.getPaddingBottom();
+                if (keyboardMoving && rise > 0) {
+                    long ms = Math.max(0, animation.getDurationMillis());
+                    if (web != null) {
+                        web.evaluateJavascript("window.__nishKeyboard&&window.__nishKeyboard(" + rise + "," + ms + ")", null);
+                    }
+                    root.removeCallbacks(settleLate);
+                    root.postDelayed(settleLate, ms + 400); // an animation that never ends must not hide the composer
+                }
+                return bounds;
+            }
+
+            @Override
+            public WindowInsets onProgress(WindowInsets insets, java.util.List<WindowInsetsAnimation> running) {
+                return insets;
+            }
+
+            @Override
+            public void onEnd(WindowInsetsAnimation animation) {
+                if ((animation.getTypeMask() & WindowInsets.Type.ime()) != 0) settle();
+            }
         });
         buildSplash();
         setContentView(root);
@@ -69,6 +111,13 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
             }
         }
         begin();
+    }
+
+    /** Gives the page the room the bars and the keyboard leave. */
+    private void settle() {
+        root.removeCallbacks(settleLate);
+        keyboardMoving = false;
+        if (settled != null) root.setPadding(settled.left, settled.top, settled.right, settled.bottom);
     }
 
     private void buildSplash() {
@@ -275,6 +324,12 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
             s.setMediaPlaybackRequiresUserGesture(false);
             CookieManager.getInstance().setAcceptCookie(true);
             web.addJavascriptInterface(new Object() {
+                /** The page moves its own composer with the keyboard; other fields get the room at once. */
+                @JavascriptInterface
+                public void composerFocus(boolean focused) {
+                    composerFocused = focused;
+                }
+
                 @JavascriptInterface
                 public String updateVersion() {
                     return Updates.pending(NishActivity.this);

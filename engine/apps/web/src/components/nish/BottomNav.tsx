@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useSoftwareKeyboardOpen } from "../../hooks/useSoftwareKeyboardOpen";
@@ -16,52 +16,16 @@ const TABS: ReadonlyArray<{ to: string; icon: NishIconName; en: string; ar: stri
   { to: "/nish/account", icon: "user", en: "Account", ar: "الحساب" },
 ];
 
-const typing = () => {
-  const el = document.activeElement;
-  return el instanceof HTMLElement && (el.isContentEditable || el.matches("input, textarea"));
-};
-
-/** Icons only, no shared container. Gives its room to the keyboard while it is open. */
+/** Icons only, no shared container. `data-nish-keyboard` on <html> (keyboardMotion.ts) gives its room to the keyboard. */
 export function NishBottomNav() {
   useEffect(applyRestoredWebSettings, []);
   const phone = useMediaQuery("(width < 48rem)");
   const pathname = useLocation({ select: (location) => location.pathname });
   const navigate = useNavigate();
   const keyboardOpen = useSoftwareKeyboardOpen();
-  const [resizedForInput, setResizedForInput] = useState(false);
-  useEffect(() => {
-    if (!phone) return;
-    // Some WebViews shrink both viewports together. Remember the unobscured height at this
-    // width while editing. A rotation, a split-window resize or leaving the input resets it.
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    let frame = 0;
-    const check = () => {
-      frame = 0;
-      if (width !== window.innerWidth || !typing()) {
-        width = window.innerWidth;
-        height = window.innerHeight;
-      }
-      height = Math.max(height, window.innerHeight);
-      setResizedForInput(height - window.innerHeight > 150);
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(check);
-    };
-    window.addEventListener("resize", schedule);
-    document.addEventListener("focusin", schedule);
-    document.addEventListener("focusout", schedule);
-    check();
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", schedule);
-      document.removeEventListener("focusin", schedule);
-      document.removeEventListener("focusout", schedule);
-    };
-  }, [phone]);
   if (!phone) return null;
   const active = phoneDestination(pathname);
-  const hidden = keyboardOpen || resizedForInput || isPhoneChat(pathname);
+  const hidden = keyboardOpen || isPhoneChat(pathname);
   return (
     <nav
       data-nish-bottom-nav

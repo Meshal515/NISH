@@ -13,9 +13,12 @@ import { startAppServices } from "./appInit";
 import { AppRoot } from "./AppRoot";
 import { whenLocaleReady } from "./i18n/runtime";
 import { chunkLoadState } from "./lib/chunkReloadGuard";
+import { followKeyboard } from "./components/nish/keyboardMotion";
 
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);
+const stopFollowingKeyboard = followKeyboard();
+import.meta.hot?.dispose(stopFollowingKeyboard);
 
 const router = startAppServices();
 
