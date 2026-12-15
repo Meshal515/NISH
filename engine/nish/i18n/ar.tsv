@@ -14,7 +14,7 @@ Start	ابدأ
 Could not open the link	تعذّر فتح الرابط
 This link has no prompt.	هذا الرابط لا يحتوي طلباً.
 Usage	الاستهلاك
-All environments	كل البيئات
+All environments	كل الأجهزة
 All providers	كل المزوّدين
 Limits	الحدود
 Show agent usage?	تعرض استهلاك الوكلاء؟
@@ -115,7 +115,7 @@ Render math	عرض المعادلات
 Advanced	متقدم
 Typography	الخطوط
 Interface font	خط الواجهة
-Everything outside code blocks and the terminal.	كل شي غير الكود والطرفية.
+Everything outside code blocks and the terminal.	كل النصوص ما عدا الكود والطرفية.
 Use	استخدم
 Monospace font	خط الكود
 Comfortable (default)	مريح (الافتراضي)
@@ -123,7 +123,7 @@ Wide	عريض
 Full	كامل
 Match chat (default)	مثل المحادثة (الافتراضي)
 Show in thread details	يظهر في تفاصيل المحادثة
-Environment and worktree	البيئة ونسخة العمل
+Environment and worktree	الجهاز ونسخة العمل
 Open in editor	افتح في المحرر
 Project scripts	سكربتات المشروع
 Branch and pull request	الفرع وطلب الدمج
@@ -141,8 +141,8 @@ Machine load	ضغط الجهاز
 Reset to default	رجّع الافتراضي
 Choose what each thread row shows, and where.	اختر ما يظهر في كل سطر وموضعه.
 Preview	معاينة
-One environment	بيئة وحدة
-Multiple environments	عدة بيئات
+One environment	جهاز واحد
+Multiple environments	عدة أجهزة
 Randomize	عشوائي
 Working	قيد العمل
 Input	الإدخال
@@ -160,7 +160,7 @@ Time and status	الوقت والحالة
 Middle	وسط
 Thread title	عنوان المحادثة
 One line	سطر واحد
-Environment	البيئة
+Environment	الجهاز
 Icon and name	أيقونة واسم
 Running terminals	طرفيات شغّالة
 Reset	إعادة ضبط
@@ -237,7 +237,7 @@ Add	أضف
 Clean up transcripts	تنظيف النص
 Read aloud	القراءة بصوت
 Speech provider	مزوّد الصوت
-On an environment	على البيئة
+On an environment	على الجهاز
 Cloud via	سحابي عبر
 On this device	على هذا الجهاز
 System voices	أصوات النظام
@@ -358,14 +358,14 @@ How a run works	كيف تشتغل المهمة
 On schedule	حسب الموعد
 In its workspace	في مساحتها
 As a thread	كمحادثة
-Environments	البيئات
-Add environment	أضف بيئة
-No saved remote environments	لا توجد بيئات بعيدة محفوظة
-Linked environments	البيئات المربوطة
+Environments	الأجهزة
+Add environment	أضف جهازًا
+No saved remote environments	لا توجد أجهزة بعيدة محفوظة
+Linked environments	الأجهزة المربوطة
 Link	اربط
-No linked environments	لا توجد بيئات مربوطة
-Add Environment	أضف بيئة
-Pair another environment to this client.	اقرن بيئة ثانية بهذا الجهاز.
+No linked environments	لا توجد أجهزة مربوطة
+Add Environment	أضف جهازًا
+Pair another environment to this client.	اقرن جهازًا آخر بهذا الجهاز.
 Remote link	رابط بعيد
 Enter a backend host and pairing code.	أدخل العنوان ورمز الاقتران.
 Host	المضيف
@@ -419,13 +419,13 @@ Client label (optional)	اسم الجهاز (اختياري)
 Limit what the paired client can do.	حدّد ما يمكن للجهاز المقترن فعله.
 Read only	قراءة فقط
 Standard	عادي
-View environment	عرض البيئة
+View environment	عرض الجهاز
 Operate tasks	تشغيل المهام
 Start, update, and stop tasks.	بدء المهام وتحديثها وإيقافها.
-Change environment settings	تغيير إعدادات البيئة
+Change environment settings	تغيير إعدادات الجهاز
 Edit environment preferences and keybindings.	تعديل التفضيلات والاختصارات.
 Manage providers	إدارة المزوّدين
-Maintain environment	صيانة البيئة
+Maintain environment	صيانة الجهاز
 Control previews	التحكم بالمعاينات
 View diagnostics and usage	عرض التشخيص والاستهلاك
 View terminals	عرض الطرفيات
@@ -467,7 +467,7 @@ Third-party notices	تراخيص الأطراف الثالثة
 Server	الخادم
 Web	الويب
 Add an MCP server	أضف خادم MCP
-Every agent in this environment gets it.	كل وكيل في هذي البيئة يستخدمه.
+Every agent in this environment gets it.	يستخدمه كل وكيل على هذا الجهاز.
 URL	الرابط
 Arguments, one per line	الوسائط، كل وحدة بسطر
 Environment variables	متغيرات البيئة
@@ -506,7 +506,7 @@ A task runs a prompt on a schedule, in a project checkout or a new worktree, and
 The task starts at its time as long as the environment is running.	تبدأ بموعدها إذا كان التطبيق شغال.
 It lands in the sidebar as a thread, like any other run.	تظهر في القائمة الجانبية مثل أي محادثة.
 A project checkout or a fresh worktree, with the model you chose.	في المشروع أو نسخة عمل جديدة، بالنموذج الذي تختاره.
-Click “Add environment” to pair another environment.	اضغط «إضافة بيئة» لربط جهاز آخر.
+Click “Add environment” to pair another environment.	اضغط «أضف جهازًا» لربط جهاز آخر.
 Paste a full pairing URL here to fill both fields automatically.	الصق رابط الربط كامل ويتعبى الحقلين.
 From Sharing & access there, or t3 pair	من صفحة المشاركة في الجهاز الثاني
 Simulators and emulators installed on this environment's machine.	المحاكيات المثبتة على الجهاز.
@@ -528,7 +528,7 @@ Terminal commands can read or change files within the server account’s permiss
 Battery saver	توفير البطارية
 Performance	الأداء
 Turn on only what you want to try. You can turn any of them off here later.	فعّل ما تريد تجربته فقط، ويمكنك إيقافه هنا لاحقاً.
-Everything in Labs is still being built. Features here can change, break, or go away in any update, and some act on your threads and machines.	ميزات تحت التطوير، ممكن تتغير أو تخرب.
+Everything in Labs is still being built. Features here can change, break, or go away in any update, and some act on your threads and machines.	ميزات قيد التطوير، وقد تتغير أو تتعطل.
 Threads you archive stay here and can be restored at any time.	تبقى المحادثات المؤرشفة هنا ويمكنك استعادتها متى شئت.
 What should we work on?	على ماذا نعمل؟
 Start without a project	ابدأ بدون مشروع
@@ -556,12 +556,12 @@ The attachment is unavailable.	المرفق غير متاح.
 The chat isn't ready to accept input right now.	المحادثة غير جاهزة لاستقبال الإدخال الآن.
 The composer is busy; try again once it is ready.	حقل الكتابة مشغول؛ حاول حين يجهز.
 The composer is not ready	حقل الكتابة غير جاهز
-The environment is not connected.	البيئة غير متصلة.
+The environment is not connected.	الجهاز غير متصل.
 This connection cannot change threads.	هذا الاتصال لا يملك صلاحية تغيير المحادثات.
 Try citing the selection after the connection or pending input is resolved.	حاول الاقتباس بعد الاتصال أو الرد على الطلب المعلق.
 Try replying after the connection or pending input is resolved.	حاول الرد بعد الاتصال أو الرد على الطلب المعلق.
 Unable to add to chat	تعذرت الإضافة إلى المحادثة
-Update this environment's T3 Code server to use side chats.	حدّث خادم البيئة لاستخدام المحادثات الجانبية.
+Update this environment's T3 Code server to use side chats.	حدّث خادم الجهاز لاستخدام المحادثات الجانبية.
 Workspace folder missing	مجلد المشروع مفقود
 cancelled	ملغى
 completed	مكتمل
@@ -646,7 +646,7 @@ Answer or dismiss the question first, then add it to chat.	أجب عن السؤ�
 Attach the interrupted file again or remove it	أعد إرفاق الملف المتوقف أو احذفه
 Attach the interrupted files again or remove them	أعد إرفاق الملفات المتوقفة أو احذفها
 Cancel reply	إلغاء الرد
-Check that its environment is connected and up to date, then try again.	تأكد أن البيئة متصلة ومحدّثة ثم أعد المحاولة.
+Check that its environment is connected and up to date, then try again.	تأكد أن الجهاز متصل ومحدّث ثم أعد المحاولة.
 Choose a project above to start a thread	اختر مشروعاً بالأعلى لبدء محادثة
 Choose an option above	اختر أحد الخيارات أعلاه
 Couldn't open the folder picker	تعذر فتح منتقي المجلدات
@@ -741,7 +741,7 @@ Show the question and its options	عرض السؤال وخياراته
 Click to compact first	اضغط للضغط أولاً
 Click to keep full history	اضغط للإبقاء على السجل كاملاً
 Compact and send	اضغط ثم أرسل
-Environment disconnected	البيئة غير متصلة
+Environment disconnected	الجهاز غير متصل
 Submit answer	إرسال الإجابة
 Submit answers	إرسال الإجابات
 Submitting message	جارٍ إرسال الرسالة
@@ -786,8 +786,8 @@ Show accessibility JSON	عرض بيانات الوصولية
 Show extracted text	عرض النص المستخرج
 Show screenshot	عرض لقطة الشاشة
 This image could not be loaded.	تعذر تحميل هذه الصورة.
-Reconnect to this environment and open the media again.	أعد الاتصال بالبيئة وافتح الوسائط مرة أخرى.
-The environment returned an invalid media URL.	أرجعت البيئة رابط وسائط غير صالح.
+Reconnect to this environment and open the media again.	أعد الاتصال بالجهاز وافتح الوسائط مرة أخرى.
+The environment returned an invalid media URL.	أرجع الجهاز رابط وسائط غير صالح.
 Don't send	عدم الإرسال
 Feedback for the T3 team	ملاحظات لفريق المحرك
 Include the conversation	تضمين المحادثة
@@ -825,7 +825,7 @@ Zoom in	تكبير
 Zoom out	تصغير
 Open full screen	ملء الشاشة
 Page unavailable	الصفحة غير متاحة
-Reconnect to the environment and try again.	أعد الاتصال بالبيئة وحاول مجدداً.
+Reconnect to the environment and try again.	أعد الاتصال بالجهاز وحاول مجدداً.
 Add a text label (T)	إضافة نص (T)
 Arrow	سهم
 Draw an arrow (A)	رسم سهم (A)
@@ -842,7 +842,7 @@ Agents here can then launch, message and wait on threads there. Revoke it in tha
 Another address…	عنوان آخر…
 Choose machine…	اختر جهازاً…
 Link a machine	ربط جهاز
-Link a machine to this environment	ربط جهاز بهذه البيئة
+Link a machine to this environment	ربط جهاز بهذا الجهاز
 Linking…	جارٍ الربط…
 Only a session that manages access here can answer this.	لا يجيب عن هذا إلا جلسة تدير الوصول هنا.
 Paste the code	الصق الرمز
@@ -850,16 +850,16 @@ Review link…	مراجعة الرابط…
 Use this link	استخدم هذا الرابط
 a machine	جهاز
 Connect to interact	اتصل للتفاعل
-a linked environment	بيئة مرتبطة
+a linked environment	جهاز مرتبط
 Could not load earlier turns. Try again.	تعذر تحميل الرسائل الأقدم. أعد المحاولة.
-Create one on it, then add it to this device as an environment.	أنشئ رمزاً عليه ثم أضفه إلى هذا الجهاز كبيئة.
+Create one on it, then add it to this device as an environment.	أنشئ رمزًا عليه ثم أضفه هنا.
 Enter code	أدخل الرمز
 Join a network it is on, such as its Tailscale network, and try again. You can keep reading here.	انضم إلى شبكته، مثل Tailscale، وأعد المحاولة. يمكنك متابعة القراءة هنا.
 Read-only	للقراءة فقط
 Showing what was read before.	يظهر ما قُرئ سابقاً.
 This device is paired with it and can use its threads.	هذا الجهاز مقترن به ويستطيع استخدام محادثاته.
 Try again	أعد المحاولة
-this environment	هذه البيئة
+this environment	هذا الجهاز
 Code block actions	إجراءات الكود
 Disable line wrap	إيقاف التفاف الأسطر
 Run in terminal	تشغيل في الطرفية
@@ -1013,8 +1013,8 @@ paused	متوقف مؤقتاً
 Cancel speech generation	إلغاء توليد الصوت
 Issues unavailable	البلاغات غير متاحة
 Pull requests unavailable	طلبات الدمج غير متاحة
-Update this environment's T3 Code server to browse issues.	حدّث خادم البيئة لتصفح البلاغات.
-Update this environment's T3 Code server to browse pull requests.	حدّث خادم البيئة لتصفح طلبات الدمج.
+Update this environment's T3 Code server to browse issues.	حدّث خادم الجهاز لتصفح البلاغات.
+Update this environment's T3 Code server to browse pull requests.	حدّث خادم الجهاز لتصفح طلبات الدمج.
 Save securely	حفظ آمن
 Adds this side chat to the main thread's next message.	تُضاف هذه المحادثة الجانبية إلى رسالتك التالية.
 Available after the first message.	متاح بعد أول رسالة.
@@ -1116,7 +1116,7 @@ Complete a run in this fork before merging it back	أكمل تشغيلاً في 
 Could not disconnect agent session	تعذر قطع جلسة الوكيل
 Could not merge back	تعذر الدمج
 Could not open the parent thread	تعذر فتح المحادثة الأم
-Delegated from a linked environment. Connect to it to open the parent thread.	مفوَّضة من بيئة مرتبطة. اتصل بها لفتح المحادثة الأم.
+Delegated from a linked environment. Connect to it to open the parent thread.	مفوَّضة من جهاز مرتبط. اتصل به لفتح المحادثة الأصل.
 Disconnect agent session	قطع جلسة الوكيل
 Merge back to source conversation	دمج في المحادثة الأصلية
 Merge this conversation back into its source	دمج هذه المحادثة في أصلها
@@ -1262,7 +1262,7 @@ Transcription failed	فشل التفريغ
 Voice input unavailable	الإدخال الصوتي غير متاح
 Choose a model	اختر نموذجاً
 Couldn’t list microphones. The system default still works.	تعذر سرد الميكروفونات. الافتراضي يعمل.
-Download a speech model once. Your audio is transcribed on your transcription environment.	نزّل نموذج الصوت مرة واحدة، ويجري التفريغ على بيئتك.
+Download a speech model once. Your audio is transcribed on your transcription environment.	نزّل نموذج الصوت مرة واحدة، ويجري التفريغ على جهازك.
 Download model	تنزيل النموذج
 Downloading…	جارٍ التنزيل…
 Includes a 1.2 MB silence detector.	يشمل كاشف صمت بحجم 1.2 ميغابايت.
@@ -1352,8 +1352,8 @@ This question cannot accept attachments.	هذا السؤال لا يقبل ال�
 Downloading it from the source failed.	فشل تنزيله من المصدر.
 The attachment limit has been reached.	بلغت حد المرفقات.
 The draft rejected this attachment (duplicate or attachment limit reached).	رُفض المرفق (مكرر أو بلغت الحد).
-The environment it came from is not connected.	البيئة التي جاء منها غير متصلة.
-The environment it came from is not reachable right now.	البيئة التي جاء منها لا يمكن الوصول إليها الآن.
+The environment it came from is not connected.	الجهاز الذي جاء منه غير متصل.
+The environment it came from is not reachable right now.	الجهاز الذي جاء منه لا يمكن الوصول إليه الآن.
 The original attachment is no longer available.	المرفق الأصلي لم يعد متاحاً.
 Ask a side question in a new side chat	اسأل سؤالاً جانبياً في محادثة جديدة
 No pull requests found in this repository.	لا توجد طلبات دمج في هذا المستودع.
@@ -1409,8 +1409,8 @@ Browser storage rejected the update, so this entry could still be there after a 
 Browser storage rejected the write, so the composer was left as-is. Free up site data and try again.	رفض المتصفح الحفظ فبقي النص مكانه. حرر مساحة وحاول مجدداً.
 Could not stash this prompt	تعذر حفظ النص
 Restore this prompt after the agent's question is answered.	استعد النص بعد الإجابة عن سؤال الوكيل.
-Restore this prompt in an environment that can read those threads.	استعد النص في بيئة تقرأ تلك المحادثات.
-Restore this prompt in the environment that received its files.	استعد النص في البيئة التي استلمت ملفاته.
+Restore this prompt in an environment that can read those threads.	استعد النص على جهاز يقرأ تلك المحادثات.
+Restore this prompt in the environment that received its files.	استعد النص على الجهاز الذي استلم ملفاته.
 Restore this prompt once its images are saved.	استعد النص بعد حفظ صوره.
 Restored prompt may reappear in the stash	قد يظهر النص المستعاد في المحفوظات
 Retry or remove failed file uploads before stashing this prompt	أعد رفع الملفات الفاشلة أو احذفها قبل الحفظ
@@ -1419,12 +1419,12 @@ Stash again once it finishes compressing.	احفظ مجدداً بعد انته�
 Stash again once its chip resolves.	احفظ مجدداً بعد اكتمال المرفق.
 Stash entry may come back	قد يعود العنصر المحفوظ
 Stash is full	المحفوظات ممتلئة
-Stashed files belong to another environment	الملفات المحفوظة تخص بيئة أخرى
+Stashed files belong to another environment	الملفات المحفوظة تخص جهازًا آخر
 Stashed images did not attach	لم تُرفق الصور المحفوظة
 Stashed images were not saved	لم تُحفظ الصور
 Stashed machines can't go in an answer	لا يمكن وضع الأجهزة المحفوظة في إجابة
 Stashed prompt will not survive a reload	لن يبقى النص المحفوظ بعد إعادة التحميل
-Stashed thread mentions belong to another environment	إشارات المحادثات المحفوظة تخص بيئة أخرى
+Stashed thread mentions belong to another environment	إشارات المحادثات المحفوظة تخص جهازًا آخر
 Still compressing a pasted image.	ما زالت الصورة الملصقة تُضغط.
 The prompt was stashed, but browser storage rejected its images. They will be missing if you reload.	حُفظ النص لكن المتصفح رفض صوره، وستفقد عند إعادة التحميل.
 Wait for file uploads before stashing this prompt	انتظر رفع الملفات قبل الحفظ
@@ -1476,12 +1476,12 @@ Could not set the side chat's permission mode.	تعذر ضبط صلاحية ال
 The side chat is no longer available.	المحادثة الجانبية لم تعد متاحة.
 The side chat was created, but it did not reach this client.	أُنشئت المحادثة الجانبية لكنها لم تصل إلى هنا.
 Could not disconnect server	تعذر قطع اتصال الخادم
-Could not reconnect environment	تعذرت إعادة الاتصال بالبيئة
+Could not reconnect environment	تعذرت إعادة الاتصال بالجهاز
 Could not update server	تعذر تحديث الخادم
 Disconnect server	قطع اتصال الخادم
 Failed to disconnect.	تعذر قطع الاتصال.
 Failed to reconnect.	تعذرت إعادة الاتصال.
-Hide this server's threads. Switch it on again in Environments.	إخفاء محادثات هذا الخادم. أعده من البيئات.
+Hide this server's threads. Switch it on again in Environments.	إخفاء محادثات هذا الخادم. أعده من الأجهزة.
 Reconnect	إعادة الاتصال
 Retry now	أعد المحاولة الآن
 Updating server	جارٍ تحديث الخادم
@@ -1529,10 +1529,10 @@ This driver has no required configuration. You can add the instance now.	هذا 
 e.g. Work	مثل: العمل
 Adjust the contrast of colors and borders across the interface.	ضبط تباين الألوان والحدود في الواجهة.
 Artwork	الرسومات
-Choose how Dev and Nightly environments are identified.	اختر كيف تُميَّز البيئات التجريبية.
+Choose how Dev and Nightly environments are identified.	اختر كيف تُميَّز النسخ التجريبية.
 Colors & themes	الألوان والمظاهر
 Dev artwork	رسمة النسخة التجريبية
-Environment identification	تمييز البيئة
+Environment identification	تمييز النسخة
 Higher values make menus, dialogs, and the composer more solid.	القيم الأعلى تجعل القوائم وحقل الكتابة أقل شفافية.
 Keep branch and worktree controls below the composer after a thread starts.	إبقاء أدوات الفرع أسفل حقل الكتابة بعد بدء المحادثة.
 Keep composer context visible in active threads	إظهار سياق الكتابة في المحادثات النشطة
@@ -1546,7 +1546,7 @@ Reset chat width to default	إعادة عرض المحادثة للافتراض�
 Reset composer context to default	إعادة سياق الكتابة للافتراضي
 Reset contrast to default	إعادة التباين للافتراضي
 Reset effort display to default	إعادة عرض مستوى التفكير للافتراضي
-Reset environment identification to default	إعادة تمييز البيئة للافتراضي
+Reset environment identification to default	أرجع تمييز النسخة إلى الافتراضي
 Reset glass opacity to default	إعادة شفافية الزجاج للافتراضي
 Reset math rendering to default	إعادة عرض المعادلات للافتراضي
 Reset panel animations to default	إعادة حركة اللوحات للافتراضي
@@ -1718,8 +1718,8 @@ Custom Claude home and config directory. Keeps .claude.json and .claude separate
 Custom Codex home and config directory.	مجلد Codex مخصص.
 Enter a valid value. It was not saved.	أدخل قيمة صحيحة. لم تُحفظ.
 Executable	ملف التشغيل
-Executable name or path on this environment.	اسم ملف التشغيل أو مساره في هذه البيئة.
-Executable on this environment. For registry agents, this overrides the distribution executable while keeping its arguments and environment.	ملف التشغيل في هذه البيئة، ويتجاوز ملف التوزيعة مع إبقاء وسائطها.
+Executable name or path on this environment.	اسم ملف التشغيل أو مساره على هذا الجهاز.
+Executable on this environment. For registry agents, this overrides the distribution executable while keeping its arguments and environment.	ملف التشغيل على هذا الجهاز، ويتجاوز ملف التوزيعة مع إبقاء وسائطها.
 Executable override	ملف تشغيل بديل
 GCP location	موقع GCP
 GCP project	مشروع GCP
@@ -1759,7 +1759,7 @@ e.g. dsh	مثل dsh
 Authentication request expired	انتهى طلب المصادقة
 Checked unavailable	فُحص وهو غير متاح
 Checking what this session is allowed to change.	جارٍ فحص صلاحيات هذه الجلسة.
-Connect an execution environment before configuring providers.	اتصل ببيئة تشغيل قبل إعداد المزودين.
+Connect an execution environment before configuring providers.	اتصل بجهاز قبل إعداد المزوّدين.
 Could not connect to this device	تعذر الاتصال بهذا الجهاز
 Could not continue authentication	تعذرت متابعة المصادقة
 Could not delete provider instance	تعذر حذف الحساب
@@ -1792,11 +1792,11 @@ Reset provider health check interval to default	إعادة فترة الفحص �
 T3 Connect	اتصال T3
 The authentication request expired.	انتهى طلب المصادقة.
 The provider update command could not be started.	تعذر بدء أمر تحديث المزود.
-This environment does not support this setting. Update T3 Code on it.	هذه البيئة لا تدعم الإعداد. حدّث التطبيق عليها.
+This environment does not support this setting. Update T3 Code on it.	هذا الجهاز لا يدعم الإعداد. حدّث التطبيق عليه.
 This interval is configured here, then the shared Background activity policy decides whether provider probes may run when the timer fires. Custom intervals appear as Advanced in Maintenance settings.	تضبط الفترة هنا، وتقرر سياسة الخلفية متى يعمل الفحص.
 This provider instance is no longer available on this device.	هذا الحساب لم يعد متاحاً على هذا الجهاز.
 Using CURSOR_API_KEY. Remove it from this provider's environment to use browser sign-in.	يُستخدم CURSOR_API_KEY. احذفه لتسجّل الدخول من المتصفح.
-Automatic installation unavailable. Set a binary path or use another environment.	التثبيت التلقائي غير متاح. حدد مسار الملف أو استخدم بيئة أخرى.
+Automatic installation unavailable. Set a binary path or use another environment.	التثبيت التلقائي غير متاح. حدد مسار الملف أو استخدم جهازًا آخر.
 Cancel installation	إلغاء التثبيت
 Cancelling installation	جارٍ إلغاء التثبيت
 Install managed runtime	تثبيت بيئة التشغيل
@@ -1815,7 +1815,7 @@ Uses the custom binary path below. Installation keeps that path.	يستخدم ا
 downloading	جارٍ التنزيل
 Skip for now	تخطَّ الآن
 Add project base directory	مجلد المشاريع الأساسي
-All selected connected environments must support restart continuation.	يجب أن تدعم كل البيئات المحددة الاستئناف.
+All selected connected environments must support restart continuation.	يجب أن تدعم كل الأجهزة المحددة الاستئناف.
 Also include skills in the / command menu. Skills always appear when you type $.	أظهر المهارات في قائمة / أيضاً. تظهر دائماً عند كتابة $.
 Any new activity un-settles a thread automatically.	أي نشاط جديد يعيد المحادثة تلقائياً.
 Ask before closing terminals and stopping their running processes.	اسأل قبل إغلاق الطرفيات وإيقاف عملياتها.
@@ -1830,13 +1830,13 @@ Check provider versions	فحص إصدارات المزودين
 Choose colors for additions and deletions, including change counts.	اختر ألوان الإضافات والحذف.
 Choose when Enter sends a prompt or inserts a new line	اختر متى يرسل Enter أو يضيف سطراً
 Clones go to github.com/owner/repo under the folder above, like ghq.	تُستنسخ المستودعات تحت المجلد بالأعلى.
-Combine matching repositories across environments.	ضم المستودعات المتطابقة عبر البيئات.
+Combine matching repositories across environments.	ضم المستودعات المتطابقة عبر الأجهزة.
 Composer context	سياق الكتابة
 Confirm terminal closing	تأكيد إغلاق الطرفية
 Confirm thread archiving	تأكيد أرشفة المحادثة
 Confirm thread deletion	تأكيد حذف المحادثة
 Confirm thread unpinning	تأكيد إلغاء التثبيت
-Connect an environment to choose its text generation model.	اتصل ببيئة لاختيار نموذج توليد النصوص.
+Connect an environment to choose its text generation model.	اتصل بجهاز لاختيار نموذج توليد النصوص.
 Could not check for updates	تعذر البحث عن تحديثات
 Could not confirm update	تعذر تأكيد التحديث
 Could not install update	تعذر تثبيت التحديث
@@ -1855,8 +1855,8 @@ Hold	استمرار الضغط
 Hold mode also quits on two quick presses.	وضع الاستمرار يخرج أيضاً بضغطتين سريعتين.
 How we handle your data, including the pseudonymous product usage data T3 Code collects.	كيف نتعامل مع بياناتك، ومنها بيانات الاستخدام المجهولة.
 Inactivity does not settle threads with a pull request. Merge and close still do.	الخمول لا ينهي محادثة لها طلب دمج. الدمج والإغلاق ينهيانها.
-Inspect processes, resource use, and logs on one environment at a time.	افحص العمليات والموارد والسجلات لبيئة واحدة كل مرة.
-Inspect processes, resource use, and logs on this environment.	افحص العمليات والموارد والسجلات لهذه البيئة.
+Inspect processes, resource use, and logs on one environment at a time.	افحص العمليات والموارد والسجلات لجهاز واحد كل مرة.
+Inspect processes, resource use, and logs on this environment.	افحص العمليات والموارد والسجلات لهذا الجهاز.
 Install failed.	فشل التثبيت.
 Latest	الأحدث
 Leave empty to use "~/" when the Add Project browser opens.	اتركه فارغاً لاستخدام "~/".
@@ -1932,7 +1932,7 @@ System default follows your browser or OS clock preference.	افتراضي ال�
 System default follows your browser or OS language.	افتراضي النظام يتبع لغة جهازك.
 Text appears once the agent finishes its turn.	يظهر النص حين ينهي الوكيل رده.
 Text generation model not saved	لم يُحفظ نموذج توليد النصوص
-The selected targets use different streaming modes.	البيئات المحددة تستخدم أوضاع بث مختلفة.
+The selected targets use different streaming modes.	الأجهزة المحددة تستخدم أوضاع بث مختلفة.
 Theme mix	مزج المظهر
 Thread title instructions	تعليمات عنوان المحادثة
 Timestamp format	صيغة الوقت
@@ -1963,31 +1963,31 @@ Sign in with GitHub	الدخول بحساب GitHub
 Signed in, but the token saved below is used while it can be read.	تم الدخول، لكن الرمز المحفوظ بالأسفل هو المستخدم.
 Signed-in GitHub account	حساب GitHub المسجل
 Authenticated	تم التحقق
-Connect an environment to inspect its version control tools and hosting integrations.	اتصل ببيئة لفحص أدوات Git وخدمات الاستضافة.
-Could not scan the server environment	تعذر فحص بيئة الخادم
+Connect an environment to inspect its version control tools and hosting integrations.	اتصل بجهاز لفحص أدوات Git وخدمات الاستضافة.
+Could not scan the server environment	تعذر فحص جهاز الخادم
 Install Git on the server, add optional hosting integrations or credentials your workspace needs, then rescan.	ثبّت Git على الخادم وأضف ما تحتاجه ثم أعد الفحص.
 Nothing detected yet	لم يُكتشف شيء بعد
 Offer when adding or publishing a project	اعرضه عند إضافة مشروع أو نشره
 Or use your own credentials	أو استخدم بياناتك
 Rescan Git and hosting integrations	إعادة فحص Git وخدمات الاستضافة
-Rescan server environment	إعادة فحص بيئة الخادم
+Rescan server environment	إعادة فحص جهاز الخادم
 Scan	فحص
-Server environment	بيئة الخادم
+Server environment	جهاز الخادم
 Status unknown	الحالة غير معروفة
 Create a token	إنشاء رمز
 read and write access to pull requests and contents	صلاحية قراءة وكتابة لطلبات الدمج والمحتوى
 Add a Guide tab to pull requests. An agent explains the changes and points out decisions that need review.	أضف تبويب دليل لطلبات الدمج يشرح فيه الوكيل التغييرات.
 Apply instructions to all	تطبيق التعليمات على الكل
 Commit messages and pull request titles and descriptions match each project's history.	رسائل الحفظ وعناوين طلبات الدمج تتبع تاريخ كل مشروع.
-Connect an environment to choose its review guide model.	اتصل ببيئة لاختيار نموذج دليل المراجعة.
-Connect an environment to choose its source control writer model.	اتصل ببيئة لاختيار نموذج كتابة Git.
+Connect an environment to choose its review guide model.	اتصل بجهاز لاختيار نموذج دليل المراجعة.
+Connect an environment to choose its source control writer model.	اتصل بجهاز لاختيار نموذج كتابة Git.
 Conventional Commit prefixes, with short pull request titles and descriptions.	بادئات Conventional Commit مع عناوين ووصف قصير.
 Conventional Commits	الحفظ الاصطلاحي
 Custom commit and pull request instructions	تعليمات مخصصة للحفظ وطلبات الدمج
-Custom commit and pull request instructions for all selected environments	تعليمات مخصصة لكل البيئات المحددة
+Custom commit and pull request instructions for all selected environments	تعليمات مخصصة لكل الأجهزة المحددة
 Follow pull request templates	اتباع قوالب طلبات الدمج
 Keep commit subjects under 60 characters. Keep pull request descriptions short and plain.	عناوين الحفظ أقل من 60 حرفاً ووصف طلبات الدمج قصير وواضح.
-Mixed. Enter instructions to apply to all selected targets.	مختلط. أدخل تعليمات لكل البيئات المحددة.
+Mixed. Enter instructions to apply to all selected targets.	مختلط. أدخل تعليمات لكل الأجهزة المحددة.
 Model for commit messages, pull request text, and branch or bookmark names. When disabled, use the text generation model configured for this environment.	نموذج رسائل الحفظ ونصوص طلبات الدمج وأسماء الفروع.
 Must be a coding agent: it reads the pull request over many steps. Off uses the writer model, or Codex or Claude if that model is a text generator.	يجب أن يكون وكيل برمجة لأنه يقرأ طلب الدمج على خطوات.
 Reset commit and pull request writing to default	إعادة كتابة الحفظ وطلبات الدمج للافتراضي
@@ -2004,7 +2004,7 @@ Use a separate review guide model	نموذج منفصل لدليل المراج�
 Use a separate source control writer model	نموذج منفصل لكتابة Git
 Use the repository's pull request template when it has one.	استخدم قالب طلب الدمج في المستودع إن وجد.
 Write custom instructions for all	اكتب تعليمات للكل
-Write the instructions each selected environment should use.	اكتب التعليمات لكل بيئة محددة.
+Write the instructions each selected environment should use.	اكتب التعليمات لكل جهاز محدد.
 Writer model not saved	لم يُحفظ نموذج الكتابة
 Your instructions shape commit messages and pull request titles and descriptions.	تعليماتك تشكل رسائل الحفظ وعناوين طلبات الدمج ووصفها.
 Your preferences for review guides: what to show first, dwell on, or skip. The guide's format and coverage stay the same.	تفضيلاتك لأدلة المراجعة: ما يُعرض أولاً وما يُتخطى.
@@ -2017,10 +2017,10 @@ Checking your MCP servers…	جارٍ فحص خوادم MCP…
 Couldn't check your MCP servers	تعذر فحص خوادم MCP
 Couldn't reach it to check for a sign-in.	تعذر الوصول إليه للتحقق من الدخول.
 Couldn't read your agents' configs	تعذرت قراءة إعدادات وكلائك
-MCP servers apply to the whole environment. Select All projects to change them.	خوادم MCP تخص البيئة كلها. اختر كل المشاريع لتغييرها.
+MCP servers apply to the whole environment. Select All projects to change them.	خوادم MCP تخص الجهاز كله. اختر كل المشاريع لتغييرها.
 Needs attention	يحتاج انتباهك
 Needs no sign-in. Every agent gets it.	لا يحتاج دخولاً ويصل إلى كل الوكلاء.
-No MCP servers configured on this environment.	لا توجد خوادم MCP على هذه البيئة.
+No MCP servers configured on this environment.	لا توجد خوادم MCP على هذا الجهاز.
 No MCP servers found	لا توجد خوادم MCP
 None of Claude, Codex, Grok Build, Kiro, Antigravity or fx names one in its config.	لا يذكر أي وكيل خادماً في إعداداته.
 Open Labs	فتح التجارب
@@ -2036,7 +2036,7 @@ T3 Code signs out unless another configuration uses this sign-in.	يُسجل ا�
 The MCP gateway is off, so agents don't use these sign-ins.	بوابة MCP متوقفة فلا يستخدم الوكلاء هذا الدخول.
 The MCP gateway is off, so you can't sign in here.	بوابة MCP متوقفة فلا يمكن الدخول هنا.
 The MCP gateway is off. Turn it on in Labs to use sign-ins here.	بوابة MCP متوقفة. شغلها من التجارب.
-This connection lacks permission to change settings on the selected environment.	هذا الاتصال لا يملك صلاحية تغيير إعدادات البيئة.
+This connection lacks permission to change settings on the selected environment.	هذا الاتصال لا يملك صلاحية تغيير إعدادات الجهاز.
 Turn on	تشغيل
 Turned off in settings.	متوقف من الإعدادات.
 Turned off in settings. T3 Code still holds its sign-in.	متوقف من الإعدادات ويبقى الدخول محفوظاً.
@@ -2069,8 +2069,8 @@ Breakdown	التفصيل
 Cache savings	توفير الكاش
 Cached input	إدخال من الكاش
 ChatGPT shared usage	الاستخدام المشترك مع ChatGPT
-Connect an environment to see limits.	اتصل ببيئة لعرض الحدود.
-Connect an environment to see usage.	اتصل ببيئة لعرض الاستهلاك.
+Connect an environment to see limits.	اتصل بجهاز لعرض الحدود.
+Connect an environment to see usage.	اتصل بجهاز لعرض الاستهلاك.
 Cost by speed	التكلفة حسب السرعة
 Cost by type	التكلفة حسب النوع
 Daily cost	التكلفة اليومية
@@ -2080,16 +2080,16 @@ Hour	ساعة
 Hourly cost	التكلفة بالساعة
 Hourly processed tokens	التوكنز بالساعة
 No activity in this window.	لا نشاط في هذه الفترة.
-No environments connected.	لا توجد بيئات متصلة.
+No environments connected.	لا توجد أجهزة متصلة.
 No providers	لا يوجد مزودون
 Processed tokens	التوكنز المعالجة
 Refresh limits	تحديث الحدود
 Refresh usage	تحديث الاستهلاك
 Refreshing…	جارٍ التحديث…
 Scanning…	جارٍ الفحص…
-Select an environment to see limits.	اختر بيئة لعرض الحدود.
-Select an environment to see usage.	اختر بيئة لعرض الاستهلاك.
-Some environments could not report usage	بعض البيئات لم ترسل استهلاكها
+Select an environment to see limits.	اختر جهاز لعرض الحدود.
+Select an environment to see usage.	اختر جهاز لعرض الاستهلاك.
+Some environments could not report usage	بعض الأجهزة لم ترسل استهلاكها
 Tokens by type	التوكنز حسب النوع
 Total	الإجمالي
 Totals	المجاميع
