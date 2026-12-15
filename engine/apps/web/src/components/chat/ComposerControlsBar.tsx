@@ -8,6 +8,7 @@ import type { ProviderInstanceEntry } from "../../providerInstances";
 import { type AppModelOption } from "../../modelSelection";
 import { useGT, useMessages } from "gt-react";
 import { CircleAlertIcon } from "lucide-react";
+import { useState } from "react";
 import { CompactComposerControlsMenu } from "./CompactComposerControlsMenu";
 import { ComposerControl } from "./ComposerControl";
 import {
@@ -153,6 +154,7 @@ export function ComposerControlsBar(props: {
   });
   // On a phone the model is a chip beside + that opens NISH's own model sheet.
   const isPhone = useMediaQuery("max-sm") && !isElectron;
+  const [phonePart, setPhonePart] = useState<"model" | "effort">("model");
   const controlSize = composerControlsCollapsed ? "xs" : "sm";
   const gt = useGT();
   const m = useMessages();
@@ -199,12 +201,16 @@ export function ComposerControlsBar(props: {
         models={modelOptionsByInstance.get(selectedInstanceId)}
         model={selectedModelForPickerWithCustomFallback}
         effort={effort.suffix}
-        open={modelPickerOpen}
+        open={modelPickerOpen ? phonePart : null}
         disabled={providerCatalogPending || isSendBusy}
-        onOpen={() => onModelPickerOpenChange(true)}
+        onOpen={(part) => {
+          setPhonePart(part);
+          onModelPickerOpenChange(true);
+        }}
       />
       {modelPickerOpen ? (
       <NishModelSheet
+        part={phonePart}
         onClose={() => onModelPickerOpenChange(false)}
         environmentId={environmentId}
         entries={providerInstanceEntries}
@@ -219,9 +225,6 @@ export function ComposerControlsBar(props: {
           onProviderModelSelect(instanceId, model, { focusComposer: false });
         }}
         traits={traitsInput}
-        runtimeMode={compatibleRuntimeMode}
-        runtimeModeOptions={compatibleRuntimeModeOptions}
-        onRuntimeModeChange={handleRuntimeModeChange}
       />
       ) : null}
     </>

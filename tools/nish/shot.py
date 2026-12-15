@@ -162,9 +162,13 @@ with sync_playwright() as p:
             print("FAIL drawer", str(e).split("\n")[0][:200])
         try:
             home()
-            page.locator("[data-nish-model-chip], [data-nish-model-title]").first.click(timeout=3000)
+            page.locator("[data-nish-model]").first.click(timeout=3000)
             page.wait_for_timeout(1500)
             shot("model-sheet")
+            home()
+            page.locator("[data-nish-effort]").first.click(timeout=3000)
+            page.wait_for_timeout(1200)
+            shot("effort-sheet")
             slider = page.get_by_role("slider").first
             for name, key in (("max", "ArrowLeft"), ("medium", "ArrowRight"), ("low", "ArrowRight")):
                 slider.focus()

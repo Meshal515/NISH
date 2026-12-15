@@ -3,14 +3,14 @@ import { ProviderDriverKind, type ServerProvider } from "@t3tools/contracts";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 
 export const ACCOUNT_COLOURS = [
-  "#ff8a65",
-  "#64b5f6",
-  "#b39ddb",
-  "#81c784",
-  "#ffd54f",
-  "#f06292",
-  "#4dd0e1",
-  "#aed581",
+  "#e8927c",
+  "#7fa9dc",
+  "#a99cd8",
+  "#8dc09a",
+  "#d9b968",
+  "#d98aa8",
+  "#6fbfc4",
+  "#b0c07c",
 ];
 
 /** The colour a person picked for an account, or one that stays the same for it. Picker and replies agree. */

@@ -291,6 +291,7 @@ const list = (file) =>
 const upstreamName = (text) => text.replace(/\b(T3 Code|NISH|T3)\b/g, "T3");
 const patterns = list("nish/i18n/ar-patterns.tsv");
 const actions = list("nish/i18n/ar-actions.tsv");
+const fragments = list("nish/i18n/ar-fragments.tsv");
 const isVariable = (node) => Array.isArray(node) && node.length === 1 && typeof node[0] === "string";
 const isChoice = (node, kind) =>
   Array.isArray(node) && node[1] === kind && node[2] !== null && typeof node[2] === "object";
@@ -354,10 +355,32 @@ function inArabic(node) {
   }
   return undefined;
 }
+const hasTags = (node) =>
+  Array.isArray(node) ? node.some(hasTags) : node !== null && typeof node === "object" && "i" in node;
+/** A sentence split by tags: every piece in Arabic, or undefined so it stays whole in English. */
+function piecesInArabic(node) {
+  if (typeof node === "string") {
+    if (!/[A-Za-z]/.test(node)) return node;
+    const found = fragments.get(upstreamName(node.trim()));
+    if (found === undefined) return undefined;
+    return node.match(/^\s*/)[0] + (found === "∅" ? "" : found) + node.match(/\s*$/)[0];
+  }
+  if (Array.isArray(node)) {
+    if (isVariable(node) || typeof node[1] === "string" && /^(plural|select|number|date|time)$/.test(node[1]))
+      return isVariable(node) ? node : inArabic(node);
+    const next = node.map(piecesInArabic);
+    return next.includes(undefined) ? undefined : next;
+  }
+  if (node !== null && typeof node === "object" && "c" in node) {
+    const c = piecesInArabic(node.c);
+    return c === undefined ? undefined : { ...node, c };
+  }
+  return node;
+}
 let composed = 0;
 for (const [key, value] of Object.entries(english)) {
   if (typeof value === "string" || key in arabic) continue;
-  const result = inArabic(value);
+  const result = inArabic(value) ?? (hasTags(value) ? piecesInArabic(value) : undefined);
   if (result === undefined) continue;
   arabic[key] = result;
   composed += 1;

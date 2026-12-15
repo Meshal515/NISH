@@ -321,8 +321,7 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
                 @JavascriptInterface
                 public void micStart() {
                     runOnUiThread(() -> {
-                        micHeard.setLength(0);
-                        micPartial = "";
+                        micHeard.clear();
                         micFinishing = false;
                         micRestarts = 0;
                         Voice.setHeld(true); // only the user's tap ends it: no pause or longest recording
@@ -335,18 +334,18 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
                     runOnUiThread(() -> {
                         micFinishing = true;
                         if (!dictating || !Voice.engineListening()) { // (finished between two runs: nothing to wait for)
-                            micKeep(null);
+                            micHeard.settle(null, micNow());
                             Voice.setHeld(false);
-                            micDone(null);
+                            micDone();
                             return;
                         }
                         Voice.finishListening();
                         // (between two runs no recognizer is left to finish: what was heard still lands)
                         if (web != null) web.postDelayed(() -> {
                             if (dictating && micFinishing) {
-                                micKeep(null); // (the recognizer never settled: what it showed is what was said)
+                                micHeard.settle(null, micNow()); // (the recognizer never settled: what it showed is what was said)
                                 Voice.stopListening();
-                                micDone(null);
+                                micDone();
                             }
                         }, 6000);
                     });
@@ -356,8 +355,7 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
                 public void micCancel() {
                     runOnUiThread(() -> {
                         micFinishing = true;
-                        micHeard.setLength(0);
-                        micPartial = "";
+                        micHeard.clear();
                         Voice.setHeld(false);
                         Voice.stopListening();
                     });
@@ -633,41 +631,27 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
      * The composer's mic: it listens until the user taps to finish. A recognizer that ends on its own (a pause, its
      * own time limit) is started again, and what it heard is kept, so a silence never cuts the user off.
      */
-    private final StringBuilder micHeard = new StringBuilder();
-    /** The words the current run has shown but not yet settled: kept if the run ends without them (a pause, an error). */
-    private String micPartial = "";
+    private final DictatedText micHeard = new DictatedText();
     private boolean micFinishing;
     private int micRestarts;
 
-    /** What the current run said goes into what was heard, once. */
-    private void micKeep(String text) {
-        String said = text == null || text.trim().isEmpty() ? micPartial.trim() : text.trim();
-        micPartial = "";
-        if (said.isEmpty()) return;
-        if (micHeard.length() > 0) micHeard.append(' ');
-        micHeard.append(said);
+    private static long micNow() {
+        return android.os.SystemClock.uptimeMillis();
     }
 
     /** Listening again after the recognizer stopped by itself, a moment later so a failing one doesn't spin. */
     private void micAgain() {
-        micEvent("partial", micSoFar(null));
+        micEvent("partial", micHeard.all());
         if (web != null) web.postDelayed(() -> {
             if (dictating && !micFinishing && Voice.held) dictate();
         }, 250);
     }
 
-    private String micSoFar(String more) {
-        String said = more == null ? "" : more.trim();
-        if (micHeard.length() == 0) return said;
-        return said.isEmpty() ? micHeard.toString().trim() : micHeard + " " + said;
-    }
-
-    private void micDone(String last) {
+    private void micDone() {
         dictating = false;
         Voice.setHeld(false);
-        String all = micSoFar(last);
-        micHeard.setLength(0);
-        micPartial = "";
+        String all = micHeard.all();
+        micHeard.clear();
         micEvent(all.isEmpty() ? "end" : "final", all);
     }
 
@@ -684,31 +668,31 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
         String error = Voice.listen(this, new Voice.Listener() {
             @Override
             public void onPartial(String text) {
-                if (text != null && !text.trim().isEmpty()) micPartial = text;
-                micEvent("partial", micSoFar(text));
+                micHeard.partial(text, micNow());
+                micEvent("partial", micHeard.all());
             }
 
             @Override
             public void onFinal(String text) {
-                micKeep(text);
+                micHeard.settle(text, micNow());
                 if (micGoesOn()) {
                     runOnUiThread(NishActivity.this::micAgain);
                     return;
                 }
-                micDone(null);
+                micDone();
             }
 
             @Override
             public void onEnd(String message) {
                 // Whatever this run showed stays, and while the mic is still on (a pause, the recognizer's own limit,
                 // a passing error) it listens again: only the user's tap ends it.
-                micKeep(null);
+                micHeard.settle(null, micNow());
                 if (micGoesOn()) {
                     runOnUiThread(NishActivity.this::micAgain);
                     return;
                 }
-                if (micHeard.length() > 0) {
-                    micDone(null);
+                if (!micHeard.isEmpty()) {
+                    micDone();
                     return;
                 }
                 dictating = false;

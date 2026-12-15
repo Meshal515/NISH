@@ -348,6 +348,7 @@ import {
 } from "./chat/composerPromptHistory";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
 import { NishTopBar } from "./nish/TopBar";
+import { modelSwitchBannerItem, pendingModelSwitch } from "./nish/modelSwitch";
 import { isArabic } from "./nish/text";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
@@ -1800,11 +1801,20 @@ export default function ChatView(props: ChatViewProps) {
   const isCompacting =
     (isSendBusy || phase === "connecting" || phase === "running") &&
     (compactionRunning || compactCommandIsActive);
-  const canSteer = threadCanSteer(serverProjection, {
-    compactCommandIsActive,
-    compactionRunning,
+  const modelSwitch = pendingModelSwitch({
+    running: phase === "running" || phase === "connecting",
     activeRunId: activeRuntime?.activeRunId,
+    runs: serverProjection?.runs,
+    next: composerModelSelectionApplies ? composerSelectedModelSelection : null,
   });
+  // Another provider can't join a turn it did not start: the message queues and is handed over after it.
+  const canSteer =
+    (modelSwitch === null || modelSwitch.from.instanceId === modelSwitch.to.instanceId) &&
+    threadCanSteer(serverProjection, {
+      compactCommandIsActive,
+      compactionRunning,
+      activeRunId: activeRuntime?.activeRunId,
+    });
   const isWorking = deriveTimelineWorking({
     phase,
     isSendBusy,
@@ -3140,6 +3150,22 @@ export default function ChatView(props: ChatViewProps) {
       freshSessionPending && activePendingApproval === null
         ? [freshSessionBannerItem(() => disarmFreshSession(routeThreadKey), messages)]
         : [];
+    const selectionName = (selection: { readonly instanceId: string; readonly model: string }) =>
+      providerStatuses
+        .find((provider) => provider.instanceId === selection.instanceId)
+        ?.models.find((model) => model.slug === selection.model)?.name ?? selection.model;
+    const modelSwitchItems =
+      modelSwitch === null
+        ? []
+        : [
+            modelSwitchBannerItem({
+              fromName: selectionName(modelSwitch.from),
+              toName: selectionName(modelSwitch.to),
+              canStop: canInterruptRunningThread,
+              onStop: () => void onInterruptStable(),
+              onKeep: () => onProviderModelSelectStable(modelSwitch.from.instanceId, modelSwitch.from.model),
+            }),
+          ];
     const heldSendItems = composerSendHeld
       ? [
           heldComposerSendBannerItem(
@@ -3157,6 +3183,7 @@ export default function ChatView(props: ChatViewProps) {
         ...usageLimitsItems,
         ...projectCloneItems,
         ...freshSessionItems,
+        ...modelSwitchItems,
         ...heldSendItems,
         ...systemComposerBannerItems,
         ...handoffItems,
@@ -3170,6 +3197,7 @@ export default function ChatView(props: ChatViewProps) {
       ...usageLimitsItems,
       ...projectCloneItems,
       ...freshSessionItems,
+      ...modelSwitchItems,
       ...heldSendItems,
       ...systemComposerBannerItems,
       ...handoffItems,

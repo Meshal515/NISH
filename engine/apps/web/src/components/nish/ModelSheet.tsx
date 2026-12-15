@@ -5,7 +5,7 @@ import type {
   EnvironmentId,
   ProviderDriverKind,
   ProviderInstanceId,
-  RuntimeMode,
+  ServerProviderUsageLimits,
 } from "@t3tools/contracts";
 import { CheckIcon, ZapIcon } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
@@ -15,8 +15,8 @@ import { usePersistEnvironmentProviderInstanceMutation } from "../../hooks/useSe
 import type { AppModelOption } from "../../modelSelection";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { serverEnvironment } from "../../state/server";
+import { useAtomCommand } from "../../state/use-atom-command";
 import { useComposerMenuProps } from "../chat/composerEventScope";
-import type { RuntimeModeOption } from "../chat/ComposerFooterControls";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { useTraitsSelection, type TraitsSelectionInput } from "../chat/TraitsPicker";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
@@ -37,11 +37,20 @@ const buzz = (pattern: number | number[]) => {
   }
 };
 
-/** What is left of the account's shortest window, or null when the provider does not say. */
-function remaining(entry: ProviderInstanceEntry): number | null {
-  const windows = entry.snapshot.usageLimits?.windows ?? [];
-  const window = windows.find((item) => item.kind === "session") ?? windows[0];
-  return window ? Math.round(100 - window.usedPercent) : null;
+/**
+ * What is left before the account must wait: its tightest limit that applies to this model. Null when
+ * the provider says nothing, or what it said is about a window that has since reset.
+ */
+export function remaining(
+  limits: ServerProviderUsageLimits | undefined,
+  model: string | null,
+  now = Date.now(),
+): number | null {
+  const left = (limits?.windows ?? [])
+    .filter((window) => !window.modelIds || (model !== null && window.modelIds.includes(model as never)))
+    .filter((window) => !window.resetsAt || Date.parse(String(window.resetsAt)) > now)
+    .map((window) => 100 - window.usedPercent);
+  return left.length === 0 ? null : Math.max(0, Math.floor(Math.min(...left)));
 }
 
 interface Props {
@@ -56,9 +65,8 @@ interface Props {
   readonly disabledReason?: (instanceId: ProviderInstanceId, model: string) => string | null;
   readonly onPick: (instanceId: ProviderInstanceId, model: string) => void;
   readonly traits: TraitsSelectionInput | null;
-  readonly runtimeMode: RuntimeMode;
-  readonly runtimeModeOptions: ReadonlyArray<RuntimeModeOption>;
-  readonly onRuntimeModeChange: (mode: RuntimeMode) => void;
+  /** Opened from the model's name, or from the effort beside it. Permissions have their own button. */
+  readonly part: "model" | "effort";
 }
 
 /** The phone's model picker, rising from the composer: account, model, thinking, modes. */
@@ -67,7 +75,6 @@ export function NishModelSheet(props: Props) {
   const layer = useComposerMenuProps();
   const [all, setAll] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [access, setAccess] = useState(false);
   const rail = useRef<HTMLDivElement>(null);
 
   const accounts = props.entries.filter(
@@ -91,6 +98,13 @@ export function NishModelSheet(props: Props) {
       : chosen >= SHOWN
         ? [...models.slice(0, SHOWN - 1), models[chosen]!]
         : models.slice(0, SHOWN);
+
+  // The numbers here decide which account to use, so they are asked for again each time this opens.
+  const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, { reportFailure: false });
+  const refreshLimits = useEffectEvent(
+    () => void refreshProviders({ environmentId: props.environmentId, input: { limitsOnly: true, fresh: true } }),
+  );
+  useEffect(() => refreshLimits(), []);
 
   const close = useEffectEvent(props.onClose);
   useEffect(() => {
@@ -126,15 +140,19 @@ export function NishModelSheet(props: Props) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t.modelTitle}
+        aria-label={props.part === "effort" ? t.thinking : t.modelTitle}
         className="nish-model-sheet absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[28px] border-t border-border bg-background px-4 pt-2 pb-[max(env(safe-area-inset-bottom),1rem)] text-popover-foreground duration-300 ease-out animate-in slide-in-from-bottom [scrollbar-width:none] motion-reduce:animate-none"
       >
         <div aria-hidden className="mx-auto mb-2 h-1 w-9 rounded-full bg-foreground/15" />
 
+        {props.part === "effort" ? (
+          props.traits ? <Thinking traits={props.traits} /> : null
+        ) : (
+          <>
         <Section title={isArabic ? "الحساب" : "Account"}>
           <div ref={rail} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
             {accounts.map((entry) => {
-              const left = remaining(entry);
+              const left = remaining(entry.snapshot.usageLimits, entry.instanceId === props.activeInstanceId ? props.model : null);
               const on = entry.instanceId === props.activeInstanceId;
               return (
                 <button
@@ -194,6 +212,7 @@ export function NishModelSheet(props: Props) {
             <AccountLine
               environmentId={props.environmentId}
               entry={active}
+              model={props.model}
               editing={editing}
               onEditing={setEditing}
               colour={colour(active)}
@@ -243,40 +262,8 @@ export function NishModelSheet(props: Props) {
           ) : null}
         </Section>
 
-        {props.traits ? <Thinking traits={props.traits} /> : null}
-
-        <div className="nish-sheet-group mt-4 overflow-hidden rounded-2xl">
-          <button
-            type="button"
-            aria-expanded={access}
-            onClick={() => setAccess(!access)}
-            className="flex h-12 w-full items-center justify-between px-4 text-[14px]"
-          >
-            <span className="text-muted-foreground">{t.permissions}</span>
-            <span className="text-foreground">
-              {props.runtimeModeOptions.find((option) => option.mode === props.runtimeMode)?.label}
-            </span>
-          </button>
-          {access
-            ? props.runtimeModeOptions.map((option) => (
-                <button
-                  key={option.mode}
-                  type="button"
-                  aria-pressed={option.mode === props.runtimeMode}
-                  onClick={() => {
-                    buzz(8);
-                    props.onRuntimeModeChange(option.mode);
-                    setAccess(false);
-                  }}
-                  className="flex h-12 w-full items-center gap-3 border-t border-foreground/[0.06] px-4 text-start text-sm"
-                >
-                  <option.icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                  <span className="flex-1">{option.label}</span>
-                  {option.mode === props.runtimeMode ? <CheckIcon aria-hidden className="size-4" /> : null}
-                </button>
-              ))
-            : null}
-        </div>
+          </>
+        )}
       </div>
     </div>,
     document.body,
@@ -295,17 +282,51 @@ function Section(props: { readonly title: string; readonly end?: ReactNode; read
   );
 }
 
+const WINDOW: Record<string, [string, string]> = {
+  session: ["الجلسة", "Session"],
+  weekly: ["الأسبوع", "Week"],
+  monthly: ["الشهر", "Month"],
+  other: ["حد آخر", "Other"],
+};
+
+/** Each limit by name, when it was read, and plainly when there is nothing to show. */
+function LimitWords(props: { readonly limits: ServerProviderUsageLimits | undefined; readonly model: string }) {
+  const now = Date.now();
+  const limits = props.limits;
+  const windows = (limits?.windows ?? []).filter(
+    (window) => !window.modelIds || window.modelIds.includes(props.model as never),
+  );
+  const quiet = limits?.needsUsageAccess
+    ? isArabic ? "اسمح بقراءة الاستهلاك من صفحة الاستهلاك" : "Allow usage reading on the Usage page"
+    : isArabic ? "الحصة غير متاحة الآن" : "Limits unavailable right now";
+  if (windows.length === 0) return <>{` · ${quiet}`}</>;
+  const minutes = Math.max(0, Math.round((now - Date.parse(String(limits!.checkedAt))) / 60_000));
+  const age = isArabic
+    ? minutes < 1 ? "حُدّث الآن" : minutes < 60 ? `حُدّث قبل ${minutes} د` : `حُدّث قبل ${Math.round(minutes / 60)} س`
+    : minutes < 1 ? "updated now" : minutes < 60 ? `updated ${minutes}m ago` : `updated ${Math.round(minutes / 60)}h ago`;
+  return (
+    <>
+      {windows.map((window) => {
+        const reset = window.resetsAt !== undefined && Date.parse(String(window.resetsAt)) <= now;
+        const name = WINDOW[window.kind]?.[isArabic ? 0 : 1] ?? window.label;
+        return ` · ${name} ${reset ? (isArabic ? "تجدّدت" : "reset") : `${Math.floor(100 - window.usedPercent)}%`}`;
+      })}
+      {` · ${age}`}
+    </>
+  );
+}
+
 /** Which agent this account is, what it has left, and its name and colour. */
 function AccountLine(props: {
   environmentId: EnvironmentId;
   entry: ProviderInstanceEntry;
+  model: string;
   editing: boolean;
   onEditing: (editing: boolean) => void;
   colour: string;
 }) {
   const config = useAtomValue(serverEnvironment.configValueAtom(props.environmentId));
   const persist = usePersistEnvironmentProviderInstanceMutation(props.environmentId);
-  const left = remaining(props.entry);
   const save = (change: { displayName?: string; accentColor?: string }) => {
     if (!config) return;
     const instance = config.settings.providerInstances[props.entry.instanceId] ?? {
@@ -320,9 +341,9 @@ function AccountLine(props: {
   return (
     <>
       <div className="flex items-center justify-between gap-2 px-1 pt-1 text-xs text-muted-foreground">
-        <span className="min-w-0 truncate">
+        <span className="min-w-0 leading-5 text-pretty">
           {accountName(props.entry)}
-          {left === null ? "" : ` · ${t.quotaLeft} ${left}%`}
+          <LimitWords limits={props.entry.snapshot.usageLimits} model={props.model} />
         </span>
         <button
           type="button"
@@ -435,7 +456,9 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
     modes.push({
       id: "fast",
       title: t.fast,
-      hint: isArabic ? "ردود أسرع، وتستهلك حصتك أسرع." : "Quicker replies; uses your quota faster.",
+      hint: isArabic
+        ? "ردود أسرع واستهلاك أعلى. بعض الاشتراكات تحسبه رصيدًا إضافيًا."
+        : "Quicker replies, higher usage. Some plans bill it as extra usage.",
       on: fastBoolean,
       tone: "fast",
       flip: () => {
@@ -506,12 +529,6 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
         </section>
       ) : null}
 
-      {!fastToggle && !tierChoices.some(serviceTierSpeed) ? (
-        <p className="mt-3 flex items-center gap-2 px-1 text-xs text-muted-foreground">
-          <ZapIcon aria-hidden className="size-3.5 shrink-0" />
-          {isArabic ? "الوضع السريع غير متاح لهذا النموذج على هذا الحساب." : "Fast mode is unavailable for this model on this account."}
-        </p>
-      ) : null}
       {modes.length > 0 ? (
         <section className="pt-4">
           <h3 className="mb-2 px-1 text-[12px] font-medium tracking-wide text-muted-foreground">
@@ -589,6 +606,7 @@ function EffortTrack(props: {
   state: TrackState;
   onSet: (index: number) => void;
 }) {
+  const gesture = useRef<{ x: number; y: number; drag: boolean } | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef(props.state);
   const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -615,13 +633,32 @@ function EffortTrack(props: {
       aria-valuemax={count - 1}
       aria-valuenow={index}
       aria-valuetext={props.text}
-      className="block h-14 w-full cursor-pointer touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+      className="block h-14 w-full cursor-pointer touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+      // A finger that lands here on its way up or down the sheet only scrolls. A tap picks on release,
+      // and a sideways drag picks as it goes.
       onPointerDown={(event) => {
-        event.currentTarget.setPointerCapture(event.pointerId);
-        pick(event.clientX);
+        gesture.current = { x: event.clientX, y: event.clientY, drag: false };
       }}
       onPointerMove={(event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) pick(event.clientX);
+        const from = gesture.current;
+        if (!from) return;
+        const dx = Math.abs(event.clientX - from.x);
+        const dy = Math.abs(event.clientY - from.y);
+        if (!from.drag) {
+          if (dy > 8 && dy >= dx) gesture.current = null;
+          if (dx <= 10 || dx < dy * 1.5) return;
+          from.drag = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
+        pick(event.clientX);
+      }}
+      onPointerUp={(event) => {
+        const from = gesture.current;
+        gesture.current = null;
+        if (from && !from.drag && Math.hypot(event.clientX - from.x, event.clientY - from.y) < 8) pick(event.clientX);
+      }}
+      onPointerCancel={() => {
+        gesture.current = null;
       }}
       onKeyDown={(event) => {
         const step = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[event.key];

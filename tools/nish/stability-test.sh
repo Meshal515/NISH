@@ -5,5 +5,7 @@ set -eu
 here=$(cd "$(dirname "$0")/../.." && pwd)
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
-javac -d "$out" "$here/app/src/main/java/app/buddy/assistant/NishPolicy.java" "$here/tools/nish/StabilityTest.java"
+javac -d "$out" "$here/app/src/main/java/app/buddy/assistant/NishPolicy.java" "$here/tools/nish/StabilityTest.java" \
+  "$here/app/src/main/java/app/buddy/assistant/DictatedText.java" "$here/tools/nish/DictatedTextTest.java"
 java -cp "$out" app.buddy.assistant.StabilityTest
+java -cp "$out" app.buddy.assistant.DictatedTextTest

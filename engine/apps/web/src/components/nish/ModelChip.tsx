@@ -7,33 +7,37 @@ import { NishIcon } from "./icons";
 import { isArabic } from "./text";
 
 /**
- * The phone composer's model control, beside +: the provider's mark, the model's short name and
- * its effort. Tapping it opens NISH's model sheet; the sheet itself owns accounts and effort.
+ * The phone composer's model control, above the field: the model opens accounts and models, the effort
+ * beside it opens how hard to think. Two targets, so neither is changed on the way to the other.
  */
 export function NishModelChip(props: {
   readonly entry: ProviderInstanceEntry | undefined;
   readonly models: ReadonlyArray<AppModelOption> | undefined;
   readonly model: string;
   readonly effort: ReactNode;
-  readonly open: boolean;
+  readonly open: "model" | "effort" | null;
   readonly disabled: boolean;
-  readonly onOpen: () => void;
+  readonly onOpen: (part: "model" | "effort") => void;
 }) {
   const option = props.models?.find((candidate) => candidate.slug === props.model);
   const name = option?.shortName ?? option?.name ?? props.model ?? props.entry?.displayName;
-  const label = isArabic ? `النموذج: ${name}` : `Model: ${name}`;
+  const part =
+    "flex h-full min-w-0 items-center gap-1.5 outline-none transition-[background-color] duration-150 active:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 disabled:opacity-50";
   return (
-    <button
-      type="button"
+    <div
       data-nish-model-chip
-      aria-label={label}
-      aria-haspopup="dialog"
-      aria-expanded={props.open}
-      disabled={props.disabled}
-      onClick={props.onOpen}
-      className="nish-model-chip order-first flex h-9 min-w-0 max-w-[11.5rem] shrink items-center gap-1.5 rounded-full ps-1.5 pe-2.5 text-[13px] font-medium text-foreground/90 outline-none transition-[background-color,scale] duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-foreground/30 disabled:opacity-50 motion-reduce:transition-none"
+      className="nish-model-chip order-first flex h-9 min-w-0 max-w-full items-center overflow-hidden rounded-full text-[13px]"
     >
-      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)]">
+      <button
+        type="button"
+        data-nish-model
+        aria-label={isArabic ? `النموذج: ${name}` : `Model: ${name}`}
+        aria-haspopup="dialog"
+        aria-expanded={props.open === "model"}
+        disabled={props.disabled}
+        onClick={() => props.onOpen("model")}
+        className={`${part} ps-2.5 font-medium text-foreground ${props.effort ? "pe-1.5" : "pe-3"}`}
+      >
         {props.entry ? (
           <ProviderInstanceIcon
             driverKind={props.entry.driverKind}
@@ -41,16 +45,25 @@ export function NishModelChip(props: {
             showBadge={false}
           />
         ) : null}
-      </span>
-      <span dir="auto" className="min-w-0 truncate">
-        {name}
-      </span>
-      {props.effort ? (
-        <span className="flex shrink-0 items-center text-muted-foreground [&_svg]:size-3.5">
-          {props.effort}
+        <span dir="auto" className="min-w-0 truncate">
+          {name}
         </span>
+      </button>
+      {props.effort ? (
+        <button
+          type="button"
+          data-nish-effort
+          aria-label={isArabic ? "مستوى التفكير والسرعة" : "Thinking and speed"}
+          aria-haspopup="dialog"
+          aria-expanded={props.open === "effort"}
+          disabled={props.disabled}
+          onClick={() => props.onOpen("effort")}
+          className={`${part} shrink-0 ps-1.5 pe-2.5 text-muted-foreground [&_svg]:size-3.5`}
+        >
+          {props.effort}
+          <NishIcon name="fwd" className="size-3 shrink-0 -rotate-90" />
+        </button>
       ) : null}
-      <NishIcon name="fwd" className="size-3 shrink-0 rotate-90 text-muted-foreground" />
-    </button>
+    </div>
   );
 }

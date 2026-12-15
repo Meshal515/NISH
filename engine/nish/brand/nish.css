@@ -826,7 +826,8 @@ button[data-nish~="you-avatar"]::after {
 }
 
 /* Phone composer. Keep the editor, IME target and both edge controls mounted.
-   The two physical edges stay put when the document or the message changes language. */
+   Each side follows the reading direction: + where the line starts, mic and send where it ends. In Arabic that is
+   + on the right, mic and send on the left, as the owner drew it. */
 [data-slot="composer-shell"]:has([data-nish-phone]) {
   --nish-field-size: 3.25rem;
   --nish-action-size: 2.75rem;
@@ -901,8 +902,6 @@ button[data-nish~="you-avatar"]::after {
   gap: .5rem;
   padding: 0;
 }
-[data-nish-phone]:dir(rtl) [data-chat-composer-main-surface],
-[data-nish-phone]:dir(rtl) [data-chat-composer-surface] { flex-direction: row-reverse; }
 [data-nish-composer-plus] { flex: none; }
 [data-nish-composer-plus] > button {
   width: var(--nish-field-size);
@@ -930,7 +929,8 @@ button[data-nish~="you-avatar"]::after {
   min-width: 0;
   flex: 1 1 0;
   align-self: center;
-  padding: .625rem .25rem .625rem 1rem;
+  padding-block: .625rem;
+  padding-inline: 1rem .25rem;
   line-height: 1.5;
 }
 [data-nish-phone] .composer-tiptap {
@@ -952,7 +952,6 @@ button[data-nish~="you-avatar"]::after {
 }
 [data-nish-phone] [data-nish-mic] > button svg { width: 1.25rem; height: 1.25rem; }
 [data-nish-phone][data-nish-empty]:has([data-nish-mic]) [data-nish-send][type="submit"]:disabled,
-[data-nish-phone]:not([data-nish-empty]) [data-nish-mic]:not([data-listening]),
 [data-nish-phone]:has([data-nish-mic][data-listening]) [data-nish-send][type="submit"] { display: none; }
 [data-nish-mic][data-listening] > button {
   box-shadow: 0 0 0 calc(2px + var(--nish-mic-level, 0) * 4px) color-mix(in srgb, var(--foreground) 22%, transparent);
@@ -983,10 +982,8 @@ button[data-nish~="you-avatar"]::after {
   [data-nish-topbar] [data-sidebar="trigger"] { min-height: 44px; min-width: 44px; }
   [data-nish-drawer] { padding-bottom: env(safe-area-inset-bottom); }
   [data-nish-drawer] footer { padding-bottom: .75rem; }
-  [data-nish-context-strip] { direction: rtl; }
-  [data-nish-context-strip]:lang(en) > * { direction: ltr; }
-  [data-nish-context-strip] > [data-nish-access] { margin-inline-start: 0; margin-right: auto; }
-  [data-nish-phone] [data-chat-composer-body] { padding-right: .625rem; }
+  /* the model where the line starts; then permissions, branch and project at the far end */
+  [data-nish-context-strip] [data-slot="composer-context-strip"] { flex-direction: row-reverse; }
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-nish-live="true"] svg {
@@ -1079,3 +1076,15 @@ button[data-nish~="you-avatar"]::after {
 @keyframes nish-a-strike { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-16deg); } 60% { transform: rotate(3deg); } }
 @keyframes nish-a-gaze { 0%, 20%, 100% { transform: translateX(-1.5px); } 50%, 70% { transform: translateX(1.5px); } }
 @keyframes nish-a-draw { 0% { stroke-dashoffset: 1; } 45%, 100% { stroke-dashoffset: 0; } }
+
+/* With words in the field, Send takes the corner and the mic stays beside it, quiet, to add more by voice. */
+[data-nish-phone]:not([data-nish-empty]) [data-nish-mic]:not([data-listening]) > button {
+  background: transparent;
+  color: var(--muted-foreground);
+  width: 2.25rem;
+}
+[data-nish-mic][data-listening] svg {
+  animation: nish-mic-live 1.4s ease-in-out infinite;
+}
+@keyframes nish-mic-live { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { [data-nish-mic][data-listening] svg { animation: none; } }

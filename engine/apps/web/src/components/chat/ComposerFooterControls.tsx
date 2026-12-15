@@ -1,3 +1,5 @@
+import { CheckIcon } from "lucide-react";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import type { ModelSelection, ProviderInstanceId, RuntimeMode } from "@t3tools/contracts";
 import { createModelSelection } from "@t3tools/shared/model";
 import { T, useGT, useMessages } from "gt-react";
@@ -118,6 +120,46 @@ export function ComposerPermissionsSection(props: {
   const descriptionId = useId();
   // Mounted only while a picker is open, so this asks the server again each time one opens.
   useProviderRuntimeModeLimits(use(RuntimeModeLimitsTargetContext), "picker");
+  const phone = useMediaQuery("max-sm");
+  if (phone)
+    return (
+      <MenuPrimitive.RadioGroup
+        aria-label={gt`Permissions`}
+        value={props.runtimeMode}
+        onValueChange={(value: RuntimeMode) => {
+          if (value !== props.runtimeMode) props.onRuntimeModeChange(value);
+        }}
+        data-composer-permissions
+        className="grid w-[min(20rem,calc(100vw-2rem))] gap-0.5 p-1"
+      >
+        {props.runtimeModeOptions.map((option) => (
+          <MenuPrimitive.RadioItem
+            key={option.mode}
+            value={option.mode}
+            disabled={option.disabledReason !== undefined}
+            label={option.label}
+            closeOnClick
+            className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-start outline-none data-highlighted:bg-accent data-checked:bg-accent data-disabled:opacity-45"
+          >
+            <option.icon
+              aria-hidden
+              className={
+                option.mode === "full-access" ? "size-5 shrink-0 text-warning" : "size-5 shrink-0 text-muted-foreground"
+              }
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] text-foreground">{option.label}</span>
+              <span className="block text-xs leading-4 text-muted-foreground">
+                {option.disabledReason ?? option.description}
+              </span>
+            </span>
+            <MenuPrimitive.RadioItemIndicator>
+              <CheckIcon aria-hidden className="size-4 shrink-0" />
+            </MenuPrimitive.RadioItemIndicator>
+          </MenuPrimitive.RadioItem>
+        ))}
+      </MenuPrimitive.RadioGroup>
+    );
   return (
     <div data-composer-permissions className="grid w-72 gap-1.5 px-2 py-1.5">
       <div className="font-medium text-muted-foreground text-xs">
