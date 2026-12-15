@@ -422,12 +422,19 @@ function providerErrorPresentation(
   };
 }
 
+// The server names these acts itself, in English. Without the name they are said in the reader's language.
+const SERVER_TITLES = /^(Ran command|Changed files|Searched files|Searched the web)$/;
+const providerTitle = (title: string | null | undefined) => {
+  const own = title?.trim();
+  return own && !SERVER_TITLES.test(own) ? own : null;
+};
+
 function projectedWorkEntry(
   row: OrchestrationV2ProjectedTurnItem,
   resolve: MessageResolver,
 ): WorkLogEntry {
   const { item } = row;
-  const title = item.title?.trim() || null;
+  const title = providerTitle(item.title);
   const common = {
     id: item.id,
     createdAt: projectedItemCreatedAt(row),
@@ -494,7 +501,11 @@ function projectedWorkEntry(
     case "file_search":
       return {
         ...common,
-        label: title ?? formatSearchToolLabel(item, resolve) ?? resolve(msg("Searched files")),
+        label:
+          (title?.startsWith("Searched ") ? formatSearchToolLabel(item, resolve) : undefined) ??
+          title ??
+          formatSearchToolLabel(item, resolve) ??
+          resolve(msg("Searched files")),
         ...(item.pattern ? { detail: item.pattern } : {}),
         toolTitle: title ?? resolve(msg({ context: "noun, a tool title" })`File search`),
         toolData: item,
