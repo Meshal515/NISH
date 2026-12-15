@@ -111,7 +111,7 @@ function Skills() {
       })}
       {list.length === 0 ? (
         <li className="py-10 text-center text-sm text-muted-foreground">
-          {isArabic ? "ما لقينا مهارة بهذا الاسم." : "No skill by that name."}
+          {isArabic ? "لا توجد مهارة بهذا الاسم." : "No skill by that name."}
         </li>
       ) : null}
     </ul>

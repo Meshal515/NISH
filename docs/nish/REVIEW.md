@@ -45,3 +45,15 @@ The lab under engine/apps/web/nish-lab mounts production React components with i
 - NISH Hub repeated Settings (accounts, update, version). Its own settings now live on the Account page (`nish/PhoneSettings.tsx`): phone switches, "Ask first" rules, engine health, restart (asks first), reconnect, Linux terminal, backup. They are read and changed through `NishNative.phoneState/phoneSet/phoneOpen/engineRestart/screenReconnect` (`NishPhone.java`); the page reads again on `nish-phone` (sent on resume and after each change).
 - The sidebar no longer offers "NISH Hub". The native screen (`NishHubActivity`, now titled "Phone and engine") only shows phone + engine, for when the engine is down (start screen); it still adds an account on `ADD`.
 - Lab page: `engine/apps/web/nish-lab/phone.html` (fake bridge; `?load=WARNING`, `?engine=off`, `?theme=light`).
+
+### 2026-12-15 (dictation, one icon family)
+
+- Mic. The Android restart cap (120 runs, never reset) ended long dictations after a minute or two. Now only five minutes without a word close it; runs that hear nothing back off up to 2 s. Partial events carry how much text is settled, so the web shows settled words plain and changing ones faded. The panel is portaled over the composer's own box and follows it (ResizeObserver, viewport resize) instead of a second bar above it.
+- On ✓ the phone's words go through T3's own transcript cleanup (`SpeechPostProcessing`) with the same opt-in grant, prompt, dictionary and model (`components/nish/useDictationCleanup.ts`). Verified in the lab: «بيت» became «باهت»; skip keeps the raw words.
+- Icons. `WorkEntryIcon` falls back to NISH drawings, so T3 lucide icons no longer mix with ours; only the live row animates.
+- Claude WebFetch rows get the visited site's icon (`client-runtime/work-log/toolPresentation.ts`).
+- Checks: web tsc passes after fixing two older errors in Drawer.tsx and SetupPage.tsx; tsc now needs about 5 GB heap here. All Java compiles. Inventory of T3 capabilities: docs/nish/T3-INVENTORY.md.
+
+- Connectors. The Connected tab showed T3's whole MCP table (address, headers, agent servers) first. It now shows `ConnectedServices.tsx` (logo, name, one state word, one action; sign out, turn off and remove on tap) on T3's own gateway commands and sign-in dialog; the full panel is behind Advanced settings. Lab: `nish-lab/connected.html` with server modules stubbed by `vite.connected.config.ts`.
+- New chat smoothness. The mark's join animation replayed on every new draft (+) and the mark and ideas were removed with display:none when the keyboard opened. The animation now plays once a visit (`html[data-nish-greeted]`), and mark and ideas fold with height/opacity transitions (`interpolate-size: allow-keywords`).
+- Search sources in an expanded web search row show the site's icon and host.

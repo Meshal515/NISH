@@ -43,6 +43,11 @@ final class DictatedText {
         lastKept = ""; // the next run never repeats this one
     }
 
+    /** How much of {@link #all()} is settled: the phrases kept, which no later text changes. */
+    int keptLength() {
+        return kept.length();
+    }
+
     String all() {
         if (kept.length() == 0) return now;
         return now.isEmpty() ? kept.toString() : kept + " " + now;

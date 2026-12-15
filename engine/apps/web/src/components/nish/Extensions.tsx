@@ -13,6 +13,7 @@ import { ToolsSettingsPanel } from "../settings/ToolsSettingsPanel";
 import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import { CATEGORIES, CONNECTORS, type Connector } from "./connectorCatalog";
+import { NishConnectedServices } from "./ConnectedServices";
 import { NishSkillsList } from "./PluginsPage";
 import { McpQuickConnect, nameFor, splitCommand } from "./quickConnect";
 import { ServiceLogo } from "./ServiceLogo";
@@ -46,13 +47,13 @@ const L = isArabic
       importTitle: "استيراد إعداد MCP",
       importHint: "الصق JSON فيه mcpServers أو servers. نضيف كل خادم باسمه.",
       importDo: "استورد",
-      importBad: "ما فهمنا هذا الإعداد. تأكد إنه JSON فيه mcpServers.",
+      importBad: "تعذّرت قراءة هذا الإعداد. تحقّق من أنه JSON يحتوي mcpServers.",
       imported: (n: number) => `أُضيف ${n} خادم`,
       add: "أضف",
       details: {
         signIn: "تسجيل الدخول",
         oauth: "بالمتصفح (OAuth)",
-        open: "بدون تسجيل",
+        open: "دون تسجيل دخول",
         token: "رمز وصول",
         address: "العنوان",
         category: "التصنيف",
@@ -308,6 +309,8 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
   const [sheet, setSheet] = useState<"plus" | "server" | "import" | null>(null);
   const [detail, setDetail] = useState<Connector | null>(null);
   const [pending, setPending] = useState<string | null>(null);
+  // T3's full MCP panel, for addresses, headers and agent servers: one tap away, never the first view
+  const [advanced, setAdvanced] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [field, setField] = useState("");
   const [copied, setCopied] = useState(false);
@@ -545,7 +548,28 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
           />
         ) : null}
 
-        {tab === "connected" ? <ToolsSettingsPanel hideStore signInFirst={pending} /> : null}
+        {tab === "connected" ? (
+          advanced ? (
+            <>
+              <ToolsSettingsPanel hideStore signInFirst={pending} />
+              <button
+                type="button"
+                onClick={() => setAdvanced(false)}
+                className="mx-auto mt-4 flex h-10 items-center rounded-full px-4 text-[13px] text-muted-foreground outline-none active:bg-[var(--nish-raised)]"
+              >
+                {isArabic ? "العرض المبسّط" : "Simple view"}
+              </button>
+            </>
+          ) : (
+            <NishConnectedServices
+              environmentId={environmentId}
+              signInFirst={pending}
+              onSignInFirstHandled={() => setPending(null)}
+              onExplore={() => setTab("explore")}
+              onAdvanced={() => setAdvanced(true)}
+            />
+          )
+        ) : null}
         {tab === "skills" ? <NishSkillsList /> : null}
       </div>
 

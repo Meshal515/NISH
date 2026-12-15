@@ -109,7 +109,7 @@ export function NishProjectsPage() {
       </div>
       {wanted && projects.length > 0 && found.length === 0 && (
         <p role="status" className="py-12 text-center text-sm text-muted-foreground">
-          {isArabic ? "ما لقينا مشروعًا بهذا الاسم أو المسار." : "No project matches that name or path."}
+          {isArabic ? "لا يوجد مشروع بهذا الاسم أو المسار." : "No project matches that name or path."}
         </p>
       )}
       {projects.length === 0 ? (

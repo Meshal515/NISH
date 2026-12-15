@@ -82,7 +82,7 @@ export function NishSetupPage(props: {
 
   /** The entry the engine ships with, as opposed to an account someone added. */
   const isBuiltIn = (provider: ServerProvider, kind: AccountKind) =>
-    provider.instanceId === FAMILY[kind].driver;
+    String(provider.instanceId) === String(FAMILY[kind].driver);
   const addAccount = (kind: AccountKind) => {
     if (!addAccountNatively(kind)) void navigate({ to: "/settings/providers" });
   };

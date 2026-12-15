@@ -114,7 +114,7 @@ const draftColumn = '<div data-nish-home className="mx-auto flex w-full max-w-5x
 patch(
   draftHero,
   draftColumn,
-  `${draftColumn}\n      <T3Wordmark aria-hidden className="nish-hero" />`,
+  `${draftColumn}\n      <T3Wordmark aria-hidden className="nish-hero" onAnimationEnd={() => document.documentElement.setAttribute("data-nish-greeted", "")} />`,
 );
 
 // Visible mentions of the upstream name that the longer replacements above do not cover.

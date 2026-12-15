@@ -1,4 +1,5 @@
 import { T, Var, useGT } from "gt-react";
+import { ToolActivityIconView } from "./TimelineToolActivityIcon";
 import type { ToolCallDiffTarget } from "../../diffPanelStore";
 import type {
   EnvironmentId,
@@ -293,6 +294,14 @@ export function FetchedToolOutput(props: {
   );
 }
 
+function siteName(href: string) {
+  try {
+    return new URL(href).hostname.replace(/^www\./, "");
+  } catch {
+    return href;
+  }
+}
+
 function WebSearchResultLink(props: {
   readonly href: string;
   readonly threadRef: ScopedThreadRef;
@@ -523,15 +532,31 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
             return (
               <li key={JSON.stringify(result)}>
                 {safeHref ? (
-                  <WebSearchResultLink
-                    href={safeHref}
-                    threadRef={{
-                      environmentId: props.environmentId,
-                      threadId: props.projectedItem.sourceThreadId,
-                    }}
-                  >
-                    {result.title ?? result.url}
-                  </WebSearchResultLink>
+                  // NISH: each source shows its site's icon and name, so where the answer came from reads at a glance
+                  <span className="flex min-w-0 items-start gap-2">
+                    <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
+                      <ToolActivityIconView
+                        icon={{ _tag: "website", pageUrl: safeHref }}
+                        fallbackName="globe"
+                        className="block size-4 shrink-0"
+                        muted={false}
+                      />
+                    </span>
+                    <span className="min-w-0">
+                      <WebSearchResultLink
+                        href={safeHref}
+                        threadRef={{
+                          environmentId: props.environmentId,
+                          threadId: props.projectedItem.sourceThreadId,
+                        }}
+                      >
+                        {result.title ?? result.url}
+                      </WebSearchResultLink>
+                      <span dir="ltr" className="block truncate text-xs text-muted-foreground">
+                        {siteName(safeHref)}
+                      </span>
+                    </span>
+                  </span>
                 ) : (
                   <p className="font-medium text-foreground">
                     {result.title ?? result.url ?? gt`Search result`}

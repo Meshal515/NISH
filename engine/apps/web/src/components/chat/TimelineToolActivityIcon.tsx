@@ -1,4 +1,5 @@
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
+import { hasActivityDrawing, NishActivityIcon } from "../nish/ActivityIcon";
 import { type ToolActivityIcon } from "@t3tools/contracts";
 import { toolActivityFaviconUrl } from "@t3tools/shared/favicon";
 import { getProjectFaviconCacheKey } from "@t3tools/shared/projectFavicon";
@@ -231,6 +232,8 @@ function ToolActivityImageIcon(props: {
 }
 
 function WorkEntryIcon({ name, className }: { name: WorkEntryIconName; className: string }) {
+  // NISH: one family in the chat; its drawing stays still here and moves only on the live row
+  if (hasActivityDrawing(name)) return <NishActivityIcon name={name} className={className} />;
   switch (name) {
     case "pull-request":
       return <PullRequestGlyph.pullRequest className={className} aria-hidden />;

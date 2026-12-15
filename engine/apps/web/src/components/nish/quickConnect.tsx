@@ -17,7 +17,7 @@ import { isArabic, nishDir, nishText } from "./text";
 const L = isArabic
   ? {
       title: "متجر الموصلات",
-      lead: "اربط خدماتك بالوكلاء. اضغط «ربط» ووافق في المتصفح، وخلاص.",
+      lead: "اربط خدماتك بالوكلاء: اضغط «ربط» ثم وافق في المتصفح.",
       gateway: "أول ربط يشغّل بوابة MCP (تجريبية).",
       search: "ابحث في الموصلات",
       all: "الكل",
@@ -25,7 +25,7 @@ const L = isArabic
       added: "مضاف",
       open: "بدون تسجيل دخول",
       token: "برمز وصول",
-      none: "ما لقينا موصل بهذا الاسم.",
+      none: "لا يوجد موصل بهذا الاسم.",
       clear: "مسح البحث",
       count: (n: number) => `${n} موصل`,
       ownTitle: "أضف خادمك",
@@ -33,13 +33,13 @@ const L = isArabic
       ownPlaceholder: "https://… أو npx -y …",
       add: "أضف",
       registry: "السجل العالمي",
-      registryLead: "آلاف الخوادم من سجل MCP الرسمي. نعرض المستضافة منها فقط، لأنها تشتغل على الجوال.",
+      registryLead: "آلاف الخوادم من سجل MCP الرسمي. نعرض المستضافة منها فقط، لأنها وحدها تعمل من الهاتف.",
       registryFrom: "من سجل MCP الرسمي",
-      registryFailed: "ما قدرنا نوصل للسجل. تأكد من الإنترنت.",
-      retry: "حاول مرة ثانية",
+      registryFailed: "تعذّر الوصول إلى السجل. تحقّق من اتصالك بالإنترنت.",
+      retry: "أعد المحاولة",
       more: "عرض المزيد",
       loading: "جارٍ التحميل…",
-      needsKey: "يحتاج مفتاح",
+      needsKey: "يحتاج مفتاحًا",
     }
   : {
       title: "Connector store",

@@ -3,6 +3,7 @@ import { NishPlusButton, openAttachSource } from "../nish/PlusSheet";
 import { NishPlanToggle } from "../nish/ChatPlanToggle";
 import { isArabic } from "../nish/text";
 import { hasPhoneMic, NishMicButton } from "../nish/MicButton";
+import { useNishDictationCleanup } from "../nish/useDictationCleanup";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
 import { insertAttachmentReferencesForDraft } from "./composerAttachmentReferences";
@@ -2423,6 +2424,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     </div>
   ) : null;
   const speechDownload = speechInput.state.phase === "idle" ? (speechInput.download ?? null) : null;
+  const dictationCleanup = useNishDictationCleanup({
+    environmentId,
+    projectId: activeProjectId,
+    projectName: projectName ?? null,
+  });
   // The phone's dictation writes straight into the draft as it hears (see NishMicButton).
   const setDraftText = (text: string) => {
     const current = readComposerSnapshot().value;
@@ -2467,6 +2473,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         disabled={dictationDisabled}
         readDraft={() => readComposerSnapshot().value}
         writeDraft={setDraftText}
+        cleanup={dictationCleanup}
       />
     ) : null;
 

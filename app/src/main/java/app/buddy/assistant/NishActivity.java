@@ -379,7 +379,8 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
                     runOnUiThread(() -> {
                         micHeard.clear();
                         micFinishing = false;
-                        micRestarts = 0;
+                        micQuiet = 0;
+                        micHeardAt = micNow();
                         Voice.setHeld(true); // only the user's tap ends it: no pause or longest recording
                         dictate();
                     });
@@ -738,18 +739,32 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
      */
     private final DictatedText micHeard = new DictatedText();
     private boolean micFinishing;
-    private int micRestarts;
+    /** Runs in a row that heard nothing, and when words last came: only silence, never length, closes the mic. */
+    private int micQuiet;
+    private long micHeardAt;
+    private static final long MIC_SILENCE_MS = 5 * 60_000;
 
     private static long micNow() {
         return android.os.SystemClock.uptimeMillis();
     }
 
-    /** Listening again after the recognizer stopped by itself, a moment later so a failing one doesn't spin. */
+    /** Listening again after the recognizer stopped by itself; a run that heard nothing waits longer, so a failing one doesn't spin. */
     private void micAgain() {
-        micEvent("partial", micHeard.all());
+        micPartial();
+        long wait = micQuiet <= 2 ? 250 : Math.min(2000, 250L << Math.min(micQuiet - 2, 3));
         if (web != null) web.postDelayed(() -> {
             if (dictating && !micFinishing && Voice.held) dictate();
-        }, 250);
+        }, wait);
+    }
+
+    private void micHeardWords() {
+        micQuiet = 0;
+        micHeardAt = micNow();
+    }
+
+    /** What was heard, and how much of it is settled: the rest may still change. */
+    private void micPartial() {
+        micEvent("partial", micHeard.all(), micHeard.keptLength());
     }
 
     private void micDone() {
@@ -761,8 +776,8 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
     }
 
     private boolean micGoesOn() {
-        // (a cap, so a recognizer that ends at once can't loop forever)
-        return !micFinishing && Voice.held && web != null && micRestarts++ < 120;
+        // (long talks never end it; only minutes of silence do, so a recognizer that fails at once can't loop forever)
+        return !micFinishing && Voice.held && web != null && micNow() - micHeardAt < MIC_SILENCE_MS;
     }
 
     private void dictate() {
@@ -774,12 +789,14 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
             @Override
             public void onPartial(String text) {
                 micHeard.partial(text, micNow());
-                micEvent("partial", micHeard.all());
+                if (text != null && !text.trim().isEmpty()) micHeardWords();
+                micPartial();
             }
 
             @Override
             public void onFinal(String text) {
                 micHeard.settle(text, micNow());
+                micHeardWords();
                 if (micGoesOn()) {
                     runOnUiThread(NishActivity.this::micAgain);
                     return;
@@ -792,6 +809,7 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
                 // Whatever this run showed stays, and while the mic is still on (a pause, the recognizer's own limit,
                 // a passing error) it listens again: only the user's tap ends it.
                 micHeard.settle(null, micNow());
+                micQuiet++;
                 if (micGoesOn()) {
                     runOnUiThread(NishActivity.this::micAgain);
                     return;
@@ -823,11 +841,16 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
     }
 
     private void micEvent(String type, String text) {
+        micEvent(type, text, -1);
+    }
+
+    private void micEvent(String type, String text, int kept) {
         runOnUiThread(() -> {
             if (web == null) return;
             web.evaluateJavascript("window.dispatchEvent(new CustomEvent('nish-mic',{detail:{type:"
                     + org.json.JSONObject.quote(type) + ",text:"
-                    + org.json.JSONObject.quote(text == null ? "" : text) + "}}))", null);
+                    + org.json.JSONObject.quote(text == null ? "" : text)
+                    + (kept >= 0 ? ",kept:" + kept : "") + "}}))", null);
         });
     }
 

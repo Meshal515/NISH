@@ -5,7 +5,8 @@ import type { WorkEntryIconName } from "../chat/TimelineToolActivityIcon";
 /**
  * What the agent is doing, as a small moving drawing: the part that moves is the part that does the
  * work (the scan line reads, the pen writes, the lens looks). One family: 24px grid, 1.8 stroke.
- * Only a live row shows one; the row pauses it off screen, in the background and with reduced motion.
+ * Every row draws with them (T3's WorkEntryIcon falls back here); only a live row lets one move, and it pauses
+ * off screen, in the background and with reduced motion.
  */
 const DRAWINGS: Partial<Record<WorkEntryIconName, ReactNode>> = {
   // paths inside the mind light up in turn
@@ -108,13 +109,19 @@ const DRAWINGS: Partial<Record<WorkEntryIconName, ReactNode>> = {
 export const hasActivityDrawing = (name: WorkEntryIconName | undefined): name is WorkEntryIconName =>
   name !== undefined && name in DRAWINGS;
 
-export function NishActivityIcon({ name }: { readonly name: WorkEntryIconName }) {
+export function NishActivityIcon({
+  name,
+  className = "size-[18px] text-foreground",
+}: {
+  readonly name: WorkEntryIconName;
+  readonly className?: string;
+}) {
   return (
     <svg
       aria-hidden
       viewBox="0 0 24 24"
       data-nish-activity={name}
-      className="size-[18px] text-foreground"
+      className={className}
       fill="none"
       stroke="currentColor"
       strokeWidth={1.8}

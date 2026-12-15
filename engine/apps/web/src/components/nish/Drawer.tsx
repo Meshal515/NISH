@@ -121,7 +121,7 @@ export function NishDrawer() {
   const close = () => setOpenMobile(false);
   // Let the close update take priority, without queuing taps behind two animation frames.
   const after = (run: () => void) => startTransition(run);
-  const go = (to: string, search?: Record<string, unknown>) => {
+  const go = (to: string, search?: object) => {
     close();
     after(() => void navigate({ to, ...(search ? { search } : {}) } as never));
   };

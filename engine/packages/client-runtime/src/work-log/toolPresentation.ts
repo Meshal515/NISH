@@ -108,6 +108,15 @@ function activitySource(value: unknown): ToolActivitySource | undefined {
   return { key, name, kind, ...(icon ? { icon } : {}) };
 }
 
+/** A page the agent opened (Claude's WebFetch: one result with its address) shows that site's own icon. */
+function visitedPageIcon(payload: Record<string, unknown> | undefined): ToolActivityIcon | undefined {
+  if (payload?.type !== "web_search" || !Array.isArray(payload.results) || payload.results.length !== 1) {
+    return undefined;
+  }
+  const visited = pageUrl(asRecord(payload.results[0])?.url);
+  return visited ? { _tag: "website", pageUrl: visited } : undefined;
+}
+
 export function extractToolActivityPresentation(
   payloadValue: unknown,
 ): ExtractedToolActivityPresentation {
@@ -128,7 +137,7 @@ export function extractToolActivityPresentation(
     toolSurface === "computer" && retainedSource?.kind !== "computer"
       ? COMPUTER_USE_TOOL_SOURCE
       : retainedSource;
-  const toolIcon = activityIcon(payload?.toolIcon);
+  const toolIcon = activityIcon(payload?.toolIcon) ?? visitedPageIcon(payload);
   const viewedImagePath = viewedImagePreviewPath(payload?.viewedImagePath);
   return {
     ...(toolSurface ? { toolSurface } : {}),
