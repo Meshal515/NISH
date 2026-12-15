@@ -25,7 +25,7 @@ final class NishProcs {
 
     /** One of NISH's processes as /proc shows it now. */
     static final class Info {
-        int pid, ppid;
+        int pid, ppid, threads;
         char state;
         String name, cmd, label;
         long rssKb, cpuTicks;
@@ -109,6 +109,7 @@ final class NishProcs {
                 i.ppid = s.ppid;
                 i.state = s.state;
                 i.name = s.name;
+                i.threads = s.threads;
                 i.cpuTicks = s.cpuTicks;
                 String[] statm = read(new File(d, "statm"), 256).trim().split("\\s+");
                 if (statm.length > 1) i.rssKb = Long.parseLong(statm[1]) * PAGE_KB;
@@ -123,7 +124,7 @@ final class NishProcs {
 
     private static List<NishPolicy.Proc> plain(List<Info> all) {
         List<NishPolicy.Proc> out = new ArrayList<>();
-        for (Info i : all) out.add(new NishPolicy.Proc(i.pid, i.ppid, i.state, i.cmd));
+        for (Info i : all) out.add(new NishPolicy.Proc(i.pid, i.ppid, i.state, i.cmd, i.rssKb));
         return out;
     }
 
@@ -137,11 +138,38 @@ final class NishProcs {
         return left.size();
     }
 
+    /**
+     * Ends leaked orphan processes discovered in an already-scanned list once they persist across consecutive looks.
+     * Returns 0 when no orphans exist, -1 on first sight (caller increments streak), or count ended when reaped.
+     */
+    static int reapOrphansIfPersistent(List<Info> all, int streak) {
+        List<Integer> left = NishPolicy.orphans(plain(all), android.os.Process.myPid());
+        if (left.isEmpty()) return 0;
+        if (streak < 1) return -1;
+        end(left, 1500);
+        return left.size();
+    }
+
     /** Makes room below Android's limit for child processes (see NishPolicy.shed). Returns how many were ended. */
     static int shed(List<Info> all, int target) {
         List<Integer> chosen = NishPolicy.shed(plain(all), android.os.Process.myPid(), target);
         end(chosen, 800);
         return chosen.size();
+    }
+
+    /** Sheds orphans, cache daemons, test browsers, and the heaviest disposable build worker under critical pressure. */
+    static int shedPressure(List<Info> all) {
+        List<Integer> chosen = NishPolicy.shedPressure(plain(all), android.os.Process.myPid());
+        if (chosen.isEmpty()) return 0;
+        end(chosen, 1500);
+        return chosen.size();
+    }
+
+    /** Total OS threads across all scanned NISH Linux processes. */
+    static int totalThreads(List<Info> all) {
+        int sum = 0;
+        for (Info i : all) sum += Math.max(1, i.threads);
+        return sum;
     }
 
     private static void end(List<Integer> pids, long graceMs) {

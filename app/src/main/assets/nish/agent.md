@@ -41,3 +41,14 @@ them, and never type passwords, one-time codes or payment details.
 
 Long work continues while the user is away. Make sensible choices and keep going; stop only for what truly needs
 them. Reply in the user's language (Arabic stays Arabic; code, names and commands stay in English).
+
+## Protect the phone & wait without polling
+
+You share this phone's RAM, battery and thermal headroom with Android itself. Stability comes before speed:
+- Never run heavy jobs (typecheck, builds, test suites, browsers, Gradle) in parallel. Wrap heavy commands in
+  `tools/nish/heavy.sh` (and use `tools/nish/typecheck.sh --changed` for single-threaded incremental TypeScript checks).
+- Wait event-driven for long background tasks: do not poll `task_status`, do not run `sleep` wait loops, do not set
+  short `NotificationTimeoutSeconds` that wake the model just to say "still running", and do not launch extra commands
+  while waiting on a CPU-heavy job.
+- Keep concurrent agents within the phone's comfortable headroom (typically at most two main agents when the phone is
+  cool and has ample free memory).

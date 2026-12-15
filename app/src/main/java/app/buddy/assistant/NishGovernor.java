@@ -70,6 +70,7 @@ final class NishGovernor {
     private volatile int trim;
     private volatile long trimAt, busyAt;
     private long lastCpu = -1, lastCpuAt, lastBeat, lastCleanup;
+    private int orphanStreak;
     private boolean scheduled, thermalWatched;
 
     private NishGovernor(Context app) {
@@ -144,11 +145,13 @@ final class NishGovernor {
         s.lowMemory = mi.lowMemory;
         if (SystemClock.elapsedRealtime() - trimAt < 60_000) s.trim = trim;
         psi(s);
+        swap(s);
         List<NishProcs.Info> procs = NishProcs.scan();
         long[] t = NishProcs.totals(procs);
         s.processes = (int) t[0];
         s.zombies = (int) t[1];
         s.treeRssKb = t[2];
+        s.threads = NishProcs.totalThreads(procs);
         s.childLimit = childLimit(app);
         peak = Math.max(peak, s.processes);
         if (s.childLimit > 0 && s.processes >= NishPolicy.SHED_AT) {
@@ -158,7 +161,26 @@ final class NishGovernor {
                 procs = NishProcs.scan();
                 t = NishProcs.totals(procs);
                 s.processes = (int) t[0];
+                s.zombies = (int) t[1];
                 s.treeRssKb = t[2];
+                s.threads = NishProcs.totalThreads(procs);
+            }
+        }
+        // Reap orphaned Linux processes (PPid=1 / detached from our process tree) proactively after 2 consecutive looks
+        // so cancelled heavy commands (like tsgo/vitest) cannot leak gigabytes of RAM while total processes < SHED_AT.
+        int orphanCount = NishProcs.reapOrphansIfPersistent(procs, orphanStreak);
+        if (orphanCount < 0) {
+            orphanStreak++;
+        } else {
+            orphanStreak = 0;
+            if (orphanCount > 0) {
+                NishSafety.log(app, "ended " + orphanCount + " orphaned Linux process(es) left outside NISH's tree");
+                procs = NishProcs.scan();
+                t = NishProcs.totals(procs);
+                s.processes = (int) t[0];
+                s.zombies = (int) t[1];
+                s.treeRssKb = t[2];
+                s.threads = NishProcs.totalThreads(procs);
             }
         }
         cpu(t[3]);
@@ -186,7 +208,7 @@ final class NishGovernor {
         lastProcs = procs;
         level = now;
         if (now != was) changed(was, now, s);
-        act(now, s);
+        act(now, s, procs);
         NishEngineService.keepCpu(app, busy());
         long el = SystemClock.elapsedRealtime();
         if (el - lastBeat > 60_000) {
@@ -244,12 +266,32 @@ final class NishGovernor {
         return p;
     }
 
+    /** Reads ZRAM / swap totals from /proc/meminfo so swap thrashing is visible before Android flags lowMemory. */
+    private static void swap(NishPolicy.Sample s) {
+        try {
+            String all = new String(Files.readAllBytes(new File("/proc/meminfo").toPath()), StandardCharsets.UTF_8);
+            for (String line : all.split("\n")) {
+                if (line.startsWith("SwapTotal:")) s.swapTotal = parseMeminfoBytes(line);
+                else if (line.startsWith("SwapFree:")) s.swapFree = parseMeminfoBytes(line);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static long parseMeminfoBytes(String line) {
+        String[] parts = line.trim().split("\\s+");
+        if (parts.length < 2) return -1;
+        return Long.parseLong(parts[1]) * 1024L;
+    }
+
     private void next(NishPolicy.Sample s) {
         boolean engine = NishEngineService.alive;
         if (!engine && listeners.isEmpty() && s.processes == 0) return; // nothing to look after until kicked
-        long delay = engine ? (app.getSystemService(PowerManager.class).isInteractive() ? 10_000 : 30_000) : 15_000;
+        boolean screenOn = app.getSystemService(PowerManager.class).isInteractive();
+        long delay = engine ? (screenOn ? 10_000 : 30_000) : 15_000;
+        if (level.compareTo(NishPolicy.Level.WARNING) >= 0) delay = Math.min(delay, screenOn ? 3_000 : 10_000);
         if (s.childLimit > 0 && s.processes >= s.childLimit - 8) delay = 1000;
-        else if (s.childLimit > 0 && s.processes >= s.childLimit - 14) delay = 2500;
+        else if (s.childLimit > 0 && s.processes >= s.childLimit - 14) delay = Math.min(delay, 2500);
         scheduled = true;
         handler.postDelayed(this::sample, delay);
     }
@@ -263,13 +305,13 @@ final class NishGovernor {
         else cancelNote();
     }
 
-    private void act(NishPolicy.Level now, NishPolicy.Sample s) {
+    private void act(NishPolicy.Level now, NishPolicy.Sample s, List<NishProcs.Info> procs) {
         if (now.compareTo(NishPolicy.Level.CRITICAL) >= 0) {
             long el = SystemClock.elapsedRealtime();
-            if (el - lastCleanup > 60_000) {
+            if (el - lastCleanup > 20_000) {
                 lastCleanup = el;
-                int n = NishProcs.stopMatching("GradleDaemon", "KotlinCompileDaemon", "claude-install.sh");
-                if (n > 0) NishSafety.log(app, "ended " + n + " build daemons / retry loops to free memory");
+                int n = NishProcs.shedPressure(procs);
+                if (n > 0) NishSafety.log(app, "shed " + n + " heavy/orphan process(es) under " + now + " pressure");
             }
         }
         if (hysteresis.emergencyStreak() >= 2 && (NishEngineService.alive || s.processes > 0)
@@ -315,9 +357,10 @@ final class NishGovernor {
         b.append("level ").append(level).append(s.why.isEmpty() ? "" : " (" + s.why + ")").append('\n');
         b.append("memory: ").append(s.availMem >> 20).append(" MB free of ").append(s.totalMem >> 20)
                 .append(" MB, Android's low mark ").append(s.threshold >> 20).append(" MB").append(s.lowMemory ? ", LOW" : "")
+                .append(s.swapTotal > 0 && s.swapFree >= 0 ? ", swap " + ((s.swapTotal - s.swapFree) >> 20) + "/" + (s.swapTotal >> 20) + " MB" : "")
                 .append(s.psiSome >= 0 ? ", pressure " + s.psiSome + "% / " + s.psiFull + "%" : "").append('\n');
         b.append("NISH Linux: ").append(s.processes).append(s.childLimit > 0 ? " of " + s.childLimit : "")
-                .append(" processes, ").append(s.zombies).append(" zombies, ")
+                .append(" processes, ").append(s.threads).append(" threads, ").append(s.zombies).append(" zombies, ")
                 .append(s.treeRssKb / 1024).append(" MB resident, ").append(busy() ? "busy" : "idle").append('\n');
         b.append("engine service: ").append(NishEngineService.alive ? "on" : "off").append(", wake lock: ")
                 .append(NishEngineService.cpuHeld() ? "held" : "not held").append('\n');

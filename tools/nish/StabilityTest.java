@@ -83,6 +83,26 @@ public class StabilityTest {
         s.treeRssKb = 3L * 1024 * 1024;
         check(NishPolicy.level(s) == NishPolicy.Level.NORMAL, "3 GB on a 16 GB phone is Normal");
 
+        // tightened NISH share catches runaway builds earlier on a 12 GB phone
+        s = healthy();
+        s.treeRssKb = 3700L * 1024; // ~33% of 11 GB
+        check(NishPolicy.level(s) == NishPolicy.Level.WARNING, "NISH holding ~33% of RAM is Warning");
+        s.treeRssKb = 4800L * 1024; // ~43% of 11 GB
+        check(NishPolicy.level(s) == NishPolicy.Level.CRITICAL, "NISH holding ~43% of RAM is Critical");
+
+        // ZRAM swap thrashing with shrinking free RAM raises Warning/Critical before Android's lowMemory flag
+        s = healthy();
+        s.swapTotal = 16 * GB;
+        s.swapFree = 12 * GB; // 4 GB swapped, 5 GB free -> still Normal
+        check(NishPolicy.level(s) == NishPolicy.Level.NORMAL, "moderate swap with ample free RAM is Normal");
+        s.availMem = 2400 * MB; // ~21% free
+        s.swapFree = 10 * GB; // 6 GB swapped (~54% of 11 GB RAM)
+        check(NishPolicy.level(s) == NishPolicy.Level.WARNING, "high swap + <25% free RAM is Warning");
+        s.availMem = 1800 * MB; // ~16% free
+        s.swapFree = 8 * GB; // 8 GB swapped (~72% of 11 GB RAM)
+        check(NishPolicy.level(s) == NishPolicy.Level.CRITICAL, "heavy ZRAM swap + <20% free RAM is Critical");
+        check(s.why.startsWith("swap pressure"), "why names swap pressure: " + s.why);
+
         int[] thermal = {0, 1, 2, 3, 4, 5, 6};
         NishPolicy.Level[] want = {NishPolicy.Level.NORMAL, NishPolicy.Level.ELEVATED, NishPolicy.Level.WARNING,
                 NishPolicy.Level.CRITICAL, NishPolicy.Level.EMERGENCY, NishPolicy.Level.EMERGENCY, NishPolicy.Level.EMERGENCY};
@@ -165,7 +185,8 @@ public class StabilityTest {
         NishPolicy.Stat s = NishPolicy.parseStat("4242 (node (worker) 1) S 4200 4242 4200 0 -1 4194560 1000 0 0 0 "
                 + "731 112 0 0 20 0 11 0 99 1234 5678");
         check(s != null && s.pid == 4242 && s.ppid == 4200 && s.state == 'S', "stat with brackets in the name");
-        check(s != null && "node (worker) 1".equals(s.name) && s.cpuTicks == 843, "name and CPU ticks");
+        check(s != null && "node (worker) 1".equals(s.name) && s.cpuTicks == 843 && s.threads == 11,
+                "name, CPU ticks and thread count");
         check(NishPolicy.parseStat("garbage") == null, "malformed stat is null");
         String r = NishPolicy.redact("claude --token=abcdef bearer xyz ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcd");
         check(!r.contains("abcdef") && !r.contains("xyz") && !r.contains("ABCDEFGHIJ"), "secrets redacted: " + r);
@@ -284,6 +305,22 @@ public class StabilityTest {
         List<Integer> most = NishPolicy.shed(all, me, 5);
         check(most.contains(400) && most.contains(408) && !most.contains(201) && !most.contains(203) && !most.contains(204),
                 "then a whole test browser, never the agent that opened it: " + most);
+
+        // Critical pressure shedding stops runaway compilers/tests by RSS without touching engine or agents
+        List<NishPolicy.Proc> heavy = new ArrayList<>();
+        heavy.add(new NishPolicy.Proc(200, me, 'S', "libproot.so -0 -r /data", 18_000));
+        heavy.add(new NishPolicy.Proc(201, 200, 'S', "node /root/nish-engine/dist/bin.mjs serve", 250_000));
+        heavy.add(new NishPolicy.Proc(202, 201, 'S', "node -e NodeChildProcessProxy", 30_000));
+        heavy.add(new NishPolicy.Proc(203, 202, 'S', "/root/.local/bin/agy acp", 210_000));
+        heavy.add(new NishPolicy.Proc(204, 202, 'S', "/root/.local/bin/claude --output-format stream-json", 220_000));
+        heavy.add(new NishPolicy.Proc(600, 203, 'R', "/root/engine/node_modules/@effect/tsgo-linux-arm64/lib/tsc --noEmit", 2_400_000));
+        heavy.add(new NishPolicy.Proc(601, 204, 'S', "node vitest run", 450_000));
+        heavy.add(new NishPolicy.Proc(700, 1, 'S', "/root/engine/node_modules/@effect/tsgo-linux-arm64/lib/tsc --noEmit", 1_800_000));
+        List<Integer> pressure = NishPolicy.shedPressure(heavy, me);
+        check(pressure.contains(700) && pressure.contains(600) && !pressure.contains(601)
+                && !pressure.contains(200) && !pressure.contains(201) && !pressure.contains(202)
+                && !pressure.contains(203) && !pressure.contains(204),
+                "shedPressure reaps orphan + heaviest tsgo, protects engine and both agents: " + pressure);
     }
 
     private static String readOrEmpty(File f) {

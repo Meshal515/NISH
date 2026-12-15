@@ -25,14 +25,15 @@ final class NishPolicy {
      */
     static final class Sample {
         long totalMem = -1, availMem = -1, threshold = -1;
+        long swapTotal = -1, swapFree = -1;
         boolean lowMemory;
         /** The last onTrimMemory level, while still fresh (0: none). */
         int trim;
         /** Kernel memory pressure (PSI, avg10 %), when the phone lets apps read it; -1 unknown. */
         float psiSome = -1, psiFull = -1;
-        /** Everything NISH runs: resident memory of its Linux processes, how many there are, zombies among them. */
+        /** Everything NISH runs: resident memory of its Linux processes, how many there are, zombies and threads. */
         long treeRssKb;
-        int processes, zombies;
+        int processes, zombies, threads;
         /** How many child processes Android lets live ({@link #CHILD_LIMIT}); 0 where it does not count them. */
         int childLimit;
         /** PowerManager.THERMAL_STATUS_*; -1 unknown. Headroom: 1.0 means the phone is about to throttle. */
@@ -77,10 +78,24 @@ final class NishPolicy {
                 why = "memory pressure: " + s.psiSome + "% some / " + s.psiFull + "% full";
             }
         }
+        // ZRAM / swap thrashing: on Android phones with large ZRAM, heavy swapping slows the whole phone
+        // long before Android sets lowMemory=true.
+        if (s.swapTotal > 0 && s.swapFree >= 0 && s.totalMem > 0 && s.availMem >= 0) {
+            long swapUsed = Math.max(0L, s.swapTotal - s.swapFree);
+            double swapShare = swapUsed / (double) s.totalMem;
+            double freeShare = s.availMem / (double) s.totalMem;
+            Level sw = swapShare >= 0.65 && freeShare < 0.20 ? Level.CRITICAL
+                    : swapShare >= 0.50 && freeShare < 0.25 ? Level.WARNING
+                    : Level.NORMAL;
+            if (sw.compareTo(l) > 0) {
+                l = sw;
+                why = "swap pressure: " + swapUsed / MB + " MB swapped, " + s.availMem / MB + " MB free";
+            }
+        }
         // NISH's own share of the phone's RAM (resident size overcounts shared pages: a warning sign, never more)
         if (s.totalMem > 0 && s.treeRssKb > 0) {
             double share = s.treeRssKb * 1024.0 / s.totalMem;
-            Level n = share >= 0.5 ? Level.CRITICAL : share >= 0.35 ? Level.WARNING : share >= 0.2 ? Level.ELEVATED
+            Level n = share >= 0.40 ? Level.CRITICAL : share >= 0.30 ? Level.WARNING : share >= 0.20 ? Level.ELEVATED
                     : Level.NORMAL;
             if (n.compareTo(l) > 0) {
                 l = n;
@@ -244,12 +259,18 @@ final class NishPolicy {
         final int pid, ppid;
         final char state;
         final String cmd;
+        final long rssKb;
 
         Proc(int pid, int ppid, char state, String cmd) {
+            this(pid, ppid, state, cmd, 0);
+        }
+
+        Proc(int pid, int ppid, char state, String cmd, long rssKb) {
             this.pid = pid;
             this.ppid = ppid;
             this.state = state;
             this.cmd = cmd == null ? "" : cmd;
+            this.rssKb = Math.max(0, rssKb);
         }
     }
 
@@ -281,11 +302,19 @@ final class NishPolicy {
 
     private static final Pattern DAEMON = Pattern.compile("GradleDaemon|KotlinCompileDaemon|claude-install\\.sh");
     private static final Pattern BROWSER = Pattern.compile("(?:^|/)(?:chromium|chromium-browser|chrome|headless_shell)(?:\\s|$)");
+    private static final Pattern HEAVY_WORK = Pattern.compile(
+            "(?:^|[\\s/])(?:tsgo|tsc|vitest|jest|esbuild|rolldown|vite|cargo|rustc|javac|gradle)(?:\\s|$)|effect\\+tsgo|@effect/tsgo");
+    private static final Pattern PROTECTED = Pattern.compile(
+            "(?:^|[\\s/])(?:libproot\\.so|claude|codex|agy|gemini|kimi|opencode)(?:\\s|$)|/nish-engine/dist/bin\\.mjs|NodeChildProcessProxy");
+
+    private static boolean isProtected(Proc p) {
+        return PROTECTED.matcher(p.cmd).find();
+    }
 
     /**
      * What to end so that Android does not end the engine: first what nothing owns, then daemons that only cache, then
-     * whole test browsers (never one of a browser's parts). Agents, the engine and their connections are never in the
-     * list; when that is not enough the user is told instead.
+     * whole test browsers (never one of a browser's parts), then disposable heavy build/typecheck workers. Agents, the
+     * engine and their connections are never in the list; when that is not enough the user is told instead.
      */
     static List<Integer> shed(List<Proc> all, int me, int target) {
         java.util.LinkedHashSet<Integer> out = new java.util.LinkedHashSet<>(orphans(all, me));
@@ -299,12 +328,55 @@ final class NishPolicy {
                 out.addAll(descendants(parent, p.pid));
             }
         }
+        if (all.size() - out.size() > target) {
+            List<Proc> heavy = heavyWorkersByRss(all);
+            for (Proc p : heavy) {
+                if (all.size() - out.size() <= target) break;
+                if (out.contains(p.pid)) continue;
+                out.add(p.pid);
+                out.addAll(descendants(parent, p.pid));
+            }
+        }
         return new ArrayList<>(out);
+    }
+
+    /**
+     * What to end under CRITICAL memory, swap or thermal pressure so the engine and active chats survive:
+     * all orphans, cache daemons, test browsers, and the single heaviest build/typecheck/test worker.
+     * Never touches libproot.so, the engine, its proxy, or main agents.
+     */
+    static List<Integer> shedPressure(List<Proc> all, int me) {
+        java.util.LinkedHashSet<Integer> out = new java.util.LinkedHashSet<>(orphans(all, me));
+        Map<Integer, Integer> parent = new java.util.HashMap<>();
+        for (Proc p : all) parent.put(p.pid, p.ppid);
+        for (Pattern kind : new Pattern[]{DAEMON, BROWSER}) {
+            for (Proc p : all) {
+                if (out.contains(p.pid) || p.cmd.contains("--type=") || isProtected(p) || !kind.matcher(p.cmd).find()) continue;
+                out.add(p.pid);
+                out.addAll(descendants(parent, p.pid));
+            }
+        }
+        for (Proc p : heavyWorkersByRss(all)) {
+            if (out.contains(p.pid)) continue;
+            out.add(p.pid);
+            out.addAll(descendants(parent, p.pid));
+            break; // stop the single largest offender first; re-sample before touching another
+        }
+        return new ArrayList<>(out);
+    }
+
+    private static List<Proc> heavyWorkersByRss(List<Proc> all) {
+        List<Proc> heavy = new ArrayList<>();
+        for (Proc p : all) {
+            if (!isProtected(p) && HEAVY_WORK.matcher(p.cmd).find()) heavy.add(p);
+        }
+        heavy.sort((a, b) -> Long.compare(b.rssKb, a.rssKb));
+        return heavy;
     }
 
     /** One line of /proc/<pid>/stat. */
     static final class Stat {
-        int pid, ppid;
+        int pid, ppid, threads;
         char state;
         String name;
         long cpuTicks;
@@ -324,6 +396,7 @@ final class NishPolicy {
             s.state = f[0].isEmpty() ? '?' : f[0].charAt(0);
             s.ppid = Integer.parseInt(f[1]);
             s.cpuTicks = Long.parseLong(f[11]) + Long.parseLong(f[12]); // utime + stime
+            s.threads = f.length > 17 ? Math.max(1, Integer.parseInt(f[17])) : 1;
             return s;
         } catch (NumberFormatException e) {
             return null;
