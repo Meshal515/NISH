@@ -132,6 +132,9 @@ final class Linux {
         // without a big font download (Alpine's Chromium only brings a Latin one)
         if (new File("/system/fonts").isDirectory()) a.addAll(Arrays.asList("-b", "/system/fonts:/usr/share/fonts/android"));
         a.addAll(Arrays.asList("/usr/bin/env", "-i", "HOME=/root", "LANG=C.UTF-8", "TERM=xterm-256color", "COLORTERM=truecolor",
+                // Git moves objects into place with a hard link. Here a hard link is a symlink to a file that is then
+                // deleted, which left repositories with unreadable commits; a rename is safe.
+                "GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=core.createObject", "GIT_CONFIG_VALUE_0=rename",
                 "PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"));
         a.addAll(Arrays.asList(cmd));
         return a;
