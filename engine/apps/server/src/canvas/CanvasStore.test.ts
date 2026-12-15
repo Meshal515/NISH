@@ -1,0 +1,553 @@
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { assert, describe, it } from "@effect/vitest";
+import {
+  type CanvasCommand,
+  type CanvasEdge,
+  type CanvasViewState,
+  EnvironmentId,
+  ThreadId,
+  ProjectId,
+  ProviderInstanceId,
+  ProviderDriverKind,
+  ProviderSessionId,
+  RunId,
+  CheckpointRef,
+} from "@t3tools/contracts";
+import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
+import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import * as Path from "effect/Path";
+import * as Schema from "effect/Schema";
+import * as SqlClient from "effect/sql/SqlClient";
+import * as TestClock from "effect/testing/TestClock";
+import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
+import { runMigrations } from "../persistence/Migrations.ts";
+import * as CanvasStore from "./CanvasStore.ts";
+import { CanvasConflict, integrationBranch, newCanvasProject } from "./invariants.ts";
+
+const projectId = "canvas-1";
+const environmentId = EnvironmentId.make("local");
+const user = { type: "user", userId: "person" } as const;
+const engine = { type: "engine" } as const;
+const project = {
+  ...newCanvasProject(projectId, "NISH"),
+  repositories: ["repo", "other"].map((repoId) => ({
+    repoId,
+    environmentId,
+    projectId: ProjectId.make(repoId),
+    access: "Write" as const,
+    stableBranch: "main",
+  })),
+};
+const agent = (agentId: string) => ({
+  agentId,
+  name: agentId,
+  threadId: ThreadId.make("thread-" + agentId),
+  environmentId,
+  role: "review",
+  state: "Created" as const,
+  canCoordinate: true,
+  driver: ProviderDriverKind.make("codex"),
+  instanceId: ProviderInstanceId.make("codex"),
+  providerSessionId: ProviderSessionId.make("original-" + agentId),
+  visual: { logoKey: "codex", colorToken: "neutral" },
+  handoff: null,
+});
+const task = (taskId: string, assigneeId: string) => ({
+  taskId,
+  assigneeId,
+  title: taskId,
+  dependencies: [],
+  state: "Created" as const,
+  worktree: null,
+  acceptanceCriteria: ["tested"],
+  reason: null,
+});
+const start = (taskId = "one", ownerId = "a", repoId = "repo", path = "src") => ({
+  type: "start" as const,
+  taskId,
+  ownerId,
+  targets: [{ repoId, path }],
+  ttlMs: 1000,
+  leaseId: "lease-" + taskId,
+  attemptId: "attempt-" + taskId,
+  runId: RunId.make("run-" + taskId),
+});
+const message = {
+  type: "message",
+  leaseId: "lease-one",
+  value: {
+    messageId: "m",
+    taskId: "one",
+    senderId: "a",
+    recipientId: "b",
+    type: "review",
+    body: "Review",
+    attachments: ["file-id"],
+  },
+} as const;
+const create: CanvasCommand = {
+  projectId,
+  actor: user,
+  version: 0,
+  idempotencyKey: "create",
+  change: { type: "project", value: project },
+};
+const database = (filename: string) =>
+  CanvasStore.layer.pipe(
+    Layer.provideMerge(
+      Layer.merge(
+        NodeSqliteClient.layer({ filename }),
+        Layer.succeed(ServerEnvironment.ServerEnvironmentIdentity, {
+          getEnvironmentId: Effect.succeed(environmentId),
+        }),
+      ),
+    ),
+  );
+const memory = database(":memory:");
+const seedThread = Effect.fn("test.seedThread")(function* (id: string) {
+  const sql = yield* SqlClient.SqlClient;
+  yield* sql`INSERT INTO orchestration_v2_projection_threads (
+    thread_id, project_id, title, default_provider, runtime_mode, interaction_mode,created_at,updated_at,payload_json
+  ) VALUES (${agent(id).threadId}, 'repo', 'NISH', 'codex', 'full-access', 'default', '0', '0', '{"attachments":["file-id"]}')`;
+});
+const setup = Effect.fn("test.canvas")(function* () {
+  const store = yield* CanvasStore.CanvasStore;
+  yield* runMigrations();
+  yield* store.commit(create);
+  const send = Effect.fn("test.send")(function* (
+    change: CanvasCommand["change"],
+    actor: CanvasCommand["actor"] = user,
+  ) {
+    const current = yield* store.restore(projectId);
+    const version = current?.version ?? 0;
+    return yield* store.commit({
+      actor,
+      change,
+      projectId,
+      version,
+      idempotencyKey: "revision-" + version,
+    });
+  });
+  yield* send({ type: "project", value: { ...project, state: "Active" } });
+  for (const [id, t] of [
+    ["a", "one"],
+    ["b", "two"],
+  ] as const) {
+    yield* seedThread(id);
+    yield* send({ type: "agent", value: agent(id) });
+    yield* send({ type: "agent", value: { ...agent(id), state: "Ready" } });
+    yield* send({ type: "task", value: task(t, id) });
+    yield* send({ type: "task", value: { ...task(t, id), state: "Ready" } });
+  }
+  return { store, send };
+});
+
+const isConflict = Schema.is(CanvasConflict);
+const expectConflict = Effect.fn("test.expectConflict")(function* <A, E, R>(
+  operation: Effect.Effect<A, E, R>,
+  reason: CanvasConflict["reason"],
+) {
+  const error = yield* Effect.flip(operation);
+  if (!isConflict(error)) return assert.fail("Expected a Canvas conflict");
+  assert.strictEqual(error.reason, reason);
+});
+
+describe("Canvas persistence", () => {
+  it.effect(
+    "upgrades a pre-Canvas database, closes it and restores the shared state and separate device views",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const filename = path.join(yield* fs.makeTempDirectoryScoped(), "statev2.sqlite");
+        const disk = database(filename);
+        const phone: CanvasViewState = {
+          projectId,
+          userId: "person",
+          deviceId: "phone",
+          version: 0,
+          idempotencyKey: "view",
+          camera: { x: 1, y: -2, zoom: 0.8 },
+          selectedNodeIds: ["node"],
+        };
+        const desktop = { ...phone, deviceId: "desktop", camera: { x: 0, y: 0, zoom: 1 } };
+        const before = yield* Effect.gen(function* () {
+          yield* runMigrations({ toMigrationInclusive: 136 });
+          yield* seedThread("preexisting");
+          const { store, send } = yield* setup();
+          yield* send({
+            type: "node",
+            value: {
+              nodeId: "node",
+              type: "agent",
+              refId: "a",
+              width: 200,
+              height: 100,
+              x: 3,
+              y: 8,
+            },
+          });
+          yield* send(start(), engine);
+          yield* send(message, engine);
+          const snapshot = yield* store.restore(projectId);
+          assert.strictEqual(yield* store.saveView(phone), 1);
+          yield* store.saveView(desktop);
+          yield* store.saveView({
+            ...phone,
+            version: 1,
+            idempotencyKey: "view2",
+            selectedNodeIds: [],
+          });
+          assert.deepStrictEqual(snapshot?.unverifiedAgentIds, ["a"]);
+          return snapshot;
+        }).pipe(Effect.provide(disk));
+        yield* Effect.gen(function* () {
+          const sql = yield* SqlClient.SqlClient;
+          assert.deepStrictEqual(yield* runMigrations(), []);
+          const store = yield* CanvasStore.CanvasStore;
+          assert.deepStrictEqual(yield* store.restore(projectId), before);
+          const [thread] = yield* sql<{
+            payload_json: string;
+          }>`SELECT payload_json FROM orchestration_v2_projection_threads WHERE thread_id='thread-preexisting'`;
+          assert.strictEqual(thread?.payload_json, '{"attachments":["file-id"]}');
+          assert.strictEqual(yield* store.saveView(phone), 1);
+          assert.deepStrictEqual(yield* store.view(phone), {
+            ...phone,
+            version: 2,
+            idempotencyKey: "view2",
+            selectedNodeIds: [],
+          });
+          assert.deepStrictEqual(yield* store.view(desktop), { ...desktop, version: 1 });
+          assert.deepStrictEqual((yield* store.messagesAfter(projectId, 0))[0]?.attachments, [
+            "file-id",
+          ]);
+        }).pipe(Effect.provide(disk));
+      }).pipe(Effect.provide(NodeServices.layer)),
+  );
+
+  it.effect(
+    "checks task dependencies, duplicate cards and mixed execution edges while allowing two-way communication",
+    () =>
+      Effect.gen(function* () {
+        const { send } = yield* setup();
+        for (const id of ["one", "two", "copy"]) {
+          yield* send({
+            type: "node",
+            value: {
+              type: "task",
+              refId: id === "copy" ? "one" : id,
+              nodeId: id,
+              x: 0,
+              y: 0,
+              width: 1,
+              height: 1,
+            },
+          });
+        }
+        const edge = (type: CanvasEdge["type"], source: string, target: string) =>
+          send({ type: "edge", value: { edgeId: type + source, type, source, target } });
+        yield* edge("communication", "one", "two");
+        yield* edge("communication", "two", "one");
+        yield* edge("dependency", "one", "two");
+        yield* expectConflict(send(start(), engine), "transition");
+        yield* expectConflict(edge("delegation", "two", "copy"), "cycle");
+        const depends = send({
+          type: "task",
+          value: { ...task("two", "b"), state: "Ready", dependencies: ["one"] },
+        });
+        yield* expectConflict(depends, "cycle");
+        yield* send({ type: "removeEdge", edgeId: "dependencyone" });
+        yield* depends;
+        assert.isTrue(
+          Exit.isFailure(
+            yield* Effect.exit(
+              send({
+                type: "task",
+                value: { ...task("one", "a"), state: "Ready", dependencies: ["two"] },
+              }),
+            ),
+          ),
+        );
+        yield* expectConflict(send(start("two", "b"), engine), "transition");
+      }).pipe(Effect.provide(memory)),
+  );
+
+  it.effect(
+    "rolls back state and message on event failure, deduplicates and replays a gap in order",
+    () =>
+      Effect.gen(function* () {
+        const { store, send } = yield* setup();
+        const sql = yield* SqlClient.SqlClient;
+        const started = yield* send(start(), engine);
+        const command = {
+          ...create,
+          version: started.version,
+          idempotencyKey: "msg",
+          change: message,
+          actor: engine,
+        };
+        const before = yield* store.restore(projectId);
+        yield* sql`CREATE TRIGGER fail_event BEFORE INSERT ON canvas_events BEGIN SELECT RAISE(ABORT,'rollback'); END`;
+        assert.isTrue(Exit.isFailure(yield* Effect.exit(store.commit(command))));
+        assert.deepStrictEqual(yield* store.restore(projectId), before);
+        assert.deepStrictEqual(yield* store.messagesAfter(projectId, 0), []);
+        yield* sql`DROP TRIGGER fail_event`;
+        const first = yield* store.commit(command);
+        yield* send({ type: "delivery", messageId: "m", state: "Delivered" }, engine);
+        assert.deepStrictEqual(yield* store.commit(command), first);
+        assert.strictEqual((yield* store.commit(create)).version, 1);
+        yield* expectConflict(store.commit({ ...command, change: start() }), "key");
+        yield* expectConflict(store.commit({ ...command, idempotencyKey: "stale" }), "version");
+        yield* expectConflict(send(message, engine), "duplicate");
+        const page = yield* store.eventsAfter(projectId, started.sequence, 1);
+        assert.deepStrictEqual(page, [first]);
+        const rest = yield* store.eventsAfter(projectId, first.sequence);
+        assert.deepStrictEqual(
+          rest.map((e) => e.sequence),
+          [first.sequence + 1],
+        );
+        assert.deepStrictEqual(
+          (yield* store.messagesAfter(projectId, 0)).map((m) => m.deliveryState),
+          ["Delivered"],
+        );
+      }).pipe(Effect.provide(memory)),
+  );
+
+  it.effect(
+    "preserves the real thread, assignment, messages and all provider bindings on rename and switch",
+    () =>
+      Effect.gen(function* () {
+        const { store, send } = yield* setup();
+        yield* expectConflict(send({ type: "agent", value: agent("missing") }), "reference");
+        yield* send(start(), engine);
+        yield* send(message, engine);
+        yield* send(
+          {
+            type: "settle",
+            taskId: "one",
+            leaseId: "lease-one",
+            outcome: "Completed",
+            reason: null,
+            outputRefs: ["post"],
+            evidenceRefs: ["diff"],
+          },
+          engine,
+        );
+        yield* send({
+          type: "agent",
+          value: {
+            ...agent("a"),
+            name: "Reviewer",
+            state: "Ready",
+            driver: ProviderDriverKind.make("claudeAgent"),
+            instanceId: ProviderInstanceId.make("claude"),
+            visual: { logoKey: "claude", colorToken: "orange" },
+            providerSessionId: ProviderSessionId.make("replacement"),
+          },
+        });
+        const state = yield* store.restore(projectId);
+        const a = state?.agents[0];
+        assert.strictEqual(a?.agentId, "a");
+        assert.strictEqual(a?.threadId, "thread-a");
+        assert.deepStrictEqual(
+          a?.sessions.map((s) => s.providerSessionId),
+          ["original-a", "replacement"],
+        );
+        assert.strictEqual(state?.tasks[0]?.assigneeId, "a");
+        assert.deepStrictEqual(state?.tasks[0]?.evidenceRefs, ["diff"]);
+        assert.strictEqual((yield* store.messagesAfter(projectId, 0))[0]?.senderId, "a");
+      }).pipe(Effect.provide(memory)),
+  );
+
+  it.effect(
+    "retains confirmed work, retires lost owners once and fences late completions without restarting",
+    () =>
+      Effect.gen(function* () {
+        const { store, send } = yield* setup();
+        yield* send(start(), engine);
+        yield* send(
+          {
+            type: "progress",
+            taskId: "one",
+            leaseId: "lease-one",
+            checkpoint: CheckpointRef.make("ref-1"),
+            ttlMs: 1000,
+            repeated: false,
+          },
+          engine,
+        );
+        yield* send({ type: "reconcile", confirmed: [start()] }, engine);
+        assert.strictEqual((yield* store.restore(projectId))?.agents[0]?.state, "Running");
+        yield* send({ type: "reconcile", confirmed: [] }, engine);
+        yield* send({ type: "reconcile", confirmed: [] }, engine);
+        const state = yield* store.restore(projectId);
+        const t = state?.tasks[0];
+        assert.strictEqual(state?.agents[0]?.state, "Waiting");
+        assert.strictEqual(t?.reason, "runtime-lost");
+        assert.strictEqual(t?.resumeFrom, "ref-1");
+        assert.strictEqual(t?.attempts.length, 1);
+        assert.deepStrictEqual(t?.softFileLocks, []);
+        assert.isNull(t?.lease);
+        yield* send({ type: "agent", value: { ...agent("a"), state: "Ready" } });
+        yield* send({ type: "task", value: { ...task("one", "a"), state: "Ready" } });
+        assert.isTrue(Exit.isFailure(yield* Effect.exit(send(start(), engine))));
+        yield* send(
+          { ...start(), leaseId: "new", attemptId: "new", runId: RunId.make("new") },
+          engine,
+        );
+        assert.isTrue(
+          Exit.isFailure(
+            yield* Effect.exit(
+              send(
+                {
+                  type: "settle",
+                  taskId: "one",
+                  leaseId: "lease-one",
+                  outcome: "Completed",
+                  reason: null,
+                  outputRefs: [],
+                  evidenceRefs: [],
+                },
+                engine,
+              ),
+            ),
+          ),
+        );
+      }).pipe(Effect.provide(memory)),
+  );
+  it.effect(
+    "checks overlapping reservations across worktrees, isolates repositories and expires abandoned leases",
+    () =>
+      Effect.gen(function* () {
+        const { store, send } = yield* setup();
+        const readOnly = {
+          ...project,
+          state: "Active" as const,
+          repositories: project.repositories.map((r) => ({ ...r, access: "Read" as const })),
+        };
+        yield* send({ type: "project", value: readOnly });
+        assert.isTrue(Exit.isFailure(yield* Effect.exit(send(start(), engine))));
+        assert.isNull(integrationBranch(readOnly, "repo"));
+        yield* send({ type: "project", value: { ...project, state: "Active" } });
+        yield* send(start(), engine);
+        yield* expectConflict(send(start("two", "b", "repo", "./src//file"), engine), "lock");
+        assert.isTrue(
+          Exit.isFailure(yield* Effect.exit(send(start("two", "b", "other", "../file"), engine))),
+        );
+        yield* send(start("two", "b", "other", "src/file"), engine);
+        assert.deepStrictEqual(integrationBranch(project, "other"), {
+          repoId: "other",
+          branch: "canvas/canvas-1/integration",
+        });
+        yield* TestClock.adjust("1 second");
+        yield* expectConflict(send(message, engine), "lease");
+        yield* send({ type: "reconcile", confirmed: [start()] }, engine);
+        const state = yield* store.restore(projectId);
+        assert.deepStrictEqual(
+          state?.tasks.map((t) => t.reason),
+          ["lease-expired", "lease-expired"],
+        );
+        assert.deepStrictEqual(
+          state?.tasks.flatMap((t) => t.softFileLocks),
+          [],
+        );
+      }).pipe(Effect.provide(memory)),
+  );
+
+  it.effect(
+    "restricts coordinator replacement and stops a message loop atomically at the project limit",
+    () =>
+      Effect.gen(function* () {
+        const { store, send } = yield* setup();
+        const active = {
+          ...project,
+          state: "Active" as const,
+          coordinatorId: "a",
+          policy: { ...project.policy, breaker: { cycles: 1, repetitions: 1, messages: 1 } },
+        };
+        yield* send({ type: "project", value: active });
+        const coordinator = { type: "coordinator", agentId: "a" } as const;
+        const replace = { type: "project", value: { ...active, coordinatorId: "b" } } as const;
+        assert.isTrue(Exit.isFailure(yield* Effect.exit(send(replace, coordinator))));
+        yield* send(replace);
+        assert.isTrue(
+          Exit.isFailure(
+            yield* Effect.exit(send({ type: "task", value: task("three", "b") }, coordinator)),
+          ),
+        );
+        yield* send(start(), engine);
+        yield* send(message, engine);
+        const next = { ...message, value: { ...message.value, messageId: "m2" } };
+        const breaker = yield* send(next, engine);
+        assert.strictEqual(breaker.type, "breaker");
+        assert.deepStrictEqual(breaker.transitions, [
+          { entity: "agent", id: "a", from: "Running", to: "Needs Intervention" },
+          { entity: "task", id: "one", from: "Running", to: "Needs Intervention" },
+        ]);
+        const state = yield* store.restore(projectId);
+        assert.strictEqual(state?.agents[0]?.state, "Needs Intervention");
+        assert.strictEqual(state?.tasks[0]?.state, "Needs Intervention");
+        assert.isNull(state?.tasks[0]?.lease);
+        assert.strictEqual((yield* store.messagesAfter(projectId, 0)).length, 1);
+        assert.isTrue(Exit.isFailure(yield* Effect.exit(send(next, engine))));
+      }).pipe(Effect.provide(memory)),
+  );
+
+  it.effect("serializes competing claims at a single revision and keeps a single attempt", () =>
+    Effect.gen(function* () {
+      const { store } = yield* setup();
+      const before = yield* store.restore(projectId);
+      if (!before) return assert.fail("Missing project");
+      const claim = (id: string) =>
+        store.commit({
+          projectId,
+          version: before.version,
+          idempotencyKey: id,
+          actor: engine,
+          change: { ...start(), leaseId: id, attemptId: id, runId: RunId.make(id) },
+        });
+      const results = yield* Effect.all(
+        [Effect.exit(claim("first")), Effect.exit(claim("second"))],
+        { concurrency: 2 },
+      );
+      assert.strictEqual(results.filter(Exit.isSuccess).length, 1);
+      const state = yield* store.restore(projectId);
+      assert.strictEqual(state?.tasks[0]?.attempts.length, 1);
+      assert.strictEqual((yield* store.eventsAfter(projectId, before.version)).length, 1);
+    }).pipe(Effect.provide(memory)),
+  );
+
+  it.effect("commits consumer progress with local projection writes and rejects gaps", () =>
+    Effect.gen(function* () {
+      const { store } = yield* setup();
+      const sql = yield* SqlClient.SqlClient;
+      const [first, second] = yield* store.eventsAfter(projectId, 0, 2);
+      if (!first || !second) return assert.fail("expected two events");
+      yield* sql`CREATE TEMP TABLE applied (seq INTEGER)`;
+      const write = (event: typeof first) =>
+        sql`INSERT INTO applied VALUES(${event.sequence})`.pipe(Effect.asVoid);
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(store.consume("reader", second, write))));
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(
+            store.consume("reader", first, (e) =>
+              write(e).pipe(Effect.andThen(Effect.fail("interrupted"))),
+            ),
+          ),
+        ),
+      );
+      assert.deepStrictEqual(yield* sql`SELECT * FROM applied`, []);
+      assert.isTrue(yield* store.consume("reader", first, write));
+      assert.isFalse(yield* store.consume("reader", first, write));
+      assert.isTrue(yield* store.consume("reader", second, write));
+      const rows = yield* sql<{ seq: number }>`SELECT seq FROM applied ORDER BY seq`;
+      assert.deepStrictEqual(
+        rows.map((r) => r.seq),
+        [1, 2],
+      );
+    }).pipe(Effect.provide(memory)),
+  );
+});
