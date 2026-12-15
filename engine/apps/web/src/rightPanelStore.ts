@@ -1746,7 +1746,10 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
       }),
       migrate: migratePersistedRightPanelState,
       onRehydrateStorage: () => (state) => {
+        // On a phone a panel covers the chat: opening the app shows the chat, its tabs wait behind the menu.
+        const phone = typeof window !== "undefined" && window.matchMedia?.("(width < 40rem)").matches;
         for (const thread of Object.values(state?.byThreadKey ?? {})) {
+          if (phone) thread.isOpen = false;
           for (const surface of thread.surfaces) {
             if (surface.kind === "file") {
               lastFileRevealRequestId = Math.max(lastFileRevealRequestId, surface.revealRequestId);

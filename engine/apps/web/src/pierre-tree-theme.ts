@@ -13,6 +13,16 @@ export const PIERRE_TREE_UNSAFE_CSS = `
   [data-truncate-marker] { display: none; }
   button[data-type='item'], button[data-type='item']::before { border-radius: var(--radius-md); }
   svg[data-icon-name='t3-tree-icon-loading'] { opacity: 0.6; }
+  /* Names keep their own order (index.html, never html.index) wherever the row starts. */
+  [data-item-section='content'] { direction: ltr; }
+  :host(:dir(rtl)) [data-item-section='content'] { text-align: right; }
+  /* A closed folder points the way its children open. */
+  :host(:dir(rtl)) [aria-expanded='false'][data-item-type='folder'] > [data-item-section='icon'] > [data-icon-name='file-tree-icon-chevron'] {
+    transform: rotate(90deg);
+  }
+  @media (width < 40rem) {
+    :host { --trees-font-size-override: 0.9375rem; --trees-icon-width-override: 18px; }
+  }
   @media (forced-colors: active) {
     :host {
       --trees-selected-bg-override: Highlight;
@@ -53,3 +63,9 @@ export function titleClippedPierreTreeRow(event: PointerEvent<HTMLElement>) {
   if (label && clipped) row.title = label;
   else row.removeAttribute("title");
 }
+
+/** Rows a finger can hit on a phone, the dense list elsewhere. */
+export const pierreTreeRows = () =>
+  window.matchMedia("(width < 40rem)").matches
+    ? ({ density: "relaxed", itemHeight: 44 } as const)
+    : ({ density: "compact" } as const);

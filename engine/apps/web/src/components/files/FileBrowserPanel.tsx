@@ -29,6 +29,7 @@ import { readLocalApi } from "~/localApi";
 import { T3_PIERRE_ICONS } from "~/pierre-icons";
 import {
   PIERRE_TREE_UNSAFE_CSS,
+  pierreTreeRows,
   pierreTreeStyle,
   titleClippedPierreTreeRow,
 } from "~/pierre-tree-theme";
@@ -343,7 +344,7 @@ export default function FileBrowserPanel({
       },
     },
     dragAndDrop: { canDrop: () => false },
-    density: "compact",
+    ...pierreTreeRows(),
     fileTreeSearchMode: "hide-non-matches",
     flattenEmptyDirectories: true,
     initialExpansion: "closed",

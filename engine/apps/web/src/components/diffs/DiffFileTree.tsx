@@ -9,6 +9,7 @@ import { useTheme } from "~/hooks/useTheme";
 import { cn } from "~/lib/utils";
 import {
   PIERRE_TREE_UNSAFE_CSS,
+  pierreTreeRows,
   pierreTreeStyle,
   titleClippedPierreTreeRow,
 } from "~/pierre-tree-theme";
@@ -96,7 +97,7 @@ export function DiffFileTree({
   });
 
   const { model } = useFileTree({
-    density: "compact",
+    ...pierreTreeRows(),
     flattenEmptyDirectories: true,
     initialExpansion: "open",
     icons,
