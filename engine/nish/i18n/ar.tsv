@@ -6166,3 +6166,355 @@ Scroll tabs right	مرر التبويبات يمينًا
 Search all threads...	ابحث في كل المحادثات…
 Search checkouts	ابحث في النسخ
 Search commands, projects, and threads...	ابحث في الأوامر والمشاريع والمحادثات…
+Search community themes	ابحث في سمات المجتمع
+Search environments	ابحث في الأجهزة
+Search fonts…	ابحث عن خط…
+Search hosts or type devbox	ابحث عن مضيف أو اكتب devbox
+Search ignored files	ابحث في الملفات المتجاهَلة
+Search image files…	ابحث عن صورة…
+Search languages	ابحث عن لغة
+Search licenses	ابحث في التراخيص
+Search open-source licenses	ابحث في تراخيص المصادر المفتوحة
+Search people with access	ابحث عمن لهم وصول
+Search projects...	ابحث في المشاريع…
+Search speech models	ابحث عن نموذج صوت
+Search themes...	ابحث عن سمة…
+Search threads	ابحث في المحادثات
+Search threads or projects...	ابحث في المحادثات والمشاريع…
+Search voices	ابحث عن صوت
+Search...	بحث…
+Searching messages…	جارٍ البحث في الرسائل…
+Searching users...	جارٍ البحث عن المستخدمين…
+Searching...	جارٍ البحث…
+Secret providers	مزوّدو الأسرار
+Secret resolved	قُرئ السر
+Select	اختر
+Select Sign in for it under Settings → MCP.	اختر «تسجيل الدخول» له من الإعدادات ← MCP.
+Select a machine to manage it.	اختر جهازًا لإدارته.
+Select a project	اختر مشروعًا
+Select a pull request first	اختر طلب دمج أولًا
+Select an element · Esc to cancel	اختر عنصرًا · Esc للإلغاء
+Select an issue first	اختر مهمة أولًا
+Select at least one permission.	اختر صلاحية واحدة على الأقل.
+Select fewer than 200,000 cells to copy.	اختر أقل من 200,000 خلية للنسخ.
+Select icon	اختر أيقونة
+Select ref	اختر فرعًا
+Select the variants you want to remove. You can restore them by importing the extension again.	اختر ما تريد حذفه. تستطيع استرجاعه باستيراد الإضافة من جديد.
+Select where to clone	اختر مكان الاستنساخ
+Selected	محدد
+Selected GPU	معالج الرسوميات المحدد
+Selected by T3 Code.	اختاره NISH.
+Send a message to start the conversation.	أرسل رسالة لتبدأ المحادثة.
+Send activity to mobile notifications and Live Activities without T3 Connect.	أرسل النشاط إلى إشعارات الجوال دون NISH Connect.
+Send message	أرسل الرسالة
+Send this message to Muse.	أرسل هذه الرسالة إلى Muse.
+Send this message to any of your Grok Bots.	أرسل هذه الرسالة إلى أي من Grok Bots.
+Server deregistered	أُلغي تسجيل الخادم
+Server update failed:	لم ينجح تحديث الخادم:
+Servers from your agents' own configs. Adding one copies it to T3 Code without changing their files.	خوادم من إعدادات وكلائك. إضافتها تنسخها إلى NISH دون تغيير ملفاتهم.
+Session minutes	دقائق الجلسة
+Sessions at once	الجلسات معًا
+Set as default	اجعله الافتراضي
+Set on the environment	مضبوط من الجهاز
+Set up an agent	أعدّ وكيلًا
+Set up devices	أعدّ الأجهزة
+Setting up...	جارٍ الإعداد…
+Settings content	محتوى الإعدادات
+Settings file	ملف الإعدادات
+Settings search results	نتائج البحث في الإعدادات
+Settle	إنهاء
+Settle thread	أنهِ المحادثة
+Setup Required	يحتاج إعدادًا
+Share	مشاركة
+Shared Codex config, sessions, and state.	إعدادات Codex وجلساته وحالته مشتركة.
+Shared secret	سر مشترك
+Shared with all your Grok Bots.	مشترك مع كل Grok Bots.
+Sheet	ورقة
+Shift-click or Shift-drag to select several	اضغط أو اسحب مع Shift لاختيار عدة
+Shortcut changes	تغييرات الاختصار
+Shortcut permissions	أذونات الاختصار
+Shortcut removed.	حُذف الاختصار.
+Show 3D phone	أظهر الجوال ثلاثي الأبعاد
+Show a toast when another thread finishes, fails, or needs input or approval while this app has focus.	أظهر تنبيهًا داخل التطبيق عندما تنتهي محادثة أخرى أو تفشل أو تنتظرك.
+Show all projects	أظهر كل المشاريع
+Show command	أظهر الأمر
+Show device toolbar	أظهر شريط الجهاز
+Show each machine on the map	أظهر كل جهاز على الخريطة
+Show environments as	أظهر الأجهزة كـ
+Show link	أظهر الرابط
+Show linked items	أظهر العناصر المرتبطة
+Show models	أظهر النماذج
+Show pressed keys and shortcuts in new recordings. Password fields are excluded.	أظهر المفاتيح المضغوطة في التسجيلات الجديدة، عدا حقول كلمات المرور.
+Show sidebar	أظهر القائمة
+Show subagents	أظهر الوكلاء الفرعيين
+Show the floating preview when an agent opens a browser or device unless the agent says otherwise, and when you close the right panel.	أظهر المعاينة العائمة عندما يفتح الوكيل متصفحًا أو جهازًا، وعند إغلاقك للوحة.
+Show whitespace changes	أظهر تغييرات المسافات
+Showing the full value instead.	تظهر القيمة كاملة بدلًا منه.
+Shown in the provider list and model picker.	يظهر في قائمة المزوّدين واختيار النموذج.
+Side by side	جنبًا إلى جنب
+Sidecar	خدمة مرافقة
+Sign in from a terminal here. This page updates when you are done.	سجّل الدخول من طرفية هنا. تتحدث الصفحة عند انتهائك.
+Sign in to T3 Connect here, then in the app with the same account.	سجّل الدخول إلى NISH Connect هنا، ثم في التطبيق بالحساب نفسه.
+Sign in to T3 Connect to connect this environment.	سجّل الدخول إلى NISH Connect لوصل هذا الجهاز.
+Sign in to make this environment available to your other devices through T3 Connect.	سجّل الدخول ليصل بقية أجهزتك إلى هذا الجهاز عبر NISH Connect.
+Sign in to send activity to mobile notifications and Live Activities.	سجّل الدخول لإرسال النشاط إلى إشعارات الجوال.
+Sign out	تسجيل الخروج
+Sign out of T3 Connect and sign in again.	اخرج من NISH Connect ثم ادخل من جديد.
+Sign-in code	رمز الدخول
+Sign-in stopped.	توقف تسجيل الدخول.
+Signed in with ChatGPT.	سُجل الدخول بـChatGPT.
+Signed in. Share this computer so the app can reach it.	سُجل الدخول. شارك هذا الجهاز ليصل إليه التطبيق.
+Signing in...	جارٍ تسجيل الدخول…
+Signing secret is required	سر التوقيع مطلوب
+Single	مفرد
+Size	الحجم
+Skip code blocks	تخطَّ الكود
+Skip code blocks when reading	تخطَّ الكود عند القراءة
+Skip requests older than	تخطَّ الطلبات الأقدم من
+Skip silence and background noise before transcribing.	تخطَّ الصمت والضوضاء قبل التفريغ.
+Skipped	تُخطّي
+Sleeping	متوقف مؤقتًا
+Slow Spans	العمليات البطيئة
+Smallest	الأصغر
+Snapshot taken, but no project is available	التُقطت الصورة، لكن لا يوجد مشروع
+Snooze for	أجّل لمدة
+Snooze thread	أجّل المحادثة
+Some environment prices are unavailable.	أسعار بعض الأجهزة غير متاحة.
+Some of this diff was not shown	جزء من التغييرات غير معروض
+Some workspace entries are not shown.	بعض عناصر المشروع غير معروضة.
+Something else…	شيء آخر…
+Something went wrong. Try again.	حدث خطأ. حاول من جديد.
+Sort issues	رتّب المهام
+Sort pull requests	رتّب طلبات الدمج
+Sort themes	رتّب السمات
+Source	المصدر
+Source control action failed.	لم ينجح إجراء مصدر الكود.
+Sources	المصادر
+Span Logs	سجل العمليات
+Spans	العمليات
+Spans at or above the configured slow-span threshold.	العمليات التي بلغت حد البطء المحدد.
+Speak any language and get English text.	تكلم بأي لغة واحصل على نص إنجليزي.
+Speaker notes	ملاحظات المتحدث
+Split Terminal Horizontally	اقسم الطرفية أفقيًا
+Split Terminal Vertically	اقسم الطرفية عموديًا
+Split diff view	عرض التغييرات جنبًا إلى جنب
+Stack	المجموعة
+Stacked diff view	عرض التغييرات متتابعة
+Stalled	متعثر
+Start T3 Code there, then reconnect to link without a pairing code.	شغّل NISH هناك ثم أعد الاتصال للربط دون رمز.
+Start a new Git repository from a name	ابدأ مستودع Git جديدًا باسم
+Start again	ابدأ من جديد
+Start from this branch where a repository has it	ابدأ من هذا الفرع حيث يوجد
+Start voice input	ابدأ الإدخال الصوتي
+Started by the first run	بدأها أول تشغيل
+Starting agent tools…	جارٍ تشغيل أدوات الوكيل…
+Starting device hub…	جارٍ تشغيل مركز الأجهزة…
+Starting device…	جارٍ تشغيل الجهاز…
+Starting the official installer…	جارٍ تشغيل المثبّت الرسمي…
+Steer message	وجّه الرد الحالي
+Steps so far	الخطوات حتى الآن
+Stop all devices	أوقف كل الأجهزة
+Stop forwarding	أوقف الوصل
+Stop preview	أوقف المعاينة
+Stop this action when the thread settles	أوقف هذا الإجراء عند انتهاء المحادثة
+Stored on the server.	محفوظ على الخادم.
+Stream failed.	انقطع البث.
+Streaming	يبث
+Subagent of	وكيل فرعي من
+Submit message	أرسل الرسالة
+Subprocess	عملية فرعية
+Succeeded	نجح
+Suggestions	الاقتراحات
+Summarize your review (optional)	لخّص مراجعتك (اختياري)
+Summarize your review (required to request changes)	لخّص مراجعتك (مطلوب لطلب التغييرات)
+Summarize your review or add line comments	لخّص مراجعتك أو علّق على الأسطر
+Switch distro	بدّل التوزيعة
+Switch off	إيقاف
+Switch on	تشغيل
+Switching to WebRTC.	جارٍ الانتقال إلى WebRTC.
+Sync branch	زامن الفرع
+Sync ref	زامن الفرع
+T3 Code also reads any files included by this file.	يقرأ NISH أيضًا الملفات التي يستدعيها هذا الملف.
+T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.	لا يستطيع NISH عرض حدود اتصالات ChatGPT. راجع استخدامك في ChatGPT، أو ادخل باشتراك Codex لتظهر هنا.
+T3 Code could not read the folder's path.	تعذّرت قراءة مسار المجلد.
+T3 Code does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it.	لا يعرف NISH هذا الشرط بعد. يمكن حفظه وقد لا يتطابق.
+T3 Code downloads and manages Codex for you.	ينزّل NISH برنامج Codex ويديره لك.
+T3 Code environment	جهاز NISH
+T3 Connect access was revoked and a host space is now available.	أُلغي الوصول عبر NISH Connect وأصبح لديك مكان لجهاز.
+T3 Connect access will be revoked, any managed tunnel will be removed, and a host space will become available. Local connections on your devices are not changed.	سيُلغى الوصول عبر NISH Connect ويُحذف مساره ويتوفر مكان لجهاز. الاتصالات المحلية لا تتغير.
+T3 Connect did not accept this device's sign-in	لم يقبل NISH Connect دخول هذا الجهاز
+T3 Connect is not available in this build.	NISH Connect غير متاح في هذا الإصدار.
+T3 Connect is on for this computer. Sign in to the app with the same account.	NISH Connect يعمل على هذا الجهاز. ادخل إلى التطبيق بالحساب نفسه.
+T3 Connect is on, but other devices cannot reach this environment.	NISH Connect يعمل، لكن بقية الأجهزة لا تصل إلى هذا الجهاز.
+T3 Connect is on, but the app cannot reach this computer.	NISH Connect يعمل، لكن التطبيق لا يصل إلى هذا الجهاز.
+T3 Connect is on. Reachability has not been checked yet.	NISH Connect يعمل. لم يُفحص الوصول بعد.
+T3 Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn T3 Connect on to repair it.	هذا الجهاز مربوط لنشر النشاط فقط، فلا تصل إليه بقية الأجهزة. شغّل NISH Connect لإصلاح ذلك.
+T3 Connect keeps webhook requests for up to 24 hours while this environment is offline.	يحفظ NISH Connect طلبات الويب هوك حتى 24 ساعة والجهاز غير متصل.
+T3 Connect linked	رُبط NISH Connect
+T3 Connect rejected this device's sign-in proof	رفض NISH Connect إثبات دخول هذا الجهاز
+T3 Connect returned an error	أعاد NISH Connect خطأ
+T3 Connect tunnel disabled	مسار NISH Connect متوقف
+T3 Connect tunnels in use	مسارات NISH Connect المستخدمة
+T3 Connect unlinked	فُك ربط NISH Connect
+Tab indents. Shift+Tab unindents. Press Escape, then Tab to leave.	Tab يضيف مسافة وShift+Tab يزيلها. اضغط Escape ثم Tab للخروج.
+Tab moves to the next control.	Tab ينتقل إلى العنصر التالي.
+Tab size for you and agents. Fill fits the panel; other sizes show the device toolbar.	مقاس التبويب لك وللوكلاء. «ملء» يناسب اللوحة، والمقاسات الأخرى تُظهر شريط الجهاز.
+Table	جدول
+Take control	تحكم بنفسك
+Tap to start, tap to stop	اضغط للبدء واضغط للإيقاف
+Tap to toggle, hold to talk	اضغط للتبديل أو استمر بالضغط للكلام
+Task paused	المهمة متوقفة مؤقتًا
+Task unavailable	المهمة غير متاحة
+Terminal font preview	معاينة خط الطرفية
+Terminal input	إدخال الطرفية
+Terminal process running	عملية تعمل في الطرفية
+Terminal scrollback	سجل الطرفية
+Terminal: Close	الطرفية: إغلاق
+Terminal: New	الطرفية: جديدة
+Terminal: Next	الطرفية: التالية
+Terminal: Previous	الطرفية: السابقة
+Terminal: Split	الطرفية: قسمة
+Terminal: Split Vertical	الطرفية: قسمة عمودية
+Terminal: Toggle	الطرفية: إظهار أو إخفاء
+Test connection	اختبر الاتصال
+Test transcript	نص الاختبار
+Testing connection	جارٍ اختبار الاتصال
+That VS Code theme has no "editor.background" color, so there is nothing to build a palette from.	سمة VS Code هذه بلا لون "editor.background" فلا يمكن بناء لوحة منها.
+That browser is no longer available to import from.	لم يعد هذا المتصفح متاحًا للاستيراد.
+That browser profile no longer exists.	لم يعد ملف المتصفح هذا موجودًا.
+That credit was already redeemed.	استُخدم هذا الرصيد من قبل.
+That extension has no compatible color themes.	لا سمات ألوان متوافقة في هذه الإضافة.
+That extension package does not match its advertised license.	حزمة الإضافة لا تطابق ترخيصها المعلن.
+That extension package expands beyond the safe import limit.	حزمة الإضافة أكبر من حد الاستيراد الآمن.
+That extension package has an invalid ZIP directory.	حزمة الإضافة فيها فهرس ZIP غير صحيح.
+That extension package has an unsafe compression ratio.	حزمة الإضافة فيها ضغط غير آمن.
+That extension package has no ZIP directory.	حزمة الإضافة بلا فهرس ZIP.
+That extension package has too many files.	حزمة الإضافة فيها ملفات كثيرة جدًا.
+That extension package has unsupported ZIP64 metadata.	حزمة الإضافة بصيغة ZIP64 غير مدعومة.
+That profile is no longer available. Choose where to import these cookies.	لم يعد هذا الملف متاحًا. اختر مكان استيراد الكوكيز.
+That theme collection is invalid.	مجموعة السمات غير صحيحة.
+That theme could not be added.	تعذّرت إضافة السمة.
+That theme file is invalid.	ملف السمة غير صحيح.
+That theme file is not valid JSON.	ملف السمة ليس JSON صحيحًا.
+That time does not exist in your time zone.	هذا الوقت غير موجود في منطقتك الزمنية.
+The Free plan allows one custom connector.	الخطة المجانية تسمح بموصل مخصص واحد.
+The OpenRouter model that transcribes your dictation.	نموذج OpenRouter الذي يفرّغ إملاءك.
+The T3 Connect session is unavailable.	جلسة NISH Connect غير متاحة.
+The agent needs an answer	الوكيل ينتظر إجابتك
+The annotation was kept without the screenshot.	حُفظت الملاحظة دون لقطة الشاشة.
+The browser's cookie database could not be read.	تعذّرت قراءة كوكيز المتصفح.
+The clone started, but its project did not appear.	بدأ الاستنساخ لكن مشروعه لم يظهر.
+The color scheme pages are told to prefer. System follows your OS setting.	المظهر الذي تفضله الصفحات. «النظام» يتبع جهازك.
+The comment could not be saved	تعذّر حفظ التعليق
+The cookies were imported, but the new profile couldn't be saved. Try again.	استُوردت الكوكيز، لكن تعذّر حفظ الملف الجديد. حاول من جديد.
+The device hub failed to start.	تعذّر تشغيل مركز الأجهزة.
+The environment URL is invalid.	رابط الجهاز غير صحيح.
+The environment credential is invalid.	بيانات دخول الجهاز غير صحيحة.
+The environment did not receive credentials for this request.	لم تصل بيانات الدخول إلى الجهاز.
+The environment is saved and will reconnect on app startup.	حُفظ الجهاز وسيتصل عند تشغيل التطبيق.
+The environment is saved in this browser.	حُفظ الجهاز هنا.
+The environment session has expired.	انتهت جلسة الجهاز.
+The environment session was revoked.	أُلغيت جلسة الجهاز.
+The environment's T3 Connect tunnel is still being set up.	ما زال مسار NISH Connect لهذا الجهاز قيد الإعداد.
+The file changed on disk while you were editing. Saving replaces that change.	تغيّر الملف أثناء تعديلك. الحفظ يستبدل ذلك التغيير.
+The file could not be loaded. It may have been moved or deleted.	تعذّر تحميل الملف. ربما نُقل أو حُذف.
+The file on disk does not load. The last version that did keeps running.	الملف الحالي لا يُحمّل. آخر نسخة سليمة ما زالت تعمل.
+The first run starts a thread with the workspace and model below. Later runs continue that conversation.	يبدأ أول تشغيل محادثة بالمساحة والنموذج أدناه، وتكملها التشغيلات اللاحقة.
+The first run starts a thread with the workspace and model below. Later runs post there, each in a fresh session without earlier runs' context.	يبدأ أول تشغيل محادثة بالمساحة والنموذج أدناه. وتكتب التشغيلات اللاحقة فيها بجلسة جديدة كل مرة.
+The font is unavailable.	الخط غير متاح.
+The guest sees the thread as you do, including command output and the agent's reasoning. Each message they send waits for you.	يرى الضيف المحادثة كما تراها، ومنها مخرجات الأوامر وتفكير الوكيل. كل رسالة يرسلها تنتظر موافقتك.
+The host refused it. A rebase stops at the first commit that does not apply cleanly; updating with a merge commit may still work.	رفضه الموقع. إعادة الترتيب تتوقف عند أول تعارض، وقد ينجح التحديث بالدمج.
+The host refused it. Check that auto-merge is enabled for this repository and that you have write access.	رفضه الموقع. تأكد أن الدمج التلقائي متاح ولديك صلاحية الكتابة.
+The host refused it. Check that this repository allows auto-merge, that you have write access, and that there is something left for it to wait on.	رفضه الموقع. تأكد أن المستودع يسمح بالدمج التلقائي ولديك صلاحية الكتابة وأن هناك ما ينتظره.
+The host refused it. Check that you have Actions write access and that these workflow runs are still awaiting approval.	رفضه الموقع. تأكد من صلاحية الكتابة في Actions وأن التشغيلات ما زالت تنتظر الموافقة.
+The host refused it. Check that you have triage access on this repository.	رفضه الموقع. تأكد من صلاحية الفرز في المستودع.
+The host refused it. Check that you have write access on this repository, and that they still have access to it.	رفضه الموقع. تأكد من صلاحيتك وأن لهم وصولًا إلى المستودع.
+The host refused it. Check that you have write access to the branch (a fork branch also needs its author to allow edits from maintainers), and that it does not conflict with the base.	رفضه الموقع. تأكد من صلاحية الكتابة على الفرع وأنه لا يتعارض مع الفرع الأساس.
+The host refused it. Check that you have write access to the source repository and that the branch has not moved since this page loaded.	رفضه الموقع. تأكد من صلاحيتك على المستودع المصدر وأن الفرع لم يتغير.
+The host refused it. Check that you have write access to this repository.	رفضه الموقع. تأكد من صلاحية الكتابة في المستودع.
+The host refused it. Check that you have write access, and that the base branch has not diverged in a way the host cannot merge.	رفضه الموقع. تأكد من صلاحيتك وأن الفرع الأساس لم يفترق بما يمنع الدمج.
+The host refused it. Check that you have write access, and that the branch still exists.	رفضه الموقع. تأكد من صلاحيتك وأن الفرع ما زال موجودًا.
+The host refused it. Check that you have write access, and that the merge has not already happened.	رفضه الموقع. تأكد من صلاحيتك وأن الدمج لم يحدث من قبل.
+The host refused it. Check that you have write access, or that you opened it.	رفضه الموقع. تأكد من صلاحيتك أو أنك من فتحه.
+The host refused this device's sign-in. Pair this address again with Add route.	رفض المضيف دخول هذا الجهاز. اقترن بالعنوان من جديد.
+The host refused to cancel auto-merge. Refresh and try again.	رفض الموقع إلغاء الدمج التلقائي. حدّث وحاول من جديد.
+The host withheld part of this diff: a binary file, or a change too large to inline.	لم يرسل الموقع جزءًا من التغييرات: ملف ثنائي أو تغيير كبير جدًا.
+The hosts were searched for it. Try fewer words, or search by number, author or branch.	بحثنا ولم نجده. جرّب كلمات أقل، أو ابحث بالرقم أو الكاتب أو الفرع.
+The keybinding was not removed.	لم يُحذف الاختصار.
+The keybinding was not saved.	لم يُحفظ الاختصار.
+The keybindings file was not opened.	لم يُفتح ملف الاختصارات.
+The license manifest could not load.	تعذّر تحميل التراخيص.
+The license manifest took too long to load.	تأخر تحميل التراخيص.
+The line is where even spending would be.	الخط يبين الصرف المتوازن.
+The managed tunnel was removed. Agent activity publishing stays on.	حُذف المسار. نشر النشاط ما زال يعمل.
+The model chooses a prefix that describes the work, such as feat/add-search, fix/login-timeout, or refactor/auth.	يختار النموذج بادئة تصف العمل، مثل feat/add-search أو fix/login-timeout.
+The model list couldn't load.	تعذّر تحميل قائمة النماذج.
+The model reloads the next time you transcribe.	يُحمّل النموذج مع التفريغ القادم.
+The most recent matching binding wins when both conditions can apply.	عند تطابق الشرطين يُستخدم أحدث اختصار.
+The next page failed.	تعذّر تحميل الصفحة التالية.
+The open-source license manifest has an unsupported format.	ملف تراخيص المصادر المفتوحة بصيغة غير مدعومة.
+The owner approves each message	المالك يوافق على كل رسالة
+The owner sees your name and approves each message before the agent gets it.	يرى المالك اسمك ويوافق على كل رسالة قبل أن تصل إلى الوكيل.
+The owner stopped sharing this thread.	أوقف المالك مشاركة هذه المحادثة.
+The page asks for a file.	تطلب الصفحة ملفًا.
+The page asks for files.	تطلب الصفحة ملفات.
+The people with access could not be read.	تعذّرت قراءة من لهم وصول.
+The phrase you say to fix a mistake, like “scratch that”.	العبارة التي تقولها لتصحيح الخطأ، مثل «امسح ذلك».
+The picked question	السؤال المحدد
+The picked run	التشغيل المحدد
+The process is not a child of the T3 Server. It might already have exited.	العملية ليست تابعة لخادم NISH. ربما انتهت.
+The provider detects your language automatically.	يكتشف المزوّد لغتك تلقائيًا.
+The provider failed its startup checks.	لم يجتز المزوّد فحص التشغيل.
+The provider is installed, but the server could not fully verify it.	المزوّد مثبت، لكن تعذّر التحقق منه كاملًا.
+The provider recorded file content without a diff.	سجّل المزوّد محتوى الملف دون التغييرات.
+The quick brown fox jumps over the lazy dog.	نص تجريبي لمعاينة الخط: أبجد هوز حطي كلمن
+The resource monitor retry failed.	لم تنجح إعادة تشغيل مراقب الموارد.
+The rest of this diff could not be loaded.	تعذّر تحميل بقية التغييرات.
+The route order must list every saved route once.	يجب أن يضم الترتيب كل عنوان محفوظ مرة واحدة.
+The run	التشغيل
+The saved bearer credential is unavailable.	بيانات الدخول المحفوظة غير متاحة.
+The saved credential was rejected.	رُفضت بيانات الدخول المحفوظة.
+The selected cells could not be copied.	تعذّر نسخ الخلايا المحددة.
+The selected environment is not connected.	الجهاز المحدد غير متصل.
+The server's browser loaded this page but is not drawing it. Try reloading, or open the page in a browser on this computer.	حمّل متصفح الخادم الصفحة ولم يرسمها. أعد التحميل أو افتحها في متصفح هذا الجهاز.
+The sign-in could not continue.	تعذّرت متابعة الدخول.
+The speech engine is busy.	محرك الصوت مشغول.
+The target profile could not be opened.	تعذّر فتح الملف الوجهة.
+The thread moves with its conversation and its code, including commits you have not pushed and uncommitted changes. This copy becomes read-only.	تنتقل المحادثة بنقاشها وكودها، ومنه ما لم ترفعه أو تحفظه. وتصبح هذه النسخة للقراءة فقط.
+The thread's environment is not available.	جهاز المحادثة غير متاح.
+Theme Editor: Toggle	محرر السمات: إظهار أو إخفاء
+Theme JSON	ملف السمة JSON
+Theme added, but it could not be selected. Try again.	أُضيفت السمة وتعذّر اختيارها. حاول من جديد.
+Theme appearance	مظهر السمة
+Theme collections need a valid id and label.	مجموعات السمات تحتاج رقمًا واسمًا صحيحين.
+Theme colors must be objects.	ألوان السمة يجب أن تكون كائنات.
+Theme file	ملف السمة
+Theme files must contain a JSON object.	ملف السمة يجب أن يحتوي كائن JSON.
+Theme files need a colors object.	ملف السمة يحتاج قسم الألوان.
+Theme files need a name (48 characters or fewer).	ملف السمة يحتاج اسمًا (48 حرفًا أو أقل).
+Theme files need an appearance of "light" or "dark".	ملف السمة يحتاج مظهر "light" أو "dark".
+Theme ids may only contain lowercase letters, numbers, and hyphens.	رقم السمة حروف إنجليزية صغيرة وأرقام وشرطات فقط.
+Theme name	اسم السمة
+Theme path escapes the extension package.	مسار السمة خارج حزمة الإضافة.
+Theme path is not a safe relative package path.	مسار السمة غير آمن.
+Theme saved, but it could not be made active. Try again.	حُفظت السمة وتعذّر تفعيلها. حاول من جديد.
+Theme variants may only be named "light" or "dark".	أنواع السمة: "light" أو "dark" فقط.
+Theme variants must be an object.	أنواع السمة يجب أن تكون كائنًا.
+Theme: Select	السمة: اختيار
+These cells could not be drawn.	تعذّر رسم هذه الخلايا.
+These cells could not be drawn. Try scrolling to another area.	تعذّر رسم هذه الخلايا. انتقل إلى جزء آخر.
+These databases still hold space freed by history cleanup.	ما زالت قواعد البيانات هذه تحجز مساحة حررها التنظيف.
+These files do not fit together. What ran before keeps running.	هذه الملفات لا تتوافق معًا. ما كان يعمل مستمر.
+These ticks are kept here, not on the host	هذه العلامات محفوظة هنا، لا في الموقع
+This PDF has too much text to search. Save it to search in another app.	نص هذا الملف أطول من أن يُبحث فيه. احفظه للبحث في تطبيق آخر.
+This PDF took too long to load. Try again.	تأخر تحميل الملف. حاول من جديد.
+This account has no subscription limits.	لا حدود اشتراك لهذا الحساب.
+This action is currently unavailable.	الإجراء غير متاح الآن.
+This app	هذا التطبيق
+This app cannot switch: its server is not connected, so its database cannot be checked.	لا يستطيع هذا التطبيق التبديل: خادمه غير متصل.
+This app is not connected to any of the machines you picked.	هذا التطبيق غير متصل بأي جهاز اخترته.
+This app knows no other machines. Add them under Environments first.	لا يعرف هذا التطبيق أجهزة أخرى. أضفها من الأجهزة أولًا.
+This app's updates are off here, so reinstall it yourself to switch.	تحديثات هذا التطبيق متوقفة هنا، فأعد تثبيته بنفسك للتبديل.
+This browser	هذا المتصفح
+This browser cannot draw slides.	تعذّر رسم الشرائح هنا.
+This browser cannot play this device's WebRTC stream.	تعذّر تشغيل بث هذا الجهاز هنا.
