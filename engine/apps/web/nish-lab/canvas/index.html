@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NISH Canvas — نموذج تصميم تفاعلي</title>
+<meta name="claude:search" content="An interactive Arabic (RTL) design prototype for a multi-agent project canvas: agent cards joined by curved links, message packets moving between them, a Mission Control side panel and an agent inspector. A second view holds a knowledge vault with automatic memory, Markdown notes, a link graph and an edit-approval diff. All data is sample data, marked as such.">
+<style>
+@font-face {
+  font-family: "Alexandria";
+  src: url("fonts/alexandria.ttf"), url("../../../../nish/brand/alexandria.ttf");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --bg: #faf8f2; --surface: #f3f0e7; --raised: #ffffff; --line: rgb(11 10 8 / 10%); --line-2: rgb(11 10 8 / 16%);
+  --fg: #12110e; --fg-2: #6a655b; --fg-3: #9b968a; --accent: #12110e; --accent-fg: #faf8f2;
+  --run: #2f7d4f; --wait: #a0742a; --stop: #b0412e; --idle: #9b968a; --review: #3b5ea8;
+  --grid: rgb(11 10 8 / 7%); --shadow: 0 1px 2px rgb(11 10 8 / 6%), 0 8px 24px rgb(11 10 8 / 6%);
+  --r: 12px; --ease: cubic-bezier(.2,.8,.2,1);
+}
+[data-theme="dark"] {
+  --bg: #080808; --surface: #111111; --raised: #181818; --line: rgb(245 243 237 / 9%); --line-2: rgb(245 243 237 / 16%);
+  --fg: #f5f3ed; --fg-2: #a3a09a; --fg-3: #6f6c66; --accent: #f5f3ed; --accent-fg: #080808;
+  --run: #5fbf86; --wait: #d6a557; --stop: #e0735f; --idle: #6f6c66; --review: #86a6ec;
+  --grid: rgb(245 243 237 / 6%); --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 30px rgb(0 0 0 / 35%);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.55 "Alexandria", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+input, textarea { font: inherit; color: inherit; }
+svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.muted { color: var(--fg-2); } .faint { color: var(--fg-3); }
+.num { font-variant-numeric: tabular-nums; }
+bdi { unicode-bidi: isolate; }
+
+/* shell */
+.app { display: grid; grid-template-columns: 56px 1fr; height: 100dvh; }
+.rail { border-inline-end: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0; background: var(--surface); }
+.rail .logo { width: 28px; height: 28px; margin-bottom: 10px; }
+.rail button { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--fg-2); position: relative; }
+.rail button[aria-current="page"] { background: var(--raised); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
+.rail button:hover { color: var(--fg); }
+.rail .sp { flex: 1; }
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; position: relative; }
+.top { height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.top h1 { min-width: 0; flex: 0 1 auto; font-size: 15px; font-weight: 600; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demo { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px dashed var(--wait); color: var(--wait); white-space: nowrap; }
+.top .sp { flex: 1; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 12.5px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--idle); flex: none; }
+.dot.run { background: var(--run); } .dot.wait { background: var(--wait); } .dot.stop { background: var(--stop); } .dot.review { background: var(--review); }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--raised); font-size: 13px; white-space: nowrap; }
+.btn:hover { border-color: var(--line-2); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.icon-btn { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: var(--fg-2); }
+.icon-btn:hover { background: var(--surface); color: var(--fg); }
+.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.seg button { height: 26px; padding: 0 12px; border-radius: 7px; font-size: 13px; color: var(--fg-2); }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
+
+/* canvas view */
+.view { flex: 1; min-height: 0; display: none; }
+.view.on { display: flex; }
+.mc { width: 312px; flex: none; border-inline-start: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--bg); order: 2; }
+.stage { flex: 1; position: relative; overflow: hidden; touch-action: none; order: 1;
+  background-image: radial-gradient(var(--grid) 1px, transparent 1.2px); background-size: 22px 22px; }
+.world { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; direction: ltr; will-change: transform; }
+.edges { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.edges path.e { fill: none; stroke: var(--line-2); stroke-width: 1.6; }
+.edges path.e.delegate { stroke: var(--fg-3); }
+.edges path.e.read { stroke-dasharray: 4 5; }
+.edges path.e.hot { stroke: var(--fg); stroke-width: 2; }
+.edges path.hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+.edge-tag { position: absolute; transform: translate(-50%,-50%); font-size: 10.5px; padding: 1px 7px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--fg-2); white-space: nowrap; pointer-events: none; direction: rtl; }
+.lod-far .edge-tag { display: none; }
+
+.node { position: absolute; width: 228px; direction: rtl; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); cursor: grab; user-select: none; transition: box-shadow .2s, border-color .2s, opacity .3s; }
+.node:hover { border-color: var(--line-2); }
+.node.sel { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg), var(--shadow); }
+.node.dim { opacity: .35; }
+.node .h { display: flex; align-items: center; gap: 8px; padding: 10px 12px 0; }
+.node .kind { font-size: 11px; color: var(--fg-3); display: flex; align-items: center; gap: 5px; }
+.node .kind svg { width: 14px; height: 14px; }
+.node .t { font-weight: 600; font-size: 13.5px; padding: 4px 12px 0; }
+.node .b { padding: 4px 12px 12px; font-size: 12.5px; color: var(--fg-2); }
+.node .meta { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
+.chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--fg-2); white-space: nowrap; }
+.chip.warn { color: var(--wait); border-color: color-mix(in srgb, var(--wait) 40%, transparent); }
+.chip.bad { color: var(--stop); border-color: color-mix(in srgb, var(--stop) 40%, transparent); }
+.av { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--accent-fg); background: var(--accent); flex: none; letter-spacing: -.02em; }
+.av.claude { background: #c2643f; color: #fff; } .av.codex { background: #2b2b2b; color: #fff; } .av.gemini { background: #3b5ea8; color: #fff; } .av.kimi { background: #5a5a5a; color: #fff; }
+[data-theme="dark"] .av.codex { background: #e8e5dd; color: #111; }
+.port { position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--bg); border: 1.6px solid var(--fg-3); cursor: crosshair; opacity: 0; transition: opacity .15s; }
+.port.l { left: -7px; } .port.r { right: -7px; }
+.node:hover .port, .connecting .port { opacity: 1; }
+.node.agent .prog { height: 3px; margin: 0 12px 12px; background: var(--surface); border-radius: 3px; overflow: hidden; }
+.node.agent .prog i { display: block; height: 100%; background: var(--run); border-radius: 3px; }
+.node.note { background: #f7efd3; } [data-theme="dark"] .node.note { background: #26221a; }
+.node.note .b[contenteditable] { outline: none; min-height: 40px; color: var(--fg); cursor: text; }
+.node.img .pic { margin: 6px 12px 12px; height: 110px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.node.group { width: 260px; border-style: dashed; background: color-mix(in srgb, var(--raised) 70%, transparent); }
+.stack { display: flex; padding: 0 12px 12px; }
+.stack .av { width: 22px; height: 22px; font-size: 9.5px; margin-inline-start: -6px; box-shadow: 0 0 0 2px var(--raised); }
+.stack .av:first-child { margin-inline-start: 0; }
+.node.drift { border-color: var(--stop); box-shadow: 0 0 0 1px var(--stop), var(--shadow); }
+
+/* LOD: far away, cards become compact */
+.lod-far .node { width: 200px; }
+.lod-far .node .b, .lod-far .node .meta, .lod-far .node .pic, .lod-far .node .prog, .lod-far .node .stack, .lod-far .node .kind span { display: none; }
+.lod-far .node .t { padding-bottom: 12px; font-size: 22px; line-height: 1.35; }
+.lod-far .node.agent .h div div:first-child { font-size: 22px !important; }
+.lod-far .node.agent .h .faint, .lod-far .node .h .dot { display: none; }
+.lod-far .node .av { width: 34px; height: 34px; font-size: 15px; }
+
+.packet { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent); z-index: 5; }
+.packet svg { width: 10px; height: 10px; stroke-width: 2.2; }
+.packet.urgent { background: var(--stop); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--stop) 20%, transparent); }
+.packet.read { background: var(--review); color: #fff; }
+
+.hud { position: absolute; inset-inline-start: 12px; bottom: 84px; display: flex; flex-direction: column; gap: 4px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; padding: 4px; box-shadow: var(--shadow); z-index: 10; }
+.hud .zl { font-size: 10.5px; text-align: center; color: var(--fg-3); }
+.toast { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 13px; max-width: calc(100% - 24px); }
+.toast.bad { border-color: color-mix(in srgb, var(--stop) 50%, transparent); }
+.toast[hidden] { display: none; }
+.state-bar { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 9; display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* popovers */
+.pop { position: absolute; z-index: 30; width: 300px; background: var(--raised); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 12px; direction: rtl; animation: rise .18s var(--ease); }
+@keyframes rise { from { opacity: 0; transform: translateY(4px) scale(.98); } }
+.pop h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12.5px; margin: 8px 0; }
+.kv dt { color: var(--fg-3); } .kv dd { margin: 0; }
+.msg { font-size: 13px; background: var(--surface); border-radius: 10px; padding: 8px 10px; white-space: pre-line; }
+.addmenu { width: 240px; padding: 6px; }
+.addmenu .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.addmenu button { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; font-size: 12.5px; text-align: start; }
+.addmenu button:hover { background: var(--surface); }
+.addmenu .lbl { font-size: 11px; color: var(--fg-3); padding: 4px 8px; }
+
+/* mission control */
+.mc-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+.mc-head .row { display: flex; align-items: center; gap: 8px; }
+.mc-head .name { font-weight: 600; flex: 1; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.stat b { display: block; font-size: 18px; font-weight: 600; line-height: 1.2; }
+.stat span { font-size: 11px; color: var(--fg-3); }
+.bar { height: 6px; border-radius: 6px; background: var(--surface); overflow: hidden; margin-top: 10px; }
+.bar i { display: block; height: 100%; background: var(--fg); border-radius: 6px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.insp .tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
+.tabs button { height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; color: var(--fg-2); white-space: nowrap; }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--fg); }
+.mc-body { flex: 1; overflow-y: auto; padding: 6px 8px 16px; }
+.li { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 10px; cursor: pointer; }
+.li:hover { background: var(--surface); }
+.li .grow { flex: 1; min-width: 0; }
+.li .l1 { font-size: 13px; font-weight: 500; display: flex; gap: 6px; align-items: center; }
+.li .l2 { font-size: 12px; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sec { font-size: 11px; color: var(--fg-3); padding: 12px 8px 4px; display: flex; justify-content: space-between; }
+.meter { display: grid; gap: 4px; padding: 8px; }
+.meter .top2 { display: flex; justify-content: space-between; font-size: 12.5px; }
+.ev { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; padding: 7px 8px; font-size: 12.5px; border-radius: 8px; align-items: start; }
+.ev:hover { background: var(--surface); }
+.ev svg { width: 15px; height: 15px; margin-top: 2px; color: var(--fg-2); }
+.ev time { color: var(--fg-3); font-size: 11px; }
+.ev.new { animation: flash 1.2s var(--ease); }
+@keyframes flash { from { background: color-mix(in srgb, var(--fg) 8%, transparent); } }
+
+/* inspector */
+.insp { position: absolute; top: 0; bottom: 0; inset-inline-end: 0; width: 360px; background: var(--bg); border-inline-start: 1px solid var(--line); z-index: 25; display: flex; flex-direction: column; box-shadow: var(--shadow); transform: translateX(-102%); transition: transform .28s var(--ease); }
+[dir="ltr"] .insp { transform: translateX(102%); }
+.insp.on { transform: none; }
+.insp-h { padding: 14px 16px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--line); }
+.insp-h .grow { flex: 1; }
+.insp-b { flex: 1; overflow-y: auto; padding: 12px 16px; }
+.bubble { padding: 8px 10px; border-radius: 12px; background: var(--surface); margin: 6px 0; font-size: 13px; }
+.bubble.me { background: var(--accent); color: var(--accent-fg); margin-inline-start: 40px; }
+.tool { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--fg-2); padding: 4px 2px; }
+.tool svg { width: 15px; height: 15px; }
+
+/* canvas chat */
+.chat { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); width: min(620px, calc(100% - 24px)); z-index: 15; background: var(--raised); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 6px; display: flex; align-items: center; gap: 6px; direction: rtl; }
+.chat input { flex: 1; border: 0; outline: 0; background: none; padding: 8px 4px; min-width: 0; }
+.target { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 10px; background: var(--surface); font-size: 12.5px; white-space: nowrap; }
+.send { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; }
+
+/* vault */
+.vault { flex-direction: column; }
+.vbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.vbody { flex: 1; min-height: 0; display: flex; }
+.vside { width: 260px; flex: none; border-inline-end: 1px solid var(--line); overflow-y: auto; padding: 8px; }
+.vmain { flex: 1; min-width: 0; overflow-y: auto; padding: 20px 28px; }
+.search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 8px; }
+.search input { border: 0; outline: 0; background: none; flex: 1; min-width: 0; font-size: 13px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.filters button { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--fg-2); }
+.filters button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.mem { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 8px; cursor: pointer; background: var(--raised); }
+.mem:hover { border-color: var(--line-2); }
+.mem .l1 { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--fg-3); margin-bottom: 4px; }
+.mem p { margin: 0; font-size: 13.5px; }
+.src { margin-top: 12px; border-inline-start: 2px solid var(--line-2); padding-inline-start: 12px; font-size: 13px; color: var(--fg-2); }
+.tree .f { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+.tree .f:hover, .tree .f.on { background: var(--surface); }
+.tree .f.sub { padding-inline-start: 26px; }
+.tree svg { width: 15px; height: 15px; color: var(--fg-3); }
+.doc { max-width: 720px; margin: 0 auto; }
+.doc h1 { font-size: 22px; margin: 0 0 12px; } .doc h2 { font-size: 16px; margin: 20px 0 8px; }
+.doc p, .doc li { font-size: 14px; color: var(--fg); }
+.doc td, .diff div { unicode-bidi: plaintext; }
+.doc table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.doc td, .doc th { border: 1px solid var(--line); padding: 6px 10px; text-align: start; }
+.doc code { background: var(--surface); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; direction: ltr; unicode-bidi: isolate; }
+.doc a.wl { color: var(--review); text-decoration: none; border-bottom: 1px dashed; }
+.editor { width: 100%; min-height: 420px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); padding: 16px; font: 13.5px/1.8 ui-monospace, "Alexandria", monospace; resize: vertical; outline: none; direction: rtl; }
+.req { border: 1px solid color-mix(in srgb, var(--wait) 45%, transparent); border-radius: 14px; padding: 14px; background: var(--raised); margin-bottom: 16px; }
+.diff { font: 13px/1.8 "Alexandria", sans-serif; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); margin: 10px 0; direction: rtl; }
+.diff div { padding: 2px 10px; white-space: pre-wrap; }
+.diff .del { background: color-mix(in srgb, var(--stop) 12%, transparent); }
+.diff .add { background: color-mix(in srgb, var(--run) 14%, transparent); }
+.diff .ctx { color: var(--fg-3); }
+.diff .del::before { content: "− "; color: var(--stop); } .diff .add::before { content: "+ "; color: var(--run); }
+.graph { width: 100%; height: 100%; min-height: 480px; }
+.graph text { font: 12px "Alexandria", sans-serif; fill: var(--fg); }
+.graph line { stroke: var(--line-2); }
+.graph circle { cursor: pointer; transition: r .2s; }
+.bp { position: relative; height: 520px; border-radius: 14px; border: 1px solid var(--line); background-image: radial-gradient(var(--grid) 1px, transparent 1.2px); background-size: 22px 22px; overflow: hidden; }
+.bp .card { position: absolute; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 8px; font-size: 12.5px; }
+.empty-note { font-size: 12px; color: var(--fg-3); margin-top: 8px; }
+
+/* mobile */
+.mc-toggle { display: none; }
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .rail { display: none; }
+  .mc { position: absolute; inset: auto 0 0 0; width: auto; height: 62dvh; z-index: 28; border: 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; box-shadow: var(--shadow); transform: translateY(105%); transition: transform .3s var(--ease); }
+  .mc.on { transform: none; }
+  .mc-toggle { display: grid; }
+  .insp { width: 100%; }
+  .top .hide-s, .top h1 { display: none; }
+  .top { gap: 8px; padding: 0 10px; }
+  .btn span { display: none; } .btn { padding: 0 9px; }
+  .vside { display: none; }
+  .vmain { padding: 16px; }
+  .hud { bottom: 80px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-canvas" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M10 6.5h3.5a2 2 0 0 1 2 2V14"/></symbol>
+    <symbol id="i-vault" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><circle cx="12" cy="12" r="3.2"/><path d="M12 8.8V7M12 17v-1.8"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4V16h0A1.5 1.5 0 0 1 4 14.5z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.5l2 2.2H18a2.5 2.5 0 0 1 2.5 2.5v7.8A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5V21"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/></symbol>
+    <symbol id="i-agent" viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="4"/><path d="M9.5 11.5v1M14.5 11.5v1M12 6V3.5"/></symbol>
+    <symbol id="i-goal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></symbol>
+    <symbol id="i-task" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4.5h14v10l-5 5H5z"/><path d="M14 19.5v-5h5"/></symbol>
+    <symbol id="i-md" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M7 15V9l2.5 3L12 9v6M16.5 9v6M14.5 13l2 2 2-2"/></symbol>
+    <symbol id="i-img" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></symbol>
+    <symbol id="i-ref" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 3.5H14l4.5 4.5v12.5h-12z"/><path d="M14 3.5V8h4.5"/></symbol>
+    <symbol id="i-know" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+    <symbol id="i-mem" viewBox="0 0 24 24"><path d="M12 4.5a6 6 0 0 0-6 6c0 2.2 1.2 3.6 2.4 4.6.7.6 1.1 1.4 1.1 2.3v.6h5v-.6c0-.9.4-1.7 1.1-2.3 1.2-1 2.4-2.4 2.4-4.6a6 6 0 0 0-6-6zM10 21h4"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17h-11z"/><path d="M9.5 8h5M9.5 11.5h5M9.5 15h3"/></symbol>
+    <symbol id="i-bp" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="8.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M7 10.5V12h10v-1.5M12 12v1.5"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" stroke-dasharray="3 3"/><rect x="7.5" y="7.5" width="9" height="9" rx="2"/></symbol>
+    <symbol id="i-decide" viewBox="0 0 24 24"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="m9.5 12 1.8 1.8 3.2-3.4"/></symbol>
+    <symbol id="i-test" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v6L5.5 18a2 2 0 0 0 1.7 3h9.6a2 2 0 0 0 1.7-3l-5-8.5v-6"/><path d="M8 15h8"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.4 6.8"/></symbol>
+    <symbol id="i-read" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3z"/><path d="M12 10v4M12 16.8v.2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10z"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="2"/><path d="M3 19h18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></symbol>
+    <symbol id="i-graph" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="13" cy="17.5" r="2.3"/><path d="M8.2 7.6 15.8 6.4M7.3 9 11.8 15.5M17 8.1l-3 7.3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.5M4.5 12h.5M4.5 17.5h.5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M6.5 12.5 4 10M12 3.5v8M8 5.5v7M16 5.5v7M20 9.5v5a6.5 6.5 0 0 1-13 0"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <nav class="rail" aria-label="تنقل NISH">
+    <svg class="logo" viewBox="0 0 32 32" aria-label="NISH"><rect x="2" y="2" width="28" height="28" rx="8" fill="var(--fg)"/><path d="M10 22V10l12 12V10" stroke="var(--bg)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button title="المحادثات"><svg class="i"><use href="#i-chat"/></svg></button>
+    <button title="المشاريع"><svg class="i"><use href="#i-folder"/></svg></button>
+    <button title="Canvas" data-go="canvas" aria-current="page"><svg class="i"><use href="#i-canvas"/></svg></button>
+    <button title="Vault" data-go="vault"><svg class="i"><use href="#i-vault"/></svg></button>
+    <button title="الإضافات والمهارات"><svg class="i"><use href="#i-plug"/></svg></button>
+    <button title="الأتمتة"><svg class="i"><use href="#i-auto"/></svg></button>
+    <span class="sp"></span>
+    <button title="الوضع الداكن" id="theme"><svg class="i"><use href="#i-moon"/></svg></button>
+    <button title="الإعدادات"><svg class="i"><use href="#i-gear"/></svg></button>
+  </nav>
+
+  <div class="main">
+    <header class="top">
+      <div class="seg" role="group" aria-label="القسم">
+        <button data-go="canvas" aria-pressed="true">Canvas</button>
+        <button data-go="vault" aria-pressed="false">Vault</button>
+      </div>
+      <h1 id="title">إعادة تصميم واجهات NISH</h1>
+      <span class="demo" title="كل ما في هذه الصفحة بيانات تجريبية لعرض التصميم">بيانات تجريبية</span>
+      <span class="sp"></span>
+      <span class="pill hide-s" id="statePill"><span class="dot run"></span><span>يعمل</span></span>
+      <button class="btn" id="runBtn"><svg class="i"><use href="#i-pause"/></svg><span>إيقاف مؤقت</span></button>
+      <button class="icon-btn mc-toggle" id="mcToggle" title="Mission Control"><svg class="i"><use href="#i-panel"/></svg></button>
+    </header>
+
+    <!-- CANVAS -->
+    <section class="view on" id="v-canvas">
+      <div class="stage" id="stage">
+        <div class="state-bar" id="stateBar"></div>
+        <div class="toast" id="toast" hidden></div>
+        <div class="world" id="world">
+          <svg class="edges" id="edges" width="1" height="1"></svg>
+        </div>
+        <div class="hud">
+          <button class="icon-btn" id="zin" title="تكبير"><svg class="i"><use href="#i-plus"/></svg></button>
+          <div class="zl num" id="zl">100%</div>
+          <button class="icon-btn" id="zout" title="تصغير"><svg class="i"><use href="#i-minus"/></svg></button>
+          <button class="icon-btn" id="zfit" title="عرض المشروع كاملًا"><svg class="i"><use href="#i-fit"/></svg></button>
+          <button class="icon-btn" id="replay" title="أعد تشغيل الأحداث التجريبية"><svg class="i"><use href="#i-play"/></svg></button>
+        </div>
+        <form class="chat" id="chat" autocomplete="off">
+          <button type="button" class="target" id="targetBtn"><svg class="i" style="width:15px;height:15px"><use href="#i-at"/></svg><span id="targetLbl">الأب</span></button>
+          <input id="chatIn" placeholder="اكتب للأب، أو اختر وكيلًا أو مجموعة…" />
+          <button class="send" title="إرسال"><svg class="i"><use href="#i-send"/></svg></button>
+        </form>
+        <aside class="insp" id="insp" aria-label="تفاصيل الوكيل"></aside>
+      </div>
+      <aside class="mc" id="mc" aria-label="Mission Control">
+        <div class="mc-head">
+          <div class="row"><span class="name">Mission Control</span><span class="pill"><span class="dot run" id="mcDot"></span><span id="mcState">يعمل</span></span></div>
+          <div class="stats">
+            <div class="stat"><b class="num" id="sAll">50</b><span>وكيلًا</span></div>
+            <div class="stat"><b class="num" id="sRun">2</b><span>يعمل · الحد 2</span></div>
+            <div class="stat"><b class="num" id="sWait">46</b><span>ينتظر</span></div>
+          </div>
+          <div class="bar"><i id="prog" style="width:23%"></i></div>
+          <div class="faint num" style="font-size:11.5px;margin-top:6px" id="progLbl">76 من 331 عنصرًا مكتمل ومراجَع</div>
+        </div>
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="mc-body" id="mcBody"></div>
+      </aside>
+    </section>
+
+    <!-- VAULT -->
+    <section class="view vault" id="v-vault">
+      <div class="vbar">
+        <div class="seg" role="group" aria-label="Vault">
+          <button data-vt="memory" aria-pressed="true">Memory</button>
+          <button data-vt="knowledge" aria-pressed="false">Knowledge</button>
+        </div>
+        <div class="seg" role="group" id="kmodes" hidden>
+          <button data-km="library" aria-pressed="true"><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-list"/></svg> المكتبة</button>
+          <button data-km="graph" aria-pressed="false"><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-graph"/></svg> الخريطة</button>
+          <button data-km="blueprint" aria-pressed="false"><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-bp"/></svg> Blueprint</button>
+        </div>
+        <span class="faint" style="font-size:12px" id="vhint">ذاكرة يستخلصها NISH تلقائيًا من المحادثات، ولكل معلومة مصدرها.</span>
+      </div>
+      <div class="vbody">
+        <aside class="vside" id="vside"></aside>
+        <div class="vmain" id="vmain"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const ic = (id, cls = "i") => `<svg class="${cls}"><use href="#i-${id}"/></svg>`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ───────── demo data (all of it is invented to show the design) ───────── */
+const ENG = { claude: "C", codex: "X", gemini: "G", kimi: "K" };
+const STATE = {
+  running: ["يعمل", "run"], sleeping: ["نائم حتى حدث", ""], queued: ["ينتظر دوره", "wait"], quota: ["ينتظر تجدد الحصة", "wait"],
+  reviewing: ["يراجع", "review"], blocked: ["متوقف: يحتاج قرارًا", "stop"], done: ["مكتمل", ""], paused: ["موقوف", ""],
+};
+const agents = {
+  parent: { name: "الأب", eng: "claude", model: "Claude · تفكير عالٍ", role: "يخطط ويوزع ويوجّه", scope: "الخطة فقط", state: "sleeping", task: "يستيقظ عند اكتمال مهمة أو وصول تقرير", p: 0 },
+  c1: { name: "Claude 01", eng: "claude", model: "Claude · تفكير متوسط", role: "التصميم: الواجهات والأزرار", scope: "components/, nish.css", state: "running", task: "إعادة رسم شاشة الإعدادات (12 من 38 عنصرًا)", p: 32 },
+  x1: { name: "Codex 01", eng: "codex", model: "Codex · تفكير عالٍ", role: "الأنظمة: المنطق والبيانات", scope: "server/, runtime/", state: "running", task: "نظام حفظ مسودات المحادثة", p: 58 },
+  g1: { name: "Gemini 01", eng: "gemini", model: "Gemini", role: "المراجعة", scope: "قراءة فقط", state: "queued", task: "مراجعة شاشة المحادثة بعد اكتمالها", p: 0 },
+  k1: { name: "Kimi 01", eng: "kimi", model: "Kimi", role: "الاختبار", scope: "tests/", state: "quota", task: "اختبار الاتجاه RTL · يستأنف 03:40 تلقائيًا", p: 0 },
+  c2: { name: "Claude 02", eng: "claude", model: "Claude · تفكير منخفض", role: "التقارير والتسليم", scope: "reports/", state: "reviewing", task: "يكتب تقرير شاشة الإعدادات", p: 80 },
+};
+const nodes = [
+  { id: "goal", type: "goal", x: 40, y: 250, title: "أعد تصميم 331 عنصرًا بهوية NISH", body: "معيار الإنجاز: كل عنصر مرسوم، ومراجَع، ومختبر في RTL وLTR." },
+  { id: "parent", type: "agent", x: 340, y: 240 },
+  { id: "know", type: "knowledge", x: 40, y: 40, title: "هوية NISH", body: "مجلد في Knowledge · 14 ملفًا", chips: ["مشترك مع 4 وكلاء"] },
+  { id: "img", type: "image", x: 40, y: 470, title: "مرجع: شاشة الإعدادات", chips: ["صورة · من المستخدم"] },
+  { id: "dec", type: "decision", x: 340, y: 40, title: "Alexandria للعربية", body: "قرار المستخدم · 14 ديسمبر", chips: ["يُقرأ قبل أي تصميم"] },
+  { id: "c1", type: "agent", x: 660, y: 90 },
+  { id: "x1", type: "agent", x: 660, y: 330 },
+  { id: "g1", type: "agent", x: 980, y: 210 },
+  { id: "k1", type: "agent", x: 980, y: 440 },
+  { id: "c2", type: "agent", x: 980, y: 0 },
+  { id: "rep", type: "report", x: 1300, y: 20, title: "تقرير: شاشة الإعدادات", body: "38 عنصرًا · 3 صور قبل/بعد", chips: ["Markdown"] },
+  { id: "test", type: "test", x: 1300, y: 450, title: "اختبار RTL: الإعدادات", body: "34 نجح · 3 فشل · 1 تخطى", chips: ["3 أخطاء"], bad: true },
+  { id: "team", type: "group", x: 660, y: 560, title: "فريق العناصر", body: "44 وكيلًا متخصصًا، كل وكيل لمجموعة عناصر", count: 44 },
+  { id: "note", type: "note", x: 340, y: 520, title: "ملاحظة", body: "لا تغيّر ترتيب الإعدادات؛ المستخدمون اعتادوه." },
+];
+const edges = [
+  { a: "goal", b: "parent", k: "plan", tag: "الهدف" },
+  { a: "dec", b: "parent", k: "read", tag: "قرار" },
+  { a: "parent", b: "c1", k: "delegate", tag: "تفويض" },
+  { a: "parent", b: "x1", k: "delegate", tag: "تفويض" },
+  { a: "parent", b: "g1", k: "delegate", tag: "مراجعة" },
+  { a: "parent", b: "team", k: "delegate", tag: "تفويض" },
+  { a: "know", b: "c1", k: "read", tag: "قراءة" },
+  { a: "img", b: "c1", k: "read", tag: "مرجع" },
+  { a: "x1", b: "c1", k: "msg", tag: "إشارة" },
+  { a: "c1", b: "c2", k: "msg", tag: "تسليم" },
+  { a: "c2", b: "rep", k: "msg", tag: "تقرير" },
+  { a: "x1", b: "k1", k: "depend", tag: "يعتمد عليه" },
+  { a: "k1", b: "test", k: "msg", tag: "نتيجة" },
+  { a: "c1", b: "g1", k: "msg", tag: "طلب مراجعة" },
+  { a: "note", b: "parent", k: "read", tag: "ملاحظة" },
+];
+const NODE_KIND = {
+  agent: ["agent", "وكيل"], goal: ["goal", "الهدف"], task: ["task", "مهمة"], note: ["note", "ملاحظة"], markdown: ["md", "Markdown"],
+  image: ["img", "صورة"], reference: ["ref", "مرجع"], file: ["file", "ملف"], knowledge: ["know", "Knowledge"], memory: ["mem", "ذاكرة"],
+  vault: ["folder", "مجلد Vault"], report: ["report", "تقرير"], blueprint: ["bp", "Blueprint"], group: ["group", "مجموعة"],
+  decision: ["decide", "قرار"], test: ["test", "نتيجة اختبار"],
+};
+// Demo events. In the product these come only from the engine's real events.
+const script = [
+  { from: "know", to: "c1", kind: "read", icon: "read", title: "قراءة", text: "قرأ Claude 01: هوية NISH/الألوان.md", back: true },
+  { from: "x1", to: "c1", kind: "urgent", icon: "at", title: "إشارة عاجلة",
+    text: "ما أنجزته: نظام حفظ مسودات المحادثة (saveDraft / restoreDraft).\nما أحتاجه: زر «استعادة المسودة» فوق مربع الكتابة، يظهر عند وجود مسودة.\nالعجلة: عاجل، يمنع اختبار النظام.\nالمراجع: server/drafts.ts، صورة الحالة المقترحة.",
+    attach: ["drafts.ts", "draft-state.png"], task: "نظام حفظ المسودات" },
+  { from: "c1", to: "x1", kind: "msg", icon: "arrow", title: "رد", text: "تم. الزر في ChatComposer، يستدعي restoreDraft(). جاهز للاختبار.", attach: ["RestoreDraftButton.tsx"], task: "نظام حفظ المسودات" },
+  { drift: "x1", title: "انحراف عن الدور", text: "Codex 01 (الأنظمة) عدّل nish.css، وهو خارج نطاق دوره. أُوقظ الأب." },
+  { from: "parent", to: "x1", kind: "delegate", icon: "hand", title: "توجيه من الأب", text: "التصميم من اختصاص Claude 01. أرجِع تعديل nish.css، وأرسل له ما تحتاجه بإشارة.", task: "نظام حفظ المسودات" },
+  { from: "c1", to: "c2", kind: "msg", icon: "report", title: "تسليم", text: "اكتملت 38 عنصرًا في شاشة الإعدادات. الصور قبل/بعد مرفقة.", attach: ["settings-before.png", "settings-after.png"], task: "شاشة الإعدادات" },
+  { from: "c2", to: "rep", kind: "msg", icon: "report", title: "تقرير", text: "تقرير شاشة الإعدادات: 38 عنصرًا، قراران، ولا مشكلات معلقة.", task: "شاشة الإعدادات" },
+  { from: "c1", to: "g1", kind: "msg", icon: "read", title: "طلب مراجعة", text: "راجع شاشة الإعدادات قبل دمجها.", task: "شاشة الإعدادات" },
+];
+const activity = [
+  { icon: "test", text: "<b>Kimi 01</b> توقف: انتهت حصة الاستخدام. يستأنف تلقائيًا 03:40 (سمحتَ بذلك).", t: "02:51" },
+  { icon: "edit", text: "<b>Claude 01</b> عدّل 6 ملفات في شاشة الإعدادات (+214 −90).", t: "02:48" },
+  { icon: "read", text: "<b>Codex 01</b> قرأ قرار «Alexandria للعربية».", t: "02:44" },
+  { icon: "hand", text: "<b>الأب</b> وزّع 44 مهمة على فريق العناصر.", t: "02:30" },
+];
+
+/* ───────── view switching & theme ───────── */
+function go(v) {
+  document.querySelectorAll(".view").forEach((s) => s.classList.toggle("on", s.id === "v-" + v));
+  document.querySelectorAll("[data-go]").forEach((b) => {
+    const on = b.dataset.go === v;
+    if (b.closest(".rail")) b.toggleAttribute("aria-current", on), on && b.setAttribute("aria-current", "page");
+    else b.setAttribute("aria-pressed", on);
+  });
+  $("#title").textContent = v === "canvas" ? "إعادة تصميم واجهات NISH" : "Vault";
+  $("#runBtn").hidden = $("#statePill").hidden = v !== "canvas";
+  $("#mcToggle").hidden = v !== "canvas";
+  if (v === "vault") renderVault();
+}
+document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+$("#theme").onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "dark" ? "light" : "dark"; if (vstate.km === "graph") renderVault(); };
+$("#mcToggle").onclick = () => $("#mc").classList.toggle("on");
+
+/* ───────── canvas: nodes ───────── */
+const world = $("#world"), stage = $("#stage"), svg = $("#edges");
+const els = {};
+function agentHTML(id) {
+  const a = agents[id], [lbl, cls] = STATE[a.state];
+  return `<div class="h"><span class="av ${a.eng}">${ENG[a.eng]}</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13.5px"><bdi>${a.name}</bdi></div><div class="faint" style="font-size:11px">${esc(a.model)}</div></div><span class="dot ${cls}" title="${lbl}"></span></div>
+    <div class="b"><div style="color:var(--fg);font-size:12px;margin-bottom:2px">${esc(a.role)}</div>${esc(a.task)}</div>
+    ${a.p ? `<div class="prog"><i style="width:${a.p}%"></i></div>` : `<div class="meta"><span class="chip ${cls === "wait" ? "warn" : cls === "stop" ? "bad" : ""}">${lbl}</span></div>`}`;
+}
+function nodeHTML(n) {
+  if (n.type === "agent") return agentHTML(n.id);
+  const [icn, kind] = NODE_KIND[n.type];
+  let extra = "";
+  if (n.type === "image") extra = `<div class="pic"><svg viewBox="0 0 200 110" width="100%" height="100%"><rect width="200" height="110" fill="var(--surface)"/><rect x="14" y="14" width="80" height="8" rx="4" fill="var(--line-2)"/>${[0,1,2,3].map(i=>`<rect x="14" y="${34+i*18}" width="172" height="12" rx="4" fill="var(--raised)" stroke="var(--line)"/><circle cx="174" cy="${40+i*18}" r="4" fill="var(--fg-3)"/>`).join("")}</svg></div>`;
+  if (n.type === "group") extra = `<div class="stack">${Array.from({ length: 8 }, (_, i) => `<span class="av ${["claude","codex","gemini","kimi"][i % 4]}">${"CXGK"[i % 4]}</span>`).join("")}<span class="chip" style="margin-inline-start:6px">+${n.count - 8}</span></div><div class="meta"><span class="chip warn">44 ينتظر دوره</span><span class="chip">0 يعمل</span></div>`;
+  const body = n.type === "note" ? `<div class="b" contenteditable="true" spellcheck="false">${esc(n.body)}</div>` : n.body ? `<div class="b">${esc(n.body)}</div>` : "";
+  return `<div class="h"><span class="kind">${ic(icn)}<span>${kind}</span></span></div><div class="t">${esc(n.title)}</div>${body}${extra}${n.chips ? `<div class="meta">${n.chips.map((c) => `<span class="chip ${n.bad ? "bad" : ""}">${esc(c)}</span>`).join("")}</div>` : ""}`;
+}
+function mountNode(n) {
+  const el = h(`<div class="node ${n.type}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px"></div>`);
+  el.innerHTML = nodeHTML(n) + `<span class="port l"></span><span class="port r"></span>`;
+  world.appendChild(el); els[n.id] = el;
+  return el;
+}
+nodes.forEach(mountNode);
+function refreshAgent(id) { const n = nodes.find((x) => x.id === id); if (n) { els[id].innerHTML = nodeHTML(n) + `<span class="port l"></span><span class="port r"></span>`; } }
+
+/* ───────── canvas: edges (Blueprint-style curves) ───────── */
+const pathEls = [];
+function rect(id) { const n = nodes.find((x) => x.id === id), el = els[id]; return { x: n.x, y: n.y, w: el.offsetWidth, h: el.offsetHeight }; }
+function curve(a, b) {
+  const A = rect(a), B = rect(b);
+  const fwd = B.x + B.w / 2 >= A.x + A.w / 2;
+  const x1 = fwd ? A.x + A.w : A.x, y1 = A.y + A.h / 2, x2 = fwd ? B.x : B.x + B.w, y2 = B.y + B.h / 2;
+  const d = Math.max(40, Math.abs(x2 - x1) * 0.5) * (fwd ? 1 : -1);
+  return { d: `M${x1},${y1} C${x1 + d},${y1} ${x2 - d},${y2} ${x2},${y2}`, mx: (x1 + x2) / 2, my: (y1 + y2) / 2 };
+}
+function drawEdges() {
+  svg.innerHTML = ""; world.querySelectorAll(".edge-tag").forEach((t) => t.remove()); pathEls.length = 0;
+  edges.forEach((e, i) => {
+    const c = curve(e.a, e.b);
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", c.d); p.setAttribute("class", "e " + e.k); svg.appendChild(p); pathEls[i] = p;
+    const tag = h(`<span class="edge-tag" style="left:${c.mx}px;top:${c.my}px">${esc(e.tag)}</span>`); world.appendChild(tag);
+  });
+}
+requestAnimationFrame(drawEdges);
+
+/* ───────── pan / zoom / LOD ───────── */
+const cam = { x: 0, y: 0, s: 1 };
+function apply() {
+  world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
+  stage.style.backgroundPosition = `${cam.x}px ${cam.y}px`; stage.style.backgroundSize = `${22 * cam.s}px ${22 * cam.s}px`;
+  world.classList.toggle("lod-far", cam.s < 0.55);
+  $("#zl").textContent = Math.round(cam.s * 100) + "%";
+}
+function zoomAt(f, cx, cy) {
+  const s = Math.min(2.2, Math.max(0.25, cam.s * f)); f = s / cam.s;
+  cam.x = cx - (cx - cam.x) * f; cam.y = cy - (cy - cam.y) * f; cam.s = s; apply();
+  if ((cam.s < 0.55) !== world._far) { world._far = cam.s < 0.55; requestAnimationFrame(drawEdges); }
+}
+function fit() {
+  const r = stage.getBoundingClientRect(), xs = nodes.map((n) => n.x), ys = nodes.map((n) => n.y);
+  const minX = Math.min(...xs), minY = Math.min(...ys), maxX = Math.max(...xs) + 260, maxY = Math.max(...ys) + 200;
+  const s = Math.min(1.1, Math.max(0.3, Math.min(r.width / (maxX - minX + 80), (r.height - 90) / (maxY - minY + 80))));
+  cam.s = s; cam.x = (r.width - (maxX - minX) * s) / 2 - minX * s; cam.y = (r.height - 70 - (maxY - minY) * s) / 2 - minY * s; apply();
+  world._far = cam.s < 0.55; requestAnimationFrame(drawEdges);
+}
+$("#zin").onclick = () => { const r = stage.getBoundingClientRect(); zoomAt(1.25, r.width / 2, r.height / 2); };
+$("#zout").onclick = () => { const r = stage.getBoundingClientRect(); zoomAt(0.8, r.width / 2, r.height / 2); };
+$("#zfit").onclick = fit;
+stage.addEventListener("wheel", (e) => { e.preventDefault(); const r = stage.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.1 : 0.9, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+
+const ptrs = new Map(); let drag = null, pinch = null, link = null;
+stage.addEventListener("pointerdown", (e) => {
+  if (e.target.closest(".hud,.chat,.insp,.pop,.packet,.state-bar,.toast,[contenteditable]")) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { const [p, q] = [...ptrs.values()]; pinch = { d: Math.hypot(p.x - q.x, p.y - q.y) }; drag = null; return; }
+  closePops();
+  const port = e.target.closest(".port"), node = e.target.closest(".node");
+  if (port) { link = { from: node.dataset.id }; stage.classList.add("connecting"); stage.setPointerCapture(e.pointerId); return; }
+  if (node) { const n = nodes.find((x) => x.id === node.dataset.id); drag = { kind: "node", n, el: node, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y, moved: false }; }
+  else drag = { kind: "pan", sx: e.clientX, sy: e.clientY, ox: cam.x, oy: cam.y, moved: false };
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener("pointermove", (e) => {
+  if (!ptrs.has(e.pointerId)) return;
+  const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && ptrs.size === 2) { const [p, q] = [...ptrs.values()], d = Math.hypot(p.x - q.x, p.y - q.y), r = stage.getBoundingClientRect(); zoomAt(d / pinch.d, (p.x + q.x) / 2 - r.left, (p.y + q.y) / 2 - r.top); pinch.d = d; return; }
+  if (!drag) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  if (drag.kind === "pan") { cam.x = drag.ox + dx; cam.y = drag.oy + dy; apply(); }
+  else if (drag.moved) { drag.n.x = drag.ox + dx / cam.s; drag.n.y = drag.oy + dy / cam.s; drag.el.style.left = drag.n.x + "px"; drag.el.style.top = drag.n.y + "px"; drawEdges(); }
+});
+stage.addEventListener("pointerup", (e) => {
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
+  if (link) {
+    stage.classList.remove("connecting");
+    const t = document.elementFromPoint(e.clientX, e.clientY)?.closest(".node");
+    if (t && t.dataset.id !== link.from) { edges.push({ a: link.from, b: t.dataset.id, k: "read", tag: "مرجع مشترك" }); drawEdges(); toast(`ربطتَ «${label(link.from)}» بـ«${label(t.dataset.id)}». في المنتج يختار المستخدم نوع العلاقة.`); }
+    link = null; return;
+  }
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.moved) return;
+  if (d.kind === "node") select(d.n.id);
+  else select(null);
+});
+stage.addEventListener("dblclick", (e) => { if (e.target.closest(".node,.hud,.chat,.insp,.pop")) return; addMenu(e.clientX, e.clientY); });
+let pressT; stage.addEventListener("touchstart", (e) => { if (e.touches.length !== 1 || e.target.closest(".node,.hud,.chat,.insp,.pop")) return; const t = e.touches[0]; pressT = setTimeout(() => addMenu(t.clientX, t.clientY), 550); }, { passive: true });
+["touchmove", "touchend"].forEach((ev) => stage.addEventListener(ev, () => clearTimeout(pressT), { passive: true }));
+
+function label(id) { return agents[id]?.name ?? nodes.find((n) => n.id === id)?.title ?? (id === "you" ? "أنت" : id); }
+function select(id) {
+  Object.entries(els).forEach(([k, el]) => el.classList.toggle("sel", k === id));
+  svg.querySelectorAll("path.e").forEach((p, i) => p.classList.toggle("hot", !!id && (edges[i].a === id || edges[i].b === id)));
+  if (id && agents[id]) openInspector(id); else closeInspector();
+}
+
+/* ───────── add menu ───────── */
+function closePops() { document.querySelectorAll(".pop").forEach((p) => p.remove()); }
+function placePop(pop, cx, cy) {
+  const r = stage.getBoundingClientRect(); stage.appendChild(pop);
+  const w = pop.offsetWidth, hh = pop.offsetHeight;
+  pop.style.left = Math.min(Math.max(8, cx - r.left - w / 2), r.width - w - 8) + "px";
+  pop.style.top = Math.min(Math.max(8, cy - r.top + 14), r.height - hh - 8) + "px";
+}
+function addMenu(cx, cy) {
+  closePops();
+  const r = stage.getBoundingClientRect(), wx = (cx - r.left - cam.x) / cam.s, wy = (cy - r.top - cam.y) / cam.s;
+  const groups = [["العمل", ["agent", "goal", "task", "decision", "group"]], ["المحتوى", ["note", "markdown", "image", "file", "reference"]], ["من Vault", ["knowledge", "memory", "vault", "blueprint", "report", "test"]]];
+  const pop = h(`<div class="pop addmenu">${groups.map(([g, ks]) => `<div class="lbl">${g}</div><div class="grid">${ks.map((k) => `<button data-k="${k}">${ic(NODE_KIND[k][0])}${NODE_KIND[k][1]}</button>`).join("")}</div>`).join("")}</div>`);
+  pop.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const k = b.dataset.k, id = "n" + Date.now();
+    const n = { id, type: k, x: wx - 114, y: wy - 30, title: k === "note" ? "ملاحظة" : k === "agent" ? "وكيل جديد" : NODE_KIND[k][1], body: k === "note" ? "اكتب هنا…" : k === "agent" ? "اختر النموذج والدور والصلاحيات (في المنتج: نافذة إنشاء وكيل)." : "في المنتج: تختار العنصر من مصدره، ولا تُنسخ نسخة منه." };
+    if (k === "agent") n.type = "task";
+    nodes.push(n); mountNode(n); closePops();
+    if (k === "note") { const b2 = els[id].querySelector("[contenteditable]"); b2.focus(); document.getSelection().selectAllChildren(b2); }
+  });
+  placePop(pop, cx, cy);
+}
+
+/* ───────── packets (only from events) ───────── */
+let live = [], raf = 0, last = 0;
+function edgeIndex(a, b) { return edges.findIndex((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a)); }
+function sendPacket(ev) {
+  let i = edgeIndex(ev.from, ev.to);
+  if (i < 0) { edges.push({ a: ev.from, b: ev.to, k: "msg", tag: ev.title }); drawEdges(); i = edges.length - 1; }
+  const p = pathEls[i], rev = edges[i].a !== ev.from;
+  const el = h(`<div class="packet ${ev.kind === "urgent" ? "urgent" : ev.kind === "read" ? "read" : ""}" title="${esc(ev.title)}">${ic(ev.icon)}</div>`);
+  el.onclick = (e) => { e.stopPropagation(); packetPop(ev, e.clientX, e.clientY); };
+  world.appendChild(el);
+  live.push({ el, p, len: p.getTotalLength(), t: 0, rev, ev, dur: ev.kind === "urgent" ? 2600 : 2000 });
+  if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+}
+function tick(now) {
+  const dt = now - last; last = now;
+  live = live.filter((k) => {
+    k.t += dt / k.dur;
+    if (k.t >= 1) { k.el.remove(); arrived(k.ev); return false; }
+    const pt = k.p.getPointAtLength((k.rev ? 1 - k.t : k.t) * k.len);
+    k.el.style.left = pt.x + "px"; k.el.style.top = pt.y + "px";
+    return true;
+  });
+  raf = live.length ? requestAnimationFrame(tick) : 0; // stops when nothing moves
+}
+function arrived(ev) {
+  if (ev.back) { sendPacket({ ...ev, from: ev.to, to: ev.from, back: false, title: "رجوع البيانات", text: "عادت محتويات الملف إلى " + label(ev.to) + "." }); return; }
+  logEvent(ev.icon, `<b>${esc(label(ev.from))}</b> ← <b>${esc(label(ev.to))}</b>: ${esc(ev.title)}`);
+}
+function packetPop(ev, cx, cy) {
+  closePops();
+  const pop = h(`<div class="pop"><h3>${ic(ev.icon)} ${esc(ev.title)} <span class="chip" style="margin-inline-start:auto">في الطريق</span></h3>
+    <dl class="kv"><dt>من</dt><dd><bdi>${esc(label(ev.from))}</bdi></dd><dt>إلى</dt><dd><bdi>${esc(label(ev.to))}</bdi></dd><dt>الوقت</dt><dd class="num">${clock()}</dd>${ev.task ? `<dt>المهمة</dt><dd>${esc(ev.task)}</dd>` : ""}</dl>
+    <div class="msg">${esc(ev.text)}</div>
+    ${ev.attach ? `<div class="meta" style="padding:8px 0 0">${ev.attach.map((a) => `<span class="chip">${ic(a.endsWith(".png") ? "img" : "file", "i")} <bdi>${esc(a)}</bdi></span>`).join("")}</div>` : ""}
+    <div style="display:flex;gap:6px;margin-top:10px"><button class="btn">افتح كاملة</button><button class="btn">سجل الرسائل</button></div></div>`);
+  placePop(pop, cx, cy);
+}
+const clock = () => new Date().toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
+
+let step = 0, timer = 0, paused = false;
+function play() {
+  clearTimeout(timer); if (paused) return;
+  if (step >= script.length) return;
+  const ev = script[step++];
+  if (ev.drift) drift(ev); else sendPacket(ev);
+  timer = setTimeout(play, ev.kind === "urgent" ? 4200 : 3000);
+}
+function drift(ev) {
+  els[ev.drift].classList.add("drift");
+  agents.parent.state = "running"; agents.parent.task = "استيقظ: انحراف عن الدور"; refreshAgent("parent");
+  toast(`${ic("warn")} <span>${esc(ev.text)}</span>`, true);
+  logEvent("warn", `<b>انحراف</b>: ${esc(ev.text)}`);
+  setTimeout(() => { els[ev.drift].classList.remove("drift"); agents.parent.state = "sleeping"; agents.parent.task = "يستيقظ عند اكتمال مهمة أو وصول تقرير"; refreshAgent("parent"); }, 6000);
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closePops(); select(null); } });
+$("#replay").onclick = () => { step = 0; paused = false; setRun(true); play(); };
+setTimeout(play, 1200);
+
+let toastT;
+function toast(html, bad) { const t = $("#toast"); t.innerHTML = html; t.className = "toast" + (bad ? " bad" : ""); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 5200); }
+
+/* ───────── run / pause / states ───────── */
+function setRun(on) {
+  paused = !on;
+  $("#runBtn").innerHTML = on ? `${ic("pause")}<span>إيقاف مؤقت</span>` : `${ic("play")}<span>استئناف</span>`;
+  const [lbl, cls] = on ? ["يعمل", "run"] : ["موقوف بطلبك", ""];
+  $("#statePill").innerHTML = `<span class="dot ${cls}"></span><span>${lbl}</span>`;
+  $("#mcState").textContent = lbl; $("#mcDot").className = "dot " + cls;
+  $("#stateBar").innerHTML = on ? "" : `<span class="pill"><span class="dot"></span>موقوف بطلبك. لن يُستأنف إلا عندما تضغط «استئناف».</span>`;
+  if (on) play(); else clearTimeout(timer);
+}
+$("#runBtn").onclick = () => setRun(paused);
+
+/* ───────── mission control ───────── */
+const TABS = [["agents", "الوكلاء"], ["usage", "الاستهلاك"], ["activity", "النشاط"], ["tasks", "المهام"], ["reports", "التقارير"], ["res", "الموارد"]];
+let tab = "agents";
+$("#tabs").innerHTML = TABS.map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${l}</button>`).join("");
+$("#tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; $("#tabs").querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", x === b)); renderMC(); };
+function meter(name, used, cap, note) {
+  return `<div class="meter"><div class="top2"><span>${name}</span><span class="num muted">${used}</span></div><div class="bar" style="margin:0"><i style="width:${cap}%"></i></div><div class="faint" style="font-size:11px">${note}</div></div>`;
+}
+function renderMC() {
+  const b = $("#mcBody");
+  if (tab === "agents") {
+    b.innerHTML = `<div class="sec"><span>يعمل الآن</span><span class="num">2 من 2</span></div>` +
+      ["c1", "x1"].map(row).join("") + `<div class="sec"><span>ينتظر أو يراجع</span></div>` + ["c2", "parent", "g1", "k1"].map(row).join("") +
+      `<div class="sec"><span>فريق العناصر</span><span class="num">44</span></div><div class="li" data-focus="team"><span class="av">44</span><div class="grow"><div class="l1">فريق العناصر</div><div class="l2">كلهم ينتظرون دورهم · يعمل اثنان فقط في وقت واحد على الهاتف</div></div></div>`;
+  } else if (tab === "usage") {
+    b.innerHTML = `<div class="sec"><span>الحسابات</span><span>حتى التجدد</span></div>` +
+      meter("Claude · حساب Max", "62% من الحد الأسبوعي", 62, "يتجدد الخميس 09:00 · تكلفة فعلية: ضمن الاشتراك") +
+      meter("Codex · ChatGPT Pro", "41% من حد الساعات الخمس", 41, "يتجدد بعد ساعتين و10 دقائق") +
+      meter("Kimi · مفتاح API", "انتهت الحصة", 100, "يتجدد 03:40 · تكلفة فعلية 3.12$") +
+      `<div class="sec"><span>لكل وكيل (عند توفر البيانات)</span></div>` +
+      [["Claude 01", "1.24M توكن · 71% من التخزين المؤقت"], ["Codex 01", "0.88M توكن"], ["الأب", "96K توكن · يعمل عند الأحداث فقط"], ["Gemini 01", "لا بيانات استهلاك من هذا المزوّد"]]
+        .map(([n, v]) => `<div class="li"><div class="grow"><div class="l1"><bdi>${n}</bdi></div><div class="l2">${v}</div></div></div>`).join("") +
+      `<div class="sec"><span>إجمالي المشروع</span></div><div class="li"><div class="grow"><div class="l1 num">3.12$ فعلية + ~18.40$ تقديرية</div><div class="l2">التقديرية محسوبة من أسعار القائمة للاشتراكات</div></div></div>`;
+  } else if (tab === "activity") {
+    b.innerHTML = `<div id="evs">${activity.map((a) => evHTML(a)).join("")}</div>`;
+  } else if (tab === "tasks") {
+    const t = [["شاشة الإعدادات", "مراجعة", "review", "Claude 01 → Gemini 01"], ["نظام حفظ المسودات", "يعمل", "run", "Codex 01"], ["زر استعادة المسودة", "مكتمل", "", "Claude 01 · بطلب من Codex 01"], ["شاشة المحادثة", "ينتظر اعتمادًا", "wait", "تعتمد على: شاشة الإعدادات"], ["اختبار RTL", "ينتظر الحصة", "wait", "Kimi 01"], ["3 أخطاء في RTL", "يحتاج قرارًا", "stop", "من نتيجة الاختبار"]];
+    b.innerHTML = `<div class="sec"><span>الهدف: 331 عنصرًا</span><span class="num">76 مكتمل</span></div>` + t.map(([n, s, c, w]) => `<div class="li"><span class="dot ${c}"></span><div class="grow"><div class="l1">${n}</div><div class="l2">${s} · ${w}</div></div></div>`).join("");
+  } else if (tab === "reports") {
+    b.innerHTML = `<div style="display:flex;gap:4px;padding:8px">${["claude", "codex", "gemini"].map((e) => `<span class="av ${e}">${ENG[e]}</span>`).join("")}<span class="faint" style="font-size:12px;align-self:center;margin-inline-start:6px">3 نماذج شاركت</span></div>` +
+      [["تقرير: شاشة الإعدادات", "Claude 02 · 38 عنصرًا · صور قبل/بعد"], ["نتيجة اختبار RTL", "Kimi 01 · 3 أخطاء"], ["تسليم: نظام المسودات", "Codex 01 · الواجهة البرمجية والقيود"]]
+        .map(([n, w]) => `<div class="li">${ic("report")}<div class="grow"><div class="l1">${n}</div><div class="l2">${w}</div></div><button class="chip">إلى Canvas</button></div>`).join("");
+  } else {
+    b.innerHTML = `<div class="li">${ic("phone")}<div class="grow"><div class="l1">هذا الهاتف</div><div class="l2 num">ذاكرة 5.1 من 11 GB · 38° · وكيلان رئيسيان + 3 وكلاء فرعيين</div></div><span class="dot run"></span></div>
+      <div class="li">${ic("laptop")}<div class="grow"><div class="l1">الكمبيوتر</div><div class="l2">غير متصل · عند اتصاله يمكن رفع التزامن</div></div><span class="dot"></span></div>
+      <div class="sec"><span>حدود الحماية على الهاتف</span></div>
+      ${[["وكلاء رئيسيون بالتزامن", "2"], ["وكلاء فرعيون أصليون", "4 لكل وكيل"], ["عمق التفويض", "2"], ["متصفحات", "1"], ["عمليات بناء", "1"]].map(([k, v]) => `<div class="li"><div class="grow"><div class="l1">${k}</div></div><span class="num muted">${v}</span></div>`).join("")}`;
+  }
+  b.querySelectorAll("[data-focus]").forEach((r) => (r.onclick = () => focusNode(r.dataset.focus)));
+}
+function row(id) {
+  const a = agents[id], [lbl, cls] = STATE[a.state];
+  return `<div class="li" data-focus="${id}"><span class="av ${a.eng}">${ENG[a.eng]}</span><div class="grow"><div class="l1"><bdi>${a.name}</bdi> <span class="faint" style="font-weight:400;font-size:11.5px">${esc(a.role.split(":")[0])}</span></div><div class="l2">${esc(a.task)}</div></div><span class="dot ${cls}" title="${lbl}"></span></div>`;
+}
+function evHTML(a, fresh) { return `<div class="ev ${fresh ? "new" : ""}">${ic(a.icon)}<div>${a.text}</div><time class="num">${a.t}</time></div>`; }
+function logEvent(icon, text) { const a = { icon, text, t: clock() }; activity.unshift(a); if (tab === "activity") $("#evs")?.insertAdjacentHTML("afterbegin", evHTML(a, true)); }
+function focusNode(id) {
+  const n = nodes.find((x) => x.id === id), r = stage.getBoundingClientRect(), el = els[id];
+  cam.s = Math.max(cam.s, 0.8); cam.x = r.width / 2 - (n.x + el.offsetWidth / 2) * cam.s; cam.y = r.height / 2 - (n.y + el.offsetHeight / 2) * cam.s;
+  world.style.transition = "transform .35s cubic-bezier(.2,.8,.2,1)"; apply(); setTimeout(() => (world.style.transition = ""), 360);
+  select(id); $("#mc").classList.remove("on");
+}
+renderMC();
+
+/* ───────── inspector ───────── */
+const convo = {
+  c1: [["me", "الأب: أعد رسم شاشة الإعدادات وفق «هوية NISH». لا تغير ترتيب العناصر."], ["tool", "read", "هوية NISH/الألوان.md"], ["tool", "read", "قرار: Alexandria للعربية"], ["tool", "edit", "SettingsPage.tsx (+88 −41)"], ["a", "أنهيت 12 من 38 عنصرًا. الأزرار تستخدم الرموز الجديدة."], ["me", "Codex 01 (إشارة): أحتاج زر «استعادة المسودة»…"], ["a", "تم. RestoreDraftButton جاهز ويستدعي restoreDraft()."]],
+  x1: [["me", "الأب: ابنِ نظام حفظ مسودات المحادثة. التصميم ليس من دورك."], ["tool", "edit", "server/drafts.ts (+120)"], ["tool", "at", "إشارة إلى Claude 01: زر استعادة المسودة"], ["a", "النظام جاهز. أنتظر الزر من Claude 01 لأختبره."]],
+};
+function openInspector(id) {
+  const a = agents[id], [lbl, cls] = STATE[a.state], c = convo[id] ?? [["a", "لا رسائل بعد. سيظهر هنا عمل الوكيل عندما يبدأ."]];
+  $("#insp").innerHTML = `<div class="insp-h"><span class="av ${a.eng}">${ENG[a.eng]}</span><div class="grow"><div style="font-weight:600"><bdi>${a.name}</bdi></div><div class="faint" style="font-size:12px">${esc(a.model)}</div></div><button class="icon-btn" id="ix" title="إغلاق">${ic("x")}</button></div>
+    <div class="tabs" style="border-bottom:1px solid var(--line)"><button aria-selected="true">المحادثة</button><button>الملفات</button><button>الرسائل</button><button>الاستهلاك</button><button>الصلاحيات</button></div>
+    <div class="insp-b">
+      <dl class="kv"><dt>الدور</dt><dd>${esc(a.role)}</dd><dt>النطاق</dt><dd><bdi>${esc(a.scope)}</bdi></dd><dt>الحالة</dt><dd><span class="dot ${cls}" style="display:inline-block;margin-inline-end:6px"></span>${lbl}</dd><dt>المهمة</dt><dd>${esc(a.task)}</dd></dl>
+      <div class="sec" style="padding-inline:0"><span>المحادثة</span><span>وكلاء فرعيون: ${id === "c1" ? "1" : "0"}</span></div>
+      ${c.map((m) => m[0] === "tool" ? `<div class="tool">${ic(m[1])}<bdi>${esc(m[2])}</bdi></div>` : `<div class="bubble ${m[0] === "me" ? "me" : ""}">${esc(m[1])}</div>`).join("")}
+    </div>
+    <div style="padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" id="steer">${ic("hand")} وجّهه</button><button class="btn">${ic("pause")} أوقفه</button><button class="btn">استبدله</button><button class="btn">أعد تكليفه</button></div>`;
+  $("#insp").classList.add("on");
+  $("#ix").onclick = () => select(null);
+  $("#steer").onclick = () => { setTarget({ id, label: a.name }); $("#chatIn").focus(); };
+}
+function closeInspector() { $("#insp").classList.remove("on"); }
+
+/* ───────── canvas chat with target ───────── */
+let target = { id: "parent", label: "الأب" };
+function setTarget(t) { target = t; $("#targetLbl").textContent = t.label; }
+$("#targetBtn").onclick = (e) => {
+  closePops();
+  const opts = [["project", "المشروع كله"], ["parent", "الأب"], ...Object.keys(agents).filter((k) => k !== "parent").map((k) => [k, agents[k].name]), ["team", "فريق العناصر"], ["all-claude", "كل وكلاء Claude"]];
+  const pop = h(`<div class="pop addmenu"><div class="lbl">إلى من؟</div>${opts.map(([k, l]) => `<button data-k="${k}" style="width:100%">${agents[k] ? `<span class="av ${agents[k].eng}" style="width:20px;height:20px;font-size:9px">${ENG[agents[k].eng]}</span>` : ic(k === "team" || k === "all-claude" ? "group" : k === "project" ? "goal" : "agent")}<bdi>${esc(l)}</bdi></button>`).join("")}</div>`);
+  pop.onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; setTarget({ id: b.dataset.k, label: b.textContent.trim() }); closePops(); };
+  const r = e.currentTarget.getBoundingClientRect(); placePop(pop, r.left + r.width / 2, r.top - 330);
+};
+$("#chat").onsubmit = (e) => {
+  e.preventDefault(); const v = $("#chatIn").value.trim(); if (!v) return; $("#chatIn").value = "";
+  const to = nodes.find((n) => n.id === target.id) ? target.id : "parent";
+  if (!nodes.find((n) => n.id === "you")) { const n = { id: "you", type: "note", x: 340, y: 700, title: "أنت", body: "رسائلك تبدأ من هنا" }; nodes.push(n); mountNode(n); }
+  sendPacket({ from: "you", to, kind: "msg", icon: "send", title: "رسالة منك", text: v });
+  toast(`أُرسلت إلى <bdi>${esc(target.label)}</bdi>. تصل عند نهاية دوره الحالي.`);
+};
+
+/* ───────── vault ───────── */
+const vstate = { vt: "memory", km: "library", filter: "all", mem: null, doc: "colors", edit: false };
+const MEM = [
+  { k: "decision", kl: "قرار", text: "Alexandria هو خط العربية في NISH.", who: "قرار صريح من المستخدم", src: "محادثة «هوية NISH» · 14 ديسمبر", quote: "خلاص Alexandria للعربي، لا تغيره.", ver: 2 },
+  { k: "conflict", kl: "تناقض", text: "خط العربية: IBM Plex Sans Arabic (12 ديسمبر) ثم Alexandria (14 ديسمبر).", who: "يحتاج مراجعتك", src: "محادثتان", quote: "12 ديسمبر: «استخدم IBM Plex Sans Arabic»\n14 ديسمبر: «خلاص Alexandria للعربي»", ver: 2, conflict: true },
+  { k: "pref", kl: "تفضيل", text: "الردود والنصوص بالفصحى، لا باللهجة.", who: "قرار صريح من المستخدم", src: "محادثة NISH · 15 ديسمبر", quote: "تكلم بالعربي…", ver: 1 },
+  { k: "fact", kl: "معلومة تقنية", text: "فحص أنواع الويب يحتاج نحو 5 GB من الذاكرة على الهاتف.", who: "استنتاج من نتيجة فعلية", src: "محادثة NISH · 15 ديسمبر", quote: "tsc exit 0 عند --max-old-space-size=5000؛ فشل عند 3400.", ver: 1 },
+  { k: "fix", kl: "خطأ وحله", text: "اختفاء الشعار عند محادثة جديدة: صار يطوى بانتقال بدل الإخفاء المفاجئ.", who: "من دور مكتمل", src: "محادثة NISH · 15 ديسمبر", quote: "…display:none استُبدل بانتقال الارتفاع…", ver: 1 },
+  { k: "fact", kl: "اقتراح غير مؤكد", text: "قد يكفي نموذج محلي صغير لاستخلاص الذاكرة.", who: "اقتراح من النموذج، لا قرار", src: "محادثة Canvas · 15 ديسمبر", quote: "اقترح Claude: نموذج محلي أو رخيص…", ver: 1, weak: true },
+];
+const FILTERS = [["all", "الكل"], ["decision", "قرارات"], ["conflict", "تناقضات"], ["pref", "تفضيلات"], ["fact", "معرفة تقنية"], ["fix", "أخطاء وحلول"]];
+const DOCS = {
+  colors: { name: "الألوان.md", dir: "هوية NISH", md: "# الألوان\n\nالخلفية العاجية `#FAF8F2` في الوضع الفاتح، و`#080808` في الداكن.\n\n## القواعد\n- لون واحد للتأكيد، ولا تدرجات.\n- الحالة بنقطة صغيرة، لا بلون الخلفية.\n\nانظر أيضًا [[الخطوط]] و[[الأيقونات]].\n\n| الدور | الفاتح | الداكن |\n| --- | --- | --- |\n| الخلفية | #FAF8F2 | #080808 |\n| النص | #12110E | #F5F3ED |" },
+  fonts: { name: "الخطوط.md", dir: "هوية NISH", md: "# الخطوط\n\nAlexandria للعربية. الأرقام بعرض ثابت في الجداول.\n\nمرتبط بـ [[الألوان]]." },
+  icons: { name: "الأيقونات.md", dir: "هوية NISH", md: "# الأيقونات\n\nSVG بخط 1.6، زوايا دائرية، ولا تعبئة.\n\nمرتبط بـ [[الألوان]]." },
+  plan: { name: "خطة المشروع.md", dir: "مشروع: الواجهات", md: "# خطة المشروع\n\n331 عنصرًا، على مراحل. يعتمد على [[الألوان]] و[[الخطوط]]." },
+};
+document.querySelectorAll("[data-vt]").forEach((b) => (b.onclick = () => { vstate.vt = b.dataset.vt; renderVault(); }));
+document.querySelectorAll("[data-km]").forEach((b) => (b.onclick = () => { vstate.km = b.dataset.km; renderVault(); }));
+function mdToHtml(md) {
+  const lines = md.split("\n"); let out = "", inList = false, table = [];
+  const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[\[([^\]]+)\]\]/g, '<a class="wl" href="#">$1</a>');
+  const flushT = () => { if (!table.length) return; const rows = table.filter((r) => !/^\|\s*-/.test(r)).map((r) => r.split("|").slice(1, -1).map((c) => c.trim())); out += `<table>${rows.map((r, i) => `<tr>${r.map((c) => i ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join("")}</tr>`).join("")}</table>`; table = []; };
+  for (const l of lines) {
+    if (l.startsWith("|")) { table.push(l); continue; } flushT();
+    if (l.startsWith("- ")) { if (!inList) { out += "<ul>"; inList = true; } out += `<li>${inline(l.slice(2))}</li>`; continue; }
+    if (inList) { out += "</ul>"; inList = false; }
+    if (l.startsWith("## ")) out += `<h2>${inline(l.slice(3))}</h2>`; else if (l.startsWith("# ")) out += `<h1>${inline(l.slice(2))}</h1>`; else if (l.trim()) out += `<p>${inline(l)}</p>`;
+  }
+  flushT(); if (inList) out += "</ul>"; return out;
+}
+function renderVault() {
+  document.querySelectorAll("[data-vt]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.vt === vstate.vt));
+  document.querySelectorAll("[data-km]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.km === vstate.km));
+  $("#kmodes").hidden = vstate.vt !== "knowledge";
+  $("#vhint").textContent = vstate.vt === "memory" ? "ذاكرة يستخلصها NISH تلقائيًا من المحادثات الخاملة، ولكل معلومة مصدرها." : "خزنتك: ملفات Markdown حقيقية تفتح في Obsidian. لا يعدّلها نموذج دون موافقتك.";
+  const side = $("#vside"), main = $("#vmain");
+  if (vstate.vt === "memory") {
+    side.innerHTML = `<div class="search">${ic("search")}<input placeholder="ابحث في الذاكرة"></div><div class="sec"><span>المشاريع</span></div>${["NISH", "إعادة تصميم الواجهات", "كل المحادثات"].map((p, i) => `<div class="tree"><div class="f ${i === 0 ? "on" : ""}">${ic("folder")}${p}</div></div>`).join("")}<div class="sec"><span>الذاكرة التلقائية</span></div><div class="li"><div class="grow"><div class="l1">تعمل لهذا المشروع</div><div class="l2">آخر معالجة: منذ 12 دقيقة · تزايدية</div></div></div>`;
+    const list = MEM.filter((m) => vstate.filter === "all" || m.k === vstate.filter);
+    if (vstate.mem != null) {
+      const m = MEM[vstate.mem];
+      main.innerHTML = `<div class="doc"><button class="btn" id="back">${ic("arrow")} رجوع</button><h1 style="margin-top:16px">${esc(m.text)}</h1>
+        <dl class="kv"><dt>النوع</dt><dd>${m.kl}</dd><dt>الثقة</dt><dd>${esc(m.who)}</dd><dt>المصدر</dt><dd>${esc(m.src)}</dd><dt>الإصدار</dt><dd class="num">${m.ver}</dd><dt>المشروع</dt><dd>NISH</dd></dl>
+        <div class="sec" style="padding-inline:0"><span>الجزء الذي استُخلصت منه</span></div><div class="src" style="white-space:pre-line">${esc(m.quote)}</div>
+        ${m.conflict ? `<div class="req" style="margin-top:16px"><b>أيهما الصحيح الآن؟</b><div class="faint" style="font-size:12.5px;margin:4px 0 10px">لا يحذف NISH قرارًا قديمًا بصمت؛ يحفظ الاثنين حتى تختار.</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary">Alexandria (الأحدث)</button><button class="btn">IBM Plex Sans Arabic</button></div></div>` : ""}
+        <div style="display:flex;gap:6px;margin-top:20px;flex-wrap:wrap"><button class="btn">${ic("edit")} صحّحها</button><button class="btn">استبعدها من الاسترجاع</button><button class="btn" style="color:var(--stop)">احذفها</button><button class="btn">افتح المحادثة</button></div>
+        <p class="empty-note">الحذف نهائي: لن يعيد NISH استخلاص هذه المعلومة من المصدر نفسه.</p></div>`;
+      $("#back").onclick = () => { vstate.mem = null; renderVault(); };
+    } else {
+      main.innerHTML = `<div class="doc"><div class="filters">${FILTERS.map(([k, l]) => `<button data-f="${k}" aria-pressed="${vstate.filter === k}">${l}${k === "conflict" ? " · 1" : ""}</button>`).join("")}</div>
+        ${list.map((m) => `<div class="mem" data-i="${MEM.indexOf(m)}"><div class="l1"><span class="chip ${m.conflict ? "warn" : m.weak ? "" : ""}">${m.kl}</span><span>${esc(m.who)}</span><span style="margin-inline-start:auto">${esc(m.src)}</span></div><p ${m.weak ? 'style="color:var(--fg-2)"' : ""}>${esc(m.text)}</p></div>`).join("")}</div>`;
+      main.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { vstate.filter = b.dataset.f; renderVault(); }));
+      main.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => { vstate.mem = +b.dataset.i; renderVault(); }));
+    }
+    return;
+  }
+  // knowledge
+  side.innerHTML = `<div class="search">${ic("search")}<input placeholder="ابحث في الخزنة"></div>
+    <div class="req" style="padding:10px;margin:4px 0 10px;cursor:pointer" id="pendingBtn"><div style="font-size:12.5px;font-weight:600">طلب تعديل ينتظرك</div><div class="faint" style="font-size:11.5px">Claude 01 · الألوان.md</div></div>
+    <div class="sec"><span>الملفات</span></div><div class="tree">
+    <div class="f">${ic("folder")}هوية NISH</div>${["colors", "fonts", "icons"].map((k) => `<div class="f sub ${vstate.doc === k ? "on" : ""}" data-d="${k}">${ic("md")}${DOCS[k].name}</div>`).join("")}
+    <div class="f">${ic("folder")}مشروع: الواجهات</div><div class="f sub ${vstate.doc === "plan" ? "on" : ""}" data-d="plan">${ic("md")}${DOCS.plan.name}</div>
+    <div class="f sub">${ic("bp")}مرجع الإعدادات.blueprint</div><div class="f">${ic("img")}مراجع</div></div>
+    <div class="sec"><span>روابط راجعة إلى الملف المفتوح</span></div>${Object.entries(DOCS).filter(([k, d]) => k !== vstate.doc && d.md.includes("[[" + DOCS[vstate.doc].name.replace(".md", "") + "]]")).map(([k, d]) => `<div class="tree"><div class="f" data-d="${k}">${ic("ref")}${d.name}</div></div>`).join("") || '<div class="empty-note" style="padding:0 8px">لا روابط راجعة.</div>'}`;
+  side.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { vstate.doc = b.dataset.d; vstate.km = "library"; vstate.pending = false; renderVault(); }));
+  $("#pendingBtn").onclick = () => { vstate.km = "library"; vstate.pending = true; vstate.doc = "colors"; renderVault(); };
+  if (vstate.km === "graph") return renderGraph(main);
+  if (vstate.km === "blueprint") return renderBlueprint(main);
+  const d = DOCS[vstate.doc];
+  const req = vstate.pending ? `<div class="req"><div style="display:flex;align-items:center;gap:8px"><span class="av claude">C</span><div style="flex:1"><b>Claude 01 يقترح تعديل «الألوان.md»</b><div class="faint" style="font-size:12px">السبب: شاشة الإعدادات احتاجت لون حالة للتحذير، ولا يوجد في الهوية.</div></div></div>
+    <div class="diff"><div class="ctx">- لون واحد للتأكيد، ولا تدرجات.</div><div class="ctx">- الحالة بنقطة صغيرة، لا بلون الخلفية.</div><div class="add">- لون التحذير: <bdi>#A0742A</bdi> (الفاتح) و<bdi>#D6A557</bdi> (الداكن).</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary" id="acc">اقبله</button><button class="btn">عدّله قبل القبول</button><button class="btn" id="rej">ارفضه</button></div><p class="empty-note">الموافقة على هذا الملف لا تعطي الوكيل صلاحية تعديل غيره.</p></div>` : "";
+  main.innerHTML = `<div class="doc">${req}<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span class="faint" style="font-size:12px">${esc(d.dir)} /</span><b style="font-size:13px">${esc(d.name)}</b><span style="flex:1"></span>
+    <div class="seg"><button id="mEdit" aria-pressed="${vstate.edit}">تحرير</button><button id="mPrev" aria-pressed="${!vstate.edit}">معاينة</button></div><button class="btn">السجل</button></div>
+    ${vstate.edit ? `<textarea class="editor" id="ed">${esc(d.md)}</textarea><p class="empty-note">يُحفظ تلقائيًا. كل حفظ إصدار يمكن الرجوع إليه.</p>` : mdToHtml(d.md)}</div>`;
+  $("#mEdit").onclick = () => { vstate.edit = true; renderVault(); };
+  $("#mPrev").onclick = () => { const ed = $("#ed"); if (ed) d.md = ed.value; vstate.edit = false; renderVault(); };
+  const ed = $("#ed"); if (ed) ed.oninput = () => (d.md = ed.value);
+  if ($("#acc")) { $("#acc").onclick = () => { d.md = d.md.replace("لا بلون الخلفية.", "لا بلون الخلفية.\n- لون التحذير: #A0742A (الفاتح) و#D6A557 (الداكن)."); vstate.pending = false; renderVault(); }; $("#rej").onclick = () => { vstate.pending = false; renderVault(); }; }
+  main.querySelectorAll("a.wl").forEach((a) => (a.onclick = (e) => { e.preventDefault(); const k = Object.keys(DOCS).find((k) => DOCS[k].name === a.textContent + ".md"); if (k) { vstate.doc = k; renderVault(); } }));
+}
+function renderGraph(main) {
+  const N = [["colors", "الألوان", 360, 220, "md"], ["fonts", "الخطوط", 220, 120, "md"], ["icons", "الأيقونات", 500, 110, "md"], ["plan", "خطة المشروع", 230, 340, "md"], ["dir", "هوية NISH", 380, 70, "folder"], ["bp", "مرجع الإعدادات", 520, 340, "bp"], ["img", "صورة الإعدادات", 650, 250, "img"], ["mem", "قرار: Alexandria", 110, 230, "mem"]];
+  const L = [["colors", "fonts"], ["colors", "icons"], ["plan", "colors"], ["plan", "fonts"], ["dir", "colors"], ["dir", "fonts"], ["dir", "icons"], ["bp", "img"], ["bp", "colors"], ["mem", "fonts"]];
+  const P = Object.fromEntries(N.map((n) => [n[0], n]));
+  const col = { md: "var(--fg)", folder: "var(--fg-3)", bp: "var(--review)", img: "var(--wait)", mem: "var(--run)" };
+  main.innerHTML = `<div class="doc" style="max-width:none"><div class="filters">${[["md", "ملفات"], ["folder", "مجلدات"], ["bp", "Blueprint"], ["img", "صور"], ["mem", "ذاكرة"]].map(([k, l]) => `<button aria-pressed="true"><span class="dot" style="display:inline-block;background:${col[k]};margin-inline-end:6px"></span>${l}</button>`).join("")}</div>
+    <svg class="graph" viewBox="0 0 760 440" id="g">${L.map(([a, b]) => `<line x1="${P[a][2]}" y1="${P[a][3]}" x2="${P[b][2]}" y2="${P[b][3]}" data-a="${a}" data-b="${b}"/>`).join("")}
+    ${N.map(([id, l, x, y, k]) => `<g data-n="${id}"><circle cx="${x}" cy="${y}" r="${id === "colors" ? 11 : 8}" fill="${col[k]}"/><text x="${x}" y="${y + 26}" text-anchor="middle">${l}</text></g>`).join("")}</svg>
+    <p class="empty-note">مرّر فوق عقدة لترى علاقاتها المباشرة، واضغطها لفتح الملف. العرض ثنائي الأبعاد هو الأساس على الهاتف.</p></div>`;
+  const g = $("#g");
+  g.querySelectorAll("g[data-n]").forEach((n) => {
+    const id = n.dataset.n;
+    n.onmouseenter = () => { g.querySelectorAll("line").forEach((l) => (l.style.stroke = l.dataset.a === id || l.dataset.b === id ? "var(--fg)" : "")); g.querySelectorAll("g[data-n]").forEach((o) => (o.style.opacity = o === n || [...g.querySelectorAll("line")].some((l) => (l.dataset.a === id && l.dataset.b === o.dataset.n) || (l.dataset.b === id && l.dataset.a === o.dataset.n)) ? 1 : 0.3)); };
+    n.onmouseleave = () => { g.querySelectorAll("line").forEach((l) => (l.style.stroke = "")); g.querySelectorAll("g[data-n]").forEach((o) => (o.style.opacity = 1)); };
+    n.onclick = () => { if (DOCS[id]) { vstate.doc = id; vstate.km = "library"; renderVault(); } };
+  });
+}
+function renderBlueprint(main) {
+  main.innerHTML = `<div class="doc" style="max-width:none"><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><b>مرجع الإعدادات.blueprint</b><span class="chip">مرتبط بـ Canvas: Claude 01</span><span style="flex:1"></span><button class="btn">${ic("plus")} أضف مرجعًا</button></div>
+    <div class="bp">
+      <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><path d="M250,120 C320,120 330,210 400,210" stroke="var(--line-2)" stroke-width="1.6" fill="none"/><path d="M250,330 C320,330 330,230 400,230" stroke="var(--line-2)" stroke-width="1.6" fill="none"/><path d="M640,220 C680,220 680,120 720,120" stroke="var(--line-2)" stroke-width="1.6" fill="none" stroke-dasharray="4 5"/></svg>
+      <div class="card" style="left:30px;top:40px;width:220px"><div class="faint" style="font-size:11px">صورة مرجع</div><svg viewBox="0 0 200 110" width="100%" height="110"><rect width="200" height="110" rx="8" fill="var(--surface)"/>${[0,1,2,3].map(i=>`<rect x="12" y="${14+i*22}" width="176" height="14" rx="5" fill="var(--raised)" stroke="var(--line)"/>`).join("")}</svg><div>الترتيب الحالي للإعدادات</div></div>
+      <div class="card" style="left:30px;top:270px;width:220px"><div class="faint" style="font-size:11px">صورة مرجع</div><svg viewBox="0 0 200 80" width="100%" height="80"><rect width="200" height="80" rx="8" fill="var(--surface)"/><circle cx="40" cy="40" r="16" fill="var(--fg)"/><rect x="70" y="30" width="110" height="20" rx="10" fill="var(--line-2)"/></svg><div>شكل المفتاح المعتمد</div></div>
+      <div class="card" style="left:400px;top:170px;width:240px"><div class="faint" style="font-size:11px">ملاحظة</div><div>خذ الترتيب من الأولى، وشكل المفتاح من الثانية. الألوان من [[الألوان]].</div></div>
+      <div class="card" style="left:720px;top:80px;width:180px"><div class="faint" style="font-size:11px">Markdown</div><div>الألوان.md</div></div>
+    </div>
+    <p class="empty-note">تصور مبدئي: Blueprint مساحة لتركيب المراجع والملاحظات في «مرجع مركب» يفهمه الوكيل. وظيفته النهائية تنتظر اعتمادك.</p></div>`;
+}
+
+/* boot */
+apply();
+requestAnimationFrame(() => { if (stage.clientWidth < 700) { cam.s = 0.7; const n = nodes.find((x) => x.id === "parent"); cam.x = stage.clientWidth / 2 - (n.x + 114) * cam.s; cam.y = stage.clientHeight / 2 - (n.y + 60) * cam.s; apply(); requestAnimationFrame(drawEdges); } else fit(); });
+window.addEventListener("resize", () => drawEdges());
+</script>
+</body>
+</html>

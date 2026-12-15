@@ -57,3 +57,14 @@ The lab under engine/apps/web/nish-lab mounts production React components with i
 - Connectors. The Connected tab showed T3's whole MCP table (address, headers, agent servers) first. It now shows `ConnectedServices.tsx` (logo, name, one state word, one action; sign out, turn off and remove on tap) on T3's own gateway commands and sign-in dialog; the full panel is behind Advanced settings. Lab: `nish-lab/connected.html` with server modules stubbed by `vite.connected.config.ts`.
 - New chat smoothness. The mark's join animation replayed on every new draft (+) and the mark and ideas were removed with display:none when the keyboard opened. The animation now plays once a visit (`html[data-nish-greeted]`), and mark and ideas fold with height/opacity transitions (`interpolate-size: allow-keywords`).
 - Search sources in an expanded web search row show the site's icon and host.
+
+## 2026-12-15 (Canvas and Vault: design only)
+
+- Beta 1.0.42 published from `redesign` (mic cleanup, one icon family, Connected services, smoother new chat).
+- On branch `design/nish-canvas`: `docs/nish/CANVAS.md` (vision, what T3 already has, what is new, phased plan) and an
+  interactive prototype at `engine/apps/web/nish-lab/canvas/index.html`, every value in it marked as sample data.
+- Agreed with the owner: each agent receives only its role, its teammates' roles and the parent's directions. A need
+  outside its role goes to the right agent by @mention ("what I built · what I need · urgency"). Drifting off-role wakes
+  the parent. The cross-agent link point already exists: Claude's `SubagentStart` additional context and
+  `t3OrchestrationPrompt` for the other providers.
+- Not built: no Canvas code runs in the app. A two-primary-agent limit on Android does not exist in the engine yet.
