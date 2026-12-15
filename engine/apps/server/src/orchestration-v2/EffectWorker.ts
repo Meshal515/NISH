@@ -822,6 +822,7 @@ export interface OrchestrationEffectWorkerV2Shape {
   readonly runRecoveryOnce: Effect.Effect<boolean, OrchestrationEffectWorkerError>;
   readonly nextClaimableAt: (input?: {
     readonly maxRunningTitleGenerations?: number;
+    readonly maxActiveTurns?: number;
   }) => Effect.Effect<Option.Option<DateTime.Utc>, OrchestrationEffectWorkerError>;
   readonly drain: (maxEffects?: number) => Effect.Effect<number, OrchestrationEffectWorkerError>;
 }
@@ -1089,6 +1090,8 @@ export const layerWithOptions = (
 export const layer = layerWithOptions();
 
 export interface OrchestrationEffectDaemonOptions {
+  /** Read before every claim, so a changed setting holds from the next turn on. */
+  readonly maxActiveTurns?: Effect.Effect<number>;
   readonly concurrency?: number;
   readonly livenessPollIntervalMs?: number;
 }
@@ -1114,11 +1117,16 @@ export const runDaemonWithOptions = (options: OrchestrationEffectDaemonOptions =
         ? Math.max(1, Math.floor(requestedLivenessPollIntervalMs))
         : DEFAULT_EFFECT_WORKER_LIVENESS_POLL_INTERVAL_MS;
       // The outbox caps running titles by row, so they can release their slots before they finish.
-      const claimLimits =
+      const titleLimit =
         concurrency > 1 ? { maxRunningTitleGenerations: concurrency - 1 } : undefined;
+      const maxActiveTurns = options.maxActiveTurns;
       // Notifications wake promptly; availableAt persists retry timing, and liveness polling recovers missed wakeups.
       const runWorker = Effect.gen(function* () {
         while (true) {
+          const claimLimits =
+            maxActiveTurns === undefined
+              ? titleLimit
+              : { ...titleLimit, maxActiveTurns: yield* maxActiveTurns };
           const slot = yield* Deferred.make<"worked" | "idle" | "failed">();
           yield* worker
             .runOnce(

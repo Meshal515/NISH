@@ -50,6 +50,7 @@ import { remoteRefreshFailureDelay } from "./vcs/VcsStatusBroadcaster.ts";
 import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
 import * as AgentAwarenessRelay from "./relay/AgentAwarenessRelay.ts";
 import * as ServerLifecycleEvents from "./serverLifecycleEvents.ts";
+import { PHONE_ACTIVE_AGENTS } from "@t3tools/contracts/settings";
 import * as ServerSettings from "./serverSettings.ts";
 import { forkParked, forkParkedFiber } from "./serverActivation.ts";
 import * as AnalyticsService from "./telemetry/AnalyticsService.ts";
@@ -439,6 +440,12 @@ interface StartupOptions {
   readonly abort?: (error: ServerRuntimeStartupError) => Effect.Effect<void>;
 }
 
+/** The setting, or what suits the machine: NISH's phone app starts the engine with this secret. */
+export const activeAgentLimit = (
+  setting: number,
+  onPhone = process.env.NISH_READINESS_SECRET !== undefined,
+) => (setting > 0 ? setting : onPhone ? PHONE_ACTIVE_AGENTS : 0);
+
 const startEffectWorkerWithRelay = Effect.fn("ServerRuntimeStartup.startEffectWorkerWithRelay")(
   function* <WorkerContext, RelayContext>(input: {
     readonly runWorker: Effect.Effect<void, never, WorkerContext>;
@@ -602,7 +609,12 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
       startEffectWorker: runStartupPhase(
         "orchestration-v2.effect-worker.start",
         startEffectWorkerWithRelay({
-          runWorker: EffectWorker.runDaemon,
+          runWorker: EffectWorker.runDaemonWithOptions({
+            maxActiveTurns: serverSettings.getSettings.pipe(
+              Effect.map((settings) => activeAgentLimit(settings.maxActiveAgents)),
+              Effect.orElseSucceed(() => activeAgentLimit(0)),
+            ),
+          }),
           startRelay: agentAwarenessRelay.start(),
           workerFiberRef: effectWorkerFiber,
         }),

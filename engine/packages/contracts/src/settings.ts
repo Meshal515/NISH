@@ -1212,6 +1212,11 @@ export type ResponseStreamingMode = typeof ResponseStreamingMode.Type;
 export const AgentFeedbackMode = Schema.Literals(["off", "on-request", "auto"]);
 export type AgentFeedbackMode = typeof AgentFeedbackMode.Type;
 
+/** How many agents may work at once on this machine; 0 lets it decide: {@link PHONE_ACTIVE_AGENTS} on a phone. */
+const MaxActiveAgents = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 32 }));
+/** More than this on a phone is slow and hot, and Android ends NISH's engine for the processes they start. */
+export const PHONE_ACTIVE_AGENTS = 2;
+
 const StorageRetentionDays = Schema.NullOr(
   Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 3650 })),
 );
@@ -1611,6 +1616,7 @@ export const ServerSettings = Schema.Struct({
   ),
   sidebarAutoSettleOnMerge: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   backgroundActivity: BackgroundActivitySettings,
+  maxActiveAgents: MaxActiveAgents.pipe(Schema.withDecodingDefault(Effect.succeed(0))),
 
   automaticGitFetchInterval: Schema.DurationFromMillis.pipe(
     Schema.withDecodingDefault(
@@ -2320,6 +2326,7 @@ export const ServerSettingsPatch = Schema.Struct({
       overrides: Schema.optionalKey(BackgroundActivityOverrides),
     }),
   ),
+  maxActiveAgents: Schema.optionalKey(MaxActiveAgents),
   automaticGitFetchInterval: Schema.optionalKey(Schema.DurationFromMillis),
   providerHealthRefreshInterval: Schema.optionalKey(Schema.DurationFromMillis),
   backgroundActivityProfile: Schema.optionalKey(BackgroundActivityProfile),

@@ -265,9 +265,13 @@ export interface EffectOutboxV2Shape {
     readonly workerId: string;
     readonly excludeRestartContinuations?: boolean;
     readonly maxRunningTitleGenerations?: number;
+    /** Agents that may work at once; a turn over it stays here until one ends. 0 or absent: any number. */
+    readonly maxActiveTurns?: number;
   }) => Effect.Effect<Option.Option<OrchestrationEffectV2>, EffectOutboxError>;
   readonly nextClaimableAt: (input?: {
     readonly maxRunningTitleGenerations?: number;
+    /** Agents that may work at once; a turn over it stays here until one ends. 0 or absent: any number. */
+    readonly maxActiveTurns?: number;
   }) => Effect.Effect<Option.Option<DateTime.Utc>, EffectOutboxError>;
   readonly succeed: (input: {
     readonly effectId: string;
@@ -358,6 +362,7 @@ export const layer: Layer.Layer<EffectOutboxV2, never, SqlClient.SqlClient> = La
       availableBefore?: string,
       excludeRestartContinuations = false,
       maxRunningTitleGenerations?: number,
+      maxActiveTurns = 0,
     ) =>
       sql`
         ${
@@ -418,6 +423,32 @@ export const layer: Layer.Layer<EffectOutboxV2, never, SqlClient.SqlClient> = La
                   WHERE running_title.status = 'running'
                     AND running_title.effect_type = 'thread-title.generate'
                 ) < ${maxRunningTitleGenerations}
+              )`
+        }
+        AND ${
+          maxActiveTurns <= 0
+            ? sql`1 = 1`
+            : sql`(
+                candidate.effect_type != 'provider-turn.start'
+                OR (
+                  -- A run that waits for a person works on nothing and does not count.
+                  SELECT COUNT(*) FROM (
+                    SELECT thread_id FROM orchestration_v2_projection_runs WHERE status = 'running'
+                    UNION
+                    SELECT thread_id FROM orchestration_v2_effect_outbox
+                    WHERE status = 'running' AND effect_type = 'provider-turn.start'
+                  ) AS live
+                  WHERE live.thread_id != candidate.thread_id
+                ) < ${maxActiveTurns}
+                -- An agent may be waiting for this one: after two minutes it goes, or neither ends.
+                OR (
+                  candidate.available_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-2 minutes')
+                  AND EXISTS (
+                    SELECT 1 FROM orchestration_v2_projection_runs AS own
+                    WHERE own.run_id = json_extract(candidate.payload_json, '$.runId')
+                      AND json_extract(own.payload_json, '$.delegatedTaskId') IS NOT NULL
+                  )
+                )
               )`
         }
       `;
@@ -648,7 +679,7 @@ export const layer: Layer.Layer<EffectOutboxV2, never, SqlClient.SqlClient> = La
       ),
       // The worker polls for the next effect even when there is no work to claim.
       claimNext: Effect.fnUntraced(
-        function* ({ workerId, excludeRestartContinuations = false, maxRunningTitleGenerations }) {
+        function* ({ workerId, excludeRestartContinuations = false, maxRunningTitleGenerations, maxActiveTurns }) {
           const now = yield* DateTime.now;
           const nowIso = DateTime.formatIso(now);
           // Idle claims return empty; tracing their full SQL on every poll overwhelms useful traces.
@@ -667,6 +698,7 @@ export const layer: Layer.Layer<EffectOutboxV2, never, SqlClient.SqlClient> = La
                 nowIso,
                 excludeRestartContinuations,
                 maxRunningTitleGenerations,
+                maxActiveTurns,
               )}
                 AND ${excludeRestartContinuations ? sql`candidate.effect_type != 'provider-runtime.continue'` : sql`1 = 1`}
               -- A deleted thread's cleanup waits for nobody, so a large project's deletion
@@ -724,11 +756,15 @@ export const layer: Layer.Layer<EffectOutboxV2, never, SqlClient.SqlClient> = La
       nextClaimableAt: Effect.fnUntraced(
         function* ({
           maxRunningTitleGenerations,
-        }: { readonly maxRunningTitleGenerations?: number } = {}) {
+          maxActiveTurns,
+        }: {
+          readonly maxRunningTitleGenerations?: number;
+          readonly maxActiveTurns?: number;
+        } = {}) {
           const rows = yield* sql<{ readonly available_at: string | null }>`
             SELECT MIN(candidate.available_at) AS available_at
             FROM orchestration_v2_effect_outbox AS candidate
-            WHERE ${claimableCandidatePredicate(undefined, false, maxRunningTitleGenerations)}
+            WHERE ${claimableCandidatePredicate(undefined, false, maxRunningTitleGenerations, maxActiveTurns)}
           `.pipe(NodeSqliteClient.readOnly, Effect.withTracerEnabled(false));
           const availableAt = rows[0]?.available_at;
           if (availableAt === undefined || availableAt === null) return Option.none();
