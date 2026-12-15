@@ -4534,3 +4534,817 @@ This archive contains more than 2,048 entries.	في الأرشيف أكثر من
 This file uses encryption that the preview cannot open.	هذا الملف مشفّر ولا تفتحه المعاينة.
 This is not a readable ZIP archive.	هذا ليس ملف ZIP مقروءًا.
 Unsupported ZIP64 directory.	ملف ZIP هذا غير مدعوم.
+$0 cap	حد $0
+(detached HEAD)	(ليس على فرع)
+0 rows	لا صفوف
+3D is unavailable on this browser	العرض ثلاثي الأبعاد غير متاح هنا
+A VPN, firewall, or DNS filter on this device can block the tunnel.	قد يمنع VPN أو جدار حماية على هذا الجهاز الاتصال.
+A VPN, firewall, or ad blocker on this device can block T3 Connect.	قد يمنع VPN أو مانع إعلانات على هذا الجهاز NISH Connect.
+A comment is anchored to the whole change, so switch to All commits to write one.	التعليق يرتبط بالتغيير كاملًا. انتقل إلى كل عمليات الحفظ لكتابته.
+A link reaches one machine and stops there.	الرابط يصل إلى جهاز واحد فقط.
+A step failed	فشلت إحدى الخطوات
+A t3.json exists in this checkout but fails to parse, so every action and icon it declares is ignored. Check the JSON syntax and icon values.	ملف t3.json موجود لكن فيه خطأ، فتُجاهل إجراءاته وأيقوناته. راجع صياغة JSON.
+A theme collection cannot be empty.	لا يمكن أن تكون المجموعة فارغة.
+A thread's status, such as Working or Done, shows in place of its time. With the time hidden, the status stays at the end of the top line.	تظهر حالة المحادثة، مثل يعمل أو تم، مكان وقتها. وإن أخفيت الوقت بقيت الحالة في آخر السطر.
+A walk through the diff and what to read closely.	جولة في التغييرات وما يستحق قراءة متأنية.
+API key (optional)	مفتاح API (اختياري)
+Abort	إلغاء
+Access goes to	الوصول إلى
+Access is still required. Quit and reopen T3 Code if you just allowed it, then retry the import.	ما زال الإذن مطلوبًا. إن سمحت به الآن فأغلق NISH وافتحه ثم أعد الاستيراد.
+Account name	اسم الحساب
+Account-specific home sharing the Codex state above.	مجلد خاص بالحساب يشارك حالة Codex أعلاه.
+Action failed	لم ينجح الإجراء
+Actions	الإجراءات
+Active host power interval in seconds	المدة بالثواني عند تشغيل الجهاز
+Activity publishing only	نشر النشاط فقط
+Actual image size	الحجم الأصلي
+Add T3 Connect	أضف NISH Connect
+Add a comment…	أضف تعليقًا…
+Add a project before importing sessions.	أضف مشروعًا قبل استيراد الجلسات.
+Add a reaction	أضف تفاعلًا
+Add a reason	أضف سببًا
+Add a remote MCP server with OAuth.	أضف خادم MCP بعيدًا بتسجيل OAuth.
+Add a text generator	أضف مولّد نصوص
+Add a theme	أضف سمة
+Add a title, prompt, project, and model.	أضف عنوانًا ونصًا ومشروعًا ونموذجًا.
+Add an "origin" remote before pushing.	أضف مستودعًا بعيدًا باسم origin قبل الرفع.
+Add at least one color role to the theme file.	أضف لونًا واحدًا على الأقل إلى ملف السمة.
+Add choice	أضف خيارًا
+Add dark palette	أضف لوحة داكنة
+Add existing project	أضف مشروعًا موجودًا
+Add filter	أضف شرطًا
+Add light palette	أضف لوحة فاتحة
+Add panel surface	أضف إلى اللوحة
+Add project action…	أضف إجراءً للمشروع…
+Add project script	أضف أمرًا للمشروع
+Add route	أضف عنوانًا
+Add secret provider	أضف مزوّد أسرار
+Add t3code under mcp_servers in ~/.hermes/config.yaml, with the URL and auth: oauth.	أضف t3code تحت mcp_servers في ~/.hermes/config.yaml مع الرابط وauth: oauth.
+Add this backend?	تضيف هذا الخادم؟
+Add to agent	أضف إلى الوكيل
+Add to review	أضف إلى المراجعة
+Adding account…	جارٍ إضافة الحساب…
+Adding…	جارٍ الإضافة…
+Address or command	عنوان أو أمر
+Advanced (one environment)	متقدم (جهاز واحد)
+After 1 hour	بعد ساعة
+After 10 minutes	بعد 10 دقائق
+After 15 minutes	بعد 15 دقيقة
+After 2 minutes	بعد دقيقتين
+After 5 minutes	بعد 5 دقائق
+Agent access for 24h	وصول الوكيل لمدة 24 ساعة
+Agent activity disabled	نشاط الوكيل متوقف
+Agent activity enabled	نشاط الوكيل يعمل
+Agent device access	وصول الوكيل إلى الأجهزة
+Agent providers	مزوّدو الوكلاء
+Agent session will restart	ستُعاد جلسة الوكيل
+Agent token	رمز الوكيل
+Agent tools are ready.	أدوات الوكيل جاهزة.
+Agents fail once the disk is full. Remove worktrees you no longer need.	يتوقف الوكلاء إذا امتلأت المساحة. احذف نسخ العمل التي لا تحتاجها.
+Agents here can then launch, message and wait on threads on each machine you pick. Each appears under Authorized clients in that machine's Sharing & access, where it can be revoked.	يستطيع الوكلاء هنا بدء المحادثات ومراسلتها على كل جهاز تختاره. يظهر كل ربط في «المشاركة والوصول» على ذلك الجهاز، ويمكن إلغاؤه منه.
+Agents here can then launch, message and wait on threads there. It appears under Authorized clients in that environment's Sharing & access, where it can be revoked.	يستطيع الوكلاء هنا بدء المحادثات ومراسلتها هناك. يظهر الربط في «المشاركة والوصول» على ذلك الجهاز، ويمكن إلغاؤه منه.
+Agents in T3 Code will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents.	لن يستخدم وكلاء NISH هذا الخادم. الإعداد الأصلي يبقى كما هو، وتستطيع تشغيله من «موجود في وكلائك».
+Agents keep waiting while the system frees up memory, so they may stop responding. Stopping the largest agent helps the rest.	ينتظر الوكلاء حتى تتوفر الذاكرة وقد يتأخر ردهم. إيقاف أكبر وكيل يساعد البقية.
+Alias	اسم بديل
+All checks passed	نجحت كل الفحوص
+All commits	كل عمليات الحفظ
+All runs	كل مرات التشغيل
+All servers	كل الخوادم
+Allow agent control	اسمح للوكيل بالتحكم
+Allow agents in this project to use the shared browser. Applies when the agent session next starts.	اسمح لوكلاء هذا المشروع باستخدام المتصفح المشترك. يُطبّق مع الجلسة القادمة.
+Allow agents to control devices	اسمح للوكلاء بالتحكم في الأجهزة
+Allow agents to use the shared browser. Projects can override it.	اسمح للوكلاء باستخدام المتصفح المشترك. يمكن لكل مشروع تغييره.
+Allow edits from maintainers	اسمح بتعديلات المشرفين
+Allow the preview tunnel	اسمح باتصال المعاينة
+Allow usage access to show this agent's limits.	اسمح بقراءة الاستخدام لعرض حدود هذا الوكيل.
+Already asked	سُئل من قبل
+Already available locally	متاح هنا
+Already downloaded elsewhere? Paste the model file or folder path	نزّلته من قبل؟ الصق مسار ملف النموذج أو مجلده
+Already installed	مثبت
+Already linked. Linking again renews it with the access you pick.	مرتبط من قبل. الربط من جديد يجدده بالصلاحية التي تختارها.
+Already up to date	محدّث
+Also in this stop	ضمن هذا الإيقاف أيضًا
+Also show my usage stats from these agents, which can read their sign-in to check limits	أظهر استخدامي أيضًا من هؤلاء الوكلاء، وقد يُقرأ تسجيل دخولهم لمعرفة الحدود
+Amount	المبلغ
+An agent investigates a T3 Code problem and helps file an issue	وكيل يفحص المشكلة في NISH ويساعدك في الإبلاغ عنها
+An empty value uses the provider’s default voice.	اتركه فارغًا لصوت المزوّد الافتراضي.
+Another account	حساب آخر
+Another copy is in progress.	توجد عملية نسخ جارية.
+Another environment answered	رد جهاز آخر
+Another voice recording is already active.	يوجد تسجيل صوتي آخر يعمل.
+Answered questions	أسئلة أُجيبت
+Any local files	أي ملفات محلية
+Anyone on the web	أي شخص على الإنترنت
+App version	إصدار التطبيق
+Appearance mode	نمط المظهر
+Appearance: Cycle	المظهر: تبديل
+Appended to the naming prompt. The model returns the complete branch name; no prefix or suffix is added.	يُضاف إلى طلب التسمية. يعيد النموذج اسم الفرع كاملًا دون إضافات.
+Appended to the prompt for new and regenerated thread titles.	يُضاف إلى طلب عناوين المحادثات.
+Applying…	جارٍ التطبيق…
+Approval requested	بانتظار موافقتك
+Approve access in your browser. It then opens a page that may not load: copy that page's address and paste it here.	وافق في المتصفح. ستفتح بعدها صفحة قد لا تُحمّل: انسخ عنوانها والصقه هنا.
+Approve workflows to run	وافق على تشغيل سير العمل
+Approved, before the latest commits	وافق قبل آخر التغييرات
+Approving...	جارٍ الموافقة…
+Approving…	جارٍ الموافقة…
+Apps that require their own client ID cannot connect.	التطبيقات التي تحتاج رقم عميل خاصًا لا يمكنها الاتصال.
+Archive entries	محتويات الأرشيف
+Archive thread	أرشف المحادثة
+Archived thread	محادثة مؤرشفة
+Archived thread action failed	لم ينجح الإجراء على المحادثة المؤرشفة
+Archived threads	المحادثات المؤرشفة
+Ask a question	اطرح سؤالًا
+Ask a side question while this thread keeps working.	اسأل جانبيًا والمحادثة تكمل عملها.
+Ask agent	اسأل الوكيل
+Ask an agent: 	اسأل وكيلًا: 
+Ask anything. @ files, $ skills, / commands	اكتب طلبك. @ للملفات، $ للمهارات، / للأوامر
+Ask anything...	اكتب طلبك…
+Ask the agent about these lines…	اسأل الوكيل عن هذه الأسطر…
+Ask the agent first	اسأل الوكيل أولًا
+Ask the owner for a new link. Each link works in one browser.	اطلب رابطًا جديدًا من المالك. كل رابط يعمل في متصفح واحد.
+Asking someone to review needs write access on this repository	طلب المراجعة يحتاج صلاحية الكتابة في هذا المستودع
+Asks you	يسألك
+Assistant message	رد المساعد
+At a time	في المرة الواحدة
+Attach files	أرفق ملفات
+Attach to chat	أرفق في المحادثة
+Attached files	الملفات المرفقة
+Attachment	مرفق
+Attempts	المحاولات
+Audio preview	معاينة الصوت
+Audio unavailable. Open the file or retry playback.	الصوت غير متاح. افتح الملف أو أعد التشغيل.
+Auto uses the environment’s GPU when it has one.	تلقائي: يستخدم معالج الرسوميات إن وُجد.
+Auto-merge	دمج تلقائي
+Auto-merge (fast-forward merge)	دمج تلقائي (تقديم سريع)
+Auto-merge (merge)	دمج تلقائي (دمج)
+Auto-merge (rebase and merge)	دمج تلقائي (إعادة ترتيب)
+Auto-merge (squash and merge)	دمج تلقائي (عملية واحدة)
+Auto-merge disabled	الدمج التلقائي متوقف
+Auto-merge enabled	الدمج التلقائي يعمل
+Auto-merge stack	ادمج المجموعة تلقائيًا
+Automatic pricing after saving	التسعير تلقائي بعد الحفظ
+Automatic worktree cleanup	تنظيف نسخ العمل تلقائيًا
+Automatically balance load	وزّع العمل تلقائيًا
+Available for Git repositories.	متاح لمستودعات Git.
+Available from a thread.	متاح من داخل محادثة.
+Available when a project is open.	متاح عند فتح مشروع.
+Average	المتوسط
+Awaiting Input	بانتظار ردك
+Awaiting action	بانتظار إجراء
+Back to archive	رجوع إلى الأرشيف
+Back to commands	رجوع إلى الأوامر
+Back to decision	رجوع إلى القرار
+Back to one click	رجوع إلى ضغطة واحدة
+Back to question	رجوع إلى السؤال
+Back to run	رجوع إلى التشغيل
+Back to the list of runs	رجوع إلى القائمة
+Backend added	أُضيف الخادم
+Backend paired	اقترن الخادم
+Background activity profile	نمط النشاط في الخلفية
+Bad signature	توقيع غير صحيح
+Balanced accuracy and speed for your selected languages on Handy’s reference benchmarks.	دقة وسرعة متوازنتان للغات التي اخترتها.
+Base	الأساس
+Base URL	الرابط الأساسي
+Base branch	الفرع الأساس
+Battery	البطارية
+Behind upstream. Pull/rebase first.	الفرع متأخر. اسحب آخر التغييرات أولًا.
+Beyond read only, it can start, message and stop threads, and none of them can run with more than the mode you pick.	مع صلاحية أعلى من القراءة يستطيع بدء المحادثات ومراسلتها وإيقافها، ولا يتجاوز أي منها الصلاحية التي تختارها.
+Black	أسود
+Blank cache rates use the input price. Enter 0 for free tokens. A mapped model’s usage counts as the model it maps to.	اترك سعر الكاش فارغًا لاستخدام سعر الإدخال. اكتب 0 للتوكنز المجانية. استهلاك النموذج المربوط يُحسب ضمن النموذج الذي رُبط به.
+Blank profile	ملف فارغ
+Body	المحتوى
+Body (truncated)	المحتوى (مختصر)
+Bot	روبوت
+Branch deleted	حُذف الفرع
+Branch has diverged from upstream. Rebase/merge first.	افترق الفرع عن الأصل. ادمج أو أعد الترتيب أولًا.
+Branch is behind upstream. Pull/rebase before pushing.	الفرع متأخر. اسحب آخر التغييرات قبل الرفع.
+Branch is up to date. No action needed.	الفرع محدّث. لا شيء مطلوب.
+Branch name copied	نُسخ اسم الفرع
+Branch naming instructions	تعليمات تسمية الفروع
+Branch updated with the base branch	حُدّث الفرع من الأساس
+Bring in your projects	أحضر مشاريعك
+Browse	تصفّح
+Browse a folder on disk	تصفّح مجلدات الجهاز
+Browse models by language	تصفّح النماذج حسب اللغة
+Browser artifacts	ملفات المتصفح
+Browser dialog	نافذة المتصفح
+Browser page	صفحة المتصفح
+Built-in	مدمج
+Built-in default	الافتراضي المدمج
+Can write English text from speech in another language. Turn on Translate to English to use it.	يكتب نصًا إنجليزيًا من كلام بلغة أخرى. شغّل «ترجم إلى الإنجليزية» لاستخدامه.
+Can't connect	تعذّر الاتصال
+Can't find a setting? Keep this project picked above and hop to any other settings page.	لم تجد إعدادًا؟ أبقِ المشروع محددًا أعلاه وانتقل إلى أي صفحة إعدادات أخرى.
+Cancel microphone test	ألغِ اختبار الميكروفون
+Cancel new keybinding	ألغِ الاختصار الجديد
+Cancel run	ألغِ التشغيل
+Cancel stack auto-merge	ألغِ الدمج التلقائي للمجموعة
+Cancel word timing download	ألغِ تنزيل توقيت الكلمات
+Cause	السبب
+Cell values only. Charts, images, and formatting are not shown.	قيم الخلايا فقط. لا تظهر الرسوم والصور والتنسيق.
+Cell values only. Charts, images, and formatting are not shown. Limited to 500 rows and 50 columns.	قيم الخلايا فقط. لا تظهر الرسوم والصور والتنسيق. حتى 500 صف و50 عمودًا.
+Cell values only. Charts, images, and formatting are not shown. Preview limited to 250,000 rows, 1,024 columns, and bounded cell text.	قيم الخلايا فقط. لا تظهر الرسوم والصور والتنسيق. المعاينة حتى 250,000 صف و1,024 عمودًا.
+Change appearance	غيّر المظهر
+Change in Sharing & access	غيّره من المشاركة والوصول
+Change shortcut	غيّر الاختصار
+Changes requested, before the latest commits	طلب تغييرات قبل آخر التغييرات
+Changing assignees needs triage access on this tracker.	تغيير المسؤولين يحتاج صلاحية الفرز هنا.
+Changing labels needs triage access on this repository	تغيير الوسوم يحتاج صلاحية الفرز في المستودع
+Changing labels needs triage access on this tracker.	تغيير الوسوم يحتاج صلاحية الفرز هنا.
+Chapter	فصل
+Chat: Cite Selection	المحادثة: اقتبس المحدد
+ChatGPT sign-in could not finish. Try again.	لم يكتمل تسجيل ChatGPT. حاول من جديد.
+ChatGPT sign-in on the primary environment was interrupted. Try again.	انقطع تسجيل ChatGPT. حاول من جديد.
+ChatGPT sign-in redirect URL	رابط الرجوع من تسجيل ChatGPT
+Check T3 Connect	افحص NISH Connect
+Check access before saving	افحص الوصول قبل الحفظ
+Check account	افحص الحساب
+Check details are out of date.	تفاصيل الفحص قديمة.
+Check that the branch still exists and is not checked out elsewhere, then try again.	تأكد أن الفرع موجود وغير مفتوح في مكان آخر ثم حاول.
+Check that the secret resolves	تأكد أن السر يُقرأ
+Check that this device is signed in to the same T3 Connect account as the host.	تأكد أن هذا الجهاز والمضيف على حساب NISH Connect نفسه.
+Check this device's internet connection.	تحقق من اتصال هذا الجهاز بالإنترنت.
+Checked out	مسحوب
+Checked out here	مسحوب هنا
+Checking Codex.	جارٍ فحص Codex.
+Checking Full Disk Access.	جارٍ فحص الإذن.
+Checking T3 Connect…	جارٍ فحص NISH Connect…
+Checking access…	جارٍ فحص الوصول…
+Checking connected environments.	جارٍ فحص الأجهزة المتصلة.
+Checking diagnostics access…	جارٍ فحص إذن التشخيص…
+Checking file access…	جارٍ فحص الوصول إلى الملفات…
+Checking for an API key…	جارٍ البحث عن مفتاح API…
+Checking shortcut…	جارٍ فحص الاختصار…
+Checking stack membership…	جارٍ فحص المجموعة…
+Checking the proxy and the firewall	جارٍ فحص الوسيط وجدار الحماية
+Checking the secret	جارٍ فحص السر
+Checking the sign-in request	جارٍ فحص طلب الدخول
+Checking whether the browser has closed.	جارٍ التأكد من إغلاق المتصفح.
+Checking which languages the model supports…	جارٍ معرفة لغات النموذج…
+Checking which machines are already linked…	جارٍ معرفة الأجهزة المرتبطة…
+Checking your connection	جارٍ فحص الاتصال
+Checking your sign-in…	جارٍ فحص تسجيل الدخول…
+Checking...	جارٍ الفحص…
+Checkout command copied	نُسخ أمر السحب
+Checkout path	مسار النسخة
+Checkout path is required	مسار النسخة مطلوب
+Checkout scope	نطاق النسخة
+Choice label	اسم الخيار
+Choice value	قيمة الخيار
+Choices	الخيارات
+Choices in every snooze menu, listed soonest first. Weekdays mean the next one after today.	خيارات التأجيل في كل القوائم، الأقرب أولًا. أيام الأسبوع تعني اليوم القادم بعد اليوم.
+Choose Add custom connector and paste the URL.	اختر Add custom connector والصق الرابط.
+Choose Custom apps, then Add, and paste the URL.	اختر Custom apps ثم Add والصق الرابط.
+Choose a destination path and press Enter to clone.	اختر مكان الحفظ واضغط Enter للاستنساخ.
+Choose a different file…	اختر ملفًا آخر…
+Choose a folder in the environment the repository is cloned into.	اختر مجلدًا على الجهاز الذي يُستنسخ إليه المستودع.
+Choose a folder on the thread's machine.	اختر مجلدًا على جهاز المحادثة.
+Choose a thread	اختر محادثة
+Choose a valid date and time in the future.	اختر تاريخًا ووقتًا قادمين.
+Choose a workspace folder	اختر مجلد العمل
+Choose files	اختر ملفات
+Choose files for the page	اختر ملفات للصفحة
+Choose how new worktree branches are named from your first message.	اختر كيف تُسمّى الفروع الجديدة من رسالتك الأولى.
+Choose one environment to configure its telemetry exports.	اختر جهازًا واحدًا لإعداد تصدير بياناته.
+Choose project action	اختر إجراء المشروع
+Choose repositories	اختر المستودعات
+Choose shortcut	اختر الاختصار
+Choose snooze date	اختر تاريخ التأجيل
+Choose the repositories this thread works on	اختر المستودعات التي تعمل عليها هذه المحادثة
+Choose what it may do	اختر ما يُسمح به
+Choose when snoozed threads return to your inbox.	اختر متى تعود المحادثات المؤجلة.
+Chosen environment (unavailable)	الجهاز المختار (غير متاح)
+Cite	اقتبس
+Claude's settings turn auto mode off.	إعدادات Claude توقف الوضع التلقائي.
+Cleanup hasn't run yet.	لم يبدأ التنظيف بعد.
+Cleanup instructions	تعليمات التنظيف
+Cleanup model not saved	لم يُحفظ نموذج التنظيف
+Clear access token	امسح رمز الوصول
+Clear agent token	امسح رمز الوكيل
+Clear all conditions	امسح كل الشروط
+Clear cookies and cache	امسح الكوكيز والكاش
+Clear data	امسح البيانات
+Clear search	امسح البحث
+Clear search history	امسح سجل البحث
+Clear settings search	امسح البحث في الإعدادات
+Clear thread search	امسح البحث في المحادثات
+Click a choice, or press Esc and pick with a number.	اضغط خيارًا، أو Esc ثم اختر برقم.
+Click “Add environment” to pair another environment, or connect one from T3 Connect.	اضغط «أضف جهازًا» لاقتران جهاز آخر أو اتصل بواحد من NISH Connect.
+Clicking a pull request link opens it in T3 Code. Turn off to open pull request links like any other link, on your git host.	تُفتح روابط طلبات الدمج داخل NISH. أوقفه لفتحها في موقعها مثل بقية الروابط.
+Client scopes	صلاحيات العميل
+Clipboard API is unavailable while copying MCP URL.	النسخ غير متاح هنا.
+Clipboard API is unavailable while copying connection diagnostics.	النسخ غير متاح هنا.
+Clipboard API is unavailable while copying relaunch command.	النسخ غير متاح هنا.
+Clipboard API is unavailable while copying the sign-in code.	النسخ غير متاح هنا.
+Clipboard API is unavailable while copying trace ID.	النسخ غير متاح هنا.
+Clipboard API is unavailable while copying update command.	النسخ غير متاح هنا.
+Clipboard API unavailable.	النسخ غير متاح.
+Clipboard copy is unavailable here. Manually copy this code into another client.	النسخ غير متاح هنا. انقل الرمز يدويًا إلى الجهاز الآخر.
+Clipboard copy is unavailable here. Open or manually copy this full pairing URL on the device you want to connect.	النسخ غير متاح هنا. افتح رابط الاقتران أو انقله إلى الجهاز الآخر.
+Clipboard copy is unavailable here. Open or manually copy this hosted app link on the device you want to connect.	النسخ غير متاح هنا. افتح الرابط أو انقله إلى الجهاز الآخر.
+Clipboard copy unavailable	النسخ غير متاح
+Clone failed	لم ينجح الاستنساخ
+Clone from a remote URL	استنسخ من رابط
+Clone it to work on it here, or start without a project.	استنسخه للعمل عليه هنا، أو ابدأ بلا مشروع.
+Clone to machine	استنسخ إلى الجهاز
+Clone unavailable	الاستنساخ غير متاح
+Close Terminal	أغلق الطرفية
+Close all	أغلق الكل
+Close composer	أغلق الكتابة
+Close immediately	أغلق فورًا
+Close immediately, or drag across rows to close several	أغلق فورًا، أو اسحب على الصفوف لإغلاق عدة
+Close model test	أغلق اختبار النموذج
+Close others	أغلق البقية
+Close selected tabs	أغلق التبويبات المحددة
+Close separate preview window	أغلق نافذة المعاينة
+Close to the right	أغلق ما بعده
+Close with comment	أغلق مع تعليق
+Closed elsewhere	أُغلق في مكان آخر
+Closed issue	مهمة مغلقة
+Closing...	جارٍ الإغلاق…
+Coalesce key	مفتاح الدمج
+Coalesce key must contain a valid request placeholder.	يجب أن يحتوي مفتاح الدمج على متغير صحيح من الطلب.
+Coalesce window	مدة الدمج
+Coalesce window must be whole seconds from 10 to 3600.	مدة الدمج ثوانٍ كاملة من 10 إلى 3600.
+Coalesced	دُمجت
+Coalescing runs the latest payload once when the window from the first delivery closes. Empty keys run normally.	يُشغَّل آخر طلب مرة واحدة عند انتهاء المدة من أول طلب. المفاتيح الفارغة تعمل عادةً.
+Code and terminal need a fixed-width font, so the current font was kept.	الكود والطرفية يحتاجان خطًا ثابت العرض، فبقي الخط الحالي.
+Codex binary path	مسار برنامج Codex
+Codex home path	مسار مجلد Codex
+Codex runtime	تشغيل Codex
+Codex setup	إعداد Codex
+Codex setup failed. Try again.	لم يكتمل إعداد Codex. حاول من جديد.
+Codex shadow home path	مسار مجلد Codex المرافق
+Collapse all files	اطوِ كل الملفات
+Collapse all folders	اطوِ كل المجلدات
+Collapse diff	اطوِ التغييرات
+Collapse these machines	اطوِ هذه الأجهزة
+Collecting process resource samples...	جارٍ جمع قراءات العمليات…
+Colors	الألوان
+Comment on selection	علّق على المحدد
+Comments could not be loaded.	تعذّر تحميل التعليقات.
+Comments unavailable	التعليقات غير متاحة
+Commit & push to default branch?	تحفظ وترفع إلى الفرع الرئيسي؟
+Commit & push to default ref?	تحفظ وترفع إلى الفرع الرئيسي؟
+Commit changes	احفظ التغييرات
+Commit is currently unavailable.	الحفظ غير متاح الآن.
+Commit message (optional)	رسالة الحفظ (اختياري)
+Commit messages, pull requests, and branch names	رسائل الحفظ وطلبات الدمج وأسماء الفروع
+Commit on new branch	احفظ في فرع جديد
+Commit or stash local changes before pushing.	احفظ تغييراتك أو ضعها جانبًا قبل الرفع.
+Commits	عمليات الحفظ
+Compact	مختصر
+Complete sign-in in your browser.	أكمل الدخول في المتصفح.
+Composer mode	وضع الكتابة
+Composer: Branch	الكتابة: الفرع
+Composer: Cycle Host	الكتابة: تبديل المضيف
+Composer: Decrease Effort	الكتابة: خفّض التفكير
+Composer: Effort	الكتابة: التفكير
+Composer: Host	الكتابة: المضيف
+Composer: Increase Effort	الكتابة: زد التفكير
+Composer: Mode	الكتابة: الوضع
+Composer: Opposite Queue or Steer Action	الكتابة: عكس الانتظار أو التوجيه
+Composer: Previous Worktree	الكتابة: نسخة العمل السابقة
+Composer: Send and Go to Next Thread	الكتابة: أرسل وانتقل إلى المحادثة التالية
+Composer: Send and Start New Thread	الكتابة: أرسل وابدأ محادثة جديدة
+Composer: Start in Background	الكتابة: ابدأ في الخلفية
+Composer: Start or Finish Dictation	الكتابة: ابدأ الإملاء أو أنهه
+Composer: Stash	الكتابة: احفظ جانبًا
+Composer: Workspace	الكتابة: مساحة العمل
+Condition	الشرط
+Configure advanced background activity	إعدادات النشاط المتقدمة
+Configure non-secret routing. Headers are write-only.	اضبط التوجيه غير السري. الترويسات تُكتب ولا تُقرأ.
+Configured	مُعدّ
+Configured hook	إجراء مُعدّ
+Configure…	إعداد…
+Confirm approve?	تأكيد الموافقة؟
+Confirm auto-merge?	تأكيد الدمج التلقائي؟
+Confirm close?	تأكيد الإغلاق؟
+Confirm merge?	تأكيد الدمج؟
+Confirm revert?	تأكيد التراجع؟
+Confirming the dev server is running	جارٍ التأكد من عمل خادم التطوير
+Connect an environment	اتصل بجهاز
+Connect an environment first.	اتصل بجهاز أولًا.
+Connect an environment to change keybindings.	اتصل بجهاز لتغيير الاختصارات.
+Connect an environment to manage scheduled tasks.	اتصل بجهاز لإدارة المهام المجدولة.
+Connect an environment to see diagnostics.	اتصل بجهاز لرؤية التشخيص.
+Connect an environment to see its workflow runs.	اتصل بجهاز لرؤية سير العمل.
+Connect an environment to set up its providers.	اتصل بجهاز لإعداد مزوّديه.
+Connect an environment to view its settings and access.	اتصل بجهاز لرؤية إعداداته وصلاحياته.
+Connect this device to the internet. T3 Code reconnects on its own.	صِل هذا الجهاز بالإنترنت. يعود اتصال NISH وحده.
+Connect to an environment before removing this profile.	اتصل بجهاز قبل حذف هذا الملف.
+Connect to an environment first.	اتصل بجهاز أولًا.
+Connect to an environment to clear profile data	اتصل بجهاز لمسح بيانات الملف
+Connect to an environment to import cookies	اتصل بجهاز لاستيراد الكوكيز
+Connect to an environment to remove this profile and its data.	اتصل بجهاز لحذف هذا الملف وبياناته.
+Connect to this environment before pairing directly.	اتصل بهذا الجهاز قبل الاقتران المباشر.
+Connect to this environment through T3 Connect before pairing directly.	اتصل بهذا الجهاز عبر NISH Connect قبل الاقتران المباشر.
+Connected or already available locally on each selected environment.	متصل أو متاح على كل جهاز محدد.
+Connecting video…	جارٍ وصل الفيديو…
+Connection checks passed	نجح فحص الاتصال
+Context from	السياق من
+Context handed off	سُلّم السياق
+Context menu	قائمة السياق
+Conversations not on the current diff	نقاشات ليست في التغييرات الحالية
+Conversations not on the diff loaded so far	نقاشات ليست في التغييرات المحمّلة
+Convert to draft	حوّله إلى مسودة
+Copied trace ID	نُسخ رقم التتبع
+Copy MCP URL	انسخ رابط MCP
+Copy address	انسخ العنوان
+Copy checkout command	انسخ أمر السحب
+Copy code	انسخ الكود
+Copy code only	انسخ الكود فقط
+Copy from…	انسخ من…
+Copy full trace ID	انسخ رقم التتبع كاملًا
+Copy ignored files	انسخ الملفات المتجاهَلة
+Copy options from a built-in model	انسخ خيارات نموذج مدمج
+Copy preview	معاينة النسخ
+Copy prompt link with repo and model	انسخ رابط الطلب مع المستودع والنموذج
+Copy relaunch command	انسخ أمر إعادة التشغيل
+Copy shortcut	انسخ الاختصار
+Copy the token and pair from another client using this backend's reachable host.	انسخ الرمز واقترن من جهاز آخر بعنوان هذا الخادم.
+Copy thread	انسخ المحادثة
+Copy your code	انسخ رمزك
+Could not access the microphone.	تعذّر الوصول إلى الميكروفون.
+Could not add machine	تعذّرت إضافة الجهاز
+Could not add the route.	تعذّرت إضافة العنوان.
+Could not answer the question	تعذّر إرسال الإجابة
+Could not approve workflows	تعذّرت الموافقة على سير العمل
+Could not cancel stack auto-merge	تعذّر إلغاء الدمج التلقائي للمجموعة
+Could not cancel the download	تعذّر إلغاء التنزيل
+Could not cancel the run	تعذّر إلغاء التشغيل
+Could not change the model. Try again.	تعذّر تغيير النموذج. حاول من جديد.
+Could not change transcription hardware	تعذّر تغيير معالج التفريغ
+Could not change when the model unloads	تعذّر تغيير وقت إخلاء النموذج
+Could not check T3 Connect.	تعذّر فحص NISH Connect.
+Could not check provider updates	تعذّر البحث عن تحديثات المزوّدين
+Could not configure ACP provider	تعذّر إعداد مزوّد ACP
+Could not confirm signal	تعذّر تأكيد الإشارة
+Could not connect environment	تعذّر وصل الجهاز
+Could not connect the T3 Connect environment.	تعذّر وصل جهاز NISH Connect.
+Could not convert this to a draft	تعذّر تحويله إلى مسودة
+Could not copy	تعذّر النسخ
+Could not copy MCP URL	تعذّر نسخ رابط MCP
+Could not copy checkout command	تعذّر نسخ أمر السحب
+Could not copy diagnostics	تعذّر نسخ التشخيص
+Could not copy hosted app link	تعذّر نسخ رابط التطبيق
+Could not copy pairing URL	تعذّر نسخ رابط الاقتران
+Could not copy pairing code	تعذّر نسخ رمز الاقتران
+Could not copy trace ID	تعذّر نسخ رقم التتبع
+Could not create pairing URL	تعذّر إنشاء رابط الاقتران
+Could not create the environment request authorization proof.	تعذّر إنشاء إثبات التفويض للجهاز.
+Could not create the project	تعذّر إنشاء المشروع
+Could not create the theme.	تعذّر إنشاء السمة.
+Could not delete ACP session	تعذّر حذف جلسة ACP
+Could not delete the model	تعذّر حذف النموذج
+Could not delete this branch	تعذّر حذف الفرع
+Could not deregister server	تعذّر إلغاء تسجيل الخادم
+Could not deregister the server.	تعذّر إلغاء تسجيل الخادم.
+Could not disable ACP provider	تعذّر إيقاف مزوّد ACP
+Could not disable auto-merge	تعذّر إيقاف الدمج التلقائي
+Could not display the device stream. Reconnect to try again.	تعذّر عرض بث الجهاز. أعد الاتصال وحاول.
+Could not download the model	تعذّر تنزيل النموذج
+Could not download the model. Check the environment’s connection and disk space.	تعذّر تنزيل النموذج. تحقق من اتصال الجهاز ومساحته.
+Could not enable auto-merge	تعذّر تشغيل الدمج التلقائي
+Could not finish sign-in on this computer. Try again.	تعذّر إكمال الدخول على هذا الجهاز. حاول من جديد.
+Could not forget the link	تعذّر نسيان الربط
+Could not get a pairing code there	تعذّر الحصول على رمز اقتران من هناك
+Could not link	تعذّر الربط
+Could not link the environment	تعذّر ربط الجهاز
+Could not link the pull request.	تعذّر ربط طلب الدمج.
+Could not link: the other environment refused	تعذّر الربط: رفض الجهاز الآخر
+Could not list ACP providers	تعذّر عرض مزوّدي ACP
+Could not load archived threads	تعذّر تحميل المحادثات المؤرشفة
+Could not load linked environments	تعذّر تحميل الأجهزة المرتبطة
+Could not load saved model preferences. Try again.	تعذّر تحميل تفضيلات النموذج. حاول من جديد.
+Could not load scheduled tasks	تعذّر تحميل المهام المجدولة
+Could not load speech models. Check the selected environment and provider configuration.	تعذّر تحميل نماذج الصوت. راجع الجهاز المحدد وإعداد المزوّد.
+Could not load the Office viewer. Close the file and try again.	تعذّر تحميل عارض Office. أغلق الملف وحاول من جديد.
+Could not load the file viewer. Close it and try again.	تعذّر تحميل عارض الملفات. أغلقه وحاول من جديد.
+Could not load the image decoder.	تعذّر تحميل عارض الصور.
+Could not load the last run.	تعذّر تحميل آخر تشغيل.
+Could not load this file.	تعذّر تحميل الملف.
+Could not load this item.	تعذّر تحميل هذا العنصر.
+Could not load transcription models	تعذّر تحميل نماذج التفريغ
+Could not log out of ACP agent	تعذّر تسجيل الخروج من وكيل ACP
+Could not mark this ready for review	تعذّر جعله جاهزًا للمراجعة
+Could not open System Settings	تعذّر فتح إعدادات النظام
+Could not open a thread for the checkout	تعذّر فتح محادثة للنسخة
+Could not open image picker	تعذّر فتح اختيار الصور
+Could not open the setup terminal.	تعذّر فتح طرفية الإعداد.
+Could not open this address	تعذّر فتح هذا العنوان
+Could not play this recording. Try recording again.	تعذّر تشغيل التسجيل. سجّل من جديد.
+Could not reach the environment.	تعذّر الوصول إلى الجهاز.
+Could not reach the server	تعذّر الوصول إلى الخادم
+Could not reach the server.	تعذّر الوصول إلى الخادم.
+Could not read Codex setup status. Reconnect and try again.	تعذّرت قراءة حالة إعداد Codex. أعد الاتصال وحاول.
+Could not read T3 Connect link state.	تعذّرت قراءة حالة NISH Connect.
+Could not read environment cloud link state.	تعذّرت قراءة حالة ربط الجهاز بالسحابة.
+Could not read file	تعذّرت قراءة الملف
+Could not read limits.	تعذّرت قراءة الحدود.
+Could not read runtime path	تعذّرت قراءة مسار التشغيل
+Could not read that file. Paste the JSON below instead.	تعذّرت قراءة الملف. الصق JSON أدناه بدلًا منه.
+Could not read the Office viewer response.	تعذّرت قراءة رد عارض Office.
+Could not read the workflow files	تعذّرت قراءة ملفات سير العمل
+Could not receive the device stream. Reconnect to try again.	تعذّر استقبال بث الجهاز. أعد الاتصال وحاول.
+Could not record microphone audio. Try again.	تعذّر تسجيل الصوت. حاول من جديد.
+Could not refresh this issue	تعذّر تحديث هذه المهمة
+Could not reject machine	تعذّر رفض الجهاز
+Could not restart resource monitor	تعذّرت إعادة تشغيل مراقب الموارد
+Could not revoke the device	تعذّر إلغاء الجهاز
+Could not rotate webhook URL	تعذّر تغيير رابط الويب هوك
+Could not save	تعذّر الحفظ
+Could not save pull request routing permission	تعذّر حفظ إذن توجيه طلبات الدمج
+Could not save scheduled task	تعذّر حفظ المهمة المجدولة
+Could not save the description	تعذّر حفظ الوصف
+Could not save the theme.	تعذّر حفظ السمة.
+Could not save usage access	تعذّر حفظ إذن الاستخدام
+Could not search this PDF.	تعذّر البحث في ملف PDF.
+Could not select the model	تعذّر اختيار النموذج
+Could not send feedback to OpenAI	تعذّر إرسال الملاحظة إلى OpenAI
+Could not send the files to the page	تعذّر إرسال الملفات إلى الصفحة
+Could not sign in.	تعذّر تسجيل الدخول.
+Could not sign in. Try again.	تعذّر تسجيل الدخول. حاول من جديد.
+Could not start triage	تعذّر بدء الفرز
+Could not start voice recording.	تعذّر بدء التسجيل الصوتي.
+Could not transcribe this recording.	تعذّر تفريغ هذا التسجيل.
+Could not turn off auto-merge	تعذّر إيقاف الدمج التلقائي
+Could not turn on auto-merge	تعذّر تشغيل الدمج التلقائي
+Could not unlink the environment from cloud.	تعذّر فك ربط الجهاز بالسحابة.
+Could not unload the model	تعذّر إخلاء النموذج
+Could not update environment cloud preferences.	تعذّر تحديث تفضيلات السحابة.
+Could not update scheduled task	تعذّر تحديث المهمة المجدولة
+Could not update this branch	تعذّر تحديث الفرع
+Could not use a model from that path	تعذّر استخدام نموذج من هذا المسار
+Couldn't check stack membership	تعذّر فحص المجموعة
+Couldn't finish this step. Try again or check Advanced for help.	لم تكتمل هذه الخطوة. حاول من جديد أو راجع المتقدم.
+Couldn't load the changes	تعذّر تحميل التغييرات
+Couldn't load this diff.	تعذّر تحميل التغييرات.
+Couldn't save your shortcut. Review the changes and try again.	تعذّر حفظ الاختصار. راجع التغييرات وحاول من جديد.
+Couldn't search the host	تعذّر البحث في المضيف
+Couldn't search thread messages.	تعذّر البحث في الرسائل.
+Couldn't search users on the host	تعذّر البحث عن المستخدمين
+Couldn’t remove theme	تعذّر حذف السمة
+Couldn’t save theme selection	تعذّر حفظ السمة المختارة
+Count	العدد
+Create & Add	أنشئ وأضف
+Create & Clone	أنشئ واستنسخ
+Create a link on a machine: Settings → Sharing & access → Authorized clients → Create link, then paste its code here.	أنشئ رابطًا على الجهاز: الإعدادات ← المشاركة والوصول ← الأجهزة المصرّح لها ← أنشئ رابطًا، ثم الصق رمزه هنا.
+Create a new link to share from this client.	أنشئ رابطًا جديدًا للمشاركة من هنا.
+Create it as a plugin, then install it.	أنشئه كإضافة ثم ثبّته.
+Create one	أنشئ واحدًا
+Create private repository	أنشئ مستودعًا خاصًا
+Created for these cookies	أُنشئ لهذه الكوكيز
+Creating…	جارٍ الإنشاء…
+Credential rejected	رُفضت بيانات الدخول
+Current worktree	نسخة العمل الحالية
+Custom cleanup instructions	تعليمات تنظيف مخصصة
+Custom frontend	واجهة مخصصة
+Custom option	خيار مخصص
+Custom search URL	رابط بحث مخصص
+Custom snooze	تأجيل مخصص
+Daily cost by provider	التكلفة اليومية لكل مزوّد
+Daily processed tokens by provider	التوكنز اليومية لكل مزوّد
+Date	التاريخ
+Date and time	التاريخ والوقت
+Days to run	أيام التشغيل
+Decrease	تقليل
+Decrease active host power interval	قلّل المدة عند تشغيل الجهاز
+Decrease duration	قلّل المدة
+Decrease idle host power interval	قلّل المدة عند خمول الجهاز
+Decrease provider health interval	قلّل مدة فحص المزوّد
+Default branch	الفرع الرئيسي
+Default choice	الخيار الافتراضي
+Default distro	التوزيعة الافتراضية
+Default model	النموذج الافتراضي
+Default viewport height	ارتفاع العرض الافتراضي
+Default viewport width	عرض الصفحة الافتراضي
+Default voice	الصوت الافتراضي
+Defines no workflows	لا يعرّف سير عمل
+Delete branch	احذف الفرع
+Delete comment	احذف التعليق
+Delete inactive rotated log files after this many days. Current logs are kept.	تُحذف السجلات القديمة بعد هذا العدد من الأيام. السجلات الحالية تبقى.
+Delete settled worktrees	احذف نسخ العمل المنتهية
+Delete the word timing model	احذف نموذج توقيت الكلمات
+Delete thread "this thread"?	تحذف هذه المحادثة؟
+Delete unchanged worktrees	احذف نسخ العمل التي لم تتغير
+Delete view	احذف العرض
+Deleted, but what runs has not caught up yet.	حُذف، لكن العمل الجاري لم يلحق بعد.
+Deletes untracked and ignored files, including .env.	يحذف الملفات غير المتابعة والمتجاهَلة، ومنها .env.
+Delete…	حذف…
+Deleting branch...	جارٍ حذف الفرع…
+Deleting the thread also deletes this task.	حذف المحادثة يحذف هذه المهمة أيضًا.
+Deleting…	جارٍ الحذف…
+Denying…	جارٍ الرفض…
+Deregister	ألغِ التسجيل
+Deregister server	ألغِ تسجيل الخادم
+Deregistering…	جارٍ إلغاء التسجيل…
+Destination	الوجهة
+Destination thread	المحادثة الوجهة
+Detached HEAD: check out a branch before pushing.	لست على فرع. اختر فرعًا قبل الرفع.
+Detached HEAD: checkout a branch before pushing.	لست على فرع. اختر فرعًا قبل الرفع.
+Device host not removed everywhere	لم يُحذف مضيف الأجهزة من كل مكان
+Device host not saved	لم يُحفظ مضيف الأجهزة
+Device host not saved everywhere	لم يُحفظ مضيف الأجهزة في كل مكان
+Device hub is ready.	مركز الأجهزة جاهز.
+Device settings not saved on all environments	لم تُحفظ إعدادات الأجهزة في كل مكان
+Device stream connection failed. Reconnecting…	انقطع بث الجهاز. جارٍ إعادة الاتصال…
+Device stream found no network candidates yet. Retrying…	لم يجد بث الجهاز شبكة بعد. جارٍ المحاولة…
+Device stream returned an invalid answer. Retrying…	وصل رد غير صحيح من البث. جارٍ المحاولة…
+Device stream stalled. Reconnecting…	توقف البث. جارٍ إعادة الاتصال…
+Device stream stopped receiving video. Reconnecting…	توقف وصول الفيديو. جارٍ إعادة الاتصال…
+Device tab name	اسم تبويب الجهاز
+Devices at once	عدد الأجهزة معًا
+Dialog response	رد النافذة
+Dictation shortcut mode	وضع اختصار الإملاء
+Diff file contents are unavailable for this selection.	محتوى الملفات غير متاح لهذا التحديد.
+Diff options	خيارات التغييرات
+Diff too large to display.	التغييرات أكبر من أن تُعرض.
+Diff: Toggle	التغييرات: إظهار أو إخفاء
+Different actions across checkouts	إجراءات مختلفة بين النسخ
+Directories	المجلدات
+Disable	إيقاف
+Disable auto-merge	أوقف الدمج التلقائي
+Disable diff line wrapping	أوقف التفاف أسطر التغييرات
+Disable extension	أوقف الإضافة
+Disable line wrapping	أوقف التفاف الأسطر
+Disable network access?	توقف الوصول عبر الشبكة؟
+Discard changes	تجاهل التغييرات
+Discard draft	تجاهل المسودة
+Discard pending changes	تجاهل التغييرات المعلقة
+Discard pending line comments	تجاهل تعليقات الأسطر المعلقة
+Discard recording	تجاهل التسجيل
+Disconnected locally, but T3 Connect did not confirm it removed this environment	انفصل هنا، لكن NISH Connect لم يؤكد إزالة هذا الجهاز
+Disk	القرص
+Dismiss device error	أخفِ خطأ الجهاز
+Dismiss from thread	أخفِه من المحادثة
+Dismiss notice	أخفِ التنبيه
+Dismiss notification	أخفِ الإشعار
+Dismiss provider update notice	أخفِ تنبيه تحديث المزوّد
+Don't show this again	لا تظهر هذا مرة أخرى
+Downloaded once to the selected environment, which reads replies without the text leaving it.	يُنزّل مرة واحدة على الجهاز المحدد، وتُقرأ الردود دون أن يخرج النص منه.
+Downloading update	جارٍ تنزيل التحديث
+Drag a plus onto a machine to link them.	اسحب علامة الزائد إلى جهاز لربطهما.
+Drag to resize sidebar	اسحب لتغيير حجم القائمة
+Draw	رسم
+Drop T3 Code or VS Code .json files	أفلت ملفات .json من NISH أو VS Code
+Drop an item here to hide it.	أفلت عنصرًا هنا لإخفائه.
+Drop files on a thread to attach them.	أفلت الملفات على محادثة لإرفاقها.
+Drop folders to add projects	أفلت مجلدات لإضافة مشاريع
+Drop on a machine to link	أفلته على جهاز لربطه
+Drop “um” and “uh” from transcripts.	احذف «اه» و«امم» من النص.
+Duplicate	تكرار
+Duplicate of an option above	مكرر لخيار أعلاه
+Duplicate request key	مفتاح الطلب المكرر
+Duplicate request key must contain a valid request placeholder.	يجب أن يحتوي المفتاح على متغير صحيح من الطلب.
+Duplicate theme	كرّر السمة
+Each account has its own Codex instance and sign-in. Choose the other account on the sign-in page.	لكل حساب نسخة Codex ودخول خاص. اختر الحساب الآخر في صفحة الدخول.
+Each gets its own worktree on the thread's branch	لكل واحد نسخة عمل على فرع المحادثة
+Each line from here is a saved route to an environment.	كل خط من هنا طريق محفوظ إلى جهاز.
+Each repository starts from its own default branch	يبدأ كل مستودع من فرعه الرئيسي
+Each repository's default branch	الفرع الرئيسي لكل مستودع
+Each run continues this conversation, in its workspace and with its current model.	يكمل كل تشغيل هذه المحادثة بمساحتها ونموذجها الحالي.
+Each run starts a fresh session in this thread, without earlier runs' context.	يبدأ كل تشغيل جلسة جديدة هنا دون سياق ما سبق.
+Each run starts a new thread with the workspace and model below.	يبدأ كل تشغيل محادثة جديدة بالمساحة والنموذج أدناه.
+Earlier work	العمل السابق
+Edit description	عدّل الوصف
+Edit task	عدّل المهمة
+Edit theme	عدّل السمة
+Edit when clause for new keybinding	عدّل شرط الاختصار الجديد
+Edited tracked files	عُدّلت ملفات متابَعة
+Editor opening is unavailable.	فتح المحرر غير متاح.
+Empty content.	لا محتوى.
+Enable	تشغيل
+Enable T3 Connect	شغّل NISH Connect
+Enable a provider in Settings	شغّل مزوّدًا من الإعدادات
+Enable a provider in Settings to send a message	شغّل مزوّدًا من الإعدادات لإرسال رسالة
+Enable auto-merge	شغّل الدمج التلقائي
+Enable device hub	شغّل مركز الأجهزة
+Enable diff line wrapping	شغّل التفاف أسطر التغييرات
+Enable extension	شغّل الإضافة
+Enable line wrapping	شغّل التفاف الأسطر
+Enable network access	شغّل الوصول عبر الشبكة
+Enable network access?	تشغّل الوصول عبر الشبكة؟
+Enable the device hub	شغّل مركز الأجهزة
+Enabling...	جارٍ التشغيل…
+Encoding	الترميز
+Ended early	انتهى مبكرًا
+Endpoint the pairing QR code and URL use	العنوان الذي يستخدمه رمز QR ورابط الاقتران
+Enter API key	أدخل مفتاح API
+Enter Git clone URL	أدخل رابط Git
+Enter a Git clone URL and press Enter to continue.	أدخل رابط Git واضغط Enter للمتابعة.
+Enter a backend host.	أدخل عنوان الخادم.
+Enter a model ID.	أدخل رقم النموذج.
+Enter a port from 1 to 65535.	أدخل منفذًا من 1 إلى 65535.
+Enter a positive duration.	أدخل مدة أكبر من صفر.
+Enter a repository path and press Enter to look it up.	أدخل مسار المستودع واضغط Enter للبحث عنه.
+Enter an API key, not a URL or secret reference.	أدخل مفتاح API، لا رابطًا ولا مرجع سر.
+Enter an HTTP or HTTPS endpoint, or leave empty to disable export.	أدخل رابط HTTP أو HTTPS، أو اتركه فارغًا لإيقاف التصدير.
+Enter an http or https URL containing %s. Searches use DuckDuckGo until then.	أدخل رابطًا فيه %s. حتى ذلك الحين يُستخدم DuckDuckGo.
+Enter an http or https URL.	أدخل رابط http أو https.
+Enter an interval of at least one minute.	أدخل مدة لا تقل عن دقيقة.
+Enter its address and a pairing code from it instead.	أدخل عنوانه ورمز اقتران منه بدلًا من ذلك.
+Enter path (e.g. ~/projects/my-app)	أدخل المسار (مثل ~/projects/my-app)
+Enter project path (e.g. ~/projects/my-app)	أدخل مسار المشروع (مثل ~/projects/my-app)
+Enter the path of the checkout to run in.	أدخل مسار النسخة التي يعمل فيها.
+Enter the signature header and secret.	أدخل ترويسة التوقيع والسر.
+Environment connected	اتصل الجهاز
+Environment icon	أيقونة الجهاز
+Environment scope	نطاق الجهاز
+Environments registered to your account. Connections on this device are managed in Settings.	الأجهزة المسجلة في حسابك. اتصالات هذا الجهاز تُدار من الإعدادات.
+Erase	مسح
+Error occurred	حدث خطأ
+Even pace	معدل متوازن
+Every interval	كل مدة
+Every layer being merged must be open and ready for review.	كل طبقة تُدمج يجب أن تكون مفتوحة وجاهزة للمراجعة.
+Every project is hidden	كل المشاريع مخفية
+Excluded	مستثنى
+Existing profile	ملف موجود
+Expand all files	افتح كل الملفات
+Expand all folders	افتح كل المجلدات
+Expand composer	كبّر الكتابة
+Expand diff	افتح التغييرات
+Expired. Link it again with a new pairing code.	انتهت صلاحيته. اربطه من جديد برمز جديد.
+Expires in a moment	ينتهي بعد لحظة
+External power	طاقة خارجية
+Failed to copy MCP URL to the clipboard.	تعذّر نسخ رابط MCP.
+Failed to copy connection diagnostics to the clipboard.	تعذّر نسخ تشخيص الاتصال.
+Failed to copy file path	تعذّر نسخ مسار الملف
+Failed to copy relaunch command to the clipboard.	تعذّر نسخ أمر إعادة التشغيل.
+Failed to copy the sign-in code to the clipboard.	تعذّر نسخ رمز الدخول.
+Failed to copy trace ID to the clipboard.	تعذّر نسخ رقم التتبع.
+Failed to copy update command to the clipboard.	تعذّر نسخ أمر التحديث.
+Failed to create pairing URL.	تعذّر إنشاء رابط الاقتران.
+Failed to parse patch. Showing raw patch.	تعذّرت قراءة التغييرات. تظهر كنص خام.
+Failed to remove folder	تعذّرت إزالة المجلد
+Failed to unarchive thread	تعذّر إلغاء أرشفة المحادثة
+Failed to undo settle	تعذّر التراجع عن الإنهاء
+Failed to undo unpin	تعذّر التراجع عن إلغاء التثبيت
+Failures	الإخفاقات
+Faster	أسرع
+Fastest	الأسرع
+Favorites not saved	لم تُحفظ المفضلة
+File name	اسم الملف
+File path	مسار الملف
+File path copied	نُسخ مسار الملف
+File ready to copy. Press Copy again.	الملف جاهز. اضغط نسخ مرة أخرى.
+File search	بحث في الملفات
+Files in this stop	الملفات في هذا الإيقاف
+Files to attach	ملفات للإرفاق
+Fill panel	املأ اللوحة
+Fill usage limit bars from 0% to 100% used instead of draining the remaining allowance.	املأ أشرطة الاستخدام من 0% إلى 100% بدل إنقاص المتبقي.
+Filter by tracker	صفِّ حسب مصدر المهام
+Filter colors	صفِّ الألوان
+Filter comments	صفِّ التعليقات
+Filter repositories	صفِّ المستودعات
+Filtered	مصفّى
+Find a machine	ابحث عن جهاز
+Find a machine on the map	ابحث عن جهاز على الخريطة
+Find in PDF	ابحث في PDF
+Find in current thread	ابحث في هذه المحادثة
+Find in file	ابحث في الملف
+Find in terminal	ابحث في الطرفية
+Find my projects	ابحث عن مشاريعي
+Find on page	ابحث في الصفحة
+Find on page in browser	ابحث في صفحة المتصفح
+Find on page isn't available for this page	البحث غير متاح في هذه الصفحة
+Finding devices…	جارٍ البحث عن أجهزة…
+Finding ignored files…	جارٍ البحث عن الملفات المتجاهَلة…
+Finish later	أكمل لاحقًا
+Finished	انتهى
+Finishing sign-in...	جارٍ إكمال الدخول…
+First time? Turn on device code sign-in in ChatGPT security settings.	أول مرة؟ شغّل الدخول برمز الجهاز من إعدادات الأمان في ChatGPT.
+Fit each thread	لائم كل محادثة
+Fit image	لائم الصورة
+Fit the map to view	أظهر الخريطة كاملة
+Fix punctuation, numbers, lists, and spoken corrections.	صحّح علامات الترقيم والأرقام والقوائم والتصحيحات المنطوقة.
+Fix the expression above to continue editing visually.	أصلح التعبير أعلاه لتكمل التحرير المرئي.
+Flat	مسطح
+Floating device preview	معاينة جهاز عائمة
+Focus Next Workspace Area	انتقل إلى المنطقة التالية
+Focus Previous Workspace Area	انتقل إلى المنطقة السابقة
+Fold working and monitoring threads into a Working section. They return to the top of the inbox when they need you. The boring sidebar in Labs has no Working section.	اجمع المحادثات العاملة والمراقَبة في قسم «يعمل». تعود إلى الأعلى عندما تحتاجك.
+Folder on the other machine	المجلد على الجهاز الآخر
+Folder where new worktrees are created, on any drive, such as D:\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the T3 home folder.	المجلد الذي تُنشأ فيه نسخ العمل الجديدة. النسخ الحالية تبقى مكانها. اتركه فارغًا لاستخدام مجلد NISH.
+Follow the system appearance	اتبع مظهر النظام
+Follows each spoken word exactly and starts reading right at the word you pick. Without it, the highlight is estimated. The model is for non-commercial use only.	يتابع كل كلمة بدقة ويبدأ القراءة من الكلمة التي تختارها. بدونه يكون التظليل تقديريًا. النموذج للاستخدام غير التجاري فقط.
+Follows the text generation model	يتبع نموذج النصوص
+Font preview	معاينة الخط
+For 1 hour	لمدة ساعة
+For dark mode	للوضع الداكن
+For example, t3 or t3/ produces t3/add-search. Leave empty for no prefix.	مثال: ‎t3/‎ ينتج ‎t3/add-search‎. اتركه فارغًا لعدم إضافة بادئة.
+For light mode	للوضع الفاتح
+Forward a port	صِل منفذًا
+Forwarded	متصل
+Forwarded live. Requests fail while this environment is offline. 	يُمرّر مباشرة. تفشل الطلبات والجهاز غير متصل. 
+From the thread's project	من مشروع المحادثة
+Full access skips approvals, but an ask rule in the agent's own settings matches this action, so it still asks. Remove or narrow that rule to stop these prompts.	الصلاحية الكاملة تتخطى الموافقات، لكن قاعدة في إعدادات الوكيل تطلب السؤال هنا. احذفها أو ضيّقها لإيقاف هذه الأسئلة.
+Gate script	سكربت البوابة
+Get code	احصل على رمز
+Get more tunnels	احصل على مسارات أكثر
+Getting code…	جارٍ الحصول على رمز…
+Getting the sign-in page ready…	جارٍ تجهيز صفحة الدخول…
+Git action in progress.	إجراء Git جارٍ.
+Git action options	خيارات إجراء Git
+Git fetch interval	مدة تحديث Git
+Git initialization failed	لم ينجح تهيئة Git
+Git status is unavailable.	حالة Git غير متاحة.
