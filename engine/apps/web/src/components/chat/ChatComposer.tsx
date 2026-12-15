@@ -2,7 +2,7 @@ import { copySnapshot } from "./copySnapshot";
 import { NishPlusButton, openAttachSource } from "../nish/PlusSheet";
 import { NishPlanToggle } from "../nish/ChatPlanToggle";
 import { isArabic } from "../nish/text";
-import { hasPhoneMic, NishMicButton } from "../nish/MicButton";
+import { hasPhoneMic, NishMicButton, phoneMicKey } from "../nish/MicButton";
 import { useNishDictationCleanup } from "../nish/useDictationCleanup";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
@@ -2471,9 +2471,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     ) : null;
   // Keep this owner outside the stop/send/resume variants. The first partial makes the
   // draft sendable. Swapping the primary action must not dispose the recording.
+  // Namespace the key so it never collides with the sibling ComposerFooterPrimaryActions
+  // (`${environmentId}:${activeThreadId}` === `dictationOwnerKey` on every active thread).
   const phoneMic = !speechControls && hasPhoneMic() ? (
     <NishMicButton
-      key={dictationOwnerKey}
+      key={phoneMicKey(dictationOwnerKey)}
       disabled={dictationDisabled}
       readDraft={() => readComposerSnapshot().value}
       writeDraft={setDraftText}
@@ -4984,6 +4986,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             />
 
             {isComposerCollapsedMobile &&
+            !phoneRecording &&
             speechInput.state.phase === "idle" &&
             // A model download reports in this footer, and its failure opens the setup dialog from it.
             speechDownload === null &&

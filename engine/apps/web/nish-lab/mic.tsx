@@ -40,13 +40,16 @@ document.documentElement.lang = navigator.language;
 document.documentElement.dir = navigator.language.startsWith("ar") ? "rtl" : "ltr";
 if (params.get("theme") === "light") document.documentElement.classList.remove("dark");
 
-const { NishMicButton } = await import("../src/components/nish/MicButton");
+const { NishMicButton, phoneMicKey } = await import("../src/components/nish/MicButton");
 
 function Lab() {
   const [draft, setDraft] = useState("");
   const [on, setOn] = useState(true);
+  const [running, setRunning] = useState(params.get("running") === "1");
   const field = useRef<HTMLTextAreaElement>(null);
   const ar = document.documentElement.dir === "rtl";
+  const threadKey = "env-local:thread-active";
+  Object.assign(window, { setRunning });
   return (
     <div
       dir={document.documentElement.dir}
@@ -77,6 +80,7 @@ function Lab() {
               <div data-chat-composer-footer="" className="flex">
                 <div data-chat-composer-actions="" className="flex items-center">
                   <NishMicButton
+                    key={phoneMicKey(threadKey)}
                     disabled={false}
                     readDraft={() => field.current?.value ?? draft}
                     writeDraft={(text) => {
@@ -96,8 +100,21 @@ function Lab() {
                         ),
                     }}
                   />
-                  {draft ? (
-                    <div key="send">
+                  {running && !draft ? (
+                    <button
+                      key={threadKey}
+                      type="button"
+                      data-nish-stop=""
+                      className="grid place-items-center"
+                      aria-label={ar ? "إيقاف الرد" : "Stop generation"}
+                      onClick={() => setRunning(false)}
+                    >
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                        <rect x="2" y="2" width="8" height="8" rx="1.5" />
+                      </svg>
+                    </button>
+                  ) : draft ? (
+                    <div key={threadKey}>
                       <button
                         type="submit"
                         data-nish-send=""
@@ -109,6 +126,7 @@ function Lab() {
                     </div>
                   ) : (
                     <button
+                      key={threadKey}
                       type="submit"
                       className="grid place-items-center"
                       data-nish-send=""

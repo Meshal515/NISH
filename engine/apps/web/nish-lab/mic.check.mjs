@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 const [url, shots] = process.argv.slice(2);
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM,
-  args: ["--disable-gpu", "--disable-dev-shm-usage", "--renderer-process-limit=1"],
+  args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "--renderer-process-limit=1"],
 });
 try {
   for (const [locale, width, theme] of [
@@ -22,6 +22,9 @@ try {
     });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
     page.setDefaultTimeout(12000);
     await page.goto(url + "?theme=" + theme + "&polish=350");
     const field = page.locator("textarea");
@@ -41,6 +44,19 @@ try {
     const sentence = ar
       ? "أول كلمة وبعدها أكمل فكرتي حتى لو سكتّ شوي"
       : "First word, then I pause and continue dictating.";
+    // Regression guard: repeated state flips between running/idle/typing must keep exactly one mic button
+    // and never squeeze the composer input beside a sibling keyed by the same thread id.
+    for (let i = 0; i < 6; i++) {
+      await page.evaluate((on) => window.setRunning(on), i % 2 === 0);
+    }
+    assert.equal(await page.locator("[data-nish-mic]").count(), 1);
+    const bodyBox = await page.locator("[data-chat-composer-body]").boundingBox();
+    assert.ok(bodyBox.width >= width - 210, `composer body squeezed: ${bodyBox.width}`);
+    if (shots && width === 390) {
+      await page.evaluate(() => window.setRunning(true));
+      await page.screenshot({ path: shots + "/composer-running-" + locale + "-" + width + ".png" });
+    }
+    await page.evaluate(() => window.setRunning(false));
     await start();
     await say(word);
     await page.waitForTimeout(1120);

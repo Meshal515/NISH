@@ -21,6 +21,9 @@ const bridge = (): MicBridge | null => {
 
 export const hasPhoneMic = () => bridge() !== null;
 
+/** Distinct sibling key for NishMicButton beside ComposerFooterPrimaryActions (`${envId}:${threadId}`). */
+export const phoneMicKey = (ownerKey: string) => `phone-mic:${ownerKey}`;
+
 /** T3's transcript cleanup, as `useNishDictationCleanup` offers it to this draft. */
 export interface DictationCleanup {
   readonly available: boolean;
