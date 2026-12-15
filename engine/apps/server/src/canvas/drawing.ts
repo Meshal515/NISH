@@ -141,5 +141,34 @@ export function applyDrawing(
       if (locked(e.source) || locked(e.target)) return blocked;
       changed.push(e.edgeId);
     }
+  // Ownership drawn from a draft to an agent is an assignment only. Never start a turn.
+  for (const n of nodes) {
+    if (n.type !== "task") continue;
+    const task = tasks.get(n.refId);
+    if (!task) return invalid;
+    const owners = edges.filter(
+      (e) =>
+        e.type === "ownership" && e.source === n.nodeId && byId.get(e.target)?.type === "agent",
+    );
+    if (owners.length > 1) return duplicate;
+    const oldOwner = state.edges.find(
+      (e) =>
+        e.type === "ownership" &&
+        e.source === n.nodeId &&
+        originals.get(e.target)?.type === "agent",
+    );
+    const next = owners[0] ? byId.get(owners[0].target)?.refId : null;
+    if (!oldOwner && !next) continue;
+    if (task.assigneeId === (next ?? null)) continue;
+    if (
+      task.state !== "Draft" ||
+      task.lease ||
+      task.pendingRecovery ||
+      (!oldOwner && task.assigneeId)
+    )
+      return blocked;
+    tasks.set(n.refId, { ...task, assigneeId: next ?? null });
+    changed.push(n.refId);
+  }
   return { ...state, nodes, edges, texts: input.texts, tasks: Array.from(tasks.values()) };
 }

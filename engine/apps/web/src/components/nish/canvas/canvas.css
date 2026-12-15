@@ -127,3 +127,42 @@
 .nc-selection {
   bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px);
 }
+.nc-lines {
+  overflow: visible;
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.nc-lines [data-edge] {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.nc-lines [data-edge]:hover {
+  stroke: color-mix(in srgb, currentColor 12%, transparent);
+}
+.nc-port {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  cursor: crosshair;
+  touch-action: none;
+}
+.nc-port::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 100%;
+  background: var(--background);
+  border: 2px solid var(--muted-foreground);
+}
+.nc-port:hover::after,
+.nc-port:active::after {
+  background: currentColor;
+  border-color: currentColor;
+}

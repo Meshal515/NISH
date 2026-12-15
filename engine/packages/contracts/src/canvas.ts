@@ -579,3 +579,38 @@ export class CanvasRequestError extends Schema.TaggedError<CanvasRequestError>()
   "CanvasRequestError",
   { reason: Id },
 ) {}
+
+// Collapse multiple cards pointing at one record before combining both sources of dependencies.
+export function hasExecutionCycle(
+  state: Pick<CanvasSnapshot, "tasks" | "nodes" | "edges">,
+): boolean {
+  const vertices = new Map(state.nodes.map((n) => [n.nodeId, JSON.stringify([n.type, n.refId])]));
+  const graph = new Map<string, string[]>();
+  function add(source: string, target: string) {
+    const outgoing = graph.get(source) ?? [];
+    outgoing.push(target);
+    graph.set(source, outgoing);
+  }
+  for (const t of state.tasks) {
+    for (const id of t.dependencies)
+      add(JSON.stringify(["task", t.taskId]), JSON.stringify(["task", id]));
+  }
+  for (const edge of state.edges) {
+    if (edge.type !== "dependency" && edge.type !== "delegation") continue;
+    const from = vertices.get(edge.source),
+      to = vertices.get(edge.target);
+    if (from && to) add(from, to);
+  }
+  const visiting = new Set<string>(),
+    done = new Set<string>();
+  function visit(id: string): boolean {
+    if (visiting.has(id)) return true;
+    if (done.has(id)) return false;
+    visiting.add(id);
+    if (graph.get(id)?.some(visit)) return true;
+    visiting.delete(id);
+    done.add(id);
+    return false;
+  }
+  return [...graph.keys()].some(visit);
+}

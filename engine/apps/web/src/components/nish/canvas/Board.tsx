@@ -31,6 +31,8 @@ import type {
   CanvasRequest,
   EnvironmentId,
 } from "@t3tools/contracts";
+import { hasExecutionCycle } from "@t3tools/contracts";
+import { Links, EdgePanel, infer, type Wire } from "./Links";
 import { SidebarInset } from "../../ui/sidebar";
 import { nishDir } from "../text";
 import { uid, tr, useCanvas } from "./client";
@@ -115,6 +117,10 @@ export function Board({
   const [multi, setMulti] = useState(false);
   const [menu, showMenu] = useState<Point | null>(null);
   const [editing, setEditing] = useState("");
+  const [wire, setWire] = useState<Wire | null>(null);
+  const [edgeId, pick] = useState("");
+  const [notice, notify] = useState("");
+  const edge = drawing.edges.find((e) => e.edgeId === edgeId);
   const [problem, setProblem] = useState(false);
   const [past, history] = useState<CanvasDrawing[]>([]);
   const [future, redo] = useState<CanvasDrawing[]>([]);
@@ -189,6 +195,25 @@ export function Board({
   }
   function apply(next: CanvasDrawing, track = true) {
     if (locked || failed.current) return;
+    if (hasExecutionCycle({ ...next, tasks: record.tasks })) {
+      notify(tr("اعتماد دائري. لم يُحفظ الربط.", "Circular dependency. Link skipped."));
+      return;
+    }
+    if (
+      next.edges.some((a, i) =>
+        next.edges.some(
+          (b, j) =>
+            i !== j &&
+            a.source === b.source &&
+            a.type === b.type &&
+            (a.target === b.target || a.type === "ownership"),
+        ),
+      )
+    ) {
+      notify(tr("الربط أو الإسناد موجود بالفعل", "Link or assignment already exists"));
+      return;
+    }
+    notify("");
     if (track) {
       const before = latest.current;
       history((h) => [...h.slice(-59), before]);
@@ -254,6 +279,21 @@ export function Board({
       focus([node], [node.nodeId]);
   }
   function remove() {
+    if (
+      group.some((n) =>
+        record.tasks.some(
+          (t) =>
+            (n.refId === t.taskId &&
+              (t.state !== "Draft" || t.assigneeId || t.dependencies.length)) ||
+            (t.assigneeId === n.refId && t.lease),
+        ),
+      )
+    ) {
+      notify(
+        tr("افصل الإسناد أو أنهِ العمل قبل الحذف", "Unassign or finish active work before removing"),
+      );
+      return;
+    }
     const keep = nodes.filter((n) => !selected.includes(n.nodeId));
     apply({
       ...drawing,
@@ -279,6 +319,9 @@ export function Board({
   }
   function down(e: Pointer<HTMLDivElement>) {
     const target = e.target as HTMLElement;
+    if (target.closest("[data-edge]")) return;
+    pick("");
+    notify("");
     if (e.button !== 0 || target.closest("button,input,textarea,select,a")) return;
     if (menu) {
       showMenu(null);
@@ -329,6 +372,10 @@ export function Board({
     };
   }
   function move(e: Pointer<HTMLDivElement>) {
+    if (wire) {
+      setWire({ ...wire, point: world(camera, local(e)) });
+      return;
+    }
     const d = drag.current;
     if (!d || !points.current.has(e.pointerId)) return;
     const p = local(e);
@@ -365,6 +412,20 @@ export function Board({
     );
   }
   function up(e: Pointer<HTMLDivElement>) {
+    if (wire) {
+      setWire(null);
+      if (e.type === "pointercancel") return;
+      const id = document
+        .elementFromPoint(e.clientX, e.clientY)
+        ?.closest<HTMLElement>("[data-node]")?.dataset.node;
+      const a = nodes.find((n) => n.nodeId === wire.source),
+        b = nodes.find((n) => n.nodeId === id);
+      if (!a || !b || a === b) return;
+      const link = { source: a.nodeId, target: b.nodeId, type: infer(a, b), edgeId: uid() };
+      apply({ ...drawing, edges: [...drawing.edges, link] });
+      pick(link.edgeId);
+      return;
+    }
     if (!points.current.delete(e.pointerId)) return;
     const d = drag.current;
     window.clearTimeout(d?.timer);
@@ -462,6 +523,7 @@ export function Board({
                 "translate(" + camera.x + "px," + camera.y + "px) scale(" + camera.zoom + ")",
             }}
           >
+            <Links nodes={preview ?? nodes} edges={drawing.edges} wire={wire} pick={pick} />
             {(preview ?? nodes).map((n) => {
               const content = texts.find((t) => t.refId === n.refId)?.content ?? "";
               const isTask = n.type === "task";
@@ -516,11 +578,54 @@ export function Board({
                     </div>
                   )}
                   {chosen && !locked && <span data-resize="" className="nc-resize" />}
+                  {!locked &&
+                    [-1, 1].map((side) => (
+                      <button
+                        type="button"
+                        key={side}
+                        data-port={side}
+                        className="nc-port"
+                        aria-label={tr("ربط", "Connect")}
+                        style={side === 1 ? { right: -16 } : { left: -16 }}
+                        onPointerDown={(e) => {
+                          e.stopPropagation();
+                          e.currentTarget.setPointerCapture(e.pointerId);
+                          setWire({ source: n.nodeId, point: world(camera, local(e)), side });
+                          pick("");
+                        }}
+                      />
+                    ))}
                 </article>
               );
             })}
           </div>
         </div>
+        {edge && !menu && (
+          <EdgePanel
+            locked={locked}
+            edge={{
+              ...edge,
+              ...(record.edges.find((e) => e.edgeId === edgeId)?.history
+                ? { history: record.edges.find((e) => e.edgeId === edgeId)!.history! }
+                : {}),
+            }}
+            close={() => pick("")}
+            edit={(value) => {
+              const rest = drawing.edges.filter((e) => e.edgeId !== edgeId);
+              apply({ ...drawing, edges: value ? [...rest, value] : rest });
+              if (!value) pick("");
+            }}
+          />
+        )}
+        {notice && (
+          <button
+            className="absolute start-3 top-3 z-20 rounded-xl border border-border bg-background p-3 text-sm"
+            type="button"
+            onClick={() => notify("")}
+          >
+            {notice}
+          </button>
+        )}
         {menu && (
           <div className="nc-popup absolute end-3 top-2">
             <button type="button" onClick={() => add("note")}>

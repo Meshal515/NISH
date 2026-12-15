@@ -965,3 +965,30 @@ it.effect(
       );
     }).pipe(Effect.provide(memory)),
 );
+it.effect("assigns a draft without execution and releases the assignment when unlinked", () =>
+  Effect.gen(function* () {
+    const { send, store } = yield* setup();
+    const nodes = (["agent", "task"] as const).map((type, i) => ({
+      type,
+      nodeId: type,
+      refId: i ? "draft" : "a",
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 120,
+    }));
+    const edge = { type: "ownership", edgeId: "link", source: "task", target: "agent" } as const;
+    const change = { type: "drawing", nodes, edges: [edge], texts: [] } as const;
+    yield* send(change);
+    const state = yield* store.restore(projectId);
+    const task = state?.tasks.find((t) => t.taskId === "draft");
+    assert.equal(task?.assigneeId, "a");
+    assert.equal(task?.state, "Draft");
+    assert.equal(task?.attempts.length, 0);
+    yield* send({ ...change, edges: [] });
+    assert.equal(
+      (yield* store.restore(projectId))?.tasks.find((t) => t.taskId === "draft")?.assigneeId,
+      null,
+    );
+  }).pipe(Effect.provide(memory)),
+);
