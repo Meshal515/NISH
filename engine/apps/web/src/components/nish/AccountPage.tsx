@@ -6,11 +6,12 @@ import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { useCurrentProvider } from "./data";
 import { NishIcon } from "./icons";
 import { NishHead, NishPage, NishRow, NishTitle, press } from "./Page";
+import { NishPhoneSettings } from "./PhoneSettings";
 import { collectWebSettings } from "./webSettings";
 import { isArabic } from "./text";
 import { shellText as t } from "./textShell";
 
-const native = () => (window as unknown as { NishNative?: { openHub?(): void; openBackup?(settings: string): void } }).NishNative;
+const native = () => (window as unknown as { NishNative?: { openBackup?(settings: string): void } }).NishNative;
 
 export function NishAccountPage() {
   const navigate = useNavigate();
@@ -56,17 +57,14 @@ export function NishAccountPage() {
       />
       <NishRow icon="usage" label={t.usage} onClick={go("/usage")} />
 
-      <NishHead>{t.phone}</NishHead>
-      {native()?.openHub ? (
-        <NishRow icon="auto" label={t.phoneControl} onClick={() => native()?.openHub?.()} />
-      ) : null}
-      {native()?.openBackup ? (
-        <NishRow
-          icon="archive"
-          label={t.backup}
-          onClick={() => native()?.openBackup?.(collectWebSettings())}
-        />
-      ) : null}
+      {/* Inside the Android app: the phone, what agents ask about first, and the engine. */}
+      <NishPhoneSettings
+        {...(native()?.openBackup
+          ? { backup: () => native()?.openBackup?.(collectWebSettings()) }
+          : {})}
+      />
+
+      <NishHead>{isArabic ? "الاتصال والأمان" : "Connections and safety"}</NishHead>
       <NishRow icon="globe" label={t.devices} onClick={go("/settings/connections")} />
       <NishRow icon="shield" label={t.security} onClick={go("/settings/access")} />
       <NishRow icon="plugins" label={t.extensions} onClick={go("/settings/tools")} />

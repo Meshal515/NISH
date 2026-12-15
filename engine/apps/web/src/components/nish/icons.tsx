@@ -42,6 +42,15 @@ const LINE = {
   issue: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 12h.01",
   flow: "M4 4h6v6H4zM14 14h6v6h-6zM7 10v4l3 3h4",
   lang: "M4 6h10M9 4v2c0 5-2 8-5 10M6 10c2 3 4 5 7 6M13 20l4-9 4 9M14.5 17h5",
+  phone: "M8 3h8l1 1v16l-1 1H8l-1-1V4zM11 18h2",
+  install: "M12 4v10M8 10l4 4 4-4M4 15v3l2 2h12l2-2v-3",
+  hidden: "M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M4 4l16 16",
+  battery: "M4 8h14l1 1v6l-1 1H4l-1-1V9zM21 11v2M7 11v2M10 11v2",
+  ask: "M4 7l3-3h10l3 3v6l-3 3H7l-3-3zM10 8.5a2 2 0 1 1 2.5 2c-.5.2-.5.5-.5 1M12 13.5h.01",
+  bell: "M6 16v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4",
+  pulse: "M3 12h4l2-5 4 10 2-5h6",
+  restart: "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5",
+  link: "M10 14l4-4M8 11l-3 3 5 5 3-3M16 13l3-3-5-5-3 3",
 } as const;
 
 const FILLED = {

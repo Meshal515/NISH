@@ -1,0 +1,4 @@
+@import "../src/index.css";
+@import "../../../nish/brand/nish.css";
+/* The lab builds from this folder; Tailwind must still see the app classes it shows. */
+@source "../src";

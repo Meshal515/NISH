@@ -5,7 +5,7 @@
     <string name="nish_engine_off">The engine is stopped</string>
     <string name="nish_stop">Stop</string>
     <string name="nish_retry">Try again</string>
-    <string name="nish_hub">NISH Hub</string>
+    <string name="nish_hub">Phone and engine</string>
     <string name="nish_step_linux">Downloading Linux</string>
     <string name="nish_step_copy">Unpacking NISH</string>
     <string name="nish_step_packages">Installing tools (a few minutes)</string>
@@ -47,6 +47,7 @@
     <string name="nish_port_taken">Another app is using NISH\'s port (3773). Close it, then try again.</string>
     <string name="nish_claude_later">Claude Code did not install. NISH will keep trying in the background.</string>
     <string name="nish_timeout">This took too long and was stopped.</string>
+    <string name="nish_ask_first">Ask first</string>
     <string name="nish_app_rules">What agents may do in each app</string>
     <string name="nish_button_rules">Buttons to always ask about</string>
     <string name="nish_notification_rules">Notification rules</string>

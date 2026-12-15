@@ -39,3 +39,9 @@ The lab under engine/apps/web/nish-lab mounts production React components with i
 - Connector store (`nish/quickConnect.tsx`, `nish/connectorCatalog.ts`): 62 hosted MCP servers, each probed with an MCP `initialize` on 2026-12-14 (OAuth discovery, open, or token). Search and categories. Skills tab has search.
 - Bottom nav: hides only while the keyboard is open, not merely while a field has focus (Android back closes the keyboard and keeps focus, which left the bar hidden).
 - Pending visual review of all of the above in the built web client, then the APK on the phone.
+
+### 2026-12-15
+
+- NISH Hub repeated Settings (accounts, update, version). Its own settings now live on the Account page (`nish/PhoneSettings.tsx`): phone switches, "Ask first" rules, engine health, restart (asks first), reconnect, Linux terminal, backup. They are read and changed through `NishNative.phoneState/phoneSet/phoneOpen/engineRestart/screenReconnect` (`NishPhone.java`); the page reads again on `nish-phone` (sent on resume and after each change).
+- The sidebar no longer offers "NISH Hub". The native screen (`NishHubActivity`, now titled "Phone and engine") only shows phone + engine, for when the engine is down (start screen); it still adds an account on `ADD`.
+- Lab page: `engine/apps/web/nish-lab/phone.html` (fake bridge; `?load=WARNING`, `?engine=off`, `?theme=light`).

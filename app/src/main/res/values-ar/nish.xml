@@ -5,7 +5,7 @@
     <string name="nish_engine_off">المحرك متوقف</string>
     <string name="nish_stop">إيقاف</string>
     <string name="nish_retry">أعد المحاولة</string>
-    <string name="nish_hub">NISH Hub</string>
+    <string name="nish_hub">الهاتف والمحرك</string>
     <string name="nish_step_linux">جارٍ تنزيل Linux</string>
     <string name="nish_step_copy">جارٍ فك ملفات NISH</string>
     <string name="nish_step_packages">جارٍ تثبيت الأدوات (يستغرق دقائق)</string>
@@ -40,13 +40,14 @@
     <string name="nish_engine">المحرك</string>
     <string name="nish_restart">إعادة تشغيل المحرك</string>
     <string name="nish_repair">إعادة ربط الشاشة</string>
-    <string name="nish_terminal">Terminal</string>
+    <string name="nish_terminal">الطرفية</string>
     <string name="nish_credits">يتضمن أكواداً من T3 Code (MIT) و Buddy (Apache-2.0).</string>
     <string name="nish_open_access">فتح إعدادات سهولة الاستخدام</string>
     <string name="nish_app_info">معلومات التطبيق</string>
     <string name="nish_port_taken">تطبيق آخر يشغل منفذ NISH (3773). أغلقه وأعد المحاولة.</string>
     <string name="nish_claude_later">لم يُثبَّت Claude Code. سيعيد NISH المحاولة تلقائياً.</string>
     <string name="nish_timeout">استغرقت العملية طويلاً فأُوقفت.</string>
+    <string name="nish_ask_first">ما يستأذن فيه الوكيل</string>
     <string name="nish_app_rules">ما يُسمح للوكيل في كل تطبيق</string>
     <string name="nish_button_rules">أزرار يسأل قبل ضغطها</string>
     <string name="nish_notification_rules">قواعد الإشعارات</string>

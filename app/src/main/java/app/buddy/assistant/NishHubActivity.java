@@ -3,16 +3,11 @@ package app.buddy.assistant;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
-import android.provider.Settings;
 import android.view.View;
 import android.view.WindowInsets;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -26,7 +21,7 @@ import java.util.Iterator;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Accounts, what the agents may do with the phone, and the engine. */
+/** What the agents may do with the phone, and the engine; also adds an account when asked (ADD). */
 public final class NishHubActivity extends Activity {
     private static final int CARD = 0xFF131210, LINE = 0x24FAF8F2;
     private LinearLayout page;
@@ -88,75 +83,49 @@ public final class NishHubActivity extends Activity {
         draw(); // switches can change in Android's settings and come back
     }
 
+    /**
+     * Seen while the engine is down (from the start screen): what the agents may do with the phone, and the
+     * engine. With the engine up, the same settings live on the Account page, beside accounts and updates.
+     */
     private void draw() {
         page.removeAllViews();
-        TextView title = text("NISH Hub", 24, NishActivity.IVORY);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView title = text(getString(R.string.nish_phone), 24, NishActivity.IVORY);
+        title.setTypeface(Ui.sans(this, 600));
         page.addView(title);
-        String newer = Updates.pending(this);
-        page.addView(button(newer.isEmpty() ? getString(R.string.update_action)
-                        : getString(R.string.update_action) + "  ❗ " + newer,
-                v -> Updates.showSheet(this)));
-
         boolean ready = Nish.installed(this);
-        section(R.string.nish_accounts);
-        if (!ready) {
-            page.addView(text(getString(R.string.nish_accounts_wait), 13, NishActivity.MUTED));
-        } else {
-            JSONObject all = Nish.accounts(this);
-            account("Claude", getString(R.string.nish_main_account), "claude auth login");
-            for (Iterator<String> ids = all.keys(); ids.hasNext(); ) {
-                String id = ids.next();
-                JSONObject a = all.optJSONObject(id);
-                if (a == null || "claudeAgent".equals(id) || !a.optBoolean("enabled", true)) continue;
-                String driver = a.optString("driver"), home = "/root/.nish/accounts/" + id;
-                String login = "claudeAgent".equals(driver) ? "CLAUDE_CONFIG_DIR=" + home + " claude auth login"
-                        : "codex".equals(driver) ? "CODEX_HOME=" + home + " codex login --device-auth"
-                        : "antigravity".equals(driver) ? "HOME=" + home + " /root/.local/bin/agy" : null;
-                if (login != null) account(a.optString("displayName", id), driver.replace("Agent", ""), login);
-            }
-            page.addView(button(getString(R.string.nish_add_account), v -> addAccount()));
-        }
 
-        section(R.string.nish_phone);
         row(getString(R.string.nish_control), getString(R.string.nish_control_hint), BuddyService.get() != null,
-                on -> accessibility());
+                on -> NishPhone.control(this));
         row(getString(R.string.nish_installs), getString(R.string.nish_installs_hint), Prefs.devMode(this), on -> {
-            Prefs.setDevMode(this, on);
+            NishPhone.set(this, "installs", on);
             draw();
         });
         row(getString(R.string.nish_hidden), getString(R.string.nish_hidden_hint),
                 Background.setUp(this) && Prefs.outsideBackground(this), on -> {
-                    if (on && !Background.setUp(this)) start(new Intent(this, BackgroundActivity.class));
-                    Prefs.setOutsideBackground(this, on);
+                    NishPhone.set(this, "hidden", on);
                     draw();
                 });
         row(getString(R.string.nish_shell), getString(R.string.nish_shell_hint),
                 Background.setUp(this) && Prefs.phoneShell(this), on -> {
-                    if (on && !Background.setUp(this)) start(new Intent(this, BackgroundActivity.class));
-                    Prefs.setPhoneShell(this, on);
+                    NishPhone.set(this, "shell", on);
                     draw();
                 });
         boolean unrestricted = getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
         row(getString(R.string.nish_battery), getString(R.string.nish_battery_hint), unrestricted,
-                on -> start(on ? new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        Uri.parse("package:" + getPackageName()))
-                        : new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)));
+                on -> NishPhone.set(this, "battery", on));
 
         // what an agent must ask about before it does it
-        page.addView(button(getString(R.string.nish_app_rules),
-                v -> start(new Intent(this, AppPermissionsActivity.class))));
-        page.addView(button(getString(R.string.nish_button_rules),
-                v -> start(new Intent(this, AppPermissionsActivity.class).putExtra("page", "rules"))));
-        page.addView(button(getString(R.string.nish_notification_rules),
-                v -> start(new Intent(this, RulesActivity.class))));
+        section(R.string.nish_ask_first);
+        link(getString(R.string.nish_app_rules), v -> NishPhone.open(this, "appRules"));
+        link(getString(R.string.nish_button_rules), v -> NishPhone.open(this, "buttonRules"));
+        link(getString(R.string.nish_notification_rules), v -> NishPhone.open(this, "notificationRules"));
 
         section(R.string.nish_engine);
-        page.addView(button(getString(R.string.nish_health_title) + "  ·  " + NishGovernor.get(this).level(),
-                v -> start(new Intent(this, NishHealthActivity.class))));
         page.addView(text(getString(NishEngineService.alive ? R.string.nish_engine_running : R.string.nish_engine_off),
                 13, NishActivity.MUTED));
-        page.addView(button(getString(R.string.nish_restart), v -> {
+        link(getString(R.string.nish_health_title) + "  ·  " + NishGovernor.get(this).level(),
+                v -> NishPhone.open(this, "health"));
+        link(getString(R.string.nish_restart), v -> {
             NishEngineService.stop(this);
             page.postDelayed(() -> {
                 NishSafety.release(this); // the user asked for it: an earlier stop no longer holds
@@ -165,70 +134,31 @@ public final class NishHubActivity extends Activity {
                 }
                 draw();
             }, 2500);
-        }));
-        page.addView(button(getString(R.string.nish_repair), v -> {
+        });
+        link(getString(R.string.nish_repair), v -> {
             Nish.prefs(this).edit().putBoolean("paired", false).apply();
             startActivity(new Intent(this, NishActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-        }));
-        page.addView(button(getString(R.string.nish_terminal), v -> start(new Intent(this, TerminalActivity.class))));
-        // the licences of what NISH is built from ask to be named where it is used
-        TextView about = text("NISH " + Updates.installed(this) + " · " + getString(R.string.nish_credits), 11, NishActivity.MUTED);
+        });
+        link(getString(R.string.nish_terminal), v -> NishPhone.open(this, "terminal"));
+        TextView about = text("NISH " + Updates.installed(this), 11, NishActivity.MUTED);
         about.setPadding(0, dp(28), 0, 0);
         page.addView(about);
     }
 
-    /** Android greys the switch out for apps installed from a file until "Allow restricted settings": say how. */
-    private void accessibility() {
-        Intent settings = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-        if (Build.VERSION.SDK_INT < 33 || BuddyService.get() != null) {
-            start(settings);
-            return;
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.nish_control)
-                .setMessage(R.string.onboarding_access_restricted_steps)
-                .setPositiveButton(R.string.nish_open_access, (d, w) -> start(settings))
-                .setNeutralButton(R.string.nish_app_info, (d, w) -> start(new Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))))
-                .setOnCancelListener(d -> draw())
-                .show();
-    }
-
-    private void account(String name, String kind, String login) {
-        LinearLayout card = card();
-        LinearLayout words = new LinearLayout(this);
-        words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(text(name, 15, NishActivity.IVORY));
-        words.addView(text(kind, 12, NishActivity.MUTED));
-        card.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
-        Button in = new Button(this, null, android.R.attr.borderlessButtonStyle);
-        in.setText(R.string.nish_sign_in);
-        in.setTextColor(NishActivity.IVORY);
-        in.setOnClickListener(v -> start(new Intent(this, TerminalActivity.class).putExtra("run", login)));
-        card.addView(in);
-        page.addView(card, spaced());
-    }
-
-    private void addAccount() {
-        String[] kinds = {"claude", "codex", "antigravity"};
-        String[] labels = {"Claude", "Codex", "Antigravity"};
-        int[] chosen = {0};
-        EditText name = new EditText(this);
-        name.setHint(R.string.nish_account_name);
-        name.setSingleLine(true);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.nish_add_account)
-                .setSingleChoiceItems(labels, 0, (d, which) -> chosen[0] = which)
-                .setView(name)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.nish_add, (d, w) -> {
-                    String kind = kinds[chosen[0]];
-                    String typed = name.getText().toString().trim();
-                    String display = typed.isEmpty() ? labels[chosen[0]] : typed;
-                    add(kind, kind + "-" + (System.currentTimeMillis() / 1000), display);
-                })
-                .show();
+    /** A line that leads somewhere: its label, and an arrow that points the way the language reads. */
+    private void link(String label, View.OnClickListener click) {
+        LinearLayout line = new LinearLayout(this);
+        line.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        line.setMinimumHeight(dp(52));
+        line.setPadding(dp(16), 0, dp(14), 0);
+        line.setBackground(box());
+        line.setClickable(true);
+        line.setOnClickListener(click);
+        line.addView(text(label, 15, NishActivity.IVORY), new LinearLayout.LayoutParams(0, -2, 1));
+        boolean rtl = getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        line.addView(text(rtl ? "‹" : "›", 20, NishActivity.MUTED));
+        page.addView(line, spaced());
     }
 
     private void add(String kind, String id, String display) {
@@ -291,17 +221,6 @@ public final class NishHubActivity extends Activity {
         page.addView(t);
     }
 
-    private Button button(String label, View.OnClickListener click) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setAllCaps(false);
-        b.setTextColor(NishActivity.IVORY);
-        b.setBackground(box());
-        b.setOnClickListener(click);
-        b.setLayoutParams(spaced());
-        return b;
-    }
-
     private LinearLayout card() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
@@ -337,13 +256,5 @@ public final class NishHubActivity extends Activity {
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
-    }
-
-    private void start(Intent i) {
-        try {
-            startActivity(i);
-        } catch (android.content.ActivityNotFoundException e) {
-            Toast.makeText(this, String.valueOf(e.getMessage()), Toast.LENGTH_LONG).show();
-        }
     }
 }

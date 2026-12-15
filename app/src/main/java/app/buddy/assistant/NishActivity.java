@@ -475,6 +475,47 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
                 public void openHub() {
                     runOnUiThread(() -> startActivity(new Intent(NishActivity.this, NishHubActivity.class)));
                 }
+
+                /** The phone and engine settings, for the Account page (see NishPhone). */
+                @JavascriptInterface
+                public String phoneState() {
+                    return NishPhone.state(NishActivity.this);
+                }
+
+                @JavascriptInterface
+                public void phoneSet(String key, boolean on) {
+                    runOnUiThread(() -> {
+                        NishPhone.set(NishActivity.this, key, on);
+                        phoneChanged();
+                    });
+                }
+
+                @JavascriptInterface
+                public void phoneOpen(String what) {
+                    runOnUiThread(() -> NishPhone.open(NishActivity.this, what));
+                }
+
+                /** Stops the engine and starts it again; this screen reloads with it. */
+                @JavascriptInterface
+                public void engineRestart() {
+                    runOnUiThread(() -> {
+                        if (working) return;
+                        NishEngineService.stop(NishActivity.this);
+                        root.postDelayed(() -> {
+                            NishSafety.release(NishActivity.this); // the user asked: an earlier stop no longer holds
+                            begin();
+                        }, 2500);
+                    });
+                }
+
+                /** Signs this screen in to the engine again, as on first start. */
+                @JavascriptInterface
+                public void screenReconnect() {
+                    runOnUiThread(() -> {
+                        Nish.prefs(NishActivity.this).edit().putBoolean("paired", false).apply();
+                        begin();
+                    });
+                }
             }, "NishNative");
             web.setWebViewClient(new WebViewClient() {
                 @Override
@@ -652,6 +693,12 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
         if (NishSafety.held(this) && !working) held();
         else if ((after || web != null && !NishEngineService.alive) && !working) begin();
         if (web != null) checkForUpdate();
+        phoneChanged(); // back from Android's settings: a switch there may have changed
+    }
+
+    /** Tells the Account page to read the phone's settings again. */
+    private void phoneChanged() {
+        if (web != null) web.evaluateJavascript("window.dispatchEvent(new Event('nish-phone'))", null);
     }
 
     private boolean dictating;
