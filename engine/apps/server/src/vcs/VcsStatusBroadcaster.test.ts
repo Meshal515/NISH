@@ -282,6 +282,12 @@ function layerBackgroundPolicy(shouldRunScopeWork: (scope: BackgroundScope) => b
   });
 }
 
+it("rests fifteen times as long as a poll took, at most ten minutes", () => {
+  const rest = (seconds: number) =>
+    Duration.toSeconds(VcsStatusBroadcaster.pollRestDelay(Duration.seconds(seconds)));
+  assert.deepEqual([rest(0.2), rest(5), rest(30), rest(90)], [3, 75, 450, 600]);
+});
+
 describe("VcsStatusBroadcaster", () => {
   it.effect("does not replay an older status over the initial snapshot while connecting", () => {
     const state: Parameters<typeof layerTestFor>[0] = {

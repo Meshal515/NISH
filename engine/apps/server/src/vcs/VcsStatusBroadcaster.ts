@@ -258,6 +258,18 @@ export const layerAutoPullPolicy = Layer.effect(
   }),
 );
 
+const VCS_STATUS_POLL_REST_FACTOR = 15;
+const VCS_STATUS_POLL_MAX_REST = Duration.minutes(10);
+
+/**
+ * How long a poll rests after one that took this long, so polling is at most a fifteenth of the time.
+ * On a phone one poll of a large repository took 30 s, the interval between polls: Git ran without a
+ * break, its polls timed out, and checkpoints and the messages queued behind them waited.
+ */
+export function pollRestDelay(took: Duration.Duration): Duration.Duration {
+  return Duration.min(Duration.times(took, VCS_STATUS_POLL_REST_FACTOR), VCS_STATUS_POLL_MAX_REST);
+}
+
 export function remoteRefreshFailureDelay(
   consecutiveFailures: number,
   configuredInterval: Duration.Duration,
@@ -1036,11 +1048,12 @@ export const make = Effect.gen(function* () {
         return activeInterval;
       }
 
-      const exit = yield* refreshRemoteStatus(cwd, {
+      const [took, exit] = yield* refreshRemoteStatus(cwd, {
         refreshUpstream: !Duration.isZero(configuredInterval),
         policyCwds: [...demandCwds.keys()],
         inputsAtLocalRead: inputsAtLocalReadRef,
-      }).pipe(Effect.exit);
+      }).pipe(Effect.exit, Effect.timed);
+      const restInterval = Duration.max(activeInterval, pollRestDelay(took));
       const changes = activity.changes;
       if (Exit.isSuccess(exit)) {
         yield* Ref.set(needsInitialRefreshRef, false);
@@ -1050,7 +1063,7 @@ export const make = Effect.gen(function* () {
           ticks: 0,
           activity: changes,
         });
-        return activeInterval;
+        return restInterval;
       }
       yield* Ref.set(idleRef, { streak: 0, ticks: 0, activity: changes });
 
@@ -1063,7 +1076,7 @@ export const make = Effect.gen(function* () {
         consecutiveFailuresRef,
         (count) => count + 1,
       );
-      const nextDelay = remoteRefreshFailureDelay(consecutiveFailures, activeInterval);
+      const nextDelay = remoteRefreshFailureDelay(consecutiveFailures, restInterval);
       yield* Effect.logWarning("VCS remote status refresh failed", {
         cwdLength: cwd.length,
         ...remoteRefreshFailureDiagnostics(exit.cause),

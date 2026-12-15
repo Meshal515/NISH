@@ -99,6 +99,7 @@ function filterPrivateCheckpointRefs(stdout: string): string {
 }
 
 const DEFAULT_TIMEOUT_MS = 30_000;
+const STATUS_READ_TIMEOUT_MS = Duration.toMillis(Duration.minutes(2));
 /** T3's record of the branch, named as on the host, that a branch was cut from. */
 const branchBaseConfigKey = (branch: string) => `branch.${branch}.t3-merge-base`;
 /**
@@ -4318,6 +4319,8 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       {
         allowNonZeroExit: true,
         maxOutputBytes: REVIEW_METADATA_MAX_OUTPUT_BYTES,
+        // Ending a slow read throws its work away and the next one starts from nothing.
+        timeoutMs: STATUS_READ_TIMEOUT_MS,
       },
     ).pipe(
       Effect.catchTags({
@@ -4331,7 +4334,11 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
         "GitVcsDriver.statusDetails.numstat",
         cwd,
         [...WORKSPACE_GIT_HARDENED_CONFIG_ARGS, "diff-index", "-M", "--numstat", "-z", ref, "--"],
-        { allowNonZeroExit: true, maxOutputBytes: REVIEW_METADATA_MAX_OUTPUT_BYTES },
+        {
+          allowNonZeroExit: true,
+          maxOutputBytes: REVIEW_METADATA_MAX_OUTPUT_BYTES,
+          timeoutMs: STATUS_READ_TIMEOUT_MS,
+        },
       );
     const readWorkingTree = (ref: string) =>
       readNumstat(ref).pipe(
