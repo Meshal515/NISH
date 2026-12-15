@@ -16,7 +16,7 @@ import type { AppModelOption } from "../../modelSelection";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { useComposerMenuProps } from "../chat/composerEventScope";
+import { composerFloatingLayerProps } from "../chat/composerEventScope";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { useTraitsSelection, type TraitsSelectionInput } from "../chat/TraitsPicker";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
@@ -73,7 +73,7 @@ interface Props {
 /** The phone's model picker, rising from the composer: account, model, thinking, modes. */
 export function NishModelSheet(props: Props) {
   const navigate = useNavigate();
-  const layer = useComposerMenuProps();
+  const layer = composerFloatingLayerProps;
   const [all, setAll] = useState(false);
   const [editing, setEditing] = useState(false);
   const rail = useRef<HTMLDivElement>(null);
@@ -183,7 +183,7 @@ export function NishModelSheet(props: Props) {
                     </span>
                     {left === null ? (
                       <span className="block text-[11px] text-muted-foreground">
-                        {accountName(entry) === entry.displayName ? t.quotaUnknown : accountName(entry)}
+                        {entry.snapshot.auth.status !== "authenticated" ? (isArabic ? "غير متحقق" : "Unverified") : accountName(entry) === entry.displayName ? t.quotaUnknown : accountName(entry)}
                       </span>
                     ) : (
                       <span className="mt-1 flex items-center gap-1.5">

@@ -257,6 +257,31 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       affectedIds.push(projectId);
       break;
     }
+    case "register": {
+      if (!user || agents.some((a) => a.agentId === change.agentId)) return yield* denied;
+      const { type: _, ...binding } = change;
+      const agent: AgentRecord = {
+        ...binding,
+        canCoordinate: false,
+        providerSessionId: null,
+        state: "Created",
+        visual: { logoKey: change.driver, colorToken: change.driver },
+        handoff: null,
+        sessions: [],
+      };
+      state = { ...state, agents: [...agents, agent] };
+      affectedIds.push(agent.agentId);
+      break;
+    }
+    case "rename": {
+      if (!user || !agents.some((a) => a.agentId === change.agentId)) return yield* denied;
+      state = {
+        ...state,
+        agents: agents.map((a) => (a.agentId === change.agentId ? { ...a, name: change.name } : a)),
+      };
+      affectedIds.push(change.agentId);
+      break;
+    }
     case "agent": {
       const a = change.value;
       const old = agents.find((row) => row.agentId === a.agentId);

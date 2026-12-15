@@ -121,14 +121,13 @@ const make = Effect.gen(function* () {
         }
         const current = yield* snapshotFor(projectId);
         if ((current?.version ?? 0) !== version) return yield* stale;
-        if (
-          change.type === "agent" &&
-          !current?.agents.some((a) => a.agentId === change.value.agentId)
-        ) {
-          if (change.value.environmentId !== localId)
+        const binding =
+          change.type === "register" ? change : change.type === "agent" ? change.value : null;
+        if (binding && !current?.agents.some((a) => a.agentId === binding.agentId)) {
+          if (binding.environmentId !== localId)
             return yield* new CanvasConflict({ reason: "reference" });
           const [thread] = yield* sql`SELECT 1 FROM orchestration_v2_projection_threads
-          WHERE thread_id=${change.value.threadId} AND deleted_at IS NULL`;
+          WHERE thread_id=${binding.threadId} AND deleted_at IS NULL`;
           if (!thread) return yield* new CanvasConflict({ reason: "reference" });
         }
         let existing: CanvasMessage | null = null;

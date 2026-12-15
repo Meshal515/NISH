@@ -454,7 +454,20 @@ const metadata = Schema.Struct({
   title: Id,
   pinned: Schema.Boolean,
 });
+const register = Schema.Struct({
+  type: Schema.Literal("register"),
+  agentId: Id,
+  name: Id,
+  role: Id,
+  threadId: ThreadId,
+  environmentId: EnvironmentId,
+  ...provider,
+});
+const rename = Schema.Struct({ type: Schema.Literal("rename"), agentId: Id, name: Id });
+const vault = Schema.Struct({ type: Schema.Literal("vaultRef"), value: CanvasVaultRef });
 const change = Schema.Union([
+  register,
+  rename,
   metadata,
   CanvasDrawing,
   Schema.Struct({
@@ -471,7 +484,7 @@ const change = Schema.Union([
   }),
   Schema.Struct({ type: Schema.Literal("decision"), value: Schema.Struct(decision) }),
   Schema.Struct({ type: Schema.Literal("evidence"), ...owned, value: Schema.Struct(evidence) }),
-  Schema.Struct({ type: Schema.Literal("vaultRef"), value: CanvasVaultRef }),
+  vault,
   Schema.Struct({ type: Schema.Literal("project"), value: CanvasProject }),
   Schema.Struct({ type: Schema.Literal("agent"), value: Schema.Struct(agent) }),
   Schema.Struct({ type: Schema.Literal("task"), value: Schema.Struct(task) }),
@@ -544,7 +557,7 @@ export const CanvasRequest = Schema.Union([
     ...location,
     ...revision,
     type: Schema.Literal("edit"),
-    change: Schema.Union([metadata, CanvasDrawing]),
+    change: Schema.Union([metadata, CanvasDrawing, register, rename, vault]),
   }),
   Schema.Struct({
     ...location,

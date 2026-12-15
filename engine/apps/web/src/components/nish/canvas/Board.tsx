@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 import {
+  BookMarked,
+  UserRound,
   ArrowLeft,
   ArrowUpLeft,
   CheckSquare,
@@ -33,6 +35,7 @@ import type {
 } from "@t3tools/contracts";
 import { hasExecutionCycle } from "@t3tools/contracts";
 import { Links, EdgePanel, infer, type Wire } from "./Links";
+import { AgentBody, AgentPicker, VaultBody, VaultPicker } from "./People";
 import { SidebarInset } from "../../ui/sidebar";
 import { nishDir } from "../text";
 import { uid, tr, useCanvas } from "./client";
@@ -115,6 +118,7 @@ export function Board({
     initial.view?.selectedNodeIds.filter((id) => nodes.some((n) => n.nodeId === id)) ?? [],
   );
   const [multi, setMulti] = useState(false);
+  const [panel, setPanel] = useState<"agent" | "vault_ref" | null>(null);
   const [menu, showMenu] = useState<Point | null>(null);
   const [editing, setEditing] = useState("");
   const [wire, setWire] = useState<Wire | null>(null);
@@ -240,6 +244,11 @@ export function Board({
     setCamera(c);
     saveView(c, ids);
   }
+  const [initialFit] = useState(() => (element: HTMLDivElement | null) => {
+    viewport.current = element;
+    if (element && !initial.view && initial.workspace.nodes.length)
+      setCamera(fit(initial.workspace.nodes, element.clientWidth, element.clientHeight));
+  });
   function center() {
     const el = viewport.current;
     return { x: (el?.clientWidth ?? 360) / 2, y: (el?.clientHeight ?? 480) / 2 };
@@ -253,10 +262,10 @@ export function Board({
     select(ids);
     saveView(camera, ids);
   }
-  function add(type: "note" | "task") {
+  function add(type: CanvasNode["type"], refId = uid()) {
     const node = {
       nodeId: uid(),
-      refId: uid(),
+      refId,
       type,
       width: 244,
       height: 156,
@@ -266,7 +275,7 @@ export function Board({
     apply(next);
     showMenu(null);
     choose([node.nodeId]);
-    setEditing(node.nodeId);
+    if (type === "note" || type === "task") setEditing(node.nodeId);
     const el = viewport.current;
     if (
       el &&
@@ -502,7 +511,7 @@ export function Board({
         <div
           dir="ltr"
           className="nc-surface absolute inset-0 touch-none select-none overflow-hidden"
-          ref={viewport}
+          ref={initialFit}
           style={{
             backgroundPosition: camera.x + "px " + camera.y + "px",
             backgroundSize: 20 * camera.zoom + "px " + 20 * camera.zoom + "px",
@@ -526,6 +535,7 @@ export function Board({
             <Links nodes={preview ?? nodes} edges={drawing.edges} wire={wire} pick={pick} />
             {(preview ?? nodes).map((n) => {
               const content = texts.find((t) => t.refId === n.refId)?.content ?? "";
+              const agent = record.agents.find((a) => a.agentId === n.refId);
               const isTask = n.type === "task";
               const title = isTask ? task : note;
               const chosen = selected.includes(n.nodeId);
@@ -538,44 +548,64 @@ export function Board({
                   className="nc-card"
                   style={{ left: n.x, top: n.y, width: n.width, height: n.height }}
                 >
-                  <header className="flex h-10 shrink-0 items-center gap-2 text-xs text-muted-foreground">
-                    {isTask ? <CheckSquare size={16} /> : <StickyNote size={16} />}
-                    <span className="flex-1">{title}</span>
-                    <GripHorizontal size={16} />
-                  </header>
-                  {editing === n.nodeId && !locked ? (
-                    <textarea
-                      dir="auto"
-                      className="min-h-0 flex-1 resize-none touch-auto select-text text-base outline-none"
-                      ref={(el) => {
-                        if (el && document.activeElement !== el) el.focus({ preventScroll: true });
-                      }}
-                      aria-label={title}
-                      placeholder={
-                        isTask
-                          ? tr("ما المطلوب؟", "What needs doing?")
-                          : tr("اكتب هنا…", "Start writing…")
-                      }
-                      defaultValue={content}
-                      onBlur={(e) => {
-                        write(n.refId, e.currentTarget.value);
-                        setEditing("");
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Escape" || (e.key === "Enter" && (e.metaKey || e.ctrlKey)))
-                          e.currentTarget.blur();
-                      }}
-                    />
+                  {n.type === "agent" ? (
+                    agent && (
+                      <AgentBody
+                        agent={agent}
+                        zoom={camera.zoom}
+                        record={record}
+                        save={save}
+                        locked={locked}
+                      />
+                    )
+                  ) : n.type === "vault_ref" ? (
+                    <VaultBody record={record} id={n.refId} />
                   ) : (
-                    <div
-                      dir="auto"
-                      className="min-h-0 flex-1 overflow-hidden whitespace-pre-wrap break-words text-start text-sm"
-                      onClick={() => {
-                        if (!multi && !locked) setEditing(n.nodeId);
-                      }}
-                    >
-                      {camera.zoom < 0.55 ? content.slice(0, 28) : content || title}
-                    </div>
+                    <>
+                      <header className="flex h-10 shrink-0 items-center gap-2 text-xs text-muted-foreground">
+                        {isTask ? <CheckSquare size={16} /> : <StickyNote size={16} />}
+                        <span className="flex-1">{title}</span>
+                        <GripHorizontal size={16} />
+                      </header>
+                      {editing === n.nodeId && !locked ? (
+                        <textarea
+                          dir="auto"
+                          className="min-h-0 flex-1 resize-none touch-auto select-text text-base outline-none"
+                          ref={(el) => {
+                            if (el && document.activeElement !== el)
+                              el.focus({ preventScroll: true });
+                          }}
+                          aria-label={title}
+                          placeholder={
+                            isTask
+                              ? tr("ما المطلوب؟", "What needs doing?")
+                              : tr("اكتب هنا…", "Start writing…")
+                          }
+                          defaultValue={content}
+                          onBlur={(e) => {
+                            write(n.refId, e.currentTarget.value);
+                            setEditing("");
+                          }}
+                          onKeyDown={(e) => {
+                            if (
+                              e.key === "Escape" ||
+                              (e.key === "Enter" && (e.metaKey || e.ctrlKey))
+                            )
+                              e.currentTarget.blur();
+                          }}
+                        />
+                      ) : (
+                        <div
+                          dir="auto"
+                          className="min-h-0 flex-1 overflow-hidden whitespace-pre-wrap break-words text-start text-sm"
+                          onClick={() => {
+                            if (!multi && !locked) setEditing(n.nodeId);
+                          }}
+                        >
+                          {camera.zoom < 0.55 ? content.slice(0, 28) : content || title}
+                        </div>
+                      )}
+                    </>
                   )}
                   {chosen && !locked && <span data-resize="" className="nc-resize" />}
                   {!locked &&
@@ -626,8 +656,40 @@ export function Board({
             {notice}
           </button>
         )}
+        {panel === "agent" && (
+          <AgentPicker
+            environmentId={environmentId}
+            record={record}
+            close={() => setPanel(null)}
+            place={(id, change) => {
+              if (change) save(change);
+              setPanel(null);
+              add("agent", id);
+            }}
+          />
+        )}
+        {panel === "vault_ref" && (
+          <VaultPicker
+            close={() => setPanel(null)}
+            place={(id, change) => {
+              if (change) save(change);
+              setPanel(null);
+              add("vault_ref", id);
+            }}
+          />
+        )}
         {menu && (
           <div className="nc-popup absolute end-3 top-2">
+            <button
+              type="button"
+              onClick={() => {
+                showMenu(null);
+                setPanel("agent");
+              }}
+            >
+              <UserRound />
+              {tr("وكيل", "Agent")}
+            </button>
             <button type="button" onClick={() => add("note")}>
               <StickyNote />
               {note}
@@ -635,6 +697,16 @@ export function Board({
             <button type="button" onClick={() => add("task")}>
               <CheckSquare />
               {task}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                showMenu(null);
+                setPanel("vault_ref");
+              }}
+            >
+              <BookMarked />
+              {tr("مرجع من الخزنة", "Vault reference")}
             </button>
           </div>
         )}

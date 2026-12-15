@@ -992,3 +992,39 @@ it.effect("assigns a draft without execution and releases the assignment when un
     );
   }).pipe(Effect.provide(memory)),
 );
+it.effect(
+  "requires a local T3 thread and registers a sleeping logical identity without a turn",
+  () =>
+    Effect.gen(function* () {
+      yield* runMigrations();
+      const store = yield* CanvasStore.CanvasStore;
+      yield* store.commit(create);
+      const a = agent("local");
+      const change = {
+        type: "register",
+        agentId: a.agentId,
+        environmentId,
+        threadId: a.threadId,
+        instanceId: a.instanceId,
+        driver: a.driver,
+        name: a.name,
+        role: a.role,
+      } as const;
+      const cmd = { ...create, change, version: 1, idempotencyKey: "register" };
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(store.commit(cmd))));
+      yield* seedThread("local");
+      yield* store.commit(cmd);
+      yield* store.commit({
+        ...cmd,
+        change: { type: "rename", agentId: a.agentId, name: "New" },
+        version: 2,
+        idempotencyKey: "rename",
+      });
+      const saved = (yield* store.restore(projectId))?.agents[0];
+      assert.equal(saved?.name, "New");
+      assert.equal(saved?.threadId, a.threadId);
+      assert.equal(saved?.state, "Created");
+      assert.equal(saved?.sessions.length, 0);
+      assert.equal(saved?.canCoordinate, false);
+    }).pipe(Effect.provide(memory)),
+);
