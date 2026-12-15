@@ -111,11 +111,6 @@ export function collectKnownSkillPaths(providers: ReadonlyArray<ServerProvider>)
     for (const skill of provider.skills ?? []) {
       if (skill.path) paths.add(path.resolve(skill.path));
     }
-    for (const workspace of provider.workspaces ?? []) {
-      for (const skill of workspace.skills ?? []) {
-        if (skill.path) paths.add(path.resolve(skill.path));
-      }
-    }
   }
   return paths;
 }

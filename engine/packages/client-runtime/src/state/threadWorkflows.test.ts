@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { RunId, type OrchestrationV2ThreadProjection } from "@t3tools/contracts";
+import { ProviderInstanceId, RunId, type OrchestrationV2ThreadProjection } from "@t3tools/contracts";
 
 import {
   canForkProjectedAssistantItem,
@@ -88,6 +88,20 @@ describe("thread workflows", () => {
     } as unknown as OrchestrationV2ThreadProjection;
 
     expect(threadSupportsProviderHandoff(projection)).toBe(true);
+    // Picking another provider/account updates modelSelection before the next turn runs handoff;
+    // the thread must remain switchable so other connected providers stay visible in the picker.
+    expect(
+      threadSupportsProviderHandoff({
+        ...projection,
+        thread: {
+          ...projection.thread,
+          modelSelection: {
+            instanceId: ProviderInstanceId.make("claudeAgent"),
+            model: "claude-opus-5-5",
+          },
+        },
+      }),
+    ).toBe(true);
     expect(
       threadSupportsProviderHandoff({
         ...projection,

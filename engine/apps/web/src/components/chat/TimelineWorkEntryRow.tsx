@@ -78,7 +78,10 @@ import {
 } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, TimelineRowTimestamp } from "./TimelineRowParts";
 import {
+  activityFileActionVerb,
   extractActivityFilePath,
+  extractFileChangeSummary,
+  FileDiffCounts,
   FileTypeBadge,
   formatCompactActivityPath,
   hasActivityDrawing,
@@ -706,6 +709,9 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
   const compactFilePath = entryFilePath
     ? formatCompactActivityPath(entryFilePath, workspaceRoot)
     : null;
+  const fileChangeSummary = entryFilePath
+    ? extractFileChangeSummary(workEntry, entryIconName)
+    : null;
   const iconWrapperClass = cn(
     "flex size-4 items-center justify-center",
     showWarningIndicator
@@ -806,6 +812,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           <p className="flex min-w-0 w-full items-center gap-1.5 text-sm leading-relaxed">
             <span
               ref={labelRef}
+              dir={entryFilePath ? undefined : "auto"}
               className={cn(
                 answerPreview || mcpSignIn ? "min-w-0" : "min-w-0 flex-1",
                 wrapLabel ? "whitespace-pre-wrap wrap-anywhere" : "truncate",
@@ -827,33 +834,25 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                 />
               ) : threadLabel ? (
                 <ThreadReadLabel label={threadLabel} linked={ctx.threadRef !== null} />
-              ) : entryFilePath && compactFilePath && !displayLabel && !expanded ? (
+              ) : entryFilePath && compactFilePath && fileChangeSummary && !displayLabel && !expanded ? (
                 <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
-                  {isArabic ? (
-                    <span className="shrink-0">
-                      {entryIconName === "eye"
-                        ? entryActive
-                          ? "يقرأ"
-                          : "قرأ"
-                        : entryActive
-                          ? "يعدّل"
-                          : "عدّل"}
-                    </span>
-                  ) : (
-                    <span className="shrink-0">
-                      {entryIconName === "eye"
-                        ? entryActive
-                          ? "Reading"
-                          : "Read"
-                        : entryActive
-                          ? "Editing"
-                          : "Edited"}
-                    </span>
-                  )}
+                  <span
+                    className={cn(
+                      "shrink-0",
+                      fileChangeSummary.action === "create" && "text-diff-addition",
+                      fileChangeSummary.action === "delete" && "text-diff-deletion",
+                    )}
+                  >
+                    {activityFileActionVerb(fileChangeSummary.action, entryActive, isArabic)}
+                  </span>
                   <FileTypeBadge path={entryFilePath} />
                   <bdi dir="ltr" className="min-w-0 truncate">
                     {compactFilePath}
                   </bdi>
+                  <FileDiffCounts
+                    additions={fileChangeSummary.additions}
+                    deletions={fileChangeSummary.deletions}
+                  />
                 </span>
               ) : (
                 previewText

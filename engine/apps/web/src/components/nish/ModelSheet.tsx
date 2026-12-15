@@ -7,7 +7,7 @@ import type {
   ProviderInstanceId,
   ServerProviderUsageLimits,
 } from "@t3tools/contracts";
-import { CheckIcon, ZapIcon } from "lucide-react";
+import { CheckIcon, PlusIcon, ZapIcon } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -38,6 +38,55 @@ const buzz = (pattern: number | number[]) => {
   }
 };
 
+function windowFamilyTag(window: ServerProviderUsageLimits["windows"][number]): "gemini" | "third_party" | "sonnet" | "opus" | null {
+  const hay = `${window.id} ${window.label}`.toLowerCase();
+  if (/(^|[^a-z0-9])(3p|claude\s*(&|and)\s*gpt|third[-_ ]?party)([^a-z0-9]|$)/.test(hay)) return "third_party";
+  if (/\bgemini\b/.test(hay)) return "gemini";
+  if (/\bsonnet\b/.test(hay)) return "sonnet";
+  if (/\bopus\b/.test(hay)) return "opus";
+  return null;
+}
+
+/**
+ * Picks the usage windows that actually govern `model`, avoiding duplicate "Session / Week" rows
+ * from unrelated model pools (e.g. Antigravity's separate Gemini vs Claude & GPT buckets).
+ */
+export function windowsForModel(
+  limits: ServerProviderUsageLimits | undefined,
+  model: string | null,
+): ReadonlyArray<ServerProviderUsageLimits["windows"][number]> {
+  const all = (limits?.windows ?? []).filter(
+    (window) => !window.modelIds || (model !== null && window.modelIds.includes(model as never)),
+  );
+  if (all.length <= 1 || !model) return all;
+  const lower = model.toLowerCase();
+  const isGemini = /gemini|neon|carbon|hydrogen/.test(lower);
+  const isThirdParty = /claude|sonnet|opus|haiku|gpt|codex|\bo[134]\b/.test(lower);
+  const hasGeminiPool = all.some((w) => windowFamilyTag(w) === "gemini");
+  const hasThirdPartyPool = all.some((w) => windowFamilyTag(w) === "third_party");
+  if (hasGeminiPool && hasThirdPartyPool) {
+    if (isGemini && !isThirdParty) {
+      const scoped = all.filter((w) => windowFamilyTag(w) !== "third_party");
+      if (scoped.length > 0) return scoped;
+    } else if (isThirdParty && !isGemini) {
+      const scoped = all.filter((w) => windowFamilyTag(w) !== "gemini");
+      if (scoped.length > 0) return scoped;
+    }
+  }
+  const hasSonnetPool = all.some((w) => windowFamilyTag(w) === "sonnet");
+  const hasOpusPool = all.some((w) => windowFamilyTag(w) === "opus");
+  if (hasSonnetPool || hasOpusPool) {
+    const scoped = all.filter((w) => {
+      const tag = windowFamilyTag(w);
+      if (tag === "sonnet") return lower.includes("sonnet");
+      if (tag === "opus") return lower.includes("opus");
+      return true;
+    });
+    if (scoped.length > 0) return scoped;
+  }
+  return all;
+}
+
 /**
  * What is left before the account must wait: its tightest limit that applies to this model. Null when
  * the provider says nothing, or what it said is about a window that has since reset.
@@ -47,8 +96,7 @@ export function remaining(
   model: string | null,
   now = Date.now(),
 ): number | null {
-  const left = (limits?.windows ?? [])
-    .filter((window) => !window.modelIds || (model !== null && window.modelIds.includes(model as never)))
+  const left = windowsForModel(limits, model)
     .filter((window) => !window.resetsAt || Date.parse(String(window.resetsAt)) > now)
     .map((window) => 100 - window.usedPercent);
   return left.length === 0 ? null : Math.max(0, Math.floor(Math.min(...left)));
@@ -78,16 +126,22 @@ export function NishModelSheet(props: Props) {
   const [editing, setEditing] = useState(false);
   const rail = useRef<HTMLDivElement>(null);
 
-  const accounts = props.entries.filter(
+  const allAvailableAccounts = props.entries.filter(
     (entry) =>
-      entry.enabled &&
-      entry.isAvailable &&
-      (props.modelsByInstance.get(entry.instanceId)?.length ?? 0) > 0 &&
-      (props.lockedProvider === null ||
-        (entry.driverKind === props.lockedProvider &&
-          (props.lockedContinuationGroupKey === null ||
-            entry.continuationGroupKey === props.lockedContinuationGroupKey))),
+      entry.instanceId === props.activeInstanceId ||
+      (entry.enabled &&
+        entry.isAvailable &&
+        (props.modelsByInstance.get(entry.instanceId)?.length ?? 0) > 0),
   );
+  const accounts = allAvailableAccounts.filter(
+    (entry) =>
+      entry.instanceId === props.activeInstanceId ||
+      props.lockedProvider === null ||
+      (entry.driverKind === props.lockedProvider &&
+        (props.lockedContinuationGroupKey === null ||
+          entry.continuationGroupKey === props.lockedContinuationGroupKey)),
+  );
+  const hiddenByLock = props.lockedProvider !== null && allAvailableAccounts.length > accounts.length;
   const active = accounts.find((entry) => entry.instanceId === props.activeInstanceId) ?? null;
   const colour = (entry: ProviderInstanceEntry) =>
     accountColour(props.entries, entry);
@@ -207,12 +261,19 @@ export function NishModelSheet(props: Props) {
                 props.onClose();
                 void navigate({ to: "/welcome" });
               }}
-              className="flex h-14 shrink-0 items-center gap-2 rounded-2xl border border-dashed border-foreground/15 px-4 text-[13px] text-muted-foreground"
+              className="flex h-14 shrink-0 items-center gap-1.5 rounded-2xl border border-dashed border-foreground/15 px-4 text-[13px] font-medium text-muted-foreground transition-colors active:bg-foreground/[0.04]"
             >
-              <span aria-hidden className="text-lg leading-none">+</span>
-              {t.addAccount}
+              <PlusIcon aria-hidden className="size-4 shrink-0" />
+              <span>{t.addAccount}</span>
             </button>
           </div>
+          {hiddenByLock ? (
+            <p className="px-1 pt-1.5 text-[11.5px] leading-4 text-muted-foreground">
+              {isArabic
+                ? "يمكن التبديل إلى الحسابات الأخرى فور انتهاء الرد الحالي."
+                : "Other connected accounts can be selected once the active reply finishes."}
+            </p>
+          ) : null}
           {active ? (
             <AccountLine
               environmentId={props.environmentId}
@@ -294,13 +355,28 @@ const WINDOW: Record<string, [string, string]> = {
   other: ["حد آخر", "Other"],
 };
 
+/** Formats a concise, deduplicated limit label for one usage window. */
+export function formatLimitWindowLabel(
+  window: ServerProviderUsageLimits["windows"][number],
+  hasDuplicateKind: boolean,
+  arabic: boolean,
+): string {
+  const base = WINDOW[window.kind]?.[arabic ? 0 : 1] ?? window.label;
+  if (!hasDuplicateKind) return base;
+  const tag = windowFamilyTag(window);
+  if (tag === "gemini") return `Gemini · ${base}`;
+  if (tag === "third_party") return `Claude/GPT · ${base}`;
+  if (tag === "sonnet") return `Sonnet · ${base}`;
+  if (tag === "opus") return `Opus · ${base}`;
+  const cleaned = window.label.trim();
+  return cleaned && cleaned.toLowerCase() !== base.toLowerCase() ? cleaned : base;
+}
+
 /** Each limit by name, when it was read, and plainly when there is nothing to show. */
 function LimitWords(props: { readonly limits: ServerProviderUsageLimits | undefined; readonly model: string }) {
   const now = Date.now();
   const limits = props.limits;
-  const windows = (limits?.windows ?? []).filter(
-    (window) => !window.modelIds || window.modelIds.includes(props.model as never),
-  );
+  const windows = windowsForModel(limits, props.model);
   const quiet = limits?.needsUsageAccess
     ? isArabic ? "اسمح بقراءة الاستهلاك من صفحة الاستهلاك" : "Allow usage reading on the Usage page"
     : isArabic ? "الحصة غير متاحة الآن" : "Limits unavailable right now";
@@ -309,13 +385,22 @@ function LimitWords(props: { readonly limits: ServerProviderUsageLimits | undefi
   const age = isArabic
     ? minutes < 1 ? "حُدّث الآن" : minutes < 60 ? `حُدّث قبل ${minutes} د` : `حُدّث قبل ${Math.round(minutes / 60)} س`
     : minutes < 1 ? "updated now" : minutes < 60 ? `updated ${minutes}m ago` : `updated ${Math.round(minutes / 60)}h ago`;
+  const kindCounts = new Map<string, number>();
+  for (const w of windows) kindCounts.set(w.kind, (kindCounts.get(w.kind) ?? 0) + 1);
+  const seen = new Set<string>();
+  const parts: string[] = [];
+  for (const window of windows) {
+    const reset = window.resetsAt !== undefined && Date.parse(String(window.resetsAt)) <= now;
+    const name = formatLimitWindowLabel(window, (kindCounts.get(window.kind) ?? 0) > 1, isArabic);
+    const value = reset ? (isArabic ? "تجدّدت" : "reset") : `${Math.floor(100 - window.usedPercent)}%`;
+    const entry = `${name} ${value}`;
+    if (seen.has(entry)) continue;
+    seen.add(entry);
+    parts.push(` · ${entry}`);
+  }
   return (
     <>
-      {windows.map((window) => {
-        const reset = window.resetsAt !== undefined && Date.parse(String(window.resetsAt)) <= now;
-        const name = WINDOW[window.kind]?.[isArabic ? 0 : 1] ?? window.label;
-        return ` · ${name} ${reset ? (isArabic ? "تجدّدت" : "reset") : `${Math.floor(100 - window.usedPercent)}%`}`;
-      })}
+      {parts.join("")}
       {` · ${age}`}
     </>
   );

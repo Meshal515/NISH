@@ -24,6 +24,13 @@ const ACTIVITY_TONE: Partial<Record<WorkEntryIconName, string>> = {
   "list-todo": "text-[var(--nish-act-todo,#7ED8A0)]",
   "message-circle": "text-[var(--nish-act-ask,#F2C56B)]",
   "circle-alert": "text-[var(--nish-act-err,#FF7A68)]",
+  browser: "text-[var(--nish-act-web,#96A5FF)]",
+  computer: "text-[var(--nish-act-code,#67D4FA)]",
+  device: "text-[var(--nish-act-bot,#5CD6C6)]",
+  check: "text-[var(--nish-act-todo,#7ED8A0)]",
+  x: "text-[var(--nish-act-err,#FF7A68)]",
+  zap: "text-[var(--nish-act-edit,#F5B759)]",
+  "t3-code": "text-foreground",
 };
 
 /**
@@ -137,6 +144,49 @@ const DRAWINGS: Partial<Record<WorkEntryIconName, ReactNode>> = {
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 8v4.5M12 16h.01" />
+    </>
+  ),
+  browser: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <path d="M3 9h18" />
+      <circle data-part="glow" cx="7" cy="6.5" r=".75" fill="currentColor" stroke="none" />
+      <path data-part="grow" d="M7.5 14h9" />
+    </>
+  ),
+  computer: (
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="2.5" />
+      <path d="M8 20h8M12 16v4" />
+      <path data-part="cursor" d="M8 10h8" />
+    </>
+  ),
+  device: (
+    <>
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+      <path data-part="glow" d="M10.5 18h3" />
+    </>
+  ),
+  check: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path data-part="draw" pathLength="1" d="M8.5 12.2l2.4 2.4 4.8-5" />
+    </>
+  ),
+  x: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5l5 5M14.5 9.5l-5 5" />
+    </>
+  ),
+  zap: (
+    <path data-part="glow" d="M13 2.5L5.5 13H12l-1 8.5L18.5 11H12z" />
+  ),
+  "t3-code": (
+    <>
+      <path d="M5.5 6.5l4-2.5 9 6v3l-9-6-1.8 1.1V17l3.3 2.1-2.2 1.4-3.3-2.1z" fill="currentColor" stroke="none" />
+      <path d="M14.5 5.4l2.2-1.4 3.3 2.1v11.4l-4.5 2.8-8-5.1v-2.7l8 5.1 2.2-1.4V7.5z" fill="currentColor" stroke="none" />
+      <path data-part="glow" d="M8.7 11.4l1.6-1 7.2 4.8v1.6l-1.2.8-7.6-5z" fill="currentColor" stroke="none" />
     </>
   ),
 };
@@ -325,4 +375,241 @@ export function formatCompactActivityPath(rawPath: string, workspaceRoot?: strin
   const parts = normalized.split("/").filter(Boolean);
   if (parts.length <= 2) return normalized.replace(/^\/+/, "");
   return parts.slice(-2).join("/");
+}
+
+export type ActivityFileAction = "read" | "create" | "edit" | "delete";
+
+export interface ActivityFileChangeSummary {
+  readonly action: ActivityFileAction;
+  readonly additions: number | null;
+  readonly deletions: number | null;
+}
+
+function countNonEmptyLines(text: string): number {
+  if (!text) return 0;
+  const trimmed = text.endsWith("\n") ? text.slice(0, -1) : text;
+  if (!trimmed) return 0;
+  return trimmed.split("\n").length;
+}
+
+function countDiffLines(diffStr: string): { additions: number; deletions: number } | null {
+  let additions = 0;
+  let deletions = 0;
+  let sawHunk = false;
+  for (const line of diffStr.split("\n")) {
+    if (line.startsWith("@@")) {
+      sawHunk = true;
+      continue;
+    }
+    if (line.startsWith("+++") || line.startsWith("---")) continue;
+    if (line.startsWith("+")) additions += 1;
+    else if (line.startsWith("-")) deletions += 1;
+  }
+  if (!sawHunk && additions === 0 && deletions === 0) return null;
+  return { additions, deletions };
+}
+
+function countLineDelta(oldStr: string, newStr: string): { additions: number; deletions: number } {
+  const oldLines = oldStr ? oldStr.split("\n") : [];
+  const newLines = newStr ? newStr.split("\n") : [];
+  let start = 0;
+  while (start < oldLines.length && start < newLines.length && oldLines[start] === newLines[start]) {
+    start += 1;
+  }
+  let endOld = oldLines.length - 1;
+  let endNew = newLines.length - 1;
+  while (endOld >= start && endNew >= start && oldLines[endOld] === newLines[endNew]) {
+    endOld -= 1;
+    endNew -= 1;
+  }
+  return {
+    additions: Math.max(0, endNew - start + 1),
+    deletions: Math.max(0, endOld - start + 1),
+  };
+}
+
+/**
+ * Extracts whether a timeline work row read, created, edited, or deleted a file, plus real
+ * `+additions / -deletions` counts whenever the provider item or tool payload provides them.
+ */
+export function extractFileChangeSummary(
+  entry: {
+    readonly action?: string;
+    readonly label?: string;
+    readonly toolData?: unknown;
+    readonly structuredPayload?: { readonly type: string; readonly toolName?: string; readonly input?: unknown } | undefined;
+    readonly projectedItem?: { readonly item: Record<string, unknown> } | undefined;
+  },
+  iconName: WorkEntryIconName,
+): ActivityFileChangeSummary {
+  if (iconName === "eye") {
+    return { action: "read", additions: null, deletions: null };
+  }
+  const item =
+    entry.projectedItem?.item ??
+    (entry.toolData && typeof entry.toolData === "object"
+      ? (entry.toolData as Record<string, unknown>)
+      : undefined);
+  const toolName = (
+    (entry.structuredPayload?.type === "dynamic_tool" ? entry.structuredPayload.toolName : undefined) ??
+    (typeof item?.toolName === "string" ? item.toolName : "")
+  ).toLowerCase();
+
+  let action: ActivityFileAction = "edit";
+  let additions: number | null = null;
+  let deletions: number | null = null;
+
+  if (item?.type === "file_change") {
+    const changes = Array.isArray(item.changes) ? item.changes : [];
+    const kinds = changes
+      .map((c) => (c && typeof c === "object" && "kind" in c ? String((c as { kind?: unknown }).kind).toLowerCase() : ""))
+      .filter(Boolean);
+    if (kinds.length > 0 && kinds.every((k) => k === "create" || k === "add" || k === "added")) {
+      action = "create";
+    } else if (kinds.length > 0 && kinds.every((k) => k === "delete" || k === "remove" || k === "deleted")) {
+      action = "delete";
+    }
+    const diffText =
+      typeof item.diffStr === "string" && item.diffStr.trim()
+        ? item.diffStr
+        : typeof item.patch === "string" && item.patch.trim()
+          ? item.patch
+          : changes
+              .map((c) =>
+                c && typeof c === "object" && typeof (c as { diff?: unknown }).diff === "string"
+                  ? ((c as { diff: string }).diff)
+                  : "",
+              )
+              .filter(Boolean)
+              .join("\n");
+    if (diffText) {
+      if (/(^|\n)---\s+\/dev\/null\b|(^|\n)@@\s+-0,0\s+\+/m.test(diffText)) {
+        action = "create";
+      } else if (/(^|\n)\+\+\+\s+\/dev\/null\b|(^|\n)@@\s+-\d+(?:,\d+)?\s+\+0,0\s+@@/m.test(diffText)) {
+        action = "delete";
+      }
+    }
+    if (typeof item.additions === "number" || typeof item.deletions === "number") {
+      additions = typeof item.additions === "number" ? item.additions : 0;
+      deletions = typeof item.deletions === "number" ? item.deletions : 0;
+    } else if (diffText) {
+      const counts = countDiffLines(diffText);
+      if (counts) {
+        additions = counts.additions;
+        deletions = counts.deletions;
+      }
+    } else if (typeof item.oldStr === "string" || typeof item.newStr === "string") {
+      const oldS = typeof item.oldStr === "string" ? item.oldStr : "";
+      const newS = typeof item.newStr === "string" ? item.newStr : "";
+      if (!oldS && newS) {
+        action = "create";
+        additions = countNonEmptyLines(newS);
+        deletions = 0;
+      } else if (oldS && !newS) {
+        action = "delete";
+        additions = 0;
+        deletions = countNonEmptyLines(oldS);
+      } else {
+        const delta = countLineDelta(oldS, newS);
+        additions = delta.additions;
+        deletions = delta.deletions;
+      }
+    }
+  }
+
+  // Dynamic tool fallback (write_file, edit_file, Write, Edit, delete_file, etc.)
+  const rawInput =
+    (entry.structuredPayload?.type === "dynamic_tool" ? entry.structuredPayload.input : undefined) ??
+    (entry.toolData && typeof entry.toolData === "object" && "input" in entry.toolData
+      ? (entry.toolData as { input?: unknown }).input
+      : entry.toolData);
+  const input = rawInput && typeof rawInput === "object" ? (rawInput as Record<string, unknown>) : null;
+
+  if (/(^|[._-])(write|create)(_file)?$|^write_to_file$/i.test(toolName)) {
+    action = input?.Overwrite === true || input?.Append === true ? "edit" : "create";
+  } else if (/(^|[._-])(delete|remove)(_file)?$/i.test(toolName)) {
+    action = "delete";
+  } else if (entry.label && /\b(created?|wrote|new file)\b|أنشأ|ينشئ/i.test(entry.label)) {
+    action = "create";
+  } else if (entry.label && /\b(deleted?|removed?)\b|حذف|يحذف/i.test(entry.label)) {
+    action = "delete";
+  }
+
+  if (additions === null && deletions === null && input) {
+    if (Array.isArray(input.Edits) && input.Edits.length > 0) {
+      let a = 0;
+      let d = 0;
+      for (const e of input.Edits) {
+        if (!e || typeof e !== "object") continue;
+        const rec = e as Record<string, unknown>;
+        const delta = countLineDelta(
+          typeof rec.Target === "string" ? rec.Target : "",
+          typeof rec.Replacement === "string" ? rec.Replacement : "",
+        );
+        a += delta.additions;
+        d += delta.deletions;
+      }
+      additions = a;
+      deletions = d;
+    } else if (typeof input.Target === "string" || typeof input.Replacement === "string") {
+      const delta = countLineDelta(
+        typeof input.Target === "string" ? input.Target : "",
+        typeof input.Replacement === "string" ? input.Replacement : "",
+      );
+      additions = delta.additions;
+      deletions = delta.deletions;
+    } else if (typeof input.old_string === "string" || typeof input.new_string === "string") {
+      const delta = countLineDelta(
+        typeof input.old_string === "string" ? input.old_string : "",
+        typeof input.new_string === "string" ? input.new_string : "",
+      );
+      additions = delta.additions;
+      deletions = delta.deletions;
+    } else if (typeof input.Content === "string" || typeof input.content === "string") {
+      const body = typeof input.Content === "string" ? input.Content : (input.content as string);
+      additions = countNonEmptyLines(body);
+      deletions = 0;
+    }
+  }
+
+  return { action, additions, deletions };
+}
+
+export function activityFileActionVerb(
+  action: ActivityFileAction,
+  executing: boolean,
+  arabic: boolean,
+): string {
+  if (arabic) {
+    if (action === "read") return executing ? "يقرأ" : "قرأ";
+    if (action === "create") return executing ? "ينشئ" : "أنشأ";
+    if (action === "delete") return executing ? "يحذف" : "حذف";
+    return executing ? "يعدّل" : "عدّل";
+  }
+  if (action === "read") return executing ? "Reading" : "Read";
+  if (action === "create") return executing ? "Creating" : "Created";
+  if (action === "delete") return executing ? "Deleting" : "Deleted";
+  return executing ? "Editing" : "Edited";
+}
+
+/** Compact inline +additions / -deletions diff indicator for edited and created files. */
+export function FileDiffCounts({
+  additions,
+  deletions,
+}: {
+  readonly additions: number | null;
+  readonly deletions: number | null;
+}) {
+  if (additions === null && deletions === null) return null;
+  if ((additions ?? 0) === 0 && (deletions ?? 0) === 0) return null;
+  return (
+    <span
+      dir="ltr"
+      data-nish-diff-counts=""
+      className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-medium tabular-nums"
+    >
+      {(additions ?? 0) > 0 ? <span className="text-diff-addition">+{additions}</span> : null}
+      {(deletions ?? 0) > 0 ? <span className="text-diff-deletion">-{deletions}</span> : null}
+    </span>
+  );
 }

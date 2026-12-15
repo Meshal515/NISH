@@ -34,5 +34,21 @@ public final class DictationSessionTest {
         int prompt = mic.token();
         mic.clear();
         check(!mic.waiting() && !mic.owns(prompt), "late permission grant cannot reopen a cancelled mic");
+
+        // Stall-watchdog timing rules (prevent mid-speech recognizer freeze)
+        check(!DictationSession.shouldRecycleStalled(1000, 1200, 5000, 5500, 0, 6000),
+                "healthy active dictation does not recycle early");
+        check(DictationSession.shouldRecycleStalled(1000, 1200, 5000, 5500, 6000, 8600),
+                "onEndOfSpeech hanging past 2.5s recycles cleanly");
+        check(DictationSession.shouldRecycleStalled(1000, 0, 0, 0, 0, 8100),
+                "recognizer never becoming ready past 7s recycles");
+        check(DictationSession.shouldRecycleStalled(1000, 1200, 2000, 11000, 0, 11500),
+                "active speech with 8.5s of zero partial progress recycles");
+        check(!DictationSession.shouldRecycleStalled(1000, 1200, 2000, 2000, 0, 15000),
+                "quiet pause without speech does not false-trigger active-speech stall");
+        check(DictationSession.shouldRecycleStalled(1000, 1200, 46000, 46000, 0, 46700),
+                "proactive rollover at 45s on brief pause avoids 60s stream drop");
+        check(DictationSession.shouldRecycleStalled(1000, 1200, 52800, 52900, 0, 53100),
+                "hard rollover at 52s avoids 60s stream cutoff");
     }
 }

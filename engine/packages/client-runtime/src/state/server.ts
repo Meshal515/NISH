@@ -2070,6 +2070,12 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.mcpGatewaySignOut,
       onSuccess: ({ environmentId }, registry) => bumpMcpGateway(registry, environmentId),
     }),
+    /** Connects GitHub MCP directly from the host's signed-in GitHub session (no manual PAT). */
+    mcpGatewayConnectGithub: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:mcp-gateway-connect-github",
+      tag: WS_METHODS.mcpGatewayConnectGithub,
+      onSuccess: ({ environmentId }, registry) => bumpMcpGateway(registry, environmentId),
+    }),
     providerAuthState: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:provider:auth-state",
       tag: WS_METHODS.providerAuthSubscribe,

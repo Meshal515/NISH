@@ -1,9 +1,11 @@
 import {
+  activityFileActionVerb,
   extractActivityFilePath,
+  extractFileChangeSummary,
+  FileDiffCounts,
   FileTypeBadge,
   formatCompactActivityPath,
   hasActivityDrawing,
-  NishActivityIcon,
   NishWorkingMark,
 } from "../nish/ActivityIcon";
 import { isArabic } from "../nish/text";
@@ -642,17 +644,17 @@ function LiveActivityContent({
               "flex size-4 items-center justify-center",
               failed
                 ? failedToolIconClassName
-                : highlighted
-                  ? "text-foreground"
-                  : "text-icon-muted",
+                : hasActivityDrawing(iconName) && !toolIcon
+                  ? undefined
+                  : highlighted
+                    ? "text-foreground"
+                    : "text-icon-muted",
             )}
             role={announceFailure ? "img" : undefined}
             aria-label={announceFailure ? gt`Tool call failed` : undefined}
           >
             {iconNode ? (
               <span className={cn("flex", !highlighted && "opacity-70")}>{iconNode}</span>
-            ) : moving && !toolIcon && hasActivityDrawing(iconName) ? (
-              <NishActivityIcon name={iconName} moving />
             ) : (
               <ToolActivityIconView
                 icon={toolIcon}
@@ -718,6 +720,9 @@ export function LiveWorkEntryTimelineRow({
   const compactFilePath = entryFilePath
     ? formatCompactActivityPath(entryFilePath, ctx.workspaceRoot)
     : null;
+  const fileChangeSummary = entryFilePath
+    ? extractFileChangeSummary(row.entry, entryIconName)
+    : null;
   const thoughtLine =
     row.thought && !row.expanded
       ? liveThoughtLine(sliceThoughtPreviewSource(row.thought.detail ?? ""))
@@ -744,33 +749,25 @@ export function LiveWorkEntryTimelineRow({
     />
   ) : threadLabel ? (
     <ThreadReadLabel label={threadLabel} linked={false} />
-  ) : entryFilePath && compactFilePath ? (
+  ) : entryFilePath && compactFilePath && fileChangeSummary ? (
     <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
-      {isArabic ? (
-        <span className="shrink-0">
-          {entryIconName === "eye"
-            ? executing
-              ? "يقرأ"
-              : "قرأ"
-            : executing
-              ? "يعدّل"
-              : "عدّل"}
-        </span>
-      ) : (
-        <span className="shrink-0">
-          {entryIconName === "eye"
-            ? executing
-              ? "Reading"
-              : "Read"
-            : executing
-              ? "Editing"
-              : "Edited"}
-        </span>
-      )}
+      <span
+        className={cn(
+          "shrink-0",
+          fileChangeSummary.action === "create" && "text-diff-addition",
+          fileChangeSummary.action === "delete" && "text-diff-deletion",
+        )}
+      >
+        {activityFileActionVerb(fileChangeSummary.action, executing, isArabic)}
+      </span>
       <FileTypeBadge path={entryFilePath} />
       <bdi dir="ltr" className="min-w-0 truncate">
         {compactFilePath}
       </bdi>
+      <FileDiffCounts
+        additions={fileChangeSummary.additions}
+        deletions={fileChangeSummary.deletions}
+      />
     </span>
   ) : (
     label
@@ -818,7 +815,7 @@ export function LiveWorkEntryTimelineRow({
         />
       ) : null}
       <div
-        ref={row.active && !executing ? observeVisibleAnimation : undefined}
+        ref={row.active ? observeVisibleAnimation : undefined}
         className="flex w-full min-w-0 items-center gap-2"
         data-nish-live={executing || undefined}
       >
@@ -828,6 +825,7 @@ export function LiveWorkEntryTimelineRow({
           toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon}
           failed={failed}
           active={executing}
+          moving={executing}
         />
         {row.active && !executing && !failed ? (
           <NishWorkingMark size="sm" className="opacity-80" />

@@ -3,7 +3,9 @@ import {
   classifySkillCategory,
   classifySkillScopeFromPath,
   conciseSkillSummary,
+  formatSkillDisplayPath,
   mergeProviderSkills,
+  parseSkillDocument,
   parseSkillFrontmatterPreview,
   slugifySkillName,
   toggleDisabledSkillList,
@@ -89,5 +91,33 @@ describe("skillsHub.logic", () => {
     expect(toggleDisabledSkillList(["Impeccable"], "impeccable", true)).toEqual([]);
     expect(toggleDisabledSkillList(["animate"], "impeccable", false)).toEqual(["animate", "impeccable"]);
     expect(toggleDisabledSkillList(["animate"], "animate", false)).toEqual(["animate"]);
+  });
+
+  it("separates YAML frontmatter from clean markdown body in SKILL.md", () => {
+    const doc = parseSkillDocument(
+      `---\nname: "algorithmic-art"\ndescription: |\n  Creating algorithmic art using p5.js.\n  Keep randomness seeded.\nlicense: MIT\n---\n\n# Algorithmic Art\n\nFollow these steps carefully.\n`,
+    );
+    expect(doc).toEqual({
+      slug: "algorithmic-art",
+      name: "algorithmic-art",
+      description: "Creating algorithmic art using p5.js. Keep randomness seeded.",
+      body: "# Algorithmic Art\n\nFollow these steps carefully.",
+    });
+  });
+
+  it("formats long filesystem skill paths concisely", () => {
+    expect(formatSkillDisplayPath("/root/.claude/skills/algorithmic-art/SKILL.md")).toBe(
+      "~/.claude/skills/algorithmic-art/SKILL.md",
+    );
+    expect(
+      formatSkillDisplayPath(
+        "/root/.nish/data/projects/nish/.agents/skills/nish-product-design-authority/SKILL.md",
+      ),
+    ).toBe(".agents/skills/nish-product-design-authority/SKILL.md");
+    expect(
+      formatSkillDisplayPath(
+        "/root/.nish/data/userdata/providers/antigravity/hash/antigravity-acp/builtin/skills/run-workflow/SKILL.md",
+      ),
+    ).toBe("builtin/skills/run-workflow/SKILL.md");
   });
 });

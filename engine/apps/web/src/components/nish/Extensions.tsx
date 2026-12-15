@@ -53,6 +53,7 @@ const L = isArabic
       details: {
         signIn: "تسجيل الدخول",
         oauth: "بالمتصفح (OAuth)",
+        github: "مباشر بحساب GitHub",
         open: "دون تسجيل دخول",
         token: "رمز وصول",
         address: "العنوان",
@@ -100,6 +101,7 @@ const L = isArabic
       details: {
         signIn: "Sign-in",
         oauth: "In your browser (OAuth)",
+        github: "Direct via GitHub account",
         open: "None",
         token: "Access token",
         address: "Address",
@@ -196,7 +198,7 @@ function readImport(text: string): ReadonlyArray<{ name: string; transport: McpS
   return out.length > 0 ? out : null;
 }
 
-/** Logos drift past in three rows; it rests while touched, off screen, or with reduced motion. */
+/** Logos drift past in three rows; pauses gently only while actively pressed or off screen. */
 function ConnectorFlow(props: { readonly onOpen: (service: Connector) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
@@ -205,10 +207,39 @@ function ConnectorFlow(props: { readonly onOpen: (service: Connector) => void })
   useEffect(() => {
     const node = ref.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? true));
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry?.isIntersecting ?? true),
+      { rootMargin: "80px 0px" },
+    );
     observer.observe(node);
-    return () => observer.disconnect();
+    const onShow = () => setVisible(true);
+    document.addEventListener("visibilitychange", onShow);
+    window.addEventListener("pageshow", onShow);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("pageshow", onShow);
+    };
   }, []);
+  // Release hold reliably on Android WebView (scroll capture or sheet open can swallow element pointerup).
+  useEffect(() => {
+    if (!held) return;
+    const release = () => setHeld(false);
+    const safety = window.setTimeout(release, 3500);
+    window.addEventListener("pointerup", release, { passive: true });
+    window.addEventListener("pointercancel", release, { passive: true });
+    window.addEventListener("touchend", release, { passive: true });
+    window.addEventListener("touchcancel", release, { passive: true });
+    window.addEventListener("blur", release);
+    return () => {
+      window.clearTimeout(safety);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      window.removeEventListener("touchend", release);
+      window.removeEventListener("touchcancel", release);
+      window.removeEventListener("blur", release);
+    };
+  }, [held]);
   const rows = [0, 1, 2].map((row) => CONNECTORS.filter((_, index) => index % 3 === row));
   return (
     <div
@@ -232,7 +263,10 @@ function ConnectorFlow(props: { readonly onOpen: (service: Connector) => void })
                 tabIndex={index < items.length ? 0 : -1}
                 aria-hidden={index >= items.length || undefined}
                 aria-label={service.label}
-                onClick={() => props.onOpen(service)}
+                onClick={() => {
+                  setHeld(false);
+                  props.onOpen(service);
+                }}
                 className="nish-flow-logo grid size-14 shrink-0 place-items-center rounded-[18px] outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
               >
                 <ServiceLogo id={service.id} name={service.label} site={service.site} />
@@ -303,10 +337,19 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
   const settings = useAtomValue(serverEnvironment.settingsValueAtom(environmentId));
   const canManage = useAtomValue(serverEnvironment.mcpGatewaySignInStart.permissionAtom(environmentId));
   const save = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
+  const connectGithubCmd = useAtomCommand(serverEnvironment.mcpGatewayConnectGithub, { reportFailure: false });
   const [tab, setTab] = useState<Tab>("explore");
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
-  const [sheet, setSheet] = useState<"plus" | "server" | "import" | null>(null);
+  const [sheet, setSheet] = useState<"plus" | "server" | "import" | "github-signin" | null>(null);
+  const [ghManualToken, setGhManualToken] = useState("");
+  const [showGhManual, setShowGhManual] = useState(false);
+  const [ghNative, setGhNative] = useState<{
+    login: string | null;
+    step: "IDLE" | "INSTALLING" | "WAITING" | "FINISHING" | "ERROR";
+    code: string;
+    error: string;
+  } | null>(null);
   const [addSkillSignal, setAddSkillSignal] = useState(0);
   const tabRef = useRef<Tab>(tab);
   tabRef.current = tab;
@@ -374,7 +417,87 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
     }
     return true;
   };
+  // Poll native GitHub browser sign-in when the one-tap GitHub connect sheet is open, then auto-link MCP.
+  const ghAutoLinkedRef = useRef(false);
+  useEffect(() => {
+    if (sheet !== "github-signin") {
+      ghAutoLinkedRef.current = false;
+      return;
+    }
+    const native = (
+      window as unknown as {
+        NishNative?: {
+          githubState?(): string;
+          githubRefresh?(): void;
+          githubSignIn?(): void;
+          githubOpen?(): void;
+          githubCancel?(): void;
+        };
+      }
+    ).NishNative;
+    if (!native?.githubState) return;
+    native.githubRefresh?.();
+    const read = () => {
+      try {
+        return JSON.parse(native.githubState!()) as NonNullable<typeof ghNative>;
+      } catch {
+        return null;
+      }
+    };
+    const tick = () => {
+      const next = read();
+      setGhNative(next);
+      if (next?.login && next.step === "IDLE" && !ghAutoLinkedRef.current) {
+        ghAutoLinkedRef.current = true;
+        void finishGithubAutoConnect();
+      }
+    };
+    tick();
+    const timer = window.setInterval(tick, 900);
+    return () => window.clearInterval(timer);
+  }, [sheet]);
+
+  const finishGithubAutoConnect = async (): Promise<boolean> => {
+    setBusy("GitHub");
+    const result = await connectGithubCmd({ environmentId, input: {} });
+    setBusy(null);
+    if (result._tag === "Failure") {
+      toastManager.add({
+        type: "error",
+        title: "GitHub",
+        description: formatEnvironmentQueryError(result.cause, m),
+      });
+      return false;
+    }
+    if (result.value.connected) {
+      const who = result.value.login ? ` (@${result.value.login})` : "";
+      toastManager.add({
+        type: "success",
+        title: isArabic ? `تم ربط GitHub مباشرة${who}` : `Connected GitHub${who}`,
+      });
+      setDetail(null);
+      setSheet(null);
+      setTab("connected");
+      return true;
+    }
+    return false;
+  };
+
   const connect = async (service: Connector) => {
+    if (service.auth === "github") {
+      const linked = await finishGithubAutoConnect();
+      if (!linked) {
+        setDetail(null);
+        setShowGhManual(false);
+        setGhManualToken("");
+        setSheet("github-signin");
+        const native = (
+          window as unknown as { NishNative?: { githubSignIn?(): void } }
+        ).NishNative;
+        native?.githubSignIn?.();
+      }
+      return;
+    }
     if (service.auth === "token") {
       setDetail(null);
       setTab("library");
@@ -674,6 +797,140 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
               </li>
             ))}
           </ul>
+        </Sheet>
+      ) : null}
+
+      {sheet === "github-signin" ? (
+        <Sheet label="GitHub" onClose={() => setSheet(null)}>
+          <div className="flex flex-col items-center pt-1 text-center">
+            <span className="nish-ext-detail-logo grid size-16 place-items-center rounded-[22px]">
+              <ServiceLogo id="github" name="GitHub" site="github.com" />
+            </span>
+            <h2 className="mt-3 text-[20px] font-semibold text-foreground">
+              {isArabic ? "ربط GitHub مباشرة" : "Connect GitHub"}
+            </h2>
+            <p className="mt-1 max-w-xs text-[13px] leading-5 text-muted-foreground">
+              {isArabic
+                ? "سجّل دخولك في المتصفح دون الحاجة لإنشاء رمز وصول يدويًا؛ فور الموافقة يُربط GitHub تلقائيًا."
+                : "Sign in through your browser—no manual token needed. GitHub connects automatically once approved."}
+            </p>
+          </div>
+          {ghNative?.step === "WAITING" && ghNative.code ? (
+            <div className="mt-5 flex flex-col gap-3">
+              <output
+                dir="ltr"
+                className="block rounded-2xl bg-[var(--nish-surface)] py-3.5 text-center font-mono text-2xl font-semibold tracking-[0.22em] text-foreground select-all"
+              >
+                {ghNative.code}
+              </output>
+              <button
+                type="button"
+                onClick={() => {
+                  (window as unknown as { NishNative?: { githubOpen?(): void } }).NishNative?.githubOpen?.();
+                }}
+                className="nish-store-connect grid h-12 w-full place-items-center rounded-2xl text-[15px] font-medium transition-[scale] active:scale-[0.98]"
+              >
+                {isArabic ? "انسخ الرمز وافتح GitHub" : "Copy code & open GitHub"}
+              </button>
+            </div>
+          ) : ghNative?.step === "INSTALLING" || ghNative?.step === "FINISHING" ? (
+            <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-[var(--nish-surface)] py-4 text-[14px] text-muted-foreground">
+              <Spinner className="size-4" />
+              <span>
+                {ghNative.step === "INSTALLING"
+                  ? isArabic ? "جارٍ تجهيز تسجيل دخول GitHub…" : "Preparing GitHub sign-in…"
+                  : isArabic ? "جارٍ إكمال الربط…" : "Finishing connection…"}
+              </span>
+            </div>
+          ) : (
+            <div className="mt-5 flex flex-col gap-2.5">
+              {ghNative?.step === "ERROR" && ghNative.error ? (
+                <p dir="ltr" className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                  {ghNative.error}
+                </p>
+              ) : null}
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={() => {
+                  const native = (
+                    window as unknown as { NishNative?: { githubSignIn?(): void } }
+                  ).NishNative;
+                  if (native?.githubSignIn) {
+                    native.githubSignIn();
+                  } else {
+                    void finishGithubAutoConnect();
+                  }
+                }}
+                className="nish-store-connect grid h-12 w-full place-items-center rounded-2xl text-[15px] font-medium transition-[scale] active:scale-[0.98]"
+              >
+                {busy === "GitHub" ? (
+                  <Spinner className="size-4" />
+                ) : isArabic ? (
+                  "تسجيل الدخول عبر المتصفح"
+                ) : (
+                  "Sign in with GitHub"
+                )}
+              </button>
+            </div>
+          )}
+          <div className="mt-4 border-t border-foreground/[0.06] pt-3">
+            <button
+              type="button"
+              onClick={() => setShowGhManual((v) => !v)}
+              className="w-full py-1.5 text-center text-[12px] text-muted-foreground"
+            >
+              {showGhManual
+                ? isArabic ? "إخفاء الإدخال اليدوي" : "Hide manual token"
+                : isArabic ? "أو الصق رمز وصول مخصّصًا (اختياري)" : "Or paste a custom token (optional)"}
+            </button>
+            {showGhManual ? (
+              <form
+                className="mt-2 flex gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const tok = ghManualToken.trim();
+                  if (!tok) return;
+                  void add(
+                    [
+                      {
+                        name: "github",
+                        transport: {
+                          type: "http",
+                          url: "https://api.githubcopilot.com/mcp/",
+                          headers: [{ name: "Authorization", value: `Bearer ${tok}`, sensitive: true }],
+                        },
+                      },
+                    ],
+                    "GitHub",
+                    null,
+                  ).then((ok) => {
+                    if (ok) {
+                      setGhManualToken("");
+                      setSheet(null);
+                      setTab("connected");
+                    }
+                  });
+                }}
+              >
+                <input
+                  type="password"
+                  dir="ltr"
+                  value={ghManualToken}
+                  onChange={(event) => setGhManualToken(event.target.value)}
+                  placeholder="ghp_… / github_pat_…"
+                  className="nish-store-search h-10 min-w-0 flex-1 rounded-xl px-3 font-mono text-[13px] outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={!ghManualToken.trim() || busy !== null}
+                  className="nish-store-connect h-10 shrink-0 rounded-xl px-4 text-[13px] font-medium disabled:opacity-40"
+                >
+                  {L.connect}
+                </button>
+              </form>
+            ) : null}
+          </div>
         </Sheet>
       ) : null}
 

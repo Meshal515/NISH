@@ -2202,15 +2202,23 @@ function ContextCompactionTimelineRow({
         <>
           {row.title ? (
             <T>
-              <Var>{row.title}</Var> <Var>{row.tokenCounts.before}</Var>
-              <ArrowRightIcon aria-hidden="true" className="mx-1 inline size-3" />
-              <Var>{row.tokenCounts.after}</Var> tokens
+              <Var>{row.title}</Var>{" "}
+              <span dir="ltr" className="inline-flex items-center gap-1 tabular-nums">
+                <Var>{row.tokenCounts.before}</Var>
+                <ArrowRightIcon aria-hidden="true" className="inline size-3 shrink-0" />
+                <Var>{row.tokenCounts.after}</Var>
+              </span>{" "}
+              tokens
             </T>
           ) : (
             <T>
-              Context compacted <Var>{row.tokenCounts.before}</Var>
-              <ArrowRightIcon aria-hidden="true" className="mx-1 inline size-3" />
-              <Var>{row.tokenCounts.after}</Var> tokens
+              Context compacted{" "}
+              <span dir="ltr" className="inline-flex items-center gap-1 tabular-nums">
+                <Var>{row.tokenCounts.before}</Var>
+                <ArrowRightIcon aria-hidden="true" className="inline size-3 shrink-0" />
+                <Var>{row.tokenCounts.after}</Var>
+              </span>{" "}
+              tokens
             </T>
           )}
         </>

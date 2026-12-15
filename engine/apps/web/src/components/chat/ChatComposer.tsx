@@ -295,7 +295,8 @@ import { observeResize } from "~/lib/observeResize";
 const isEnvironmentRequestInvalidError = Schema.is(EnvironmentRequestInvalidError);
 import { toastManager } from "../ui/toast";
 import { m as resolveMessage } from "../../i18n/messages";
-import { ArrowRightIcon, BuildingIcon, PlayIcon, ReplyIcon } from "lucide-react";
+import { ArrowRightIcon, BuildingIcon, Minimize2Icon, PlayIcon, ReplyIcon } from "lucide-react";
+import { formatContextWindowTokens } from "~/lib/contextWindow";
 import { useNavigate } from "@tanstack/react-router";
 import { assistantCitationLabel } from "@t3tools/shared/assistantCitations";
 import { openAssistantCitation } from "../../lib/assistantCitationNavigation";
@@ -4606,6 +4607,48 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         <ComposerBanner.Column>
           <ComposerBannerStack items={shelfItems} />
           <ReadAloudBar />
+          {phone &&
+          props.resumeCompactionTokens !== null &&
+          !showResumeAction &&
+          !isEditingQueuedMessage ? (
+            <ComposerBanner.Attachment>
+              <button
+                type="button"
+                data-nish-compact-pill=""
+                aria-pressed={!props.keepFullHistory}
+                disabled={!canOperateThread}
+                onClick={props.onToggleKeepFullHistory}
+                className="flex w-full items-center justify-between gap-2 rounded-2xl border border-foreground/10 bg-[var(--nish-chip)] px-3.5 py-2 text-start text-[12.5px] font-medium text-foreground/85 transition-colors active:bg-foreground/10 disabled:opacity-50"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <Minimize2Icon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+                  <span className="truncate">
+                    {props.keepFullHistory
+                      ? isArabic
+                        ? "الإرسال القادم يحتفظ بالسجل الكامل"
+                        : "Next send keeps full history"
+                      : isArabic
+                        ? "سيتم اختصار السياق قبل الإرسال"
+                        : "Compacts context before sending"}
+                  </span>
+                </span>
+                <span className="flex shrink-0 items-center gap-1.5 text-[11.5px] text-muted-foreground tabular-nums">
+                  <span dir="ltr">
+                    {formatContextWindowTokens(props.resumeCompactionTokens, undefined)}
+                  </span>
+                  <span className="rounded-full bg-foreground/[0.08] px-2 py-0.5 text-[11px] font-semibold text-foreground/80">
+                    {props.keepFullHistory
+                      ? isArabic
+                        ? "اختصار"
+                        : "Compact"
+                      : isArabic
+                        ? "إبقاء"
+                        : "Keep"}
+                  </span>
+                </span>
+              </button>
+            </ComposerBanner.Attachment>
+          ) : null}
           {showComposerTopDrawer ? (
             <ComposerBanner.Attachment>
               <ComposerBanner.Root data-chat-composer-top-drawer="true" variant="info">
@@ -4656,9 +4699,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           ref={composerMainSurfaceRef}
           data-inline-resting-controls="true"
         >
-          {phone && composerAttachButton ? (
-            <div data-nish-composer-plus="">{composerAttachButton}</div>
-          ) : null}
           <div
             ref={composerSurfaceRef}
             data-chat-composer-surface="true"
@@ -4671,6 +4711,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               composerProviderState.composerSurfaceClassName,
             )}
           >
+            {phone && composerAttachButton ? (
+              <div data-nish-composer-plus="">{composerAttachButton}</div>
+            ) : null}
             {showCollapsedMobilePromptRow ? (
               <div className="flex items-center justify-between gap-2 px-3 py-2">
                 <button
@@ -5059,7 +5102,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     onPreviousPendingQuestion={onPreviousActivePendingUserInputQuestion}
                     onInterrupt={handleInterruptPrimaryActionStable}
                     compactBeforeSendTokens={props.resumeCompactionTokens}
-                    hideCompactToggle={false}
+                    hideCompactToggle={phone}
                     keepFullHistory={props.keepFullHistory}
                     onToggleKeepFullHistory={props.onToggleKeepFullHistory}
                   >

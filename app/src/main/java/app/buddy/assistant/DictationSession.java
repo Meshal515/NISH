@@ -64,6 +64,34 @@ final class DictationSession {
     }
 
     long delayMs() {
-        return quiet == 0 ? 100 : 250L << Math.min(3, Math.max(0, quiet - 2));
+        return quiet == 0 ? 100 : 250L << Math.min(2, Math.max(0, quiet - 2));
+    }
+
+    /**
+     * Pure timing rule for recycling a stuck Android SpeechRecognizer run before words stop appearing:
+     * 1) onEndOfSpeech fired and no final/error arrived within 2.5s;
+     * 2) recognizer never became ready within 7s;
+     * 3) active speech was detected within 3s, yet no partial text changed for 8.5s;
+     * 4) approaching Android/Google's ~60s continuous stream cap (roll over cleanly at 52s, or 45s on a brief pause).
+     */
+    static boolean shouldRecycleStalled(
+            long startedAt,
+            long readyAt,
+            long partialAt,
+            long speechAt,
+            long endOfSpeechAt,
+            long now) {
+        if (endOfSpeechAt > 0 && now - endOfSpeechAt >= 2_500) return true;
+        if (readyAt == 0 && startedAt > 0 && now - startedAt >= 7_000) return true;
+        if (readyAt > 0 && speechAt > 0 && now - speechAt <= 3_000) {
+            long lastWordProgress = Math.max(readyAt, partialAt);
+            if (now - lastWordProgress >= 8_500) return true;
+        }
+        if (startedAt > 0) {
+            long elapsed = now - startedAt;
+            if (elapsed >= 52_000) return true;
+            if (elapsed >= 45_000 && partialAt > 0 && now - partialAt >= 650) return true;
+        }
+        return false;
     }
 }

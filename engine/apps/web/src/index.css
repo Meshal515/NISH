@@ -655,7 +655,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 }
 
 @utility live-tool-shine {
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @media (forced-colors: none) {
     color: transparent;
     background-image:
       linear-gradient(to right, transparent, var(--contrast-foreground), transparent),
@@ -666,13 +666,13 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     background-repeat: no-repeat;
     background-clip: text;
     animation: live-tool-shine 2.2s steps(30) infinite;
-    animation-play-state: var(--visible-animation-state, paused);
+    animation-play-state: var(--visible-animation-state, running);
   }
 }
 
 @utility visible-animate-spin {
   animation: var(--animate-spin);
-  animation-play-state: var(--visible-animation-state, paused);
+  animation-play-state: var(--visible-animation-state, running);
   will-change: var(--visible-animation-will-change, auto);
 }
 

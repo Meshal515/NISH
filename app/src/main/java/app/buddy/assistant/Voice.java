@@ -52,6 +52,9 @@ final class Voice {
     /** The recognizer's latest words: fed Buddy's audio, its final result comes empty, so these are the words. */
     private static String phonePartial = "";
     private static long phonePartialAt;
+    private static long phoneStartedAt;
+    private static long phoneSpeechAt;
+    private static long phoneEndOfSpeechAt;
     private static Listener current;
     private static TextToSpeech tts;
     private static boolean ttsReady;
@@ -173,7 +176,10 @@ final class Voice {
         // Recording starts now, in Buddy; the recognizer gets it all once it's up (no first words lost)
         if (own) {
             phoneCap = MicServer.capture(c.getApplicationContext(), v -> ends.post(() -> {
-                if (current == l) l.onLevel(v);
+                if (phoneRun == run && current == l) {
+                    if (v >= 0.14f) phoneSpeechAt = android.os.SystemClock.uptimeMillis();
+                    l.onLevel(v);
+                }
             }));
             if (phoneCap != null) {
                 try {
@@ -209,6 +215,10 @@ final class Voice {
             }
         }
         phonePartial = "";
+        phonePartialAt = 0;
+        phoneSpeechAt = 0;
+        phoneEndOfSpeechAt = 0;
+        phoneStartedAt = android.os.SystemClock.uptimeMillis();
         l.onStatus(phoneCap != null ? null : c.getString(R.string.voice_starting));
         recognizer = SpeechRecognizer.createSpeechRecognizer(c.getApplicationContext());
         recognizer.setRecognitionListener(new RecognitionListener() {
@@ -258,14 +268,23 @@ final class Voice {
             @Override
             public void onRmsChanged(float rms) { // about -2 (quiet) to 10 dB (loud)
                 if (phoneRun != run) return; // (abandoned: started again on its own microphone)
-                if (current == l && phoneCap == null) l.onLevel(Math.max(0f, Math.min(1f, (rms + 2f) / 12f)));
+                float level = Math.max(0f, Math.min(1f, (rms + 2f) / 12f));
+                if (level >= 0.14f) phoneSpeechAt = android.os.SystemClock.uptimeMillis();
+                if (current == l && phoneCap == null) l.onLevel(level);
             }
 
-            @Override public void onBeginningOfSpeech() {}
+            @Override public void onBeginningOfSpeech() {
+                if (phoneRun != run) return;
+                phoneSpeechAt = android.os.SystemClock.uptimeMillis();
+            }
             @Override public void onBufferReceived(byte[] buf) {}
             @Override
             public void onEndOfSpeech() {
                 if (phoneRun != run) return; // (abandoned: started again on its own microphone)
+                phoneEndOfSpeechAt = android.os.SystemClock.uptimeMillis();
+                // If fed through Buddy's continuous capture pipe, stop feeding new audio so the
+                // recognizer sees EOF and flushes its final words instead of hanging indefinitely.
+                if (phoneCap != null && keepHeard) phoneCap.stop();
                 if (current == l) l.onStatus(c.getString(R.string.voice_finishing));
             }
             @Override public void onEvent(int type, Bundle b) {}
@@ -295,14 +314,45 @@ final class Voice {
         }
         phoneReadyAt = 0;
         recognizer.startListening(i);
+        if (keepHeard) watchPhoneStall(l, run);
     }
 
     private static long phoneReadyAt;
 
     /**
+     * Recovers cleanly if Android's SpeechRecognizer stalls mid-dictation (e.g., onEndOfSpeech without
+     * onResults/onError, active speech with no partials, or approaching Google's ~60s stream cap).
+     * Settles any heard words and lets DictationSession seamlessly spin up the next run.
+     */
+    private static void settleStalledPhone(final Listener l, final Object run) {
+        if (phoneRun != run || current != l) return;
+        String said = phonePartial;
+        finish();
+        if (!said.trim().isEmpty()) l.onFinal(said.trim());
+        else l.onEnd(null);
+    }
+
+    private static void watchPhoneStall(final Listener l, final Object run) {
+        ends.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (phoneRun != run || current != l) return;
+                long now = android.os.SystemClock.uptimeMillis();
+                if (DictationSession.shouldRecycleStalled(
+                        phoneStartedAt, phoneReadyAt, phonePartialAt, phoneSpeechAt, phoneEndOfSpeechAt, now)) {
+                    settleStalledPhone(l, run);
+                    return;
+                }
+                ends.postDelayed(this, 500);
+            }
+        }, 500);
+    }
+
+    /**
      * Does the recognizer read Buddy's audio? Its pipe is tiny, so if nobody reads, Buddy's write
      * waits. Over 2 s waiting, counted only once the recognizer says it's ready (a cold start is no proof), means it
      * opened its own microphone: this run goes on there at once; twice (two runs) and this recognizer always does.
+     * If the recognizer already produced words before stalling, it simply finished its utterance: settle cleanly.
      */
     private static void watchPipe(final Context c, final Listener l, final String lang, final Object run, final MicServer.Capture k) {
         ends.postDelayed(new Runnable() {
@@ -311,6 +361,10 @@ final class Voice {
                 if (phoneRun != run || current != l || phoneCap != k || !k.on) return;
                 long w = k.writing, now = android.os.SystemClock.uptimeMillis();
                 if (w != 0 && phoneReadyAt != 0 && now - Math.max(w, phoneReadyAt) > 2000) {
+                    if (phonePartialAt != 0 || !phonePartial.trim().isEmpty()) {
+                        settleStalledPhone(l, run);
+                        return;
+                    }
                     notReading(c);
                     phoneRun = null; // (its callbacks dropped)
                     if (recognizer != null) {
