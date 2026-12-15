@@ -33,17 +33,26 @@ export function NishHomeCards(props: { readonly draftId: DraftId | null }) {
   const draftId = props.draftId;
   if (!draftId) return null;
   return (
+    <details data-nish-ideas="" className="pointer-events-auto mt-3 w-full max-w-sm sm:hidden">
+      <summary className="mx-auto flex min-h-11 w-fit cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm text-muted-foreground">
+        {isArabic ? "أفكار للبدء" : "Starting points"}
+        <NishIcon name="fwd" className="size-3 rotate-90" />
+      </summary>
     <div
       data-nish-cards
       dir={nishDir}
-      className="pointer-events-auto mt-6 grid w-full max-w-sm grid-cols-2 gap-2.5 px-4 sm:hidden"
+      className="pointer-events-auto grid w-full grid-cols-2 gap-1 px-2 sm:hidden"
     >
       {IDEAS.map(([icon, title, hint, prompt]) => (
         <button
           key={title}
           type="button"
-          onClick={() => setPrompt(draftId, prompt!)}
-          className="flex flex-col items-start rounded-2xl border border-[var(--nish-edge)] bg-[var(--nish-surface)] p-3.5 text-start outline-none transition-[scale] duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-foreground/30 motion-reduce:transition-none"
+          onClick={(event) => {
+            const current = useComposerDraftStore.getState().getComposerDraft(draftId)?.prompt ?? "";
+            setPrompt(draftId, current ? current + "\n" + prompt! : prompt!);
+            event.currentTarget.closest("details")?.removeAttribute("open");
+          }}
+          className="flex flex-col items-start rounded-xl bg-[var(--nish-surface)] p-2.5 text-start outline-none transition-[scale] duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-foreground/30 motion-reduce:transition-none"
         >
           <NishIcon name={icon as "code"} className="mb-3 size-5 text-muted-foreground" />
           <span className="text-[14px] font-medium">{title}</span>
@@ -51,5 +60,6 @@ export function NishHomeCards(props: { readonly draftId: DraftId | null }) {
         </button>
       ))}
     </div>
+    </details>
   );
 }

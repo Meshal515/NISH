@@ -2157,15 +2157,16 @@ export default function ChatView(props: ChatViewProps) {
           providerSubagentModels,
           reportedModelSelection,
         );
+  const phoneComposer = isMobileViewport && !isElectron && !embedded && composerMounted;
   const showComposerContextStrip =
     !embedded &&
-    shouldShowComposerContextStrip({
+    ((phoneComposer && activeProject !== null) || shouldShowComposerContextStrip({
       isDraftHeroState,
       persistInActiveThreads: settings.persistComposerContextStrip,
       hasActiveProject: activeProject !== null && !showProviderSubagentBar,
       isGitRepo,
       showEnvironmentIndicator: showComposerEnvironmentIndicator,
-    });
+    }));
   const terminalShortcutLabelOptions = {
     context: {
       terminalFocus: true,
@@ -3975,6 +3976,81 @@ export default function ChatView(props: ChatViewProps) {
       {panelToggleControls}
     </WorkspaceTitlebarControls>
   );
+  const composerWorkspace = (
+    <div className="min-h-0">
+      <div
+        data-terminal-open={terminalUiState.terminalOpen ? "true" : undefined}
+        className="relative z-0"
+      >
+        {showComposerContextStrip && (
+          <div className="pointer-events-auto">
+            <BranchToolbar
+              forceNewWorktree={multipleModelSelections !== null}
+              ref={branchToolbarRef}
+              environmentId={activeThread.environmentId}
+              threadId={activeThread.id}
+              projectId={activeThread.projectId}
+              worktreePath={activeThread.worktreePath}
+              isServerThread={isServerThread}
+              showGitControls={workspaceModesOffered}
+              showBranchControls={isGitRepo}
+              {...(routeKind === "draft" && draftId ? { draftId } : {})}
+              onEnvModeChange={onEnvModeChangeStable}
+              startFromOrigin={startFromOrigin}
+              onStartFromOriginChange={onStartFromOriginChange}
+              envMode={envMode}
+              {...(canOverrideServerThreadEnvMode
+                ? {
+                    activeThreadBranchOverride: activeThreadBranch,
+                    onActiveThreadBranchOverrideChange:
+                      setPendingServerThreadBranch,
+                  }
+                : {})}
+              envLocked={envLocked}
+              onComposerFocusRequest={scheduleComposerFocusStable}
+              {...(canCheckoutPullRequestIntoThread
+                ? { onCheckoutPullRequestRequest: openPullRequestDialogStable }
+                : {})}
+              {...(canChangeEnvironment
+                ? { onEnvironmentChange: onEnvironmentChangeStable }
+                : {})}
+              autoEnvironmentLabel={autoEnvironmentLabel}
+              onAutoEnvironment={
+                draftId &&
+                !envLocked &&
+                canAutoBalanceEnvironments &&
+                loadBalancingSettings.loadBalancingEnabled
+                  ? onAutoEnvironmentStable
+                  : undefined
+              }
+              availableEnvironments={logicalProjectEnvironments}
+              {...(isServerThread || phoneComposer
+                ? {}
+                : {
+                    trailing: (
+                      <ComposerContextPermissions
+                        environmentId={environmentId}
+                        runtimeMode={runtimeMode}
+                        supportedRuntimeModes={draftSupportedRuntimeModes(
+                          activeProviderStatus?.supportedRuntimeModes,
+                          multipleModelSelections,
+                          providerStatuses,
+                        )}
+                        instanceId={draftRuntimeModeLimitsInstance(
+                          activeProviderStatus?.instanceId,
+                          multipleModelSelections,
+                        )}
+                        cwd={gitCwd}
+                        onRuntimeModeChange={handleRuntimeModeChangeStable}
+                      />
+                    ),
+                  })}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
   const nishChatHeader = (
     <ChatHeader
       activeThreadEnvironmentId={activeThread.environmentId}
@@ -4336,7 +4412,7 @@ export default function ChatView(props: ChatViewProps) {
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
-                      <ComposerSurface.Shell contextRow={showComposerContextStrip}>
+                      <ComposerSurface.Shell contextRow={showComposerContextStrip || phoneComposer}>
                         <ComposerSurface.Host
                           inert={queuedRunEdit.isSaving}
                           aria-busy={queuedRunEdit.isSaving}
@@ -4390,9 +4466,8 @@ export default function ChatView(props: ChatViewProps) {
                                 activeThread={activeThread}
                                 activeThreadRuns={serverProjection?.runs ?? EMPTY_RUNS}
                                 readPromptHistory={readPromptHistory}
-                                forceExpandedOnMobile={
-                                  forceExpandedMobileComposer && isDraftHeroState
-                                }
+                                phoneWorkspace={phoneComposer && showComposerContextStrip ? composerWorkspace : null}
+                                forceExpandedOnMobile={phoneComposer || (forceExpandedMobileComposer && isDraftHeroState)}
                                 projectSelectionRequired={
                                   isLocalDraftThread && activeProject === null
                                 }
@@ -4487,7 +4562,7 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                                 onComposerOverlayHeightChange={publishComposerOverlayHeightStable}
                                 permissionsShownInStrip={
-                                  showComposerContextStrip && !isServerThread
+                                  phoneComposer || (showComposerContextStrip && !isServerThread)
                                 }
                                 promptRef={promptRef}
                                 composerImagesRef={composerImagesRef}
@@ -4542,79 +4617,7 @@ export default function ChatView(props: ChatViewProps) {
                             )}
                           </div>
                         </ComposerSurface.Host>
-                        <div className="min-h-0">
-                          <div
-                            data-terminal-open={terminalUiState.terminalOpen ? "true" : undefined}
-                            className="relative z-0"
-                          >
-                            {showComposerContextStrip && (
-                              <div className="pointer-events-auto">
-                                <BranchToolbar
-                                  forceNewWorktree={multipleModelSelections !== null}
-                                  ref={branchToolbarRef}
-                                  environmentId={activeThread.environmentId}
-                                  threadId={activeThread.id}
-                                  projectId={activeThread.projectId}
-                                  worktreePath={activeThread.worktreePath}
-                                  isServerThread={isServerThread}
-                                  showGitControls={workspaceModesOffered}
-                                  showBranchControls={isGitRepo}
-                                  {...(routeKind === "draft" && draftId ? { draftId } : {})}
-                                  onEnvModeChange={onEnvModeChangeStable}
-                                  startFromOrigin={startFromOrigin}
-                                  onStartFromOriginChange={onStartFromOriginChange}
-                                  envMode={envMode}
-                                  {...(canOverrideServerThreadEnvMode
-                                    ? {
-                                        activeThreadBranchOverride: activeThreadBranch,
-                                        onActiveThreadBranchOverrideChange:
-                                          setPendingServerThreadBranch,
-                                      }
-                                    : {})}
-                                  envLocked={envLocked}
-                                  onComposerFocusRequest={scheduleComposerFocusStable}
-                                  {...(canCheckoutPullRequestIntoThread
-                                    ? { onCheckoutPullRequestRequest: openPullRequestDialogStable }
-                                    : {})}
-                                  {...(canChangeEnvironment
-                                    ? { onEnvironmentChange: onEnvironmentChangeStable }
-                                    : {})}
-                                  autoEnvironmentLabel={autoEnvironmentLabel}
-                                  onAutoEnvironment={
-                                    draftId &&
-                                    !envLocked &&
-                                    canAutoBalanceEnvironments &&
-                                    loadBalancingSettings.loadBalancingEnabled
-                                      ? onAutoEnvironmentStable
-                                      : undefined
-                                  }
-                                  availableEnvironments={logicalProjectEnvironments}
-                                  {...(isServerThread
-                                    ? {}
-                                    : {
-                                        trailing: (
-                                          <ComposerContextPermissions
-                                            environmentId={environmentId}
-                                            runtimeMode={runtimeMode}
-                                            supportedRuntimeModes={draftSupportedRuntimeModes(
-                                              activeProviderStatus?.supportedRuntimeModes,
-                                              multipleModelSelections,
-                                              providerStatuses,
-                                            )}
-                                            instanceId={draftRuntimeModeLimitsInstance(
-                                              activeProviderStatus?.instanceId,
-                                              multipleModelSelections,
-                                            )}
-                                            cwd={gitCwd}
-                                            onRuntimeModeChange={handleRuntimeModeChangeStable}
-                                          />
-                                        ),
-                                      })}
-                                />
-                              </div>
-                            )}
-                          </div>
-                        </div>
+                        {!phoneComposer && composerWorkspace}
                       </ComposerSurface.Shell>
                       {isDraftHeroState && composerBannerItems.length > 0 ? (
                         // Out of flow, like the headline, so a notice never moves the centered composer.

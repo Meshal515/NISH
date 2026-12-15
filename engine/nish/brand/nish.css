@@ -820,3 +820,146 @@ button[data-nish~="you-avatar"]::after {
     height: 0;
   }
 }
+
+/* Phone composer. Keep the editor, IME target and both edge controls mounted.
+   The two physical edges stay put when the document or the message changes language. */
+[data-slot="composer-shell"]:has([data-nish-phone]) {
+  --nish-field-size: 3.25rem;
+  --nish-action-size: 2.75rem;
+  --nish-field: color-mix(in srgb, var(--background) 89%, var(--foreground));
+  --nish-chip: color-mix(in srgb, var(--background) 92%, var(--foreground));
+}
+[data-slot="composer-host"]:has([data-nish-phone]) { box-shadow: none; }
+[data-slot="composer-host"]:has([data-nish-phone])::before,
+[data-slot="composer-host"]:has([data-nish-phone])::after,
+[data-slot="composer-shell"]:has([data-nish-phone])::before { display: none; }
+[data-nish-context-strip] {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  min-block-size: var(--nish-action-size);
+  margin-block-end: .25rem;
+  color: var(--foreground);
+}
+[data-nish-model-slot] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 66%;
+}
+[data-nish-context-strip]:has([data-slot="composer-context-strip"]) [data-nish-model-slot] {
+  max-width: 48%;
+}
+[data-nish-model-slot] :is([data-nish-model-chip], [data-chat-provider-unavailable]) {
+  height: 2.25rem;
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 1;
+  background: var(--nish-chip);
+  border-radius: 2rem;
+  font-size: .8125rem;
+  padding-inline: .5rem .625rem;
+  gap: .3125rem;
+}
+[data-nish-model-slot] [data-chat-provider-unavailable] {
+  white-space: normal;
+  line-height: 1.3;
+  height: auto;
+  min-height: 2.25rem;
+}
+[data-nish-access] { margin-inline-start: auto; flex: none; }
+[data-nish-access] button,
+[data-nish-context-strip] [data-slot="composer-context-strip"] [data-composer-context-control] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: .5rem;
+  background: var(--nish-chip);
+  color: var(--foreground);
+  min-width: 2.375rem;
+  height: 2.25rem;
+  border-radius: .625rem;
+}
+[data-nish-access] button svg { width: 1.05rem; height: 1.05rem; }
+[data-nish-access][data-full-access] button { color: var(--warning, #cf932a); }
+[data-nish-context-strip] > :last-child:not([data-nish-access]) { min-width: 0; }
+[data-nish-context-strip] [data-slot="composer-context-strip"] {
+  padding: 0;
+  background: transparent;
+  gap: .375rem;
+  justify-content: end;
+  overflow: visible;
+}
+[data-nish-phone] [data-chat-composer-main-surface] {
+  display: flex;
+  align-items: flex-end;
+  gap: .5rem;
+  padding: 0;
+}
+[data-nish-phone]:dir(rtl) [data-chat-composer-main-surface],
+[data-nish-phone]:dir(rtl) [data-chat-composer-surface] { flex-direction: row-reverse; }
+[data-nish-composer-plus] { flex: none; }
+[data-nish-composer-plus] > button {
+  width: var(--nish-field-size);
+  height: var(--nish-field-size);
+  border: 1px solid var(--border);
+  background: var(--nish-field);
+  transition: scale 110ms ease-out;
+}
+[data-nish-composer-plus] > button:active { scale: .94; }
+[data-nish-composer-plus] svg { width: 1.375rem; height: 1.375rem; }
+[data-nish-phone] [data-chat-composer-surface] {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  min-width: 0;
+  min-height: var(--nish-field-size);
+  border-radius: calc(var(--nish-field-size) / 2);
+  background-color: var(--nish-field);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+[data-nish-phone] [data-chat-composer-surface]:focus-within {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 26%, transparent);
+}
+[data-nish-phone] [data-chat-composer-body] {
+  min-width: 0;
+  flex: 1 1 0;
+  align-self: center;
+  padding: .625rem .25rem .625rem 1rem;
+  line-height: 1.5;
+}
+[data-nish-phone] .composer-tiptap {
+  max-height: min(7.5em, 29dvh);
+  min-height: 1.5em;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+[data-nish-phone] [data-chat-composer-footer] { flex: none; padding: .25rem; }
+[data-nish-phone] [data-chat-composer-actions] { flex: none; gap: .25rem; }
+[data-nish-phone] [data-nish-mic] > button,
+:root [data-nish-phone] [data-nish-send] {
+  width: var(--nish-action-size);
+  height: var(--nish-action-size);
+  border-radius: 50%;
+  background: var(--foreground);
+  color: var(--background);
+}
+[data-nish-phone] [data-nish-mic] > button svg { width: 1.25rem; height: 1.25rem; }
+[data-nish-phone][data-nish-empty]:has([data-nish-mic]) [data-nish-send][type="submit"]:disabled,
+[data-nish-phone]:not([data-nish-empty]) [data-nish-mic]:not([data-listening]),
+[data-nish-phone]:has([data-nish-mic][data-listening]) [data-nish-send][type="submit"] { display: none; }
+[data-nish-mic][data-listening] > button {
+  box-shadow: 0 0 0 calc(2px + var(--nish-mic-level, 0) * 4px) color-mix(in srgb, var(--foreground) 22%, transparent);
+}
+[data-nish-ideas] summary { list-style: none; }
+[data-nish-ideas][open] summary svg { transform: rotate(180deg); }
+[data-nish-hero] [data-nish-home]:has([data-nish-ideas][open]) { overflow-y: auto; justify-content: safe center; }
+@media (max-height: 34rem) {
+  [data-nish-hero] [data-nish-ideas] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-nish-composer-plus] > button { transition: none; }
+  [data-nish-composer-plus] > button:active { scale: 1; }
+}

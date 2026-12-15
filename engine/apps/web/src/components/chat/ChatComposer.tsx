@@ -267,7 +267,7 @@ import {
   ComposerRestingImagePreviews,
 } from "./ComposerAttachmentStrip";
 import { CollapsedComposerStopAction, ComposerPrimaryActions } from "./ComposerPrimaryActions";
-import { ComposerFooterPrimaryActions } from "./ComposerFooterControls";
+import { ComposerFooterModeControls, ComposerFooterPrimaryActions } from "./ComposerFooterControls";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
 import { resolveComposerMenuActiveItemId } from "./composerMenuHighlight";
 import { buildPullRequestReferenceContext } from "../pullRequest/pullRequestDetail.logic";
@@ -483,6 +483,7 @@ export interface ChatComposerProps {
   activeThread: Thread | undefined;
   activeThreadRuns: ReadonlyArray<OrchestrationV2Run>;
   readPromptHistory: () => ComposerPromptHistory;
+  phoneWorkspace?: React.ReactNode;
   forceExpandedOnMobile: boolean;
   projectSelectionRequired: boolean;
 
@@ -4468,10 +4469,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         onRemoveFile={removeComposerFileFromDraft}
       />
     ) : null;
-  const composerAttachButton = !showComposerAttachAction ? null : isMobileViewport &&
-    !isElectron ? (
+  // The phone keeps a single editor mounted across focus changes. File eligibility
+  // only gates the file picker, never the rest of the actions in the plus sheet.
+  const phone = isMobileViewport && !isElectron && forceExpandedOnMobile;
+  const composerAttachButton = (phone && !activePendingProgress) || (showComposerAttachAction && isMobileViewport && !isElectron) ? (
     <NishPlusButton
-      onAttach={(source) => openAttachSource(composerAttachInputRef.current, source)}
+      onAttach={showComposerAttachAction ? (source) => openAttachSource(composerAttachInputRef.current, source) : null}
       planTarget={
         selectedProviderEntry?.snapshot.showInteractionModeToggle === false
           ? null
@@ -4483,7 +4486,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       }
     />
   ) : (
-    <ComposerAttachButton
+    showComposerAttachAction && <ComposerAttachButton
       onOpenPicker={() => composerAttachInputRef.current?.click()}
       onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
     />
@@ -4569,6 +4572,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       }}
       className="mx-auto w-full min-w-0 max-w-(--chat-content-max-width)"
       data-chat-composer-form="true"
+      data-nish-phone={phone || undefined}
+      data-nish-empty={phone && !hasMessageToSend && !canInterrupt && !pendingPrimaryAction && !showResumeAction && !isEditingQueuedMessage || undefined}
       {...threadContextDropTargetProps()}
     >
       {dictationPill === null ? null : dictationPillHost ? (
@@ -4631,6 +4636,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           ref={composerMainSurfaceRef}
           data-inline-resting-controls="true"
         >
+          {phone && composerAttachButton ? (
+            <div data-nish-composer-plus="">{composerAttachButton}</div>
+          ) : null}
           <div
             ref={composerSurfaceRef}
             data-chat-composer-surface="true"
@@ -4972,7 +4980,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     "hidden sm:flex",
                 )}
               >
-                {composerAttachButton ? <div className="me-1">{composerAttachButton}</div> : null}
+                {!phone && composerAttachButton ? <div className="me-1">{composerAttachButton}</div> : null}
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"
@@ -4981,23 +4989,25 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   }
                   className="relative flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-2"
                 >
-                  <div
-                    ref={attachExpandedComposerControls}
-                    data-chat-composer-controls="footer"
-                    data-chat-composer-footer-controls="true"
-                    className={cn(
-                      "relative flex min-w-0 flex-1 items-center justify-end gap-0.5",
-                      isMobileViewport && !isElectron && "justify-start gap-1",
-                    )}
-                  >
-                    {selectedProviderEntry?.snapshot.showInteractionModeToggle === false ? null : (
-                      <NishPlanToggle
-                        target={composerDraftTarget}
-                        threadMode={activeThread?.interactionMode}
-                      />
-                    )}
-                    {composerControls}
-                  </div>
+                  {!phone && (
+                    <div
+                      ref={attachExpandedComposerControls}
+                      data-chat-composer-controls="footer"
+                      data-chat-composer-footer-controls="true"
+                      className={cn(
+                        "relative flex min-w-0 flex-1 items-center justify-end gap-0.5",
+                        isMobileViewport && !isElectron && "justify-start gap-1",
+                      )}
+                    >
+                      {selectedProviderEntry?.snapshot.showInteractionModeToggle === false ? null : (
+                        <NishPlanToggle
+                          target={composerDraftTarget}
+                          threadMode={activeThread?.interactionMode}
+                        />
+                      )}
+                      {composerControls}
+                    </div>
+                  )}
                   <ComposerFooterPrimaryActions
                     // Stop state belongs to one thread; the composer stays mounted across threads.
                     key={`${environmentId}:${activeThreadId ?? "new"}`}
@@ -5079,6 +5089,26 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   // Outside the form: React events bubble through portals into the composer's form handlers.
   return (
     <>
+      {phone ? (
+        <div data-nish-context-strip="">
+          <div ref={attachExpandedComposerControls} data-chat-composer-controls="footer" data-nish-model-slot="">
+            {composerControls}
+          </div>
+          <div data-nish-access="" data-full-access={compatibleRuntimeMode === "full-access" || undefined}>
+            <RuntimeModeLimitsTargetContext value={runtimeModeLimitsFor}>
+              <ComposerFooterModeControls
+                runtimeMode={compatibleRuntimeMode}
+                runtimeModeOptions={compatibleRuntimeModeOptions}
+                size="xs"
+                accessDisplay="icon"
+                emphasized={compatibleRuntimeMode !== props.defaultRuntimeMode}
+                onRuntimeModeChange={handleRuntimeModeChange}
+              />
+            </RuntimeModeLimitsTargetContext>
+          </div>
+          {props.phoneWorkspace}
+        </div>
+      ) : null}
       {composerForm}
       {addProviderRequest ? (
         <Suspense fallback={null}>

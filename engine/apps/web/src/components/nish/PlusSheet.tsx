@@ -25,7 +25,7 @@ const TILE =
 
 /** The phone's + : what to attach, and the few things worth reaching while writing. */
 export function NishPlusButton(props: {
-  readonly onAttach: (source: AttachSource) => void;
+  readonly onAttach: ((source: AttachSource) => void) | null;
   readonly planTarget: ComposerThreadTarget | null;
   readonly threadMode: ProviderInteractionMode | undefined;
   readonly onInsert: (text: string) => void;
@@ -67,10 +67,10 @@ export function NishPlusButton(props: {
                 role="dialog"
                 aria-modal="true"
                 aria-label={t.add}
-                className="absolute inset-x-0 bottom-0 rounded-t-[28px] border-t border-border bg-background px-4 pt-2.5 pb-[max(env(safe-area-inset-bottom),1rem)] text-foreground duration-300 ease-out animate-in slide-in-from-bottom motion-reduce:animate-none"
+                className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-[28px] border-t border-border bg-background px-4 pt-2.5 pb-[max(env(safe-area-inset-bottom),1rem)] text-foreground duration-300 ease-out animate-in slide-in-from-bottom motion-reduce:animate-none"
               >
                 <div aria-hidden className="mx-auto mb-3.5 h-1 w-10 rounded-full bg-border" />
-                <div className="flex gap-2.5">
+                {props.onAttach && <div className="flex gap-2.5">
                   {(
                     [
                       ["photos", "image", t.photos],
@@ -83,13 +83,13 @@ export function NishPlusButton(props: {
                       type="button"
                       className={TILE}
                       // the file chooser only opens inside the tap itself
-                      onClick={run(() => props.onAttach(source))}
+                      onClick={run(() => props.onAttach?.(source))}
                     >
                       <NishIcon name={icon} className="size-6" />
                       {label}
                     </button>
                   ))}
-                </div>
+                </div>}
                 <div className="mt-2">
                   {props.planTarget ? (
                     <PlanRow target={props.planTarget} threadMode={props.threadMode} />
