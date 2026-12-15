@@ -1,7 +1,10 @@
 import { T } from "gt-react";
-import { type ReactNode } from "react";
+import { createContext, type ReactNode } from "react";
 
 import { Sheet, SheetHeader, SheetPopup, SheetTitle } from "./ui/sheet";
+
+/** Closes the panel from inside it: on a phone it covers the chat, so it carries its own way back. */
+export const PanelBackCtx = createContext<(() => void) | null>(null);
 
 export function RightPanelSheet(props: {
   animationDurationMs: number;
@@ -26,14 +29,14 @@ export function RightPanelSheet(props: {
         side="right"
         showCloseButton={false}
         keepMounted
-        className="w-[min(42vw,28rem)] min-w-80 max-w-[28rem] max-[760px]:w-[min(88vw,24rem)] max-[760px]:min-w-0 wco:mt-(--workspace-topbar-height) wco:h-[calc(100%-var(--workspace-topbar-height))] wco:max-h-[calc(100%-var(--workspace-topbar-height))]"
+        className="w-[min(42vw,28rem)] min-w-80 max-w-[28rem] max-[760px]:w-full max-[760px]:min-w-0 max-[760px]:max-w-none max-[760px]:border-0 wco:mt-(--workspace-topbar-height) wco:h-[calc(100%-var(--workspace-topbar-height))] wco:max-h-[calc(100%-var(--workspace-topbar-height))]"
       >
         <SheetHeader className="sr-only">
           <SheetTitle>
             <T>Workspace panel</T>
           </SheetTitle>
         </SheetHeader>
-        {props.children}
+        <PanelBackCtx value={props.onClose}>{props.children}</PanelBackCtx>
       </SheetPopup>
     </Sheet>
   );

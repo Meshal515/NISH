@@ -128,6 +128,7 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
     (session) => session.target.terminalId,
   );
   const storeSetTerminalHeight = useTerminalUiStateStore((state) => state.setTerminalHeight);
+  const storeSetTerminalOpen = useTerminalUiStateStore((state) => state.setTerminalOpen);
   const storeSplitTerminal = useTerminalUiStateStore((state) => state.splitTerminal);
   const storeSplitTerminalVertical = useTerminalUiStateStore(
     (state) => state.splitTerminalVertical,
@@ -219,6 +220,7 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
       >
         <div className="min-h-0 overflow-clip">
           <ThreadTerminalDrawer
+            onBack={() => storeSetTerminalOpen(threadRef, false)}
             threadRef={threadRef}
             threadId={threadId}
             cwd={cwd}

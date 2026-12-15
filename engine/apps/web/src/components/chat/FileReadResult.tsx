@@ -76,7 +76,7 @@ export function FileReadResult({
   const chunkSize = FILE_READ_HIGHLIGHT_CHUNK_SIZE;
   const chunkCount = Math.ceil(excerpt.lines.length / chunkSize);
   return (
-    <section className={cn(fileToolResultFrameClassName, fileToolResultTextClassName)}>
+    <section dir="ltr" className={cn(fileToolResultFrameClassName, fileToolResultTextClassName)}>
       <div className="flex min-w-0 items-baseline justify-between gap-2 border-b border-border/60 px-2.5 py-1.5">
         <SharedTooltipTrigger
           render={<span className="min-w-0" />}

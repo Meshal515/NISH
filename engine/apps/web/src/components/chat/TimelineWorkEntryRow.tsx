@@ -641,7 +641,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           )
       : null;
   const plainBody = expandedBody ? (
-    <pre className={toolCallExpandedBodyClassName}>{expandedBody}</pre>
+    <pre dir="ltr" className={cn(toolCallExpandedBodyClassName, "text-left")}>{expandedBody}</pre>
   ) : null;
   const showsPlainToolOutput =
     plainOutput !== undefined &&

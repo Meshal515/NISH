@@ -179,7 +179,9 @@ export function NishModelSheet(props: Props) {
                       {entry.displayName}
                     </span>
                     {left === null ? (
-                      <span className="block text-[11px] text-muted-foreground">{accountName(entry)}</span>
+                      <span className="block text-[11px] text-muted-foreground">
+                        {accountName(entry) === entry.displayName ? t.quotaUnknown : accountName(entry)}
+                      </span>
                     ) : (
                       <span className="mt-1 flex items-center gap-1.5">
                         <span className="h-1 w-12 overflow-hidden rounded-full bg-foreground/10">
@@ -342,7 +344,7 @@ function AccountLine(props: {
     <>
       <div className="flex items-center justify-between gap-2 px-1 pt-1 text-xs text-muted-foreground">
         <span className="min-w-0 leading-5 text-pretty">
-          {accountName(props.entry)}
+          {accountName(props.entry) === props.entry.displayName ? (isArabic ? "الحصة" : "Limits") : accountName(props.entry)}
           <LimitWords limits={props.entry.snapshot.usageLimits} model={props.model} />
         </span>
         <button

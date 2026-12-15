@@ -4573,6 +4573,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       className="mx-auto w-full min-w-0 max-w-(--chat-content-max-width)"
       data-chat-composer-form="true"
       data-nish-phone={phone || undefined}
+      // From Send until the run can be stopped the corner stays Send, so the mic never flashes into it.
+      data-nish-busy={(isSendBusy || phase === "connecting") || undefined}
       data-nish-empty={phone && !hasMessageToSend && !canInterrupt && !pendingPrimaryAction && !showResumeAction && !isEditingQueuedMessage || undefined}
       {...threadContextDropTargetProps()}
     >

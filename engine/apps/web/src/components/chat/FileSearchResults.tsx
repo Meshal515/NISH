@@ -95,7 +95,7 @@ export function FileSearchResults(props: {
   const groups = groupFileSearchResults(props.results);
   if (props.results.every((result) => result.line === undefined && !result.preview?.trim())) {
     return (
-      <ul className={cn("list-none", resultsClassName)}>
+      <ul dir="ltr" className={cn("list-none", resultsClassName)}>
         {groups.map(({ fileName }) => (
           <li key={fileName} className="wrap-anywhere">
             <FileToolResultPath path={formatWorkspaceRelativePath(fileName, props.workspaceRoot)} />
@@ -113,6 +113,7 @@ export function FileSearchResults(props: {
   );
   return (
     <div
+      dir="ltr"
       className={cn("divide-y divide-border/60", fileToolResultFrameClassName, resultsClassName)}
     >
       {groups.map((group) => {

@@ -4168,16 +4168,28 @@ export default function ChatView(props: ChatViewProps) {
                           ? []
                           : [
                               {
-                                label: isArabic ? "الملفات والتغييرات" : "Files and changes",
-                                run: toggleRightPanelStable,
+                                label: isArabic ? "الملفات" : "Files",
+                                run: addFilesSurfaceStable,
                               },
+                              ...(isGitRepo
+                                ? [
+                                    {
+                                      label: isArabic ? "التغييرات" : "Changes",
+                                      run: addDiffSurfaceStable,
+                                    },
+                                  ]
+                                : []),
                               {
                                 label: isArabic ? "الطرفية" : "Terminal",
                                 run: toggleTerminalVisibilityStable,
                               },
                             ]),
                         {
-                          label: isArabic ? "لوحة المهام" : "Tasks panel",
+                          label: isArabic ? "المتصفح وبقية الأدوات" : "Browser and other tools",
+                          run: toggleRightPanelStable,
+                        },
+                        {
+                          label: isArabic ? "تفاصيل المحادثة والمهام" : "Chat details and tasks",
                           run: toggleThreadPanelStable,
                         },
                       ],

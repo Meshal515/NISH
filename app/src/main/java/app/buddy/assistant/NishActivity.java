@@ -623,7 +623,9 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
     /** Sends Escape to the topmost open drawer, sheet, dialog or menu; says whether there was one. */
     private static final String CLOSE_TOP = "(function(){var o=[].filter.call(document.querySelectorAll("
             + "'[data-open]:is([role=dialog],[role=alertdialog],[role=menu],[role=listbox])'),"
-            + "function(e){return e.getClientRects().length>0});if(!o.length)return false;var t=o[o.length-1];"
+            + "function(e){return e.getClientRects().length>0});if(!o.length){"
+            + "var b=document.querySelector('[data-nish-back]');if(!b||!b.getClientRects().length)return false;b.click();return true}"
+            + "var t=o[o.length-1];"
             + "(t.contains(document.activeElement)?document.activeElement:t).dispatchEvent("
             + "new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));return true})()";
 

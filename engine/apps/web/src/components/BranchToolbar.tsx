@@ -1,3 +1,4 @@
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import {
@@ -183,6 +184,8 @@ interface RunContextSelectorProps {
   showEnvironmentPicker: boolean;
   showEnvironmentIndicator: boolean;
   onEnvironmentChange: ((environmentId: EnvironmentId) => void) | undefined;
+  /** On a phone the chip names the project; the menu it opens still says where the work runs. */
+  projectLabel?: string | undefined;
   effectiveEnvMode: EnvMode;
   activeWorktreePath: string | null;
   onEnvModeChange: (mode: EnvMode) => void;
@@ -195,6 +198,7 @@ interface RunContextSelectorProps {
 
 const RunContextSelector = memo(function RunContextSelector({
   mode = "toolbar",
+  projectLabel,
   workspaceRoot,
   forceNewWorktree: requestedForceNewWorktree,
   offersWorkspaceModes,
@@ -302,7 +306,9 @@ const RunContextSelector = memo(function RunContextSelector({
     <>
       {icon}
       <ComposerContextLabel displayMode={isPanel ? "panel" : "toolbar"}>
-        {showEnvironmentIndicator ? (
+        {projectLabel && mode === "toolbar" ? (
+          <span dir={textDirection(projectLabel)}>{projectLabel}</span>
+        ) : showEnvironmentIndicator ? (
           <span dir={textDirection(machineLabel)}>{machineLabel}</span>
         ) : mode === "toolbar" ? (
           (autoEnvironmentLabel ?? workspaceLabel)
@@ -774,6 +780,7 @@ export const BranchToolbar = memo(function BranchToolbar({
     canPickEnvironment: hasMultipleEnvironments,
   });
   const [attachStrip, labelsOverflow] = useLabelsOverflow();
+  const phone = useMediaQuery("max-sm");
   const plainProjectBaseBranch = useWorktreeBaseBranch(activeProject ?? null);
 
   if (!activeProject) return null;
@@ -787,6 +794,7 @@ export const BranchToolbar = memo(function BranchToolbar({
     (activeProject.trackedFolders?.length ?? 0) > 0;
 
   const runContextProps = {
+    projectLabel: phone ? activeProject.title : undefined,
     forceNewWorktree,
     offersWorkspaceModes: showGitControls,
     workspaceRoot: activeProject.workspaceRoot,
@@ -850,7 +858,7 @@ export const BranchToolbar = memo(function BranchToolbar({
   return (
     <ComposerSurface.ContextStrip
       ref={attachStrip}
-      data-compact={labelsOverflow ? "" : undefined}
+      data-compact={labelsOverflow && !phone ? "" : undefined}
       className={cn("gap-1 text-xs font-normal text-foreground/70 dark:text-muted-foreground")}
     >
       {showGitControls ? (

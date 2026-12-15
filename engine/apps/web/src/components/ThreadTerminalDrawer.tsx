@@ -101,6 +101,9 @@ import { terminalEnvironment } from "../state/terminal";
 import { useEnvironmentScope } from "../state/session";
 import { openTerminalLinkInPreview } from "./preview/openTerminalLinkInPreview";
 import { useOpenInSystemBrowser } from "../browser/useOpenInSystemBrowser";
+import { useMediaQuery } from "~/hooks/useMediaQuery";
+import { isElectron } from "~/env";
+import { PhoneTerminalBar, PhoneTerminalKeys } from "./nish/PhoneTerminal";
 import { terminalInputWriter } from "./terminal/terminalInputWriter";
 import { useAtomCommand } from "../state/use-atom-command";
 import { preventTerminalCloseShortcut } from "../lib/terminalCloseShortcut";
@@ -1417,6 +1420,8 @@ function TerminalSessionViewport({
 }
 
 interface ThreadTerminalDrawerProps {
+  /** Leaves the terminal running and returns to the chat; a phone shows the terminal over the whole chat. */
+  onBack?: () => void;
   mode?: "drawer" | "panel";
   threadRef: ScopedThreadRef;
   threadId: ThreadId;
@@ -1539,6 +1544,7 @@ function TerminalSplitPanes({
         return (
           <div
             key={terminalId}
+            data-nish-terminal={terminalId}
             className={`min-h-0 min-w-0 ${
               splitDirection === "vertical"
                 ? "border-t first:border-t-0"
@@ -1681,6 +1687,7 @@ function TerminalSidebarGroup({
 
 export default function ThreadTerminalDrawer({
   mode = "drawer",
+  onBack,
   threadRef,
   threadId,
   cwd,
@@ -1714,6 +1721,9 @@ export default function ThreadTerminalDrawer({
   const canOperateTerminal = useEnvironmentScope(threadRef.environmentId, AuthTerminalOperateScope);
   const terminalArea = workspaceAreaProps("terminal", 5, gt`Terminal`);
   const isPanel = mode === "panel";
+  const narrow = useMediaQuery("max-sm");
+  const phoneBack = narrow && !isPanel && !isElectron ? onBack : undefined;
+  const phone = phoneBack !== undefined;
   const [advancedTypography] = useLocalStorage(
     TYPOGRAPHY_ADVANCED_STORAGE_KEY,
     false,
@@ -1855,7 +1865,7 @@ export default function ThreadTerminalDrawer({
     (normalizedTerminalIds.length > 0 ? [resolvedActiveTerminalId] : []);
   const splitDirection =
     resolvedTerminalGroups[resolvedActiveGroupIndex]?.splitDirection ?? "horizontal";
-  const hasTerminalSidebar = normalizedTerminalIds.length > 1;
+  const hasTerminalSidebar = !narrow && normalizedTerminalIds.length > 1;
   const showGroupHeaders =
     resolvedTerminalGroups.length > 1 ||
     resolvedTerminalGroups.some((terminalGroup) => terminalGroup.terminalIds.length > 1);
@@ -1996,7 +2006,7 @@ export default function ThreadTerminalDrawer({
     };
   }, [isPanel, visible, view]);
 
-  const resizeHandle = isPanel ? null : (
+  const resizeHandle = isPanel || phone ? null : (
     <div
       className="absolute inset-x-0 top-0 z-20 h-1.5 cursor-row-resize touch-none any-pointer-coarse:h-4"
       onPointerDown={handleResizePointerDown}
@@ -2007,6 +2017,31 @@ export default function ThreadTerminalDrawer({
     />
   );
 
+  const drawerClassName = isPanel
+    ? "h-full flex-1"
+    : phone && visible
+      ? // Below the status bar and over the composer; the height follows the keyboard.
+        "fixed inset-0 z-60 h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+      : "z-45 shrink-0 border-t border-border/80";
+  const drawerStyle =
+    isPanel || (phone && visible)
+      ? undefined
+      : { height: `var(${DRAG_HEIGHT_PROPERTY}, ${drawerHeight}px)` };
+  const phoneBar = phoneBack ? (
+    <PhoneTerminalBar
+      terminals={normalizedTerminalIds.map((id) => ({
+        id,
+        label: terminalLabelById.get(id) ?? gt`Terminal`,
+      }))}
+      activeId={resolvedActiveTerminalId}
+      canOperate={canOperateTerminal}
+      onBack={phoneBack}
+      onPick={onActiveTerminalChange}
+      onNew={onNewTerminalAction}
+      onClose={confirmCloseTerminal}
+    />
+  ) : null;
+
   if (normalizedTerminalIds.length === 0) {
     return (
       <aside
@@ -2015,12 +2050,14 @@ export default function ThreadTerminalDrawer({
         data-thread-terminal-drawer
         data-terminal-owner={isPanel ? "right-panel" : "drawer"}
         className={cn(
-          "relative flex min-w-0 flex-col overflow-hidden bg-background",
-          isPanel ? "h-full flex-1" : "z-45 shrink-0 border-t border-border/80",
+          "flex min-w-0 flex-col overflow-hidden bg-background",
+          phone && visible ? "" : "relative",
+          drawerClassName,
         )}
-        style={isPanel ? undefined : { height: `var(${DRAG_HEIGHT_PROPERTY}, ${drawerHeight}px)` }}
+        style={drawerStyle}
       >
         {resizeHandle}
+        {phoneBar}
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-4 py-6 text-center text-sm text-muted-foreground">
           <p>
             <T>No terminal sessions for this thread yet.</T>
@@ -2045,14 +2082,17 @@ export default function ThreadTerminalDrawer({
       data-thread-terminal-drawer
       data-terminal-owner={isPanel ? "right-panel" : "drawer"}
       className={cn(
-        "relative flex min-w-0 flex-col overflow-hidden bg-background",
-        isPanel ? "h-full flex-1" : "z-45 shrink-0 border-t border-border/80",
+        "flex min-w-0 flex-col overflow-hidden bg-background",
+        phone && visible ? "" : "relative",
+        drawerClassName,
       )}
-      style={isPanel ? undefined : { height: `var(${DRAG_HEIGHT_PROPERTY}, ${drawerHeight}px)` }}
+      style={drawerStyle}
     >
       {resizeHandle}
 
-      {!hasTerminalSidebar && (
+      {phoneBar}
+
+      {!hasTerminalSidebar && !phone && (
         <div className="pointer-events-none absolute right-2 top-2 z-20">
           <div className="pointer-events-auto inline-flex items-center overflow-hidden rounded-md border border-border/80 bg-background shadow-xs">
             <TerminalActionButton
@@ -2194,6 +2234,13 @@ export default function ThreadTerminalDrawer({
           )}
         </div>
       </div>
+      {phone ? (
+        <PhoneTerminalKeys
+          drawer={drawerRef}
+          activeId={resolvedActiveTerminalId}
+          disabled={!canOperateTerminal}
+        />
+      ) : null}
     </aside>
   );
 }

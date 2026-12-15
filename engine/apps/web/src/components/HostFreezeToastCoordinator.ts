@@ -27,15 +27,13 @@ export function startHostFreezeToasts(): () => void {
         const notice = hostFreezeNotice(label, stall, m);
         if (notice !== null) {
           const seconds = Math.round(stall.durationMs / 1000);
-          const busy = stall.loadAverage !== undefined && stall.loadAverage > stall.cpuCount;
+          // The engine inside this phone has no name a person knows.
+          const here = /^(localhost|127\.|\[?::1)/.test(label);
+          const name = here ? "NISH" : `\u2068${label}\u2069`;
           toastManager.add({
-            type: "warning",
-            title: isArabic ? `تأخّر ردّ \u2068${label}\u2069 لمدة ${seconds} ث` : notice.title,
-            description: isArabic
-              ? busy
-                ? `ضغط مرتفع على المعالج (الحمل ${Math.round(stall.loadAverage!)}، الأنوية ${stall.cpuCount}).`
-                : "كان الخادم مشغولًا ولم يستطع الرد في الوقت المحدد."
-              : busy ? notice.description : `NISH on ${label} was too busy to respond.`,
+            type: "info",
+            title: isArabic ? `تأخّر رد ${name} ${seconds} ث وعاد للعمل` : notice.title,
+            timeout: 3500,
           });
         }
       }

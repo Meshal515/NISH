@@ -2216,3 +2216,2321 @@ Stopping	يتوقف
 Stopping…	يتوقف…
 Stop generation	إيقاف الرد
 Reasoning	التفكير
+Open a surface	ماذا تفتح؟
+Terminal	الطرفية
+Linked items	العناصر المرتبطة
+Device	جهاز
+Search files	ابحث في الملفات
+Workspace panel	لوحة العمل
+No project	بدون مشروع
+The file could not be accessed or read. It may be missing or inaccessible.	تعذّر فتح الملف. قد يكون محذوفًا أو غير متاح.
+File explorer	الملفات
+Hide file explorer	إخفاء الملفات
+Show file explorer	عرض الملفات
+Copy contents	نسخ المحتوى
+Save file	حفظ الملف
+Open file in preview browser	فتح الملف في المتصفح
+Now	الآن
+now	الآن
+Quote	اقتباس
+background task	مهمة في الخلفية
+Archive contents	محتويات الأرشيف
+Could not read this file.	تعذّرت قراءة هذا الملف.
+Only UTF-8 text and images can be opened inside an archive.	داخل الأرشيف تُفتح النصوص (UTF-8) والصور فقط.
+Preview limited to the first 1 MB.	المعاينة لأول 1 ميغابايت فقط.
+This database has no readable tables.	لا توجد جداول قابلة للقراءة في قاعدة البيانات هذه.
+This file took too long to preview. Close it and try again.	تأخرت معاينة الملف. أغلقه ثم حاول مرة أخرى.
+This table is empty.	هذا الجدول فارغ.
+No refs found.	لا توجد فروع.
+Search refs...	ابحث عن فرع…
+Start worktree from remote	ابدأ نسخة العمل من الفرع البعيد
+Uses the latest commit of the base branch’s tracked remote branch, even if its name differs. Otherwise uses the same-named branch on origin. Uses your local branch if that remote branch is missing.	يبدأ من آخر حفظ في الفرع البعيد المرتبط بالفرع الأساسي، حتى لو اختلف الاسم، أو من فرع origin بالاسم نفسه. وإن لم يوجد فرع بعيد، يستخدم فرعك المحلي.
+An error occurred.	حدث خطأ.
+Clipboard API is unavailable while copying workspace path.	الحافظة غير متاحة، فلم يُنسخ المسار.
+Failed to copy workspace path to the clipboard.	تعذّر نسخ المسار.
+Run on	شغّل على
+Action unavailable	الإجراء غير متاح
+Copy branch name	انسخ اسم الفرع
+Failed to copy branch name	تعذّر نسخ اسم الفرع
+Failed to create and switch ref.	تعذّر إنشاء الفرع والانتقال إليه.
+Failed to switch ref.	تعذّر تبديل الفرع.
+Stop the current turn to switch worktrees.	أوقف الرد الحالي لتبديل نسخة العمل.
+This connection cannot change the thread's branch.	هذا الاتصال لا يسمح بتغيير فرع المحادثة.
+Each model starts in its own worktree.	يبدأ كل نموذج في نسخة عمل خاصة به.
+Add to another machine	أضفه إلى جهاز آخر
+From	من
+Project settings	إعدادات المشروع
+Rewind chat to before this message. Your prompt and attachments return to the composer. “Revert files too” also undoes your own edits.	ترجع المحادثة إلى ما قبل هذه الرسالة، ويعود نصك ومرفقاتك إلى حقل الكتابة. خيار «استرجع الملفات أيضًا» يلغي تعديلاتك أنت كذلك.
+Rewind chat to before this message. Your prompt and attachments return to the composer. “Revert repositories too” also undoes your own edits in this thread’s repository worktrees. Files in the project folder itself stay as they are.	ترجع المحادثة إلى ما قبل هذه الرسالة، ويعود نصك ومرفقاتك إلى حقل الكتابة. خيار «استرجع المستودعات أيضًا» يلغي تعديلاتك كذلك في نسخ العمل الخاصة بهذه المحادثة. ملفات مجلد المشروع نفسه تبقى كما هي.
+You have uncommitted changes. They'll carry over to the other branch, or block the switch if they conflict.	عندك تغييرات غير محفوظة في Git. ستنتقل معك إلى الفرع الآخر، أو تمنع التبديل إذا تعارضت.
+Choose an Antigravity model before sending.	اختر نموذج Antigravity قبل الإرسال.
+Close browser while the agent is using it?	تغلق المتصفح والوكيل يستخدمه؟
+Install Antigravity in provider settings before sending.	ثبّت Antigravity من إعدادات المزوّد قبل الإرسال.
+New thread	محادثة جديدة
+Refresh Antigravity models in provider settings before sending.	حدّث نماذج Antigravity من إعدادات المزوّد قبل الإرسال.
+Sign in to Antigravity in provider settings before sending.	سجّل الدخول إلى Antigravity من إعدادات المزوّد قبل الإرسال.
+Start a new chat to switch providers	ابدأ محادثة جديدة لتغيير المزوّد
+That Antigravity model is no longer available. Choose another model.	نموذج Antigravity هذا لم يعد متاحًا. اختر نموذجًا آخر.
+The agent is actively controlling these browsers. Closing them may interrupt the current browser actions.	الوكيل يتحكم بهذه المتصفحات الآن. إغلاقها قد يقطع ما يعمله.
+The agent is actively controlling this browser. Closing it may interrupt the current browser action.	الوكيل يتحكم بهذا المتصفح الآن. إغلاقه قد يقطع ما يعمله.
+The environment returned an invalid attachment URL.	رابط المرفق الذي أرجعه الجهاز غير صالح.
+The thread has changed. Select a message to rewind again.	تغيّرت المحادثة. اختر الرسالة التي ترجع إليها من جديد.
+This message has an attachment that cannot be restored.	في هذه الرسالة مرفق لا يمكن استرجاعه.
+This thread does not support switching providers after it has started.	لا يمكن تغيير المزوّد في هذه المحادثة بعد بدئها.
+Timed out waiting for the thread to rewind.	انتهت المهلة قبل أن ترجع المحادثة.
+and	و
+Files	الملفات
+Parent thread	المحادثة الأصل
+Preparing worktree	تجهيز نسخة العمل
+Attach files or a folder	أرفق ملفات أو مجلدًا
+Files…	ملفات…
+Folder…	مجلد…
+Image attachment	صورة مرفقة
+No provider available	لا يوجد مزوّد متاح
+Open provider settings	افتح إعدادات المزوّد
+Sending message	جارٍ إرسال الرسالة
+Always allow this session	اسمح دائمًا في هذه الجلسة
+Approve	موافقة
+Decline	رفض
+More approval options	خيارات موافقة أخرى
+Next question	السؤال التالي
+Submit	إرسال
+Stash	حفظ جانبي
+Manage usage	إدارة الاستخدام
+Loading diff…	جارٍ تحميل التغييرات…
+Copied	نُسخ
+Copy file path	انسخ مسار الملف
+Partial diff preview	معاينة جزئية للتغييرات
+Retry loading diff	أعد تحميل التغييرات
+This file is too large to show in full. Counts include all changes.	الملف كبير ولا يُعرض كاملًا. الأعداد تشمل كل التغييرات.
+All repositories	كل المستودعات
+Checking file access...	جارٍ التحقق من الوصول إلى الملف…
+Hide file tree	أخفِ شجرة الملفات
+Hide test files	أخفِ ملفات الاختبار
+No completed turns yet.	لا توجد ردود مكتملة بعد.
+Resize Changes files	غيّر عرض قائمة الملفات
+Select a thread to inspect turn diffs.	اختر محادثة لعرض تغييراتها.
+Show file tree	أظهر شجرة الملفات
+Show test files	أظهر ملفات الاختبار
+Showing tracked changes. Checking untracked files...	هذه تغييرات الملفات المتابَعة. جارٍ فحص الملفات الجديدة…
+Showing tracked changes. Untracked changes could not be loaded. Refresh to retry.	هذه تغييرات الملفات المتابَعة. تعذّر تحميل الملفات الجديدة. حدّث للمحاولة من جديد.
+This connection cannot read local diffs.	هذا الاتصال لا يسمح بقراءة التغييرات المحلية.
+This preview exceeds the size limit. Changes shown are incomplete.	المعاينة تجاوزت الحد. التغييرات المعروضة غير كاملة.
+This preview exceeds the size limit. Changes shown are incomplete. Totals include all changes.	المعاينة تجاوزت الحد. التغييرات المعروضة غير كاملة، والمجاميع تشمل الكل.
+Turn diffs are unavailable because this project is not a git repository.	لا تظهر التغييرات لأن هذا المشروع ليس مستودع Git.
+Loading code...	جارٍ تحميل الكود…
+Decrease reading size	صغّر الخط
+Increase reading size	كبّر الخط
+Reset reading size	أعد حجم الخط
+Could not play narration.	تعذّر تشغيل القراءة الصوتية.
+Pause narration	أوقف القراءة مؤقتًا
+No preview for this file	لا توجد معاينة لهذا الملف
+Send	إرسال
+Copy mention	انسخ الإشارة
+Failed to copy mention	تعذّر نسخ الإشارة
+Open a chat for this project and try again.	افتح محادثة في هذا المشروع ثم حاول مرة أخرى.
+Open preview	افتح المعاينة
+File password	كلمة مرور الملف
+Incorrect password. Try again.	كلمة المرور غير صحيحة. حاول مرة أخرى.
+This file requires a password.	هذا الملف محمي بكلمة مرور.
+Unlock	افتح
+Could not copy file	تعذّر نسخ الملف
+Disable word wrap	أوقف التفاف الأسطر
+Enable word wrap	فعّل التفاف الأسطر
+Read-only connection. Unsaved edits are kept until write access returns.	الاتصال للقراءة فقط. تعديلاتك غير المحفوظة باقية حتى يعود إذن الكتابة.
+Show HTML source	أظهر مصدر HTML
+Show Mermaid source	أظهر مصدر Mermaid
+Show markdown source	أظهر نص Markdown
+Show rendered diagram	اعرض الرسم
+Show rendered markdown	اعرض النص منسّقًا
+Show rendered page	اعرض الصفحة
+Show source	أظهر المصدر
+Show table	اعرض الجدول
+This connection cannot read host files.	هذا الاتصال لا يسمح بقراءة ملفات الجهاز.
+Font previews are limited to 10 MB.	معاينة الخطوط حتى 10 ميغابايت فقط.
+The font could not be decoded.	تعذّر فك ملف الخط.
+The font could not be loaded.	تعذّر تحميل الخط.
+The font is damaged or unsupported.	الخط تالف أو غير مدعوم.
+The font took too long to load.	تأخر تحميل الخط.
+PR	PR
+Pulling latest changes...	جارٍ سحب آخر التغييرات…
+Running source control action	جارٍ تنفيذ إجراء Git
+Starting source control action...	يبدأ إجراء Git…
+Check out feature branch & continue	انتقل إلى فرع جديد وأكمل
+Provider status unavailable. Open Settings -> Source control & issues and rescan.	حالة المزوّد غير متاحة. افتح الإعدادات ثم «Git والمهام» وأعد الفحص.
+Dismiss	إخفاء
+Enjoying T3 Code?	هل أعجبك T3 Code؟
+Give us a star on GitHub to let us know!	أعطنا نجمة على GitHub.
+It really helps T3 Code grow.	هذا يساعد T3 Code كثيرًا.
+Open GitHub	افتح GitHub
+Star on GitHub	نجمة على GitHub
+Starring…	جارٍ إضافة النجمة…
+Thanks for the star!	شكرًا على النجمة!
+Skip	تخطٍّ
+Stop voice input	أوقف الإملاء
+It moves with its conversation and its code, uncommitted changes included. This copy becomes read-only.	تنتقل المحادثة مع كودها وتغييراتها غير المحفوظة في Git، وتبقى هذه النسخة للقراءة فقط.
+The file is still loading. Try again in a moment.	الملف ما زال يُحمَّل. حاول بعد لحظات.
+0 bytes	0 بايت
+Could not load the text viewer. Close the file and try again.	تعذّر فتح عارض النصوص. أغلق الملف ثم حاول مرة أخرى.
+Showing the first 1,024 columns. Source and Save retain every column.	يظهر أول 1024 عمودًا. المصدر والحفظ يحتفظان بكل الأعمدة.
+The text viewer stopped.	توقف عارض النصوص.
+This file is empty.	هذا الملف فارغ.
+Turned off	متوقف
+Retry	إعادة المحاولة
+Mermaid diagram	رسم Mermaid
+This diagram contains resource URLs, markup, node metadata, or custom configuration. Show Mermaid source to inspect it safely.	في هذا الرسم روابط أو أكواد أو إعدادات خاصة، فلم يُعرض. افتح مصدر Mermaid لتراه بأمان.
+Copy message	انسخ الرسالة
+New	جديد
+Refresh	تحديث
+Next page	الصفحة التالية
+Next sheet	الورقة التالية
+Next slide	الشريحة التالية
+Previous page	الصفحة السابقة
+Previous sheet	الورقة السابقة
+Previous slide	الشريحة السابقة
+Text and images. Layout and embedded objects may differ from the original.	نصوص وصور. قد يختلف التنسيق والعناصر المضمّنة عن الأصل.
+This document took too long to preview. Open it in another app.	تأخرت معاينة المستند. افتحه في تطبيق آخر.
+Could not load the Office viewer.	تعذّر فتح عارض Office.
+Could not render this Office document.	تعذّر عرض مستند Office هذا.
+Fit to width	ملء العرض
+Preview limited. Save it or open it in another app to read the full document.	المعاينة محدودة. احفظ المستند أو افتحه في تطبيق آخر لقراءته كاملًا.
+Fit width	ملء العرض
+This PDF page could not render.	تعذّر عرض صفحة PDF هذه.
+Back	رجوع
+File picker	اختيار ملف
+Indexing workspace files…	جارٍ فهرسة ملفات المشروع…
+No files found.	لا توجد ملفات.
+No matching files.	لا توجد ملفات مطابقة.
+Open a project to search its files.	افتح مشروعًا للبحث في ملفاته.
+Open file	افتح الملف
+Search files…	ابحث في الملفات…
+Searching workspace files…	جارٍ البحث في ملفات المشروع…
+Plan	خطة
+Agent	الوكيل
+Browser previews are only available in the T3 Code desktop app.	معاينة المتصفح متاحة في تطبيق الكمبيوتر فقط.
+Devices are only available from a thread.	الأجهزة متاحة من داخل محادثة فقط.
+Diff is only available for server threads in Git repositories.	التغييرات متاحة لمحادثات مشاريع Git فقط.
+Files are only available when a project is open.	الملفات متاحة عند فتح مشروع.
+Terminal surfaces are only available from a project thread.	الطرفية متاحة من محادثة داخل مشروع.
+This thread has no linked items.	لا توجد عناصر مرتبطة بهذه المحادثة.
+This thread has no subagents yet.	لا يوجد وكلاء فرعيون في هذه المحادثة بعد.
+This thread's branch has no pull request yet.	لا يوجد PR لفرع هذه المحادثة بعد.
+Close	إغلاق
+Structured accessibility elements were included, but they have no readable names or values.	أُرفقت عناصر من الشاشة، لكنها بلا أسماء أو قيم مقروءة.
+Sheets	الأوراق
+This sheet could not be opened.	تعذّر فتح هذه الورقة.
+This workbook has no visible sheets.	لا توجد أوراق ظاهرة في هذا الملف.
+Added	أُضيف
+Removed	حُذف
+On another machine, so this machine's agent can't read it. Remove it or switch back to send.	موجود على جهاز آخر ولا يستطيع وكيل هذا الجهاز قراءته. احذفه أو ارجع إلى الجهاز الأول للإرسال.
+Current thread	المحادثة الحالية
+Show	إظهار
+Show less	عرض أقل
+Ready	جاهز
+Resolve	حلّ
+Pending	معلّق
+Context	السياق
+Used	المستخدَم
+Check the connection and try again.	تحقق من الاتصال ثم حاول مرة أخرى.
+Create group	إنشاء مجموعة
+Group name	اسم المجموعة
+Rename group	غيّر اسم المجموعة
+Save	حفظ
+Some threads could not be updated	تعذّر تحديث بعض المحادثات
+Threads stay in their current lists.	تبقى المحادثات في قوائمها الحالية.
+Ungroup threads	فك المجموعة
+Linked	مرتبط
+Approval needed	يحتاج موافقتك
+Guest request	طلب من ضيف
+Input needed	ينتظر إجابتك
+Thread completed	اكتملت المحادثة
+Thread failed	فشلت المحادثة
+Usage limit reached	وصلت إلى حد الاستخدام
+Bring back here	أرجعها هنا
+Show window	أظهر النافذة
+This thread is in its own window	هذه المحادثة في نافذة مستقلة
+Consumed	استُخدم
+Idle	خامل
+Queued	في الانتظار
+Resolved (native)	حُلّ (من المزوّد)
+Resolved (portable)	حُلّ (بنقل السياق)
+Reverted	أُلغي
+Starting	يبدأ
+Stopped	توقف
+Superseded	استُبدل
+Open Environments	افتح الأجهزة
+This thread is on an environment this app is not connected to.	هذه المحادثة على جهاز غير متصل الآن.
+Thread unavailable	المحادثة غير متاحة
+Agent:	الوكيل:
+You:	أنت:
+Clipboard API is unavailable while copying terminal selection.	الحافظة غير متاحة، فلم يُنسخ التحديد.
+Clipboard API is unavailable while reading terminal input.	الحافظة غير متاحة، فلم يُلصق النص.
+Failed to clear terminal	تعذّر مسح الطرفية
+Failed to close interrupted paste	تعذّر إنهاء اللصق المقطوع
+Failed to copy terminal selection to the clipboard.	تعذّر نسخ التحديد من الطرفية.
+Failed to delete terminal input	تعذّر حذف النص من الطرفية
+Failed to move cursor	تعذّر تحريك المؤشر
+Failed to read terminal input from the clipboard.	تعذّر اللصق من الحافظة.
+Opening links is unavailable in this browser.	فتح الروابط غير متاح في هذا المتصفح.
+Process exited	انتهت العملية
+Terminal closed	أُغلقت الطرفية
+Terminal paste interrupted. Paste again when the terminal is ready.	انقطع اللصق. الصق مرة أخرى عندما تجهز الطرفية.
+Terminal write failed	تعذّرت الكتابة في الطرفية
+Unable to copy terminal selection	تعذّر نسخ التحديد
+Unable to initialize libghostty-vt	تعذّر تشغيل الطرفية
+Unable to open link	تعذّر فتح الرابط
+Unable to open path	تعذّر فتح المسار
+Unable to open the terminal context menu	تعذّر فتح قائمة الطرفية
+Unable to read the clipboard	تعذّرت قراءة الحافظة
+Continue	متابعة
+Search projects	ابحث في المشاريع
+File	ملف
+Effort	الجهد
+On	يعمل
+Normal	عادي
+The agent reads T3 Code's logs and source here, and asks before it applies a fix or posts anything.	يقرأ الوكيل هنا سجلات T3 Code ومصدره، ويستأذنك قبل أي إصلاح أو نشر.
+Preview limited to 1,000 pages.	المعاينة حتى 1000 صفحة.
+Could not decode this image.	تعذّر فك هذه الصورة.
+Image decoding cancelled.	أُلغي فك الصورة.
+This image took too long to decode.	تأخر فك هذه الصورة.
+The file is binary and cannot be displayed as text.	الملف ثنائي ولا يُعرض كنص.
+The path is a directory or special file, not a regular file.	هذا المسار مجلد أو ملف خاص، وليس ملفًا عاديًا.
+The path resolves to a location outside the workspace.	هذا المسار يشير إلى مكان خارج المشروع.
+The requested path is outside the workspace.	المسار المطلوب خارج المشروع.
+The workspace folder could not be accessed.	تعذّر الوصول إلى مجلد المشروع.
+Could not save file	تعذّر حفظ الملف
+Please try again.	حاول مرة أخرى.
+Load anyway	حمّله على أي حال
+(guest)	(ضيف)
+Type	النوع
+or	أو
+A line or record exceeds the 1 MB preview limit.	في الملف سطر أكبر من حد المعاينة (1 ميغابايت).
+A notebook cell has too many outputs to preview.	في الدفتر خلية بمخرجات كثيرة لا يمكن معاينتها.
+A notebook cell is too large to preview.	في الدفتر خلية أكبر من حد المعاينة.
+A spreadsheet cell is too large to preview.	في الجدول خلية أكبر من حد المعاينة.
+An archive entry is too large or damaged.	أحد عناصر الأرشيف كبير جدًا أو تالف.
+Archive metadata is too large.	بيانات الأرشيف الوصفية كبيرة جدًا.
+Could not parse this file.	تعذّر فهم بنية هذا الملف.
+Could not preview this file.	تعذّرت معاينة هذا الملف.
+Database previews are limited to 100 tables.	معاينة قواعد البيانات حتى 100 جدول.
+Entry previews are limited to 10 MB.	معاينة العنصر الواحد حتى 10 ميغابايت.
+Image decoding is unavailable.	فك الصور غير متاح.
+Image previews are limited to 32 megapixels and 16,384 pixels per side.	معاينة الصور حتى 32 ميغابكسل و16384 بكسل لكل ضلع.
+Invalid HEIF dimensions.	أبعاد صورة HEIF غير صالحة.
+Invalid HEIF metadata.	بيانات صورة HEIF غير صالحة.
+Invalid TIFF LZW dictionary.	ضغط صورة TIFF غير صالح.
+Invalid TIFF metadata pointer.	بيانات صورة TIFF غير صالحة.
+Invalid TIFF metadata.	بيانات صورة TIFF غير صالحة.
+Invalid TIFF strip.	جزء من صورة TIFF غير صالح.
+Invalid or oversized TIFF strip.	جزء من صورة TIFF غير صالح أو كبير جدًا.
+Invalid rich text binary data.	في المستند بيانات ثنائية غير صالحة.
+Invalid rich text byte escape.	في المستند رموز غير صالحة.
+Listing this disk image needs more than 128 MB of data.	عرض محتوى صورة القرص هذه يحتاج أكثر من 128 ميغابايت.
+Oversized TIFF strip.	جزء من صورة TIFF كبير جدًا.
+Preview limited: this Word document has an aliased document part.	المعاينة محدودة: في مستند Word جزء مكرر الاسم.
+Preview limited: this Word document has an unsupported document relationship.	المعاينة محدودة: في مستند Word ارتباط غير مدعوم.
+Preview limited: this Word document has excessive XML nesting.	المعاينة محدودة: بنية مستند Word متداخلة جدًا.
+Preview limited: this Word document has too much auxiliary markup.	المعاينة محدودة: في مستند Word بيانات إضافية كثيرة.
+Preview limited: this Word document has too much expanded markup.	المعاينة محدودة: مستند Word كبير جدًا بعد فكه.
+Preview limited: this Word document has too much section markup.	المعاينة محدودة: في مستند Word أقسام كثيرة جدًا.
+Preview limited: this Word document has unsupported archive paths.	المعاينة محدودة: في مستند Word مسارات غير مدعومة.
+Preview supports version 4 notebooks with up to 500 cells.	تدعم المعاينة دفاتر الإصدار 4 حتى 500 خلية.
+Previews support disk images with an HFS+ volume.	تدعم المعاينة صور الأقراص بنظام HFS+ فقط.
+Rich text preview limited to 500 pages.	معاينة النص المنسّق حتى 500 صفحة.
+Text previews support up to 5 million rows.	معاينة النصوص حتى 5 ملايين سطر.
+The Office engine sent an unreadable reply	أرسل محرك Office ردًا غير مقروء
+The Office engine stopped	توقف محرك Office
+The TAR header is damaged.	بداية أرشيف TAR تالفة.
+The TAR metadata is damaged.	بيانات أرشيف TAR تالفة.
+The document produced no pages	لم ينتج عن المستند أي صفحة
+The document's fonts could not be prepared	تعذّر تجهيز خطوط المستند
+The expanded document is too large to preview safely.	المستند بعد فكه أكبر من أن يُعاين بأمان.
+The file could not be loaded. Close it and try again.	تعذّر تحميل الملف. أغلقه ثم حاول مرة أخرى.
+The file download was incomplete. Close it and try again.	لم يكتمل تنزيل الملف. أغلقه ثم حاول مرة أخرى.
+The file is unavailable.	الملف غير متاح.
+The rendered document is too large to preview.	المستند كبير جدًا للمعاينة.
+This EPUB has no chapters or too many chapters to preview.	هذا الكتاب بلا فصول أو فصوله أكثر من حد المعاينة.
+This EPUB has no readable chapters or image pages.	لا توجد فصول أو صفحات مقروءة في هذا الكتاب.
+This EPUB has no readable package.	ملف EPUB هذا غير مقروء.
+This HEIF image has no readable dimensions.	أبعاد صورة HEIF هذه غير مقروءة.
+This OpenDocument file has no readable content.	لا يوجد محتوى مقروء في ملف OpenDocument هذا.
+This TAR uses an unsupported numeric format.	أرشيف TAR هذا بصيغة غير مدعومة.
+This TIFF color format is not supported.	صيغة ألوان TIFF هذه غير مدعومة.
+This TIFF compression is not supported.	ضغط TIFF هذا غير مدعوم.
+This TIFF has no readable image.	لا توجد صورة مقروءة في ملف TIFF هذا.
+This TIFF has too much image data.	بيانات صورة TIFF هذه كبيرة جدًا.
+This TIFF has too much or truncated metadata.	بيانات TIFF الوصفية كثيرة أو مقطوعة.
+This TIFF orientation is not supported.	اتجاه صورة TIFF هذه غير مدعوم.
+This Word document has excessive XML nesting.	بنية مستند Word متداخلة جدًا.
+This Word document has no readable body.	لا يوجد نص مقروء في مستند Word هذا.
+This Word document has too much section markup.	في مستند Word أقسام كثيرة جدًا.
+This archive entry is unavailable.	هذا العنصر غير متاح في الأرشيف.
+This archive has no readable entries.	لا توجد عناصر مقروءة في هذا الأرشيف.
+This browser has no fonts in workers	هذا المتصفح لا يدعم خطوط المستند
+This disk image contains more than 100,000 entries.	في صورة القرص هذه أكثر من 100 ألف عنصر.
+This disk image is damaged.	صورة القرص هذه تالفة.
+This disk image is encrypted.	صورة القرص هذه مشفّرة.
+This disk image uses APFS, which cannot be previewed yet.	صورة القرص هذه بنظام APFS، ولا تمكن معاينته حاليًا.
+This disk image uses a compression format that cannot be previewed. Zlib and ADC images are supported.	ضغط صورة القرص هذه غير مدعوم. المدعوم: Zlib وADC.
+This document contains invalid or unsupported XML.	في هذا المستند XML غير صالح أو غير مدعوم.
+This document contains invalid repeated content.	في هذا المستند محتوى مكرر غير صالح.
+This document contains unsupported XML declarations.	في هذا المستند تعريفات XML غير مدعومة.
+This document has no pages or too many pages to preview.	هذا المستند بلا صفحات أو صفحاته أكثر من حد المعاينة.
+This document has too much content to preview.	محتوى هذا المستند أكبر من حد المعاينة.
+This document is nested too deeply to preview.	بنية هذا المستند متداخلة جدًا.
+This document requires too much work to decrypt in the preview.	فك تشفير هذا المستند يفوق قدرة المعاينة.
+This ebook requires a reader that supports its DRM.	هذا الكتاب محمي ويحتاج قارئًا يدعم حمايته.
+This file contains binary data.	في هذا الملف بيانات ثنائية.
+This file contains too many archive entries to preview.	عناصر هذا الأرشيف أكثر من حد المعاينة.
+This file is damaged or is not a valid Office document.	الملف تالف أو ليس مستند Office صالحًا.
+This file is not UTF-8 text. Open it in another app to view its contents.	هذا الملف ليس نص UTF-8. افتحه في تطبيق آخر.
+This file is stored compressed and cannot be previewed.	هذا الملف مضغوط ولا تمكن معاينته.
+This file is too large to preview.	هذا الملف أكبر من حد المعاينة.
+This file is unavailable.	هذا الملف غير متاح.
+This image has too much metadata.	بيانات هذه الصورة الوصفية كثيرة جدًا.
+This is not a valid Office Open XML file.	هذا ليس ملف Office صالحًا.
+This is not a valid rich text document.	هذا ليس مستند نص منسّق صالحًا.
+This rich text code page is not supported.	ترميز هذا المستند غير مدعوم.
+This rich text document has too much content to preview.	محتوى هذا المستند أكبر من حد المعاينة.
+This rich text document is damaged.	هذا المستند تالف.
+This rich text document is nested too deeply.	بنية هذا المستند متداخلة جدًا.
+This sheet is unavailable.	هذه الورقة غير متاحة.
+This spreadsheet has too much text to preview.	نصوص هذا الجدول أكثر من حد المعاينة.
+This table is unavailable.	هذا الجدول غير متاح.
+This workbook contains duplicate stylesheet blocks.	في ملف الجداول أنماط مكررة.
+This workbook contains excessive XML nesting.	بنية ملف الجداول متداخلة جدًا.
+This workbook contains inconsistent cell rows.	في ملف الجداول صفوف غير متسقة.
+This workbook contains invalid cell coordinates.	في ملف الجداول خلايا بمواقع غير صالحة.
+This workbook contains invalid cell metadata.	في ملف الجداول خلايا ببيانات غير صالحة.
+This workbook contains invalid row coordinates.	في ملف الجداول صفوف بمواقع غير صالحة.
+This workbook contains invalid worksheet dimensions.	أبعاد ورقة في الملف غير صالحة.
+This workbook contains invalid worksheet structure.	بنية ورقة في الملف غير صالحة.
+This workbook exceeds the preview limit: 2 million cells or 8 million grid positions.	الملف أكبر من حد المعاينة: مليونا خلية أو 8 ملايين موقع.
+This workbook exceeds the preview limit: 250,000 rows.	الملف أكبر من حد المعاينة: 250 ألف صف.
+This workbook has a missing worksheet.	في ملف الجداول ورقة ناقصة.
+This workbook has invalid or too many sheets.	أوراق الملف غير صالحة أو كثيرة جدًا.
+This workbook has no sheets or too many sheets to preview.	الملف بلا أوراق أو أوراقه أكثر من حد المعاينة.
+This workbook has no worksheet data.	لا توجد بيانات في هذا الملف.
+Truncated TIFF strip.	جزء من صورة TIFF مقطوع.
+Unsupported TIFF metadata type.	نوع بيانات TIFF غير مدعوم.
+Unsupported TIFF strip layout.	ترتيب صورة TIFF غير مدعوم.
+Wait for the file to finish loading before copying.	انتظر اكتمال تحميل الملف قبل النسخ.
+Workspace query failed.	تعذّر الاستعلام من المشروع.
+Actions are project-scoped commands you can run from the top bar or keybindings.	الإجراءات أوامر خاصة بالمشروع، تشغّلها من الشريط العلوي أو باختصار.
+Add Action	إضافة إجراء
+Build	بناء
+Command is required.	الأمر مطلوب.
+Configure	إعداد
+Debug	تصحيح
+Delete	حذف
+Delete action	حذف الإجراء
+Edit Action	تعديل الإجراء
+Failed to save action.	تعذّر حفظ الإجراء.
+Lint	فحص الكود
+Name is required.	الاسم مطلوب.
+Open preview automatically when this action runs	افتح المعاينة تلقائيًا عند تشغيل هذا الإجراء
+Play	تشغيل
+Save action	حفظ الإجراء
+Save changes	حفظ التغييرات
+Test	اختبار
+This action cannot be undone.	لا يمكن التراجع عن هذا الإجراء.
+This connection cannot change project actions.	هذا الاتصال لا يسمح بتغيير إجراءات المشروع.
+Auto	تلقائي
+Auto-accept edits	قبول التعديلات تلقائيًا
+Could not download file	تعذّر تنزيل الملف
+The file could not be loaded. Try again.	تعذّر تحميل الملف. حاول مرة أخرى.
+Side chat	محادثة جانبية
+Copy version	انسخ الإصدار
+Could not copy version	تعذّر نسخ الإصدار
+Choose an agent	اختر وكيلًا
+Downloading	جارٍ التنزيل
+No compatible agents found	لا يوجد وكلاء متوافقون
+Preparing	جارٍ التجهيز
+Refreshing ACP Registry results.	جارٍ تحديث نتائج سجل ACP.
+Search ACP Registry	ابحث في سجل ACP
+Search agents…	ابحث عن وكيل…
+Searching the ACP Registry.	جارٍ البحث في سجل ACP.
+Searching the registry...	جارٍ البحث في السجل…
+The ACP could not be prepared.	تعذّر تجهيز وكيل ACP.
+Try a broader search.	جرّب بحثًا أوسع.
+ACP session already imported	جلسة ACP مستوردة من قبل
+ACP session imported	استُوردت جلسة ACP
+Could not import ACP session	تعذّر استيراد جلسة ACP
+Could not list ACP sessions	تعذّر عرض جلسات ACP
+Headers must be a JSON object with string values.	الترويسات يجب أن تكون كائن JSON بقيم نصية.
+Headers must be valid JSON.	الترويسات ليست JSON صالحًا.
+The ACP operation failed.	تعذّرت عملية ACP.
+Add ChatGPT account	أضف حساب ChatGPT
+Personal	شخصي
+Choose a folder on the other machine.	اختر مجلدًا على الجهاز الآخر.
+Clone	استنساخ
+Clone over	الاستنساخ عبر
+Clone protocol	بروتوكول الاستنساخ
+Could not start the clone.	تعذّر بدء الاستنساخ.
+Files are copied after the clone finishes. Folders git ignores whole, like node_modules, are left out.	تُنسخ الملفات بعد انتهاء الاستنساخ. المجلدات التي يتجاهلها Git كاملة، مثل node_modules، لا تُنسخ.
+Machine to add the project to	الجهاز الذي يُضاف إليه المشروع
+No machine available	لا يوجد جهاز متاح
+no files	بلا ملفات
+Config	الإعداد
+Identity	الهوية
+Provider	المزوّد
+Add a CLIProxyAPI hub	أضف مركز CLIProxyAPI
+Add an HTTP quota source	أضف مصدر حصة عبر HTTP
+Bearer token (optional)	رمز Bearer (اختياري)
+Defaults to the hub's host name	الافتراضي: اسم خادم المركز
+Endpoint URL	عنوان الخدمة
+Hub URL	عنوان المركز
+Label (optional)	الاسم (اختياري)
+Management key	مفتاح الإدارة
+Close (Esc)	إغلاق
+Toggle main sidebar	إظهار القائمة أو إخفاؤها
+Agent sign-in	تسجيل دخول الوكيل
+Close this page and start the sign-in again from your agent.	أغلق هذه الصفحة وابدأ تسجيل الدخول من الوكيل من جديد.
+Connecting to T3 Connect	جارٍ الاتصال بـ T3 Connect
+Could not load sign-in	تعذّر تحميل تسجيل الدخول
+Could not reach this environment. Try again.	تعذّر الوصول إلى هذا الجهاز. حاول مرة أخرى.
+For your safety, agent sign-ins cannot be approved inside another site.	لسلامتك، لا تمكن الموافقة على دخول الوكيل من داخل موقع آخر.
+One moment while your account loads.	لحظة حتى يُحمَّل حسابك.
+Open this page in its own window	افتح هذه الصفحة في نافذة مستقلة
+Sign in to T3 Connect with the account this environment is linked to.	سجّل الدخول إلى T3 Connect بالحساب المرتبط بهذا الجهاز.
+Sign in to approve	سجّل الدخول للموافقة
+T3 Connect sign-in did not load. Check your connection, then try again.	لم يُحمَّل تسجيل الدخول إلى T3 Connect. تحقق من الاتصال ثم حاول مرة أخرى.
+This sign-in link is incomplete	رابط تسجيل الدخول ناقص
+Reachable at	العنوان
+Allows scoped background probes while any subscribed client remains connected.	يسمح بالفحص في الخلفية ما دام أحد أجهزتك متصلًا.
+Also pauses background probes when the host or client is on battery.	يوقف الفحص في الخلفية أيضًا عند العمل على البطارية.
+Background Activity	النشاط في الخلفية
+Configure background activity	إعداد النشاط في الخلفية
+Controls whether background work may run after a subscribed interval fires.	يحدد هل يُسمح بالعمل في الخلفية عندما يحين موعده.
+Decrease Git fetch interval	قلّل فترة جلب Git
+Git fetch interval in seconds	فترة جلب Git بالثواني
+Increase Git fetch interval	زد فترة جلب Git
+Pause on battery	أوقفه على البطارية
+Pause on client low power	أوقفه عند توفير الطاقة في جهازك
+Pause on host low power	أوقفه عند توفير الطاقة في الخادم
+Pause when host is locked	أوقفه عند قفل الجهاز
+Pauses probes for idle clients, locked hosts, or low power mode.	يوقف الفحص عند الخمول أو القفل أو توفير الطاقة.
+Refresh remote branch status in the background.	حدّث حالة الفروع البعيدة في الخلفية.
+Shared background policy	سياسة الخلفية المشتركة
+Shared policy	السياسة المشتركة
+Tune the shared power policy and the background intervals that feed it.	اضبط سياسة الطاقة وفترات العمل في الخلفية.
+Browser device preset	مقاس جهاز جاهز
+Browser device toolbar	شريط مقاسات الأجهزة
+Close device toolbar	أغلق شريط المقاسات
+Dimensions	الأبعاد
+Lock aspect ratio	ثبّت النسبة
+Lock viewport aspect ratio	ثبّت نسبة العرض
+Responsive	متجاوب
+Rotate viewport	أدر العرض
+Unlock aspect ratio	فك النسبة
+Unlock viewport aspect ratio	فك نسبة العرض
+Viewport dimensions	أبعاد العرض
+Viewport height	ارتفاع العرض
+Viewport width	عرض الشاشة
+Could not open System Settings. Try Allow again.	تعذّر فتح إعدادات النظام. اضغط «سماح» من جديد.
+Full Disk Access	الوصول الكامل إلى القرص
+No cookies found	لا توجد ملفات ارتباط
+Return to main window to view browser	ارجع إلى النافذة الرئيسية لعرض المتصفح
+This browser tab is in the main window	تبويب المتصفح هذا في النافذة الرئيسية
+Couldn't prepare the changes. Check Advanced for help.	تعذّر تجهيز التغييرات. راجع «متقدم».
+I've added the shortcut	أضفت الاختصار
+Shortcut saved	حُفظ الاختصار
+Generated	مولّدة
+Mocks	محاكاة
+Tests	الاختبارات
+ChatGPT account to connect	حساب ChatGPT الذي تربطه
+On OpenAI, sign in with the account you choose here.	في صفحة OpenAI، سجّل الدخول بالحساب الذي تختاره هنا.
+Reconnect ChatGPT	أعد ربط ChatGPT
+Remove connection	احذف الربط
+Use a different account	استخدم حسابًا آخر
+Continue with ChatGPT	المتابعة عبر ChatGPT
+Eligible usage in T3 Code uses your ChatGPT plan. Manage your shared usage and any credit settings in ChatGPT.	الاستخدام المؤهل يُحسب من باقتك في ChatGPT. تدير الاستخدام والرصيد من ChatGPT.
+Your ChatGPT plan is connected	باقتك في ChatGPT مرتبطة
+Caution	انتبه
+Clipboard API is unavailable while copying link.	الحافظة غير متاحة، فلم يُنسخ الرابط.
+Failed to copy link to the clipboard.	تعذّر نسخ الرابط.
+Important	مهم
+Insight	فائدة
+Note	ملاحظة
+The request failed.	تعذّر الطلب.
+Tip	نصيحة
+Unable to link pull request	تعذّر ربط PR
+Unable to unlink pull request	تعذّر فك ربط PR
+Warning	تحذير
+Could not add t3 to PATH	تعذّرت إضافة t3 إلى PATH
+Could not install t3	تعذّر تثبيت t3
+Could not remove t3	تعذّر حذف t3
+Something went wrong.	حدث خطأ.
+Checking relay status…	جارٍ التحقق من المُرحِّل…
+Client not supported	التطبيق غير مدعوم
+Environment added	أُضيف الجهاز
+Relay offline	المُرحِّل غير متصل
+Relay online	المُرحِّل متصل
+Relay status unavailable	حالة المُرحِّل غير متاحة
+T3 Connect route added	أُضيف مسار T3 Connect
+Couldn’t save this change. Check your connection and try again.	تعذّر حفظ التغيير. تحقق من الاتصال ثم حاول مرة أخرى.
+No transcription model matches.	لا يوجد نموذج إملاء مطابق.
+OpenRouter model	نموذج OpenRouter
+Search transcription models	ابحث في نماذج الإملاء
+Preparing sign-in.	جارٍ تجهيز تسجيل الدخول.
+In messages	في الرسائل
+Cannot add project	لا يمكن إضافة المشروع
+Change theme	غيّر المظهر
+Command palette	لوحة الأوامر
+Environment unavailable	الجهاز غير متاح
+Failed to add project	تعذّرت إضافة المشروع
+Failed to open project	تعذّر فتح المشروع
+Project folder updated	حُدّث مجلد المشروع
+Search project contents	ابحث داخل المشروع
+This connection cannot add projects.	هذا الاتصال لا يسمح بإضافة مشاريع.
+This folder's name ends in whitespace, which project paths cannot keep. Rename the folder, then choose it again.	ينتهي اسم المجلد بمسافة، ولا يُقبل ذلك في المسارات. غيّر الاسم ثم اختره من جديد.
+Host for the new repository	مكان المستودع الجديد
+New project	مشروع جديد
+Repository	المستودع
+Navigate	تنقّل
+Local	محلي
+Forwarded ports	المنافذ المحوّلة
+Current	الحالي
+No matching actions.	لا توجد إجراءات مطابقة.
+No matching commands, projects, or threads.	لا توجد أوامر أو مشاريع أو محادثات مطابقة.
+Couldn't save theme selection	تعذّر حفظ المظهر
+Confirm	تأكيد
+Confirm action	أكّد الإجراء
+This action requires your confirmation.	هذا الإجراء يحتاج تأكيدك.
+Read projects and threads. Cannot start, message or change anything.	قراءة المشاريع والمحادثات فقط، بلا بدء أو إرسال أو تغيير.
+The environment returned an address this page will not open.	أرجع الجهاز عنوانًا لا تفتحه هذه الصفحة.
+Authorization request	طلب إذن
+Browser authorization	إذن المتصفح
+Connecting your terminal	جارٍ ربط الطرفية
+Redirecting to authorize T3 Connect for your CLI…	جارٍ تحويلك للموافقة على T3 Connect…
+Sign in to continue authorizing T3 Connect for your CLI.	سجّل الدخول لإكمال الموافقة على T3 Connect.
+The link is missing its authorization request. Re-run `t3 connect` in your terminal and open the freshly printed URL.	الرابط بلا طلب إذن. شغّل `t3 connect` في الطرفية من جديد وافتح الرابط الجديد.
+This connect link is incomplete	رابط الربط ناقص
+Could not approve the device	تعذّرت الموافقة على الجهاز
+Could not deny the device	تعذّر رفض الجهاز
+Deny	رفض
+No device has connected through T3 Connect yet.	لم يتصل أي جهاز عبر T3 Connect بعد.
+T3 Connect devices	أجهزة T3 Connect
+Connect devices	اربط الأجهزة
+Devices that sign in to your T3 Connect account wait until someone already connected here approves them.	الأجهزة التي تدخل بحسابك في T3 Connect تنتظر موافقة جهاز متصل هنا.
+Enabling…	جارٍ التفعيل…
+Make this environment available to your other devices through T3 Connect.	اجعل هذا الجهاز متاحًا لأجهزتك الأخرى عبر T3 Connect.
+Mesh your devices together. Publish this environment and connect the rest, all in one place.	اجمع أجهزتك: انشر هذا الجهاز واربط الباقي من مكان واحد.
+No other environments are published to your account yet. Publish one from another device and it will show up here.	لا توجد أجهزة أخرى في حسابك بعد. انشر جهازًا وسيظهر هنا.
+Publish	نشر
+Publish agent activity	انشر نشاط الوكيل
+Publish this environment	انشر هذا الجهاز
+Require approval for new devices	اطلب موافقة للأجهزة الجديدة
+Send activity from this environment to your mobile clients for push notifications and Live Activities.	أرسل نشاط هذا الجهاز إلى جوالك للإشعارات والأنشطة المباشرة.
+Set up T3 Connect	إعداد T3 Connect
+T3 Connect enabled	T3 Connect مفعّل
+This environment is available to your other devices through T3 Connect.	هذا الجهاز متاح لأجهزتك الأخرى عبر T3 Connect.
+This environment publishes agent activity to your mobile clients.	ينشر هذا الجهاز نشاط الوكيل إلى جوالك.
+Add direct route	أضف مسارًا مباشرًا
+Copy diagnostics	انسخ التشخيص
+More info	معلومات أكثر
+Not checked	لم يُفحص
+What to try	جرّب
+retrying	يعيد المحاولة
+Clients on this machine	التطبيقات على هذا الجهاز
+Devices on the same network	الأجهزة على الشبكة نفسها
+Devices on your private network	الأجهزة على شبكتك الخاصة
+Opens the hosted app, no install needed	يفتح التطبيق المستضاف بلا تثبيت
+Reachable from anywhere	متاح من أي مكان
+SSH host or alias is required.	اكتب خادم SSH أو اسمه المختصر.
+SSH port must be between 1 and 65535.	منفذ SSH يكون بين 1 و65535.
+Start Tailscale to set up HTTPS access through MagicDNS.	شغّل Tailscale لإعداد وصول HTTPS عبر MagicDNS.
+Turn on Network access to detect Tailscale.	فعّل الوصول عبر الشبكة لاكتشاف Tailscale.
+Unknown device	جهاز غير معروف
+Update available	يوجد تحديث
+this device	هذا الجهاز
+(default)	(افتراضي)
+Could not disable Tailscale HTTPS	تعذّر إيقاف HTTPS عبر Tailscale
+Could not remove backend	تعذّر حذف الخادم
+Could not revoke client access	تعذّر إلغاء وصول الجهاز
+Could not revoke other clients	تعذّر إلغاء الأجهزة الأخرى
+Could not revoke pairing link	تعذّر إلغاء رابط الاقتران
+Could not set up Tailscale HTTPS	تعذّر إعداد HTTPS عبر Tailscale
+Could not switch backend off	تعذّر إيقاف الخادم
+Could not switch backend on	تعذّر تشغيل الخادم
+Could not update network access	تعذّر تحديث الوصول عبر الشبكة
+Failed to configure Tailscale HTTPS.	تعذّر إعداد HTTPS عبر Tailscale.
+Failed to disable Tailscale HTTPS.	تعذّر إيقاف HTTPS عبر Tailscale.
+Failed to remove backend.	تعذّر حذف الخادم.
+Failed to revoke client access.	تعذّر إلغاء وصول الجهاز.
+Failed to revoke other clients.	تعذّر إلغاء الأجهزة الأخرى.
+Failed to revoke pairing link.	تعذّر إلغاء رابط الاقتران.
+Failed to switch the backend off.	تعذّر إيقاف الخادم.
+Failed to switch the backend on.	تعذّر تشغيل الخادم.
+Failed to update network exposure.	تعذّر تحديث الوصول عبر الشبكة.
+Other environments	أجهزة أخرى
+Other paired clients will need a new pairing link before reconnecting.	ستحتاج الأجهزة الأخرى إلى رابط اقتران جديد لتتصل.
+Revoked 1 other client	أُلغي جهاز آخر واحد
+Showing access for	صلاحيات
+Days	أيام
+Edit snooze options	عدّل خيارات التأجيل
+Hours	ساعات
+Minutes	دقائق
+Reclaim	استرجع المساحة
+Restart and reclaim	أعد التشغيل واسترجع المساحة
+Could not sign in	تعذّر تسجيل الدخول
+Sign in below for the best experience	سجّل الدخول لأفضل تجربة
+Sign in with Google	الدخول عبر Google
+Sign in with a passkey	الدخول بمفتاح المرور
+Sign in with email	الدخول بالبريد
+Try again, or skip for now.	حاول مرة أخرى، أو تخطَّ الآن.
+Welcome	أهلًا
+Welcome to T3 Code	أهلًا بك في T3 Code
+Could not add backend	تعذّرت إضافة الخادم
+Failed to add backend.	تعذّرت إضافة الخادم.
+Needs a project and the Replay (dev) provider, which dev servers start.	يحتاج مشروعًا ومزوّد Replay الخاص بخوادم التطوير.
+Replay a recorded turn	أعد عرض رد مسجّل
+Replay failed	تعذّرت إعادة العرض
+Replay needs a dev server with a project and the Replay (dev) provider.	تحتاج إعادة العرض خادم تطوير فيه مشروع ومزوّد Replay.
+Android fold controls	التحكم بطي الجهاز
+Could not change fold posture.	تعذّر تغيير وضع الطي.
+Fold command timed out.	انتهت مهلة أمر الطي.
+Fold device	اطوِ الجهاز
+Unfold device	افتح الجهاز
+3D view	عرض ثلاثي الأبعاد
+Attach Magic Keyboard	وصّل Magic Keyboard
+Capturing screenshot	جارٍ التقاط الشاشة
+Close device panel	أغلق لوحة الجهاز
+Detach Magic Keyboard	افصل Magic Keyboard
+Device controls	التحكم بالجهاز
+Device text size	حجم نص الجهاز
+Device tools	أدوات الجهاز
+Extra large	كبير جدًا
+Flat view	عرض مسطّح
+Float device over chat	أظهر الجهاز فوق المحادثة
+Landscape	أفقي
+Large	كبير
+More device actions	إجراءات أخرى للجهاز
+Portrait	عمودي
+Power off device	أطفئ الجهاز
+Recents	التطبيقات الأخيرة
+Restore 3D view	أرجع العرض الثلاثي
+Return device to the pool	أرجع الجهاز للمجموعة
+Rotate device	أدر الجهاز
+Save screenshot	احفظ اللقطة
+Small	صغير
+Switch device to dark mode	اجعل الجهاز داكنًا
+Switch device to light mode	اجعل الجهاز فاتحًا
+Book	كتاب
+Closed	مغلق
+Device stance	وضعية الجهاز
+Fold shape	شكل الطي
+Laptop stand	وضعية اللابتوب
+Tent stand	وضعية الخيمة
+iPhone Duo stands	وضعيات iPhone Duo
+Interactive 3D iPhone Duo. Drag the screen to interact. Drag outside it or swipe with two fingers to turn. Pinch over the device to open or close its hinge.	جهاز iPhone Duo ثلاثي الأبعاد. اسحب الشاشة للتفاعل، واسحب خارجها أو بإصبعين للتدوير، واقرص لفتحه أو طيه.
+Checking environments…	جارٍ فحص الأجهزة…
+Hosts on the same machine are skipped.	تُتخطى الخوادم على الجهاز نفسه.
+Identity file	ملف الهوية
+Optional. Resolved separately on each environment.	اختياري، ويُحدد لكل جهاز على حدة.
+Port	المنفذ
+SSH config default	الافتراضي من إعداد SSH
+SSH options	خيارات SSH
+SSH target	وجهة SSH
+Save host	احفظ الخادم
+Show error	أظهر الخطأ
+This device host no longer exists.	خادم الأجهزة هذا لم يعد موجودًا.
+user@host or SSH alias	user@host أو اسم SSH مختصر
+Check the host connection and network access, then retry. Your device settings are saved.	تحقق من الاتصال والشبكة ثم أعد المحاولة. إعدادات أجهزتك محفوظة.
+Device support could not start.	تعذّر بدء دعم الأجهزة.
+Installing device tools…	جارٍ تثبيت أدوات الأجهزة…
+Retrying…	جارٍ إعادة المحاولة…
+Starting device tools…	جارٍ بدء أدوات الأجهزة…
+Step 1 of 2: open device	الخطوة 1 من 2: فتح الجهاز
+Step 2 of 2: connect video	الخطوة 2 من 2: توصيل الصورة
+Device host	خادم الأجهزة
+Physical	حقيقي
+Interactive 3D device. Drag the screen to interact. Drag outside it or swipe with two fingers to turn.	جهاز ثلاثي الأبعاد. اسحب الشاشة للتفاعل، واسحب خارجها أو بإصبعين للتدوير.
+Allow new agent sessions in this environment to start and control local and remote devices, with required tools set up automatically.	اسمح لجلسات الوكلاء الجديدة بتشغيل الأجهزة والتحكم بها، مع تجهيز الأدوات تلقائيًا.
+Enable this environment to open simulators and emulators, whether they run here or on a remote device host.	اسمح بفتح المحاكيات هنا أو على خادم أجهزة بعيد.
+The Android device list may be incomplete. Check the device host and try again.	قد تكون قائمة أجهزة Android ناقصة. تحقق من خادم الأجهزة ثم حاول.
+Android list may be incomplete	قد تكون قائمة Android ناقصة
+Device list may be incomplete	قد تكون قائمة الأجهزة ناقصة
+iOS list may be incomplete	قد تكون قائمة iOS ناقصة
+Agent device	جهاز الوكيل
+Tools update automatically on this host when needed.	تتحدث الأدوات تلقائيًا عند الحاجة.
+Accessibility	تسهيلات الوصول
+Alert text	نص التنبيه
+App ID	معرّف التطبيق
+Blue / yellow (tritanopia)	أزرق / أصفر (tritanopia)
+Bundle ID to launch	معرّف الحزمة المراد تشغيلها
+Calendar	التقويم
+Camera	الكاميرا
+Clear	مسح
+Close tools	أغلق الأدوات
+Color filter	مرشّح الألوان
+Contacts	جهات الاتصال
+Emulator	محاكي
+Event log	سجل الأحداث
+Face ID	Face ID
+Foreground	في الواجهة
+Grant	منح
+Grayscale	تدرج رمادي
+Green / red (deuteranopia)	أخضر / أحمر (deuteranopia)
+Host diagnostics	تشخيص الخادم
+Increase Contrast	زيادة التباين
+Landscape left	أفقي لليسار
+Landscape right	أفقي لليمين
+Latitude	خط العرض
+Launch	تشغيل
+Location	الموقع
+Location preset	موقع جاهز
+London	لندن
+Longitude	خط الطول
+Media library	مكتبة الوسائط
+Motion	الحركة
+Network	الشبكة
+New York	نيويورك
+No events yet.	لا توجد أحداث بعد.
+Open an app first.	افتح تطبيقًا أولًا.
+Orientation	الاتجاه
+Overlay element frames	أظهر حدود العناصر
+Package name to launch	اسم الحزمة المراد تشغيلها
+Permission	الإذن
+Photos	الصور
+Physical activity	النشاط البدني
+Preset…	جاهز…
+Push notification	إشعار
+Reading device settings…	جارٍ قراءة إعدادات الجهاز…
+Red / green (protanopia)	أحمر / أخضر (protanopia)
+Reduce Motion	تقليل الحركة
+Reduce Transparency	تقليل الشفافية
+Relaunch	أعد التشغيل
+Reminders	التذكيرات
+Revoke	إلغاء
+Rotate to…	أدر إلى…
+San Francisco	سان فرانسيسكو
+Set	ضبط
+Show Borders	أظهر الحدود
+Simulator	محاكي
+Stockholm	ستوكهولم
+Terminate	إنهاء
+Text size	حجم النص
+Tinted	ملوّن
+Tokyo	طوكيو
+Upside down	مقلوب
+https://… or myapp://	https://… أو myapp://
+Saving restarts this host and stops its running sessions.	الحفظ يعيد تشغيل الخادم ويوقف جلساته.
+Connect to this environment to change its icon.	اتصل بهذا الجهاز لتغيير أيقونته.
+Your session on this environment cannot change its settings.	جلستك على هذا الجهاز لا تسمح بتغيير إعداداته.
+detected	مكتشف
+Cloud VM	خادم سحابي
+Laptop	لابتوب
+Linux/WSL	Linux/WSL
+Mini PC	كمبيوتر صغير
+Workstation	محطة عمل
+Could not pair directly	تعذّر الاقتران المباشر
+Remove route	احذف المسار
+found automatically	عُثر عليه تلقائيًا
+Cannot link to this	لا يمكن الربط بهذا
+Connecting	جارٍ الاتصال
+In use	مستخدم
+Link several…	اربط أكثر من جهاز…
+Not added	غير مضاف
+Not in use	غير مستخدم
+Public	عام
+Sign-in refused	رُفض الدخول
+Standby	احتياطي
+This device	هذا الجهاز
+You appear to be offline.	يبدو أنك غير متصل بالإنترنت.
+Access	الوصول
+Addresses	العناوين
+Collapse	طي
+Expires	ينتهي
+Filter by name	رشّح بالاسم
+Filter these machines by name	رشّح الأجهزة بالاسم
+Forget	نسيان
+Forgetting…	جارٍ النسيان…
+Last reached	آخر وصول
+Link back…	اربط بالعكس…
+No links	لا روابط
+Not answering	لا يجيب
+Reachable	متاح
+Show on map	أظهر على الخريطة
+Two links, one each way.	رابطان، واحد في كل اتجاه.
+links to	يرتبط بـ
+Show full error	أظهر الخطأ كاملًا
+Reload	إعادة تحميل
+T3 Code could not confirm this workspace.	تعذّر على T3 Code التحقق من هذا المشروع.
+No fonts found.	لا توجد خطوط.
+Disconnect	فصل
+Notes on this stop	ملاحظات هذه المحطة
+Look closely	دقّق هنا
+Review tour	جولة المراجعة
+A contract to check	اتفاق يحتاج تحققًا
+A product call	قرار خاص بالمنتج
+A risk to judge	خطر يحتاج تقييمًا
+A tradeoff to weigh	مفاضلة تحتاج وزنًا
+An accessibility call	قرار خاص بتسهيلات الوصول
+Ask about this stop	اسأل عن هذه المحطة
+Finish review	أنهِ المراجعة
+Next stop	المحطة التالية
+Previous stop	المحطة السابقة
+Stop	إيقاف
+This change has no files to tour.	لا توجد ملفات في هذا التغيير.
+Add it only if the machine shows this code.	أضفه فقط إذا ظهر هذا الرمز على الجهاز.
+Add machine	أضف الجهاز
+Machines waiting to join	أجهزة تنتظر الانضمام
+Reject	رفض
+This request's key does not match. Reject it.	مفتاح هذا الطلب غير مطابق. ارفضه.
+Waiting for the machine to connect	في انتظار اتصال الجهاز
+Add pairing link	أضف رابط اقتران
+No computer connected	لا يوجد كمبيوتر متصل
+Or download the desktop app	أو نزّل تطبيق الكمبيوتر
+Run on your computer:	شغّل على الكمبيوتر:
+This computer is off	هذا الكمبيوتر متوقف
+Turn it back on, or connect a different computer.	شغّله، أو اربط كمبيوترًا آخر.
+Waiting for your computer…	في انتظار الكمبيوتر…
+Your agents run on your computer.	وكلاؤك يعملون على الكمبيوتر.
+Your agents run on your computer. Start T3 Code there first.	وكلاؤك يعملون على الكمبيوتر. شغّل T3 Code عليه أولًا.
+Continue here	أكمل هنا
+Get T3 Code	احصل على T3 Code
+It opens as a draft. Nothing runs until you press Send.	يُفتح كمسودة، ولا يعمل شيء حتى تضغط إرسال.
+It opens in T3 Code if you're connected to the machine it runs on.	يُفتح في T3 Code إذا كنت متصلًا بجهازه.
+Open in app	افتح في التطبيق
+Open in desktop app	افتح في تطبيق الكمبيوتر
+Open this prompt	افتح هذا الطلب
+Open this thread	افتح هذه المحادثة
+Opens one of your threads.	يفتح إحدى محادثاتك.
+Remember my choice	تذكّر اختياري
+This prompt had hidden characters, it may be malicious	في هذا الطلب رموز مخفية، وقد يكون ضارًا
+Then	ثم
+Browser profile data is not available to clear.	لا توجد بيانات متصفح يمكن مسحها.
+Add a comment	أضف تعليقًا
+Comment	تعليق
+Internal note	ملاحظة داخلية
+Leave a comment	اكتب تعليقًا
+Posting comment	جارٍ نشر التعليق
+Reply to customer	رد على العميل
+The comment could not be posted	تعذّر نشر التعليق
+The tracker refused it.	رفضه نظام المهام.
+Assignees	المسؤولون
+Loading issue	جارٍ تحميل المهمة
+Applied	مطبّق
+Assigned	مُسندة
+Change assignees	غيّر المسؤولين
+Change labels	غيّر الوسوم
+Closes this issue	يغلق هذه المهمة
+Could not change assignees	تعذّر تغيير المسؤولين
+Could not change labels	تعذّر تغيير الوسوم
+Could not load this issue	تعذّر تحميل هذه المهمة
+More labels exist than are listed here.	توجد وسوم أكثر من المعروضة.
+More people exist than are listed here.	يوجد أشخاص أكثر من المعروضين.
+No label matches that.	لا يوجد وسم مطابق.
+Nobody can be assigned here.	لا أحد يمكن إسناد المهمة إليه هنا.
+Nobody matches that.	لا أحد مطابق.
+Older comments could not be read	تعذّرت قراءة التعليقات الأقدم
+Search labels	ابحث في الوسوم
+Search people	ابحث عن شخص
+The issue could not be updated	تعذّر تحديث المهمة
+The labels could not be read.	تعذّرت قراءة الوسوم.
+The people could not be read.	تعذّرت قراءة الأشخاص.
+The state could not be changed	تعذّر تغيير الحالة
+This tracker has no labels.	لا توجد وسوم في هذا النظام.
+No labels found	لا توجد وسوم
+The labels could not be read	تعذّرت قراءة الوسوم
+The people could not be read	تعذّرت قراءة الأشخاص
+Could not link the issue	تعذّر ربط المهمة
+Could not unlink the issue	تعذّر فك ربط المهمة
+Link issue to a thread	اربط المهمة بمحادثة
+Link to this thread	اربط بهذه المحادثة
+Linked threads	محادثات مرتبطة
+The server refused it.	رفضه الخادم.
+Could not load issue trackers	تعذّر تحميل أنظمة المهام
+Assigned to me	المسندة إليّ
+Mentioning me	تذكرني
+Opened by me	فتحتُها أنا
+This tracker cannot be read right now.	تعذّرت قراءة هذا النظام الآن.
+Unable to open keybindings file	تعذّر فتح ملف الاختصارات
+Unknown error opening file.	خطأ غير معروف أثناء فتح الملف.
+No keybindings match your search.	لا توجد اختصارات مطابقة لبحثك.
+Unassigned	غير مُسند
+Invalid keybindings configuration	إعداد الاختصارات غير صالح
+Agents also report T3 Code problems they hit on their own, such as a T3 tool that failed.	يبلّغ الوكلاء أيضًا عن مشكلات T3 Code التي تواجههم، مثل أداة تعطلت.
+Agents reach HTTP MCP servers through T3 Code, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.	يصل الوكلاء إلى خوادم MCP عبر T3 Code، فيتولى الدخول ولا تُكتب بياناته في إعداد الوكيل. الخوادم المسجّلة في مكان آخر تحتاج دخولًا من جديد هنا، والمحادثات المفتوحة تنتقل عند إعادة تشغيل وكيلها.
+Agents send no feedback to the T3 team.	لا يرسل الوكلاء أي ملاحظات إلى فريق T3.
+Couldn't save. Try again.	تعذّر الحفظ. حاول مرة أخرى.
+Fast worktree checkout	تجهيز سريع لنسخ العمل
+Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.	رتّب المحادثات في مجلدات المشاريع. المثبتة تبقى في الأعلى، والمؤجلة والمنتهية أسفل المجلدات.
+How many skipped runs each workflow keeps in its history. Older skipped runs are deleted; runs that did something are always kept.	كم تشغيلًا متخطى يحتفظ به سجل كل سير عمل. الأقدم يُحذف، وما أنجز شيئًا يبقى دائمًا.
+In the sidebar, choose Add to group… or Move to group… (under Organize if shown). Forks and agent-started threads join automatically. Subagents stay separate.	من القائمة الجانبية اختر «أضف إلى مجموعة» أو «انقل إلى مجموعة». النسخ والمحادثات التي يبدأها الوكيل تنضم تلقائيًا، والوكلاء الفرعيون يبقون منفصلين.
+On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.	على Mac، تُنسخ نسخ العمل الجديدة من نسخة محفوظة بدل كتابة كل ملف. إيقافه يحذف النسخة المحفوظة.
+Open a thread in its own window, from its title or right-click menu.	افتح المحادثة في نافذة مستقلة من عنوانها أو قائمتها.
+Reset skipped runs kept to default	أرجع عدد المتخطى إلى الافتراضي
+Run multi-step workflows from files in the workflows folder of this server's T3 home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.	شغّل سير عمل متعدد الخطوات من مجلد workflows، وتفتحه من لوحة الأوامر. عند الإيقاف لا يعمل شيء منه، وينتظر حتى تفعيله.
+Share a thread with a guest who watches it live in a browser and sends messages you approve. Sign in to T3 Connect to use guest links.	شارك المحادثة مع ضيف يتابعها مباشرة ويرسل رسائل توافق عليها. تحتاج الدخول إلى T3 Connect.
+Show folder threads on two lines: the title, then the items you place on the sidebar thread card in Appearance.	اعرض محادثات المجلدات في سطرين: العنوان، ثم ما تختاره من «المظهر».
+Simlock device hosts	خوادم أجهزة Simlock
+Skipped runs kept	التشغيلات المتخطاة المحفوظة
+The selected machines use different agent feedback modes.	الأجهزة المختارة مختلفة في إعداد ملاحظات الوكلاء.
+Thread pop-out windows	نوافذ مستقلة للمحادثات
+Two-line folder rows	صفوف بسطرين
+When I ask	عندما أطلب
+When you ask, agents show you a short report about T3 Code and send it to the T3 team if you approve.	عند طلبك، يعرض الوكيل تقريرًا قصيرًا عن T3 Code ويرسله إلى فريق T3 إذا وافقت.
+Restoring your threads…	جارٍ استرجاع محادثاتك…
+An agent never gets more access there than its own mode here. Below full access, it can change only threads this link started, not that machine's own threads, projects or settings.	لا يحصل الوكيل هناك على صلاحيات أكثر مما له هنا. ودون الوصول الكامل لا يغيّر إلا المحادثات التي بدأها هذا الربط.
+Check this address	تحقق من هذا العنوان
+Machine	الجهاز
+This app cannot confirm it is one of your machines. The pairing code you paste is sent there.	تعذّر التأكد من أنه أحد أجهزتك. رمز الاقتران الذي تلصقه يُرسل إليه.
+Use a pairing code instead	استخدم رمز اقتران بدلًا من ذلك
+Link several environments	اربط أكثر من جهاز
+Less often	أقل تكرارًا
+Manual only	يدوي فقط
+Prefer	تفضيل
+Couldn't change this setting.	تعذّر تغيير هذا الإعداد.
+Local environment	الجهاز المحلي
+Restart and turn off	أعد التشغيل وأوقفه
+Restart and turn on	أعد التشغيل وفعّله
+Run agents on this computer. Turn off to use T3 Code only with remote environments.	شغّل الوكلاء على هذا الجهاز. أوقفه لاستخدام الأجهزة البعيدة فقط.
+T3 Code will restart and start running a server on this computer again.	سيُعاد تشغيل T3 Code ويشغّل الخادم على هذا الجهاز.
+T3 Code will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected.	سيُعاد تشغيل T3 Code بلا خادم على هذا الجهاز. تتوقف الوكلاء والطرفيات هنا، ولا تستطيع الأجهزة الأخرى الاتصال به. مشاريعك وسجلك وأجهزتك البعيدة لا تتأثر.
+Turn off local environment?	توقف الجهاز المحلي؟
+Turn on local environment?	تشغّل الجهاز المحلي؟
+Turned off. Agents only run in remote environments.	متوقف. الوكلاء يعملون على الأجهزة البعيدة فقط.
+T3 Code registers a client itself when the server signs in with OAuth and allows it.	يسجّل T3 Code نفسه عندما يدعم الخادم OAuth ويسمح بذلك.
+Use a client you registered with the server, for servers such as Google's that don't let T3 Code register one.	استخدم عميلًا سجّلته أنت، لخوادم مثل Google لا تسمح بالتسجيل التلقائي.
+Copy URL	انسخ الرابط
+Copy image	انسخ الصورة
+Copying image…	جارٍ نسخ الصورة…
+Could not complete media action	تعذّر إكمال الإجراء
+Could not copy full path	تعذّر نسخ المسار الكامل
+Could not copy image	تعذّر نسخ الصورة
+Could not copy relative path	تعذّر نسخ المسار النسبي
+Could not copy url	تعذّر نسخ الرابط
+Could not open in file viewer	تعذّر الفتح في عارض الملفات
+Could not open media menu	تعذّر فتح قائمة الوسائط
+Could not save image	تعذّر حفظ الصورة
+Could not save video	تعذّر حفظ الفيديو
+Image copying is unavailable. Use a secure browser connection or save the image.	نسخ الصور غير متاح. احفظ الصورة بدلًا من ذلك.
+Open in file viewer	افتح في عارض الملفات
+Preparing image download…	جارٍ تجهيز الصورة…
+Preparing video download…	جارٍ تجهيز الفيديو…
+Reconnect to this environment and try again.	أعد الاتصال بالجهاز ثم حاول مرة أخرى.
+Save image	احفظ الصورة
+Save video	احفظ الفيديو
+The media action failed.	تعذّر الإجراء على الوسائط.
+This media is unavailable. Try reopening the preview.	الوسائط غير متاحة. أعد فتح المعاينة.
+Loading video	جارٍ تحميل الفيديو
+Retry video	أعد تحميل الفيديو
+Video preview	معاينة الفيديو
+Video preview unavailable	معاينة الفيديو غير متاحة
+Microphones, preferred first	الميكروفونات، المفضّل أولًا
+Connect to your server from your phone or tablet.	اتصل بخادمك من جوالك أو جهازك اللوحي.
+Push notifications are disabled on this device.	الإشعارات متوقفة على هذا الجهاز.
+approvals	الموافقات
+completions	الاكتمال
+failures	الأخطاء
+input requests	طلبات الإجابة
+Could not load mobile clients	تعذّر تحميل أجهزة الجوال
+All languages	كل اللغات
+Downloaded only	المنزّلة فقط
+Search models	ابحث في النماذج
+Sort by	رتّب حسب
+Check out	اسحب الفرع
+Checking out...	جارٍ سحب الفرع…
+Open it again	افتحه مرة أخرى
+Opening the link...	جارٍ فتح الرابط…
+This link is open	الرابط مفتوح
+This puts the pull request's code in a new worktree and runs your project's setup script on it.	يضع كود الـPR في نسخة عمل جديدة ويشغّل عليها أمر تجهيز المشروع.
+No active thread	لا توجد محادثة مفتوحة
+Pick a thread to continue	اختر محادثة للمتابعة
+Select an existing thread or create a new one to get started.	اختر محادثة أو ابدأ واحدة جديدة.
+Allow notifications in your browser or system settings, then choose this option again. Sound only is still available.	اسمح بالإشعارات من إعدادات النظام ثم اختر هذا الخيار من جديد. الصوت وحده متاح.
+Notifications are unavailable in this browser. Sound only is still available.	الإشعارات غير متاحة هنا. الصوت وحده متاح.
+Notifications need a supported browser over HTTPS, or the desktop app. Sound only is still available.	الإشعارات تحتاج متصفحًا مدعومًا عبر HTTPS أو تطبيق الكمبيوتر. الصوت وحده متاح.
+System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while T3 Code is open.	تنبيه عند انتهاء المحادثة أو فشلها أو حاجتها إليك. يعمل على هذا الجهاز وT3 Code مفتوح.
+Download video	نزّل الفيديو
+Open in browser	افتح في المتصفح
+Open original	افتح الأصل
+Code from OpenRouter	رمز OpenRouter
+Couldn’t reach OpenRouter. Try again.	تعذّر الوصول إلى OpenRouter. حاول مرة أخرى.
+Couldn’t start signing in with OpenRouter. Try again.	تعذّر بدء الدخول عبر OpenRouter. حاول مرة أخرى.
+Finish	إنهاء
+Finish signing in on OpenRouter, then come back here.	أكمل الدخول في OpenRouter ثم ارجع هنا.
+OpenRouter didn’t accept this code. Sign in again.	لم يقبل OpenRouter هذا الرمز. سجّل الدخول من جديد.
+OpenRouter didn’t accept this sign-in. Sign in again.	لم يقبل OpenRouter هذا الدخول. سجّل الدخول من جديد.
+Sign in again	سجّل الدخول من جديد
+Sign in with OpenRouter	الدخول عبر OpenRouter
+This OpenRouter sign-in expired. Sign in again.	انتهت مهلة الدخول إلى OpenRouter. سجّل الدخول من جديد.
+or paste an API key	أو الصق مفتاح API
+Loading open-source notices…	جارٍ تحميل تراخيص المصادر المفتوحة…
+No licenses match that search.	لا توجد تراخيص مطابقة.
+Add backend	أضف خادمًا
+Authentication failed.	تعذّر التحقق من الهوية.
+Connecting to this backend.	جارٍ الاتصال بهذا الخادم.
+Desktop-managed pairing and one-time pairing tokens are both accepted for this environment.	يقبل هذا الجهاز الاقتران من تطبيق الكمبيوتر ورموز الاقتران لمرة واحدة.
+Enter a pairing token to start a session with this environment.	اكتب رمز الاقتران لبدء جلسة مع هذا الجهاز.
+Open app	افتح التطبيق
+Pair with this environment	اقترن بهذا الجهاز
+Pairing token	رمز الاقتران
+Pairing with this environment	جارٍ الاقتران بهذا الجهاز
+Pairing...	جارٍ الاقتران…
+Paste a one-time token or pairing secret	الصق رمز الاقتران
+Reload app	أعد تحميل التطبيق
+This environment accepts one-time pairing tokens. Pairing links can open this page directly, or you can paste the token here.	يقبل هذا الجهاز رموز اقتران لمرة واحدة. افتح رابط الاقتران أو الصق الرمز هنا.
+This environment expects a trusted pairing credential before the app can connect.	يطلب هذا الجهاز رمز اقتران موثوقًا قبل الاتصال.
+This environment is desktop-managed. Open it from the desktop app or paste a bootstrap credential if one was issued explicitly.	هذا الجهاز يديره تطبيق الكمبيوتر. افتحه منه، أو الصق الرمز إن أُعطيت واحدًا.
+This link adds a backend to this browser. Continue only if you trust it.	هذا الرابط يضيف خادمًا. أكمل فقط إذا كنت تثق به.
+This one-time pairing token was already submitted. Request a new pairing link.	رمز الاقتران هذا مستخدم. اطلب رابطًا جديدًا.
+This pairing link has an invalid backend host.	عنوان الخادم في رابط الاقتران غير صالح.
+This pairing link is missing its backend host or token.	رابط الاقتران ينقصه عنوان الخادم أو الرمز.
+Validating the pairing link and preparing your session.	جارٍ التحقق من الرابط وتجهيز جلستك.
+Verify the backend is reachable from this browser, supports CORS for hosted clients, and is served over HTTPS when opening this page from HTTPS.	تأكد أن الخادم متاح من هنا، ويدعم CORS، ويعمل عبر HTTPS إذا كانت الصفحة كذلك.
+Replay panel animation preview	أعد عرض حركة اللوحة
+Allowed	مسموح
+Open Sharing & access	افتح المشاركة والوصول
+This connection still uses the old permissions, so some actions may no longer be available. Pair again using a new link with the permissions you need.	هذا الاتصال بصلاحيات قديمة، وقد لا تتاح بعض الإجراءات. اقترن من جديد برابط بالصلاحيات التي تحتاجها.
+Could not update annotation voice input	تعذّر تحديث الإملاء في التعليق
+Annotate elements, regions, and drawings	علّق على العناصر والمناطق والرسوم
+Annotate preview	علّق على المعاينة
+Cancel annotation	ألغِ التعليق
+Cancel annotation (Esc)	ألغِ التعليق
+Capture screenshot	التقط الشاشة
+Close floating preview	أغلق المعاينة العائمة
+Float preview over chat	أظهر المعاينة فوق المحادثة
+Forward	للأمام
+Screenshot · Shift-click to record	التقط الشاشة
+Search or enter URL	ابحث أو اكتب عنوانًا
+Stop recording	أوقف التسجيل
+Local servers	الخوادم المحلية
+No preview yet	لا توجد معاينة بعد
+Recently used	المستخدمة حديثًا
+Select a live local server to open it in this browser tab.	اختر خادمًا محليًا لفتحه في هذا التبويب.
+Type a URL above, or run a dev script. Local servers this thread starts will show up here automatically.	اكتب عنوانًا في الأعلى، أو شغّل أمر التطوير. الخوادم التي تبدأها هذه المحادثة تظهر هنا تلقائيًا.
+Find in page	ابحث في الصفحة
+Clear cache	امسح المؤقت
+Clear cookies	امسح ملفات الارتباط
+Preview menu	قائمة المعاينة
+Pair this client again with preview access to control browser previews.	اقترن من جديد بصلاحية المعاينة للتحكم بالمتصفح.
+Preview is only available in the T3 Code desktop app.	المعاينة متاحة في تطبيق الكمبيوتر فقط.
+Removed profile	ملف شخصي محذوف
+This tab is open in the T3 Code desktop app.	هذا التبويب مفتوح في تطبيق الكمبيوتر.
+Previous worktree	نسخة العمل السابقة
+on settle	عند الإنهاء
+preview · desktop only	معاينة · للكمبيوتر فقط
+setup	تجهيز
+Add actions declared by this checkout without editing them first.	أضف الإجراءات المعرّفة في هذا المشروع كما هي.
+Failed to import action.	تعذّر استيراد الإجراء.
+Import from t3.json	استورد من t3.json
+Import scripts	استورد الأوامر
+The clone failed.	تعذّر الاستنساخ.
+Search project contents…	ابحث داخل المشروع…
+This provider is not available on this environment.	هذا المزوّد غير متاح على هذا الجهاز.
+Automatic (mixed)	تلقائي (مختلف)
+Automatic defaults differ. Select one environment or choose a shared model to edit effort.	الافتراضيات التلقائية مختلفة. اختر جهازًا واحدًا أو نموذجًا مشتركًا لتعديل الجهد.
+Default automatic pull	السحب التلقائي الافتراضي
+Default model for new threads, selected automatically. Projects can override it.	النموذج الافتراضي للمحادثات الجديدة، يُختار تلقائيًا. يمكن للمشروع تغييره.
+Default model for new threads. Projects can override it.	النموذج الافتراضي للمحادثات الجديدة. يمكن للمشروع تغييره.
+Default model not saved	لم يُحفظ النموذج الافتراضي
+Default permissions	الصلاحيات الافتراضية
+Default permissions for new threads. Projects can override them.	صلاحيات المحادثات الجديدة. يمكن للمشروع تغييرها.
+Default pull request merge method	طريقة الدمج الافتراضية
+Default workspace	مكان العمل الافتراضي
+Defaults differ. Select one environment or choose a shared model to edit effort.	الافتراضيات مختلفة. اختر جهازًا واحدًا أو نموذجًا مشتركًا لتعديل الجهد.
+Fallback model not saved	لم يُحفظ النموذج البديل
+How new worktrees in this project populate git submodules.	كيف تُجهَّز وحدات Git الفرعية في نسخ العمل الجديدة لهذا المشروع.
+How new worktrees populate git submodules. Projects and their t3.json can override it.	كيف تُجهَّز وحدات Git الفرعية في نسخ العمل الجديدة. يمكن للمشروع وملف t3.json تغييرها.
+Keep agent credits	أبقِ اسم الوكيل
+Keeps the default branch current when the checkout has no local changes or commits. Projects can override it.	يبقي الفرع الرئيسي محدّثًا إذا لم توجد تغييرات محلية. يمكن للمشروع تغييره.
+Keeps this project's default branch current when the checkout has no local changes or commits.	يبقي الفرع الرئيسي لهذا المشروع محدّثًا إذا لم توجد تغييرات محلية.
+Model for new threads in this project.	نموذج المحادثات الجديدة في هذا المشروع.
+Permissions for new threads in this project.	صلاحيات المحادثات الجديدة في هذا المشروع.
+Pull requests in this project start with this method.	طريقة الدمج التي تبدأ بها الـPR في هذا المشروع.
+Pull requests start with this method. Last selected reuses whatever you chose most recently on this device.	طريقة الدمج التي تبدأ بها الـPR. «آخر اختيار» يعيد ما اخترته مؤخرًا على هذا الجهاز.
+Remove recognized agent credit lines from merge and squash messages on hosts that support it, keeping human co-authors. Includes auto-merge. Excludes merge queues, stack merges, and existing commits.	احذف سطور نسبة الوكيل من رسائل الدمج حيث يُدعم ذلك، مع إبقاء المشاركين من البشر. يشمل الدمج التلقائي، ولا يشمل طوابير الدمج والسلاسل والحفظ السابق.
+Reset agent credit removal to default	أرجع حذف نسبة الوكيل إلى الافتراضي
+Reset automatic pull to off	أرجع السحب التلقائي إلى متوقف
+Reset default automatic pull to default	أرجع السحب التلقائي إلى الافتراضي
+Reset default merge method to default	أرجع طريقة الدمج إلى الافتراضي
+Reset default model to default	أرجع النموذج إلى الافتراضي
+Reset default permissions to default	أرجع الصلاحيات إلى الافتراضي
+Reset default workspace to default	أرجع مكان العمل إلى الافتراضي
+Reset fallback model to default	أرجع النموذج البديل إلى الافتراضي
+Reset to last selected	ارجع إلى آخر اختيار
+Reset worktree submodules to default	أرجع الوحدات الفرعية إلى الافتراضي
+Used for new threads when the default model's provider is out of usage.	يُستخدم للمحادثات الجديدة عندما تنتهي حصة مزوّد النموذج الافتراضي.
+Where new threads in this project start.	أين تبدأ المحادثات الجديدة في هذا المشروع.
+Where new threads start. Projects and their t3.json can override it.	أين تبدأ المحادثات الجديدة. يمكن للمشروع وملف t3.json تغييره.
+Worktree submodules	وحدات نسخ العمل الفرعية
+Remote	بعيد
+Indexing project files…	جارٍ فهرسة ملفات المشروع…
+No image files found.	لا توجد صور.
+No matching image files.	لا توجد صور مطابقة.
+Searching project files…	جارٍ البحث في ملفات المشروع…
+Choose an icon, emoji, or monogram.	اختر أيقونة أو رمزًا تعبيريًا أو حرفًا.
+Choose project icon	اختر أيقونة المشروع
+Color	اللون
+Custom emoji	رمز تعبيري آخر
+Emoji	رمز تعبيري
+Icon color	لون الأيقونة
+Icon type	نوع الأيقونة
+Icons	الأيقونات
+Letters	الحروف
+Monogram	حروف
+No icons found.	لا توجد أيقونات.
+One or two letters or numbers.	حرف أو رقم، أو اثنان.
+Or paste any emoji	أو الصق أي رمز تعبيري
+Paste an emoji	الصق رمزًا تعبيريًا
+Save icon	احفظ الأيقونة
+Search Lucide icons	ابحث في أيقونات Lucide
+Search all Lucide icons	ابحث في كل أيقونات Lucide
+Add folder	أضف مجلدًا
+Failed to add folder	تعذّرت إضافة المجلد
+Folder	مجلد
+Folder path	مسار المجلد
+Git repository	مستودع Git
+Loading folders…	جارٍ تحميل المجلدات…
+Missing	مفقود
+Repositories inside this folder are part of the project as soon as they are there. Add a folder to bring in one from somewhere else.	كل مستودع داخل هذا المجلد يدخل في المشروع تلقائيًا. أضف مجلدًا لإدخال مستودع من مكان آخر.
+This connection cannot browse folders. Enter an absolute path.	هذا الاتصال لا يسمح بتصفح المجلدات. اكتب المسار كاملًا.
+Track a repository or folder anywhere on this project's machine.	أضف مستودعًا أو مجلدًا من أي مكان على جهاز المشروع.
+Could not approve the command	تعذّرت الموافقة على الأمر
+Could not load the worktree layout commands	تعذّر تحميل أوامر ترتيب نسخ العمل
+Could not revoke the approval	تعذّر إلغاء الموافقة
+Create command	أمر الإنشاء
+Remove command	أمر الحذف
+This connection cannot approve commands. Use a client that can use the terminal.	هذا الاتصال لا يسمح بالموافقة على الأوامر. استخدم جهازًا له صلاحية الطرفية.
+Worktree layout	ترتيب نسخ العمل
+Show all environments	أظهر كل الأجهزة
+Your projects	مشاريعك
+Provider update did not finish.	لم يكتمل تحديث المزوّد.
+Provider update failed	تعذّر تحديث المزوّد
+Provider update failed.	تعذّر تحديث المزوّد.
+Provider updates failed	تعذّر تحديث المزوّدين
+Refresh failed.	تعذّر التحديث.
+Updating…	جارٍ التحديث…
+Could not save maintainer access	تعذّر حفظ إذن المشرفين
+Changes can be cleanly merged.	يمكن دمج التغييرات بلا تعارض.
+Stacked pull request	PR ضمن سلسلة
+Update branch	حدّث الفرع
+Update with rebase	حدّث بإعادة الأساس
+Loading breakdown	جارٍ تحميل التفصيل
+Check details are out of date. Refresh the pull request to update them.	تفاصيل الفحص قديمة. حدّث الـPR.
+Loading checks…	جارٍ تحميل الفحوص…
+No checks reported	لا توجد فحوص
+Show full comment	أظهر التعليق كاملًا
+Could not post the comment	تعذّر نشر التعليق
+In a separate worktree	في نسخة عمل منفصلة
+In this repository	في هذا المستودع
+Its own folder and thread. Nothing you have open moves.	في مجلد ومحادثة خاصين. لا يتغير شيء مما فتحته.
+Resolve conflicts	حلّ التعارضات
+Switches the branch you are working in.	يبدّل الفرع الذي تعمل عليه.
+Back to pull requests	الرجوع إلى طلبات الدمج
+Back to this thread's pull requests	الرجوع إلى طلبات هذه المحادثة
+Private	خاص
+Pull request tabs	أقسام الـPR
+receives changes from	يستقبل التغييرات من
+Commits unavailable	سجل الحفظ غير متاح
+Newest first	الأحدث أولًا
+Oldest first	الأقدم أولًا
+Show newest activity first	اعرض الأحدث أولًا
+Show oldest activity first	اعرض الأقدم أولًا
+Technical details	تفاصيل تقنية
+Description	الوصف
+Labels loading	جارٍ تحميل الوسوم
+Loading people	جارٍ تحميل الأشخاص
+Loading pull requests	جارٍ تحميل طلبات الدمج
+Loading timeline	جارٍ تحميل السجل
+Reviewers	المراجعون
+Reviewers loading	جارٍ تحميل المراجعين
+Summary	الملخص
+Timeline	السجل
+A guide is a tour of the change: stops through the code in reading order, with the calls only a maintainer can make.	الدليل جولة في التغيير: محطات بترتيب القراءة، مع القرارات التي تحتاج صاحب المشروع.
+An agent is reading the change. A large one takes a few minutes. You can leave; you will be told when it is ready.	يقرأ الوكيل التغيير، والكبير يأخذ دقائق. يمكنك المغادرة وسنخبرك عند جاهزيته.
+Check the review guide model in Settings → Source control & issues.	راجع نموذج دليل المراجعة من إعدادات Git والمهام.
+Could not rewrite this guide. Check the review guide model in Settings → Source control.	تعذّرت إعادة كتابة الدليل. راجع نموذجه من إعدادات Git.
+Could not write a review guide	تعذّرت كتابة دليل المراجعة
+No review guide yet	لا يوجد دليل مراجعة بعد
+Reading the change...	جارٍ قراءة التغيير…
+Rewrite	أعد الكتابة
+Rewriting this guide. You will be told when the new one is ready.	جارٍ إعادة كتابة الدليل. سنخبرك عند جاهزيته.
+Write guide	اكتب الدليل
+Writing a review guide	جارٍ كتابة دليل المراجعة
+Written before the latest push.	كُتب قبل آخر رفع.
+Approved	تمت الموافقة
+Changes requested	طُلبت تعديلات
+Couldn't search authors on the host	تعذّر البحث عن الكتّاب
+Couldn't search labels on the host	تعذّر البحث عن الوسوم
+Drafts only	المسودات فقط
+Failing	فاشلة
+Hide drafts	أخفِ المسودات
+No authors found	لا يوجد كتّاب
+No reviews	بلا مراجعات
+Passing	ناجحة
+Review required	تحتاج مراجعة
+Search authors	ابحث عن كاتب
+Pull request video	فيديو الـPR
+Markdown editor mode	وضع محرر Markdown
+Nothing to preview.	لا يوجد ما يُعاين.
+More replies	ردود أخرى
+View on host	افتح في الموقع
+The reaction could not be saved	تعذّر حفظ التفاعل
+The conversation could not be updated	تعذّر تحديث النقاش
+Unresolve	أعد فتحه
+Comments must be anchored to a line within the diff.	يجب أن يكون التعليق على سطر ضمن التغييرات.
+Discard this comment	تجاهل هذا التعليق
+Edit comment	عدّل التعليق
+Fix in a thread	أصلحه في محادثة
+Load more comments	حمّل تعليقات أخرى
+Loading...	جارٍ التحميل…
+Outdated	قديم
+Pending. Sent when you submit the review	معلّق، يُرسل مع المراجعة
+Reply to this conversation	رد على هذا النقاش
+Resolved	محلول
+Request changes	اطلب تعديلات
+Review summary	ملخص المراجعة
+Review verdict	نتيجة المراجعة
+Submit review	أرسل المراجعة
+The host refused the review. Your draft is still here to try again.	رُفضت المراجعة. مسودتك باقية هنا.
+The review could not be submitted	تعذّر إرسال المراجعة
+This repository has more people with access than are listed here. Ask for the rest on the host.	يوجد أشخاص أكثر من المعروضين. اطلب الباقين من الموقع.
+This repository has more people with access than are listed here. Search to find them.	يوجد أشخاص أكثر من المعروضين. ابحث عنهم.
+Read PRs	قراءة طلبات الدمج
+Read and act	قراءة وتنفيذ
+Checks failing	الفحوص فاشلة
+Checks passing	الفحوص ناجحة
+Checks running	الفحوص تعمل
+Matched in the description	مطابق في الوصف
+Ready to merge	جاهز للدمج
+Your review	مراجعتك
+matched in the description	مطابق في الوصف
+No merge method is available for this repository.	لا توجد طريقة دمج متاحة لهذا المستودع.
+Reopen immediately	أعد الفتح فورًا
+May be stale	قد يكون قديمًا
+Checking the stack with the host…	جارٍ فحص السلسلة…
+Could not enable stack auto-merge	تعذّر تفعيل الدمج التلقائي للسلسلة
+Could not merge the stack	تعذّر دمج السلسلة
+Could not rebase the stack	تعذّرت إعادة أساس السلسلة
+Enabling stack auto-merge...	جارٍ تفعيل الدمج التلقائي للسلسلة…
+Merging stack...	جارٍ دمج السلسلة…
+Rebasing stack...	جارٍ إعادة أساس السلسلة…
+Stack auto-merge enabled	فُعّل الدمج التلقائي للسلسلة
+Stack merge request completed	اكتمل دمج السلسلة
+Stack rebased	أُعيد أساس السلسلة
+The host refused the merge. Check that you have write access, that the checks it requires have passed, and that the branch is not conflicting.	رُفض الدمج. تأكد من إذن الكتابة، ونجاح الفحوص المطلوبة، وخلو الفرع من التعارض.
+The host refused the rebase. A rebase stops at the first commit that does not apply cleanly.	رُفضت إعادة الأساس. تتوقف عند أول حفظ يتعارض.
+Loading stack…	جارٍ تحميل السلسلة…
+Retry stack refresh	أعد تحديث السلسلة
+This pull request is no longer in a stack.	هذا الـPR لم يعد ضمن سلسلة.
+Bot comments	تعليقات آلية
+Commented	علّق
+Filter	ترشيح
+Fix	إصلاح
+No comments yet.	لا توجد تعليقات بعد.
+Open comment on host	افتح التعليق في الموقع
+Resolved or dismissed	محلول أو متجاهل
+Show newest comments first	اعرض أحدث التعليقات أولًا
+Show oldest comments first	اعرض أقدم التعليقات أولًا
+The only comment is hidden by the filter.	التعليق الوحيد مخفي بالترشيح.
+Unable to open check details	تعذّر فتح تفاصيل الفحص
+Could not save the comment	تعذّر حفظ التعليق
+No activity yet.	لا يوجد نشاط بعد.
+Open activity on host	افتح النشاط في الموقع
+The linked item is not in the loaded activity.	العنصر المرتبط ليس ضمن النشاط المحمّل.
+Edit title	عدّل العنوان
+The host refused the new title.	رُفض العنوان الجديد.
+The title could not be saved	تعذّر حفظ العنوان
+Filter by host	رشّح بالموقع
+Filter by involvement	رشّح بعلاقتك
+Filter by provider	رشّح بالمزوّد
+Filter by state	رشّح بالحالة
+Pull request scope	نطاق طلبات الدمج
+Pull requests breadcrumb	مسار طلبات الدمج
+Refresh pull requests	حدّث طلبات الدمج
+Search pull requests	ابحث في طلبات الدمج
+Could not load pull requests	تعذّر تحميل طلبات الدمج
+filter	مرشّح
+Activating installation	جارٍ تفعيل التثبيت
+Checking current installation	جارٍ فحص التثبيت الحالي
+Download and install	تنزيل وتثبيت
+Remove	حذف
+Remove from this device	احذفه من هذا الجهاز
+T3 Connect settings	إعدادات T3 Connect
+This forgets its pairing, credentials, and cached threads here.	ينسى اقترانه وبياناته والمحادثات المحفوظة هنا.
+Connect to this environment to rename it.	اتصل بهذا الجهاز لتغيير اسمه.
+Machine name	اسم الجهاز
+Rename environment	غيّر اسم الجهاز
+Update T3 Code on this environment to rename it.	حدّث T3 Code على هذا الجهاز لتغيير اسمه.
+Could not reopen view	تعذّر فتح العرض من جديد
+All I/O bytes	كل القراءة والكتابة
+Backend child	عملية فرعية للخادم
+CPU	المعالج
+Electron main	العملية الرئيسية
+Electron main process	العملية الرئيسية
+Electron utility	عملية مساعدة
+Locked	مقفل
+Logical bytes	بايتات منطقية
+Monitor	مراقبة
+Native counters identify which process is reading or writing. These application-level counters identify known T3 operations so process spikes can be correlated with specific persistence and logging paths.	تبيّن عدادات النظام أي عملية تقرأ أو تكتب، وتبيّن هذه العدادات عمليات T3 المعروفة، فتربط الارتفاع بسببه.
+Power, idle, lock, and thermal state are supplied by the desktop host. Process telemetry remains fully active in this browser session.	حالات الطاقة والخمول والقفل والحرارة يوفرها تطبيق الكمبيوتر. قياسات العمليات تعمل هنا كاملة.
+Refresh resource history	حدّث سجل الموارد
+Renderer	العارض
+Session	الجلسة
+Storage bytes	بايتات التخزين
+Suspended	معلّق
+T3 process	عملية T3
+Thermal	الحرارة
+Unlocked	مفتوح
+Waiting for collector health.	في انتظار حالة القياس.
+Waiting for sample	في انتظار القياس
+Approval for new devices is off, so a revoked device signed in to your T3 Connect account can connect again on its own.	الموافقة على الأجهزة الجديدة متوقفة، فيستطيع الجهاز الملغى بحسابك أن يتصل من جديد.
+The device has to be approved here before it can connect again.	يحتاج الجهاز موافقة هنا ليتصل من جديد.
+Routes	المسارات
+Switched off	متوقف
+Waiting for approval	ينتظر الموافقة
+Save your search, filters, and sort order on this device.	احفظ البحث والمرشحات والترتيب على هذا الجهاز.
+View name	اسم العرض
+Create a new worktree	أنشئ نسخة عمل جديدة
+Create task	إنشاء مهمة
+Deliveries	الطلبات الواردة
+Disabled tasks stay saved but do not run.	المهام المتوقفة تبقى محفوظة ولا تعمل.
+Edit	تعديل
+Enabled	مفعّل
+Failed to copy webhook URL to the clipboard.	تعذّر نسخ رابط Webhook.
+Fr	جم
+Loading delivery…	جارٍ تحميل الطلب…
+Mo	إث
+No run was started for this request.	لم يبدأ أي تشغيل لهذا الطلب.
+Prompt sent to the agent	النص المرسل إلى الوكيل
+Recent requests to this task's webhook URL.	آخر الطلبات إلى رابط Webhook لهذه المهمة.
+Rotate this webhook URL?	تغيّر رابط Webhook؟
+Run scheduled when the window closes; no run started yet.	سيبدأ التشغيل عند انتهاء المهلة.
+Runs before each scheduled run. The agent starts only if it exits 0.	يعمل قبل كل تشغيل مجدول. يبدأ الوكيل فقط إذا نجح.
+Sa	سب
+Save task	احفظ المهمة
+Scheduled run	تشغيل مجدول
+Signature verified	التوقيع صحيح
+Su	أح
+Th	خم
+The URL appears after you save.	يظهر الرابط بعد الحفظ.
+The current URL stops working.	يتوقف الرابط الحالي عن العمل.
+This cannot be undone.	لا يمكن التراجع عن هذا.
+Tu	ثل
+Use a specific checkout	استخدم نسخة محددة
+Use the project checkout	استخدم مجلد المشروع
+We	أر
+Stored secret, enter a new value to replace	سر محفوظ، اكتب قيمة جديدة لاستبداله
+A secret provider with this name exists.	يوجد مزوّد أسرار بهذا الاسم.
+Enter a name.	اكتب اسمًا.
+Enter the 1Password account.	اكتب حساب 1Password.
+Add a 1Password account, then pick it as the source of a provider variable.	أضف حساب 1Password ثم اختره مصدرًا لمتغيرات المزوّد.
+Connect an environment to manage the secret providers its provider variables read from.	اتصل بجهاز لإدارة مصادر الأسرار التي تقرأ منها متغيراته.
+Environment-wide setting. Select an environment to change it.	إعداد على مستوى الجهاز. اختر جهازًا لتغييره.
+No secret providers configured.	لا توجد مصادر أسرار.
+Remove provider	احذف المزوّد
+Toggle account visibility	أظهر الحساب أو أخفه
+Accept	قبول
+Browser connection was refused.	رُفض اتصال المتصفح.
+Take control to respond.	تولَّ التحكم للرد.
+The page copied text	نسخت الصفحة نصًا
+Could not copy update command	تعذّر نسخ أمر التحديث
+Restarting…	جارٍ إعادة التشغيل…
+Server update failed.	تعذّر تحديث الخادم.
+Not granted	غير ممنوح
+These permissions apply to this client’s current connection.	هذه صلاحيات الاتصال الحالي.
+These permissions apply to your active route. Other routes may have different permissions.	هذه صلاحيات المسار الحالي. قد تختلف في المسارات الأخرى.
+Inherit	موروث
+Settings breadcrumb	مسار الإعدادات
+Prompt font preview	معاينة خط الكتابة
+Browser appearance	مظهر المتصفح
+Browser viewport	مقاس المتصفح
+Browser zoom	تكبير المتصفح
+Code font	خط الكود
+Floating preview	معاينة عائمة
+Font smoothing	تنعيم الخط
+Prompt font	خط الكتابة
+Recording frame rate	إطارات التسجيل
+Recording key presses	تسجيل ضغطات المفاتيح
+Recording mouse presses	تسجيل النقرات
+Terminal font	خط الطرفية
+Theme	المظهر
+Archived	المؤرشفة
+Open all environments	افتح كل الأجهزة
+Search	بحث
+Search settings	ابحث في الإعدادات
+Settings sections	أقسام الإعدادات
+Add account	أضف حسابًا
+That snooze time has passed. Choose another time.	مرّ وقت التأجيل هذا. اختر وقتًا آخر.
+Active	نشط
+Loading	جارٍ التحميل
+Pin project	ثبّت المشروع
+Pinned	مثبت
+Settled	منتهية
+Snoozed	مؤجلة
+Unpin project	ألغِ تثبيت المشروع
+Go forward	للأمام
+Unsent draft	مسودة لم تُرسل
+Browsers do not share folder paths. Use Add project to choose a folder.	لا يعطي المتصفح مسار المجلد. استخدم «إضافة مشروع» لاختياره.
+Dropping folders needs the desktop app	إفلات المجلدات يحتاج تطبيق الكمبيوتر
+This computer's server is not connected yet	خادم هذا الجهاز لم يتصل بعد
+Try again when it connects.	حاول عندما يتصل.
+Force stop	إيقاف إجباري
+Choose which links appear in the sidebar. Settings always stays visible. Saved on this device.	اختر ما يظهر في القائمة. «الإعدادات» تبقى ظاهرة دائمًا. محفوظ على هذا الجهاز.
+Show all navigation entries	أظهر كل الروابط
+, done	، تم
+, failed	، فشل
+, needs you	، يحتاجك
+, working	، يعمل
+Dismiss until provider status changes	أخفِه حتى تتغير حالة المزوّد
+Choose what sidebar thread cards show, and where.	اختر ما يظهر في بطاقات المحادثات ومكانه.
+Reset sidebar thread rows to default	أرجع صفوف المحادثات إلى الافتراضي
+Pin group	ثبّت المجموعة
+Reopen group	أعد فتح المجموعة
+Settle group	أنهِ المجموعة
+Snooze group	أجّل المجموعة
+Unpin group	ألغِ تثبيت المجموعة
+Wake group	أيقظ المجموعة
+Dismiss Woke notification	أخفِ إشعار الاستيقاظ
+Regenerating title	جارٍ توليد عنوان جديد
+Waiting to sync with its environment	ينتظر المزامنة مع جهازه
+You're currently checked out on another branch.	أنت الآن على فرع آخر.
+Checking for updates…	جارٍ البحث عن تحديثات…
+Could not download update	تعذّر تنزيل التحديث
+Could not start update download	تعذّر بدء تنزيل التحديث
+Could not update everything	تعذّر تحديث الكل
+What's changed	ما الجديد
+today	اليوم
+Enter a valid secret reference.	اكتب مرجع سر صالحًا.
+Snapshot failed	تعذّر التقاط الصورة
+Try the capture again.	أعد الالتقاط.
+Not supported on this platform.	غير مدعوم على هذا النظام.
+Click	نقر
+Auto-detect	اكتشاف تلقائي
+Speed: not benchmarked	السرعة: لم تُقَس
+Speed: update server for this benchmark	السرعة: حدّث الخادم لقياسها
+Reset worktree location to default	أرجع مكان نسخ العمل إلى الافتراضي
+Mobile clients	أجهزة الجوال
+Retry T3 Connect	أعد محاولة T3 Connect
+Sign in to T3 Connect	سجّل الدخول إلى T3 Connect
+Could not load T3 Connect environments	تعذّر تحميل أجهزة T3 Connect
+Link an environment from its local Settings to make it available through T3 Connect.	اربط الجهاز من إعداداته ليتاح عبر T3 Connect.
+Link date unavailable	تاريخ الربط غير متاح
+Loading environments…	جارٍ تحميل الأجهزة…
+No T3 Connect environments	لا توجد أجهزة في T3 Connect
+Accepted	مقبول
+Logs endpoint	عنوان السجلات
+Metrics endpoint	عنوان القياسات
+Set by desktop	ضبطه تطبيق الكمبيوتر
+Set by environment	ضبطه الجهاز
+Traces endpoint	عنوان التتبع
+Add a model API to write thread titles, commit messages, and other short text without starting a coding agent.	أضف واجهة نموذج تكتب العناوين ورسائل الحفظ والنصوص القصيرة بلا تشغيل وكيل.
+Off · 	متوقف · 
+Save and continue	احفظ وأكمل
+Background	الخلفية
+Choose a color	اختر لونًا
+Error background	خلفية الخطأ
+Error text	نص الخطأ
+Toolbar background	خلفية الشريط
+Toolbar border	حد الشريط
+Toolbar control	زر الشريط
+Toolbar control hover	زر الشريط عند المرور
+Toolbar control text	نص زر الشريط
+Toolbar text	نص الشريط
+Update background	خلفية التحديث
+Update text	نص التحديث
+Warning background	خلفية التحذير
+Warning text	نص التحذير
+Clear CSS	امسح CSS
+Browser storage is unavailable, so the change was not kept.	التخزين غير متاح، فلم يُحفظ التغيير.
+Could not save your theme	تعذّر حفظ المظهر
+Accent	لون التمييز
+Action	الإجراء
+Border	الحدود
+Brand & content	الهوية والمحتوى
+Cancel and clear the selection	إلغاء ومسح التحديد
+Cancel inspecting app colors	أوقف فحص الألوان
+Close the theme editor	أغلق محرر المظهر
+Code surface	سطح الكود
+Current match	النتيجة الحالية
+Custom CSS	CSS مخصص
+Error	خطأ
+Expand the theme editor	كبّر محرر المظهر
+Foundation	الأساس
+Highlight surface	سطح التمييز
+Inspect app colors	افحص ألوان التطبيق
+Message surface	سطح الرسالة
+Minimize the theme editor	صغّر محرر المظهر
+Muted text	النص الهادئ
+Overlay	الطبقة العليا
+Pick a color from the app	التقط لونًا من التطبيق
+Raised surface	السطح البارز
+Saved with this theme and included when you export it. Web and desktop only. Rules that load remote files are ignored.	يُحفظ مع المظهر ويُصدَّر معه. تُتجاهل القواعد التي تحمّل ملفات خارجية.
+Search matches	نتائج البحث
+Select a color below	اختر لونًا من الأسفل
+Sidebar background	خلفية القائمة
+Sidebar controls	أزرار القائمة
+Sidebar selection	المحدد في القائمة
+Subtle surface	السطح الهادئ
+Surface	السطح
+Terminal background	خلفية الطرفية
+could not install	تعذّر التثبيت
+not a theme file	ليس ملف مظهر
+A community color theme for your editor.	مظهر ألوان من المجتمع.
+Best rated	الأعلى تقييمًا
+Most downloaded	الأكثر تنزيلًا
+Most relevant	الأقرب لبحثك
+No supported open-source themes found	لا توجد مظاهر مدعومة
+Searching themes...	جارٍ البحث في المظاهر…
+This replaces its installed variants, including any local edits. Variants no longer in the extension will be removed.	يستبدل النسخ المثبتة مع تعديلاتك عليها، ويحذف ما لم يعد موجودًا في الإضافة.
+Update theme	حدّث المظهر
+Light and dark theme variants	نسختا الفاتح والداكن
+Choose what the thread details card shows. On the card, right-click for this list or drag an item to move it.	اختر ما يظهر في تفاصيل المحادثة. اضغط مطولًا على البطاقة لهذه القائمة، أو اسحب العنصر لنقله.
+Reset thread details to default	أرجع تفاصيل المحادثة إلى الافتراضي
+Could not open the linked prompt	تعذّر فتح الطلب المرتبط
+Close popped-out preview	أغلق المعاينة المنفصلة
+Close separate window	أغلق النافذة المنفصلة
+Floating browser preview	معاينة متصفح عائمة
+Pop into separate window	افتح في نافذة منفصلة
+Pop preview into separate window	افتح المعاينة في نافذة منفصلة
+Unable to pop out preview	تعذّر فصل المعاينة
+Unable to update popped-out preview	تعذّر تحديث المعاينة المنفصلة
+Created from this thread	أُنشئ من هذه المحادثة
+Dismissed	مُتجاهل
+Found in the stack	موجود في السلسلة
+Link pull request	اربط PR
+Linked by the agent	ربطه الوكيل
+Linked by you	ربطته أنت
+Code blocks, diffs, and file previews.	الأكواد والتغييرات ومعاينة الملفات.
+Code blocks, diffs, file previews, and the terminal.	الأكواد والتغييرات ومعاينة الملفات والطرفية.
+Code font size	حجم خط الكود
+Interface font size	حجم خط الواجهة
+Only the box you write prompts in. Mono works well here.	لحقل الكتابة فقط. الخط الثابت يناسبه.
+Prompt font size	حجم خط الكتابة
+Reset code font to default	أرجع خط الكود إلى الافتراضي
+Reset font smoothing to default	أرجع تنعيم الخط إلى الافتراضي
+Reset interface font to default	أرجع خط الواجهة إلى الافتراضي
+Reset monospace font to default	أرجع الخط الثابت إلى الافتراضي
+Reset prompt font to default	أرجع خط الكتابة إلى الافتراضي
+Reset terminal font to default	أرجع خط الطرفية إلى الافتراضي
+Reset word wrapping to default	أرجع التفاف الأسطر إلى الافتراضي
+Separate fonts	خطوط منفصلة
+Set the prompt, code, and terminal fonts separately instead of one monospace font.	اضبط خط الكتابة والكود والطرفية كلًا على حدة.
+System monospace	الخط الثابت للنظام
+Terminal font size	حجم خط الطرفية
+Terminal output, independent from code blocks and diffs.	مخرجات الطرفية، مستقلة عن الأكواد والتغييرات.
+Use thinner grayscale text smoothing instead of the macOS default.	استخدم تنعيمًا أخف من افتراضي macOS.
+Wrap code, diffs, and file previews by default	لفّ أسطر الكود والتغييرات والملفات تلقائيًا
+Wrap long lines in code blocks, diffs, and file previews by default.	لفّ الأسطر الطويلة في الأكواد والتغييرات والملفات تلقائيًا.
+Checking for more…	جارٍ البحث عن المزيد…
+T3 Code reads these from each agent, system-wide. Pick which agents to allow.	يقرأ T3 Code هذه البيانات من كل وكيل على الجهاز. اختر ما تسمح به.
+Asks Grok Build for your account's usage, using the API key you gave T3 Code.	يسأل Grok Build عن استخدام حسابك بمفتاح API الذي أعطيته.
+Reads its conversation history, and its sign-in to ask Google for your limits.	يقرأ سجل محادثاته، ويستخدم دخوله ليسأل Google عن حصتك.
+Reads its session history, and its sign-in to match limits to your account and ask Anthropic for your reset credits.	يقرأ سجل جلساته، ويستخدم دخوله ليعرف حصة حسابك وأرصدة التجديد من Anthropic.
+Reads its usage database, and its Go key to ask OpenCode for your Go limits.	يقرأ قاعدة استخدامه، ويستخدم مفتاح Go ليسأل OpenCode عن حصتك.
+Ahead of pace: spending faster than the window elapses	أسرع من المعدل: تستهلك أسرع من مرور المدة
+On pace with the window	على المعدل
+Under pace: headroom left for the rest of the window	أقل من المعدل: يتبقى لك متسع
+Segment	جزء
+Cache hit	من المؤقت
+Per 1M tokens	لكل مليون رمز
+Set price	حدّد السعر
+Output	المخرجات
+Add model price	أضف سعر نموذج
+Apply to	طبّق على
+Checking permissions…	جارٍ التحقق من الصلاحيات…
+Connect an environment to set model prices.	اتصل بجهاز لتحديد أسعار النماذج.
+Custom model prices	أسعار مخصصة للنماذج
+Environment removed	حُذف الجهاز
+Map to	احسبه مثل
+Mixed cells keep each environment’s rate until you edit them.	الخانات المختلفة تبقي سعر كل جهاز حتى تعدّلها.
+Model ID	معرّف النموذج
+Prices and mappings apply to all past and future usage on the environments you select.	تُطبّق الأسعار على الاستخدام السابق والقادم في الأجهزة المختارة.
+Prices not loaded	لم تُحمَّل الأسعار
+Read-only access	للقراءة فقط
+Select an environment to see and change its model prices.	اختر جهازًا لعرض أسعار نماذجه وتغييرها.
+USD / million tokens	دولار / مليون رمز
+new model	نموذج جديد
+HTTP quota source	مصدر حصة عبر HTTP
+The saved connection and its credentials are removed from this environment.	يُحذف الاتصال المحفوظ وبياناته من هذا الجهاز.
+The code expired.	انتهت صلاحية الرمز.
+Use T3 Code in another app (MCP)	استخدم T3 Code في تطبيق آخر (MCP)
+Could not install.	تعذّر التثبيت.
+Other ways to sign in	طرق دخول أخرى
+Use a terminal	استخدم الطرفية
+Add to PATH	أضف إلى PATH
+Could not finish setup	تعذّر إكمال الإعداد
+Could not import thread history.	تعذّر استيراد المحادثات.
+Finishing setup	جارٍ إكمال الإعداد
+Hide	إخفاء
+Import threads and start	استورد المحادثات وابدأ
+One moment.	لحظة.
+Other folders	مجلدات أخرى
+Scan limit reached. Some projects or conversations may be missing.	وصل الفحص إلى حده. قد تنقص بعض المشاريع أو المحادثات.
+Some history was not imported	لم يُستورد بعض السجل
+You're set.	كل شيء جاهز.
+Your settings could not be saved. Try again.	تعذّر حفظ إعداداتك. حاول مرة أخرى.
+Does not load	لا يُحمَّل
+Loading the workflow files…	جارٍ تحميل ملفات سير العمل…
+All kinds	كل الأنواع
+All workflows	كل مسارات العمل
+Back to the list	الرجوع إلى القائمة
+Could not load workflow runs	تعذّر تحميل التشغيلات
+Definitions	التعريفات
+Filter questions	رشّح الأسئلة
+Filter runs	رشّح التشغيلات
+Keyboard shortcuts	اختصارات لوحة المفاتيح
+Kind of question	نوع السؤال
+Loading the run…	جارٍ تحميل التشغيل…
+Loading workflow runs	جارٍ تحميل التشغيلات
+No workflow runs yet	لا توجد تشغيلات بعد
+Open the file	افتح الملف
+Order	الترتيب
+Questions waiting on you	أسئلة تنتظرك
+This run is not here	هذا التشغيل غير موجود هنا
+Workflow	سير العمل
+Workflow runs	تشغيلات سير العمل
+back to the decision	الرجوع إلى القرار
+back to the list	الرجوع إلى القائمة
+back to the run	الرجوع إلى التشغيل
+its controls	أزراره
+move between controls	التنقل بين الأزرار
+open linked item	افتح العنصر المرتبط
+open run	افتح التشغيل
+pick a choice	اختر
+press	اضغط
+read the run	اقرأ التشغيل
+Could not resume the run	تعذّر استئناف التشغيل
+nobody answered	لم يجب أحد
+queued, next in line	التالي في الانتظار
+slept	نام
+waited	انتظر
+withdrawn	سُحب
+may be stalled	ربما توقف
+Loading the thread…	جارٍ تحميل المحادثة…
+This thread is no longer there.	هذه المحادثة لم تعد موجودة.
+Loading more refs...	جارٍ تحميل فروع أخرى…
+Loading refs...	جارٍ تحميل الفروع…
+Approve and continue	موافقة ومتابعة
+Let this project run its worktree commands?	تسمح للمشروع بتشغيل أوامر نسخ العمل؟
+Runs when a thread's worktree is removed	يعمل عند حذف نسخة عمل المحادثة
+Runs when a worktree thread starts, and when its folder is restored	يعمل عند بدء محادثة بنسخة عمل، وعند استرجاع مجلدها
+Select all	تحديد الكل
+Select none	إلغاء التحديد
+Reset new worktrees start from remote to default	أرجع بدء نسخ العمل إلى الافتراضي
+Start new worktrees from remote by default	ابدأ نسخ العمل الجديدة من الفرع البعيد
+An unexpected router error occurred.	حدث خطأ غير متوقع في التنقل.
+Error report	تقرير الخطأ
+Failed to copy error-report to the clipboard.	تعذّر نسخ تقرير الخطأ.
+Go home	الرئيسية
+Page not found	الصفحة غير موجودة
+Couldn’t start a new thread	تعذّر بدء محادثة جديدة
+The project is still available. Try opening the draft again.	المشروع ما زال متاحًا. افتح المسودة من جديد.
+Restore device defaults	أرجع إعدادات الجهاز الافتراضية
+Sidebar hidden	القائمة مخفية
+Sidebar shown	القائمة ظاهرة
+Failed to copy	تعذّر النسخ
+Upload failed	تعذّر الرفع
+Uploaded attachment could not be verified. Attach the file again.	تعذّر التحقق من المرفق. أرفقه من جديد.
+Uploaded attachment could not be verified. Retry when the server reconnects.	تعذّر التحقق من المرفق. حاول عند عودة الاتصال.
+Uploaded attachment expired. Remove it and attach it again.	انتهت صلاحية المرفق. احذفه وأرفقه من جديد.
+Attachment still uploading	المرفق ما زال يُرفع
+Attachments still uploading	المرفقات ما زالت تُرفع
+Upload failed. Tap to retry.	تعذّر الرفع. اضغط للمحاولة من جديد.
+Enter a pairing token to continue.	اكتب رمز الاقتران للمتابعة.
+Invalid pairing token. Check the token and try again.	رمز الاقتران غير صحيح. راجعه ثم حاول مرة أخرى.
+Timed out waiting for authenticated session after bootstrap.	انتهت مهلة تجهيز الجلسة.
+Configure relay (admin)	إعداد المُرحِّل (إدارة)
+Connect to this environment to view this session’s permissions.	اتصل بهذا الجهاز لعرض صلاحيات الجلسة.
+Edit workspace files and save plans to disk.	تعديل ملفات المشروع وحفظ الخطط.
+Inspect managed relay connectivity.	عرض حالة اتصال المُرحِّل.
+Inspect pairing links and authorized clients.	عرض روابط الاقتران والأجهزة المصرّح لها.
+Issue and revoke credentials for other clients.	منح الصلاحيات للأجهزة الأخرى وإلغاؤها.
+Manage access	إدارة الوصول
+Manage relay	إدارة المُرحِّل
+Set up or replace T3 Connect, including its trusted pairing credential issuer.	إعداد T3 Connect أو استبداله.
+This environment did not accept your session. Reconnect to try again.	لم يقبل الجهاز جلستك. أعد الاتصال.
+Update relay preferences or unlink T3 Connect.	تغيير إعدادات المُرحِّل أو فك T3 Connect.
+View access	عرض الوصول
+View relay	عرض المُرحِّل
+Write files	كتابة الملفات
+Could not prepare voice transcription.	تعذّر تجهيز الإملاء.
+Microphone capture did not stop.	لم يتوقف الميكروفون.
+Microphone processing failed.	تعذّرت معالجة الصوت.
+The microphone disconnected.	انفصل الميكروفون.
+Voice transcription is not prepared.	الإملاء غير جاهز.
+Ended	انتهى
+Choose an OpenRouter model in Settings → Voice.	اختر نموذج OpenRouter من إعدادات الصوت.
+Could not start voice input	تعذّر بدء الإملاء
+Voice transcription failed. Check the destination in Settings → Voice.	تعذّر الإملاء. راجع إعدادات الصوت.
+Voice transcription was cancelled.	أُلغي الإملاء.
+Open T3 Code in the desktop app to use the in-app preview.	افتح T3 Code على الكمبيوتر لاستخدام المعاينة الداخلية.
+Preview is desktop-only	المعاينة للكمبيوتر فقط
+Connected	متصل
+Connection failed	تعذّر الاتصال
+Not connected	غير متصل
+Offline	غير متصل
+Reconnecting…	جارٍ إعادة الاتصال…
+Waiting for approval…	في انتظار الموافقة…
+Document template	قالب مستند
+Email template	قالب بريد
+Google Doc template	قالب Google Doc
+Google Sheet template	قالب Google Sheet
+Google Slides template	قالب Google Slides
+Image template	قالب صورة
+Presentation template	قالب عرض
+Site template	قالب موقع
+Slack template	قالب Slack
+Spreadsheet template	قالب جدول
+Diff	التغييرات
+New thread in group	محادثة جديدة في المجموعة
+Check out files	سحب الملفات
+Check project and base branch	فحص المشروع والفرع الأساسي
+Checking out files	جارٍ سحب الملفات
+Counting objects	جارٍ عدّ العناصر
+Fetch base branch	جلب الفرع الأساسي
+Init submodules	تجهيز الوحدات الفرعية
+Receiving objects	جارٍ استقبال العناصر
+Resolving deltas	جارٍ تجميع التغييرات
+Run setup script	تشغيل أمر التجهيز
+Start agent	بدء الوكيل
+Stopped by the provider	أوقفه المزوّد
+Stopped by user	أوقفته أنت
+Could not finish voice recording.	تعذّر إنهاء التسجيل.
+Microphone access is required for voice input. Allow access in your browser or system settings and try again.	الإملاء يحتاج إذن الميكروفون. اسمح به من إعدادات النظام ثم حاول.
+No speech was detected.	لم يُسمع كلام.
+The draft changed while voice input was running. The transcript was not added.	تغيّرت المسودة أثناء الإملاء، فلم يُضف النص.
+Voice input stopped when the app moved to the background.	توقف الإملاء لأن التطبيق صار في الخلفية.
+Voice recording was interrupted.	انقطع التسجيل.
+Duration	المدة
+Group	المجموعة
+Not reported	غير مذكور
+Setup required	يحتاج إعدادًا
+Could not copy the prompt link	تعذّر نسخ رابط الطلب
+Browser URL copied	نُسخ عنوان المتصفح
+Commit SHA copied	نُسخ رقم الحفظ
+Copy browser URL	انسخ عنوان المتصفح
+Copy commit SHA	انسخ رقم الحفظ
+Copy folder path	انسخ مسار المجلد
+Copy issue link	انسخ رابط المهمة
+Failed to copy browser URL	تعذّر نسخ عنوان المتصفح
+Failed to copy commit SHA	تعذّر نسخ رقم الحفظ
+Failed to copy folder path	تعذّر نسخ مسار المجلد
+Failed to copy issue link	تعذّر نسخ رابط المهمة
+Failed to copy pull request link to the clipboard.	تعذّر نسخ رابط الـPR.
+Failed to copy thread to the clipboard.	تعذّر نسخ المحادثة.
+Folder path copied	نُسخ مسار المجلد
+Issue link copied	نُسخ رابط المهمة
+Extra High	عالٍ جدًا
+Fast Mode	الوضع السريع
+High	عالٍ
+Label	الاسم
+Low	منخفض
+Max	الأقصى
+Medium	متوسط
+Minimal	أدنى
+Speed	السرعة
+T3 Code could not add the project.	تعذّر على T3 Code إضافة المشروع.
+Check for updates	ابحث عن تحديثات
+Updates unavailable	التحديثات غير متاحة
+Read more	اقرأ المزيد
+Restart the app from the update button to install it.	أعد تشغيل التطبيق من زر التحديث لتثبيته.
+Unable to open release notes	تعذّر فتح ملاحظات الإصدار
+Update downloaded	نُزّل التحديث
+Agent tools	أدوات الوكيل
+Device tool versions have not been checked.	لم تُفحص إصدارات أدوات الأجهزة.
+Required tools are installed automatically when needed. Checking versions does not install or start anything.	تُثبَّت الأدوات تلقائيًا عند الحاجة. فحص الإصدارات لا يثبّت ولا يشغّل شيئًا.
+Versions have not been checked. Reconnect the host and check versions.	لم تُفحص الإصدارات. أعد توصيل الخادم وافحصها.
+This device is offline	هذا الجهاز غير متصل
+This device is still loading its T3 Connect sign-in	جارٍ تحميل دخول T3 Connect
+Failed to restore draft	تعذّر استرجاع المسودة
+The draft has new content.	في المسودة محتوى جديد.
+Editor	المحرر
+This connection cannot open an editor on this environment.	هذا الاتصال لا يسمح بفتح محرر على الجهاز.
+Could not authorize the environment request.	تعذّر إثبات صلاحية الطلب.
+The environment rejected the renewed session authorization.	رفض الجهاز تجديد الجلسة.
+Network error	خطأ في الشبكة
+Hint: Check that automatic date and time is enabled on both devices, then try again.	نصيحة: تأكد أن التاريخ والوقت تلقائيان على الجهازين ثم حاول.
+Hint: Try again. If it still fails, clock skew may be the cause; check that automatic date and time is enabled on both devices.	نصيحة: حاول مرة أخرى. إن استمر الخطأ فتأكد أن التاريخ والوقت تلقائيان على الجهازين.
+Hint: Try again. If the problem continues, copy the trace ID.	نصيحة: حاول مرة أخرى. إن استمر الخطأ فانسخ رقم التتبع.
+Offline for a while, so its T3 Connect tunnel was removed. Start T3 Code on that computer and update it to the latest version to reconnect.	انقطع طويلًا فحُذف مساره. شغّل T3 Code على ذلك الجهاز وحدّثه ليتصل.
+The environment could not authorize the connection.	تعذّر على الجهاز السماح بالاتصال.
+The environment credential does not grant the required access.	صلاحية الاتصال لا تكفي لهذا.
+The environment endpoint could not be found.	تعذّر العثور على عنوان الجهاز.
+The environment rejected the authentication request.	رفض الجهاز طلب الدخول.
+This device is waiting for approval on the host.	ينتظر هذا الجهاز الموافقة من الطرف الآخر.
+Bug	خلل
+Closed without sending	أُغلق بلا إرسال
+Confusing	غير واضح
+Could not send your answer. Try again.	تعذّر إرسال إجابتك. حاول مرة أخرى.
+Did instead	ما حدث بدلًا منه
+Expected	المتوقع
+Happened	ما حدث
+Kind	النوع
+Missing capability	ميزة ناقصة
+Not sent	لم يُرسل
+Other	أخرى
+Sent	أُرسل
+Waiting in the original thread	ينتظر في المحادثة الأصلية
+Wrong docs	توثيق خاطئ
+You	أنت
+Could not open file	تعذّر فتح الملف
+Reveal in Files	أظهره في الملفات
+Reveal in Finder	أظهره في Finder
+Reveal in File Explorer	أظهره في مستكشف الملفات
+Preview cancelled.	أُلغيت المعاينة.
+Could not update viewed files	تعذّر تحديث الملفات المقروءة
+This environment is not connected.	هذا الجهاز غير متصل.
+Commit	حفظ في Git
+Commit & push	حفظ ورفع
+Push	رفع
+Attached files can total up to 10 MB per message.	مجموع المرفقات حتى 10 ميغابايت لكل رسالة.
+Expired	منتهي
+This file cannot be attached. Images must be PNG, JPEG, GIF, or WebP.	لا يمكن إرفاق هذا الملف. الصور المدعومة: PNG وJPEG وGIF وWebP.
+ended	انتهى
+Declined	مرفوض
+Could not read image data.	تعذّرت قراءة بيانات الصورة.
+Failed to read image.	تعذّرت قراءة الصورة.
+changed the state	غيّر الحالة
+Issues Assigned to Me	المهام المسندة إليّ
+Issues cannot be browsed for this host yet.	لا يمكن تصفح مهام هذا الموقع حاليًا.
+Paste	لصق
+Already linked	مرتبط من قبل
+No address another machine can reach	لا يوجد عنوان تصل إليه الأجهزة الأخرى
+Not known yet whether it is linked	لم يُعرف بعد هل هو مرتبط
+This app is not connected to it	هذا التطبيق غير متصل به
+Your session there cannot create pairing codes	جلستك هناك لا تسمح بإنشاء رموز اقتران
+Could not answer the request. Try again.	تعذّر الرد على الطلب. حاول مرة أخرى.
+Request ended	انتهى الطلب
+Linked prompt ready	الطلب المرتبط جاهز
+Prompt added from a link	أُضيف طلب من رابط
+Read it before you send.	اقرأه قبل الإرسال.
+Replace draft	استبدل المسودة
+This thread already has a draft. Replace it with the linked prompt?	في هذه المحادثة مسودة. تستبدلها بالطلب المرتبط؟
+Unable to open link.	تعذّر فتح الرابط.
+Adding the machine timed out.	انتهت مهلة إضافة الجهاز.
+Could not add the machine.	تعذّرت إضافة الجهاز.
+Message copied	نُسخت الرسالة
+Set up another way	طريقة إعداد أخرى
+Could not reach T3 Connect.	تعذّر الوصول إلى T3 Connect.
+Image copying is unavailable in this browser.	نسخ الصور غير متاح هنا.
+The browser could not decode this image for copying. Try saving it instead.	تعذّر نسخ هذه الصورة. احفظها بدلًا من ذلك.
+The file could not be fetched. Check the connection and try again.	تعذّر جلب الملف. تحقق من الاتصال ثم حاول.
+The image could not be converted to PNG.	تعذّر تحويل الصورة إلى PNG.
+This image is too large or has no usable dimensions. Try saving it instead.	الصورة كبيرة جدًا للنسخ. احفظها بدلًا من ذلك.
+This link returned a web page instead of media. Open the original URL.	الرابط فتح صفحة وليس ملفًا. افتح الرابط الأصلي.
+It may be overloaded, asleep, or off the network.	ربما كان مشغولًا أو خاملًا أو خارج الشبكة.
+Your DNS or firewall may be blocking T3 Connect. Try another network, such as a different Wi-Fi or mobile data.	ربما تحجب الشبكة T3 Connect. جرّب شبكة أخرى أو بيانات الجوال.
+Connect to a server to check releases.	اتصل بخادم لفحص الإصدارات.
+Connect to this server to check releases.	اتصل بهذا الخادم لفحص الإصدارات.
+The pairing details are invalid.	بيانات الاقتران غير صالحة.
+Open link	افتح الرابط
+This commit is not in the thread's workspace	هذا الحفظ ليس في مشروع المحادثة
+Unable to open pull request link	تعذّر فتح رابط الـPR
+The environment has no session.	لا توجد جلسة للجهاز.
+The source environment is not connected.	الجهاز المصدر غير متصل.
+ID or link	رقم أو رابط
+Issue	مهمة
+Connecting...	جارٍ الاتصال…
+Waiting for approval on the host	ينتظر الموافقة من الطرف الآخر
+Certificate authority is not trusted	مُصدر الشهادة غير موثوق
+Certificate hostname mismatch	اسم الشهادة لا يطابق الموقع
+Certificate is expired or not yet valid	الشهادة منتهية أو لم تبدأ بعد
+Connection refused	رُفض الاتصال
+Connection timed out	انتهت مهلة الاتصال
+Connection was closed	أُغلق الاتصال
+Connection was reset	انقطع الاتصال
+Could not reach this port on the environment	تعذّر الوصول إلى هذا المنفذ
+DNS address could not be found	تعذّر العثور على عنوان الموقع
+No internet connection	لا يوجد اتصال بالإنترنت
+Too many redirects	تحويلات كثيرة
+Phone	جوال
+Tablet	جهاز لوحي
+The folder for threads without a project has not reached this device yet. Try again.	مجلد المحادثات بلا مشروع لم يصل بعد. حاول مرة أخرى.
+Amber	كهرماني
+Blue	أزرق
+Cyan	سماوي
+Emerald	زمردي
+Fuchsia	فوشي
+Gray	رمادي
+Green	أخضر
+Indigo	نيلي
+Lime	ليموني
+Orange	برتقالي
+Pink	وردي
+Purple	أرجواني
+Red	أحمر
+Rose	زهري
+Sky	أزرق سماوي
+Teal	أخضر مزرق
+Violet	بنفسجي
+Yellow	أصفر
+Books	كتب
+Brain	دماغ
+Chart	مخطط
+Cloud	سحابة
+Computer	كمبيوتر
+Database	قاعدة بيانات
+Fire	نار
+Game	لعبة
+Gear	ترس
+Idea	فكرة
+Keyboard	لوحة مفاتيح
+Lightning	برق
+Lock	قفل
+Mobile	جوال
+Movie	فيلم
+Music	موسيقى
+Octopus	أخطبوط
+Package	حزمة
+Picture	صورة
+Puzzle	أحجية
+Robot	روبوت
+Rocket	صاروخ
+Seedling	نبتة
+This issue is outside every project's own scope, so it is read-only here.	هذه المهمة خارج نطاق مشاريعك، فهي للقراءة فقط هنا.
+Writing to this tracker needs the source-control write scope.	الكتابة في هذا النظام تحتاج صلاحية Git.
+Could not load T3 Connect data.	تعذّر تحميل بيانات T3 Connect.
+The file could not be fetched. The host may block browser access (CORS), or the connection may be unavailable.	تعذّر جلب الملف. ربما يمنعه الموقع أو انقطع الاتصال.
+This inline media could not be decoded.	تعذّر فك هذه الوسائط.
+Saved browser settings could not be loaded.	تعذّر تحميل إعدادات المتصفح المحفوظة.
+The integrated browser is unavailable in this runtime.	المتصفح المدمج غير متاح هنا.
+Shopping	تسوّق
+Sparkles	لمعان
+Test tube	أنبوب اختبار
+Unicorn	وحيد القرن
+Any archived threads are deleted from T3 Code. Provider sessions are kept.	تُحذف المحادثات المؤرشفة من T3 Code، وتبقى جلسات المزوّد.
+Other entries in this grouped project are unaffected.	لا تتأثر بقية المشاريع في هذه المجموعة.
+This removes only the project entries, not the files on disk.	يُحذف المشروع من القائمة فقط، وتبقى ملفاته.
+Those threads and any archived threads are deleted from T3 Code. Provider sessions are kept.	تُحذف هذه المحادثات والمؤرشفة من T3 Code، وتبقى جلسات المزوّد.
+Invalid keybinding.	اختصار غير صالح.
+Enter a project path.	اكتب مسار المشروع.
+Enter the full owner/repository name.	اكتب الاسم كاملًا: owner/repository.
+Git URL	رابط Git
+Provider status unavailable. Open Source Control settings and rescan.	حالة المزوّد غير متاحة. افتح إعدادات Git وأعد الفحص.
+Relative paths require an active project in this environment.	المسار النسبي يحتاج مشروعًا مفتوحًا على هذا الجهاز.
+Windows-style paths are only supported on Windows environments.	مسارات Windows تعمل على أجهزة Windows فقط.
+This link names a pull request T3 Code cannot read.	هذا الرابط يشير إلى PR لا يستطيع T3 Code قراءته.
+This link names a repository T3 Code cannot read.	هذا الرابط يشير إلى مستودع لا يستطيع T3 Code قراءته.
+This prompt had only hidden characters, so it may be malicious. T3 Code did not open it.	في هذا الطلب رموز مخفية فقط، وقد يكون ضارًا، فلم يُفتح.
+Plan preview unavailable.	معاينة الخطة غير متاحة.
+ChatGPT sign-in couldn't finish	تعذّر إكمال الدخول إلى ChatGPT
+Return to the provider and try again.	ارجع إلى المزوّد ثم حاول مرة أخرى.
+The environment it was for isn't available on this device.	الجهاز المقصود غير متاح هنا.
+CLI not detected on PATH.	الأداة غير مثبتة.
+Checking provider status	جارٍ فحص المزوّد
+Custom API endpoint	عنوان API مخصص
+Disabled	متوقف
+Not found	غير موجود
+This provider is installed but disabled for new sessions in T3 Code.	المزوّد مثبت لكنه متوقف للجلسات الجديدة.
+Update available: install the latest provider version.	يوجد تحديث: ثبّت آخر إصدار من المزوّد.
+Waiting for the server to report installation and authentication details.	في انتظار تفاصيل التثبيت والدخول.
+Checked out, but not confirmed on the latest commit	سُحب الفرع، ولم يتأكد أنه على آخر حفظ
+Fast-forward merge	دمج بالتقديم السريع
+Fix findings in a thread	أصلح الملاحظات في محادثة
+Fix findings in this thread	أصلح الملاحظات في هذه المحادثة
+Fix in this thread	أصلحه في هذه المحادثة
+This environment session has expired. Refresh the page or pair this device again.	انتهت جلسة هذا الجهاز. حدّث الصفحة أو اقترن من جديد.
+This environment session was revoked. Pair this device again to restore access.	أُلغيت جلسة هذا الجهاز. اقترن من جديد.
+viewed	مقروء
+Merged	مدموج
+Could not copy the link	تعذّر نسخ الرابط
+Open on host	افتح في الموقع
+Authored	كتبتُها
+Others	أخرى
+Review requested	طُلبت مراجعتك
+Reviewing	تراجعها
+All checks have passed	نجحت كل الفحوص
+Approved earlier changes	وافق على تغييرات سابقة
+Awaiting approval	ينتظر الموافقة
+Awaiting review	ينتظر المراجعة
+Changes requested earlier changes	طلب تعديلات على تغييرات سابقة
+Open profile	افتح الملف الشخصي
+Review dismissed	تُجوهلت المراجعة
+Review dismissed earlier changes	تُجوهلت مراجعة تغييرات سابقة
+Some checks haven't completed yet	بعض الفحوص لم تكتمل
+Some checks were not successful	بعض الفحوص لم تنجح
+Without write access, your approval is visible but doesn't count toward required reviews.	بلا إذن كتابة، تظهر موافقتك لكنها لا تُحسب ضمن المطلوب.
+confused	حائر
+eyes	عيون
+heart	قلب
+hooray	احتفال
+laugh	ضحك
+rocket	صاروخ
+thumbs down	لم يعجبني
+thumbs up	أعجبني
+The environment was removed.	حُذف الجهاز.
+PRs Requesting My Review	طلبات تنتظر مراجعتي
+Refreshing stack… Showing saved data.	جارٍ تحديث السلسلة… المعروض محفوظ سابقًا.
+Stack data may be stale. We couldn’t refresh it.	قد تكون بيانات السلسلة قديمة. تعذّر تحديثها.
+Unreachable	تعذّر الوصول
+Failed to load refs.	تعذّر تحميل الفروع.
+This connection cannot search host files.	هذا الاتصال لا يسمح بالبحث في الملفات.
+The environment request failed.	تعذّر الطلب من الجهاز.
+Answer the question to edit queued messages	أجب عن السؤال لتعديل الرسائل المنتظرة
+Show more	عرض المزيد
+Could not read this response.	تعذّرت قراءة هذا الرد.
+Could not resume speech.	تعذّر استئناف الصوت.
+Could not reach T3 Connect. Check your network.	تعذّر الوصول إلى T3 Connect. تحقق من الشبكة.
+T3 Connect is unavailable. Try again.	T3 Connect غير متاح. حاول مرة أخرى.
+T3 Connect timed out. Try again.	انتهت مهلة T3 Connect. حاول مرة أخرى.
+Enter a pairing code.	اكتب رمز الاقتران.
+No environment is selected.	لم تختر جهازًا.
+File comment	تعليق على الملف
+Context, no code	سياق بلا كود
+A view with this name already exists.	يوجد عرض بهذا الاسم.
+Enter a name for this view.	اكتب اسمًا لهذا العرض.
+does not equal	لا يساوي
+equals	يساوي
+exists	موجود
+is one of	أحد هذه
+starts with	يبدأ بـ
+On webhook	عند وصول Webhook
+Connect an environment to save this setting.	اتصل بجهاز لحفظ هذا الإعداد.
+Connect the environments to reset these overrides.	اتصل بالأجهزة لإرجاع هذه التغييرات.
+The save failed. Try reconnecting and saving again.	تعذّر الحفظ. أعد الاتصال ثم احفظ من جديد.
+This setting is environment-wide and cannot be overridden by a project.	هذا الإعداد على مستوى الجهاز ولا يغيّره المشروع.
+Kept out of chat, in a private file this agent's commands can read for 24 hours	لا يظهر في المحادثة، ويُحفظ في ملف خاص تقرؤه أوامر هذا الوكيل 24 ساعة
+Kept out of chat, in private files this agent's commands can read for 24 hours	لا تظهر في المحادثة، وتُحفظ في ملفات خاصة تقرؤها أوامر هذا الوكيل 24 ساعة
+Paste the secret	الصق السر
+Stored securely, never shown to the agent	يُحفظ بأمان ولا يراه الوكيل
+Agent has control	الوكيل يتحكم
+Another viewer has control	شخص آخر يتحكم
+Watching	يشاهد
+You have control	أنت تتحكم
+Service	الخدمة
+Provider error	خطأ من المزوّد
+Background policy details	تفاصيل سياسة الخلفية
+All checkouts	كل النسخ
+Select a project to choose one of its checkouts.	اختر مشروعًا لتختار نسخة منه.
+This checkout's environment is no longer available.	جهاز هذه النسخة لم يعد متاحًا.
+This environment is no longer available.	هذا الجهاز لم يعد متاحًا.
+This project has no checkout on this environment.	لا توجد نسخة لهذا المشروع على الجهاز.
+Unavailable selection	اختيار غير متاح
+reason	السبب
+Cleanup model	نموذج تنقيح الإملاء
+Connections	الاتصالات
+Correction cue	كلمة التصحيح
+Default browser appearance	مظهر المتصفح الافتراضي
+Default browser profile	ملف المتصفح الافتراضي
+Default browser viewport	مقاس المتصفح الافتراضي
+Default browser zoom	تكبير المتصفح الافتراضي
+Dictation shortcut	اختصار الإملاء
+Dictionary	القاموس
+Include app text	أرفق نص التطبيق
+Latest Failures	آخر الأخطاء
+More	المزيد
+Most Common Failures	أكثر الأخطاء تكرارًا
+OpenTelemetry export	تصدير OpenTelemetry
+Preferences	التفضيلات
+Project dictionary	قاموس المشروع
+Remove filler words	احذف كلمات الحشو
+Secrets	الأسرار
+Shared dictionary	القاموس المشترك
+Silence filtering	تصفية الصمت
+Slowest Spans	أبطأ العمليات
+Streaming transcription	إملاء مباشر
+Submodules	الوحدات الفرعية
+Test microphone	اختبر الميكروفون
+Test model	اختبر النموذج
+Top Span Names	أكثر العمليات
+Transcription hardware and model unloading	عتاد الإملاء وتفريغ النموذج
+Transcription language	لغة الإملاء
+Transcription models	نماذج الإملاء
+Could not synchronize environment data.	تعذّرت مزامنة بيانات الجهاز.
+Group by repository	جمّع حسب المستودع
+Group by repository path	جمّع حسب مسار المستودع
+Initializing repository	جارٍ تهيئة المستودع
+Preparing pull request thread	جارٍ تجهيز محادثة الـPR
+Publishing repository	جارٍ نشر المستودع
+This connection cannot change source control.	هذا الاتصال لا يسمح بتغييرات Git.
+Install	تثبيت
+Could not connect to live transcription.	تعذّر الاتصال بالإملاء المباشر.
+Could not finish live transcription.	تعذّر إكمال الإملاء المباشر.
+Could not send microphone audio.	تعذّر إرسال الصوت.
+Live transcription stopped responding.	توقف الإملاء المباشر عن الاستجابة.
+The voice connection closed. Please record again.	انقطع اتصال الصوت. سجّل من جديد.
+Voice consent was revoked.	أُلغي إذن الصوت.
+Waiting on a subagent	ينتظر وكيلًا فرعيًا
+Interrupted	توقف
+Changed	تغيّر
+Checking	يتحقق
+Cloning	يستنسخ
+Create	إنشاء
+Creating	يُنشئ
+Deleting	يحذف
+Hand off	تسليم
+Import	استيراد
+Imported	مستورد
+Importing	يستورد
+List	قائمة
+Organize	ترتيب
+Reorder	إعادة ترتيب
+Schedule	جدولة
+Setting up	يُجهّز
+Stop watching	أوقف المتابعة
+Unlink	فك الربط
+Updated	حُدّث
+The local environment is disabled.	الجهاز المحلي متوقف.
+Inspect	فحص
+Thread	المحادثة
+Time	الوقت
+Custom (OpenAI-compatible)	مخصص (متوافق مع OpenAI)
+No projects yet	لا توجد مشاريع بعد
+Assets	الملفات المرفقة
+Needs your input	ينتظر إجابتك
+Goal set	حُدد الهدف
+Feedback sent to OpenAI	أُرسلت الملاحظات إلى OpenAI
+Sending feedback to OpenAI...	جارٍ إرسال الملاحظات إلى OpenAI…
+Thread no longer available	المحادثة لم تعد متاحة
+Thread on another machine	محادثة على جهاز آخر
+Could not open the thread window	تعذّر فتح نافذة المحادثة
+Failed to copy PR link	تعذّر نسخ رابط الـPR
+Failed to copy thread	تعذّر نسخ المحادثة
+PR link copied	نُسخ رابط الـPR
+Thread copied	نُسخت المحادثة
+Branch and worktree	الفرع ونسخة العمل
+Friday	الجمعة
+Next Friday	الجمعة القادمة
+Next Monday	الاثنين القادم
+Next Saturday	السبت القادم
+Next Sunday	الأحد القادم
+Next Thursday	الخميس القادم
+Next Tuesday	الثلاثاء القادم
+Next Wednesday	الأربعاء القادم
+Saturday	السبت
+Sunday	الأحد
+This afternoon	اليوم بعد الظهر
+This morning	هذا الصباح
+Thursday	الخميس
+Tuesday	الثلاثاء
+Wednesday	الأربعاء
+Load earlier turns	حمّل الردود الأقدم
+Could not sync messages	تعذّرت مزامنة الرسائل
+Loading messages...	جارٍ تحميل الرسائل…
+Syncing messages...	جارٍ مزامنة الرسائل…
+Attached image	صورة مرفقة
+Attached images	صور مرفقة
+Failed to regenerate thread title	تعذّر توليد عنوان جديد
+The current title already fits this thread.	العنوان الحالي مناسب للمحادثة.
+The current titles already fit these threads.	العناوين الحالية مناسبة للمحادثات.
+Those titles already fit their threads.	العناوين الحالية مناسبة للمحادثات.
+Title generation failed.	تعذّر توليد العنوان.
+Title kept	بقي العنوان
+Titles kept	بقيت العناوين
+Could not load earlier activity.	تعذّر تحميل النشاط الأقدم.
+Could not synchronize the thread.	تعذّرت مزامنة المحادثة.
+Environment is not connected.	الجهاز غير متصل.
+Work history changed. Retry loading it.	تغيّر سجل العمل. أعد تحميله.
+Copied error	نُسخ الخطأ
+Copy error	انسخ الخطأ
+Failed to copy error-message to the clipboard.	تعذّر نسخ الخطأ.
+Hide details	أخفِ التفاصيل
+Show details	أظهر التفاصيل
+Computer use	استخدام الكمبيوتر
+Run JavaScript	تشغيل JavaScript
+Tool	أداة
+Recorded content after	المحتوى بعد التعديل
+Recorded content before	المحتوى قبل التعديل
+Update failed	تعذّر التحديث
+Update this app	حدّث هذا التطبيق
+Updated this app	حُدّث التطبيق
+needs a manual update	يحتاج تحديثًا يدويًا
+not connected	غير متصل
+update T3 Code on that machine	حدّث T3 Code على ذلك الجهاز
+Could not start the update	تعذّر بدء التحديث
+The update track did not change.	لم يتغير مسار التحديث.
+Could not use the reset credit.	تعذّر استخدام رصيد التجديد.
+This environment could not report usage.	تعذّر على الجهاز معرفة الاستخدام.
+Account usage from Cursor	استخدام الحساب من Cursor
+Could not check this connection's access to diagnostics and usage.	تعذّر التحقق من صلاحية التشخيص والاستخدام.
+This connection does not have access to diagnostics and usage.	هذا الاتصال لا يسمح بالتشخيص والاستخدام.
+Usage database and Go key	قاعدة الاستخدام ومفتاح Go
+Cache read	قراءة من المؤقت
+Cache write	كتابة في المؤقت
+Other output	مخرجات أخرى
+All usage on your plan this billing cycle.	كل استخدام باقتك في دورة الفوترة هذه.
+Cursor Models	نماذج Cursor
+Grok, Composer, and Auto use this allowance.	تُحسب منها Grok وComposer وAuto.
+Other Models	نماذج أخرى
+Overall	الإجمالي
+Usage allowance for third-party models such as Claude, GPT, and Gemini.	حصة النماذج الأخرى مثل Claude وGPT وGemini.
+Resets momentarily	تتجدد بعد لحظات
+This redeems one credit on your account and clears the current rate-limit windows. It cannot be undone.	يستهلك رصيدًا واحدًا من حسابك ويصفّر الحدود الحالية. لا يمكن التراجع عنه.
+Use reset	استخدم التجديد
+resets now	تتجدد الآن
+Input rate	سعر المدخلات
+Could not save. Try again.	تعذّر الحفظ. حاول مرة أخرى.
+Update server to map models	حدّث الخادم لربط النماذج
+This connection cannot change threads or projects.	هذا الاتصال لا يسمح بتغيير المحادثات أو المشاريع.
+Choose an environment first.	اختر جهازًا أولًا.
+Copy trace ID	انسخ رقم التتبع
+Failed to copy text to the clipboard.	تعذّر نسخ النص.
+Failed to read text from the clipboard.	تعذّرت قراءة الحافظة.
+Could not download the model. Check this environment's connection and try again.	تعذّر تنزيل النموذج. تحقق من الاتصال ثم حاول.
+Could not load transcription models. Check the connection and try again.	تعذّر تحميل نماذج الإملاء. تحقق من الاتصال ثم حاول.
+No model matches your language. Choose a model or change the language in Voice settings.	لا يوجد نموذج يدعم لغتك. اختر نموذجًا أو غيّر اللغة من إعدادات الصوت.
+Press the microphone to start dictating.	اضغط الميكروفون لبدء الإملاء.
+The model is not ready. Try downloading it again.	النموذج غير جاهز. نزّله من جديد.
+Voice input is not available	الإملاء غير متاح
+Link opening is unavailable.	فتح الروابط غير متاح.
+Could not check permissions. We'll try again automatically.	تعذّر التحقق من الصلاحيات. سنعيد المحاولة تلقائيًا.
+Connect the selected environment and try again.	اتصل بالجهاز المختار ثم حاول.
+Actions not saved	لم تُحفظ الإجراءات
+Failed to save project actions	تعذّر حفظ إجراءات المشروع
+This connection cannot change environment settings.	هذا الاتصال لا يسمح بتغيير إعدادات الجهاز.
+Asked in a thread	سُئل في محادثة
+Cancelled	أُلغي
+Checkout ready	النسخة جاهزة
+Converted to draft	حُوّل إلى مسودة
+Could not open a thread	تعذّر فتح محادثة
+Marked ready for review	صار جاهزًا للمراجعة
+Merge requested	طُلب الدمج
+The question is in the composer. Read it over, then send.	السؤال في حقل الكتابة. راجعه ثم أرسله.
+Try again from the project, or open a thread first.	حاول من المشروع، أو افتح محادثة أولًا.
+Could not start a review guide	تعذّر بدء دليل المراجعة
+Setting not saved	لم يُحفظ الإعداد
+Setting saved on some environments	حُفظ الإعداد على بعض الأجهزة
+This connection lacks permission to change these settings.	هذا الاتصال لا يسمح بتغيير هذه الإعدادات.
+Could not start without a project	تعذّر البدء بلا مشروع
+Open in side panel	افتح في اللوحة الجانبية
+Starting triage…	جارٍ بدء الفحص…
+T3 Code could not open a new thread.	تعذّر على T3 Code فتح محادثة جديدة.
+This machine cannot start threads without a project.	لا يمكن بدء محادثة بلا مشروع على هذا الجهاز.
+Project created	أُنشئ المشروع
+Thread actions unavailable	إجراءات المحادثة غير متاحة
+Cannot archive while the provider is active.	لا تمكن الأرشفة والوكيل يعمل.
+Delete the worktree too?	تحذف نسخة العمل أيضًا؟
+Failed to delete worktree	تعذّر حذف نسخة العمل
+Failed to undo archive	تعذّر التراجع عن الأرشفة
+This connection can no longer remove worktrees.	هذا الاتصال لم يعد يسمح بحذف نسخ العمل.
+This thread is the only one linked to this worktree:	هذه المحادثة وحدها مرتبطة بنسخة العمل:
+This thread is waiting on you. Respond to the pending request before snoozing it.	هذه المحادثة تنتظرك. رد على الطلب قبل تأجيلها.
+Thread deleted, but navigation failed	حُذفت المحادثة، وتعذّر الانتقال
+Unable to update the thread pull request	تعذّر تحديث PR المحادثة
+Provider update interrupted	انقطع تحديث المزوّد
+None selected	لم تختر شيئًا
+Auto-compacted before cache expiry	لُخّص السياق تلقائيًا قبل انتهاء المؤقت
+Compacting before the cache expires…	جارٍ تلخيص السياق قبل انتهاء المؤقت…
+Context compacted before sending	لُخّص السياق قبل الإرسال
+Version mismatch. Try syncing the client and server to the same T3 Code version.	الإصداران مختلفان. حدّث التطبيق والخادم إلى الإصدار نفسه.
+The original transcript was added.	أُضيف النص الأصلي.
+Transcript cleanup failed	تعذّر تنقيح النص
+Voice input has no draft to record into.	لا توجد مسودة يُكتب فيها الإملاء.
+Setup progress	تقدّم الإعداد
+Started by hand	بدأ يدويًا
+Runs as part of other workflows	يعمل ضمن مسارات أخرى
+Add an environment to load projects and start coding sessions.	أضف جهازًا لتحميل المشاريع وبدء العمل.
+Connecting to environment	جارٍ الاتصال بالجهاز
+Loading environments	جارٍ تحميل الأجهزة
+Loading threads	جارٍ تحميل المحادثات
+Loading threads...	جارٍ تحميل المحادثات…
+No environments connected	لا توجد أجهزة متصلة
+No projects found	لا توجد مشاريع
+No threads yet	لا توجد محادثات بعد
+Syncing threads...	جارٍ مزامنة المحادثات…
+You are offline	لا يوجد اتصال بالإنترنت
+The saved environment is offline. Check the URL or start the environment, then retry.	الجهاز المحفوظ غير متصل. راجع العنوان أو شغّله ثم حاول.
+An archive path is too long to preview.	في الأرشيف مسار أطول من حد المعاينة.
+Preview limited to files under 50 MB.	المعاينة للملفات الأصغر من 50 ميغابايت.
+The expanded archive exceeds the preview size or compression ratio limit.	الأرشيف بعد فكه أكبر من حد المعاينة.
+This ZIP directory is damaged.	ملف ZIP هذا تالف.
+This ZIP64 directory is too large or damaged.	ملف ZIP هذا كبير جدًا أو تالف.
+This archive contains more than 2,048 entries.	في الأرشيف أكثر من 2048 عنصرًا.
+This file uses encryption that the preview cannot open.	هذا الملف مشفّر ولا تفتحه المعاينة.
+This is not a readable ZIP archive.	هذا ليس ملف ZIP مقروءًا.
+Unsupported ZIP64 directory.	ملف ZIP هذا غير مدعوم.

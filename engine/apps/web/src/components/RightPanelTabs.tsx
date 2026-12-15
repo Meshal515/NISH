@@ -1,3 +1,7 @@
+import { NishIcon } from "./nish/icons";
+import { isArabic } from "./nish/text";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+import { PanelBackCtx } from "./RightPanelSheet";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import {
@@ -73,6 +77,7 @@ import {
   type ReactNode,
   type Ref,
   type RefObject,
+  use,
   useEffect,
   useEffectEvent,
   useImperativeHandle,
@@ -568,11 +573,11 @@ function RightPanelEmptyState(props: {
         "pb-(--workspace-topbar-height)",
       )}
     >
-      <div className="w-full max-w-xs py-6">
-        <h3 className="mb-3 text-center font-medium text-foreground text-sm">
+      <div className="w-full max-w-xs py-6 max-sm:max-w-none max-sm:self-start">
+        <h3 className="mb-3 text-center font-medium text-foreground text-sm max-sm:mb-4 max-sm:text-start max-sm:text-xl">
           <T>Open a surface</T>
         </h3>
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-0.5" data-surface-list>
           {actions.map((action) =>
             action.available ? (
               <div
@@ -591,7 +596,7 @@ function RightPanelEmptyState(props: {
                   onFocus={"onPreload" in action ? action.onPreload : undefined}
                   onClick={action.onClick}
                   className={cn(
-                    "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm transition-colors group-hover:bg-accent/60",
+                    "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm transition-colors group-hover:bg-accent/60 max-sm:h-13 max-sm:gap-4 max-sm:rounded-xl max-sm:text-base",
                     isHighlighted(action) &&
                       "bg-accent/60 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
                   )}
@@ -644,7 +649,7 @@ function RightPanelEmptyState(props: {
                   <div
                     tabIndex={0}
                     aria-disabled="true"
-                    className="flex h-8 w-full cursor-default items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm opacity-50"
+                    className="flex h-8 w-full cursor-default items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm opacity-50 max-sm:h-13 max-sm:gap-4 max-sm:text-base"
                   >
                     {actionIcon(action, "size-4")}
                     <span className="min-w-0 flex-1 truncate">{messages(action.label)}</span>
@@ -1298,6 +1303,9 @@ function RightPanelTab(
 }
 
 export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
+  const phone = useMediaQuery("max-sm");
+  const leave = use(PanelBackCtx);
+  const goBack = phone ? leave : null;
   const gt = useGT();
   const messages = useMessages();
   const focusedSurface = props.surfaces.find((surface) => surface.id === props.activeSurfaceId);
@@ -1763,6 +1771,16 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         )}
         data-right-panel-tabbar
       >
+        {goBack ? (
+          <button
+            type="button"
+            aria-label={isArabic ? "رجوع إلى المحادثة" : "Back to the chat"}
+            onClick={goBack}
+            className="grid size-11 shrink-0 place-items-center rounded-full outline-none active:bg-accent focus-visible:ring-2 focus-visible:ring-foreground/30"
+          >
+            <NishIcon name="back" className="size-6" />
+          </button>
+        ) : null}
         <div ref={attachTabStrip} className="flex h-full min-w-0 flex-1 items-center gap-1">
           <ScrollArea
             radius="none"
@@ -1978,7 +1996,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             </div>
           ) : null}
         </div>
-        {props.layoutControls}
+        {goBack ? null : props.layoutControls}
         {ownsDesktopTitleBar && !props.layoutControls ? (
           <span aria-hidden className="hidden w-24 shrink-0 wco:block" />
         ) : null}

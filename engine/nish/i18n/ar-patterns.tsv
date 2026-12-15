@@ -35,7 +35,7 @@ Searched threads {count} times	بحث في المحادثات مرة | بحث ف
 Searching the web for {label}	يبحث في الويب عن {label}
 Searching for {label}	يبحث عن {label}
 Used {names}	استخدم {names}
-Performed {count} other actions	ونفّذ إجراءً آخر | ونفّذ إجراءين آخرين | ونفّذ {count} إجراءات أخرى | ونفّذ {count} إجراءً آخر
+Performed {count} other actions	نفّذ إجراءً آخر | نفّذ إجراءين آخرين | نفّذ {count} إجراءات أخرى | نفّذ {count} إجراءً آخر
 Received {count} updates	وصله تحديث | وصله تحديثان | وصلته {count} تحديثات | وصله {count} تحديثًا
 Thought (×{count})	فكّر (×{count})
 {first} and {second}	{first} و{second}
@@ -175,3 +175,25 @@ Search in {project}	بحث في {project}
 Search {projectName} files	بحث في ملفات {projectName}
 Attach up to {count} files to a message.	أرفق حتى ملف واحد. | أرفق حتى ملفين. | أرفق حتى {count} ملفات. | أرفق حتى {count} ملفًا.
 Large paste attached as {name}	أُرفق النص الطويل باسم {name}
+{count}m ago	قبل {count} د
+{count}h ago	قبل {count} س
+{count}d ago	قبل {count} ي
+{days}d ago	قبل {days} ي
+{count}m	{count} د
+{count}h	{count} س
+{count}d	{count} ي
+{minutes}m	{minutes} د
+{days}d	{days} ي
+{days}d {hours}h	{days} ي {hours} س
+{value}h	{value} س
+{value}m	{value} د
+in {minutes}m	بعد {minutes} د
+in {hours}h	بعد {hours} س
+in {days}d	بعد {days} ي
+in {duration}	بعد {duration}
+{hours}h left	باقي {hours} س
+{minutes}m left	باقي {minutes} د
+{left}% left	باقي {left}%
+{remaining}% left	باقي {remaining}%
+{label} · {count} left	{label} · باقي {count}
+{label}: {left}% left	{label}: باقي {left}%

@@ -65,6 +65,7 @@ export function NishBottomNav() {
   return (
     <nav
       data-nish-bottom-nav
+      data-nish-chat={isPhoneChat(pathname) || undefined}
       hidden={hidden}
       aria-label={isArabic ? "التنقّل الرئيسي" : "Main navigation"}
       dir={nishDir}

@@ -235,13 +235,13 @@ with sync_playwright() as p:
             except Exception as e:
                 print("SKIP open", name, str(e).split("\n")[0][:120])
         go(thread[len(base):])
-        for label in ("الملفات والتغييرات", "الطرفية", "لوحة المهام"):
+        for label in ("الملفات", "التغييرات", "الطرفية", "المتصفح وبقية الأدوات", "تفاصيل المحادثة والمهام"):
             try:
                 page.locator("[data-nish-topbar]").get_by_role("button", name=re.compile("المزيد|More")).first.click(timeout=2500)
                 page.wait_for_timeout(700)
                 page.get_by_text(label).last.click(timeout=2500)
                 page.wait_for_timeout(2500)
-                shot({"الملفات والتغييرات": "panel-files", "الطرفية": "panel-terminal", "لوحة المهام": "panel-tasks"}[label])
+                shot({"الملفات": "panel-files", "التغييرات": "panel-changes", "الطرفية": "panel-terminal", "المتصفح وبقية الأدوات": "panel-tools"}.get(label, "panel-details"))
                 go(thread[len(base):])
             except Exception as e:
                 print("SKIP panel", str(e).split("\n")[0][:120])

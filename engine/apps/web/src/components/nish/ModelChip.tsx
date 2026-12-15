@@ -61,7 +61,7 @@ export function NishModelChip(props: {
           className={`${part} shrink-0 ps-1.5 pe-2.5 text-muted-foreground [&_svg]:size-3.5`}
         >
           {props.effort}
-          <NishIcon name="fwd" className="size-3 shrink-0 -rotate-90" />
+          <NishIcon name="fwd" className="size-3 shrink-0 -rotate-90 rtl:rotate-90" />
         </button>
       ) : null}
     </div>
