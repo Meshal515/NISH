@@ -39,3 +39,15 @@ NodeFS.writeFileSync(
   ),
 );
 console.log(dependencies);
+
+// Design branches also check types and NISH's own tests here: a phone has no room for it. Reported, not required, so
+// the pictures still come.
+if (process.env.GITHUB_REF_NAME?.startsWith("design/")) {
+  const { spawnSync } = await import("node:child_process");
+  const run = (name, args) => {
+    const { status } = spawnSync("vp", args, { cwd: "apps/web", stdio: "inherit" });
+    console.log(`NISH CHECK ${name}: ${status === 0 ? "passed" : `failed (${status})`}`);
+  };
+  run("types", ["exec", "tsc", "--noEmit", "-p", "tsconfig.json"]);
+  run("tests", ["test", "run", "src/components/nish", "src/components/chat/MessagesTimeline.logic.test.ts"]);
+}
