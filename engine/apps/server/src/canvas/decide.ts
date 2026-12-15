@@ -107,6 +107,7 @@ export const decide = Effect.fn("Canvas.decide")(function* (
   const illegal = new CanvasConflict({ reason: "transition" });
   const denied = new CanvasConflict({ reason: "unauthorized" });
   const lost = new CanvasConflict({ reason: "lease" });
+  if (engine && !actor.deviceId) return yield* denied;
   if (actor.type === "coordinator" && current?.project.coordinatorId !== actor.agentId)
     return yield* denied;
   if (!current && (change.type !== "project" || !user || change.value.state !== "Created"))
@@ -207,6 +208,8 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       const bindingChanged =
         !old ||
         old.providerSessionId !== a.providerSessionId ||
+        old.modelId !== a.modelId ||
+        old.accountRef !== a.accountRef ||
         old.driver !== a.driver ||
         old.instanceId !== a.instanceId;
       if (old) {
@@ -218,7 +221,21 @@ export const decide = Effect.fn("Canvas.decide")(function* (
             (!engine && bindingChanged))
         )
           return yield* denied;
-        if (old.state === "Running" && bindingChanged) return yield* illegal;
+        if (
+          (bindingChanged && old.state === "Running") ||
+          ((bindingChanged || old.state !== a.state) &&
+            tasks.some((t) => t.assigneeId === a.agentId && t.pendingRecovery))
+        )
+          return yield* illegal;
+        const last = old.sessions.at(-1);
+        if (
+          last &&
+          last.driver !== a.driver &&
+          bindingChanged &&
+          (a.handoff?.sourceThreadId !== old.threadId ||
+            a.handoff.sourceSessionId !== last.providerSessionId)
+        )
+          return yield* illegal;
         const transition = old.state + ":" + a.state;
         if (
           old.state !== a.state &&
@@ -241,6 +258,8 @@ export const decide = Effect.fn("Canvas.decide")(function* (
             ? [
                 ...sessions,
                 {
+                  ...(a.accountRef ? { accountRef: a.accountRef } : {}),
+                  ...(a.modelId ? { modelId: a.modelId } : {}),
                   driver: a.driver,
                   instanceId: a.instanceId,
                   providerSessionId: a.providerSessionId,
@@ -259,6 +278,7 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       if (
         engine ||
         (!old && t.state !== "Created") ||
+        old?.pendingRecovery ||
         old?.state === "Running" ||
         old?.state === "Completed" ||
         old?.state === "Cancelled"
@@ -370,7 +390,8 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       )
         return yield* lost;
       if (!task.contract) return yield* illegal;
-      const ref = { attemptId, runId, leaseId, ownerId };
+      if (!actor.deviceId || task.pendingRecovery) return yield* lost;
+      const ref = { attemptId, runId, leaseId, ownerId, ownerDeviceId: actor.deviceId };
       const expiresAt = now + change.ttlMs;
       const softFileLocks = [];
       for (const target of change.targets) {
@@ -412,6 +433,28 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       affectedIds.push(taskId, ownerId);
       break;
     }
+    case "confirmStopped": {
+      if (!engine) return yield* denied;
+      const task = tasks.find((t) => t.taskId === change.taskId);
+      const prior = task?.attempts.at(-1);
+      if (
+        !task?.pendingRecovery ||
+        !prior ||
+        prior.attemptId !== change.attemptId ||
+        prior.runId !== change.proof.stoppedRunId
+      )
+        return yield* lost;
+      const attempts = task.attempts.with(task.attempts.length - 1, {
+        ...prior,
+        recoveryProof: change.proof,
+      });
+      state = {
+        ...state,
+        tasks: put(tasks, { ...task, attempts, pendingRecovery: false }, "taskId"),
+      };
+      affectedIds.push(task.taskId, prior.attemptId);
+      break;
+    }
     case "reconcile": {
       if (!engine) return yield* denied;
       for (const task of tasks) {
@@ -424,11 +467,18 @@ export const decide = Effect.fn("Canvas.decide")(function* (
               c.leaseId === lease.leaseId &&
               c.runId === lease.runId &&
               c.attemptId === lease.attemptId &&
-              c.ownerId === lease.ownerId,
+              c.ownerId === lease.ownerId &&
+              c.ownerDeviceId === lease.ownerDeviceId,
           )
         )
           continue;
-        state = finish(state, task, now, "Waiting", lease ? "runtime-lost" : "lease-expired");
+        state = finish(
+          state,
+          { ...task, pendingRecovery: true },
+          now,
+          "Waiting",
+          lease ? "runtime-lost" : "lease-expired",
+        );
         affectedIds.push(task.taskId, ...(task.assigneeId ? [task.assigneeId] : []));
       }
       break;
@@ -441,7 +491,13 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       const id = change.type === "message" ? change.value.taskId : change.taskId;
       const task = tasks.find((t) => t.taskId === id);
       const lease = task && liveLease(task, now);
-      if (!task || !lease || lease.leaseId !== change.leaseId) return yield* lost;
+      if (
+        !task ||
+        !lease ||
+        lease.leaseId !== change.leaseId ||
+        lease.ownerDeviceId !== actor.deviceId
+      )
+        return yield* lost;
       affectedIds.push(id, lease.ownerId);
       if (change.type === "evidence") {
         const item = change.value;

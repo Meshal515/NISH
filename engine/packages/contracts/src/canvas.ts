@@ -11,6 +11,7 @@ import {
   ThreadId,
   TrimmedNonEmptyString as Id,
 } from "./baseSchemas.ts";
+import { DeviceId } from "./device.ts";
 import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
 
 const refs = Schema.Array(Id);
@@ -51,7 +52,10 @@ export const CanvasProject = Schema.Struct({
     mobileConcurrency: PositiveInt,
     desktopConcurrency: Schema.Union([Schema.Literal("adaptive"), PositiveInt]),
     handoff: Schema.Literals(["manual", "on-approval", "automatic"]),
-    subagents: Schema.Literal("approval-required"),
+    subagents: Schema.Union([
+      Schema.Literal("approval-required"),
+      Schema.Struct({ type: Schema.Literal("preapproved"), policyRef: Id }),
+    ]),
     breaker: Schema.Struct(limits),
   }),
 });
@@ -96,6 +100,23 @@ export type CanvasEdge = typeof CanvasEdge.Type;
 
 export const HandoffPacket = Schema.Struct({
   sourceThreadId: ThreadId,
+  context: Schema.optionalKey(
+    Schema.Struct({
+      goalRef: Id,
+      latestInstructionRef: Id,
+      completedRefs: refs,
+      remainingRefs: refs,
+      constraintRefs: refs,
+      worktreeRefs: refs,
+      commitRefs: refs,
+      changedFileRefs: refs,
+      testRefs: refs,
+      errorRefs: refs,
+      buildCommandRefs: refs,
+      attachmentRefs: refs,
+      nextStep: Id,
+    }),
+  ),
   sourceSessionId: ProviderSessionId,
   taskIds: refs,
   decisionRefs: refs,
@@ -104,7 +125,12 @@ export const HandoffPacket = Schema.Struct({
 });
 export type HandoffPacket = typeof HandoffPacket.Type;
 
-const provider = { driver: ProviderDriverKind, instanceId: ProviderInstanceId };
+const provider = {
+  modelId: Schema.optionalKey(Id),
+  accountRef: Schema.optionalKey(Id),
+  driver: ProviderDriverKind,
+  instanceId: ProviderInstanceId,
+};
 const agent = {
   agentId: Id,
   threadId: ThreadId,
@@ -140,7 +166,18 @@ export const AgentRecord = Schema.Struct({
 export type AgentRecord = typeof AgentRecord.Type;
 
 const attemptRef = { attemptId: Id, runId: RunId, ownerId: Id, leaseId: Id };
-export const TaskLease = Schema.Struct({ ...attemptRef, expiresAt: NonNegativeInt });
+const recoveryProof = Schema.Struct({
+  stoppedRunId: RunId,
+  stopRef: Id,
+  worktreeCheckRef: Id,
+  backgroundSettledRef: Id,
+  approvalsSettledRef: Id,
+});
+export const TaskLease = Schema.Struct({
+  ...attemptRef,
+  ownerDeviceId: Schema.optionalKey(DeviceId),
+  expiresAt: NonNegativeInt,
+});
 export type TaskLease = typeof TaskLease.Type;
 const target = Schema.Struct({ repoId: Id, path: Id });
 export const SoftFileLock = Schema.Struct({
@@ -159,6 +196,8 @@ const outcome = Schema.Literals([
 ]);
 export const TaskAttempt = Schema.Struct({
   ...attemptRef,
+  ownerDeviceId: Schema.optionalKey(DeviceId),
+  recoveryProof: Schema.optionalKey(recoveryProof),
   startedAt: NonNegativeInt,
   endedAt: Schema.NullOr(NonNegativeInt),
   outcome: Schema.NullOr(outcome),
@@ -271,6 +310,7 @@ const task = {
 };
 export const TaskRecord = Schema.Struct({
   ...task,
+  pendingRecovery: Schema.optionalKey(Schema.Boolean),
   lease: Schema.NullOr(TaskLease),
   attempts: Schema.Array(TaskAttempt),
   softFileLocks: Schema.Array(SoftFileLock),
@@ -329,10 +369,16 @@ export type CanvasRestore = typeof CanvasRestore.Type;
 const actor = Schema.Union([
   Schema.Struct({ type: Schema.Literal("user"), userId: Id }),
   Schema.Struct({ type: Schema.Literal("coordinator"), agentId: Id }),
-  Schema.Struct({ type: Schema.Literal("engine") }),
+  Schema.Struct({ type: Schema.Literal("engine"), deviceId: Schema.optionalKey(DeviceId) }),
 ]);
 const owned = { taskId: Id, leaseId: Id };
 const change = Schema.Union([
+  Schema.Struct({
+    type: Schema.Literal("confirmStopped"),
+    taskId: Id,
+    attemptId: Id,
+    proof: recoveryProof,
+  }),
   Schema.Struct({ type: Schema.Literal("decision"), value: Schema.Struct(decision) }),
   Schema.Struct({ type: Schema.Literal("evidence"), ...owned, value: Schema.Struct(evidence) }),
   Schema.Struct({ type: Schema.Literal("vaultRef"), value: CanvasVaultRef }),
@@ -367,7 +413,7 @@ const change = Schema.Union([
   }),
   Schema.Struct({
     type: Schema.Literal("reconcile"),
-    confirmed: Schema.Array(Schema.Struct(attemptRef)),
+    confirmed: Schema.Array(Schema.Struct({ ...attemptRef, ownerDeviceId: DeviceId })),
   }),
   Schema.Struct({ type: Schema.Literal("message"), leaseId: Id, value: Schema.Struct(message) }),
   Schema.Struct({

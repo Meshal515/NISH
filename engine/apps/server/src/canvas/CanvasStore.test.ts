@@ -31,7 +31,7 @@ import { CanvasConflict, integrationBranch, newCanvasProject } from "./invariant
 const projectId = "canvas-1";
 const environmentId = EnvironmentId.make("local");
 const user = { type: "user", userId: "person" } as const;
-const engine = { type: "engine" } as const;
+const engine = { type: "engine", deviceId: "phone" } as const;
 const project = {
   ...newCanvasProject(projectId, "NISH"),
   repositories: ["repo", "other"].map((repoId) => ({
@@ -467,6 +467,16 @@ describe("Canvas persistence", () => {
           value: {
             ...agent("a"),
             name: "Reviewer",
+            accountRef: "account-b",
+            modelId: "new-model",
+            handoff: {
+              sourceThreadId: agent("a").threadId,
+              sourceSessionId: ProviderSessionId.make("original-a"),
+              taskIds: ["one"],
+              decisionRefs: [],
+              evidenceRefs: ["diff"],
+              checkpoint: null,
+            },
             state: "Ready",
             driver: ProviderDriverKind.make("claudeAgent"),
             instanceId: ProviderInstanceId.make("claude"),
@@ -477,6 +487,8 @@ describe("Canvas persistence", () => {
         const state = yield* store.restore(projectId);
         const a = state?.agents[0];
         assert.strictEqual(a?.agentId, "a");
+        assert.strictEqual(a?.sessions.at(-1)?.accountRef, "account-b");
+        assert.strictEqual(a?.sessions.at(-1)?.modelId, "new-model");
         assert.strictEqual(a?.threadId, "thread-a");
         assert.deepStrictEqual(
           a?.sessions.map((s) => s.providerSessionId),
@@ -486,6 +498,49 @@ describe("Canvas persistence", () => {
         assert.deepStrictEqual(state?.tasks[0]?.evidenceRefs, ["diff"]);
         assert.strictEqual((yield* store.messagesAfter(projectId, 0))[0]?.senderId, "a");
       }).pipe(Effect.provide(memory)),
+  );
+
+  it.effect("requires consent policy and source history before a provider handoff", () =>
+    Effect.gen(function* () {
+      const { store, send } = yield* setup();
+      const enabled = {
+        ...project,
+        state: "Active" as const,
+        coordinatorId: "a",
+        policy: {
+          ...project.policy,
+          subagents: { type: "preapproved" as const, policyRef: "approval" },
+        },
+      };
+      yield* send({ type: "project", value: enabled });
+      yield* expectConflict(
+        send(
+          {
+            type: "project",
+            value: {
+              ...enabled,
+              policy: { ...enabled.policy, subagents: { type: "preapproved", policyRef: "self" } },
+            },
+          },
+          { type: "coordinator", agentId: "a" },
+        ),
+        "unauthorized",
+      );
+      yield* expectConflict(
+        send({
+          type: "agent",
+          value: { ...agent("a"), state: "Ready", driver: ProviderDriverKind.make("claudeAgent") },
+        }),
+        "transition",
+      );
+      yield* send({
+        type: "agent",
+        value: { ...agent("a"), state: "Ready", modelId: "updated", accountRef: "account-a" },
+      });
+      const state = yield* store.restore(projectId);
+      assert.strictEqual(state?.agents[0]?.sessions.length, 2);
+      assert.strictEqual(state?.agents[0]?.sessions.at(-1)?.modelId, "updated");
+    }).pipe(Effect.provide(memory)),
   );
 
   it.effect(
@@ -505,7 +560,10 @@ describe("Canvas persistence", () => {
           },
           engine,
         );
-        yield* send({ type: "reconcile", confirmed: [start()] }, engine);
+        yield* send(
+          { type: "reconcile", confirmed: [{ ...start(), ownerDeviceId: engine.deviceId }] },
+          engine,
+        );
         assert.strictEqual((yield* store.restore(projectId))?.agents[0]?.state, "Running");
         yield* send({ type: "reconcile", confirmed: [] }, engine);
         yield* send({ type: "reconcile", confirmed: [] }, engine);
@@ -517,13 +575,43 @@ describe("Canvas persistence", () => {
         assert.strictEqual(t?.attempts.length, 1);
         assert.deepStrictEqual(t?.softFileLocks, []);
         assert.isNull(t?.lease);
+        yield* expectConflict(
+          send({ type: "task", value: { ...task("one", "a"), state: "Ready" } }),
+          "transition",
+        );
+        yield* expectConflict(
+          send({ type: "agent", value: { ...agent("a"), state: "Ready" } }),
+          "transition",
+        );
+        const proof = {
+          stoppedRunId: RunId.make("run-one"),
+          stopRef: "stop",
+          worktreeCheckRef: "change-check",
+          backgroundSettledRef: "children",
+          approvalsSettledRef: "approvals",
+        };
+        yield* expectConflict(
+          send({ type: "confirmStopped", taskId: "one", attemptId: "wrong", proof }, engine),
+          "lease",
+        );
+        yield* send(
+          { type: "confirmStopped", taskId: "one", attemptId: "attempt-one", proof },
+          engine,
+        );
         yield* send({ type: "agent", value: { ...agent("a"), state: "Ready" } });
         yield* send({ type: "task", value: { ...task("one", "a"), state: "Ready" } });
         assert.isTrue(Exit.isFailure(yield* Effect.exit(send(start(), engine))));
         yield* send(
           { ...start(), leaseId: "new", attemptId: "new", runId: RunId.make("new") },
-          engine,
+          { ...engine, deviceId: "desktop" },
         );
+        const resumed = (yield* store.restore(projectId))?.tasks[0];
+        assert.deepStrictEqual(
+          resumed?.attempts.map((a) => a.ownerDeviceId),
+          ["phone", "desktop"],
+        );
+        assert.deepStrictEqual(resumed?.attempts[0]?.recoveryProof, proof);
+        yield* expectConflict(send({ ...message, leaseId: "new" }, engine), "lease");
         assert.isTrue(
           Exit.isFailure(
             yield* Effect.exit(
@@ -570,7 +658,10 @@ describe("Canvas persistence", () => {
         });
         yield* TestClock.adjust("1 second");
         yield* expectConflict(send(message, engine), "lease");
-        yield* send({ type: "reconcile", confirmed: [start()] }, engine);
+        yield* send(
+          { type: "reconcile", confirmed: [{ ...start(), ownerDeviceId: engine.deviceId }] },
+          engine,
+        );
         const state = yield* store.restore(projectId);
         assert.deepStrictEqual(
           state?.tasks.map((t) => t.reason),
@@ -632,7 +723,7 @@ describe("Canvas persistence", () => {
           projectId,
           version: before.version,
           idempotencyKey: id,
-          actor: engine,
+          actor: { ...engine, deviceId: id },
           change: { ...start(), leaseId: id, attemptId: id, runId: RunId.make(id) },
         });
       const results = yield* Effect.all(
