@@ -64,7 +64,7 @@ read a review guide	قراءة دليل مراجعة
 read an issue	قراءة مشكلة
 read environment preferences	قراءة إعدادات الجهاز
 read pending questions	قراءة الأسئلة المعلّقة
-read themes	قراءة الثيمات
+read themes	قراءة السمات
 read thread configuration	قراءة إعداد المحادثة
 read thread transfers	قراءة عمليات النقل
 read thread “{title}”	قراءة محادثة «{title}»
@@ -83,7 +83,7 @@ send a message	إرسال رسالة
 send attachments	إرسال مرفقات
 send to a T3 thread	الإرسال إلى محادثة
 set preview browser appearance	ضبط مظهر المتصفح
-set the theme	ضبط الثيم
+set the theme	ضبط السمة
 set up an MCP server	إعداد خادم MCP
 start a T3 thread	بدء محادثة
 start recording the preview browser	بدء تسجيل المتصفح

@@ -771,8 +771,7 @@ export function ThemeLibrary({
 
   const renderPairGrid = () => (
     <div
-      className="grid w-full gap-2"
-      style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))" }}
+      className="grid w-full gap-2 max-sm:grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]"
     >
       {STANDARD_THEME_CARDS.map((standardTheme) => (
         <ThemeLibraryCard

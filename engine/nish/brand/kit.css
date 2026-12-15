@@ -250,3 +250,63 @@
     animation: nish-sheet-in 260ms cubic-bezier(0.32, 0.72, 0, 1);
   }
 }
+
+/* Settings: one line per choice, its name at the reading side and its value at the end, as a phone's own
+   settings do. */
+@media (width < 48rem) {
+  [data-slot="settings-row"] > div:first-child:has(> div:last-child:not(:first-child) :is([data-slot="switch"], [data-slot="select-trigger"], [aria-haspopup="menu"])) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  [data-slot="settings-row"] > div:first-child:has([data-slot="switch"], [data-slot="select-trigger"], [aria-haspopup="menu"]) > div:last-child:not(:first-child) {
+    width: auto;
+    max-width: 58%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  [data-slot="settings-row"] :is([data-slot="select-trigger"], [aria-haspopup="menu"][class*="border-input"]) {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: 0.375rem;
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+  }
+  [data-slot="settings-row"] h3 {
+    font-size: 0.9375rem;
+  }
+  [data-slot="settings-row"] {
+    min-height: 3.25rem;
+  }
+
+  /* Words on controls are one size smaller than words to read. */
+  :is([data-slot="button"], [data-slot="dialog-action"], [data-slot="menu-trigger"]):is([class~="h-8"], [class~="h-7"]) {
+    font-size: 0.875rem;
+  }
+  :is([data-slot="button"], [data-slot="dialog-action"], [data-slot="menu-trigger"], [data-slot="select-trigger"]):is([class~="h-9"], [class~="min-h-9"]) {
+    font-size: 0.9375rem;
+  }
+
+  /* Notices: one quiet capsule, its close button inside it. */
+  [data-slot="toast-popup"] {
+    border-radius: 1.25rem;
+  }
+  [data-slot="toast-popup"] div:has(> [data-slot="toast-close"]) {
+    inset: 0.5rem auto auto;
+    inset-inline-end: 0.5rem;
+  }
+  [data-slot="toast-close"] {
+    width: 1.875rem;
+    height: 1.875rem;
+    border-width: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-slot="toast-popup"] div:has(> [data-slot="toast-close"]) + div {
+    padding-inline-end: 2.75rem;
+  }
+}

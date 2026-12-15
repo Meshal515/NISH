@@ -12,6 +12,7 @@ import { primaryServerProvidersAtom } from "../../state/server";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { formatRelativeTimeLabel } from "../../timestampFormat";
 import { shellText } from "./textShell";
+import { isArabic } from "./text";
 
 const touched = (thread: EnvironmentThreadShell) =>
   thread.latestUserMessageAt ?? thread.updatedAt ?? "";
@@ -51,8 +52,20 @@ export function threadStatus(thread: EnvironmentThreadShell): string {
 export const threadKey = (thread: EnvironmentThreadShell) =>
   scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
 
-export const ago = (thread: EnvironmentThreadShell) =>
-  touched(thread) ? formatRelativeTimeLabel(touched(thread)) : "";
+/** In Arabic without the catalog: a page opened first is drawn before its catalog has arrived. */
+function arabicAgo(iso: string): string {
+  const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 60_000));
+  if (minutes < 1) return "الآن";
+  if (minutes < 60) return `قبل ${minutes} د`;
+  if (minutes < 1440) return `قبل ${Math.floor(minutes / 60)} س`;
+  return `قبل ${Math.floor(minutes / 1440)} ي`;
+}
+
+export const ago = (thread: EnvironmentThreadShell) => {
+  const when = touched(thread);
+  if (!when) return "";
+  return isArabic ? arabicAgo(when) : formatRelativeTimeLabel(when);
+};
 
 export function useOpenThread() {
   const navigate = useNavigate();

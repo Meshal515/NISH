@@ -4,7 +4,7 @@ import { AuthSettingsWriteScope } from "@t3tools/contracts";
 import { usePrimaryEnvironmentId, usePrimaryEnvironment } from "../../state/environments";
 import { useEnvironmentScope, useEnvironmentsWithScope } from "../../state/session";
 import { useServerConfigs } from "../../state/entities";
-import { InfoIcon, Undo2Icon, ChevronDownIcon } from "lucide-react";
+import { InfoIcon, Undo2Icon } from "lucide-react";
 import { isManagedSettingPath, type ServerSettings } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
@@ -536,12 +536,8 @@ export function SettingsRow({
                 onClick={() => setDetailsOpen(!detailsOpen)}
                 className="-my-2.5 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground/70 outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 md:hidden"
               >
-                <ChevronDownIcon
-                  className={cn(
-                    "size-3.5 transition-transform duration-200 motion-reduce:transition-none",
-                    detailsOpen && "rotate-180",
-                  )}
-                />
+                {/* Not an arrow: beside a list's own arrow it read as a second list. */}
+                <InfoIcon className={cn("size-4", detailsOpen && "text-foreground")} />
               </button>
             ) : null}
             {renderedReset ? (

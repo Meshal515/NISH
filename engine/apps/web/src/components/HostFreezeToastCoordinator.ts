@@ -3,7 +3,7 @@ import { m } from "../i18n/messages";
 
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { environmentSummaries } from "../state/presentation";
-import { environmentServerConfigsAtom } from "../state/server";
+import { environmentServerConfigsAtom, primaryServerConfigAtom } from "../state/server";
 import { isArabic } from "./nish/text";
 import { toastManager } from "./ui/toast";
 
@@ -24,11 +24,13 @@ export function startHostFreezeToasts(): () => void {
             .get(environmentSummaries.identitiesAtom)
             .find((identity) => identity.environmentId === environmentId)?.label ??
           config.environment.label;
+        const here =
+          appAtomRegistry.get(primaryServerConfigAtom)?.environment.environmentId === environmentId;
+        // On the phone itself a short pause is over before the notice shows; saying so only covers the page.
+        if (here && stall.durationMs < 60_000) continue;
         const notice = hostFreezeNotice(label, stall, m);
         if (notice !== null) {
           const seconds = Math.round(stall.durationMs / 1000);
-          // The engine inside this phone has no name a person knows.
-          const here = /^(localhost|127\.|\[?::1)/.test(label);
           const name = here ? "NISH" : `\u2068${label}\u2069`;
           toastManager.add({
             type: "info",
