@@ -30,6 +30,7 @@ import {
   type ClaudeAgentSdkQueryOpenInput,
   layerQueryRunner,
   makeClaudeDescendantPoll,
+  parseLinuxProcessStat,
   selectMarkedMacOsDescendants,
   spawnClaudeProcessGroup,
 } from "./ClaudeAdapterV2.ts";
@@ -766,4 +767,19 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("Claude CLI pro
       assert.equal(runningAgents, 0);
     }).pipe(Effect.provide(runner));
   });
+});
+
+it("reads a process from /proc, whose name may hold spaces and brackets", () => {
+  const stat =
+    "4242 (node (worker) 1) S 4200 4199 4200 0 -1 4194560 1000 0 0 0 731 112 0 0 20 0 11 0 5361379 1234 5678";
+  assert.deepEqual(parseLinuxProcessStat(stat), [
+    {
+      pid: 4242,
+      ppid: 4200,
+      pgid: 4199,
+      startTimeSeconds: 53_613,
+      startTimeMicros: 53_613_790_000,
+    },
+  ]);
+  assert.deepEqual(parseLinuxProcessStat(""), []);
 });

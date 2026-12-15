@@ -567,6 +567,43 @@ function parseClaudeProcessTable(table: string): ReadonlyArray<ClaudeProcessRow>
   });
 }
 
+/** One line of /proc/<pid>/stat; the name may hold spaces and brackets, so it ends at the last one. */
+export function parseLinuxProcessStat(stat: string): ReadonlyArray<ClaudeProcessRow> {
+  const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+  // Fields 4, 5 and 22: parent, group, and start in clock ticks since boot. Rows are only compared
+  // with each other, so the ticks need no boot time, which Android hides from apps.
+  const ticks = Number(fields[19]);
+  const row = {
+    pid: Number.parseInt(stat, 10),
+    ppid: Number(fields[1]),
+    pgid: Number(fields[2]),
+    startTimeSeconds: Math.floor(ticks / 100),
+  };
+  return isClaudeProcessRow(row) ? [{ ...row, startTimeMicros: ticks * 10_000 }] : [];
+}
+
+/**
+ * Linux's process table without running anything. `ps` is a process of its own every second, and on
+ * a phone it fails ("Unable to get system boot time"): no job was ever tracked, so what a CLI left
+ * behind stayed, until Android ended the engine for having too many child processes.
+ */
+const readLinuxProcessTable = (fileSystem: FileSystem.FileSystem) =>
+  fileSystem.readDirectory("/proc").pipe(
+    Effect.map((names) => names.filter((name) => /^\d+$/.test(name))),
+    Effect.flatMap(
+      Effect.forEach(
+        (pid) =>
+          fileSystem.readFileString(`/proc/${pid}/stat`).pipe(
+            Effect.map(parseLinuxProcessStat),
+            Effect.orElseSucceed((): ReadonlyArray<ClaudeProcessRow> => []),
+          ),
+        { concurrency: 16 },
+      ),
+    ),
+    Effect.map((rows) => rows.flat()),
+    Effect.orElseSucceed((): ReadonlyArray<ClaudeProcessRow> => []),
+  );
+
 // A job leading its own group takes the processes it started since with it.
 function killClaudeDescendant(row: ClaudeProcessRow) {
   try {
@@ -1844,7 +1881,9 @@ export const layerQueryRunner: Layer.Layer<
     const nativeTable = platform === "darwin" ? monitor?.processIdentities : undefined;
     // Both readers use epoch seconds so a sidecar restart preserves tracked orphans.
     const readProcessTable =
-      nativeTable === undefined
+      platform === "linux"
+        ? readLinuxProcessTable(fileSystem).pipe(Effect.withTracerEnabled(false))
+        : nativeTable === undefined
         ? psProcessTable
         : nativeTable.pipe(
             Effect.flatMap((rows) => {
@@ -2668,6 +2707,10 @@ function claudeLiveSelectionFlagSettings(
   };
 }
 
+// How long that wait may last. Claude Code gives a server 30 s, so one that does not answer held every
+// resumed reply for half a minute; its tools are missing from the session either way.
+const CLAUDE_RESUME_MCP_TIMEOUT_MS = "10000";
+
 // A delegated child is its own SDK session, so Claude Code gives it the main-conversation cache
 // TTL. When the user sets Claude's subagentPromptCacheTtl, the child follows it like a native
 // subagent would. A resumed session's first request otherwise goes out before its MCP servers
@@ -2691,7 +2734,14 @@ export function claudeQueryEnvironment(
   return {
     ...environment,
     ...(promptCacheTtl === undefined ? {} : { CLAUDE_CODE_PROMPT_CACHE_TTL: promptCacheTtl }),
-    ...(blockingMcpConnect ? { MCP_CONNECTION_NONBLOCKING: "0" } : {}),
+    ...(blockingMcpConnect
+      ? {
+          MCP_CONNECTION_NONBLOCKING: "0",
+          ...(environment.MCP_TIMEOUT === undefined
+            ? { MCP_TIMEOUT: CLAUDE_RESUME_MCP_TIMEOUT_MS }
+            : {}),
+        }
+      : {}),
   };
 }
 
