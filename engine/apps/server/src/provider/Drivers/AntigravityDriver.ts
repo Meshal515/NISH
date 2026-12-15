@@ -28,6 +28,7 @@ import {
   resolveSelfInvocation,
 } from "@t3tools/shared/nodeRuntime";
 import { resolveSpawnCommand } from "@t3tools/shared/shell";
+import * as Clock from "effect/Clock";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
@@ -57,9 +58,11 @@ import { brokenRuntimeError } from "../providerCompatibility.ts";
 import * as AntigravityUsage from "./AntigravityUsage.ts";
 import {
   antigravityAuthConfigIssue,
+  ANTIGRAVITY_UNREACHABLE_MESSAGE,
   antigravityAuthLabel,
   antigravityAuthUsesBrowser,
   buildAntigravityAcpSpawnInput,
+  isAntigravitySavedSignInUnreachable,
   isAntigravitySignInRequiredError,
   prepareAntigravityProfile,
   resolveAntigravityInstanceDirectories,
@@ -776,7 +779,22 @@ export const AntigravityDriver: ProviderDriver<
         if (refused) {
           return yield* new AcpErrors.AcpTransportError({ detail: refused.detail, cause: refused });
         }
-        return yield* runtime.start();
+        const startedAt = yield* Clock.currentTimeMillis;
+        return yield* runtime.start().pipe(
+          Effect.catch((cause) =>
+            Effect.gen(function* () {
+              const elapsedMs = (yield* Clock.currentTimeMillis) - startedAt;
+              const hasSavedSignIn = (yield* usage.accountEmail) !== undefined;
+              if (!isAntigravitySavedSignInUnreachable(cause, { elapsedMs, hasSavedSignIn })) {
+                return yield* cause;
+              }
+              return yield* new AcpErrors.AcpTransportError({
+                detail: ANTIGRAVITY_UNREACHABLE_MESSAGE,
+                cause,
+              });
+            }),
+          ),
+        );
       });
       return {
         ...runtime,
@@ -1258,6 +1276,9 @@ export const AntigravityDriver: ProviderDriver<
               instanceId,
               detail: isAntigravitySignInRequiredError(cause)
                 ? "Sign in to Antigravity in provider settings before refreshing models."
+                : cause._tag === "AcpTransportError" &&
+                    cause.detail === ANTIGRAVITY_UNREACHABLE_MESSAGE
+                  ? cause.detail
                 : cause._tag === "ProviderSetupError" &&
                     (cause.operation === "configure" ||
                       cause.operation === "resolve" ||

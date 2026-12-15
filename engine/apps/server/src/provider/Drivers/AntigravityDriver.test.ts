@@ -29,6 +29,7 @@ import * as Path from "effect/Path";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
+import * as TestClock from "effect/testing/TestClock";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
@@ -142,6 +143,8 @@ const makeHarness = Effect.fn("makeAntigravityDriverHarness")(function* (
     name: string,
     options: {
       readonly loginRequired?: boolean;
+      /** The CLI's "no browser" answer to `authenticate`, and how long it takes to give it. */
+      readonly noBrowserAfterMs?: number;
       /** `data` of the agent's "Internal error" response to `session/new`. */
       readonly newSessionErrorData?: unknown;
       readonly initialMode?: string;
@@ -163,6 +166,9 @@ const makeHarness = Effect.fn("makeAntigravityDriverHarness")(function* (
         ...(options.loginRequired
           ? [`printf '%s\\n' ${shellQuote(ANTIGRAVITY_AUTH_STDOUT_PREFIX + authorizationUrl)}`]
           : []),
+        ...(options.noBrowserAfterMs === undefined
+          ? []
+          : [`export T3_ACP_NO_BROWSER_AFTER_MS=${options.noBrowserAfterMs}`]),
         ...(options.newSessionErrorData === undefined
           ? []
           : [
@@ -723,6 +729,43 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         expect(h.releases).toEqual([h.first.version, h.signedOut.version]);
         yield* h.assertClosed;
       }),
+  );
+
+  // Seen on a phone without DNS for a minute: both Google accounts lost their models and usage.
+  it.effect.skipIf(windowsHost)(
+    "keeps the account when Google could not be reached to refresh it",
+    () =>
+      Effect.gen(function* () {
+        const h = yield* makeHarness({ signedIn: true });
+        yield* h.refresh();
+        const before = yield* h.instance.snapshot.getSnapshot;
+        h.controls.selected = yield* h.makeExecutable("runtime offline", {
+          noBrowserAfterMs: 12_500,
+        });
+        const error = yield* h.refresh().pipe(Effect.flip);
+        expect(error.detail).toContain("You are still signed in");
+        const snapshot = yield* h.instance.snapshot.getSnapshot;
+        expect(snapshot.auth.status).toBe("authenticated");
+        expect(before.models.length).toBeGreaterThan(0);
+        expect(snapshot.models).toEqual(before.models);
+        yield* h.assertClosed;
+      }).pipe(TestClock.withLive),
+    120_000,
+  );
+
+  it.effect.skipIf(windowsHost)(
+    "signs the account out when the saved sign-in is refused at once",
+    () =>
+      Effect.gen(function* () {
+        const h = yield* makeHarness({ signedIn: true });
+        yield* h.refresh();
+        h.controls.selected = yield* h.makeExecutable("runtime revoked", { noBrowserAfterMs: 0 });
+        const error = yield* h.refresh().pipe(Effect.flip);
+        expect(error.detail).toContain("Sign in to Antigravity");
+        expect((yield* h.instance.snapshot.getSnapshot).auth.status).toBe("unauthenticated");
+        yield* h.assertClosed;
+      }).pipe(TestClock.withLive),
+    120_000,
   );
 
   it.effect.skipIf(windowsHost)(

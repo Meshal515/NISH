@@ -20,6 +20,8 @@ const requestLogPath = process.env.T3_ACP_REQUEST_LOG_PATH;
 const sessionListNextCursor = process.env.T3_ACP_SESSION_LIST_NEXT_CURSOR;
 const listedAdditionalDirectory = process.env.T3_ACP_LIST_ADDITIONAL_DIRECTORY;
 const antigravityProfile = process.env.T3_ACP_ANTIGRAVITY === "1";
+// Like the CLI: no sign-in is refused at once, a saved one that cannot be refreshed after 15 seconds.
+const noBrowserAfterMs = process.env.T3_ACP_NO_BROWSER_AFTER_MS;
 const antigravityThoughtLevel = process.env.T3_ACP_ANTIGRAVITY_THOUGHT_LEVEL === "1";
 const antigravityDefaultWithoutThoughtLevel =
   process.env.T3_ACP_ANTIGRAVITY_DEFAULT_WITHOUT_THOUGHT_LEVEL === "1";
@@ -574,6 +576,12 @@ const program = Effect.gen(function* () {
         ) {
           return yield* AcpError.AcpRequestError.invalidParams(
             `Mock Antigravity rejected auth method ${request.methodId}.`,
+          );
+        }
+        if (noBrowserAfterMs !== undefined) {
+          yield* Effect.sleep(Number(noBrowserAfterMs));
+          return yield* AcpError.AcpRequestError.internalError(
+            "No browser is available here (this is a remote (SSH) session).",
           );
         }
       } else if (advertisedAuthMethodId && request.methodId !== advertisedAuthMethodId) {

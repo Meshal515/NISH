@@ -175,6 +175,30 @@ export function isAntigravitySignInRequiredError(error: unknown): boolean {
   );
 }
 
+/** The CLI gives a saved sign-in 15 seconds to refresh, then answers as if there were none. */
+const SAVED_SIGN_IN_TIMEOUT_MS = 12_000;
+
+export const ANTIGRAVITY_UNREACHABLE_MESSAGE =
+  "Could not reach Google to check your account. You are still signed in. Check the connection, then try again.";
+
+/**
+ * The CLI answers "no browser" both when nobody is signed in (at once) and when a saved sign-in could not be
+ * refreshed in time ("token may still be valid" in its log). The second says nothing about the account, so it must
+ * not sign it out. A revoked sign-in is refused by Google quickly and still counts as signed out.
+ */
+export function isAntigravitySavedSignInUnreachable(
+  error: unknown,
+  attempt: { readonly elapsedMs: number; readonly hasSavedSignIn: boolean },
+): boolean {
+  return (
+    attempt.hasSavedSignIn &&
+    attempt.elapsedMs >= SAVED_SIGN_IN_TIMEOUT_MS &&
+    isAcpRequestError(error) &&
+    error.code === -32603 &&
+    error.errorMessage.startsWith(NATIVE_CLI_NO_BROWSER_PREFIX)
+  );
+}
+
 export interface AntigravityInstanceDirectories {
   readonly profile: string;
   /** Per-process temp folders from earlier releases; the driver only sweeps leftovers here. */
