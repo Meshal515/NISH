@@ -173,7 +173,7 @@ patch(
 
 NodeFS.appendFileSync(
   inRoot("apps/web/src/index.css"),
-  `\n${NodeFS.readFileSync(inRoot("nish/brand/nish.css"), "utf8")}`,
+  `\n${NodeFS.readFileSync(inRoot("nish/brand/nish.css"), "utf8")}${NodeFS.readFileSync(inRoot("nish/brand/kit.css"), "utf8")}`,
 );
 NodeFS.mkdirSync(inRoot("apps/web/public/fonts"), { recursive: true });
 for (const [from, to] of [

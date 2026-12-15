@@ -1,0 +1,252 @@
+
+/* ------------------------------------------------------------------------------------------------------
+   The NISH kit: the look of the shared parts (components/ui), so every screen built on them changes at once.
+   It sets the parts' own variables where it can; a size is matched by the class the part gave itself, so a
+   caller that chose another height keeps it.
+   ------------------------------------------------------------------------------------------------------ */
+:root {
+  --nish-fill: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --nish-fill-strong: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+/* Flat ink: no gloss, bevel or drop shadow on controls. Focus rings stay, they are drawn by another variable. */
+:is([data-slot="button"], [data-slot="dialog-action"], [data-slot="input-control"], [data-slot="input-group"],
+  [data-slot="textarea-control"], [data-slot="select-trigger"], [data-slot="number-field-group"],
+  [data-slot="toggle"], [data-slot="checkbox"], [data-slot="radio"], [data-slot="badge"],
+  [data-slot="empty-media"]):not(.surface-glass, .dropdown-glass) {
+  --tw-shadow: 0 0 #0000;
+  --tw-inset-shadow: 0 0 #0000;
+}
+:is([data-slot="button"], [data-slot="dialog-action"], [data-slot="input-control"], [data-slot="input-group"],
+  [data-slot="textarea-control"], [data-slot="select-trigger"], [data-slot="number-field-group"],
+  [data-slot="toggle"], [data-slot="checkbox"], [data-slot="radio"], [data-slot="badge"],
+  [data-slot="empty-media"])::before {
+  box-shadow: none;
+}
+
+@media (width < 48rem) {
+  /* Buttons: round ends, heights a thumb can hit. */
+  :is([data-slot="button"], [data-slot="dialog-action"]) {
+    --control-radius: 1.5rem;
+  }
+  :is([data-slot="button"], [data-slot="dialog-action"])[class~="h-9"] {
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+  }
+  :is([data-slot="button"], [data-slot="dialog-action"]):is([class~="h-10"], [class~="h-11"]) {
+    min-height: 3rem;
+    padding-inline: 1.375rem;
+  }
+  :is([data-slot="button"], [data-slot="dialog-action"])[class~="h-8"] {
+    min-height: 2.25rem;
+    padding-inline: 0.875rem;
+  }
+  :is([data-slot="button"], [data-slot="dialog-action"])[class~="h-7"] {
+    min-height: 2rem;
+    padding-inline: 0.75rem;
+  }
+  :is([data-slot="button"], [data-slot="dialog-action"]):is([class~="size-9"], [class~="size-8"]) {
+    --control-radius: 50%;
+  }
+
+  /* Fields: a quiet fill instead of a frame; the frame appears while typing or when something is wrong. */
+  :is([data-slot="input-control"], [data-slot="textarea-control"], [data-slot="select-trigger"],
+    [data-slot="number-field-group"], [data-slot="input-group"]).border:not(.dropdown-glass, .border-transparent) {
+    --radius-lg: 0.875rem;
+    --control-radius: 0.875rem;
+    background: var(--nish-fill);
+  }
+  :is([data-slot="input-control"], [data-slot="textarea-control"], [data-slot="select-trigger"],
+    [data-slot="number-field-group"], [data-slot="input-group"]).border:not(
+      .dropdown-glass, .border-transparent, :focus-within, [aria-invalid="true"], :has([aria-invalid="true"])) {
+    border-color: transparent;
+  }
+  [data-slot="input"][class~="h-8.5"],
+  [data-slot="number-field-input"][class~="h-8.5"] {
+    height: 2.75rem;
+    line-height: 2.75rem;
+  }
+  [data-slot="input"][class~="h-7.5"] {
+    height: 2.25rem;
+    line-height: 2.25rem;
+  }
+  [data-slot="input"][class~="h-9.5"] {
+    height: 3rem;
+    line-height: 3rem;
+  }
+  [data-slot="select-trigger"][class~="min-h-9"] {
+    min-height: 2.75rem;
+  }
+  [data-slot="select-trigger"][class~="min-h-8"] {
+    min-height: 2.25rem;
+  }
+  [data-slot="textarea"] {
+    padding-block: 0.6875rem;
+    line-height: 1.5;
+  }
+
+  /* Choices */
+  [data-slot="switch"][data-size="default"] {
+    --thumb-size: 1.625rem;
+  }
+  [data-slot="switch"][data-size="sm"] {
+    --thumb-size: 1.375rem;
+  }
+  [data-slot="checkbox"] {
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 0.4375rem;
+  }
+  [data-slot="checkbox"]::before,
+  [data-slot="checkbox-indicator"] {
+    border-radius: 0.4375rem;
+  }
+  [data-slot="radio"],
+  [data-slot="radio-indicator"] {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+  [data-slot="radio-indicator"]::before {
+    width: 0.5625rem;
+    height: 0.5625rem;
+  }
+  [data-slot="badge"] {
+    --radius-sm: 1rem;
+  }
+
+  /* A row of choices is one capsule; the chosen one is lit. */
+  [data-slot="toggle-group"] {
+    padding: 0.1875rem;
+    border-radius: 1.375rem;
+    background: var(--nish-fill);
+  }
+  [data-slot="toggle-group"] > [data-slot="separator"] {
+    display: none;
+  }
+  [data-slot="toggle-group"] > [data-slot="toggle"][data-slot] {
+    flex: 1 1 auto;
+    min-height: 2.25rem;
+    border-width: 0;
+    border-radius: 1.1875rem;
+    background: transparent;
+    color: var(--muted-foreground);
+  }
+  [data-slot="toggle-group"] > [data-slot="toggle"][data-pressed] {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  [data-slot="toggle-group"] > [data-slot="toggle"][data-pressed] svg {
+    color: inherit;
+  }
+
+  /* Menus */
+  :is([data-slot="menu-item"], [data-slot="menu-radio-item"], [data-slot="menu-checkbox-item"],
+    [data-slot="menu-sub-trigger"], [data-slot="select-item"], [data-slot="combobox-item"]) {
+    min-height: 2.75rem;
+    border-radius: 0.75rem;
+  }
+
+  /* Dialogs: content breathes, the actions are wide and end the sheet. */
+  [data-slot="dialog-header"],
+  [data-slot="alert-dialog-header"] {
+    padding: 1.375rem 1.25rem 0.875rem;
+  }
+  [data-slot="dialog-title"],
+  [data-slot="alert-dialog-title"] {
+    font-size: 1.125rem;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  [data-slot="dialog-footer"],
+  [data-slot="alert-dialog-footer"] {
+    padding: 0.875rem 1.25rem max(env(safe-area-inset-bottom), 1.125rem);
+    border-top-width: 0;
+    background: transparent;
+  }
+  :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) > :is([data-slot="button"], [data-slot="dialog-action"], [data-slot="dialog-close"], [data-slot="alert-dialog-close"]):not([class*="size-"]) {
+    min-height: 3rem;
+  }
+  [data-slot="alert-dialog-popup"] {
+    border-radius: 1.5rem;
+  }
+  [data-slot="alert"] {
+    --radius-xl: 1rem;
+    padding: 0.875rem 1rem;
+  }
+
+  /* Nothing here yet */
+  [data-slot="empty-media"][class~="size-9"] {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-width: 0;
+    border-radius: 1.125rem;
+    background: var(--nish-fill);
+  }
+  [data-slot="empty-title"] {
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+}
+
+/* The menu of a chat or a project (contextMenuFallback.ts): a sheet from the bottom on a phone, where the
+   thumb is. It places itself with inline styles, hence the weight. */
+[dir="rtl"] [data-context-menu] button {
+  text-align: start !important;
+}
+[dir="rtl"] [data-context-menu-chevron] {
+  transform: scaleX(-1);
+}
+@keyframes nish-sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+@media (width < 48rem) {
+  [data-context-menu][data-context-menu] {
+    inset: auto 0 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    border-width: 1px 0 0;
+    border-radius: 1.5rem 1.5rem 0 0 !important;
+    background: var(--popover);
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 55%);
+    padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+  }
+  [data-context-menu] > div {
+    max-width: none !important;
+    max-height: min(78dvh, 40rem) !important;
+    padding: 0 0.75rem 0.25rem !important;
+    overscroll-behavior: contain;
+  }
+  [data-context-menu] > div::before {
+    content: "";
+    position: sticky;
+    top: 0;
+    display: block;
+    width: 2.25rem;
+    height: 0.25rem;
+    margin: 0.625rem auto 0.5rem;
+    border-radius: 1rem;
+    background: var(--nish-fill-strong);
+  }
+  [data-context-menu] button {
+    min-height: 2.875rem !important;
+    gap: 0.875rem !important;
+    padding: 0.25rem 0.75rem !important;
+    border-radius: 0.875rem !important;
+    font-size: 0.9375rem !important;
+  }
+  [data-context-menu] button svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke-width: 1.7;
+  }
+  [data-context-menu] [data-shortcut] {
+    display: none;
+  }
+}
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  [data-context-menu] {
+    animation: nish-sheet-in 260ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}

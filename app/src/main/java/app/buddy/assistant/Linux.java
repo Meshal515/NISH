@@ -135,9 +135,18 @@ final class Linux {
                 // Git moves objects into place with a hard link. Here a hard link is a symlink to a file that is then
                 // deleted, which left repositories with unreadable commits; a rename is safe.
                 "GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=core.createObject", "GIT_CONFIG_VALUE_0=rename",
+                // the engine's name for this machine; Alpine only knows "localhost"
+                "T3CODE_ENVIRONMENT_LABEL=" + phoneName(c),
                 "PATH=/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"));
         a.addAll(Arrays.asList(cmd));
         return a;
+    }
+
+    /** The name the owner gave the phone, or its model. */
+    private static String phoneName(Context c) {
+        String name = android.provider.Settings.Global.getString(c.getContentResolver(),
+                android.provider.Settings.Global.DEVICE_NAME);
+        return name == null || name.trim().isEmpty() ? android.os.Build.MODEL : name.trim();
     }
 
     static ProcessBuilder builder(Context c, String... cmd) {

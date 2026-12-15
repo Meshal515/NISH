@@ -549,6 +549,7 @@ export function showContextMenuFallback<T extends string>(
           detail.style.cssText =
             "margin-inline-start:auto;flex-shrink:0;padding-inline-start:1rem;color:var(--contrast-muted-foreground);font-size:0.75rem;";
           detail.textContent = item.detail;
+          if (/^(Ctrl|Alt|Shift|[⌘⌥⇧⌃])/.test(item.detail)) detail.dataset.shortcut = "";
           button.appendChild(detail);
         }
 
