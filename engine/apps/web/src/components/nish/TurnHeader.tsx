@@ -53,7 +53,8 @@ export function TurnHeader({ message }: { message: ChatMessage }) {
               driverKind={entry.driverKind}
               displayName={entry.displayName}
               accentColor={entry.accentColor}
-              acpRegistryIconUrl={provider?.iconUrl}
+              acpRegistryAgentId={entry.acpRegistryAgentId}
+              acpRegistryIconUrl={entry.acpRegistryIconUrl ?? provider?.iconUrl}
               showBadge={false}
               iconClassName="size-4"
             />

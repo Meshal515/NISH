@@ -42,6 +42,8 @@ export function NishModelChip(props: {
           <ProviderInstanceIcon
             driverKind={props.entry.driverKind}
             displayName={props.entry.displayName}
+            acpRegistryAgentId={props.entry.acpRegistryAgentId}
+            acpRegistryIconUrl={props.entry.acpRegistryIconUrl}
             showBadge={false}
           />
         ) : null}

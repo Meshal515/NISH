@@ -167,6 +167,8 @@ export function NishModelSheet(props: Props) {
                     <ProviderInstanceIcon
                       driverKind={entry.driverKind}
                       displayName={entry.displayName}
+                      acpRegistryAgentId={entry.acpRegistryAgentId}
+                      acpRegistryIconUrl={entry.acpRegistryIconUrl}
                       showBadge={false}
                       iconClassName="size-4"
                     />
