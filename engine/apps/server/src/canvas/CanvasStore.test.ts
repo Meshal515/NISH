@@ -345,6 +345,20 @@ describe("Canvas persistence", () => {
           send({ type: "edge", value: { edgeId: type + source, type, source, target } });
         yield* edge("communication", "one", "two");
         yield* edge("communication", "two", "one");
+        yield* expectConflict(
+          send({
+            type: "edge",
+            value: { edgeId: "another", type: "communication", source: "one", target: "two" },
+          }),
+          "duplicate",
+        );
+        yield* expectConflict(
+          send({
+            type: "node",
+            value: { nodeId: "one", type: "task", refId: "two", x: 0, y: 0, width: 1, height: 1 },
+          }),
+          "transition",
+        );
         yield* edge("dependency", "one", "two");
         yield* expectConflict(send(start(), engine), "transition");
         yield* expectConflict(edge("delegation", "two", "copy"), "cycle");
@@ -390,7 +404,18 @@ describe("Canvas persistence", () => {
         assert.deepStrictEqual(yield* store.messagesAfter(projectId, 0), []);
         yield* sql`DROP TRIGGER fail_event`;
         const first = yield* store.commit(command);
-        yield* send({ type: "delivery", messageId: "m", state: "Delivered" }, engine);
+        const delivery = (
+          state: "Sent" | "Delivered" | "ContextAvailable" | "Processed" | "NeedsReply",
+        ) => send({ type: "delivery", messageId: "m", state }, engine);
+        yield* send({
+          type: "project",
+          value: { ...project, state: "Active", pauseMode: "safe-stop" },
+        });
+        yield* expectConflict(delivery("Sent"), "transition");
+        yield* send({ type: "project", value: { ...project, state: "Active" } });
+        yield* delivery("Sent");
+        yield* delivery("Delivered");
+        yield* expectConflict(delivery("Processed"), "transition");
         assert.deepStrictEqual(yield* store.commit(command), first);
         assert.strictEqual((yield* store.commit(create)).version, 1);
         yield* expectConflict(store.commit({ ...command, change: start() }), "key");
@@ -401,11 +426,18 @@ describe("Canvas persistence", () => {
         const rest = yield* store.eventsAfter(projectId, first.sequence);
         assert.deepStrictEqual(
           rest.map((e) => e.sequence),
-          [first.sequence + 1],
+          [first.sequence + 1, first.sequence + 2, first.sequence + 3, first.sequence + 4],
         );
         assert.deepStrictEqual(
           (yield* store.messagesAfter(projectId, 0)).map((m) => m.deliveryState),
           ["Delivered"],
+        );
+        yield* delivery("ContextAvailable");
+        yield* delivery("NeedsReply");
+        yield* delivery("Processed");
+        assert.strictEqual(
+          (yield* store.messagesAfter(projectId, 0))[0]?.deliveryState,
+          "Processed",
         );
       }).pipe(Effect.provide(memory)),
   );
@@ -497,6 +529,69 @@ describe("Canvas persistence", () => {
         assert.strictEqual(state?.tasks[0]?.assigneeId, "a");
         assert.deepStrictEqual(state?.tasks[0]?.evidenceRefs, ["diff"]);
         assert.strictEqual((yield* store.messagesAfter(projectId, 0))[0]?.senderId, "a");
+      }).pipe(Effect.provide(memory)),
+  );
+
+  it.effect(
+    "distinguishes assignment, queue, paused admission, runtime waits and evidence review",
+    () =>
+      Effect.gen(function* () {
+        const { store, send } = yield* setup();
+        const active = { ...project, state: "Active" as const };
+        yield* send({ type: "project", value: { ...active, pauseMode: "drain" } });
+        yield* send({ type: "task", value: { ...task("one", "a"), state: "Assigned" } });
+        yield* send({ type: "task", value: { ...task("one", "a"), state: "Queued" } });
+        yield* send({ type: "agent", value: { ...agent("a"), state: "Queued" } });
+        yield* expectConflict(send(start(), engine), "transition");
+        assert.isNull((yield* store.restore(projectId))?.tasks[0]?.lease);
+        yield* send({ type: "project", value: active });
+        yield* send({ type: "agent", value: { ...agent("a"), state: "Starting" } });
+        yield* send(start(), engine);
+        const owned = { taskId: "one", leaseId: "lease-one" };
+        yield* send({ type: "activity", ...owned, state: "Waiting for Approval" }, engine);
+        yield* expectConflict(
+          send({ type: "agent", value: { ...agent("a"), state: "Archived" } }),
+          "transition",
+        );
+        assert.deepStrictEqual((yield* store.restore(projectId))?.unverifiedAgentIds, ["a"]);
+        yield* send({ type: "activity", ...owned, state: "Running" }, engine);
+        yield* send(
+          {
+            type: "evidence",
+            ...owned,
+            value: {
+              evidenceId: "ok",
+              kind: "test",
+              result: "verified",
+              refId: "test-result",
+              commit: null,
+              environmentId,
+              criteria: ["tested"],
+            },
+          },
+          engine,
+        );
+        yield* send(
+          {
+            type: "settle",
+            ...owned,
+            outcome: "Needs Review",
+            reason: null,
+            outputRefs: ["post"],
+            evidenceRefs: ["ok"],
+          },
+          engine,
+        );
+        yield* expectConflict(
+          send({ type: "approveReview", taskId: "one" }, engine),
+          "unauthorized",
+        );
+        yield* send({ type: "approveReview", taskId: "one" });
+        assert.strictEqual((yield* store.restore(projectId))?.tasks[0]?.state, "Completed");
+        yield* expectConflict(
+          send({ type: "project", value: { ...active, state: "Completed" } }),
+          "transition",
+        );
       }).pipe(Effect.provide(memory)),
   );
 

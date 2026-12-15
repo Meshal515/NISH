@@ -77,7 +77,7 @@ const make = Effect.gen(function* () {
     if (!state) return null;
     return {
       ...state,
-      unverifiedAgentIds: state.agents.filter((a) => a.state === "Running").map((a) => a.agentId),
+      unverifiedAgentIds: state.tasks.flatMap((t) => (t.lease ? [t.lease.ownerId] : [])),
     };
   });
 

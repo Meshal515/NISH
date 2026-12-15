@@ -33,8 +33,7 @@ function finish(
     lease: null,
     softFileLocks: [],
   };
-  const next: AgentRecord["state"] =
-    outcome === "Completed" || outcome === "Cancelled" ? "Ready" : outcome;
+  const next: AgentRecord["state"] = outcome === "Needs Review" ? "Ready" : outcome;
   return {
     ...state,
     tasks: put(state.tasks, settled, "taskId"),
@@ -43,6 +42,12 @@ function finish(
 }
 
 const userProject = [
+  "Planning:Paused",
+  "Starting:Paused",
+  "Recovering:Paused",
+  "Paused:Recovering",
+  "Recovering:Active",
+  "Active:Recovering",
   "Active:Paused",
   "Waiting:Paused",
   "Paused:Active",
@@ -50,6 +55,12 @@ const userProject = [
   "Archived:Paused",
 ];
 const managerProject = [
+  "Created:Planning",
+  "Planning:Starting",
+  "Planning:Active",
+  "Created:Starting",
+  "Starting:Active",
+  "Starting:Waiting",
   "Created:Active",
   "Active:Waiting",
   "Waiting:Active",
@@ -57,6 +68,13 @@ const managerProject = [
   "Waiting:Completed",
 ];
 const managerAgent = [
+  "Ready:Queued",
+  "Queued:Ready",
+  "Queued:Starting",
+  "Starting:Ready",
+  "Starting:Failed",
+  "Completed:Ready",
+  "Cancelled:Ready",
   "Created:Ready",
   "Sleeping:Ready",
   "Ready:Sleeping",
@@ -64,6 +82,25 @@ const managerAgent = [
   "Failed:Ready",
 ];
 const managerTask = [
+  "Draft:Ready",
+  "Draft:Cancelled",
+  "Ready:Assigned",
+  "Assigned:Ready",
+  "Assigned:Queued",
+  "Ready:Queued",
+  "Queued:Ready",
+  "Ready:Waiting for Dependency",
+  "Waiting for Dependency:Ready",
+  "Waiting for Dependency:Cancelled",
+  "Ready:Deferred",
+  "Deferred:Ready",
+  "Deferred:Cancelled",
+  "Assigned:Cancelled",
+  "Queued:Cancelled",
+  "Needs Review:Needs Fix",
+  "Needs Review:Cancelled",
+  "Needs Fix:Ready",
+  "Needs Fix:Cancelled",
   "Created:Ready",
   "Ready:Waiting",
   "Waiting:Ready",
@@ -129,7 +166,8 @@ export const decide = Effect.fn("Canvas.decide")(function* (
     };
   else return yield* illegal;
   const { project, agents, tasks, nodes, edges } = state;
-  if (project.state === "Archived" && change.type !== "project") return yield* illegal;
+  if ((project.state === "Archived" || project.state === "Completed") && change.type !== "project")
+    return yield* illegal;
   let message: CanvasMessage | null = null;
   let type: ProjectEvent["type"] = change.type;
   const affectedIds: string[] = [];
@@ -183,11 +221,18 @@ export const decide = Effect.fn("Canvas.decide")(function* (
         return yield* denied;
       if (
         !user &&
-        (p.coordinatorId !== project.coordinatorId ||
+        (p.pauseMode !== project.pauseMode ||
+          p.coordinatorId !== project.coordinatorId ||
           canonicalJsonDigest([p.policy, p.repositories, p.environment]) !==
             canonicalJsonDigest([project.policy, project.repositories, project.environment]))
       )
         return yield* denied;
+      if (
+        p.state === "Completed" &&
+        tasks.some((t) => t.state !== "Completed" && t.state !== "Cancelled")
+      )
+        return yield* illegal;
+      if (project.state === "Archived" && !user) return yield* denied;
       const transition = project.state + ":" + p.state;
       if (
         project.state !== p.state &&
@@ -222,9 +267,8 @@ export const decide = Effect.fn("Canvas.decide")(function* (
         )
           return yield* denied;
         if (
-          (bindingChanged && old.state === "Running") ||
-          ((bindingChanged || old.state !== a.state) &&
-            tasks.some((t) => t.assigneeId === a.agentId && t.pendingRecovery))
+          (bindingChanged || old.state !== a.state) &&
+          tasks.some((t) => t.assigneeId === a.agentId && (t.lease !== null || t.pendingRecovery))
         )
           return yield* illegal;
         const last = old.sessions.at(-1);
@@ -244,6 +288,9 @@ export const decide = Effect.fn("Canvas.decide")(function* (
               !(
                 user &&
                 ((a.state === "Archived" && old.state !== "Running") ||
+                  ["Ready:Paused", "Queued:Paused", "Starting:Paused", "Paused:Ready"].includes(
+                    transition,
+                  ) ||
                   transition === "Archived:Sleeping" ||
                   transition === "Needs Intervention:Ready")
               )))
@@ -272,12 +319,30 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       affectedIds.push(a.agentId);
       break;
     }
+    case "approveReview": {
+      const task = tasks.find((t) => t.taskId === change.taskId);
+      if (
+        engine ||
+        task?.state !== "Needs Review" ||
+        !task.evidenceRefs.length ||
+        (actor.type === "coordinator" && task.assigneeId === actor.agentId)
+      )
+        return yield* denied;
+      state = {
+        ...state,
+        tasks: put(tasks, { ...task, state: "Completed", reason: null }, "taskId"),
+      };
+      affectedIds.push(task.taskId);
+      break;
+    }
     case "task": {
       const t = change.value;
       const old = tasks.find((row) => row.taskId === t.taskId);
       if (
         engine ||
-        (!old && t.state !== "Created") ||
+        (!old && t.state !== "Created" && t.state !== "Draft") ||
+        (["Assigned", "Queued"].includes(t.state) && !t.assigneeId) ||
+        (old?.state === "Needs Review" && t.state === "Needs Review") ||
         old?.pendingRecovery ||
         old?.state === "Running" ||
         old?.state === "Completed" ||
@@ -295,7 +360,12 @@ export const decide = Effect.fn("Canvas.decide")(function* (
         )
       )
         return yield* illegal;
-      if (["Waiting", "Failed", "Needs Intervention"].includes(t.state) && !t.reason)
+      if (
+        ["Waiting", "Waiting for Dependency", "Deferred", "Failed", "Needs Intervention"].includes(
+          t.state,
+        ) &&
+        !t.reason
+      )
         return yield* illegal;
       const contract = t.contract ??
         old?.contract ?? {
@@ -342,16 +412,34 @@ export const decide = Effect.fn("Canvas.decide")(function* (
     case "removeNode":
     case "removeEdge": {
       if (engine) return yield* denied;
+      const creator = user ? actor.userId : actor.agentId;
+      const created = { ownerId: creator, createdAt: now, permissionRefs: [], archived: false };
       if (change.type === "node") {
+        const prior = nodes.find((n) => n.nodeId === change.value.nodeId);
+        if (prior && (prior.refId !== change.value.refId || prior.type !== change.value.type))
+          return yield* illegal;
+        const history = { ...(prior?.history ?? created), updatedAt: now };
         if (
           change.value.type === "vault_ref" &&
           !state.vaultRefs.some((r) => r.refId === change.value.refId)
         )
           return yield* new CanvasConflict({ reason: "reference" });
-        state = { ...state, nodes: put(nodes, change.value, "nodeId") };
+        state = { ...state, nodes: put(nodes, { ...change.value, history }, "nodeId") };
         affectedIds.push(change.value.nodeId);
       } else if (change.type === "edge") {
-        state = { ...state, edges: put(edges, change.value, "edgeId") };
+        const prior = edges.find((e) => e.edgeId === change.value.edgeId);
+        const history = { ...(prior?.history ?? created), updatedAt: now };
+        if (
+          edges.some(
+            (e) =>
+              e.edgeId !== change.value.edgeId &&
+              e.type === change.value.type &&
+              e.source === change.value.source &&
+              e.target === change.value.target,
+          )
+        )
+          return yield* new CanvasConflict({ reason: "duplicate" });
+        state = { ...state, edges: put(edges, { ...change.value, history }, "edgeId") };
         affectedIds.push(change.value.edgeId);
       } else if (change.type === "removeNode") {
         const id = change.nodeId;
@@ -375,9 +463,11 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       const owner = agents.find((a) => a.agentId === ownerId);
       if (
         !task ||
-        task.state !== "Ready" ||
+        !["Ready", "Queued", "Assigned"].includes(task.state) ||
         task.assigneeId !== ownerId ||
-        owner?.state !== "Ready" ||
+        !owner ||
+        !["Ready", "Queued", "Starting"].includes(owner.state) ||
+        project.pauseMode !== undefined ||
         project.state !== "Active"
       )
         return yield* illegal;
@@ -483,6 +573,7 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       }
       break;
     }
+    case "activity":
     case "evidence":
     case "progress":
     case "settle":
@@ -499,6 +590,12 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       )
         return yield* lost;
       affectedIds.push(id, lease.ownerId);
+      if (change.type === "activity") {
+        const owner = agents.find((a) => a.agentId === lease.ownerId);
+        if (!owner || owner.state === change.state) return yield* illegal;
+        state = { ...state, agents: put(agents, { ...owner, state: change.state }, "agentId") };
+        break;
+      }
       if (change.type === "evidence") {
         const item = change.value;
         if (state.evidence.some((e) => e.evidenceId === item.evidenceId))
@@ -526,13 +623,14 @@ export const decide = Effect.fn("Canvas.decide")(function* (
         );
         if (records.some((e) => !e)) return yield* new CanvasConflict({ reason: "reference" });
         if (
-          change.outcome === "Completed" &&
+          (change.outcome === "Completed" || change.outcome === "Needs Review") &&
           (!records.length ||
             records.some((e) => e?.result !== "verified") ||
             task.acceptanceCriteria.some((c) => !records.some((e) => e?.criteria.includes(c))))
         )
           return yield* illegal;
-        if (change.outcome !== "Completed" && !change.reason) return yield* illegal;
+        if (change.outcome !== "Completed" && change.outcome !== "Needs Review" && !change.reason)
+          return yield* illegal;
         state = finish(
           state,
           {
@@ -548,6 +646,8 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       }
       const counters = { ...task.counters };
       if (change.type === "message") {
+        if (project.pauseMode === "safe-stop" || project.pauseMode === "cancel")
+          return yield* illegal;
         if (existing) return yield* new CanvasConflict({ reason: "duplicate" });
         if (
           change.value.senderId !== lease.ownerId ||
@@ -587,7 +687,27 @@ export const decide = Effect.fn("Canvas.decide")(function* (
     }
     case "delivery": {
       if (!engine || !existing) return yield* denied;
-      const valid = ["Recorded:Delivered", "Recorded:Failed", "Delivered:Read", "Failed:Delivered"];
+      if (
+        change.state === "Sent" &&
+        (project.state !== "Active" ||
+          project.pauseMode === "cancel" ||
+          project.pauseMode === "safe-stop")
+      )
+        return yield* illegal;
+      const valid = [
+        "Recorded:Sent",
+        "Recorded:Failed",
+        "Sent:Delivered",
+        "Sent:Failed",
+        "Delivered:Read",
+        "Delivered:ContextAvailable",
+        "Read:ContextAvailable",
+        "ContextAvailable:Processed",
+        "ContextAvailable:NeedsReply",
+        "NeedsReply:Processed",
+        "Processed:NeedsReply",
+        "Failed:Sent",
+      ];
       if (!valid.includes(existing.deliveryState + ":" + change.state)) return yield* illegal;
       message = { ...existing, version, idempotencyKey, deliveryState: change.state };
       affectedIds.push(message.messageId);

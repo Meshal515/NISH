@@ -38,7 +38,18 @@ export type SharedState = typeof SharedState.Type;
 export const CanvasProject = Schema.Struct({
   projectId,
   title: Id,
-  state: Schema.Literals(["Created", "Active", "Waiting", "Paused", "Completed", "Archived"]),
+  state: Schema.Literals([
+    "Created",
+    "Planning",
+    "Starting",
+    "Active",
+    "Waiting",
+    "Paused",
+    "Recovering",
+    "Completed",
+    "Archived",
+  ]),
+  pauseMode: Schema.optionalKey(Schema.Literals(["block-new", "drain", "safe-stop", "cancel"])),
   repositories: Schema.Array(repository),
   shared: SharedState,
   environment: Schema.Struct({
@@ -71,7 +82,15 @@ export const CanvasViewState = Schema.Struct({
 });
 export type CanvasViewState = typeof CanvasViewState.Type;
 
+const objectHistory = Schema.Struct({
+  ownerId: Id,
+  createdAt: NonNegativeInt,
+  updatedAt: NonNegativeInt,
+  permissionRefs: refs,
+  archived: Schema.Boolean,
+});
 export const CanvasNode = Schema.Struct({
+  history: Schema.optionalKey(objectHistory),
   nodeId: Id,
   type: Schema.Literals(["agent", "task", "note", "image", "file", "report", "vault_ref"]),
   ...position,
@@ -82,6 +101,7 @@ export const CanvasNode = Schema.Struct({
 export type CanvasNode = typeof CanvasNode.Type;
 
 export const CanvasEdge = Schema.Struct({
+  history: Schema.optionalKey(objectHistory),
   edgeId: Id,
   source: Id,
   target: Id,
@@ -131,6 +151,17 @@ const provider = {
   driver: ProviderDriverKind,
   instanceId: ProviderInstanceId,
 };
+const activeAgentStates = [
+  "Running",
+  "Waiting for Tool",
+  "Waiting for Agent",
+  "Waiting for Approval",
+  "Waiting for Resources",
+  "Waiting for Dependency",
+  "Waiting for Quota",
+  "Disconnected",
+  "Recovering",
+] as const;
 const agent = {
   agentId: Id,
   threadId: ThreadId,
@@ -145,7 +176,12 @@ const agent = {
     "Created",
     "Ready",
     "Sleeping",
-    "Running",
+    "Queued",
+    "Starting",
+    "Completed",
+    "Cancelled",
+    "Paused",
+    ...activeAgentStates,
     "Waiting",
     "Failed",
     "Needs Intervention",
@@ -188,6 +224,7 @@ export const SoftFileLock = Schema.Struct({
 export type SoftFileLock = typeof SoftFileLock.Type;
 
 const outcome = Schema.Literals([
+  "Needs Review",
   "Completed",
   "Failed",
   "Waiting",
@@ -297,6 +334,13 @@ const task = {
   state: Schema.Literals([
     "Created",
     "Ready",
+    "Draft",
+    "Assigned",
+    "Queued",
+    "Waiting for Dependency",
+    "Deferred",
+    "Needs Review",
+    "Needs Fix",
     "Running",
     "Waiting",
     "Failed",
@@ -325,6 +369,15 @@ export const TaskRecord = Schema.Struct({
 });
 export type TaskRecord = typeof TaskRecord.Type;
 
+const delivery = [
+  "Sent",
+  "Delivered",
+  "Read",
+  "ContextAvailable",
+  "Processed",
+  "NeedsReply",
+  "Failed",
+] as const;
 const message = {
   messageId: Id,
   taskId: Id,
@@ -332,6 +385,16 @@ const message = {
   recipientId: Id,
   type: Schema.Literals([
     "help",
+    "question",
+    "delegation",
+    "issue",
+    "decision",
+    "mention",
+    "report",
+    "image",
+    "file",
+    "note",
+    "warning",
     "review",
     "handoff",
     "conflict",
@@ -345,7 +408,7 @@ const message = {
 export const CanvasMessage = Schema.Struct({
   ...revision,
   ...message,
-  deliveryState: Schema.Literals(["Recorded", "Delivered", "Read", "Failed"]),
+  deliveryState: Schema.Literals(["Recorded", ...delivery]),
 });
 export type CanvasMessage = typeof CanvasMessage.Type;
 
@@ -373,6 +436,12 @@ const actor = Schema.Union([
 ]);
 const owned = { taskId: Id, leaseId: Id };
 const change = Schema.Union([
+  Schema.Struct({
+    type: Schema.Literal("activity"),
+    ...owned,
+    state: Schema.Literals(activeAgentStates),
+  }),
+  Schema.Struct({ type: Schema.Literal("approveReview"), taskId: Id }),
   Schema.Struct({
     type: Schema.Literal("confirmStopped"),
     taskId: Id,
@@ -419,7 +488,7 @@ const change = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("delivery"),
     messageId: Id,
-    state: Schema.Literals(["Delivered", "Read", "Failed"]),
+    state: Schema.Literals(delivery),
   }),
 ]);
 export const CanvasCommand = Schema.Struct({ ...revision, projectId, actor, change });
