@@ -104,12 +104,31 @@ export function timelineEntryRunId(entry: TimelineEntry): RunId | null {
   return entry.kind === "work" ? (entry.entry.runId ?? null) : null;
 }
 
-function workEntryIsActiveTurnActivity(entry: WorkLogEntry): boolean {
-  return (
-    entry.toolLifecycleStatus === "inProgress" ||
-    (entry.toolLifecycleStatus === undefined &&
-      (entry.sourceActivityKind === "task.progress" || workLogEntryIsToolLike(entry)))
-  );
+/**
+ * Timeline groups are already scoped to one attempt. Replayed snapshots of the same call
+ * must not revive a settled operation or increase the count. Keep the full log for expansion.
+ */
+export function currentToolActivity(entries: ReadonlyArray<WorkLogEntry>) {
+  const settled = new Set<string>();
+  const live = new Map<string, WorkLogEntry>();
+  for (const item of entries) {
+    const key = item.toolCallId ?? item.id;
+    if (item.toolLifecycleStatus && item.toolLifecycleStatus !== "inProgress") {
+      settled.add(key);
+      live.delete(key);
+    } else if (!settled.has(key) &&
+      (item.toolLifecycleStatus === "inProgress" || item.sourceActivityKind === "task.progress")) {
+      live.set(key, item);
+    }
+  }
+  let latest: WorkLogEntry | undefined;
+  let running = 0;
+  for (const item of live.values()) {
+    if (!latest || item.createdAt >= latest.createdAt) latest = item;
+    if (item.toolLifecycleStatus === "inProgress" && item.itemType !== "reasoning" &&
+        (!item.projectedItem || item.projectedItem.item.status === "running")) running++;
+  }
+  return { latest, running };
 }
 
 // Undefined leaves the label to the row, which knows the workspace root to shorten paths with.
@@ -258,7 +277,10 @@ export function liveWorkEntryLabel(
   resolve: MessageResolver = m,
   windowsHost = false,
 ) {
-  const status = liveActivityToolStatus(entry.toolLifecycleStatus, active);
+  // The row lives until the next response. A finished command must still use past tense.
+  const status = liveActivityToolStatus(
+    entry.toolLifecycleStatus, active && entry.toolLifecycleStatus === undefined,
+  );
   if (entry.itemType === "reasoning") {
     return (
       entry.detail?.trim().replace(/\s+/g, " ") ||
@@ -276,6 +298,11 @@ export function liveWorkEntryLabel(
     const program = commandProgramName(command, windowsHost);
     if (program == null) {
       return genericCommandStatusLabel(status, resolve);
+    }
+    if (isArabic) {
+      const action = status === "inProgress" ? "جارٍ تشغيل" : status === "failed" ? "فشل تشغيل"
+        : status === "declined" ? "رُفض تشغيل" : status === "stopped" ? "توقّف" : "اكتمل تشغيل";
+      return `${action} \u2066${program}\u2069`;
     }
     return resolve(
       status === "inProgress"
@@ -605,6 +632,7 @@ type MessagesTimelineRowContent =
       groupId: string;
       expanded: boolean;
       active: boolean;
+      runningTools?: number;
       thought?: WorkLogEntry;
     }
   | {
@@ -2146,9 +2174,8 @@ export function deriveMessagesTimelineRows(
   );
   const activeWorkAnchor = activeToolEntries[0];
   const latestVisibleToolEntry = visibleActiveToolEntries.at(-1);
-  const latestRunningToolEntry = visibleActiveToolEntries.findLast((entry) =>
-    workEntryIsActiveTurnActivity(entry.entry),
-  );
+  const groupedTools = visibleActiveToolEntries.map((entry) => entry.entry);
+  const { latest: latestRunningToolEntry, running } = currentToolActivity(groupedTools);
   const latestToolKeepsActivityLive =
     latestRunningToolEntry !== undefined ||
     (latestVisibleToolEntry !== undefined &&
@@ -2174,8 +2201,9 @@ export function deriveMessagesTimelineRows(
               ? LIVE_ACTIVITY_ROW_ID
               : `work-live:${activeWorkAnchor.id}`,
             createdAt: activeWorkAnchor.createdAt,
-            entry: (latestRunningToolEntry ?? latestVisibleToolEntry).entry,
-            groupedEntries: visibleActiveToolEntries.map((entry) => entry.entry),
+            entry: latestRunningToolEntry ?? latestVisibleToolEntry.entry,
+            runningTools: running,
+            groupedEntries: groupedTools,
             groupId,
             expanded: input.expandedWorkGroupIds?.has(groupId) ?? false,
             active: latestToolKeepsActivityLive,
@@ -2514,16 +2542,18 @@ export function deriveMessagesTimelineRows(
         ),
       );
       if (visibleGroupedEntries.length > 0) {
-        const activeInProgressToolEntries = visibleGroupedEntries.filter(workEntryIsInActiveRun);
-        if (activeInProgressToolEntries.length > 0) {
+        const activity = visibleGroupedEntries.some(workEntryIsInActiveRun)
+          ? currentToolActivity(visibleGroupedEntries)
+          : null;
+        if (activity?.latest && workEntryIsInActiveRun(activity.latest)) {
           const groupId = workGroupId(timelineEntry.id);
           const expanded = input.expandedWorkGroupIds?.has(groupId) ?? false;
-          const latestActiveToolEntry = activeInProgressToolEntries.at(-1)!;
           nextRows.push({
             kind: "work-live",
             id: `work-live:${timelineEntry.id}`,
             createdAt: timelineEntry.createdAt,
-            entry: latestActiveToolEntry,
+            entry: activity.latest,
+            runningTools: activity.running,
             groupedEntries: visibleGroupedEntries,
             groupId,
             expanded,

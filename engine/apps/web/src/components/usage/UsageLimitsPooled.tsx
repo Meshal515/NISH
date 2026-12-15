@@ -1,3 +1,5 @@
+import { isArabic } from "../nish/text";
+import { NishIcon } from "../nish/icons";
 import {
   CHATGPT_USAGE_URL,
   collectHttpQuotaSources,
@@ -825,9 +827,14 @@ export function UsageLimitsPooled({
       notices.length === 0 &&
       externalLinks.length === 0 &&
       quotaSources.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          <T>No provider on the selected environments reports subscription limits.</T>
-        </p>
+        <section role="status" className="mx-auto flex max-w-sm flex-col items-center px-3 py-12 text-center">
+          <NishIcon name="usage" className="mb-4 size-9 text-muted-foreground" />
+          <h2 className="text-base font-medium">{isArabic ? "حدود الاشتراك غير متاحة" : "No limits reported"}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {isArabic ? "لم يرسل المزوّدون المحدّدون بيانات الحصص. اختر مزوّدًا آخر أو حدّث البيانات لاحقًا."
+              : "The selected providers haven’t reported subscription limits. Choose another provider or refresh later."}
+          </p>
+        </section>
       ) : null}
       <SegmentPopoverContext value={segmentPopover}>
         {pools.map((pool) => (

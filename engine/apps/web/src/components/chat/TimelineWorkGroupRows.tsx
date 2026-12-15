@@ -686,7 +686,9 @@ export function LiveWorkEntryTimelineRow({
     ctx.activeThreadEnvironmentId,
     ctx.threadRef !== null,
   );
-  const label = liveWorkEntryLabel(row.entry, ctx.workspaceRoot, row.active, m, ctx.windowsHost);
+  const executing = row.active &&
+    (row.entry.toolLifecycleStatus === "inProgress" || row.entry.sourceActivityKind === "task.progress");
+  const label = liveWorkEntryLabel(row.entry, ctx.workspaceRoot, executing, m, ctx.windowsHost);
   const threadLabel = threadReadLabel(label, row.entry, threadTarget, m);
 
   const item = row.entry.projectedItem?.item;
@@ -705,7 +707,7 @@ export function LiveWorkEntryTimelineRow({
     <button
       type="button"
       className={cn(
-        "group/live-work flex w-full max-w-full cursor-pointer rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
+        "group/live-work flex w-full max-w-full cursor-pointer rounded-md text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
         thoughtLine ? "flex-col items-start" : "min-h-6 items-center",
       )}
       aria-label={
@@ -742,10 +744,11 @@ export function LiveWorkEntryTimelineRow({
           wrapLabel
         />
       ) : null}
+      <div className="flex w-full min-w-0 items-center gap-2" data-nish-live={executing || undefined}>
       <LiveActivityRow
         label={
           thoughtIsStatus ? (
-            row.active ? (
+            executing ? (
               gt`Thinking`
             ) : (
               gt`Thought`
@@ -757,7 +760,7 @@ export function LiveWorkEntryTimelineRow({
               cwd={ctx.markdownCwd}
               parseRawHtml={false}
               extensions={
-                row.active
+                executing
                   ? thoughtPreviewMarkdown(gt`Thinking`)
                   : thoughtPreviewMarkdown(gt`Thought`)
               }
@@ -771,8 +774,14 @@ export function LiveWorkEntryTimelineRow({
         iconName={workEntryIconName(row.entry)}
         toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon}
         failed={failed}
-        active={row.active}
+        active={executing}
       />
+      {(row.runningTools ?? 0) > 1 && (
+        <span className="shrink-0 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
+          {isArabic ? `${row.runningTools} قيد التنفيذ` : `${row.runningTools} running`}
+        </span>
+      )}
+      </div>
     </button>
   );
 }

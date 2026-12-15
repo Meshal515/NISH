@@ -1,3 +1,4 @@
+import { useId, useState } from "react";
 import type { DraftId } from "../../composerDraftStore";
 import { useComposerDraftStore } from "../../composerDraftStore";
 import { NishIcon } from "./icons";
@@ -29,16 +30,20 @@ const IDEAS = isArabic
 
 /** Optional starting points under the mark: a tap writes the request, the person sends it. */
 export function NishHomeCards(props: { readonly draftId: DraftId | null }) {
+  const [open, setOpen] = useState(false);
+  const listId = useId();
   const setPrompt = useComposerDraftStore((store) => store.setPrompt);
   const draftId = props.draftId;
   if (!draftId) return null;
   return (
-    <details data-nish-ideas="" className="pointer-events-auto mt-3 w-full max-w-sm sm:hidden">
-      <summary className="mx-auto flex min-h-11 w-fit cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm text-muted-foreground">
+    <div data-nish-ideas="" data-open={open || undefined} className="pointer-events-auto mt-3 w-full max-w-sm sm:hidden">
+      <button type="button" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)} className="mx-auto flex min-h-11 w-fit cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm text-muted-foreground">
         {isArabic ? "أفكار للبدء" : "Starting points"}
-        <NishIcon name="fwd" className="size-3 rotate-90" />
-      </summary>
+        <NishIcon name="chev" className="size-3.5" />
+      </button>
     <div
+      id={listId}
+      hidden={!open}
       data-nish-cards
       dir={nishDir}
       className="pointer-events-auto grid w-full grid-cols-2 gap-1 px-2 sm:hidden"
@@ -47,10 +52,10 @@ export function NishHomeCards(props: { readonly draftId: DraftId | null }) {
         <button
           key={title}
           type="button"
-          onClick={(event) => {
+          onClick={() => {
             const current = useComposerDraftStore.getState().getComposerDraft(draftId)?.prompt ?? "";
             setPrompt(draftId, current ? current + "\n" + prompt! : prompt!);
-            event.currentTarget.closest("details")?.removeAttribute("open");
+            setOpen(false);
           }}
           className="flex flex-col items-start rounded-xl bg-[var(--nish-surface)] p-2.5 text-start outline-none transition-[scale] duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-foreground/30 motion-reduce:transition-none"
         >
@@ -60,6 +65,6 @@ export function NishHomeCards(props: { readonly draftId: DraftId | null }) {
         </button>
       ))}
     </div>
-    </details>
+    </div>
   );
 }

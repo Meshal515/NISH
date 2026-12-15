@@ -75,19 +75,6 @@ export const NishHead = ({ children }: { children: ReactNode }) => (
   <h2 className="mt-5 mb-1 text-xs text-muted-foreground">{children}</h2>
 );
 
-export function NishComingSoon(props: { icon: NishIconName; name: string; line: string }) {
-  return (
-    <NishPage>
-      <div className="flex min-h-[60dvh] flex-col items-center justify-center text-center">
-        <NishIcon name={props.icon} className="size-24 [&>path]:[stroke-width:1]" />
-        <h1 className="mt-6 text-[28px] font-semibold">{props.name}</h1>
-        <p className="mt-2 text-base text-muted-foreground">{t.comingSoon}</p>
-        <p className="mt-2 text-[13px] text-[var(--nish-faint)]">{props.line}</p>
-      </div>
-    </NishPage>
-  );
-}
-
 /** One thing and its state on one line; whatever takes more than a line waits under the arrow. */
 export function NishFold(props: {
   icon: ReactNode;

@@ -27,13 +27,17 @@ export function NishProjectsPage() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const wanted = query.trim().toLowerCase();
-  const found = projects.filter((project) => project.displayName.toLowerCase().includes(wanted));
+  const found = projects.filter((project) =>
+    project.displayName.toLowerCase().includes(wanted) ||
+    project.memberProjects.some((member) => member.workspaceRoot.toLowerCase().includes(wanted)),
+  );
 
   const row = (project: (typeof projects)[number]) => {
     const chats = threadsOf(project, threads);
     const busy = chats.filter(isRunning).length;
+    const waiting = chats.some(needsYou);
     const newest = chats[0];
-    const sub = [busy > 0 ? t.agentsWorking(busy) : t.chatCount(chats.length), newest ? ago(newest) : ""]
+    const sub = [waiting ? t.needsYou : busy > 0 ? t.agentsWorking(busy) : t.chatCount(chats.length), newest ? ago(newest) : ""]
       .filter(Boolean)
       .join(" · ");
     return (
@@ -43,14 +47,16 @@ export function NishProjectsPage() {
           onClick={() => void navigate({ to: "/nish/project", search: { key: project.projectKey } })}
           className={`flex min-h-[54px] min-w-0 flex-1 items-center gap-3.5 rounded-xl py-1.5 text-start ${press}`}
         >
-          <NishIcon name="folder" className="size-5 shrink-0" />
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--nish-surface)]">
+            <NishIcon name={project.pinned ? "pin" : "folder"} className="size-5" />
+          </span>
           <span className="min-w-0 flex-1">
-            <span dir="auto" className="block truncate text-[15px]">
-              {project.displayName}
+            <span className="block truncate text-[15px]">
+              <bdi>{project.displayName}</bdi>
             </span>
             <span className="block truncate text-xs text-muted-foreground">{sub}</span>
           </span>
-          {busy > 0 ? <span className="size-[7px] shrink-0 rounded-full bg-[#8fb89a]" /> : null}
+          {waiting ? <span className="size-[7px] shrink-0 rounded-full bg-[#d9a45b]" /> : busy > 0 ? <span className="size-[7px] shrink-0 rounded-full bg-[#8fb89a]" /> : null}
         </button>
         <button
           type="button"
@@ -86,16 +92,26 @@ export function NishProjectsPage() {
           </button>
         }
       />
-      <label className="flex h-11 items-center gap-3 rounded-[14px] bg-[var(--nish-surface)] px-3 text-muted-foreground focus-within:ring-1 focus-within:ring-foreground/30">
+      <div role="search" className="flex h-11 items-center gap-3 rounded-[14px] bg-[var(--nish-surface)] px-3 text-muted-foreground focus-within:ring-1 focus-within:ring-foreground/30">
         <NishIcon name="search" className="size-[19px] shrink-0" />
         <input
-          dir="auto"
+          aria-label={t.searchProjects}
+          dir={query ? "auto" : undefined}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t.searchProjects}
           className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
         />
-      </label>
+        {query && <button type="button" aria-label={isArabic ? "مسح البحث" : "Clear search"}
+          onClick={() => setQuery("")} className="-me-3 grid size-11 place-items-center">
+          <NishIcon name="close" className="size-4" />
+        </button>}
+      </div>
+      {wanted && projects.length > 0 && found.length === 0 && (
+        <p role="status" className="py-12 text-center text-sm text-muted-foreground">
+          {isArabic ? "ما لقينا مشروعًا بهذا الاسم أو المسار." : "No project matches that name or path."}
+        </p>
+      )}
       {projects.length === 0 ? (
         <div className="flex flex-col items-center gap-4 py-20 text-center">
           <NishIcon name="folder" className="size-12 text-[var(--nish-faint)]" />
@@ -203,16 +219,17 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
       {chats.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted-foreground">{t.noChats}</p>
       ) : null}
-      {chats.map((thread) => (
+      {chats.map((thread, index) => (
+        <div key={threadKey(thread)}>
+        {!needsYou(thread) && (index === 0 || needsYou(chats[index - 1]!)) && <NishHead>{t.chats}</NishHead>}
         <button
-          key={threadKey(thread)}
           type="button"
           onClick={() => openThread(thread)}
           className={`flex min-h-[54px] w-full items-center gap-3 rounded-xl py-1.5 text-start ${press}`}
         >
           <span className="min-w-0 flex-1">
-            <span dir="auto" className="block truncate text-[15px]">
-              {thread.title}
+            <span className="block truncate text-[15px]">
+              <bdi>{thread.title}</bdi>
             </span>
             <span className="block truncate text-xs text-muted-foreground">
               {threadStatus(thread)}
@@ -221,6 +238,7 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
           {isRunning(thread) ? <span className="size-[7px] rounded-full bg-[#8fb89a]" /> : null}
           <span className="shrink-0 text-xs text-[var(--nish-faint)]">{ago(thread)}</span>
         </button>
+        </div>
       ))}
     </NishPage>
   );

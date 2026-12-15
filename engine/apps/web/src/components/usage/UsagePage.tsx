@@ -1,3 +1,6 @@
+import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { isArabic, nishDir } from "../nish/text";
+import { shellText } from "../nish/textShell";
 import { Disclosure } from "../nish/Surfaces";
 import { nishCopy } from "../nish/copy";
 import { ChatGptUsageButton } from "../settings/ChatGptUsageButton";
@@ -186,6 +189,7 @@ function UsageModelDialogHost({
 }
 
 export function UsagePage() {
+  const phone = useMediaQuery("(width < 48rem)");
   const [preferences, setPreferences] = useState(readUsagePagePreferences);
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const hour12 = usePrimarySettings((settings) => resolveHour12(settings.timestampFormat));
@@ -392,17 +396,8 @@ export function UsagePage() {
       : gt`${{ start: formatDayShort(shownWindow.sinceDay, locale) }} to ${{ end: formatDayShort(shownWindow.untilDay, locale) }}`;
   const windowOptionLabel = WINDOW_OPTIONS.find((option) => option.days === windowDays)?.label;
   const metricOptionLabel = METRIC_OPTIONS.find((option) => option.value === metric)?.label;
-  const topbarContent = (
-    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 py-2 @4xl/usage-header:flex">
-      <WorkspaceBreadcrumb ariaLabel={gt`Usage breadcrumb`} className="min-w-0">
-        <WorkspaceBreadcrumbItem>
-          <h1>
-            <T>Usage</T>
-          </h1>
-        </WorkspaceBreadcrumbItem>
-        <WorkspaceBreadcrumbSeparator />
-        <WorkspaceBreadcrumbItem className="min-w-10 shrink">
-          <UsageEnvironmentFilter
+  const environmentFilter = (
+    <UsageEnvironmentFilter
             environments={environments}
             selectedEnvironments={selectedEnvironments}
             selectedEnvironmentIds={selectedEnvironmentIds}
@@ -414,13 +409,33 @@ export function UsagePage() {
             contractMismatches={merged.contractMismatches}
             onOpenModelPrices={() => setPriceDialog({})}
           />
-        </WorkspaceBreadcrumbItem>
-        <WorkspaceBreadcrumbSeparator />
-        <WorkspaceBreadcrumbItem current className="min-w-10">
-          <UsageProviderFilter
+  );
+  const providerFilter = (
+    <UsageProviderFilter
             hiddenProviders={hiddenProviders}
             onChange={(next) => updatePreferences({ hiddenProviders: next })}
           />
+  );
+  const phoneMetrics = [
+    { value: "limits", label: isArabic ? "الحدود" : "Limits" },
+    { value: "tokens", label: isArabic ? "التوكنز" : "Tokens" },
+    { value: "cost", label: isArabic ? "التكلفة التقديرية" : "Est. cost" },
+  ] as const;
+  const topbarContent = (
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 py-2 @4xl/usage-header:flex">
+      <WorkspaceBreadcrumb ariaLabel={gt`Usage breadcrumb`} className="min-w-0">
+        <WorkspaceBreadcrumbItem>
+          <h1>
+            <T>Usage</T>
+          </h1>
+        </WorkspaceBreadcrumbItem>
+        <WorkspaceBreadcrumbSeparator />
+        <WorkspaceBreadcrumbItem className="min-w-10 shrink">
+          {environmentFilter}
+        </WorkspaceBreadcrumbItem>
+        <WorkspaceBreadcrumbSeparator />
+        <WorkspaceBreadcrumbItem current className="min-w-10">
+          {providerFilter}
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
       {!showingLimits ? (
@@ -537,10 +552,48 @@ export function UsagePage() {
   return (
     <AppRouteModal label={gt`Usage`} actionsRef={modalActionsRef}>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {phone ? (
+          <header data-nish-usage="" dir={nishDir} className="shrink-0 border-b border-[var(--nish-line)] px-4 pt-2 pb-2">
+            <div className="mb-2 flex min-h-11 items-center gap-2">
+              <h1 className="min-w-0 flex-1 text-xl font-semibold">{shellText.usage}</h1>
+              <Button variant="ghost" size="icon" onClick={refreshWindow}
+                aria-label={showingLimits ? gt`Refresh limits` : gt`Refresh usage`}
+                aria-busy={isRefreshing} disabled={isRefreshing || (!showingLimits && !canReadDiagnostics)}>
+                <RefreshIcon size="sm" refreshing={isRefreshing} />
+              </Button>
+              <AppRouteModalClose />
+            </div>
+            <div role="group" aria-label={gt`Usage metric`} className="flex gap-1 rounded-2xl bg-[var(--nish-surface)] p-1">
+              {phoneMetrics.map((option) => (
+                <button type="button" key={option.value} aria-pressed={option.value === metric}
+                  onClick={() => selectMetric(option.value)}
+                  className="min-h-10 min-w-0 grow rounded-xl px-1 text-[13px] font-medium text-muted-foreground transition-colors aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm motion-reduce:transition-none">
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            <div className="mt-1 grid grid-cols-2 items-center gap-3 text-[13px]">
+              {environmentFilter}
+              {providerFilter}
+            </div>
+            {!showingLimits && (
+              <div role="group" aria-label={gt`Usage period`} className="grid grid-cols-4 gap-1">
+                {WINDOW_OPTIONS.map((option) => (
+                  <button key={option.days} type="button" aria-pressed={option.days === windowDays}
+                    onClick={() => selectWindow(option.days)}
+                    className="min-h-10 rounded-full text-xs text-muted-foreground aria-pressed:bg-[var(--nish-raised)] aria-pressed:text-foreground">
+                    {isArabic ? (option.days === 1 ? "آخر ٢٤ ساعة" : option.days === 7 ? "٧ أيام" : option.days === 30 ? "٣٠ يومًا" : "٩٠ يومًا") : m(option.label)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </header>
+        ) : (
         <header className="@container/usage-header flex min-h-12 shrink-0 items-center gap-1 border-b ps-5 pe-2">
           {topbarContent}
           <AppRouteModalClose />
         </header>
+        )}
 
         <ScrollArea className="min-h-0 flex-1" observeContent>
           <WorkspacePageContainer width="wide">

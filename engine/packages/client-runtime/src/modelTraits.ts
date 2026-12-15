@@ -107,6 +107,29 @@ export function getTraitSelectChange(
   };
 }
 
+/** Providers may call the Fast tier "priority". Never match an unrelated substring. */
+export function serviceTierSpeed(choice: { id: string; label: string } | undefined) {
+  if (!choice) return null;
+  const id = choice.id.trim().toLowerCase();
+  const label = choice.label.trim().toLowerCase();
+  if (id === "ultrafast" || label === "ultrafast") return "Ultrafast";
+  if (id === "fast" || id === "priority" || label === "fast") return "Fast";
+  return null;
+}
+
+export function selectedTierSpeed(
+  descriptor: Extract<ProviderOptionDescriptor, { type: "select" }>,
+  value: string | null,
+) {
+  const choices = selectableProviderOptionChoices(descriptor);
+  const choice = choices.find((item) => item.id === value);
+  if (choice) return serviceTierSpeed(choice);
+  // Older Codex sessions can report the other spelling of a catalogued tier.
+  if ((value === "priority" || value === "fast") &&
+      choices.some((item) => serviceTierSpeed(item) === "Fast")) return "Fast";
+  return null;
+}
+
 export function buildTraitsTriggerDisplay(
   input: {
     descriptors: ReadonlyArray<ProviderOptionDescriptor>;
@@ -129,7 +152,9 @@ export function buildTraitsTriggerDisplay(
   const labels: Array<string> = [];
   for (const descriptor of input.descriptors) {
     if (descriptor.id === "fastMode" && descriptor.type === "boolean") {
-      speedLabel = descriptor.currentValue === true ? "Fast" : null;
+      speedLabel = getProviderOptionCurrentValue(
+        descriptor, input.modelSelection, input.reportedModelSelection,
+      ) === true ? "Fast" : null;
       fastModeFallbackLabel = speedLabel ?? resolve(msg({ context: "model speed tier" })`Normal`);
       continue;
     }
@@ -141,20 +166,12 @@ export function buildTraitsTriggerDisplay(
       continue;
     }
     if (descriptor.id === "serviceTier" && descriptor.type === "select") {
-      const currentValue = getProviderOptionCurrentValue(descriptor);
-      const fastTier = descriptor.options.find(({ label }) => label === "Fast");
-      const ultrafastTier = descriptor.options.find(({ label }) => label === "Ultrafast");
-      if (
-        ((fastTier || ultrafastTier) && currentValue === "default") ||
-        (fastTier && currentValue === fastTier.id) ||
-        (ultrafastTier && currentValue === ultrafastTier.id)
-      ) {
-        speedLabel =
-          ultrafastTier && currentValue === ultrafastTier.id
-            ? "Ultrafast"
-            : fastTier && currentValue === fastTier.id
-              ? "Fast"
-              : null;
+      const currentValue = getDescriptorStringValue(
+        descriptor, input.modelSelection, input.reportedModelSelection,
+      );
+      const speed = selectedTierSpeed(descriptor, currentValue);
+      if (speed || (currentValue === "default" && descriptor.options.some(serviceTierSpeed))) {
+        speedLabel = speed ?? speedLabel;
         fastModeFallbackLabel =
           descriptor.options.find(({ id }) => id === currentValue)?.label ??
           resolve(msg({ context: "model speed tier" })`Normal`);

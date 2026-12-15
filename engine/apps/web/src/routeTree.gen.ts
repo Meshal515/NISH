@@ -53,6 +53,11 @@ import { Route as ChatSettingsArchivedRouteImport } from './routes/_chat.setting
 import { Route as ChatSettingsAppearanceRouteImport } from './routes/_chat.settings.appearance'
 import { Route as ChatSettingsAccessRouteImport } from './routes/_chat.settings.access'
 import { Route as ChatSettingsAboutRouteImport } from './routes/_chat.settings.about'
+import { Route as ChatNishVaultRouteImport } from './routes/_chat.nish.vault'
+import { Route as ChatNishProjectsRouteImport } from './routes/_chat.nish.projects'
+import { Route as ChatNishProjectRouteImport } from './routes/_chat.nish.project'
+import { Route as ChatNishCanvasRouteImport } from './routes/_chat.nish.canvas'
+import { Route as ChatNishAccountRouteImport } from './routes/_chat.nish.account'
 import { Route as ChatDraftDraftIdRouteImport } from './routes/_chat.draft.$draftId'
 import { Route as ChatEnvironmentIdThreadIdRouteImport } from './routes/_chat.$environmentId.$threadId'
 import { Route as ChatLinkedViaEnvironmentIdLinkedEnvironmentIdLinkedThreadIdRouteImport } from './routes/_chat.linked.$viaEnvironmentId.$linkedEnvironmentId.$linkedThreadId'
@@ -281,6 +286,31 @@ const ChatSettingsAboutRoute = ChatSettingsAboutRouteImport.update({
   path: '/about',
   getParentRoute: () => ChatSettingsRoute,
 } as any)
+const ChatNishVaultRoute = ChatNishVaultRouteImport.update({
+  id: '/nish/vault',
+  path: '/nish/vault',
+  getParentRoute: () => ChatRoute,
+} as any)
+const ChatNishProjectsRoute = ChatNishProjectsRouteImport.update({
+  id: '/nish/projects',
+  path: '/nish/projects',
+  getParentRoute: () => ChatRoute,
+} as any)
+const ChatNishProjectRoute = ChatNishProjectRouteImport.update({
+  id: '/nish/project',
+  path: '/nish/project',
+  getParentRoute: () => ChatRoute,
+} as any)
+const ChatNishCanvasRoute = ChatNishCanvasRouteImport.update({
+  id: '/nish/canvas',
+  path: '/nish/canvas',
+  getParentRoute: () => ChatRoute,
+} as any)
+const ChatNishAccountRoute = ChatNishAccountRouteImport.update({
+  id: '/nish/account',
+  path: '/nish/account',
+  getParentRoute: () => ChatRoute,
+} as any)
 const ChatDraftDraftIdRoute = ChatDraftDraftIdRouteImport.update({
   id: '/draft/$draftId',
   path: '/draft/$draftId',
@@ -318,6 +348,11 @@ export interface FileRoutesByFullPath {
   '/projects/$projectKey': typeof ProjectsProjectKeyRoute
   '/$environmentId/$threadId': typeof ChatEnvironmentIdThreadIdRoute
   '/draft/$draftId': typeof ChatDraftDraftIdRoute
+  '/nish/account': typeof ChatNishAccountRoute
+  '/nish/canvas': typeof ChatNishCanvasRoute
+  '/nish/project': typeof ChatNishProjectRoute
+  '/nish/projects': typeof ChatNishProjectsRoute
+  '/nish/vault': typeof ChatNishVaultRoute
   '/settings/about': typeof ChatSettingsAboutRoute
   '/settings/access': typeof ChatSettingsAccessRoute
   '/settings/appearance': typeof ChatSettingsAppearanceRoute
@@ -366,6 +401,11 @@ export interface FileRoutesByTo {
   '/': typeof ChatIndexRoute
   '/$environmentId/$threadId': typeof ChatEnvironmentIdThreadIdRoute
   '/draft/$draftId': typeof ChatDraftDraftIdRoute
+  '/nish/account': typeof ChatNishAccountRoute
+  '/nish/canvas': typeof ChatNishCanvasRoute
+  '/nish/project': typeof ChatNishProjectRoute
+  '/nish/projects': typeof ChatNishProjectsRoute
+  '/nish/vault': typeof ChatNishVaultRoute
   '/settings/about': typeof ChatSettingsAboutRoute
   '/settings/access': typeof ChatSettingsAccessRoute
   '/settings/appearance': typeof ChatSettingsAppearanceRoute
@@ -416,6 +456,11 @@ export interface FileRoutesById {
   '/_chat/': typeof ChatIndexRoute
   '/_chat/$environmentId/$threadId': typeof ChatEnvironmentIdThreadIdRoute
   '/_chat/draft/$draftId': typeof ChatDraftDraftIdRoute
+  '/_chat/nish/account': typeof ChatNishAccountRoute
+  '/_chat/nish/canvas': typeof ChatNishCanvasRoute
+  '/_chat/nish/project': typeof ChatNishProjectRoute
+  '/_chat/nish/projects': typeof ChatNishProjectsRoute
+  '/_chat/nish/vault': typeof ChatNishVaultRoute
   '/_chat/settings/about': typeof ChatSettingsAboutRoute
   '/_chat/settings/access': typeof ChatSettingsAccessRoute
   '/_chat/settings/appearance': typeof ChatSettingsAppearanceRoute
@@ -466,6 +511,11 @@ export interface FileRouteTypes {
     | '/projects/$projectKey'
     | '/$environmentId/$threadId'
     | '/draft/$draftId'
+    | '/nish/account'
+    | '/nish/canvas'
+    | '/nish/project'
+    | '/nish/projects'
+    | '/nish/vault'
     | '/settings/about'
     | '/settings/access'
     | '/settings/appearance'
@@ -514,6 +564,11 @@ export interface FileRouteTypes {
     | '/'
     | '/$environmentId/$threadId'
     | '/draft/$draftId'
+    | '/nish/account'
+    | '/nish/canvas'
+    | '/nish/project'
+    | '/nish/projects'
+    | '/nish/vault'
     | '/settings/about'
     | '/settings/access'
     | '/settings/appearance'
@@ -563,6 +618,11 @@ export interface FileRouteTypes {
     | '/_chat/'
     | '/_chat/$environmentId/$threadId'
     | '/_chat/draft/$draftId'
+    | '/_chat/nish/account'
+    | '/_chat/nish/canvas'
+    | '/_chat/nish/project'
+    | '/_chat/nish/projects'
+    | '/_chat/nish/vault'
     | '/_chat/settings/about'
     | '/_chat/settings/access'
     | '/_chat/settings/appearance'
@@ -917,6 +977,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChatSettingsAboutRouteImport
       parentRoute: typeof ChatSettingsRoute
     }
+    '/_chat/nish/vault': {
+      id: '/_chat/nish/vault'
+      path: '/nish/vault'
+      fullPath: '/nish/vault'
+      preLoaderRoute: typeof ChatNishVaultRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/nish/projects': {
+      id: '/_chat/nish/projects'
+      path: '/nish/projects'
+      fullPath: '/nish/projects'
+      preLoaderRoute: typeof ChatNishProjectsRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/nish/project': {
+      id: '/_chat/nish/project'
+      path: '/nish/project'
+      fullPath: '/nish/project'
+      preLoaderRoute: typeof ChatNishProjectRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/nish/canvas': {
+      id: '/_chat/nish/canvas'
+      path: '/nish/canvas'
+      fullPath: '/nish/canvas'
+      preLoaderRoute: typeof ChatNishCanvasRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/nish/account': {
+      id: '/_chat/nish/account'
+      path: '/nish/account'
+      fullPath: '/nish/account'
+      preLoaderRoute: typeof ChatNishAccountRouteImport
+      parentRoute: typeof ChatRoute
+    }
     '/_chat/draft/$draftId': {
       id: '/_chat/draft/$draftId'
       path: '/draft/$draftId'
@@ -1017,6 +1112,11 @@ interface ChatRouteChildren {
   ChatIndexRoute: typeof ChatIndexRoute
   ChatEnvironmentIdThreadIdRoute: typeof ChatEnvironmentIdThreadIdRoute
   ChatDraftDraftIdRoute: typeof ChatDraftDraftIdRoute
+  ChatNishAccountRoute: typeof ChatNishAccountRoute
+  ChatNishCanvasRoute: typeof ChatNishCanvasRoute
+  ChatNishProjectRoute: typeof ChatNishProjectRoute
+  ChatNishProjectsRoute: typeof ChatNishProjectsRoute
+  ChatNishVaultRoute: typeof ChatNishVaultRoute
   ChatLinkedViaEnvironmentIdLinkedEnvironmentIdLinkedThreadIdRoute: typeof ChatLinkedViaEnvironmentIdLinkedEnvironmentIdLinkedThreadIdRoute
 }
 
@@ -1030,6 +1130,11 @@ const ChatRouteChildren: ChatRouteChildren = {
   ChatIndexRoute: ChatIndexRoute,
   ChatEnvironmentIdThreadIdRoute: ChatEnvironmentIdThreadIdRoute,
   ChatDraftDraftIdRoute: ChatDraftDraftIdRoute,
+  ChatNishAccountRoute: ChatNishAccountRoute,
+  ChatNishCanvasRoute: ChatNishCanvasRoute,
+  ChatNishProjectRoute: ChatNishProjectRoute,
+  ChatNishProjectsRoute: ChatNishProjectsRoute,
+  ChatNishVaultRoute: ChatNishVaultRoute,
   ChatLinkedViaEnvironmentIdLinkedEnvironmentIdLinkedThreadIdRoute:
     ChatLinkedViaEnvironmentIdLinkedEnvironmentIdLinkedThreadIdRoute,
 }

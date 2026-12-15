@@ -18,6 +18,7 @@ import {
 import {
   buildProviderOptionSelectionsFromDescriptors,
   getProviderOptionCurrentLabel,
+  getProviderOptionCurrentValue,
   getProviderOptionDescriptors,
   isClaudeUltrathinkPrompt,
   resolveSelectableModel,
@@ -360,6 +361,8 @@ export function useTraitsSelection({
       selected.ultrathinkPromptControlled && descriptor.id === selected.primarySelectDescriptor?.id
         ? "ultrathink"
         : (getDescriptorStringValue(descriptor, modelSelection, reportedModelSelection) ?? ""),
+    booleanValue: (descriptor: Extract<ProviderOptionDescriptor, { type: "boolean" }>) =>
+      getProviderOptionCurrentValue(descriptor, modelSelection, reportedModelSelection) === true,
     currentLabel: (descriptor: ProviderOptionDescriptor) =>
       getProviderOptionCurrentLabel(descriptor, modelSelection, reportedModelSelection),
     changeSelect: (

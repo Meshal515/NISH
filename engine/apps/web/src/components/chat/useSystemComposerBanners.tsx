@@ -1,3 +1,4 @@
+import { isArabic } from "../nish/text";
 import { useOwnerWindow } from "../../lib/ownerWindow";
 import { T, msg, useGT, useMessages } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
@@ -208,7 +209,13 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         variant: unavailableConnection.phase === "error" ? "error" : "warning",
         group: "environment",
         icon: <WifiOffIcon />,
-        title: awaitingApproval
+        title: isArabic
+          ? awaitingApproval
+            ? `بانتظار موافقة \u2068${activeEnvironmentUnavailableState.label}\u2069 على هذا الجهاز`
+            : environmentReconnecting
+              ? `جارٍ إعادة الاتصال بـ \u2068${activeEnvironmentUnavailableState.label}\u2069`
+              : `انقطع الاتصال بـ \u2068${activeEnvironmentUnavailableState.label}\u2069`
+          : awaitingApproval
           ? gt`${{ environment: activeEnvironmentUnavailableState.label }} is waiting to approve this device`
           : environmentReconnecting
             ? gt`${{ environment: activeEnvironmentUnavailableState.label }} is reconnecting`

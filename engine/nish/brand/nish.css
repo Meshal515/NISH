@@ -404,7 +404,7 @@ button[data-nish~="you-avatar"]::after {
 
 /* room for NISH's bottom bar on a phone */
 @media (width < 48rem) {
-  body:has([data-nish-bottom-nav]) [data-slot="sidebar-inset"] {
+  body:has([data-nish-bottom-nav]:not([hidden])) [data-slot="sidebar-inset"] {
     padding-bottom: calc(3.25rem + max(env(safe-area-inset-bottom), 0.75rem));
   }
 }
@@ -612,7 +612,7 @@ button[data-nish~="you-avatar"]::after {
 
 /* With the keyboard up there is room for the question only. */
 @media (height < 38rem) {
-  [data-nish-hero] [data-nish-cards],
+  [data-nish-hero] [data-nish-ideas],
   [data-nish-hero] .nish-hero {
     display: none;
   }
@@ -953,13 +953,44 @@ button[data-nish~="you-avatar"]::after {
 [data-nish-mic][data-listening] > button {
   box-shadow: 0 0 0 calc(2px + var(--nish-mic-level, 0) * 4px) color-mix(in srgb, var(--foreground) 22%, transparent);
 }
-[data-nish-ideas] summary { list-style: none; }
-[data-nish-ideas][open] summary svg { transform: rotate(180deg); }
-[data-nish-hero] [data-nish-home]:has([data-nish-ideas][open]) { overflow-y: auto; justify-content: safe center; }
+[data-nish-cards][hidden] { display: none; }
+[data-nish-ideas][data-open] > button svg { transform: rotate(180deg); }
+[data-nish-hero] [data-nish-home]:has([data-nish-ideas][data-open]) { overflow-y: auto; justify-content: safe center; }
 @media (max-height: 34rem) {
   [data-nish-hero] [data-nish-ideas] { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-nish-composer-plus] > button { transition: none; }
   [data-nish-composer-plus] > button:active { scale: 1; }
+}
+
+[data-nish-bottom-nav][hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .nish-nav-selection {
+    transition: transform 235ms cubic-bezier(.2,.8,.2,1), opacity 120ms ease-out;
+  }
+}
+
+[data-nish-usage] button { min-height: 2.75rem; }
+[data-nish-usage] [aria-pressed] { line-height: 1.4; }
+[data-nish-usage] [aria-haspopup] { max-width: 100%; justify-content: center; }
+[data-nish-usage] [data-slot="workspace-breadcrumb-text"] { text-box: normal; }
+@media (width < 48rem) {
+  [data-nish-topbar] [data-sidebar="trigger"] { min-height: 44px; min-width: 44px; }
+  [data-nish-drawer] { padding-bottom: env(safe-area-inset-bottom); }
+  [data-nish-drawer] footer { padding-bottom: .75rem; }
+  [data-nish-context-strip] { direction: rtl; }
+  [data-nish-context-strip]:lang(en) > * { direction: ltr; }
+  [data-nish-context-strip] > [data-nish-access] { margin-inline-start: 0; margin-right: auto; }
+  [data-nish-phone] [data-chat-composer-body] { padding-right: .625rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-nish-live="true"] svg {
+    animation: nish-live-mark 1600ms ease-in-out infinite;
+    animation-play-state: var(--visible-animation-state, paused);
+  }
+}
+@keyframes nish-live-mark {
+  0%, 100% { opacity: .68; }
+  50% { opacity: 1; }
 }

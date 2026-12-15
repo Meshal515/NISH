@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import type { ProviderInteractionMode } from "@t3tools/contracts";
 import { useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { Sheet, SheetPopup, SheetTitle } from "../ui/sheet";
 
 import { useComposerDraftStore, type ComposerThreadTarget } from "../../composerDraftStore";
 import { useComposerMenuProps } from "../chat/composerEventScope";
@@ -54,21 +54,15 @@ export function NishPlusButton(props: {
       >
         <NishIcon name="plus" className="size-5" />
       </button>
-      {open
-        ? createPortal(
-            <div {...layer} dir={nishDir} className="fixed inset-0 z-[80]">
-              <button
-                type="button"
-                aria-label={t.close}
-                onClick={() => setOpen(false)}
-                className="absolute inset-0 bg-black/60 duration-200 animate-in fade-in motion-reduce:animate-none"
-              />
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-label={t.add}
-                className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-[28px] border-t border-border bg-background px-4 pt-2.5 pb-[max(env(safe-area-inset-bottom),1rem)] text-foreground duration-300 ease-out animate-in slide-in-from-bottom motion-reduce:animate-none"
-              >
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetPopup
+          {...layer}
+          side="bottom"
+          dir={nishDir}
+          showCloseButton={false}
+          className="max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-[28px] border-border bg-background px-4 pt-2.5 pb-[max(env(safe-area-inset-bottom),1rem)] text-foreground"
+        >
+          <SheetTitle className="sr-only">{t.add}</SheetTitle>
                 <div aria-hidden className="mx-auto mb-3.5 h-1 w-10 rounded-full bg-border" />
                 {props.onAttach && <div className="flex gap-2.5">
                   {(
@@ -103,11 +97,8 @@ export function NishPlusButton(props: {
                     onClick={run(() => void navigate({ to: "/settings/tools" }))}
                   />
                 </div>
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
+        </SheetPopup>
+      </Sheet>
     </>
   );
 }

@@ -7,9 +7,10 @@ import { useCurrentProvider } from "./data";
 import { NishIcon } from "./icons";
 import { NishHead, NishPage, NishRow, NishTitle, press } from "./Page";
 import { collectWebSettings } from "./webSettings";
+import { isArabic } from "./text";
 import { shellText as t } from "./textShell";
 
-const native = () => (window as unknown as { NishNative?: { openHub(): void; openBackup?(settings: string): void } }).NishNative;
+const native = () => (window as unknown as { NishNative?: { openHub?(): void; openBackup?(settings: string): void } }).NishNative;
 
 export function NishAccountPage() {
   const navigate = useNavigate();
@@ -21,8 +22,9 @@ export function NishAccountPage() {
   return (
     <NishPage>
       <NishTitle title={t.account} />
-      {/* who is signed in; the rows below are the ways to change it */}
-      <div className="flex w-full items-center gap-3.5 border-b border-[var(--nish-line)] pb-4">
+      {/* The identity leads to the existing authentication and account manager. */}
+      <button type="button" onClick={go("/welcome")}
+        className={`flex min-h-20 w-full items-center gap-3.5 rounded-2xl bg-[var(--nish-surface)] px-4 py-3 text-start ${press}`}>
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)]">
           {provider ? (
             <ProviderInstanceIcon
@@ -36,13 +38,14 @@ export function NishAccountPage() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-medium">
-            {provider ? (provider.displayName ?? provider.driver) : t.account}
+            {provider ? (provider.displayName ?? provider.driver) : isArabic ? "ربط حساب" : "Connect account"}
           </span>
           <span className="block truncate text-xs text-muted-foreground">
             {provider ? (provider.auth.email ?? t.currentAccount) : t.noAccount}
           </span>
         </span>
-      </div>
+        <NishIcon name="fwd" className="size-4 shrink-0 text-muted-foreground" />
+      </button>
 
       <NishHead>{t.agents}</NishHead>
       <NishRow
@@ -54,8 +57,8 @@ export function NishAccountPage() {
       <NishRow icon="usage" label={t.usage} onClick={go("/usage")} />
 
       <NishHead>{t.phone}</NishHead>
-      {native() ? (
-        <NishRow icon="auto" label={t.phoneControl} onClick={() => native()?.openHub()} />
+      {native()?.openHub ? (
+        <NishRow icon="auto" label={t.phoneControl} onClick={() => native()?.openHub?.()} />
       ) : null}
       {native()?.openBackup ? (
         <NishRow

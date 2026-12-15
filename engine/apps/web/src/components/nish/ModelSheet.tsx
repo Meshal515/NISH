@@ -1,13 +1,13 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
-import { selectableProviderOptionChoices, isReasoningSelect } from "@t3tools/client-runtime/model-traits";
+import { selectableProviderOptionChoices, isReasoningSelect, serviceTierSpeed, selectedTierSpeed } from "@t3tools/client-runtime/model-traits";
 import type {
   EnvironmentId,
   ProviderDriverKind,
   ProviderInstanceId,
   RuntimeMode,
 } from "@t3tools/contracts";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, ZapIcon } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -416,7 +416,9 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
   const extras = toggles.filter((item) => item !== fastToggle && item !== ultracode);
   const red = ultracode?.currentValue === true;
   const tierValue = tier ? traits.selectValue(tier) : "";
-  const fast = fastToggle?.currentValue === true || /fast/i.test(tierValue);
+  const fastBoolean = fastToggle ? traits.booleanValue(fastToggle) : false;
+  const tierSpeed = tier ? selectedTierSpeed(tier, tierValue) : null;
+  const fast = fastBoolean || tierSpeed !== null;
   const set = (i: number) => {
     const next = levels[Math.max(0, Math.min(levels.length - 1, i))];
     if (!effort || !next || next.id === value) return;
@@ -425,9 +427,10 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
   };
   // A "Fast" service tier is a mode like the Fast toggle: one switch, not a two-button choice.
   const tierChoices = tier ? selectableProviderOptionChoices(tier) : [];
-  const tierFast = tierChoices.find((option) => /fast/i.test(option.id) || /fast/i.test(option.label)) ?? null;
-  const tierUsual = tierChoices.find((option) => option !== tierFast && option.isDefault) ??
-    tierChoices.find((option) => option !== tierFast) ?? null;
+  const tierFast = tierChoices.find((option) => serviceTierSpeed(option) === "Fast") ?? null;
+  const tierUsual = tierChoices.find((option) =>
+    !serviceTierSpeed(option) && ["default", "standard", "normal"].includes(option.id),
+  ) ?? null;
   const tierAsMode = !fastToggle && tier !== null && tierFast !== null && tierUsual !== null && tierChoices.length === 2;
   const modes: Array<{
     id: string;
@@ -442,11 +445,11 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
       id: "fast",
       title: t.fast,
       hint: isArabic ? "ردود أسرع، وتستهلك حصتك أسرع." : "Quicker replies; uses your quota faster.",
-      on: fast,
+      on: fastBoolean,
       tone: "fast",
       flip: () => {
         buzz(8);
-        traits.changeBoolean(fastToggle.id, !fast);
+        traits.changeBoolean(fastToggle.id, !fastBoolean);
       },
     });
   if (tierAsMode && tier && tierFast && tierUsual)
@@ -512,6 +515,12 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
         </section>
       ) : null}
 
+      {!fastToggle && !tierChoices.some(serviceTierSpeed) ? (
+        <p className="mt-3 flex items-center gap-2 px-1 text-xs text-muted-foreground">
+          <ZapIcon aria-hidden className="size-3.5 shrink-0" />
+          {isArabic ? "الوضع السريع غير متاح لهذا النموذج على هذا الحساب." : "Fast mode is unavailable for this model on this account."}
+        </p>
+      ) : null}
       {modes.length > 0 ? (
         <section className="pt-4">
           <h3 className="mb-2 px-1 text-[12px] font-medium tracking-wide text-muted-foreground">
@@ -524,9 +533,13 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
                 type="button"
                 role="switch"
                 aria-checked={mode.on}
+                data-nish-mode={mode.id}
                 onClick={mode.flip}
                 className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-start outline-none focus-visible:bg-foreground/5 [&:not(:last-child)]:border-b [&:not(:last-child)]:border-foreground/[0.06]"
               >
+                {mode.tone === "fast" ? (
+                  <ZapIcon aria-hidden className={mode.on ? "size-5 shrink-0 fill-current text-amber-500" : "size-5 shrink-0 text-muted-foreground"} />
+                ) : null}
                 <span className="min-w-0 flex-1">
                   <span dir="auto" className="block text-[15px] text-foreground">
                     {mode.title}

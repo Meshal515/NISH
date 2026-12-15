@@ -20,12 +20,12 @@ import {
   useOpenThread,
 } from "./data";
 import { NishIcon, NishLogo, type NishIconName } from "./icons";
-import { nishDir } from "./text";
+import { isArabic, nishDir } from "./text";
 import { shellText as t } from "./textShell";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 
-const press = "outline-none transition-[background-color,scale] duration-150 active:scale-[0.98] active:bg-[var(--nish-raised)] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-foreground/30";
+const press = "touch-manipulation outline-none transition-[background-color,scale] duration-150 active:scale-[0.98] active:bg-[var(--nish-raised)] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-foreground/30";
 
 function Item(props: {
   icon: NishIconName;
@@ -33,14 +33,16 @@ function Item(props: {
   onClick: () => void;
   trailing?: ReactNode;
   small?: boolean;
+  expanded?: boolean;
 }) {
   return (
     <button
       type="button"
+      aria-expanded={props.expanded}
       onClick={props.onClick}
       className={cn(
         "flex w-full items-center gap-3 rounded-xl px-3 text-start",
-        props.small ? "h-[38px] ps-6 text-sm text-muted-foreground" : "h-11 text-[15px]",
+        props.small ? "h-11 ps-6 text-sm text-muted-foreground" : "h-11 text-[15px]",
         press,
       )}
     >
@@ -78,20 +80,21 @@ function ThreadRow({ thread, onOpen }: { thread: EnvironmentThreadShell; onOpen:
     <button
       type="button"
       onClick={onOpen}
+      aria-label={[thread.title, needsYou(thread) ? t.needsYou : isRunning(thread) ? t.working : null].filter(Boolean).join(" · ")}
       // A long press on the phone.
       onContextMenu={(event) => {
         event.preventDefault();
         openMenu({ x: event.clientX, y: event.clientY });
       }}
-      className={cn("flex h-[38px] w-full items-center gap-3 rounded-xl px-3 text-start", press)}
+      className={cn("flex h-11 w-full items-center gap-3 rounded-xl px-3 text-start", press)}
     >
-      <span dir="auto" className="min-w-0 flex-1 truncate text-sm">
-        {thread.title}
+      <span className="min-w-0 flex-1 truncate text-sm">
+        <bdi>{thread.title}</bdi>
       </span>
-      {isRunning(thread) ? (
-        <Dot />
-      ) : needsYou(thread) ? (
+      {needsYou(thread) ? (
         <span aria-hidden className="size-[7px] shrink-0 rounded-full bg-[#d9a45b]" />
+      ) : isRunning(thread) ? (
+        <Dot />
       ) : (
         <span className="shrink-0 text-xs text-[var(--nish-faint)]">{ago(thread)}</span>
       )}
@@ -112,13 +115,12 @@ export function NishDrawer() {
   const [showRunning, setShowRunning] = useState(false);
   const [showPinned, setShowPinned] = useState(true);
   const [showRecent, setShowRecent] = useState(true);
+  const [showPinnedChats, setShowPinnedChats] = useState(true);
   const [shown, setShown] = useState(8);
 
   const close = () => setOpenMobile(false);
-  // The drawer starts closing on the tap itself; the next screen renders a frame later, as a
-  // transition, so its work never holds the press feedback or the slide-out.
-  const after = (run: () => void) =>
-    requestAnimationFrame(() => requestAnimationFrame(() => startTransition(run)));
+  // Let the close update take priority, without queuing taps behind two animation frames.
+  const after = (run: () => void) => startTransition(run);
   const go = (to: string, search?: Record<string, unknown>) => {
     close();
     after(() => void navigate({ to, ...(search ? { search } : {}) } as never));
@@ -128,6 +130,8 @@ export function NishDrawer() {
     after(() => openThread(thread));
   };
   const running = threads.filter(isRunning);
+  const pinnedChats = threads.filter((thread) => thread.pinnedAt != null);
+  const recentChats = threads.filter((thread) => thread.pinnedAt == null);
   const pinnedProjects = projects.filter((project) => project.pinned);
   const otherProjects = projects.filter((project) => !project.pinned);
 
@@ -139,8 +143,8 @@ export function NishDrawer() {
         className={cn("flex h-10 min-w-0 flex-1 items-center gap-3 rounded-xl px-3 text-start", press)}
       >
         <NishIcon name="folder" className="size-[18px] shrink-0 text-muted-foreground" />
-        <span dir="auto" className="min-w-0 flex-1 truncate text-sm">
-          {project.displayName}
+        <span className="min-w-0 flex-1 truncate text-sm">
+          <bdi>{project.displayName}</bdi>
         </span>
       </button>
       <button
@@ -159,7 +163,7 @@ export function NishDrawer() {
       type="button"
       aria-expanded={expanded}
       onClick={toggle}
-      className="flex h-8 w-full items-center gap-2 px-3 text-xs text-muted-foreground outline-none"
+      className="flex h-11 w-full items-center gap-2 rounded-xl px-3 text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
     >
       <NishIcon name={icon} className="size-[15px]" />
       <span>{label}</span>
@@ -174,7 +178,7 @@ export function NishDrawer() {
   );
 
   return (
-    <div dir={nishDir} className="flex h-full min-h-0 flex-col bg-[var(--nish-drawer)] text-foreground">
+    <div data-nish-drawer="" dir={nishDir} className="flex h-full min-h-0 flex-col bg-[var(--nish-drawer)] text-foreground">
       <header className="flex shrink-0 items-center gap-2.5 px-5 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2">
         <NishLogo className="h-7" />
         <span className="flex-1 text-[19px] font-semibold">NISH</span>
@@ -203,6 +207,7 @@ export function NishDrawer() {
         <Item
           icon="tasks"
           label={t.running}
+          expanded={showRunning}
           onClick={() => setShowRunning((value) => !value)}
           trailing={
             running.length > 0 ? (
@@ -217,7 +222,7 @@ export function NishDrawer() {
           {running.length === 0 ? (
             <p className="px-6 py-2 text-[13px] text-muted-foreground">{t.nothingRunning}</p>
           ) : null}
-          {running.map((thread) => (
+          {showRunning && running.map((thread) => (
             <ThreadRow key={threadKey(thread)} thread={thread} onOpen={() => open(thread)} />
           ))}
         </Fold>
@@ -227,6 +232,7 @@ export function NishDrawer() {
         <Item
           icon="more"
           label={t.more}
+          expanded={more}
           onClick={() => setMore((value) => !value)}
           trailing={
             <NishIcon
@@ -275,14 +281,26 @@ export function NishDrawer() {
         ) : null}
 
         <div className="mx-3 my-3 h-px bg-[var(--nish-line)]" />
-        <h2 className="px-3 pb-1 text-xs text-muted-foreground">{t.recentChats}</h2>
+        {pinnedChats.length > 0 && (
+          <>
+            {head("pin", isArabic ? "المحادثات المثبّتة" : "Pinned chats", showPinnedChats, () => setShowPinnedChats((open) => !open))}
+            <Fold open={showPinnedChats}>
+              {pinnedChats.map((thread) => (
+                <ThreadRow key={threadKey(thread)} thread={thread} onOpen={() => open(thread)} />
+              ))}
+            </Fold>
+          </>
+        )}
+        {(recentChats.length > 0 || threads.length === 0) && (
+          <h2 className="px-3 pt-2 pb-1 text-xs text-muted-foreground">{t.recentChats}</h2>
+        )}
         {threads.length === 0 ? (
           <p className="px-3 py-2 text-sm text-muted-foreground">{t.noChats}</p>
         ) : null}
-        {threads.slice(0, shown).map((thread) => (
+        {recentChats.slice(0, shown).map((thread) => (
           <ThreadRow key={threadKey(thread)} thread={thread} onOpen={() => open(thread)} />
         ))}
-        {threads.length > shown ? (
+        {recentChats.length > shown ? (
           <button
             type="button"
             onClick={() => setShown((value) => value + 20)}

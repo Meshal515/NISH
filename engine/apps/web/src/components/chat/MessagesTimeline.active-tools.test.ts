@@ -1,6 +1,6 @@
 import { RunId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
-import { deriveMessagesTimelineRows, liveWorkEntryLabel } from "./MessagesTimeline.logic";
+import { currentToolActivity, deriveMessagesTimelineRows, liveWorkEntryLabel } from "./MessagesTimeline.logic";
 
 describe("long active tool groups", () => {
   it.each([false, true])(
@@ -48,4 +48,27 @@ describe("long active tool groups", () => {
       }
     },
   );
+});
+
+describe("activity shown while a reply is still open", () => {
+  const entry = (id: string, seconds: string, status: "completed" | "inProgress" | "stopped") => ({
+    id,
+    createdAt: `2026-10-12T00:00:${seconds}Z`,
+    label: id,
+    command: id,
+    tone: "tool" as const,
+    itemType: "command_execution" as const,
+    toolLifecycleStatus: status,
+  });
+  it("does not announce a finished cat as running while waiting for more output", () => {
+    expect(liveWorkEntryLabel(entry("cat", "02", "completed"), undefined, true)).toBe("Ran cat");
+  });
+  it("keeps simultaneous operations, ignores repeats and resolves late events by start time", () => {
+    const first = entry("cat", "02", "inProgress");
+    const next = entry("ls", "03", "inProgress");
+    expect(currentToolActivity([next, first, first])).toEqual({ latest: next, running: 2 });
+    expect(currentToolActivity([first, next, entry("ls", "04", "completed"), next]))
+      .toEqual({ latest: first, running: 1 });
+    expect(currentToolActivity([first, entry("cat", "05", "stopped")]).running).toBe(0);
+  });
 });

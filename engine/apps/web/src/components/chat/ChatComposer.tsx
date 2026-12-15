@@ -4891,7 +4891,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                             : projectSelectionRequired
                               ? gt`Choose a project above to start a thread`
                               : showProviderUnavailable
-                                ? gt`Enable a provider in Settings to send a message`
+                                ? (phone ? (isArabic ? "اربط حسابًا للإرسال" : "Connect an account to send") : gt`Enable a provider in Settings to send a message`)
                                 : (offeredPromptSuggestion ??
                                   (isArabic ? "اكتب لـ NISH" : m(DEFAULT_COMPOSER_PLACEHOLDER)))
                       }

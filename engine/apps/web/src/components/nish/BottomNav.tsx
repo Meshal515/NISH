@@ -2,6 +2,8 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { useSoftwareKeyboardOpen } from "../../hooks/useSoftwareKeyboardOpen";
+import { phoneDestination } from "./navigation";
 import { cn } from "../../lib/utils";
 import { NishIcon, type NishIconName } from "./icons";
 import { isArabic, nishDir } from "./text";
@@ -25,83 +27,77 @@ export function NishBottomNav() {
   const phone = useMediaQuery("(width < 48rem)");
   const pathname = useLocation({ select: (location) => location.pathname });
   const navigate = useNavigate();
-  const [writing, setWriting] = useState(false);
+  const keyboardOpen = useSoftwareKeyboardOpen();
+  const [resizedForInput, setResizedForInput] = useState(false);
   useEffect(() => {
-    // Focus stays after the keyboard is closed, so the page's height says whether it is really up.
+    if (!phone) return;
+    // Some WebViews shrink both viewports together. Remember the unobscured height at this
+    // width while editing. A rotation, a split-window resize or leaving the input resets it.
     let width = window.innerWidth;
-    let tallest = window.innerHeight;
-    const update = () =>
-      setTimeout(() => {
-        if (window.innerWidth !== width) {
-          width = window.innerWidth;
-          tallest = window.innerHeight;
-        }
-        tallest = Math.max(tallest, window.innerHeight);
-        setWriting(typing() && tallest - window.innerHeight > 150);
-      }, 0);
-    window.addEventListener("resize", update);
-    document.addEventListener("focusin", update);
-    document.addEventListener("focusout", update);
-    return () => {
-      window.removeEventListener("resize", update);
-      document.removeEventListener("focusin", update);
-      document.removeEventListener("focusout", update);
-    };
-  }, []);
-  // Focus alone is not the keyboard: Android's back key closes it and leaves the box focused, and
-  // the bar must come back then. So it steps aside only while the visible height is short.
-  const [keyboard, setKeyboard] = useState(false);
-  useEffect(() => {
-    let tallest = 0;
-    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let frame = 0;
     const check = () => {
-      if (window.innerWidth !== width) {
+      frame = 0;
+      if (width !== window.innerWidth || !typing()) {
         width = window.innerWidth;
-        tallest = 0;
+        height = window.innerHeight;
       }
-      const visible = window.visualViewport?.height ?? window.innerHeight;
-      tallest = Math.max(tallest, window.innerHeight, visible);
-      setKeyboard(visible < tallest - 140);
+      height = Math.max(height, window.innerHeight);
+      setResizedForInput(height - window.innerHeight > 150);
     };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    window.addEventListener("resize", schedule);
+    document.addEventListener("focusin", schedule);
+    document.addEventListener("focusout", schedule);
     check();
-    window.addEventListener("resize", check);
-    window.visualViewport?.addEventListener("resize", check);
     return () => {
-      window.removeEventListener("resize", check);
-      window.visualViewport?.removeEventListener("resize", check);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", schedule);
+      document.removeEventListener("focusin", schedule);
+      document.removeEventListener("focusout", schedule);
     };
-  }, []);
-  if (!phone || (writing && keyboard)) return null;
-  // Chats live under Home.
-  const active = TABS.findIndex(
-    // A project's own page ("/nish/project") belongs to the Projects tab.
-    (tab) => tab.to !== "/" && pathname.startsWith(tab.to.replace(/s$/, "")),
-  );
+  }, [phone]);
+  if (!phone) return null;
+  const active = phoneDestination(pathname);
+  const hidden = keyboardOpen || resizedForInput;
   return (
     <nav
       data-nish-bottom-nav
+      hidden={hidden}
+      aria-label={isArabic ? "التنقّل الرئيسي" : "Main navigation"}
       dir={nishDir}
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 bg-background px-6 pt-1 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+      className="fixed inset-x-0 bottom-0 z-30 bg-background px-6 pt-1 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
     >
+      <div className="relative grid grid-cols-4">
+        <div
+          aria-hidden
+          className="nish-nav-selection pointer-events-none absolute inset-y-0 start-0 grid w-1/4 place-items-center"
+          style={{
+            transform: `translateX(${Math.max(0, active) * (isArabic ? -100 : 100)}%)`,
+            opacity: active < 0 ? 0 : 1,
+          }}
+        >
+          <span className="h-[42px] w-16 max-w-full rounded-full border border-[var(--nish-edge)] bg-[var(--nish-raised)]" />
+        </div>
       {TABS.map((tab, index) => {
-        // chats live under Home; a page of no tab (Canvas, settings, usage) lights none rather than Home
-        const elsewhere = /^\/(nish|settings|usage|workflows|pull-requests|issues)(\/|$)/.test(pathname);
-        const on = index === (active >= 0 ? active : elsewhere ? -1 : 0);
+        const on = index === active;
         return (
           <button
             key={tab.to}
             type="button"
             aria-label={isArabic ? tab.ar : tab.en}
             aria-current={on ? "page" : undefined}
-            className="group grid h-12 place-items-center outline-none"
+            className="group relative grid h-12 touch-manipulation place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
             onClick={() => void navigate({ to: tab.to })}
           >
             <span
               className={cn(
-                "grid h-[42px] w-16 place-items-center rounded-full border transition-[background-color,border-color,scale] duration-200 ease-out group-active:scale-95 motion-reduce:transition-none",
+                "grid h-[42px] w-16 max-w-full place-items-center rounded-full transition-[color,scale] duration-150 ease-out group-active:scale-95 motion-reduce:transition-none",
                 on
-                  ? "border-[var(--nish-edge)] bg-[var(--nish-raised)] text-foreground"
-                  : "border-transparent text-[var(--nish-faint)]",
+                  ? "text-foreground"
+                  : "text-[var(--nish-faint)]",
               )}
             >
               <NishIcon name={tab.icon} filled={on} className={on ? "size-[26px]" : "size-6"} />
@@ -109,6 +105,7 @@ export function NishBottomNav() {
           </button>
         );
       })}
+      </div>
     </nav>
   );
 }
