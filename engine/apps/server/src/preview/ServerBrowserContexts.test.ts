@@ -264,4 +264,27 @@ describe("ServerBrowserContexts", () => {
     );
     await pool.close();
   });
+
+  it("passes proot-safe Alpine Chromium args when sandboxing is explicitly disabled", async () => {
+    const browser = makeBrowser();
+    launches.launch.mockResolvedValue(browser as unknown as Browser);
+    const pool = new ServerBrowserContexts({
+      ...options(),
+      executable: vi.fn(async () => "/usr/bin/chromium"),
+      env: { T3CODE_SERVER_BROWSER_SANDBOX: "0" },
+    });
+    await pool.contextFor("default", "agent");
+    expect(launches.launch).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        chromiumSandbox: false,
+        executablePath: "/usr/bin/chromium",
+        args: expect.arrayContaining([
+          "--no-zygote",
+          "--disable-dev-shm-usage",
+          "--renderer-process-limit=2",
+        ]),
+      }),
+    );
+    await pool.close();
+  });
 });

@@ -1786,7 +1786,10 @@ function CheckoutGitActionsControl({
               {changesBaseLabel ? (
                 <SharedTooltipTrigger
                   render={
-                    <span className="pointer-events-auto min-w-0 truncate font-normal text-muted-foreground" />
+                    <span
+                      dir="auto"
+                      className="pointer-events-auto min-w-0 truncate font-normal text-muted-foreground"
+                    />
                   }
                   label={changesBaseLabel}
                   className="max-w-96 break-words"
@@ -1795,9 +1798,10 @@ function CheckoutGitActionsControl({
                 </SharedTooltipTrigger>
               ) : null}
               <span
+                dir="ltr"
                 role="group"
                 aria-label={gt`${{ additions: changesTotals.insertions }} additions, ${{ deletions: changesTotals.deletions }} deletions`}
-                className="ml-auto flex shrink-0 items-baseline gap-2 ps-2 font-mono tabular-nums"
+                className="ms-auto flex shrink-0 items-baseline gap-2 ps-2 font-mono tabular-nums"
               >
                 <span
                   aria-hidden="true"

@@ -237,6 +237,7 @@ const make = Effect.gen(function* () {
       });
       const generatedTitle = result.title.trim();
       return generatedTitle === "New thread" ||
+        generatedTitle === "محادثة جديدة" ||
         (input.kind.type === "regenerate" && generatedTitle === projection.thread.title.trim())
         ? { status: "unchanged" as const }
         : { status: "renamed" as const, title: result.title };

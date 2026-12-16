@@ -2,6 +2,7 @@
 import { cn } from "../../lib/utils";
 import { SettingsRow, SettingsSection } from "../settings/settingsLayout";
 import {
+  resolveThinkingTargetLanguage,
   setNishPreferences,
   useNishPreferences,
   type ThinkingLanguageMode,
@@ -12,58 +13,38 @@ const OPTIONS: ReadonlyArray<{
   readonly value: ThinkingLanguageMode;
   readonly ar: string;
   readonly en: string;
-  readonly arHint: string;
-  readonly enHint: string;
 }> = [
-  {
-    value: "auto",
-    ar: "ذكي",
-    en: "Smart",
-    arHint: "يبقى التفكير بلغة النموذج الأصلية لأعلى ذكاء ودقة برمجية، مع زر ترجمة فورية بضغطة واحدة.",
-    enHint: "Keeps native model reasoning for peak accuracy, with 1-tap Arabic translation when needed.",
-  },
-  {
-    value: "arabic",
-    ar: "عربي تلقائي",
-    en: "Auto Arabic",
-    arHint: "عند فتح بطاقة التفكير تبدأ الترجمة العربية تلقائيًا مع إمكانية التبديل للنص الأصلي فورًا.",
-    enHint: "Automatically translates reasoning into Arabic when expanded, with instant switch back to original.",
-  },
-  {
-    value: "original",
-    ar: "الأصلي فقط",
-    en: "Original",
-    arHint: "يعرض تفكير النموذج كما هو مع زر النسخ والترجمة اليدوية فقط عند الطلب.",
-    enHint: "Shows raw reasoning with 1-tap copy and manual translation on demand.",
-  },
+  { value: "app", ar: "لغة التطبيق", en: "App language" },
+  { value: "device", ar: "لغة الجهاز", en: "Device language" },
+  { value: "en", ar: "الإنجليزية", en: "English" },
 ];
 
 /**
- * NISH Thinking / Reasoning presentation preference inside /settings/chat.
+ * Automatic background model-reasoning language setting inside /settings/chat.
  */
 export function NishChatThinkingSettings() {
   const { thinkingLanguage } = useNishPreferences();
-  const active = OPTIONS.find((option) => option.value === thinkingLanguage) ?? OPTIONS[0]!;
+  const target = resolveThinkingTargetLanguage(thinkingLanguage);
 
   return (
     <SettingsSection
       id="nish-thinking-language"
-      title={isArabic ? "تفكير النموذج والترجمة" : "Model reasoning & translation"}
+      title={isArabic ? "لغة تفكير النموذج" : "Model reasoning language"}
     >
       <SettingsRow
         id="nish-thinking-language-mode"
-        title={isArabic ? "لغة عرض التفكير" : "Reasoning display mode"}
+        title={isArabic ? "الترجمة التلقائية للتفكير" : "Automatic reasoning translation"}
         description={
           isArabic
-            ? "يحافظ على تفكير النموذج بأقوى أداء دون استهلاك توكنز إضافية في الردود."
-            : "Preserves peak reasoning intelligence without burning extra reasoning tokens."
+            ? "يترجم تفكير النموذج تلقائيًا في الخلفية بأسلوب طبيعي مع إبقاء الأكواد والمصطلحات التقنية (مثل HTML وGitHub) كما هي. يدعم 12 لغة."
+            : "Silently translates model reasoning in the background into natural language while keeping code and technical terms (HTML, GitHub, paths) intact. Supports 12 languages."
         }
         control={
           <div
             dir={nishDir}
             role="radiogroup"
-            aria-label={isArabic ? "لغة عرض التفكير" : "Reasoning display mode"}
-            className="inline-grid w-full grid-cols-3 gap-1 rounded-[14px] border border-border/70 bg-background/70 p-1 sm:w-auto"
+            aria-label={isArabic ? "لغة تفكير النموذج" : "Model reasoning language"}
+            className="inline-grid w-full grid-cols-3 gap-1 rounded-[14px] bg-background/75 p-1 sm:w-auto"
           >
             {OPTIONS.map((option) => {
               const selected = thinkingLanguage === option.value;
@@ -75,10 +56,10 @@ export function NishChatThinkingSettings() {
                   aria-checked={selected}
                   onClick={() => setNishPreferences({ thinkingLanguage: option.value })}
                   className={cn(
-                    "min-h-9 rounded-[10px] px-2.5 text-xs font-medium transition-[background-color,color,transform] active:scale-[0.98]",
+                    "min-h-9 rounded-[10px] px-2.5 text-xs font-medium whitespace-nowrap transition-[background-color,color,transform] active:scale-[0.98]",
                     selected
                       ? "bg-foreground text-background shadow-xs"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {isArabic ? option.ar : option.en}
@@ -90,9 +71,16 @@ export function NishChatThinkingSettings() {
       />
       <div
         dir={nishDir}
-        className="px-4 py-3 text-xs leading-relaxed text-muted-foreground"
+        className="flex items-center justify-between gap-3 px-4 py-3 text-xs text-muted-foreground"
       >
-        {isArabic ? active.arHint : active.enHint}
+        <span>
+          {isArabic
+            ? `اللغة النشطة حاليًا: ${target.nativeName}`
+            : `Active language: ${target.nativeName}`}
+        </span>
+        <span className="text-[11px] opacity-75">
+          {isArabic ? "تلقائي بالكامل" : "Fully automatic"}
+        </span>
       </div>
     </SettingsSection>
   );

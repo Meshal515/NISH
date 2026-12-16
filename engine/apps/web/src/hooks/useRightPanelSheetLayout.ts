@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { isNishPhoneWindow, subscribeNishPhoneWindow } from "../components/nish/phoneEnv";
 import { useOwnerWindow } from "../lib/ownerWindow";
 import { RIGHT_PANEL_INLINE_LAYOUT_MEDIA_QUERY } from "../rightPanelLayout";
 
@@ -10,7 +11,8 @@ const sheetLayoutBeforeFullscreen = new WeakMap<Window, boolean>();
 
 function readSheetLayout(view: Window) {
   if (view.document.fullscreenElement) return sheetLayoutBeforeFullscreen.get(view) ?? false;
-  const sheetLayout = view.matchMedia(RIGHT_PANEL_INLINE_LAYOUT_MEDIA_QUERY).matches;
+  const sheetLayout =
+    isNishPhoneWindow(view) || view.matchMedia(RIGHT_PANEL_INLINE_LAYOUT_MEDIA_QUERY).matches;
   sheetLayoutBeforeFullscreen.set(view, sheetLayout);
   return sheetLayout;
 }
@@ -24,9 +26,11 @@ export function useRightPanelSheetLayout(): boolean {
   const subscribe = (callback: () => void) => {
     const mql = view.matchMedia(RIGHT_PANEL_INLINE_LAYOUT_MEDIA_QUERY);
     mql.addEventListener("change", callback);
+    const stopPhone = subscribeNishPhoneWindow(view, callback);
     view.document.addEventListener("fullscreenchange", callback);
     return () => {
       mql.removeEventListener("change", callback);
+      stopPhone();
       view.document.removeEventListener("fullscreenchange", callback);
     };
   };

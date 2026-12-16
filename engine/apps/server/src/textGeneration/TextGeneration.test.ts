@@ -177,4 +177,85 @@ describe("TextGeneration runtime fallback", () => {
         ]);
       }),
   );
+
+  it.effect(
+    "downgrades heavy flagship models to the provider's lightest model and lowest effort for background helpers",
+    () =>
+      Effect.gen(function* () {
+        const antigravityId = ProviderInstanceId.make("antigravity");
+        const received: Array<ModelSelection> = [];
+        const snapshot = {
+          ...makeSnapshot({
+            instanceId: antigravityId,
+            driver: ProviderDriverKind.make("antigravity"),
+            models: ["gemini-4-neon", "gemini-4-hydrogen"],
+          }),
+          models: [
+            {
+              slug: "gemini-4-neon",
+              name: "Gemini 4 Neon",
+              isCustom: false,
+              supportsTextGeneration: true,
+            },
+            {
+              slug: "gemini-4-hydrogen",
+              name: "Gemini 4 Hydrogen",
+              isCustom: false,
+              supportsTextGeneration: true,
+              capabilities: {
+                optionDescriptors: [
+                  {
+                    id: "thinking_level",
+                    label: "Thinking Level",
+                    type: "select",
+                    role: "reasoning",
+                    options: [
+                      { id: "low", label: "Low" },
+                      { id: "medium", label: "Medium" },
+                      { id: "high", label: "High" },
+                      { id: "extra", label: "Extra" },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        } as unknown as ServerProvider;
+        const entry: FakeEntry = {
+          driver: ProviderDriverKind.make("antigravity"),
+          instance: {
+            instanceId: antigravityId,
+            snapshot: { getSnapshot: Effect.succeed(snapshot) },
+            textGeneration: {
+              generateTranscriptionPostProcessing: (req: TranscriptionPostProcessingInput) => {
+                received.push(req.modelSelection);
+                return Effect.succeed({ transcription: "تمت الترجمة." });
+              },
+            },
+          } as unknown as ProviderInstance,
+        };
+
+        const result = yield* Effect.gen(function* () {
+          const tg = yield* TextGeneration.TextGeneration;
+          return yield* tg.generateTranscriptionPostProcessing({
+            cwd: "/tmp",
+            prompt: "Translate this",
+            modelSelection: {
+              instanceId: antigravityId,
+              model: "gemini-4-neon",
+              options: [{ id: "thinking_level", value: "extra" }],
+            },
+          });
+        }).pipe(Effect.provide(makeTestLayer([entry])));
+
+        expect(result.transcription).toBe("تمت الترجمة.");
+        expect(received).toEqual([
+          {
+            instanceId: antigravityId,
+            model: "gemini-4-hydrogen",
+            options: [{ id: "thinking_level", value: "low" }],
+          },
+        ]);
+      }),
+  );
 });

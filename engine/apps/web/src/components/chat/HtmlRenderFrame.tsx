@@ -322,9 +322,9 @@ export function HtmlRenderFrame(props: {
                 render={
                   <Button
                     aria-label={gt`Open full screen`}
-                    size="sm"
-                    variant="outline"
-                    className="h-8 shrink-0 gap-1.5 rounded-full px-2.5 text-xs"
+                    size="icon-sm"
+                    variant="ghost"
+                    className="rounded-full text-muted-foreground hover:text-foreground"
                     onClick={() => void openFullscreen()}
                   />
                 }
@@ -333,12 +333,9 @@ export function HtmlRenderFrame(props: {
                     <T>Open full screen</T>
                   </>
                 }
-                side="left"
+                side="top"
               >
                 <Maximize2Icon className="size-3.5" />
-                <span className="max-[420px]:hidden">
-                  {isArabic ? "ملء الشاشة" : gt`Expand`}
-                </span>
               </SharedTooltipTrigger>
             </div>
           ) : null}

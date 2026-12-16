@@ -1,6 +1,7 @@
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Drawer } from "@base-ui/react/drawer";
 import { NishIcon } from "../nish/icons";
+import { isNishPhoneWindow } from "../nish/phoneEnv";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -122,7 +123,8 @@ function useMobileSidebarSheetMounted() {
 const SIDEBAR_MOBILE_QUERY = "(max-width: 767px)";
 
 function isMobileViewport(): boolean {
-  return typeof window !== "undefined" && window.matchMedia(SIDEBAR_MOBILE_QUERY).matches;
+  if (typeof window === "undefined") return false;
+  return isNishPhoneWindow(window) || window.matchMedia(SIDEBAR_MOBILE_QUERY).matches;
 }
 
 function readStoredSidebarOpen(storageKey: string | undefined): boolean | null {

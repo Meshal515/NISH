@@ -132,8 +132,12 @@ const makeHandler = Effect.fnUntraced(function* (browser: ServerBrowser.ServerBr
             ServerBrowserLaunchError: (error) => {
               const setup = hostSetup(error.cause);
               if (setup !== undefined) return Effect.succeed({ _tag: "hostSetup" as const, setup });
-              return isBrowserUnavailable(error.cause)
-                ? Effect.succeed({ _tag: "unavailable" as const, message: error.cause.message })
+              if (isBrowserUnavailable(error.cause)) {
+                return Effect.succeed({ _tag: "unavailable" as const, message: error.cause.message });
+              }
+              const message = launchErrorMessage(error.cause);
+              return message !== undefined
+                ? Effect.succeed({ _tag: "unavailable" as const, message })
                 : Effect.fail(error);
             },
           }),
@@ -331,8 +335,22 @@ const isBrowserUnavailable = Schema.is(
     PreviewBrowser.PreviewBrowserInstallError,
     PreviewBrowser.PreviewBrowserInstallingError,
     PreviewBrowser.PreviewBrowserUnsupportedError,
+    PreviewBrowserHost.PreviewBrowserRootError,
   ]),
 );
+const launchErrorMessage = (cause: unknown): string | undefined => {
+  if (cause instanceof Error && cause.message.trim().length > 0) return cause.message.trim();
+  if (
+    typeof cause === "object" &&
+    cause !== null &&
+    "message" in cause &&
+    typeof cause.message === "string" &&
+    cause.message.trim().length > 0
+  ) {
+    return cause.message.trim();
+  }
+  return undefined;
+};
 const encodeHostSetup = Schema.encodeSync(Schema.fromJsonString(PreviewStreamHostSetup));
 const encodeJson = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
 // ws throws on a close reason over 123 bytes; the full command goes ahead as a message.

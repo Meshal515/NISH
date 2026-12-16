@@ -1,5 +1,10 @@
 import { use, useSyncExternalStore } from "react";
 
+import {
+  isNishPhoneWindow,
+  isPhoneWidthMediaQuery,
+  subscribeNishPhoneWindow,
+} from "../components/nish/phoneEnv";
 import { OwnerWindowContext } from "../lib/ownerWindow";
 
 const BREAKPOINTS = {
@@ -65,16 +70,25 @@ export type MediaQueryInput = {
 /** Matches against the window that shows the caller, so a thread pop-out follows its own size. */
 export function useMediaQuery(query: BreakpointQuery | MediaQueryInput | (string & {})): boolean {
   const mediaQuery = parseQuery(query);
+  const phoneWidthQuery = isPhoneWidthMediaQuery(mediaQuery);
   const view = use(OwnerWindowContext) ?? (typeof window === "undefined" ? null : window);
 
   const subscribe = (callback: () => void) => {
     if (view === null) return () => {};
     const mql = view.matchMedia(mediaQuery);
     mql.addEventListener("change", callback);
-    return () => mql.removeEventListener("change", callback);
+    const stopPhone = phoneWidthQuery ? subscribeNishPhoneWindow(view, callback) : null;
+    return () => {
+      mql.removeEventListener("change", callback);
+      stopPhone?.();
+    };
   };
 
-  const getSnapshot = () => view?.matchMedia(mediaQuery).matches ?? false;
+  const getSnapshot = () => {
+    if (view === null) return false;
+    if (phoneWidthQuery && isNishPhoneWindow(view)) return true;
+    return view.matchMedia(mediaQuery).matches;
+  };
 
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

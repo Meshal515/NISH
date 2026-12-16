@@ -217,6 +217,7 @@ import { resolveLinkTarget } from "../browser/browserLinkTarget";
 import { PullRequestLinkPreview } from "./pullRequest/PullRequestLinkPreview";
 import { IssueLinkPreview, IssueLinkPreviewFallback } from "./issue/IssueLinkPreview";
 import { MarkdownCodeBlock, SuspenseShikiCodeBlock } from "./chat/MarkdownCodeBlock";
+import { NishInteractiveBlock } from "./nish/InteractiveBlock";
 import { createMarkdownRenderer } from "./chat/markdownRenderer";
 import type { MarkdownExtensions, WordsHastOptions } from "../markdown/wordsHast";
 import {
@@ -2062,6 +2063,25 @@ const CHAT_MARKDOWN_COMPONENTS = {
         </Suspense>
       </RenderErrorBoundary>
     );
+    if (language === "nish-interactive" || language === "interactive") {
+      return (
+        <NishInteractiveBlock
+          code={codeBlock.code}
+          isStreaming={isStreaming && !isClosedCodeFence(node, text, codeBlock.code)}
+          fallback={
+            <MarkdownCodeBlock
+              code={codeBlock.code}
+              language="json"
+              fenceTitle={fenceTitle}
+              theme={resolvedTheme}
+              isStreaming={isStreaming}
+            >
+              {highlightedCode}
+            </MarkdownCodeBlock>
+          }
+        />
+      );
+    }
     if (language === "mermaid") {
       return (
         <MarkdownMermaidCodeBlock

@@ -127,7 +127,7 @@ const ADVANCED_ENTRIES: ReadonlyArray<Entry> = [
   ["/settings/open-source-licenses", "file", "Open source licenses", "تراخيص المصادر المفتوحة"],
 ];
 
-// Daily essentials stay open on top; deeper pillars fold cleanly into one-line cards.
+// Daily essentials stay open on top; deeper pillars fold cleanly inside one unified card.
 const FOLDED = new Set(["Projects & Code", "Devices, Sync & Safety"]);
 
 /** Set while the reader goes from the list into a page, so Back returns to the list. */
@@ -155,7 +155,7 @@ export function NishSettingsIndex() {
   const native = nativeBridge();
   const hasNativePhone = Boolean(native?.phoneState);
 
-  // Live at-a-glance status pills without opening each page.
+  // Live at-a-glance status text without opening each page.
   const values: Partial<Record<string, string>> = {
     "/settings/appearance":
       theme === "dark"
@@ -166,11 +166,11 @@ export function NishSettingsIndex() {
             ? isArabic ? "حسب الجهاز" : "System"
             : "",
     "/settings/chat":
-      thinkingLanguage === "arabic"
-        ? isArabic ? "عربي تلقائي" : "Auto Arabic"
-        : thinkingLanguage === "original"
-          ? isArabic ? "الأصلي" : "Original"
-          : isArabic ? "ذكي" : "Smart",
+      thinkingLanguage === "device"
+        ? isArabic ? "لغة الجهاز" : "Device"
+        : thinkingLanguage === "en"
+          ? isArabic ? "الإنجليزية" : "English"
+          : isArabic ? "لغة التطبيق" : "App language",
     "/settings/threads":
       sidebarStatusStyle === "svg-label"
         ? isArabic ? "أيقونة + نص" : "SVG + Label"
@@ -231,26 +231,26 @@ export function NishSettingsIndex() {
       status={entries
         .slice(0, 4)
         .map(([, , en, ar]) => (isArabic ? ar : en))
-        .join(isArabic ? "، " : ", ")}
+        .join(isArabic ? " · " : " · ")}
       open={openGroup === key}
       onToggle={(next) => setOpenGroup(next ? key : null)}
     >
-      {rows(entries)}
+      <div className="divide-y divide-[var(--nish-line)]/70">{rows(entries)}</div>
     </NishFold>
   );
 
   return (
     <div
       dir={nishDir}
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-8 duration-200 ease-out animate-in fade-in motion-reduce:animate-none"
+      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-10 duration-200 ease-out animate-in fade-in motion-reduce:animate-none"
     >
-      <label className="flex h-11 items-center gap-3 rounded-[14px] border border-border/60 bg-[var(--nish-surface)] px-3 text-muted-foreground focus-within:border-foreground/30">
+      <label className="mt-1 flex h-11 items-center gap-3 rounded-[14px] bg-[var(--nish-surface)] px-3.5 text-muted-foreground focus-within:ring-1 focus-within:ring-foreground/25">
         <NishIcon name="search" className="size-[18px] shrink-0" />
         <input
           dir="auto"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={isArabic ? "ابحث في جميع الإعدادات..." : "Search all settings..."}
+          placeholder={isArabic ? "ابحث في الإعدادات..." : "Search settings..."}
           className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
         />
         {query ? (
@@ -258,7 +258,7 @@ export function NishSettingsIndex() {
             type="button"
             onClick={() => setQuery("")}
             aria-label={isArabic ? "مسح البحث" : "Clear search"}
-            className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
+            className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-foreground"
           >
             <NishIcon name="close" className="size-3.5" />
           </button>
@@ -266,7 +266,7 @@ export function NishSettingsIndex() {
       </label>
 
       {query.trim() ? (
-        <div className="mt-2">
+        <div className="mt-3 divide-y divide-[var(--nish-line)]/70 overflow-hidden rounded-[20px] bg-[var(--nish-surface)] px-4">
           {results.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">
               {isArabic ? "لا توجد نتائج مطابقة" : "No matching settings"}
@@ -279,12 +279,10 @@ export function NishSettingsIndex() {
                 key={item.id}
                 type="button"
                 onClick={() => reveal(item)}
-                className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-2 py-2 text-start text-[15px] ${press}`}
+                className={`flex min-h-12 w-full items-center justify-between gap-3 py-2 text-start text-[15px] ${press}`}
               >
                 <span className="min-w-0 flex-1 truncate">{m(item.title)}</span>
-                <span className="shrink-0 rounded-full bg-[var(--nish-surface)] px-2.5 py-0.5 text-[11px] text-muted-foreground">
-                  {section}
-                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">{section}</span>
               </button>
             );
           })}
@@ -294,45 +292,48 @@ export function NishSettingsIndex() {
           {GROUPS.filter(([en]) => !FOLDED.has(en)).map(([en, ar, , entries]) => (
             <section key={en}>
               <NishHead>{isArabic ? ar : en}</NishHead>
-              <div className="overflow-hidden rounded-[20px] border border-[var(--nish-line)] bg-[var(--nish-surface)] px-3.5 py-1">
+              <div className="divide-y divide-[var(--nish-line)]/70 overflow-hidden rounded-[20px] bg-[var(--nish-surface)] px-4">
                 {rows(entries)}
               </div>
             </section>
           ))}
 
-          <div className="mt-4 flex flex-col gap-2">
-            {GROUPS.filter(([en]) => FOLDED.has(en)).map(([en, ar, icon, entries]) =>
-              fold(en, isArabic ? ar : en, icon, entries),
-            )}
+          <section>
+            <NishHead>{isArabic ? "المزيد" : "More"}</NishHead>
+            <div className="overflow-hidden rounded-[20px] bg-[var(--nish-surface)] px-4">
+              {GROUPS.filter(([en]) => FOLDED.has(en)).map(([en, ar, icon, entries]) =>
+                fold(en, isArabic ? ar : en, icon, entries),
+              )}
 
-            {hasNativePhone ? (
-              <NishFold
-                key="Phone & Engine"
-                icon={<NishIcon name="phone" className="size-5" />}
-                title={isArabic ? "الهاتف والمحرك" : "Phone & Engine"}
-                status={
-                  isArabic
-                    ? "التحكم، الأذونات، صحة المحرك، الطرفية"
-                    : "Control, permissions, health, terminal"
-                }
-                open={openGroup === "Phone & Engine"}
-                onToggle={(next) => setOpenGroup(next ? "Phone & Engine" : null)}
-              >
-                <NishPhoneSettings
-                  {...(native?.openBackup
-                    ? { backup: () => native.openBackup?.(collectWebSettings()) }
-                    : {})}
-                />
-              </NishFold>
-            ) : null}
+              {hasNativePhone ? (
+                <NishFold
+                  key="Phone & Engine"
+                  icon={<NishIcon name="phone" className="size-5" />}
+                  title={isArabic ? "الهاتف والمحرك" : "Phone & Engine"}
+                  status={
+                    isArabic
+                      ? "التحكم · الأذونات · صحة المحرك · الطرفية"
+                      : "Control · permissions · health · terminal"
+                  }
+                  open={openGroup === "Phone & Engine"}
+                  onToggle={(next) => setOpenGroup(next ? "Phone & Engine" : null)}
+                >
+                  <NishPhoneSettings
+                    {...(native?.openBackup
+                      ? { backup: () => native.openBackup?.(collectWebSettings()) }
+                      : {})}
+                  />
+                </NishFold>
+              ) : null}
 
-            {fold(
-              "System & Advanced",
-              isArabic ? "النظام والمتقدم" : "System & Advanced",
-              "gear",
-              [...ADVANCED_ENTRIES, ...added],
-            )}
-          </div>
+              {fold(
+                "System & Advanced",
+                isArabic ? "النظام والمتقدم" : "System & Advanced",
+                "gear",
+                [...ADVANCED_ENTRIES, ...added],
+              )}
+            </div>
+          </section>
         </>
       )}
     </div>

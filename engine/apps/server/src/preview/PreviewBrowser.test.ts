@@ -197,4 +197,36 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("PreviewBrowser",
       );
     }),
   );
+
+  it.effect("prefers native Alpine system Chromium over downloading glibc headless shell", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-preview-alpine-test-" });
+      const fakeChromium = path.join(baseDir, "chromium");
+      yield* fs.writeFileString(fakeChromium, "#!/bin/sh\n");
+      if (hostPlatform !== "win32") yield* fs.chmod(fakeChromium, 0o755);
+      const requests: Array<string> = [];
+      const browser = yield* PreviewBrowser.makePreviewBrowser({
+        baseDir,
+        alpineSystemExecutables: [fakeChromium],
+      }).pipe(
+        Effect.provideService(HostProcess.Platform, "linux"),
+        Effect.provideService(HostProcess.Architecture, "arm64"),
+        Effect.provideService(
+          HttpClient.HttpClient,
+          HttpClient.make((request) =>
+            Effect.sync(() => {
+              requests.push(request.url);
+              return HttpClientResponse.fromWeb(request, new Response(null, { status: 500 }));
+            }),
+          ),
+        ),
+      );
+
+      expect(yield* browser.installed).toEqual(Option.some(fakeChromium));
+      expect(yield* browser.executable).toBe(fakeChromium);
+      expect(requests).toHaveLength(0);
+    }),
+  );
 });

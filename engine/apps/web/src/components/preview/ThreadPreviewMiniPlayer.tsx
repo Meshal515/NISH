@@ -4,7 +4,8 @@ import { m } from "~/i18n/messages";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { previewPdfAssetUrl } from "@t3tools/shared/preview";
 import { useEnvironmentHttpBaseUrl } from "~/state/environments";
-import { PanelRightIcon, PictureInPicture2, XIcon } from "lucide-react";
+import type { PreviewStreamControl } from "@t3tools/client-runtime/preview/server-browser-stream";
+import { Maximize2Icon, PanelRightIcon, PictureInPicture2, XIcon } from "lucide-react";
 import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
@@ -34,6 +35,8 @@ import {
 import { Button } from "~/components/ui/button";
 import { toastManager } from "~/components/ui/toast";
 import { cn } from "~/lib/utils";
+import { useMediaQuery } from "~/hooks/useMediaQuery";
+import { isArabic, nishDir } from "~/components/nish/text";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import {
   type PreviewMiniPlayerSize,
@@ -112,6 +115,16 @@ export function ThreadPreviewMiniPlayer({ threadRef, miniPlayer }: Props) {
   );
 }
 
+function previewHostLabel(url: string | null | undefined): string | null {
+  if (!url || url === "about:blank") return null;
+  try {
+    const parsed = new URL(url);
+    return parsed.host || url;
+  } catch {
+    return url;
+  }
+}
+
 function BrowserMiniPlayer({ threadRef, tabId, miniPlayer }: Props & { readonly tabId: string }) {
   const gt = useGT();
   const httpBaseUrl = useEnvironmentHttpBaseUrl(threadRef.environmentId);
@@ -123,6 +136,7 @@ function BrowserMiniPlayer({ threadRef, tabId, miniPlayer }: Props & { readonly 
     recordingTabIds.has(runtimeTabId) ||
     findActiveBrowserRecordingRuntimeTabId(threadRef, tabId) !== null;
   const serverSurfaceRef = useRef<ServerBrowserHandle | null>(null);
+  const [streamControl, setStreamControl] = useState<PreviewStreamControl | null>(null);
   const serverPictureInPicture =
     useServerPictureInPictureKey() === serverPictureInPictureKey(threadRef.threadId, tabId);
   const viewportKey = streamedSourceKey(
@@ -170,6 +184,24 @@ function BrowserMiniPlayer({ threadRef, tabId, miniPlayer }: Props & { readonly 
   const canPopOut = serverTab
     ? poppedOut || (pdfUrl === null && supportsServerPictureInPicture())
     : true;
+  const activeUrl =
+    snapshot.navStatus._tag === "Success" || snapshot.navStatus._tag === "Loading"
+      ? snapshot.navStatus.url
+      : null;
+  const hostSubtitle = previewHostLabel(activeUrl);
+  const agentActive =
+    streamControl?.controller === "agent" || desktopOverlay?.controller === "agent";
+  const statusTitle = agentActive
+    ? isArabic
+      ? "الوكيل يتصفح الآن"
+      : "Agent is browsing"
+    : streamControl?.controller === "you"
+      ? isArabic
+        ? "المتصفح النشط · تحكمك"
+        : "Active browser · You"
+      : isArabic
+        ? "المتصفح النشط"
+        : "Active browser";
 
   return (
     <MiniPlayerShell
@@ -177,6 +209,9 @@ function BrowserMiniPlayer({ threadRef, tabId, miniPlayer }: Props & { readonly 
       miniPlayer={miniPlayer}
       sourceSize={sourceSize}
       label={gt`Floating browser preview`}
+      statusTitle={statusTitle}
+      statusSubtitle={hostSubtitle}
+      agentActive={agentActive}
       recording={recording}
       onOpenInPanel={openInPanel}
       pillActions={
@@ -216,6 +251,7 @@ function BrowserMiniPlayer({ threadRef, tabId, miniPlayer }: Props & { readonly 
               visible
               followSize={false}
               controlPosition="bottom"
+              onControl={setStreamControl}
               onViewport={(viewport) =>
                 useStreamedSourceSize.setState(
                   (state) =>
@@ -243,7 +279,7 @@ function BrowserMiniPlayer({ threadRef, tabId, miniPlayer }: Props & { readonly 
               className="absolute inset-0"
             />
             {loadFailed ? (
-              <div className="pointer-events-auto absolute inset-0 z-[48] overflow-hidden rounded-[inherit]">
+              <div className="pointer-events-auto absolute inset-0 z-[31] overflow-hidden rounded-[inherit]">
                 <PreviewUnreachable
                   url={loadFailed.url}
                   code={loadFailed.code}
@@ -252,7 +288,7 @@ function BrowserMiniPlayer({ threadRef, tabId, miniPlayer }: Props & { readonly 
                 />
               </div>
             ) : !desktopOverlay?.hasWebContents ? (
-              <div className="pointer-events-none absolute inset-0 z-[49] flex items-center justify-center rounded-[inherit] bg-muted text-xs text-muted-foreground">
+              <div className="pointer-events-none absolute inset-0 z-[32] flex items-center justify-center rounded-[inherit] bg-muted text-xs text-muted-foreground">
                 <T>Reconnecting preview…</T>
               </div>
             ) : null}
@@ -328,6 +364,9 @@ function MiniPlayerShell({
   miniPlayer,
   sourceSize,
   label,
+  statusTitle,
+  statusSubtitle,
+  agentActive = false,
   onOpenInPanel,
   pillActions,
   recording = false,
@@ -338,6 +377,9 @@ function MiniPlayerShell({
   readonly miniPlayer: PreviewMiniPlayerState;
   readonly sourceSize: PreviewMiniPlayerSize;
   readonly label: string;
+  readonly statusTitle?: string;
+  readonly statusSubtitle?: string | null;
+  readonly agentActive?: boolean;
   readonly onOpenInPanel: () => void;
   readonly pillActions?: ReactNode;
   readonly recording?: boolean;
@@ -345,6 +387,7 @@ function MiniPlayerShell({
   readonly children: (frame: PreviewMiniPlayerFrame) => ReactNode;
 }) {
   const gt = useGT();
+  const isPhone = useMediaQuery("(width < 48rem)");
   const canvas = useChatCanvas();
   const gestureRef = useRef<PreviewMiniPlayerGesture | null>(null);
   const captureRef = useRef<HTMLElement | null>(null);
@@ -481,6 +524,85 @@ function MiniPlayerShell({
     }
   };
 
+  if (isPhone) {
+    const composerBottom = Math.max(0, canvas?.composerHeight ?? 0) + 10;
+    const pinnedFrame: PreviewMiniPlayerFrame = frame ?? {
+      x: 12,
+      y: 12,
+      width: Math.max(240, (container?.width ?? 360) - 24),
+      height: 204,
+    };
+    return (
+      <div className="pointer-events-none absolute inset-0 z-[30]">
+        <section
+          aria-label={label}
+          data-preview-mini-player={sourceKey}
+          data-nish-pinned-preview=""
+          dir={nishDir}
+          className="pointer-events-auto absolute inset-x-3 flex flex-col overflow-hidden rounded-2xl border border-border/75 bg-card/96 shadow-2xl/40 backdrop-blur-xl select-none"
+          style={{
+            bottom: composerBottom,
+            height: "clamp(168px, 31dvh, 232px)",
+          }}
+        >
+          <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-background/70 px-3">
+            <button
+              type="button"
+              onClick={onOpenInPanel}
+              className="flex min-w-0 flex-1 items-center gap-2 text-start outline-none active:opacity-75"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "size-2 shrink-0 rounded-full",
+                  recording
+                    ? "bg-destructive motion-safe:animate-status-pulse"
+                    : agentActive
+                      ? "bg-emerald-400 motion-safe:animate-status-pulse"
+                      : "bg-sky-400",
+                )}
+              />
+              <span className="truncate text-xs font-medium text-foreground">
+                {statusTitle ?? label}
+              </span>
+              {statusSubtitle ? (
+                <span
+                  dir="ltr"
+                  className="truncate text-[11px] text-muted-foreground"
+                >
+                  {statusSubtitle}
+                </span>
+              ) : null}
+            </button>
+            <div className="flex shrink-0 items-center gap-0.5">
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                className="size-7 rounded-lg text-muted-foreground hover:text-foreground"
+                aria-label={gt`Open preview in right panel`}
+                onClick={onOpenInPanel}
+              >
+                <Maximize2Icon className="size-3.5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                className="size-7 rounded-lg text-muted-foreground hover:text-foreground"
+                aria-label={gt`Close floating preview`}
+                onClick={close}
+              >
+                <XIcon className="size-4" />
+              </Button>
+            </div>
+          </div>
+          <div className="relative min-h-0 flex-1 overflow-hidden bg-background">
+            {children(pinnedFrame)}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="pointer-events-none absolute inset-0">
       {frame ? (
@@ -499,7 +621,7 @@ function MiniPlayerShell({
           <div
             ref={handleRef}
             data-pill-open={pillOpen ? "" : undefined}
-            className="group pointer-events-auto absolute z-[49] size-3 touch-none cursor-grab active:cursor-grabbing pointer-coarse:-m-2.5 pointer-coarse:size-8"
+            className="group pointer-events-auto absolute z-[32] size-3 touch-none cursor-grab active:cursor-grabbing pointer-coarse:-m-2.5 pointer-coarse:size-8"
             style={{ right: pillInset, top: pillInset }}
             onPointerDown={(event) => beginGesture(event, null)}
             onPointerMove={handlePointerMove}
@@ -573,15 +695,15 @@ function MiniPlayerShell({
             </div>
           </div>
 
-          <div className="absolute inset-0 z-[47] rounded-[inherit] bg-muted shadow-2xl/35" />
+          <div className="absolute inset-0 z-[30] rounded-[inherit] bg-muted shadow-2xl/35" />
           {children(frame)}
-          <div className="pointer-events-none absolute inset-0 z-[49] rounded-[inherit] ring-1 ring-inset ring-border/80" />
+          <div className="pointer-events-none absolute inset-0 z-[32] rounded-[inherit] ring-1 ring-inset ring-border/80" />
           {RESIZE_HANDLES.map(({ direction, className }) => (
             <div
               key={direction}
               role="presentation"
               data-preview-mini-player-resize={direction}
-              className={cn("pointer-events-auto absolute z-[49] touch-none", className)}
+              className={cn("pointer-events-auto absolute z-[32] touch-none", className)}
               onPointerDown={(event) => beginGesture(event, direction)}
               onPointerMove={handlePointerMove}
               onPointerUp={endGesture}

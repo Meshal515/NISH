@@ -3038,7 +3038,7 @@ export default function ChatView(props: ChatViewProps) {
   const composerSendHeld = useComposerSendHeld(composerDraftTargetKey);
   const cancelHeldSendStable = useStableCallback(() => {
     cancelHeldComposerSend(composerDraftTargetKey);
-    focusComposerStable();
+    if (!isCoarsePointer && !isMobileViewport) focusComposerStable();
   });
   const toggleKeepFullHistory = () => {
     cancelHeldComposerSend(composerDraftTargetKey);
@@ -4169,36 +4169,105 @@ export default function ChatView(props: ChatViewProps) {
               <NishTopBar
                 {...(isServerThread
                   ? {
-                      panels: [
-                        ...(activeProject === null
-                          ? []
-                          : [
-                              {
-                                label: isArabic ? "الملفات" : "Files",
-                                run: addFilesSurfaceStable,
-                              },
-                              ...(isGitRepo
-                                ? [
-                                    {
-                                      label: isArabic ? "التغييرات" : "Changes",
-                                      run: addDiffSurfaceStable,
-                                    },
-                                  ]
-                                : []),
-                              {
-                                label: isArabic ? "الطرفية" : "Terminal",
-                                run: toggleTerminalVisibilityStable,
-                              },
-                            ]),
-                        {
-                          label: isArabic ? "المتصفح وبقية الأدوات" : "Browser and other tools",
-                          run: toggleRightPanelStable,
-                        },
-                        {
-                          label: isArabic ? "تفاصيل المحادثة والمهام" : "Chat details and tasks",
-                          run: toggleThreadPanelStable,
-                        },
-                      ],
+                      panels: (() => {
+                        const sessions = Object.values(activePreviewState.sessions).filter(
+                          (session) => !activePreviewState.closingTabIds.has(session.tabId),
+                        );
+                        const activeSession =
+                          (activePreviewState.activeTabId
+                            ? activePreviewState.sessions[activePreviewState.activeTabId]
+                            : undefined) ??
+                          sessions.at(-1) ??
+                          null;
+                        const activeTabId =
+                          activeSession?.tabId ??
+                          (activePreviewMiniPlayer?.source.kind === "browser"
+                            ? activePreviewMiniPlayer.source.tabId
+                            : null);
+                        const activeUrl =
+                          activeSession?.navStatus._tag === "Success" ||
+                          activeSession?.navStatus._tag === "Loading"
+                            ? activeSession.navStatus.url
+                            : null;
+                        let activeHost: string | null = null;
+                        if (activeUrl && activeUrl !== "about:blank") {
+                          try {
+                            activeHost = new URL(activeUrl).host || activeUrl;
+                          } catch {
+                            activeHost = activeUrl;
+                          }
+                        }
+                        const openActiveOrNewBrowser = () => {
+                          if (!activeThreadRef) return;
+                          usePreviewMiniPlayerStore.getState().close(activeThreadRef);
+                          if (activeTabId) {
+                            useRightPanelStore
+                              .getState()
+                              .openBrowser(activeThreadRef, activeTabId);
+                          } else {
+                            createBrowserSurface();
+                          }
+                        };
+                        return [
+                          ...(browserAvailable && canOperatePreview
+                            ? [
+                                {
+                                  id: "browser",
+                                  icon: "browser" as const,
+                                  label: activeTabId
+                                    ? isArabic
+                                      ? "المتصفح النشط"
+                                      : "Active browser"
+                                    : isArabic
+                                      ? "المتصفح"
+                                      : "Browser",
+                                  subtitle: activeHost,
+                                  active: activeTabId !== null,
+                                  pulse: activeTabId !== null,
+                                  run: openActiveOrNewBrowser,
+                                },
+                              ]
+                            : []),
+                          ...(activeProject === null
+                            ? []
+                            : [
+                                {
+                                  id: "files",
+                                  icon: "files" as const,
+                                  label: isArabic ? "الملفات" : "Files",
+                                  run: addFilesSurfaceStable,
+                                },
+                                ...(isGitRepo
+                                  ? [
+                                      {
+                                        id: "changes",
+                                        icon: "changes" as const,
+                                        label: isArabic ? "التغييرات" : "Changes",
+                                        run: addDiffSurfaceStable,
+                                      },
+                                    ]
+                                  : []),
+                                {
+                                  id: "terminal",
+                                  icon: "terminal" as const,
+                                  label: isArabic ? "الطرفية" : "Terminal",
+                                  run: toggleTerminalVisibilityStable,
+                                },
+                              ]),
+                          {
+                            id: "details",
+                            icon: "details" as const,
+                            label: isArabic ? "تفاصيل المحادثة والمهام" : "Chat details and tasks",
+                            run: toggleThreadPanelStable,
+                          },
+                          {
+                            id: "panels",
+                            icon: "panels" as const,
+                            label: isArabic ? "جميع اللوحات والأدوات" : "All panels and tools",
+                            run: toggleRightPanelStable,
+                          },
+                        ];
+                      })(),
                     }
                   : {})}
               >
@@ -4250,7 +4319,7 @@ export default function ChatView(props: ChatViewProps) {
             onDragLeave={workspaceFileDropHandlers.onDragLeave}
             onDrop={workspaceFileDropHandlers.onDrop}
           >
-            <ThreadFind onClose={focusComposerStable} />
+            <ThreadFind onClose={isCoarsePointer || isMobileViewport ? ignoreComposerFocus : focusComposerStable} />
             {isWorkspaceFileDragActive ? <WorkspaceFileDropOverlay /> : null}
             <ChatBannerLane
               environmentId={activeThread.environmentId}

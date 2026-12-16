@@ -171,6 +171,7 @@ export function ChatCanvas({
     detailsCardTopInset: model.detailsCardTopInset,
     preferredDetailsCard: model.preferredDetailsCard,
     detailsCardPlacement: model.detailsCardPlacement,
+    composerHeight: measurements.composerHeight,
   };
   const { layout } = context;
   const frame = layout.overlapsChat ? layout.frame : null;

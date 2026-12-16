@@ -21,6 +21,8 @@ export const ChatCanvasContext = createContext<{
   preferredDetailsCard: ReturnType<typeof resolveThreadDetailsCardLayout>;
   /** Where the inline card sits now; null when it shows as a popover. */
   detailsCardPlacement: ReturnType<typeof resolveThreadDetailsCardLayout>;
+  /** Live measured composer overlay height inside the canvas (for mobile pinned overlays). */
+  composerHeight?: number;
 } | null>(null);
 
 export const useChatCanvas = () => useContext(ChatCanvasContext);

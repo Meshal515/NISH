@@ -117,7 +117,7 @@ export function NishFold(props: {
           onClick={() => props.onToggle(!props.open)}
           className={`flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-xl text-start ${press}`}
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--nish-surface)]">
+          <span className="grid size-6 shrink-0 place-items-center text-muted-foreground">
             {props.icon}
           </span>
           <span className="min-w-0 flex-1">

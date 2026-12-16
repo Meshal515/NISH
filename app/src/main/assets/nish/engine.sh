@@ -2,6 +2,8 @@
 # Runs the engine in the foreground; the app's service owns this process.
 cd /root/projects/nish 2>/dev/null || cd /root
 export T3CODE_TELEMETRY_ENABLED=false T3CODE_NO_BROWSER=true T3CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD=true
+# Headless Chromium inside Android proot/Alpine runs as root without userns; use system musl Chromium without sandbox.
+export T3CODE_SERVER_BROWSER_SANDBOX=0
 # proot's root and Alpine's musl: Claude Code needs both of these.
 export IS_SANDBOX=1 USE_BUILTIN_RIPGREP=0 DISABLE_AUTOUPDATER=1
 # The app trusts only an engine that can prove it was started with this.

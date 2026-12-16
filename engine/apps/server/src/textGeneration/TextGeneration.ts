@@ -1,11 +1,14 @@
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import type {
-  ModelSelection,
-  ProjectId,
-  ProviderInstanceId,
-  ServerSettings as ServerSettingsValue,
+import {
+  ANTIGRAVITY_DEFAULT_MODEL,
+  type ModelSelection,
+  type ProjectId,
+  type ProviderInstanceId,
+  type ProviderOptionDescriptor,
+  type ServerProvider,
+  type ServerSettings as ServerSettingsValue,
 } from "@t3tools/contracts";
 import {
   isProviderAvailable,
@@ -53,6 +56,104 @@ type TextGenerationOp =
   | "generateThreadTitle"
   | "generateReviewGuide"
   | "generateTranscriptionPostProcessing";
+
+const LOW_EFFORT_ORDER = ["none", "minimal", "off", "low"] as const;
+const LIGHTWEIGHT_MODEL_PATTERNS: ReadonlyArray<RegExp> = [
+  /^gemini-4-hydrogen$/i,
+  /hydrogen/i,
+  /flash[-_]?lite/i,
+  /haiku/i,
+  /gpt-6-luna/i,
+  /\bluna\b/i,
+  /\bnano\b/i,
+  /\bmini\b/i,
+  /flash/i,
+];
+
+function isLightweightModelSlug(slug: string): boolean {
+  if (/orchestrator/i.test(slug)) return false;
+  return LIGHTWEIGHT_MODEL_PATTERNS.some((pattern) => pattern.test(slug));
+}
+
+function modelOptionDescriptors(
+  provider: ServerProvider,
+  modelSlug: string,
+): ReadonlyArray<ProviderOptionDescriptor> {
+  const model = provider.models.find((candidate) => candidate.slug === modelSlug);
+  return model?.capabilities?.optionDescriptors ?? [];
+}
+
+function lowestEffortOption(
+  descriptors: ReadonlyArray<ProviderOptionDescriptor>,
+): { readonly id: string; readonly value: string } | null {
+  const option = descriptors.find(
+    (descriptor) =>
+      descriptor.type === "select" &&
+      (descriptor.role === "reasoning" ||
+        descriptor.id === "thinking_level" ||
+        descriptor.id === "effort" ||
+        descriptor.id === "reasoningEffort"),
+  );
+  if (!option || option.type !== "select" || option.options.length === 0) return null;
+  for (const preferred of LOW_EFFORT_ORDER) {
+    const match = option.options.find((choice) => choice.id.toLowerCase() === preferred);
+    if (match) return { id: option.id, value: match.id };
+  }
+  const nonHeavy = option.options.find(
+    (choice) => !/high|xhigh|extra|max/i.test(choice.id),
+  );
+  return nonHeavy ? { id: option.id, value: nonHeavy.id } : null;
+}
+
+/**
+ * Keeps background helpers (auto-titling & translation/cleanup) on the provider's lightest
+ * available model and lowest thinking effort so flagship models (e.g. Neon Extra / Opus) never
+ * burn expensive tokens on tiny background tasks.
+ */
+function preferLightweightBackgroundSelection(
+  operation: TextGenerationOp,
+  selection: ModelSelection,
+  provider: ServerProvider | undefined,
+  now: number,
+): ModelSelection {
+  if (
+    provider === undefined ||
+    (operation !== "generateThreadTitle" && operation !== "generateTranscriptionPostProcessing")
+  ) {
+    return selection;
+  }
+  let nextModel = selection.model;
+  if (nextModel === ANTIGRAVITY_DEFAULT_MODEL || !isLightweightModelSlug(nextModel)) {
+    const eligible = provider.models.filter(
+      (candidate) =>
+        candidate.supportsTextGeneration !== false &&
+        !/orchestrator/i.test(candidate.slug) &&
+        !exhaustedUsageWindow(provider, now, candidate.slug),
+    );
+    for (const pattern of LIGHTWEIGHT_MODEL_PATTERNS) {
+      const found = eligible.find((candidate) => pattern.test(candidate.slug));
+      if (found) {
+        nextModel = found.slug;
+        break;
+      }
+    }
+  }
+  const effort = lowestEffortOption(modelOptionDescriptors(provider, nextModel));
+  if (nextModel === selection.model && effort === null) return selection;
+  const remainingOptions = (selection.options ?? []).filter(
+    (option) =>
+      effort === null ||
+      (option.id !== effort.id &&
+        option.id !== "thinking_level" &&
+        option.id !== "effort" &&
+        option.id !== "reasoningEffort"),
+  );
+  const nextOptions = effort ? [...remainingOptions, effort] : remainingOptions;
+  const { options: _previousOptions, ...restSelection } = selection;
+  return nextOptions.length > 0
+    ? { ...restSelection, model: nextModel, options: nextOptions }
+    : { ...restSelection, model: nextModel };
+}
 
 const resolveInstance = (
   registry: ProviderInstanceRegistry.ProviderInstanceRegistry["Service"],
@@ -223,13 +324,16 @@ export const make = Effect.gen(function* () {
           "No text generation provider is available. Enable a provider that can generate text in Settings → Providers.",
       });
     }
-    const runWithSelection = (target: ModelSelection) =>
-      installationGate.execute(
-        target.instanceId,
-        resolveInstance(registry, operation, target.instanceId).pipe(
-          Effect.flatMap((service) => invoke(service, target)),
+    const runWithSelection = (target: ModelSelection) => {
+      const provider = snapshots.find((candidate) => candidate.instanceId === target.instanceId);
+      const optimized = preferLightweightBackgroundSelection(operation, target, provider, now);
+      return installationGate.execute(
+        optimized.instanceId,
+        resolveInstance(registry, operation, optimized.instanceId).pipe(
+          Effect.flatMap((service) => invoke(service, optimized)),
         ),
       );
+    };
     const triedInstances = new Set<ProviderInstanceId>([selection.instanceId]);
     const triedSelections = new Set<string>([`${selection.instanceId}:${selection.model}`]);
     const maxFallbacks = Math.min(Math.max(snapshots.length + 1, 3), 6);

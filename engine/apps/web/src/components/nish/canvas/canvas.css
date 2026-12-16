@@ -37,7 +37,7 @@
 .nc-heading {
   padding-left: calc(var(--workspace-titlebar-content-left) - 1rem);
 }
-@media (width < 48rem) {
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   [data-nish-page]:has(.nc-heading) {
     padding-bottom: 4.5rem;
   }
@@ -231,7 +231,7 @@
 .nc-paper {
   background-image: repeating-linear-gradient(transparent 0 18px, var(--border) 18px 19px);
 }
-@media (width < 48rem) {
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   .nc-sheet {
     align-self: end;
     border-radius: 24px 24px 0 0;

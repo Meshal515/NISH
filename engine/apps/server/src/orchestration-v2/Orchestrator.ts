@@ -853,6 +853,7 @@ function hasTitleSetBeforeFirstMessage(
     thread.lineage.sideChat !== true &&
     title.length > 0 &&
     title !== "New thread" &&
+    title !== "محادثة جديدة" &&
     !isPlaceholderThreadTitle(title) &&
     title !== titleSeed?.trim()
   );

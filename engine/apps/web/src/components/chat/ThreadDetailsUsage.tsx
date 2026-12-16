@@ -29,6 +29,7 @@ import { useEnvironmentScope } from "../../state/session";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { formatContextWindowTokens } from "../../lib/contextWindow";
+import { isArabic } from "../nish/text";
 import { cn } from "../../lib/utils";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { providerClients } from "../settings/providerDriverMeta";
@@ -390,6 +391,20 @@ function limitReading(
   return { window, pool, left, displayed, pace, timeLeft, next, ahead, tone };
 }
 
+function localizeQuotaWindowLabel(label: string): string {
+  if (!isArabic) return label;
+  const trimmed = label.trim();
+  const exact: Record<string, string> = {
+    Session: "الجلسة",
+    Weekly: "الأسبوعي",
+    Daily: "يومي",
+    Monthly: "شهري",
+    "5-hour": "5 ساعات",
+    "Claude and GPT session": "جلسة Claude وGPT",
+    "Claude and GPT weekly": "أسبوعي Claude وGPT",
+  };
+  return exact[trimmed] ?? label;
+}
 function limitValueColor(tone: UsageTone) {
   return tone === "error"
     ? "text-error-foreground"
@@ -492,7 +507,7 @@ function LimitRow({
             />
           ) : null}
         </span>
-        <span className="min-w-0 wrap-anywhere">{window.label}</span>
+        <span className="min-w-0 wrap-anywhere">{localizeQuotaWindowLabel(window.label)}</span>
         <span
           className={cn(
             "inline-flex shrink-0 items-center gap-0.5 font-medium tabular-nums",
@@ -580,7 +595,7 @@ export function UsageRow({
             {fill > 0 ? (
               <span
                 className={cn(
-                  "absolute inset-y-0 left-0 rounded-full",
+                  "absolute inset-y-0 start-0 rounded-full",
                   "forced-colors:bg-[Highlight]",
                   tone === "error"
                     ? "bg-error"
@@ -597,12 +612,13 @@ export function UsageRow({
               <span
                 aria-hidden
                 className="absolute -top-[3px] h-[9px] w-px -translate-x-1/2 bg-foreground/75"
-                style={{ left: `clamp(0.5px, ${tick}%, calc(100% - 0.5px))` }}
+                style={{ insetInlineStart: `clamp(0.5px, ${tick}%, calc(100% - 0.5px))` }}
               />
             ) : null}
           </span>
         ) : null}
         <span
+          dir="ltr"
           className={cn(
             // Text-only rows span the bar column so they never widen the shared value column.
             "text-end font-medium whitespace-nowrap tabular-nums",

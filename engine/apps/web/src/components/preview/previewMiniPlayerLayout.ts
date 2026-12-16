@@ -11,8 +11,9 @@ import type { DeviceScreenSize } from "@t3tools/client-runtime/device/stream";
 
 export const PREVIEW_MINI_PLAYER_EDGE_GAP = 12;
 export const PREVIEW_MINI_PLAYER_CORNER_RADIUS = 12;
-// The mini-player shell straddles this webview at 47 and 49: above --z-sheet, under dialogs (50).
-export const PREVIEW_MINI_PLAYER_WEBVIEW_Z_INDEX = 48;
+// Keep the mini-player above timeline content (z-20) and strictly below --z-sheet (46) so
+// mobile drawers, composer action sheets, and bottom sheets always paint cleanly on top.
+export const PREVIEW_MINI_PLAYER_WEBVIEW_Z_INDEX = 31;
 const PREVIEW_MINI_PLAYER_DEFAULT_BOX = { width: 320, height: 320 } as const;
 export const PREVIEW_MINI_PLAYER_MIN_SIZE = { width: 240, height: 150 } as const;
 

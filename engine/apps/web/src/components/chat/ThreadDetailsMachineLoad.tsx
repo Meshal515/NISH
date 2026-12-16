@@ -192,30 +192,28 @@ export function ThreadDetailsMachineLoad({
       data-thread-details-compact-rows
     >
       <div className="grid grid-cols-[auto_minmax(1.5rem,1fr)_auto] gap-x-3 text-xs">
-        <UsageRow
-          label={gt({ context: "machine load row label" })`CPU`}
-          fill={snapshot.cpuUtilization === null ? null : percentOf(snapshot.cpuUtilization)}
-          tone={cpuTone}
-          muted
-          value={
-            snapshot.cpuUtilization === null
-              ? gt`Unavailable`
-              : `${percentOf(snapshot.cpuUtilization)}%`
-          }
-          tooltip={
-            <span className="text-foreground">
-              {cpuTone === null
-                ? gt`${plural(
-                    { count: snapshot.cpuCount },
-                    {
-                      one: part`${{ count: snapshot.cpuCount }} CPU`,
-                      other: part`${{ count: snapshot.cpuCount }} CPUs`,
-                    },
-                  )}`
-                : gt`Work waits for a free CPU or for the disk, so agents run slowly.`}
-            </span>
-          }
-        />
+        {snapshot.cpuUtilization !== null ? (
+          <UsageRow
+            label={gt({ context: "machine load row label" })`CPU`}
+            fill={percentOf(snapshot.cpuUtilization)}
+            tone={cpuTone}
+            muted
+            value={`${percentOf(snapshot.cpuUtilization)}%`}
+            tooltip={
+              <span className="text-foreground">
+                {cpuTone === null
+                  ? gt`${plural(
+                      { count: snapshot.cpuCount },
+                      {
+                        one: part`${{ count: snapshot.cpuCount }} CPU`,
+                        other: part`${{ count: snapshot.cpuCount }} CPUs`,
+                      },
+                    )}`
+                  : gt`Work waits for a free CPU or for the disk, so agents run slowly.`}
+              </span>
+            }
+          />
+        ) : null}
         <UsageRow
           label={gt({ context: "machine load row label" })`Memory`}
           fill={

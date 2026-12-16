@@ -14,11 +14,14 @@ import { AppRoot } from "./AppRoot";
 import { whenLocaleReady } from "./i18n/runtime";
 import { chunkLoadState } from "./lib/chunkReloadGuard";
 import { followKeyboard } from "./components/nish/keyboardMotion";
+import { initNishPhoneEnv } from "./components/nish/phoneEnv";
 
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);
 const stopFollowingKeyboard = followKeyboard();
 import.meta.hot?.dispose(stopFollowingKeyboard);
+const stopPhoneEnv = initNishPhoneEnv();
+import.meta.hot?.dispose(stopPhoneEnv);
 
 const router = startAppServices();
 

@@ -3,7 +3,60 @@ import { useSyncExternalStore } from "react";
 const STORAGE_KEY = "nish:preferences:v1";
 
 export type SidebarStatusStyle = "svg-label" | "svg-pulse" | "label";
-export type ThinkingLanguageMode = "auto" | "arabic" | "original";
+export type ThinkingLanguageMode = "app" | "device" | "en";
+
+export interface ThinkingLanguageInfo {
+  readonly code: string;
+  readonly englishName: string;
+  readonly nativeName: string;
+  readonly rtl: boolean;
+}
+
+/** 12 languages supported seamlessly for automatic background reasoning translation. */
+export const SUPPORTED_THINKING_LANGUAGES: Readonly<Record<string, ThinkingLanguageInfo>> = {
+  ar: { code: "ar", englishName: "Arabic", nativeName: "العربية", rtl: true },
+  en: { code: "en", englishName: "English", nativeName: "English", rtl: false },
+  fr: { code: "fr", englishName: "French", nativeName: "Français", rtl: false },
+  es: { code: "es", englishName: "Spanish", nativeName: "Español", rtl: false },
+  de: { code: "de", englishName: "German", nativeName: "Deutsch", rtl: false },
+  tr: { code: "tr", englishName: "Turkish", nativeName: "Türkçe", rtl: false },
+  ja: { code: "ja", englishName: "Japanese", nativeName: "日本語", rtl: false },
+  ko: { code: "ko", englishName: "Korean", nativeName: "한국어", rtl: false },
+  zh: { code: "zh", englishName: "Simplified Chinese", nativeName: "中文", rtl: false },
+  ru: { code: "ru", englishName: "Russian", nativeName: "Русский", rtl: false },
+  pt: { code: "pt", englishName: "Portuguese", nativeName: "Português", rtl: false },
+  it: { code: "it", englishName: "Italian", nativeName: "Italiano", rtl: false },
+};
+
+function normalizeLangCode(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const base = raw.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+  return base in SUPPORTED_THINKING_LANGUAGES ? base : null;
+}
+
+/** Resolves the concrete target language info for automatic reasoning translation. */
+export function resolveThinkingTargetLanguage(
+  mode: ThinkingLanguageMode,
+): ThinkingLanguageInfo {
+  if (mode === "en") return SUPPORTED_THINKING_LANGUAGES.en!;
+  if (mode === "device") {
+    const navLangs =
+      typeof navigator !== "undefined"
+        ? [...(navigator.languages ?? []), navigator.language]
+        : [];
+    for (const candidate of navLangs) {
+      const code = normalizeLangCode(candidate);
+      if (code) return SUPPORTED_THINKING_LANGUAGES[code]!;
+    }
+    return SUPPORTED_THINKING_LANGUAGES.en!;
+  }
+  const docLang =
+    typeof document !== "undefined" ? normalizeLangCode(document.documentElement.lang) : null;
+  if (docLang) return SUPPORTED_THINKING_LANGUAGES[docLang]!;
+  const navLang =
+    typeof navigator !== "undefined" ? normalizeLangCode(navigator.language) : null;
+  return SUPPORTED_THINKING_LANGUAGES[navLang ?? "en"]!;
+}
 
 export interface NishPreferences {
   readonly showAvatars: boolean;
@@ -17,12 +70,12 @@ export interface NishPreferences {
   readonly sidebarCompact: boolean;
   /** Pin a thumb-reachable running/needs-you dock above the drawer footer. */
   readonly sidebarActiveDock: boolean;
-  /** Preferred language presentation for model reasoning blocks when UI is Arabic. */
+  /** Automatic background language mode for model reasoning ("app" | "device" | "en"). */
   readonly thinkingLanguage: ThinkingLanguageMode;
 }
 
 const VALID_SIDEBAR_STYLES = new Set<SidebarStatusStyle>(["svg-label", "svg-pulse", "label"]);
-const VALID_THINKING_MODES = new Set<ThinkingLanguageMode>(["auto", "arabic", "original"]);
+const VALID_THINKING_MODES = new Set<ThinkingLanguageMode>(["app", "device", "en"]);
 
 const DEFAULTS: NishPreferences = {
   showAvatars: true,
@@ -31,8 +84,17 @@ const DEFAULTS: NishPreferences = {
   sidebarStatusPulse: true,
   sidebarCompact: false,
   sidebarActiveDock: true,
-  thinkingLanguage: "auto",
+  thinkingLanguage: "app",
 };
+
+function migrateThinkingMode(raw: unknown): ThinkingLanguageMode {
+  if (typeof raw !== "string") return DEFAULTS.thinkingLanguage;
+  if (VALID_THINKING_MODES.has(raw as ThinkingLanguageMode)) {
+    return raw as ThinkingLanguageMode;
+  }
+  if (raw === "original") return "en";
+  return "app";
+}
 
 let current: NishPreferences | undefined;
 const listeners = new Set<() => void>();
@@ -43,7 +105,6 @@ function read(): NishPreferences {
       localStorage.getItem(STORAGE_KEY) ?? "null",
     ) as Partial<NishPreferences> | null;
     const style = saved?.sidebarStatusStyle;
-    const thinking = saved?.thinkingLanguage;
     return {
       showAvatars: saved?.showAvatars !== false,
       photo: typeof saved?.photo === "string" ? saved.photo : null,
@@ -54,10 +115,7 @@ function read(): NishPreferences {
       sidebarStatusPulse: saved?.sidebarStatusPulse !== false,
       sidebarCompact: saved?.sidebarCompact === true,
       sidebarActiveDock: saved?.sidebarActiveDock !== false,
-      thinkingLanguage:
-        typeof thinking === "string" && VALID_THINKING_MODES.has(thinking as ThinkingLanguageMode)
-          ? (thinking as ThinkingLanguageMode)
-          : DEFAULTS.thinkingLanguage,
+      thinkingLanguage: migrateThinkingMode(saved?.thinkingLanguage),
     };
   } catch {
     return DEFAULTS;

@@ -2302,7 +2302,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       if (!applied) return;
       const cursor = collapseExpandedComposerCursor(text, selection.start, isLiteralPendingAnswer);
       setComposerCursor(cursor);
-      if (!hiddenThreadRef.current) {
+      if (!hiddenThreadRef.current && !isMobileViewport) {
         window.requestAnimationFrame(() => {
           if (!hiddenThreadRef.current) composerEditorRef.current?.focusAt(cursor);
         });
@@ -2708,7 +2708,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   };
 
   const blurMobileComposerAfterSend = () => {
-    if (!isSoftwareKeyboardOpen) return;
+    if (!isMobileViewport && !isSoftwareKeyboardOpen) return;
     if (composerBlurFrameRef.current !== null) {
       window.cancelAnimationFrame(composerBlurFrameRef.current);
       composerBlurFrameRef.current = null;
@@ -2721,8 +2721,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   };
 
   const shouldBlurMobileComposerOnSubmit = () => {
-    if (!isSoftwareKeyboardOpen) return false;
-    if (isSendBusy || submissionBlocked || environmentUnavailable !== null || phase === "running") {
+    if (!isMobileViewport && !isSoftwareKeyboardOpen) return false;
+    if (isSendBusy || submissionBlocked || environmentUnavailable !== null) {
       return false;
     }
     if (activePendingProgress) {
@@ -4036,6 +4036,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     return () => window.removeEventListener("dragend", onWindowDragEnd);
   }, [isDragOverComposer]);
   const handleInterruptPrimaryAction = () => {
+    if (isMobileViewport && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     void onInterrupt();
   };
   const handleInterruptPrimaryActionStable = useStableCallback(handleInterruptPrimaryAction);
@@ -4124,7 +4127,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           // Intake can finish after a switch to another chat; leave that chat's caret alone.
           const sameDraft =
             composerMountedRef.current && attachmentTargetKeyRef.current === draftKey;
-          if (!inserted && sameDraft && options?.focus !== false) focusComposer();
+          if (!inserted && sameDraft && options?.focus !== false && !isMobileViewport) focusComposer();
           return staged > 0;
         });
       },
@@ -5095,7 +5098,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     isPreparingWorktree={isPreparingWorktree}
                     hasSendableContent={hasMessageToSend || voiceInputActive}
                     canResume={showResumeAction}
-                    preserveComposerFocusOnPointerDown={isMobileViewport}
+                    preserveComposerFocusOnPointerDown={isMobileViewport && !phone}
                     isEditingQueuedMessage={isEditingQueuedMessage}
                     onSubmitMessage={handleSubmitMessageStable}
                     onResume={onResume}

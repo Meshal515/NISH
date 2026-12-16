@@ -412,14 +412,14 @@ button[data-nish~="you-avatar"]::after {
 }
 
 /* room for NISH's bottom bar on a phone */
-@media (width < 48rem) {
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   body:has([data-nish-bottom-nav]:not([hidden])) [data-slot="sidebar-inset"] {
     padding-bottom: calc(3.25rem + max(env(safe-area-inset-bottom), 0.75rem));
   }
 }
 
 /* ...which the keyboard takes, in the same frame: waiting for React would show a step */
-@media (width < 48rem) {
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   html[data-nish-keyboard] [data-nish-bottom-nav] {
     display: none;
   }
@@ -429,7 +429,7 @@ button[data-nish~="you-avatar"]::after {
 }
 
 /* NISH screens on a phone, as drawn in Figma. The user's message bubble is not touched. */
-@media (width < 48rem) {
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   :root.dark:not([data-theme-id]) [data-slot="composer-shell"] {
     --chat-composer-glass-surface: #191919;
     --chat-composer-outline: #262626;
@@ -484,11 +484,11 @@ button[data-nish~="you-avatar"]::after {
   }
 }
 
-/* Settings on a phone: clean NISH surface cards and switches at the end of their row. */
-@media (width < 48rem) {
+/* Settings on a phone: clean borderless-soft NISH surface cards and switches at the end of their row. */
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   [data-nish-settings] [data-slot="settings-group"]:not([data-variant="plain"]) {
     background: var(--nish-surface);
-    border: 1px solid var(--nish-line);
+    border-width: 0;
     border-radius: 1.25rem;
     box-shadow: none;
     overflow: hidden;
@@ -533,7 +533,7 @@ button[data-nish~="you-avatar"]::after {
 }
 
 /* Approval card (Figma 07): one clear question, two large answers. */
-@media (width < 48rem) {
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   :root:not([data-theme-id]) [data-nish-approval] {
     border-radius: 1.25rem;
     background: var(--nish-surface);
@@ -563,7 +563,7 @@ button[data-nish~="you-avatar"]::after {
 }
 
 /* Top bar (Figma 06): the chat's title, centred; the project crumb lives in the drawer. */
-@media (width < 48rem) {
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   [data-chat-header] nav ol > li:not([aria-current]) {
     display: none;
   }
@@ -578,7 +578,7 @@ button[data-nish~="you-avatar"]::after {
 [data-nish-topbar] [data-sidebar="trigger"] {
   translate: none;
 }
-@media (width < 48rem) {
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   /* the top bar has its own menu button */
   body:has([data-nish-topbar]) [data-sidebar-control] {
     display: none;
@@ -632,7 +632,7 @@ button[data-nish~="you-avatar"]::after {
   [data-nish-enter] {
     animation: nish-enter 300ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
   }
-  @media (width < 48rem) {
+  @media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
     [data-nish-settings] [data-slot="settings-group"],
     [data-nish-hero] {
       animation: nish-enter 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
@@ -1083,7 +1083,7 @@ button[data-nish~="you-avatar"]::after {
 [data-nish-usage] [aria-pressed] { line-height: 1.4; }
 [data-nish-usage] [aria-haspopup] { max-width: 100%; justify-content: center; }
 [data-nish-usage] [data-slot="workspace-breadcrumb-text"] { text-box: normal; }
-@media (width < 48rem) {
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   [data-nish-topbar] [data-sidebar="trigger"] { min-height: 44px; min-width: 44px; }
   [data-nish-drawer] { padding-bottom: env(safe-area-inset-bottom); }
   [data-nish-drawer] footer { padding-bottom: .75rem; }
@@ -1141,7 +1141,7 @@ button[data-nish~="you-avatar"]::after {
 [data-nish-phone] [data-nish-stop] svg { width: 1rem; height: 1rem; }
 
 /* Messages end at the composer: they fade out above its chips and never show between its parts. */
-@media (width < 48rem) {
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   [data-slot="composer-shell"]:has([data-nish-phone]) {
     isolation: isolate;
     position: relative;
@@ -1332,7 +1332,7 @@ button[data-nish~="you-avatar"]::after {
   opacity: 1;
 }
 /* Project and branch by name: LTR isolation so names never clip backwards ("...h"), branch trims cleanly. */
-@media (width < 48rem) {
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   [data-nish-context-strip] {
     overflow-x: auto;
     scrollbar-width: none;
@@ -1369,9 +1369,11 @@ button[data-nish~="you-avatar"]::after {
 }
 
 /* Entering a chat the bottom bar leaves and the composer takes its place in one movement. */
-@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
-  body:has([data-nish-bottom-nav][data-nish-chat]) [data-slot="sidebar-inset"] {
-    transition: padding-bottom 240ms cubic-bezier(0.22, 1, 0.36, 1);
+@media (prefers-reduced-motion: no-preference) {
+  @media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
+    body:has([data-nish-bottom-nav][data-nish-chat]) [data-slot="sidebar-inset"] {
+      transition: padding-bottom 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
   }
 }
 
@@ -1450,7 +1452,7 @@ button[data-nish~="you-avatar"]::after {
 /* Phone sheets: on narrow touch screens, rich popovers, menus and combobox pickers
    (BranchPicker, Git actions, Usage quota details, Thread details, Chat menus) rise as
    native full-width NISH bottom sheets instead of floating desktop T3 boxes. */
-@media (width < 48rem) {
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   [data-slot="popover-backdrop"] {
     display: block;
     background: rgb(0 0 0 / 48%);
@@ -1758,5 +1760,51 @@ button[data-nish~="you-avatar"]::after {
   }
   .nish-status-dot-pulse {
     animation: none;
+  }
+}
+
+/* NISH Thread Details Bottom Sheet (mobile): soft borderless cards, crisp breathing room, no harsh T3 dividers. */
+[data-nish-thread-details-sheet] [data-thread-details-block] {
+  border-top: 0 !important;
+  margin-bottom: 0.625rem;
+  border-radius: 1.125rem;
+  background: var(--nish-surface);
+  padding: 0.625rem 0.5rem;
+}
+[data-nish-thread-details-sheet] [data-thread-details-block]:empty {
+  display: none;
+}
+[data-nish-thread-details-sheet] [data-thread-details-block]:last-child {
+  margin-bottom: 0;
+}
+[data-nish-thread-details-sheet] [data-thread-details-control] {
+  min-height: 2.375rem;
+  border-radius: 0.75rem;
+}
+
+/* NISH Right Panel (Files / Changes / Terminal / Browser) mobile sheet header polish. */
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
+  [data-right-panel-tabbar] {
+    background: var(--background);
+    border-bottom: 1px solid color-mix(in srgb, var(--foreground) 7%, transparent);
+    min-height: 3.125rem;
+    padding-inline: 0.375rem;
+  }
+}
+
+/* Landscape phone ergonomics inside the NISH Android shell: keep NISH UI compact and spacious. */
+@media (max-height: 540px) and (min-width: 540px) {
+  html[data-nish-phone-app] [data-nish-topbar] {
+    min-height: 2.75rem;
+  }
+  html[data-nish-phone-app] [data-slot="composer-shell"]:has([data-nish-phone]) {
+    --nish-field-size: 3rem;
+    --nish-action-size: 2.375rem;
+  }
+  html[data-nish-phone-app] [data-nish-phone] [data-chat-composer-body] {
+    padding-block: 0.5rem;
+  }
+  html[data-nish-phone-app] [data-nish-pinned-preview] {
+    height: clamp(132px, 42dvh, 184px) !important;
   }
 }

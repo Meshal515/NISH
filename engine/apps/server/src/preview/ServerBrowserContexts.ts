@@ -149,6 +149,15 @@ export class ServerBrowserContexts {
   private async launchOptions() {
     const executable = await this.options.executable();
     const env = this.options.env ?? process.env;
+    const noSandbox = sandboxDisabled(env);
+    // On Android/proot Alpine hosts, Chromium needs --no-zygote, --disable-dev-shm-usage, and a
+    // tight process budget so it does not trip Android's phantom process killer or /dev/shm limits.
+    const isConstrainedHost =
+      noSandbox &&
+      (env.NISH_PHONE_TOKEN !== undefined ||
+        env.NISH_READINESS_SECRET !== undefined ||
+        executable.startsWith("/usr/bin/chromium") ||
+        executable.startsWith("/usr/lib/chromium"));
     // A page's override never reaches its workers, so the browser itself must name Chrome.
     const userAgent = chromeUserAgent(this.options.chrome);
     return {
@@ -158,12 +167,26 @@ export class ServerBrowserContexts {
         "--disable-gpu",
         "--force-device-scale-factor=2",
         "--disable-blink-features=AutomationControlled",
+        ...(noSandbox ? ["--no-zygote", "--disable-dev-shm-usage"] : []),
+        ...(isConstrainedHost
+          ? [
+              "--no-first-run",
+              "--no-default-browser-check",
+              "--renderer-process-limit=2",
+              "--disable-extensions",
+              "--disable-component-extensions-with-background-pages",
+              "--disable-background-networking",
+              "--enable-features=NetworkServiceInProcess2",
+              "--disable-features=Translate,MediaRouter,OptimizationHints,SpareRendererForSitePerProcess",
+              "--password-store=basic",
+            ]
+          : []),
         ...(userAgent ? [`--user-agent=${userAgent}`] : []),
       ],
       ignoreDefaultArgs: ["--enable-automation"],
       headless: true,
       // Only an explicit operator opt-out disables sandboxing. Launch errors never do.
-      chromiumSandbox: !sandboxDisabled(env),
+      chromiumSandbox: !noSandbox,
     };
   }
 

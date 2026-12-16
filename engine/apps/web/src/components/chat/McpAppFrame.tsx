@@ -536,7 +536,7 @@ export function McpAppFrame(props: {
             className="flex min-h-12 shrink-0 items-center justify-between gap-2.5 border-b border-border/60 bg-[var(--nish-surface)] px-3.5 py-2 text-sm"
           >
             <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex shrink-0 items-center rounded-md bg-foreground/8 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-muted-foreground ring-1 ring-border/70">
+              <span className="shrink-0 font-mono text-[10.5px] font-semibold tracking-wider text-muted-foreground">
                 APP
               </span>
               <span className="truncate text-[13.5px] font-semibold text-foreground">
@@ -546,8 +546,8 @@ export function McpAppFrame(props: {
             <Button
               aria-label={gt`Exit full screen`}
               size="icon-sm"
-              variant="outline"
-              className="rounded-full"
+              variant="ghost"
+              className="rounded-full text-muted-foreground hover:text-foreground"
               onClick={() => setDisplayMode("inline")}
             >
               <Minimize2Icon className="size-4" />

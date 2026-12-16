@@ -16,6 +16,7 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "node:crypto";
 
 import * as ServerConfig from "../config.ts";
@@ -140,7 +141,28 @@ export interface PreviewBrowserOptions {
   readonly release?: PreviewBrowserRelease | null;
   /** How long a caller waits on an install in progress. Provider tool calls time out near 60s. */
   readonly wait?: Duration.Input;
+  /** Override explicit executable lookup (e.g. T3CODE_SERVER_BROWSER_EXECUTABLE). */
+  readonly env?: Readonly<Record<string, string | undefined>>;
+  /** Override native Alpine musl Chromium detection in tests. */
+  readonly alpineSystemExecutables?: ReadonlyArray<string>;
 }
+
+const DEFAULT_ALPINE_CHROMIUM_PATHS: ReadonlyArray<string> = [
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+  "/usr/lib/chromium/chromium",
+];
+
+const BUDDY_BROWSER_INSTALLER = "/root/bin/buddy-browser";
+
+const ALPINE_APK_INSTALL_SCRIPT = [
+  "set -e",
+  'base=$(sed -n \'s#^\\(https\\{0,1\\}://[^ ]*\\)/v[0-9.]*/main *$#\\1#p\' /etc/apk/repositories 2>/dev/null | sed -n 1p)',
+  'base=${base:-https://dl-cdn.alpinelinux.org/alpine}',
+  "grep -q '^@edge .*/edge/main' /etc/apk/repositories || echo \"@edge $base/edge/main\" >>/etc/apk/repositories",
+  "grep -q '^@edge .*/edge/community' /etc/apk/repositories || echo \"@edge $base/edge/community\" >>/etc/apk/repositories",
+  "apk --wait 240 update -q && apk --wait 240 add -q webrtc-audio-processing-2@edge chromium",
+].join("\n");
 
 const DOWNLOAD_TIMEOUT = "15 minutes";
 const STAGING_STALE_AFTER_MS = 60 * 60_000;
@@ -178,20 +200,98 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
   );
   const executableName =
     platform === "win32" ? "chrome-headless-shell.exe" : "chrome-headless-shell";
+  const env = options.env ?? process.env;
+  const allowSystemDetection = options.release === undefined;
+  const alpineCandidates = options.alpineSystemExecutables ?? DEFAULT_ALPINE_CHROMIUM_PATHS;
   const gate = yield* Semaphore.make(1);
   let state: InstallState = { _tag: "idle" };
   const progress = { downloadedBytes: 0, unpacking: false };
 
-  const installedExecutable = (release: PreviewBrowserRelease) => {
-    const executable = path.join(installRoot, release.version, executableName);
-    return fs.stat(executable).pipe(
+  const isExecutableFile = (candidate: string) =>
+    fs.stat(candidate).pipe(
       Effect.map((info) =>
         info.type === "File" && (platform === "win32" || (info.mode & 0o111) !== 0)
-          ? Option.some(executable)
+          ? Option.some(candidate)
           : Option.none<string>(),
       ),
       Effect.orElseSucceed(() => Option.none<string>()),
     );
+
+  const isAlpineLinux = Effect.suspend(() => {
+    if (platform !== "linux") return Effect.succeed(false);
+    if (options.alpineSystemExecutables !== undefined) return Effect.succeed(true);
+    if (!allowSystemDetection) return Effect.succeed(false);
+    return fs.exists("/etc/alpine-release").pipe(Effect.orElseSucceed(() => false));
+  });
+
+  const configuredSystemExecutable = Effect.gen(function* () {
+    const explicit = env.T3CODE_SERVER_BROWSER_EXECUTABLE?.trim();
+    if (explicit) {
+      const found = yield* isExecutableFile(explicit);
+      if (Option.isSome(found)) return found;
+    }
+    if (!(yield* isAlpineLinux)) return Option.none<string>();
+    for (const candidate of alpineCandidates) {
+      const found = yield* isExecutableFile(candidate);
+      if (Option.isSome(found)) return found;
+    }
+    return Option.none<string>();
+  });
+
+  const installAlpineChromium = Effect.fn("PreviewBrowser.installAlpineChromium")(function* () {
+    const hasBuddyInstaller = yield* fs
+      .exists(BUDDY_BROWSER_INSTALLER)
+      .pipe(Effect.orElseSucceed(() => false));
+    const commandArgs = hasBuddyInstaller
+      ? [BUDDY_BROWSER_INSTALLER, "install"]
+      : ["-c", ALPINE_APK_INSTALL_SCRIPT];
+    yield* Effect.callback<void, PreviewBrowserInstallError>((resume) => {
+      const child = NodeChildProcess.spawn("/bin/sh", commandArgs, {
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let stderr = "";
+      child.stderr?.on("data", (chunk: Buffer) => {
+        stderr = (stderr + chunk.toString("utf8")).slice(-1200);
+      });
+      child.on("error", (cause) =>
+        resume(
+          Effect.fail(
+            new PreviewBrowserInstallError({
+              detail: "Could not start the Alpine Chromium installer.",
+              cause,
+            }),
+          ),
+        ),
+      );
+      child.on("exit", (code) => {
+        if (code === 0) {
+          resume(Effect.void);
+        } else {
+          resume(
+            Effect.fail(
+              new PreviewBrowserInstallError({
+                detail: `Alpine Chromium installation failed (${stderr.trim() || `exit ${code ?? "unknown"}`}).`,
+              }),
+            ),
+          );
+        }
+      });
+      return Effect.sync(() => {
+        child.kill("SIGTERM");
+      });
+    }).pipe(Effect.timeout(DOWNLOAD_TIMEOUT), Effect.mapError(wrapFailure("Alpine Chromium installation timed out.")));
+    for (const candidate of alpineCandidates) {
+      const found = yield* isExecutableFile(candidate);
+      if (Option.isSome(found)) return found.value;
+    }
+    return yield* new PreviewBrowserInstallError({
+      detail: "Alpine Chromium finished installing, but no executable was found.",
+    });
+  });
+
+  const installedExecutable = (release: PreviewBrowserRelease) => {
+    const executable = path.join(installRoot, release.version, executableName);
+    return isExecutableFile(executable);
   };
 
   const download = Effect.fn("PreviewBrowser.download")(
@@ -353,7 +453,7 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
     Effect.mapError(wrapFailure("Could not save the browser in T3's home directory.")),
   );
 
-  const join = (release: PreviewBrowserRelease) =>
+  const join = (release: PreviewBrowserRelease | null, alpine: boolean) =>
     gate.withPermit(
       Effect.gen(function* () {
         if (state._tag === "installing") return state;
@@ -362,17 +462,29 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
           state = { _tag: "idle" };
           return failed;
         }
-        const installed = yield* installedExecutable(release);
-        if (Option.isSome(installed)) {
-          state = { _tag: "installed", executable: installed.value };
+        const systemFound = yield* configuredSystemExecutable;
+        if (Option.isSome(systemFound)) {
+          state = { _tag: "installed", executable: systemFound.value };
           return state;
+        }
+        if (!alpine && release !== null) {
+          const installed = yield* installedExecutable(release);
+          if (Option.isSome(installed)) {
+            state = { _tag: "installed", executable: installed.value };
+            return state;
+          }
         }
         const done = yield* Deferred.make<string, PreviewBrowserInstallError>();
         progress.downloadedBytes = 0;
-        progress.unpacking = false;
+        progress.unpacking = alpine;
         const installing: InstallState = { _tag: "installing", done };
         state = installing;
-        yield* install(release).pipe(
+        const installEffect = alpine
+          ? installAlpineChromium()
+          : release !== null
+            ? install(release)
+            : Effect.fail(new PreviewBrowserInstallError({ detail: "Unsupported browser platform." }));
+        yield* installEffect.pipe(
           Effect.onExit((exit) =>
             gate
               .withPermit(
@@ -406,10 +518,13 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
     );
 
   const executable = Effect.gen(function* () {
-    if (release === null) {
+    const systemFound = yield* configuredSystemExecutable;
+    if (Option.isSome(systemFound)) return systemFound.value;
+    const alpine = yield* isAlpineLinux;
+    if (!alpine && release === null) {
       return yield* new PreviewBrowserUnsupportedError({ platform, arch });
     }
-    const current = yield* join(release);
+    const current = yield* join(release, alpine);
     switch (current._tag) {
       case "installed":
         return current.executable;
@@ -424,7 +539,7 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
               Effect.fail(
                 new PreviewBrowserInstallingError({
                   downloadedBytes: progress.downloadedBytes,
-                  totalBytes: release.bytes,
+                  totalBytes: release?.bytes ?? 0,
                   unpacking: progress.unpacking,
                 }),
               ),
@@ -433,7 +548,12 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
     }
   }).pipe(Effect.withSpan("PreviewBrowser.executable"));
 
-  const installed = release === null ? Effect.succeedNone : installedExecutable(release);
+  const installed = Effect.gen(function* () {
+    const systemFound = yield* configuredSystemExecutable;
+    if (Option.isSome(systemFound)) return systemFound;
+    if (yield* isAlpineLinux) return Option.none<string>();
+    return release === null ? Option.none<string>() : yield* installedExecutable(release);
+  });
 
   return PreviewBrowser.of({ executable, installed });
 });
