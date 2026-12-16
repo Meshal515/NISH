@@ -53,3 +53,12 @@ describe("summarizeT3ToolCalls", () => {
     });
   });
 });
+
+it("keeps Vault activity visible without copying fact content or assuming review was approved", () => {
+  expect(
+    summarizeT3ToolCalls("vault-write", [completed({ text: "private" }, { review: true })])?.label,
+  ).toBe("Requested a Vault change");
+  expect(summarizeT3ToolCalls("vault-read", [completed({ kind: "memory" })])?.label).toBe(
+    "Consulted Vault",
+  );
+});

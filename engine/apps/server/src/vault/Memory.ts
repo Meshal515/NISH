@@ -20,7 +20,12 @@ const denied = new VaultError({ reason: "denied" });
 const stale = new VaultError({ reason: "conflict" });
 type Row = { payload: string };
 export type Attribution = { provider: string; thread: string; mode: VaultPolicy["write"] };
-const terms = (text: string) => Array.from(new Set(messageSearchTokens(text.toLowerCase()).words));
+const terms = (text: string) =>
+  Array.from(
+    new Set(
+      messageSearchTokens(text.normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")).words,
+    ),
+  );
 const secret =
   /(?:-----BEGIN [^\n]*PRIVATE KEY|\b(?:sk-|gh[pousr]_|github_pat_|AKIA|xox[baprs]-)[\w-]{8,}|(?:password|passphrase|secret|api.?key|token|authorization|كلمة (?:المرور|السر)|رمز التحقق)\s*(?:[:=]|is\b|هي|هو)\s*\S+|bearer\s+[\w.-]{8,}|\b(?:\d[ -]?){15,19}\b)/iu;
 
@@ -33,7 +38,7 @@ export const searchMemory = Effect.fn("Vault.search")(function* (
 ) {
   const sql = yield* SqlClient.SqlClient;
   const words = terms(query).slice(0, 12);
-  if (scopes && !scopes.length) return [];
+  if ((scopes && !scopes.length) || (query.trim() && !words.length)) return [];
   const rows =
     yield* sql<Row>`SELECT payload FROM vault_latest l WHERE owner=${owner} AND provider=''
  ${scopes ? sql`AND scope IN ${sql.in(scopes)} AND json_extract(payload,'$.deleted')=0 AND json_extract(payload,'$.text')<>''` : sql``}
@@ -128,13 +133,17 @@ export const mutateVault = Effect.fn("Vault.mutate")(function* (
       const base = { text: "", pinned: false, deleted: false, explicit: false, ...old, ...stamp };
       if (propose) item = { ...base, proposal: { op, text, ...(link ? { link } : {}) } };
       else {
-        const { proposal: _, ...clean } = base;
+        const { proposal: _, link: previousLink, ...clean } = base;
         item = {
           ...clean,
           explicit: !agent,
           text: op === "remove" ? base.text : text,
           deleted: op === "remove",
-          ...(link ? { link } : {}),
+          ...(link
+            ? { link }
+            : previousLink && (op === "remove" || agent)
+              ? { link: previousLink }
+              : {}),
         };
       }
     } else return yield* denied;

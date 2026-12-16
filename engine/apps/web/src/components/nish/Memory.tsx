@@ -17,7 +17,8 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { serverEnvironment, EMPTY_SERVER_PROVIDERS } from "../../state/server";
 import { providerInstanceEntriesFor } from "../../providerInstances";
-import { useNishProjects, useNishThreads } from "./data";
+import { useNavigate } from "@tanstack/react-router";
+import { useNishProjects, useNishThreads, useOpenThread } from "./data";
 import { Sheet } from "./canvas/Pages";
 import { Tool } from "./canvas/Board";
 import { tr, uid, useCanvas } from "./canvas/client";
@@ -46,6 +47,8 @@ export function Memory({
   environmentId: EnvironmentId;
   docs: readonly CanvasSummary[];
 }) {
+  const navigate = useNavigate();
+  const openThread = useOpenThread();
   const run = useAtomCommand(command, { reportFailure: false });
   const canvas = useCanvas(environmentId);
   const settings = useEnvironmentSettings(environmentId);
@@ -105,7 +108,7 @@ export function Memory({
   }, [query, offset]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- only fetch workspace labels when editing scope
   useEffect(() => {
-    if (panel === "edit" || panel === "permissions")
+    if (!panel || panel === "edit" || panel === "permissions")
       void load({ type: "list" }).then((r) => {
         if (r?.type === "list") list(r.projects);
       });
@@ -147,6 +150,10 @@ export function Memory({
     }
   }
   function details(m: MemoryRecord) {
+    const source = threads.find((t) => t.id === m.source);
+    const target = m.link?.split(":")[1];
+    const toDoc = m.link?.startsWith("doc:") && docs.some((d) => d.projectId === target);
+    const toBoard = m.link?.startsWith("canvas:") && boards.some((b) => b.projectId === target);
     return (
       <div className="mt-2 text-xs leading-6 text-muted-foreground">
         <div>
@@ -156,9 +163,31 @@ export function Memory({
           {new Date(m.updated).toLocaleString()} · v{m.version}
         </div>
         {m.source !== "manual" && (
-          <div className="truncate">{names.get("thread:" + m.source) ?? m.source}</div>
+          <button
+            type="button"
+            className="block max-w-full truncate enabled:underline"
+            disabled={!source}
+            onClick={() => {
+              if (source) openThread(source);
+            }}
+          >
+            {source?.title ?? m.source}
+          </button>
         )}
-        {m.link && <div>{names.get(m.link) ?? m.link}</div>}
+        {m.link && (
+          <button
+            type="button"
+            className="block max-w-full truncate enabled:underline"
+            disabled={!toBoard && !toDoc}
+            onClick={() => {
+              if (!target) return;
+              if (toDoc) void navigate({ to: "/nish/vault", search: { page: target } });
+              else if (toBoard) void navigate({ to: "/nish/canvas", search: { board: target } });
+            }}
+          >
+            {names.get(m.link) ?? m.link}
+          </button>
+        )}
       </div>
     );
   }

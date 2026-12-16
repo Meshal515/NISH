@@ -295,3 +295,35 @@ it.effect(
       ),
     ),
 );
+
+it.effect(
+  "detects duplicates and conflicting key-value facts within the permitted scope before writing",
+  () =>
+    Effect.gen(function* () {
+      yield* runMigrations();
+      const run = yield* handleVault("owner");
+      yield* run({ ...policy, provider: origin.provider, idempotencyKey: "rules" });
+      yield* run({ ...draft, text: "اللون: أزرق" });
+      const other = { ...draft, kind: "memory", id: "other", idempotencyKey: "second" } as const;
+      assert.include(yield* accessVault(origin, { ...other, text: "اللون:  أزرق" }), "duplicate");
+      assert.include(
+        yield* accessVault(origin, { ...other, text: "اللون: أخضر" }),
+        "possible conflict",
+      );
+      const result = yield* accessVault(origin, {
+        ...draft,
+        kind: "memory",
+        version: 1,
+        op: "conflict",
+        link: "design",
+        text: "اللون: أخضر",
+      });
+      assert.include(result, '"review":true');
+      const items = yield* searchMemory("owner", "", ["user"]);
+      assert.equal(items.length, 1);
+      assert.equal(items[0]?.text, "اللون: أزرق");
+      assert.equal(items[0]?.proposal?.op, "conflict");
+      yield* run({ ...draft, op: "reject", version: 2, idempotencyKey: "dismiss" });
+      assert.equal((yield* searchMemory("owner", "", ["user"]))[0]?.proposal, undefined);
+    }).pipe(Effect.provide(memory)),
+);

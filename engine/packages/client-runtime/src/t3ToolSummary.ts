@@ -1527,6 +1527,14 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "vault-read":
+      label = done ? resolve(msg("Consulted Vault")) : resolve(msg("Tried to consult Vault"));
+      break;
+    case "vault-write":
+      label = done
+        ? resolve(msg("Requested a Vault change"))
+        : resolve(msg("Tried to request a Vault change"));
+      break;
     case "theme-read": {
       const count = selected.length;
       label = done

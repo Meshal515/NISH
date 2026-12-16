@@ -55,6 +55,8 @@ export type T3McpToolSummaryAction =
   | "environment-link"
   | "environment-unlink"
   | "environment-update"
+  | "vault-read"
+  | "vault-write"
   | "theme-read"
   | "theme-set"
   | "mcp-server-list"
@@ -440,6 +442,9 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
     ["Update", "Updating", "Updated", "environment preferences"],
     "environment-update",
   ),
+  t3_vault_read: tool(["Consult", "Consulting", "Consulted", "Vault"], "vault-read"),
+  t3_vault_write: tool(["Request", "Requesting", "Requested", "a Vault change"], "vault-write"),
+  t3_vault_image: tool(["View", "Viewing", "Viewed", "a Vault image"], "vault-read"),
   t3_theme_read: tool(["Read", "Reading", "Read", "themes"], "theme-read"),
   t3_theme_set: tool(["Set", "Setting", "Set", "the theme"], "theme-set"),
   t3_mcp_servers_read: tool(["List", "Listing", "Listed", "MCP servers"], "mcp-server-list"),

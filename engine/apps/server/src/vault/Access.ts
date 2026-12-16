@@ -23,6 +23,13 @@ type Read = { kind: "memory" | "knowledge"; query?: string; id?: string; offset?
 type Write = MemoryChange & { kind: "memory" | "knowledge" };
 const decode = S.decodeUnknownEffect(S.fromJsonString(CanvasSnapshot));
 const encode = S.encodeEffect(S.fromJsonString(S.Unknown));
+// Strong matches only. A shared word alone is never enough to merge two facts.
+function normalize(value: string) {
+  return value.trim().normalize("NFKC").toLowerCase().replace(/\s+/gu, " ");
+}
+function subject(value: string) {
+  return /^([^:=\n]{2,72})[:=]\s*\S/u.exec(value)?.[1]?.trim();
+}
 export const accessVault = Effect.fn("Vault.tools")(function* (
   origin: Origin,
   input: Read | Write | { kind: "image"; id: string; refId: string },
@@ -57,6 +64,27 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     if ("op" in input) {
       const grant = scopes.find((p) => p.scope === input.scope);
       if (!grant || (!canRead(grant) && input.version !== 0)) return yield* denied;
+      if (mode(grant) === "manual") return yield* denied;
+      if (canRead(grant) && input.version === 0 && input.op === "save") {
+        const text = normalize(input.text),
+          topic = subject(text);
+        const matches = yield* searchMemory(owner, topic ?? text, [input.scope]);
+        const existing =
+          matches.find((m) => normalize(m.text) === text) ??
+          (topic ? matches.find((m) => subject(normalize(m.text)) === topic) : undefined);
+        if (existing && existing.id !== input.id) {
+          const duplicate = normalize(existing.text) === text;
+          return yield* encode({
+            id: existing.id,
+            version: existing.version,
+            saved: false,
+            reason: duplicate ? "duplicate" : "possible conflict",
+            next: duplicate
+              ? "Reuse this fact."
+              : "Read this fact. If needed, propose conflict with this id and version, and the new source as link.",
+          });
+        }
+      }
       const result = yield* mutateVault(
         owner,
         { ...input, type: "memory" },
@@ -74,7 +102,8 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     );
     return yield* encode({
       scopes: available,
-      items: memories.map(({ id, scope, text, version, explicit, pinned }) => ({
+      items: memories.map(({ id, scope, text, version, explicit, pinned, link }) => ({
+        ...(link && grants.has(link) && canRead(grants.get(link)!) ? { link } : {}),
         id,
         scope,
         text: input.id ? text : text.slice(0, 240),

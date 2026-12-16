@@ -297,7 +297,7 @@ function Connected({
               </Tool>
             )}
             <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{vault}</h1>
-            {mode !== "memory" && mode !== "new" && (
+            {!side && mode !== "memory" && mode !== "new" && (
               <Tool name={newDoc} click={() => go({ ...home, mode: "new" })}>
                 <Plus />
               </Tool>
