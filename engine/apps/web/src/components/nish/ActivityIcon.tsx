@@ -9,7 +9,7 @@ import { NishMark } from "./NishMark";
 /**
  * Semantic color token per activity type, calibrated for both OLED dark (#080808) and warm ivory light (#FAF8F2).
  */
-const ACTIVITY_TONE: Partial<Record<WorkEntryIconName, string>> = {
+const ACTIVITY_TONE: Record<WorkEntryIconName, string> = {
   brain: "text-[var(--nish-act-think,#C4A0FF)]",
   eye: "text-[var(--nish-act-read,#60BFFF)]",
   "square-pen": "text-[var(--nish-act-edit,#F5B759)]",
@@ -38,7 +38,7 @@ const ACTIVITY_TONE: Partial<Record<WorkEntryIconName, string>> = {
  * work (the eye scans, the pen writes, the lens looks, the cursor blinks, the mind pulses).
  * One family: 24px grid, 1.85 stroke. Moves only when `moving` is true, and respects reduced motion.
  */
-const DRAWINGS: Partial<Record<WorkEntryIconName, ReactNode>> = {
+const DRAWINGS: Record<WorkEntryIconName, ReactNode> = {
   // neural paths light up sequentially
   brain: (
     <>

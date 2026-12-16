@@ -55,6 +55,7 @@ const { NishSkillsHub } = await import("../src/components/nish/SkillsHub");
 const { NishActivityIcon, NishWorkingMark, FileTypeBadge, FileDiffCounts, formatCompactActivityPath } = await import(
   "../src/components/nish/ActivityIcon"
 );
+const { ModalOverlayLayerContext } = await import("../src/components/ui/portal-container");
 const { Spinner } = await import("../src/components/ui/spinner");
 
 function ActivityShowcase() {
@@ -67,6 +68,10 @@ function ActivityShowcase() {
     { icon: "terminal" as const, verb: "يشغّل", cmd: "vp test run WireProjection.test.ts", live: true },
     { icon: "search" as const, verb: "يبحث في", cmd: "ActivityIcon · TimelineWorkGroupRows", live: true },
     { icon: "brain" as const, verb: "يفكّر", cmd: "فحص فصل Governor عن الأنيميشن", live: true },
+    { icon: "globe" as const, verb: "يتصفّح", cmd: "docs.nish.app", live: true },
+    { icon: "hammer" as const, verb: "ينفّذ", cmd: "mcp:github.list_runs", live: true },
+    { icon: "bot" as const, verb: "وكيل", cmd: "مراجعة التعديلات", live: true },
+    { icon: "list-todo" as const, verb: "مهام", cmd: "4 / 6 مكتملة", live: true },
   ];
   return (
     <div dir={document.documentElement.dir} className="mx-auto flex min-h-dvh max-w-md flex-col bg-background px-4 pt-4 pb-8 text-foreground">
@@ -75,9 +80,17 @@ function ActivityShowcase() {
         <span className="rounded-full bg-[var(--nish-surface)] px-2.5 py-1 text-[11px] text-muted-foreground">مباشر · SVG ملون</span>
       </div>
 
-      {/* User message bubble sample */}
-      <div className="mb-4 self-start rounded-[20px] rounded-es-[6px] bg-[var(--message-surface)] px-4 py-3 text-[14px] leading-relaxed ring-1 ring-inset ring-border">
-        أكمل الشغل واضبط السجلات الملونة وشعار نيش المتحرك وقت العمل.
+      {/* Real RTL user row + avatar placement verification */}
+      <div data-nish="you-row" className="mb-4 flex flex-col items-end gap-1">
+        <button type="button" data-nish="you-avatar avatar" aria-label="تغيير الصورة">
+          <span className="text-[11px] font-semibold">م</span>
+        </button>
+        <div
+          data-user-message-bubble=""
+          className="bg-message max-w-[80%] rounded-[20px] px-4 py-3 text-[14px] leading-relaxed ring-1 ring-inset ring-border"
+        >
+          أكمل الشغل واضبط السجلات الملونة وشعار نيش المتحرك وقت العمل.
+        </div>
       </div>
 
       {/* WorkingTimelineRow with genuine geometric animated NishWorkingMark + Spinner */}
@@ -93,19 +106,20 @@ function ActivityShowcase() {
         </div>
       </div>
 
-      {/* Live + settled colored activity rows */}
+      {/* Live + settled colored activity rows with NISH signature angled semantic shimmer */}
       <div className="mt-2.5 flex flex-col gap-2">
         {rows.map((r, i) => (
           <div
             key={i}
-            className={`flex min-h-8 items-center gap-2.5 rounded-xl px-2 py-1 text-[13.5px] ${
+            data-nish-activity-row={r.icon}
+            className={`relative flex min-h-8 items-center gap-2.5 overflow-hidden rounded-xl px-2 py-1 text-[13.5px] ${
               r.live ? "bg-[var(--nish-surface)]/75" : ""
             }`}
           >
             <span className="flex size-5 shrink-0 items-center justify-center">
               <NishActivityIcon name={r.icon} className="size-[18px]" moving={r.live} />
             </span>
-            <span className="flex min-w-0 flex-1 items-center gap-1.5">
+            <span className="relative flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
               <span className={r.live ? "shrink-0 font-medium text-foreground" : "shrink-0 text-muted-foreground"}>
                 {r.verb}
               </span>
@@ -124,6 +138,15 @@ function ActivityShowcase() {
                   {r.cmd}
                 </bdi>
               )}
+              {r.live ? (
+                <span aria-hidden className="live-activity-focus pointer-events-none absolute inset-y-0 select-none">
+                  <span className="live-activity-focus-counter block">
+                    <span className="live-activity-focus-aligned block">
+                      <span className="nish-shimmer-text font-medium">{r.verb}</span>
+                    </span>
+                  </span>
+                </span>
+              ) : null}
             </span>
             {r.live ? <NishWorkingMark size="sm" className="opacity-75" /> : null}
           </div>
@@ -137,14 +160,25 @@ function App() {
   const [, setTick] = useState(0);
   rerenderRoot = () => setTick((t) => t + 1);
   if (mode === "activity") return <ActivityShowcase />;
+  // Mirror the real Settings AppRouteModal host (fixed inset-0 z-50 opaque background + ModalOverlayLayerContext)
   return (
-    <div dir={document.documentElement.dir} className="mx-auto flex min-h-dvh max-w-md flex-col bg-background text-foreground">
-      <header className="flex h-14 items-center justify-between px-4">
-        <span className="text-[20px] font-semibold">الإضافات</span>
-        <NishExtensionsActions />
-      </header>
-      {mode === "skills" ? <NishSkillsHub environmentId={"lab" as never} /> : <NishExtensionsPage />}
-    </div>
+    <ModalOverlayLayerContext value={true}>
+      <div
+        data-app-modal-host=""
+        dir={document.documentElement.dir}
+        className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-background text-foreground"
+      >
+        <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col">
+          <header className="flex h-14 shrink-0 items-center justify-between px-4">
+            <span className="text-[20px] font-semibold">الإضافات</span>
+            <NishExtensionsActions />
+          </header>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {mode === "skills" ? <NishSkillsHub environmentId={"lab" as never} /> : <NishExtensionsPage />}
+          </div>
+        </div>
+      </div>
+    </ModalOverlayLayerContext>
   );
 }
 

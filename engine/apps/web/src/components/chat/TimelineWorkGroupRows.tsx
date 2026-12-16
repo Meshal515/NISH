@@ -582,6 +582,7 @@ function LiveActivityRow({
   return (
     <div
       ref={animated ? observeVisibleAnimation : undefined}
+      data-nish-activity-row={iconName}
       className="relative min-h-6 w-fit max-w-full min-w-0 overflow-hidden rounded-md text-sm leading-relaxed"
     >
       <LiveActivityContent
@@ -671,7 +672,7 @@ function LiveActivityContent({
         <span
           className={cn(
             "block truncate",
-            highlighted && "text-foreground",
+            highlighted && "nish-shimmer-text",
             active && "live-tool-shine",
           )}
         >

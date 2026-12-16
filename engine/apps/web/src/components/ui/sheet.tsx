@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 import { ControlledOpenContext, renderRetainedPopup } from "~/components/ui/dialog";
-import { usePortalContainer } from "./portal-container";
+import { useInsideModalOverlay, usePortalContainer } from "./portal-container";
 
 function Sheet<Payload>(props: SheetPrimitive.Root.Props<Payload>) {
   return (
@@ -21,10 +21,12 @@ function SheetPortal(props: SheetPrimitive.Portal.Props) {
 }
 
 function SheetBackdrop({ className, ...props }: SheetPrimitive.Backdrop.Props) {
+  const insideModal = useInsideModalOverlay();
   return (
     <SheetPrimitive.Backdrop
       className={cn(
-        "fixed inset-0 z-(--z-sheet) bg-black/55 transition-opacity duration-[300ms] ease-[cubic-bezier(0.23,1,0.32,1)] data-ending-style:opacity-0 data-starting-style:opacity-0",
+        "fixed inset-0 bg-black/55 transition-opacity duration-[300ms] ease-[cubic-bezier(0.23,1,0.32,1)] data-ending-style:opacity-0 data-starting-style:opacity-0",
+        insideModal ? "z-[60]" : "z-(--z-sheet)",
         className,
       )}
       data-slot="sheet-backdrop"
@@ -42,10 +44,12 @@ function SheetViewport({
   side?: "right" | "left" | "top" | "bottom";
   variant?: "default" | "inset";
 }) {
+  const insideModal = useInsideModalOverlay();
   return (
     <SheetPrimitive.Viewport
       className={cn(
-        "fixed inset-0 z-(--z-sheet) grid [-webkit-app-region:no-drag]",
+        "fixed inset-0 grid [-webkit-app-region:no-drag]",
+        insideModal ? "z-[60]" : "z-(--z-sheet)",
         side === "bottom" && "grid grid-rows-[1fr_auto] pt-12",
         side === "top" && "grid grid-rows-[auto_1fr] pb-12",
         side === "left" && "flex justify-start",

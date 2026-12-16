@@ -202,4 +202,33 @@ describe("ActivityIcon helpers", () => {
       }),
     ).toBe(false);
   });
+
+  it("covers every WorkEntryIconName with a NISH SVG drawing (no monochrome fallback)", () => {
+    const allIcons = [
+      "bot",
+      "brain",
+      "browser",
+      "check",
+      "list-todo",
+      "circle-alert",
+      "computer",
+      "code",
+      "device",
+      "eye",
+      "globe",
+      "hammer",
+      "message-circle",
+      "search",
+      "square-pen",
+      "terminal",
+      "pull-request",
+      "t3-code",
+      "wrench",
+      "x",
+      "zap",
+    ] as const;
+    for (const icon of allIcons) {
+      expect(hasActivityDrawing(icon)).toBe(true);
+    }
+  });
 });

@@ -7,3 +7,12 @@ import { createContext, use } from "react";
 export const PortalContainerContext = createContext<HTMLElement | undefined>(undefined);
 
 export const usePortalContainer = () => use(PortalContainerContext);
+
+/**
+ * True when rendering inside a `z-50` modal surface (such as `AppRouteModal` or `Dialog`).
+ * Portaled sheets (`--z-sheet: 46`) read this so they elevate to `z-[60]` above the modal
+ * instead of mounting invisibly behind it.
+ */
+export const ModalOverlayLayerContext = createContext(false);
+
+export const useInsideModalOverlay = () => use(ModalOverlayLayerContext);

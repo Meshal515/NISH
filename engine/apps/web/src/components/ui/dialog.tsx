@@ -22,7 +22,7 @@ import {
   DIALOG_POPUP_CLASS,
 } from "~/components/ui/dialog-styles";
 import { ScrollArea } from "~/components/ui/scroll-area";
-import { usePortalContainer } from "./portal-container";
+import { ModalOverlayLayerContext, usePortalContainer } from "./portal-container";
 
 const ControlledOpenContext = createContext<boolean | undefined>(undefined);
 
@@ -144,7 +144,7 @@ function DialogPopup({
         render={renderRetainedPopup}
         {...props}
       >
-        {children}
+        <ModalOverlayLayerContext value={true}>{children}</ModalOverlayLayerContext>
         {showCloseButton && (
           <DialogPrimitive.Close
             aria-label={gt({ context: "button, closes the dialog" })`Close`}
