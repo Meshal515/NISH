@@ -18,7 +18,8 @@ import {
   X,
 } from "lucide-react";
 import type { CanvasResult, CanvasSummary, EnvironmentId } from "@t3tools/contracts";
-import ChatMarkdown from "../../ChatMarkdown";
+import { Blocks } from "./Blocks";
+import { stageFile } from "./Assets";
 import { SidebarInset } from "../../ui/sidebar";
 import { nishDir } from "../text";
 import { device, tr, uid, useCanvas } from "./client";
@@ -194,7 +195,9 @@ export function PageTree({
                 <button
                   type="button"
                   className="grid size-8 shrink-0 place-items-center"
-                  aria-label={p.title}
+                  aria-label={
+                    (folded ? tr("توسيع", "Expand") : tr("طي", "Collapse")) + " " + p.title
+                  }
                   aria-expanded={!folded}
                   onClick={() =>
                     setCollapsed(folded ? collapsed.filter((k) => k !== id) : [...collapsed, id])
@@ -272,6 +275,8 @@ export function NotePage({
   const { project, document = "" } = initial.workspace;
   const locked = project.state === "Completed" || project.state === "Archived";
   const [title, setTitle] = useState(project.title);
+  const [files, setFiles] = useState(initial.workspace.files);
+  const [uploadError, report] = useState(false);
   const [text, setText] = useState(document);
   const [reading, read] = useState(locked);
   const [status, mark] = useState<"dirty" | "saved" | "error">("saved");
@@ -311,6 +316,39 @@ export function NotePage({
       return true;
     });
     return writes.current;
+  }
+  async function attach(file: File) {
+    report(false);
+    const staged = await stageFile(environmentId, file);
+    if (!staged) {
+      report(true);
+      return;
+    }
+    const refId = uid();
+    void flush();
+    writes.current = writes.current.then(async (ok) => {
+      if (!ok) return false;
+      const r = await call({
+        type: "edit",
+        projectId: project.projectId,
+        deviceId,
+        version: version.current,
+        idempotencyKey: uid(),
+        change: { type: "upload", attachment: staged.attachment, refId },
+      });
+      if (r?.type !== "open") {
+        mark("error");
+        return false;
+      }
+      version.current = r.workspace.version;
+      setFiles(r.workspace.files);
+      return true;
+    });
+    try {
+      if (await writes.current) return refId;
+    } finally {
+      staged.release();
+    }
   }
   function change(value: { title?: string; text?: string }) {
     buffer.current = { ...buffer.current, ...value };
@@ -391,23 +429,19 @@ export function NotePage({
               void flush();
             }}
           />
-          {reading ? (
-            <ChatMarkdown text={text} cwd={undefined} environmentId={environmentId} />
-          ) : (
-            <textarea
-              aria-label={tr("نص الملاحظة", "Note body")}
-              maxLength={500000}
-              dir="auto"
-              className="min-h-80 flex-1 resize-none bg-transparent text-base leading-8 outline-none"
-              placeholder={tr("ابدأ الكتابة…", "Start writing…")}
-              value={text}
-              onChange={(e) => {
-                setText(e.target.value);
-                change({ text: e.target.value });
-              }}
-              onBlur={() => void flush()}
-            />
-          )}
+          {uploadError && <p role="alert">{tr("فشل رفع المرفق", "Upload failed")}</p>}
+          <Blocks
+            text={text}
+            files={files}
+            environmentId={environmentId}
+            reading={reading}
+            attach={attach}
+            update={(value) => {
+              setText(value);
+              change({ text: value });
+            }}
+            blur={() => void flush()}
+          />
         </div>
       </div>
     </SidebarInset>
