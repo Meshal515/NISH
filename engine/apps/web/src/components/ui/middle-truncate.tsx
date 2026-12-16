@@ -33,6 +33,7 @@ export function MiddleTruncate({
   }, [head]);
   return (
     <span
+      dir={split ? "ltr" : direction}
       {...(showTitle ? { title: value } : {})}
       className={cn(
         "inline-flex min-w-0 max-w-full overflow-hidden whitespace-nowrap",

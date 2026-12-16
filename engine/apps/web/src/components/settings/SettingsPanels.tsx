@@ -3,6 +3,7 @@ import { m as resolveMessage } from "~/i18n/messages";
 import { useAtomValue } from "@effect/atom-react";
 import { NotificationSettings } from "./NotificationSettings";
 import { SidebarNavigationSettings } from "./SidebarNavigationSettings";
+import { NishSidebarSettings } from "../nish/SidebarSettings";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import {
   DEFAULT_RESIZE_IMAGE_ATTACHMENTS,
@@ -2090,6 +2091,7 @@ export function ThreadsSettingsPanel() {
 
   return (
     <SettingsPageContainer>
+      <NishSidebarSettings />
       <SettingsSection id="new-projects" title={gt`New projects`}>
         <SettingsRow
           serverScoped

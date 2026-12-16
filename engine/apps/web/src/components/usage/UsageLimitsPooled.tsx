@@ -135,9 +135,9 @@ function AccountName({
 
 function Row({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="min-w-0 text-foreground tabular-nums">{children}</span>
+    <div className="flex items-baseline justify-between gap-4 py-0.5">
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <span className="min-w-0 text-end font-medium text-foreground tabular-nums">{children}</span>
     </div>
   );
 }
@@ -174,9 +174,12 @@ function SegmentPopover({
       ? resetCreditChoices(account.limits.resetCredits, account.redeem.input, now, true, m)
       : [];
   return (
-    <div className="flex w-72 max-w-[calc(100vw-3rem)] flex-col gap-2.5 text-xs">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+    <div
+      dir={nishDir}
+      className="flex w-full flex-col gap-3 text-[13px] sm:w-76 sm:max-w-[calc(100vw-3rem)] sm:gap-2.5 sm:text-xs"
+    >
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="flex items-center gap-2 text-[15px] font-semibold text-foreground sm:text-sm">
           <AccountAvatar account={account} />
           <span className="truncate">
             {account.displayName ?? providerClients.get(account.driver)?.label ?? account.driver}
@@ -192,9 +195,11 @@ function SegmentPopover({
           />
         ) : null}
       </div>
-      <div className="flex flex-col gap-1 border-t border-border/60 pt-2.5">
+      <div className="flex flex-col gap-1.5 border-t border-border/60 pt-2.5">
         {account.plan ? (
-          <Row label={gt({ context: "subscription plan" })`Plan`}>{account.plan}</Row>
+          <Row label={gt({ context: "subscription plan" })`Plan`}>
+            <bdi dir="auto">{account.plan}</bdi>
+          </Row>
         ) : null}
         {where ? (
           <Row
@@ -204,11 +209,11 @@ function SegmentPopover({
                 : gt({ context: "signed in through a source" })`Via`
             }
           >
-            {where}
+            <bdi dir="auto">{where}</bdi>
           </Row>
         ) : null}
       </div>
-      <div className="flex flex-col gap-1 border-t border-border/60 pt-2.5">
+      <div className="flex flex-col gap-1.5 border-t border-border/60 pt-2.5">
         <Row
           label={
             showUsed
@@ -216,24 +221,44 @@ function SegmentPopover({
               : gt({ context: "remaining usage" })`Left`
           }
         >
-          {displayed}%
+          <bdi dir="ltr">{displayed}%</bdi>
         </Row>
         {window.resetsAt ? (
           <Row label={gt({ context: "when the usage window resets" })`Resets`}>
-            {formatUpcomingTimestamp(window.resetsAt, timestampFormat, now, undefined, m)}
-            {resetsIn ? ` · ${resetsIn}` : ""}
+            <bdi dir="auto">
+              {formatUpcomingTimestamp(window.resetsAt, timestampFormat, now, undefined, m)}
+              {resetsIn ? ` · ${resetsIn}` : ""}
+            </bdi>
           </Row>
         ) : null}
         {timeLeft !== null ? (
           <Row label={gt`Even pace`}>
-            {showUsed
-              ? gt`${{ elapsed: usageLimitDisplayPercent(timeLeft, true) }}% used by now`
-              : gt`${{ timeLeft }}% left by now`}
+            {isArabic ? (
+              showUsed ? (
+                <>
+                  <bdi dir="ltr">{usageLimitDisplayPercent(timeLeft, true)}%</bdi> مستهلك حتى الآن
+                </>
+              ) : (
+                <>
+                  <bdi dir="ltr">{timeLeft}%</bdi> متبقّي حتى الآن
+                </>
+              )
+            ) : showUsed ? (
+              gt`${{ elapsed: usageLimitDisplayPercent(timeLeft, true) }}% used by now`
+            ) : (
+              gt`${{ timeLeft }}% left by now`
+            )}
           </Row>
         ) : null}
         {reset && reset.restoresPercent > 0 ? (
           <Row label={gt({ context: "a reset credit restores part of the pool" })`Restores`}>
-            {gt`+${{ percent: reset.restoresPercent }}% of pool`}
+            {isArabic ? (
+              <>
+                <bdi dir="ltr">+{reset.restoresPercent}%</bdi> من الحصة
+              </>
+            ) : (
+              gt`+${{ percent: reset.restoresPercent }}% of pool`
+            )}
           </Row>
         ) : null}
       </div>
@@ -514,14 +539,20 @@ function PoolWindowCard({
 type ExternalUsageLink = ReturnType<typeof collectExternalUsageLinks>[number];
 
 function ExternalUsageMessage({ link }: { readonly link: ExternalUsageLink }) {
-  return link.url === CHATGPT_USAGE_URL ? (
-    <T>
-      T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex
-      CLI subscription login to see limits here.
-    </T>
-  ) : (
-    (link.message ?? null)
-  );
+  if (link.url === CHATGPT_USAGE_URL) {
+    return isArabic ? (
+      <>
+        لا يستطيع NISH عرض حدود اشتراكات ChatGPT مباشرة. يمكنك مراجعة الاستهلاك في ChatGPT، أو
+        تسجيل الدخول عبر اشتراك Codex CLI لعرض الحدود هنا.
+      </>
+    ) : (
+      <T>
+        NISH cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex
+        CLI subscription login to see limits here.
+      </T>
+    );
+  }
+  return link.message ?? null;
 }
 
 function ManageUsageButton({ link }: { readonly link: ExternalUsageLink }) {

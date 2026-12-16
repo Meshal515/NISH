@@ -156,6 +156,8 @@ import {
   type SidebarRowToken,
 } from "./sidebarRowLayout";
 import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
+import { useNishPreferences } from "../nish/preferences";
+import { NishThreadStatusGlyph } from "../nish/ThreadStatusBadge";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { useThreadHasUnsentDraft } from "../../composerDraftStore";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
@@ -676,6 +678,22 @@ const TOP_STATUS_ICONS = {
 } as const;
 
 export function TopStatusIcon(props: { icon: keyof typeof TOP_STATUS_ICONS; className: string }) {
+  const { sidebarStatusPulse } = useNishPreferences();
+  if (props.icon === "working") {
+    return <NishThreadStatusGlyph state="working" pulse={sidebarStatusPulse} className={props.className} />;
+  }
+  if (props.icon === "approval") {
+    return <NishThreadStatusGlyph state="approval" pulse={sidebarStatusPulse} className={props.className} />;
+  }
+  if (props.icon === "input" || props.icon === "request") {
+    return <NishThreadStatusGlyph state="question" pulse={sidebarStatusPulse} className={props.className} />;
+  }
+  if (props.icon === "done") {
+    return <NishThreadStatusGlyph state="done" pulse={sidebarStatusPulse} className={props.className} />;
+  }
+  if (props.icon === "failed") {
+    return <NishThreadStatusGlyph state="failed" pulse={sidebarStatusPulse} className={props.className} />;
+  }
   const Icon = TOP_STATUS_ICONS[props.icon];
   return <Icon aria-hidden className={cn("shrink-0", props.className)} />;
 }

@@ -797,7 +797,8 @@ export function LiveWorkEntryTimelineRow({
                 icon={undefined}
                 fallbackName="brain"
                 className="block size-4 shrink-0 stroke-2"
-                muted
+                muted={!row.active || failed}
+                moving={row.active && !failed}
               />
             </span>
           }
@@ -818,15 +819,15 @@ export function LiveWorkEntryTimelineRow({
       <div
         ref={row.active ? observeVisibleAnimation : undefined}
         className="flex w-full min-w-0 items-center gap-2"
-        data-nish-live={executing || undefined}
+        data-nish-live={row.active && !failed ? "true" : undefined}
       >
         <LiveActivityRow
           label={formattedLiveLabel}
           iconName={entryIconName}
           toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon}
           failed={failed}
-          active={executing}
-          shimmer={executing}
+          active={row.active}
+          shimmer={row.active}
         />
         {row.active && !executing && !failed ? (
           <NishWorkingMark size="sm" className="opacity-80" />

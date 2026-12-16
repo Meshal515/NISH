@@ -67,8 +67,8 @@ export function observeVisibleAnimation(element: HTMLElement | SVGElement | null
     if (animations.get(element) !== animation) return;
     animations.delete(element);
     observer?.unobserve(element);
-    element.style.setProperty("--visible-animation-state", "paused");
-    element.style.setProperty("--visible-animation-will-change", "auto");
+    element.style.removeProperty("--visible-animation-state");
+    element.style.removeProperty("--visible-animation-will-change");
     if (animations.size === 0) {
       observer?.disconnect();
       observer = null;

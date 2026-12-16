@@ -4,6 +4,7 @@ import { SettingsRow, SettingsSection } from "../settings/settingsLayout";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
 import { choosePhoto, setNishPreferences, useNishPreferences } from "./preferences";
+import { NishSidebarSettings } from "./SidebarSettings";
 import { useNishText } from "./text";
 
 export function NishAppearanceSettings() {
@@ -11,7 +12,9 @@ export function NishAppearanceSettings() {
   const { showAvatars, photo } = useNishPreferences();
   const input = useRef<HTMLInputElement>(null);
   return (
-    <SettingsSection id="nish-chat" title={nishText.chat}>
+    <>
+      <NishSidebarSettings />
+      <SettingsSection id="nish-chat" title={nishText.chat}>
       <SettingsRow
         title={nishText.avatars}
         description={nishText.avatarsHint}
@@ -52,5 +55,6 @@ export function NishAppearanceSettings() {
         }
       />
     </SettingsSection>
+    </>
   );
 }

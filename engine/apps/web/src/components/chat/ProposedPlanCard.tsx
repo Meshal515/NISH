@@ -20,6 +20,8 @@ import {
 } from "../../proposedPlan";
 import ChatMarkdown from "../ChatMarkdown";
 import { EllipsisIcon } from "lucide-react";
+import { NishActivityIcon } from "../nish/ActivityIcon";
+import { isArabic, nishDir } from "../nish/text";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
@@ -182,38 +184,71 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
   };
 
   return (
-    <div className="rounded-2xl border border-border/80 bg-card/70 p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <Badge variant="secondary">{gt({ context: "badge, noun" })`Plan`}</Badge>
-          {}
-          <h3 data-thread-find-text="true" className="truncate text-sm font-medium text-foreground">
-            {title}
-          </h3>
+    <div
+      data-nish-artifact="plan"
+      className="overflow-hidden rounded-[22px] border border-border/80 bg-[var(--nish-surface)]"
+    >
+      <div
+        dir={nishDir}
+        className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3 sm:px-5"
+      >
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#7ED8A0]/14 ring-1 ring-[#7ED8A0]/25">
+            <NishActivityIcon name="list-todo" className="size-[17px]" />
+          </span>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <h3
+                data-thread-find-text="true"
+                className="truncate text-[14px] font-semibold text-foreground"
+              >
+                {title}
+              </h3>
+              <Badge
+                variant="secondary"
+                className="shrink-0 rounded-full border-0 bg-[#7ED8A0]/16 px-2 py-0.5 text-[10.5px] font-semibold text-[#15803D] dark:text-[#7ED8A0]"
+              >
+                {isArabic ? "خطة" : gt({ context: "badge, noun" })`Plan`}
+              </Badge>
+            </div>
+          </div>
         </div>
         <Menu>
           <MenuTrigger
-            render={<Button aria-label={gt`Plan actions`} size="icon-xs" variant="outline" />}
+            render={
+              <Button
+                aria-label={gt`Plan actions`}
+                size="icon-sm"
+                variant="outline"
+                className="shrink-0 rounded-full"
+              />
+            }
           >
             <EllipsisIcon aria-hidden="true" className="size-4" />
           </MenuTrigger>
           <MenuPopup align="end">
             <MenuItem onClick={handleCopyPlan}>
-              {isCopied ? gt`Copied!` : gt`Copy to clipboard`}
+              {isArabic
+                ? isCopied
+                  ? "تم النسخ!"
+                  : "نسخ إلى الحافظة"
+                : isCopied
+                  ? gt`Copied!`
+                  : gt`Copy to clipboard`}
             </MenuItem>
             <MenuItem onClick={handleDownload}>
-              <T>Download as markdown</T>
+              {isArabic ? "تنزيل كـ Markdown" : <T>Download as markdown</T>}
             </MenuItem>
             <MenuItem
               onClick={openSaveDialog}
               disabled={!canWriteFiles || !workspaceRoot || isSavingToWorkspace}
             >
-              <T>Save to workspace</T>
+              {isArabic ? "حفظ في مساحة العمل" : <T>Save to workspace</T>}
             </MenuItem>
           </MenuPopup>
         </Menu>
       </div>
-      <div className="mt-4">
+      <div className="px-4 py-4 sm:px-5">
         <div
           ref={revealRef}
           className={cn("relative", isCollapsed && "max-h-104 overflow-hidden")}
@@ -251,7 +286,7 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
             />
           )}
           {isCollapsed ? (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-card/95 via-card/80 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-[var(--nish-surface)] via-[var(--nish-surface)]/85 to-transparent" />
           ) : null}
         </div>
         {canCollapse ? (
@@ -259,10 +294,17 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
             <Button
               size="sm"
               variant="outline"
+              className="rounded-full px-4"
               data-scroll-anchor-ignore
               onClick={() => setExpanded((value) => !value)}
             >
-              {expanded ? gt`Collapse plan` : gt`Expand plan`}
+              {isArabic
+                ? expanded
+                  ? "طيّ الخطة"
+                  : "توسيع الخطة"
+                : expanded
+                  ? gt`Collapse plan`
+                  : gt`Expand plan`}
             </Button>
           </div>
         ) : null}

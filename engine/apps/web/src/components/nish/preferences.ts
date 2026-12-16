@@ -2,11 +2,29 @@ import { useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "nish:preferences:v1";
 
+export type SidebarStatusStyle = "svg-label" | "svg-pulse" | "label";
+
 export interface NishPreferences {
   readonly showAvatars: boolean;
   /** The person's own picture as a small data URL, kept on this device only. */
   readonly photo: string | null;
+  /** How sidebar thread states (working, done, approval, question) appear. */
+  readonly sidebarStatusStyle: SidebarStatusStyle;
+  /** Soft pulsing halo on live/waiting sidebar statuses. */
+  readonly sidebarStatusPulse: boolean;
+  /** Tighter row height so long sidebars stay easy to scan. */
+  readonly sidebarCompact: boolean;
 }
+
+const VALID_SIDEBAR_STYLES = new Set<SidebarStatusStyle>(["svg-label", "svg-pulse", "label"]);
+
+const DEFAULTS: NishPreferences = {
+  showAvatars: true,
+  photo: null,
+  sidebarStatusStyle: "svg-label",
+  sidebarStatusPulse: true,
+  sidebarCompact: false,
+};
 
 let current: NishPreferences | undefined;
 const listeners = new Set<() => void>();
@@ -16,12 +34,19 @@ function read(): NishPreferences {
     const saved = JSON.parse(
       localStorage.getItem(STORAGE_KEY) ?? "null",
     ) as Partial<NishPreferences> | null;
+    const style = saved?.sidebarStatusStyle;
     return {
       showAvatars: saved?.showAvatars !== false,
       photo: typeof saved?.photo === "string" ? saved.photo : null,
+      sidebarStatusStyle:
+        typeof style === "string" && VALID_SIDEBAR_STYLES.has(style as SidebarStatusStyle)
+          ? (style as SidebarStatusStyle)
+          : DEFAULTS.sidebarStatusStyle,
+      sidebarStatusPulse: saved?.sidebarStatusPulse !== false,
+      sidebarCompact: saved?.sidebarCompact === true,
     };
   } catch {
-    return { showAvatars: true, photo: null };
+    return DEFAULTS;
   }
 }
 

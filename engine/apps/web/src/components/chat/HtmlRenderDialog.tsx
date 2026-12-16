@@ -11,6 +11,7 @@ import { useRef, useState } from "react";
 import { observeResize } from "~/lib/observeResize";
 
 import { HtmlRenderDocument } from "../files/BrowserDocumentFrame";
+import { isArabic, nishDir } from "../nish/text";
 import { Button } from "../ui/button";
 import { Dialog, DialogPopup, DialogTitle } from "../ui/dialog";
 
@@ -48,17 +49,67 @@ export function HtmlRenderDialog(props: {
       >
         <DialogTitle className="sr-only">{gt`Expanded ${{ title }} preview`}</DialogTitle>
         {/* 1144px is the widest the server measures a page; pages are written for the reply column and stretch badly beyond it. */}
-        <div className="relative w-[min(92vw,1176px)]">
-          <Button
-            aria-label={gt`Close`}
-            size="icon-xs"
-            variant="media-close"
-            className="absolute right-0 -top-10 z-20"
-            onClick={props.onClose}
+        <div
+          data-nish-artifact-dialog="html"
+          className="relative flex w-[min(95vw,1176px)] max-h-[92dvh] flex-col overflow-hidden rounded-[22px] border border-border/80 bg-[var(--nish-surface)] shadow-2xl"
+        >
+          <div
+            dir={nishDir}
+            className="flex shrink-0 items-center justify-between gap-2.5 border-b border-border/60 px-3.5 py-2.5 sm:px-4"
           >
-            <XIcon />
-          </Button>
-          <div className="max-h-[min(86vh,calc(100vh-160px))] overflow-y-auto overscroll-contain rounded-lg bg-background p-4 shadow-2xl ring-1 ring-border/70">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-flex shrink-0 items-center rounded-md bg-[#F97316]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#C2410C] ring-1 ring-[#F97316]/30 dark:text-[#FB923C]">
+                HTML
+              </span>
+              <span className="truncate text-[13.5px] font-semibold text-foreground">{title}</span>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <div
+                dir="ltr"
+                className="flex items-center gap-0.5 rounded-full border border-border/70 bg-background/80 p-0.5"
+              >
+                <Button
+                  aria-label={gt`Zoom out`}
+                  size="icon-xs"
+                  variant="ghost"
+                  className="rounded-full"
+                  disabled={zoom === 0.5}
+                  onClick={() => setZoom((value) => value - 0.25)}
+                >
+                  <MinusIcon className="size-3.5" />
+                </Button>
+                <Button
+                  aria-label={gt`Reset zoom`}
+                  size="xs"
+                  variant="ghost"
+                  className="min-w-11 rounded-full px-1.5 font-mono text-[11px] tabular-nums"
+                  onClick={() => setZoom(1)}
+                >
+                  {Math.round(zoom * 100)}%
+                </Button>
+                <Button
+                  aria-label={gt`Zoom in`}
+                  size="icon-xs"
+                  variant="ghost"
+                  className="rounded-full"
+                  disabled={zoom === 2}
+                  onClick={() => setZoom((value) => value + 0.25)}
+                >
+                  <PlusIcon className="size-3.5" />
+                </Button>
+              </div>
+              <Button
+                aria-label={isArabic ? "إغلاق" : gt`Close`}
+                size="icon-sm"
+                variant="outline"
+                className="rounded-full"
+                onClick={props.onClose}
+              >
+                <XIcon className="size-4" />
+              </Button>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background p-3 sm:p-4">
             <div ref={measureBox}>
               <div style={{ zoom, height }}>
                 <HtmlRenderDocument
@@ -71,37 +122,6 @@ export function HtmlRenderDialog(props: {
                   onUnhandledEscape={props.onClose}
                 />
               </div>
-            </div>
-          </div>
-          <div className="mt-2 flex min-w-0 items-center justify-center gap-3 text-xs text-white/80">
-            <span className="truncate">{title}</span>
-            <div className="flex shrink-0 items-center gap-1">
-              <Button
-                aria-label={gt`Zoom out`}
-                size="icon-sm"
-                variant="overlay"
-                disabled={zoom === 0.5}
-                onClick={() => setZoom((value) => value - 0.25)}
-              >
-                <MinusIcon />
-              </Button>
-              <Button
-                aria-label={gt`Reset zoom`}
-                size="sm"
-                variant="overlay"
-                onClick={() => setZoom(1)}
-              >
-                {Math.round(zoom * 100)}%
-              </Button>
-              <Button
-                aria-label={gt`Zoom in`}
-                size="icon-sm"
-                variant="overlay"
-                disabled={zoom === 2}
-                onClick={() => setZoom((value) => value + 0.25)}
-              >
-                <PlusIcon />
-              </Button>
             </div>
           </div>
         </div>

@@ -382,10 +382,9 @@ function Sidebar({
                 </Drawer.Description>
                 <div
                   className={cn(
-                    "flex h-full w-full flex-col pb-safe pt-safe",
+                    "flex h-full min-h-0 flex-1 w-full flex-col overflow-hidden",
                     side === "left" ? "pl-safe" : "pr-safe",
                   )}
-                  {...props}
                 >
                   {children}
                 </div>
