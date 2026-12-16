@@ -461,6 +461,94 @@ function capCheckpointItemFiles(item: OrchestrationV2TurnItem): OrchestrationV2T
   return item.type === "checkpoint" ? capCheckpointFiles(item) : item;
 }
 
+function countNonEmptyLines(text: string): number {
+  if (!text) return 0;
+  const trimmed = text.endsWith("\n") ? text.slice(0, -1) : text;
+  if (!trimmed) return 0;
+  return trimmed.split("\n").length;
+}
+
+function countLineDelta(oldStr: string, newStr: string): { additions: number; deletions: number } {
+  const oldLines = oldStr ? oldStr.split("\n") : [];
+  const newLines = newStr ? newStr.split("\n") : [];
+  let start = 0;
+  while (start < oldLines.length && start < newLines.length && oldLines[start] === newLines[start]) {
+    start += 1;
+  }
+  let endOld = oldLines.length - 1;
+  let endNew = newLines.length - 1;
+  while (endOld >= start && endNew >= start && oldLines[endOld] === newLines[endNew]) {
+    endOld -= 1;
+    endNew -= 1;
+  }
+  return {
+    additions: Math.max(0, endNew - start + 1),
+    deletions: Math.max(0, endOld - start + 1),
+  };
+}
+
+function summarizeFileChangeForWire(
+  item: Extract<OrchestrationV2TurnItem, { readonly type: "file_change" }>,
+): {
+  readonly additions?: number;
+  readonly deletions?: number;
+  readonly operation?: "create" | "delete";
+} {
+  if (item.status === "failed") return {};
+  let additions: number | undefined;
+  let deletions: number | undefined;
+  let operation: "create" | "delete" | undefined;
+
+  if (typeof item.diffStr === "string" && item.diffStr.trim()) {
+    const diffStr = item.diffStr;
+    if (/(?:^|\n)---\s+\/dev\/null(?:\s|$)|(?:^|\n)@@\s+-0,0\s+\+/m.test(diffStr)) {
+      operation = "create";
+    } else if (
+      /(?:^|\n)\+\+\+\s+\/dev\/null(?:\s|$)|(?:^|\n)@@\s+-\d+(?:,\d+)?\s+\+0,0\s+@@/m.test(diffStr)
+    ) {
+      operation = "delete";
+    }
+    let add = 0;
+    let del = 0;
+    let sawHunk = false;
+    for (const line of diffStr.split("\n")) {
+      if (line.startsWith("@@")) {
+        sawHunk = true;
+        continue;
+      }
+      if (line.startsWith("+++") || line.startsWith("---")) continue;
+      if (line.startsWith("+")) add += 1;
+      else if (line.startsWith("-")) del += 1;
+    }
+    if (sawHunk || add > 0 || del > 0) {
+      additions = add;
+      deletions = del;
+    }
+  } else if (typeof item.oldStr === "string" || typeof item.newStr === "string") {
+    const oldS = typeof item.oldStr === "string" ? item.oldStr : "";
+    const newS = typeof item.newStr === "string" ? item.newStr : "";
+    if (!oldS && newS) {
+      operation = "create";
+      additions = countNonEmptyLines(newS);
+      deletions = 0;
+    } else if (oldS && !newS) {
+      operation = "delete";
+      additions = 0;
+      deletions = countNonEmptyLines(oldS);
+    } else if (oldS !== newS) {
+      const delta = countLineDelta(oldS, newS);
+      additions = delta.additions;
+      deletions = delta.deletions;
+    }
+  }
+
+  return {
+    ...(additions === undefined ? {} : { additions }),
+    ...(deletions === undefined ? {} : { deletions }),
+    ...(operation === undefined ? {} : { operation }),
+  };
+}
+
 function projectTurnItemForWireBase(item: OrchestrationV2TurnItem): OrchestrationV2TurnItem {
   switch (item.type) {
     case "notification": {
@@ -487,9 +575,23 @@ function projectTurnItemForWireBase(item: OrchestrationV2TurnItem): Orchestratio
     }
     case "file_change": {
       const { diffStr, oldStr: _old, newStr: _new, ...projected } = item;
+      const summary = summarizeFileChangeForWire(item);
+      const next = {
+        ...projected,
+        ...(item.additions === undefined && summary.additions !== undefined
+          ? { additions: summary.additions }
+          : {}),
+        ...(item.deletions === undefined && summary.deletions !== undefined
+          ? { deletions: summary.deletions }
+          : {}),
+        ...((item.changes === undefined || item.changes.length === 0) &&
+        summary.operation !== undefined
+          ? { changes: [{ operation: summary.operation, path: item.fileName }] }
+          : {}),
+      };
       return item.status === "failed" && diffStr?.trim()
-        ? { ...projected, diffStr: truncateDetail(diffStr) }
-        : projected;
+        ? { ...next, diffStr: truncateDetail(diffStr) }
+        : next;
     }
     case "subagent":
       return {

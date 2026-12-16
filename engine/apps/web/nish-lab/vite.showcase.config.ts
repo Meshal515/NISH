@@ -19,7 +19,7 @@ const labStandIns: Plugin = {
   name: "nish-lab-showcase-stand-ins",
   enforce: "pre",
   resolveId(source, importer) {
-    if (!importer?.includes("/components/nish/")) return null;
+    if (!importer?.includes("/components/nish/") && !importer?.includes("/components/ui/")) return null;
     const hit = standIns.find(([pattern]) => pattern.test(source));
     return hit ? `${here}/${hit[1]}` : null;
   },

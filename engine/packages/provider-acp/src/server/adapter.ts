@@ -2449,6 +2449,201 @@ const ACP_SUBAGENT_TRAILING_DRAIN_POLL_MS = [
   500, 1_000, 1_500, 2_000, 2_000, 3_000, 4_000, 5_000, 5_000, 6_000,
 ] as const;
 
+function acpCountLines(text: string): number {
+  if (!text) return 0;
+  const trimmed = text.endsWith("\n") ? text.slice(0, -1) : text;
+  return trimmed ? trimmed.split("\n").length : 0;
+}
+
+function acpLineDelta(oldStr: string, newStr: string): { additions: number; deletions: number } {
+  const oldLines = oldStr ? oldStr.split("\n") : [];
+  const newLines = newStr ? newStr.split("\n") : [];
+  let start = 0;
+  while (start < oldLines.length && start < newLines.length && oldLines[start] === newLines[start]) {
+    start += 1;
+  }
+  let endOld = oldLines.length - 1;
+  let endNew = newLines.length - 1;
+  while (endOld >= start && endNew >= start && oldLines[endOld] === newLines[endNew]) {
+    endOld -= 1;
+    endNew -= 1;
+  }
+  return {
+    additions: Math.max(0, endNew - start + 1),
+    deletions: Math.max(0, endOld - start + 1),
+  };
+}
+
+/**
+ * Extracts lightweight line-delta counts and create/delete operation metadata for ACP `file_change` items,
+ * even when large or multi-hunk edits omit `diffStr` from inline preview.
+ */
+export function acpFileChangeMetrics(input: {
+  readonly kind: AcpToolCallState["kind"];
+  readonly diffText: string | undefined;
+  readonly content: unknown;
+  readonly rawInputRecord: Record<string, unknown> | undefined;
+}): {
+  readonly additions?: number;
+  readonly deletions?: number;
+  readonly operation?: "create" | "delete";
+} {
+  let additions: number | undefined;
+  let deletions: number | undefined;
+  let operation: "create" | "delete" | undefined = input.kind === "delete" ? "delete" : undefined;
+
+  if (typeof input.diffText === "string" && input.diffText.trim()) {
+    if (/(?:^|\n)---\s+\/dev\/null(?:\s|$)|(?:^|\n)@@\s+-0,0\s+\+/m.test(input.diffText)) {
+      operation = "create";
+    } else if (
+      /(?:^|\n)\+\+\+\s+\/dev\/null(?:\s|$)|(?:^|\n)@@\s+-\d+(?:,\d+)?\s+\+0,0\s+@@/m.test(
+        input.diffText,
+      )
+    ) {
+      operation = "delete";
+    }
+    let add = 0;
+    let del = 0;
+    let sawHunk = false;
+    for (const line of input.diffText.split("\n")) {
+      if (line.startsWith("@@")) {
+        sawHunk = true;
+        continue;
+      }
+      if (line.startsWith("+++") || line.startsWith("---")) continue;
+      if (line.startsWith("+")) add += 1;
+      else if (line.startsWith("-")) del += 1;
+    }
+    if (sawHunk || add > 0 || del > 0) {
+      additions = add;
+      deletions = del;
+    }
+  }
+
+  if (additions === undefined && deletions === undefined && Array.isArray(input.content)) {
+    let add = 0;
+    let del = 0;
+    let counted = false;
+    for (const entry of input.content) {
+      const diff = unknownRecord(entry);
+      if (diff?.type !== "diff") continue;
+      const oldText = typeof diff.oldText === "string" ? diff.oldText : undefined;
+      const newText = typeof diff.newText === "string" ? diff.newText : undefined;
+      if (oldText === undefined && newText !== undefined) {
+        operation ??= "create";
+        add += acpCountLines(newText);
+        counted = true;
+      } else if (oldText !== undefined && newText === undefined) {
+        operation ??= "delete";
+        del += acpCountLines(oldText);
+        counted = true;
+      } else if (oldText !== undefined && newText !== undefined) {
+        const delta = acpLineDelta(oldText, newText);
+        add += delta.additions;
+        del += delta.deletions;
+        counted = true;
+      }
+    }
+    if (counted) {
+      additions = add;
+      deletions = del;
+    }
+  }
+
+  const raw = input.rawInputRecord;
+  if (additions === undefined && deletions === undefined && raw !== undefined) {
+    const editLists = [raw.Edits, raw.ReplacementChunks, raw.replacement_chunks];
+    const list = editLists.find((candidate) => Array.isArray(candidate) && candidate.length > 0);
+    if (Array.isArray(list)) {
+      let add = 0;
+      let del = 0;
+      let counted = false;
+      for (const item of list) {
+        const rec = unknownRecord(item);
+        if (!rec) continue;
+        const oldS =
+          typeof rec.Target === "string"
+            ? rec.Target
+            : typeof rec.TargetContent === "string"
+              ? rec.TargetContent
+              : typeof rec.target_content === "string"
+                ? rec.target_content
+                : typeof rec.old_string === "string"
+                  ? rec.old_string
+                  : "";
+        const newS =
+          typeof rec.Replacement === "string"
+            ? rec.Replacement
+            : typeof rec.ReplacementContent === "string"
+              ? rec.ReplacementContent
+              : typeof rec.replacement_content === "string"
+                ? rec.replacement_content
+                : typeof rec.new_string === "string"
+                  ? rec.new_string
+                  : "";
+        if (oldS || newS) {
+          const delta = acpLineDelta(oldS, newS);
+          add += delta.additions;
+          del += delta.deletions;
+          counted = true;
+        }
+      }
+      if (counted) {
+        additions = add;
+        deletions = del;
+      }
+    } else {
+      const oldS =
+        typeof raw.Target === "string"
+          ? raw.Target
+          : typeof raw.TargetContent === "string"
+            ? raw.TargetContent
+            : typeof raw.old_string === "string"
+              ? raw.old_string
+              : typeof raw.old_str === "string"
+                ? raw.old_str
+                : undefined;
+      const newS =
+        typeof raw.Replacement === "string"
+          ? raw.Replacement
+          : typeof raw.ReplacementContent === "string"
+            ? raw.ReplacementContent
+            : typeof raw.new_string === "string"
+              ? raw.new_string
+              : typeof raw.new_str === "string"
+                ? raw.new_str
+                : undefined;
+      if (oldS !== undefined || newS !== undefined) {
+        const delta = acpLineDelta(oldS ?? "", newS ?? "");
+        additions = delta.additions;
+        deletions = delta.deletions;
+      } else {
+        const body =
+          typeof raw.Content === "string"
+            ? raw.Content
+            : typeof raw.CodeContent === "string"
+              ? raw.CodeContent
+              : typeof raw.content === "string"
+                ? raw.content
+                : undefined;
+        if (body !== undefined) {
+          if (raw.Overwrite !== true && raw.Append !== true) {
+            operation ??= "create";
+          }
+          additions = acpCountLines(body);
+          deletions = 0;
+        }
+      }
+    }
+  }
+
+  return {
+    ...(additions === undefined ? {} : { additions }),
+    ...(deletions === undefined ? {} : { deletions }),
+    ...(operation === undefined ? {} : { operation }),
+  };
+}
+
 function buildAcpStandardToolTurnItem(input: {
   readonly base: {
     readonly id: OrchestrationV2TurnItem["id"];
@@ -2497,11 +2692,19 @@ function buildAcpStandardToolTurnItem(input: {
     inputVariant,
   } = input;
   if (changes.length > 0) {
+    const metrics = acpFileChangeMetrics({
+      kind: toolCall.kind,
+      diffText,
+      content: toolCall.data.content,
+      rawInputRecord,
+    });
     return {
       ...base,
       type: "file_change",
       fileName: changes[0]!.path,
       changes,
+      ...(metrics.additions === undefined ? {} : { additions: metrics.additions }),
+      ...(metrics.deletions === undefined ? {} : { deletions: metrics.deletions }),
       ...(diffText === undefined ? {} : { diffStr: diffText }),
     };
   }
@@ -2588,10 +2791,22 @@ function buildAcpStandardToolTurnItem(input: {
     case "move": {
       const snippet = acpToolCallSnippetEdit(toolCall.data.content);
       const unpreviewable = acpToolCallDiffUnpreviewable(toolCall.data.content);
+      const fileName = path ?? toolCall.title ?? "File change";
+      const metrics = acpFileChangeMetrics({
+        kind: toolCall.kind,
+        diffText,
+        content: toolCall.data.content,
+        rawInputRecord,
+      });
       return {
         ...base,
         type: "file_change",
-        fileName: path ?? toolCall.title ?? "File change",
+        fileName,
+        ...(metrics.additions === undefined ? {} : { additions: metrics.additions }),
+        ...(metrics.deletions === undefined ? {} : { deletions: metrics.deletions }),
+        ...(metrics.operation === undefined
+          ? {}
+          : { changes: [{ operation: metrics.operation, path: fileName }] }),
         ...(snippet ?? (unpreviewable || diffText === undefined ? {} : { diffStr: diffText })),
       };
     }

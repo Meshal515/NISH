@@ -825,7 +825,7 @@ export function LiveWorkEntryTimelineRow({
           toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon}
           failed={failed}
           active={executing}
-          moving={executing}
+          shimmer={executing}
         />
         {row.active && !executing && !failed ? (
           <NishWorkingMark size="sm" className="opacity-80" />
@@ -881,7 +881,10 @@ function WorkGroupHeader(props: {
         <ToolActivityIconView
           icon={props.toolIcon}
           fallbackName={props.iconName}
-          className="size-4 shrink-0 stroke-2 text-icon-muted"
+          className={cn(
+            "size-4 shrink-0 stroke-2",
+            (!hasActivityDrawing(props.iconName) || Boolean(props.toolIcon)) && "text-icon-muted",
+          )}
           muted
         />
       }

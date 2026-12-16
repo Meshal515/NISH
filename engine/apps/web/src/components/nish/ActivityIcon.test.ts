@@ -6,6 +6,7 @@ import {
   fileBadgeSpecForPath,
   formatCompactActivityPath,
   hasActivityDrawing,
+  shouldRenderRichFileRow,
 } from "./ActivityIcon";
 
 describe("ActivityIcon helpers", () => {
@@ -144,5 +145,61 @@ describe("ActivityIcon helpers", () => {
     expect(activityFileActionVerb("edit", false, true)).toBe("عدّل");
     expect(activityFileActionVerb("delete", false, true)).toBe("حذف");
     expect(activityFileActionVerb("read", true, true)).toBe("يقرأ");
+  });
+
+  it("reads contract OrchestrationV2FileChangeDetail.operation on wire-projected file_change items without diffStr", () => {
+    expect(
+      extractFileChangeSummary(
+        {
+          projectedItem: {
+            item: {
+              type: "file_change",
+              fileName: "src/fresh.ts",
+              additions: 12,
+              deletions: 0,
+              changes: [{ operation: "create", path: "src/fresh.ts" }],
+            },
+          },
+        },
+        "square-pen",
+      ),
+    ).toEqual({ action: "create", additions: 12, deletions: 0 });
+
+    expect(
+      extractFileChangeSummary(
+        {
+          projectedItem: {
+            item: {
+              type: "file_change",
+              fileName: "src/old.ts",
+              additions: 0,
+              deletions: 9,
+              changes: [{ operation: "delete", path: "src/old.ts" }],
+            },
+          },
+        },
+        "square-pen",
+      ),
+    ).toEqual({ action: "delete", additions: 0, deletions: 9 });
+  });
+
+  it("keeps rich file rows enabled for single-entry edits even when group displayLabel is supplied", () => {
+    const summary = { action: "edit" as const, additions: 4, deletions: 2 };
+    expect(
+      shouldRenderRichFileRow({
+        entryFilePath: "engine/nish/brand/nish.css",
+        compactFilePath: "brand/nish.css",
+        fileChangeSummary: summary,
+        expanded: false,
+      }),
+    ).toBe(true);
+    expect(
+      shouldRenderRichFileRow({
+        entryFilePath: "engine/nish/brand/nish.css",
+        compactFilePath: "brand/nish.css",
+        fileChangeSummary: summary,
+        expanded: true,
+      }),
+    ).toBe(false);
   });
 });

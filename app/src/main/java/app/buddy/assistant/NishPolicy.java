@@ -78,18 +78,20 @@ final class NishPolicy {
                 why = "memory pressure: " + s.psiSome + "% some / " + s.psiFull + "% full";
             }
         }
-        // ZRAM / swap thrashing: on Android phones with large ZRAM, heavy swapping slows the whole phone
-        // long before Android sets lowMemory=true.
+        // ZRAM / swap exhaustion: Android and Samsung OneUI normally compress 45-65% of ZRAM while idle with
+        // 20-30% MemAvailable. Measure swap against swapTotal (not physical RAM) and only trigger when ZRAM is
+        // genuinely saturated AND available RAM is genuinely tight.
         if (s.swapTotal > 0 && s.swapFree >= 0 && s.totalMem > 0 && s.availMem >= 0) {
             long swapUsed = Math.max(0L, s.swapTotal - s.swapFree);
-            double swapShare = swapUsed / (double) s.totalMem;
+            double swapRatio = swapUsed / (double) s.swapTotal;
             double freeShare = s.availMem / (double) s.totalMem;
-            Level sw = swapShare >= 0.65 && freeShare < 0.20 ? Level.CRITICAL
-                    : swapShare >= 0.50 && freeShare < 0.25 ? Level.WARNING
+            Level sw = swapRatio >= 0.85 && freeShare < 0.12 ? Level.CRITICAL
+                    : swapRatio >= 0.78 && freeShare < 0.16 ? Level.WARNING
                     : Level.NORMAL;
             if (sw.compareTo(l) > 0) {
                 l = sw;
-                why = "swap pressure: " + swapUsed / MB + " MB swapped, " + s.availMem / MB + " MB free";
+                why = "swap pressure: " + swapUsed / MB + "/" + s.swapTotal / MB + " MB swapped, "
+                        + s.availMem / MB + " MB free";
             }
         }
         // NISH's own share of the phone's RAM (resident size overcounts shared pages: a warning sign, never more)
@@ -178,6 +180,21 @@ final class NishPolicy {
         int emergencyStreak() {
             return emergencies;
         }
+    }
+
+    /**
+     * Optional user-chosen Calm screen stylesheet. Completely independent of {@link Level}: resource-governor
+     * load warnings never disable WebView animations, spinners, activity SVGs or core UI transitions. Even when
+     * opted in, primary loading/working indicators remain animated so live state is never mistaken for a freeze.
+     */
+    static String calmCss(boolean userCalm) {
+        if (!userCalm) return "";
+        return "*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;"
+                + "scroll-behavior:auto!important}"
+                + ":not([data-nish-working-mark]):not([data-nish-working-mark] *)"
+                + ":not(.visible-animate-spin):not([data-nish-activity][data-nish-moving=\"true\"])"
+                + ":not([data-nish-activity][data-nish-moving=\"true\"] *){"
+                + "animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important}";
     }
 
     // ------------------------------------------------------------------ restarts and crash loops

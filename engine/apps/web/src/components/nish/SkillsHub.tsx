@@ -15,11 +15,12 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react";
-import { type ReactNode, useDeferredValue, useEffect, useRef, useState } from "react";
+import { type ReactNode, type TouchEvent, useDeferredValue, useEffect, useRef, useState } from "react";
 
 import { formatEnvironmentQueryError } from "../../state/query";
 import { EMPTY_SERVER_PROVIDERS, primaryServerProvidersAtom, serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { Sheet as UiSheet, SheetPopup, SheetTitle } from "../ui/sheet";
 import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import {
@@ -286,35 +287,66 @@ function SkillSheet(props: {
   readonly onClose: () => void;
   readonly children: ReactNode;
 }) {
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Escape closes only the skill sheet
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      event.preventDefault();
-      props.onClose();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [props]);
+  const [dragY, setDragY] = useState(0);
+  const startY = useRef<number | null>(null);
+
+  const onHandleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    startY.current = touch.clientY;
+    setDragY(0);
+  };
+  const onHandleTouchMove = (event: TouchEvent<HTMLDivElement>) => {
+    if (startY.current === null) return;
+    const touch = event.touches[0];
+    if (!touch) return;
+    const delta = Math.max(0, touch.clientY - startY.current);
+    setDragY(delta);
+  };
+  const onHandleTouchEnd = () => {
+    const shouldClose = dragY > 64;
+    startY.current = null;
+    setDragY(0);
+    if (shouldClose) props.onClose();
+  };
 
   return (
-    <div role="dialog" aria-modal aria-label={props.label} data-open="" className="fixed inset-0 z-50 flex flex-col justify-end">
-      <button
-        type="button"
-        aria-label={L.close}
-        tabIndex={-1}
-        onClick={props.onClose}
-        className="nish-sheet-scrim absolute inset-0 bg-black/45"
-      />
-      <div
+    <UiSheet
+      open
+      onOpenChange={(next) => {
+        if (!next) props.onClose();
+      }}
+    >
+      <SheetPopup
+        side="bottom"
         dir={nishDir}
-        className="nish-sheet relative max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-popover px-5 pt-2 pb-[max(env(safe-area-inset-bottom),1.25rem)] text-popover-foreground"
+        showCloseButton={false}
+        {...(dragY > 0 ? { style: { transform: `translateY(${dragY}px)`, transition: "none" } } : {})}
+        className="flex max-h-[82dvh] flex-col overflow-hidden rounded-t-[28px] border-t border-border bg-background text-foreground"
       >
-        <div aria-hidden className="mx-auto mb-3 h-1 w-9 rounded-full bg-foreground/15" />
-        {props.children}
-      </div>
-    </div>
+        <SheetTitle className="sr-only">{props.label}</SheetTitle>
+        <div
+          onTouchStart={onHandleTouchStart}
+          onTouchMove={onHandleTouchMove}
+          onTouchEnd={onHandleTouchEnd}
+          onTouchCancel={onHandleTouchEnd}
+          className="relative flex shrink-0 touch-none items-center justify-center px-5 pt-3 pb-2"
+        >
+          <div aria-hidden className="h-1 w-10 rounded-full bg-border" />
+          <button
+            type="button"
+            aria-label={L.close}
+            onClick={props.onClose}
+            className="absolute end-3 top-1.5 grid size-9 place-items-center rounded-full bg-[var(--nish-surface)] text-muted-foreground outline-none transition-colors active:bg-[var(--nish-raised)] focus-visible:ring-2 focus-visible:ring-foreground/30"
+          >
+            <XIcon className="size-4" />
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
+          {props.children}
+        </div>
+      </SheetPopup>
+    </UiSheet>
   );
 }
 
