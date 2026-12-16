@@ -26,7 +26,6 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { cn } from "~/lib/utils";
-import { Badge } from "../ui/badge";
 import {
   Dialog,
   DialogDescription,
@@ -193,9 +192,7 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
         className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3 sm:px-5"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#7ED8A0]/14 ring-1 ring-[#7ED8A0]/25">
-            <NishActivityIcon name="list-todo" className="size-[17px]" />
-          </span>
+          <NishActivityIcon name="list-todo" className="size-5 shrink-0" />
           <div className="flex min-w-0 flex-col gap-0.5">
             <div className="flex min-w-0 items-center gap-2">
               <h3
@@ -204,12 +201,9 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
               >
                 {title}
               </h3>
-              <Badge
-                variant="secondary"
-                className="shrink-0 rounded-full border-0 bg-[#7ED8A0]/16 px-2 py-0.5 text-[10.5px] font-semibold text-[#15803D] dark:text-[#7ED8A0]"
-              >
+              <span className="shrink-0 text-[11px] font-semibold text-[#15803D] dark:text-[#7ED8A0]">
                 {isArabic ? "خطة" : gt({ context: "badge, noun" })`Plan`}
-              </Badge>
+              </span>
             </div>
           </div>
         </div>

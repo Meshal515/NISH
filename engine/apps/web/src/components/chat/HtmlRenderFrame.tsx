@@ -214,28 +214,24 @@ export function HtmlRenderFrame(props: {
           className="flex items-center justify-between gap-2 border-b border-border/60 px-3 py-2 sm:px-3.5"
         >
           <div className="flex min-w-0 items-center gap-2.5">
-            <span
+            <svg
               aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#F97316]/14 text-[#C2410C] ring-1 ring-[#F97316]/25 dark:text-[#FB923C]"
+              viewBox="0 0 24 24"
+              className="size-5 shrink-0 text-[#C2410C] dark:text-[#FB923C]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.9}
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <svg
-                viewBox="0 0 24 24"
-                className="size-[17px]"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.85}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M8 7l-5 5 5 5" />
-                <path d="M16 7l5 5-5 5" />
-                <path d="M13.5 5l-3 14" />
-              </svg>
-            </span>
+              <path d="M8 7l-5 5 5 5" />
+              <path d="M16 7l5 5-5 5" />
+              <path d="M13.5 5l-3 14" />
+            </svg>
             <div className="flex min-w-0 flex-col">
               <div className="flex min-w-0 items-center gap-1.5">
                 <span className="truncate text-[13.5px] font-semibold text-foreground">{title}</span>
-                <span className="inline-flex shrink-0 items-center rounded-md bg-[#F97316]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#C2410C] ring-1 ring-[#F97316]/30 dark:text-[#FB923C]">
+                <span className="shrink-0 font-mono text-[10.5px] font-semibold tracking-wider text-[#C2410C] dark:text-[#FB923C]">
                   HTML
                 </span>
               </div>

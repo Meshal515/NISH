@@ -43,7 +43,7 @@ export function resolveNishThreadState(thread: NishThreadStateInput): NishThread
 interface StatusVisualSpec {
   readonly ar: string;
   readonly en: string;
-  readonly pill: string;
+  readonly text: string;
   readonly dot: string;
   readonly icon: string;
   readonly rail: string;
@@ -54,7 +54,7 @@ const STATUS_SPECS: Record<Exclude<NishThreadVisualState, "idle">, StatusVisualS
   working: {
     ar: "يعمل",
     en: "Working",
-    pill: "bg-[#60BFFF]/12 text-[#0284C7] ring-[#60BFFF]/28 dark:text-[#7CCBFF]",
+    text: "text-[#0284C7] dark:text-[#60BFFF]",
     dot: "bg-[#0284C7] dark:bg-[#60BFFF]",
     icon: "text-[#0284C7] dark:text-[#60BFFF]",
     rail: "bg-[#60BFFF]",
@@ -63,7 +63,7 @@ const STATUS_SPECS: Record<Exclude<NishThreadVisualState, "idle">, StatusVisualS
   done: {
     ar: "خلص",
     en: "Done",
-    pill: "bg-[#4ADE80]/12 text-[#15803D] ring-[#4ADE80]/28 dark:text-[#6EE7A0]",
+    text: "text-[#15803D] dark:text-[#4ADE80]",
     dot: "bg-[#16A34A] dark:bg-[#4ADE80]",
     icon: "text-[#16A34A] dark:text-[#4ADE80]",
     rail: "bg-[#4ADE80]",
@@ -72,7 +72,7 @@ const STATUS_SPECS: Record<Exclude<NishThreadVisualState, "idle">, StatusVisualS
   approval: {
     ar: "موافقة",
     en: "Approval",
-    pill: "bg-[#F5B759]/14 text-[#B45309] ring-[#F5B759]/35 dark:text-[#F7C774]",
+    text: "text-[#B45309] dark:text-[#F5B759]",
     dot: "bg-[#D97706] dark:bg-[#F5B759]",
     icon: "text-[#D97706] dark:text-[#F5B759]",
     rail: "bg-[#F5B759]",
@@ -81,7 +81,7 @@ const STATUS_SPECS: Record<Exclude<NishThreadVisualState, "idle">, StatusVisualS
   question: {
     ar: "سؤال",
     en: "Question",
-    pill: "bg-[#C4A0FF]/14 text-[#6D28D9] ring-[#C4A0FF]/35 dark:text-[#D0B4FF]",
+    text: "text-[#6D28D9] dark:text-[#C4A0FF]",
     dot: "bg-[#7C3AED] dark:bg-[#C4A0FF]",
     icon: "text-[#7C3AED] dark:text-[#C4A0FF]",
     rail: "bg-[#C4A0FF]",
@@ -90,7 +90,7 @@ const STATUS_SPECS: Record<Exclude<NishThreadVisualState, "idle">, StatusVisualS
   plan: {
     ar: "خطة",
     en: "Plan",
-    pill: "bg-[#7ED8A0]/12 text-[#15803D] ring-[#7ED8A0]/28 dark:text-[#7ED8A0]",
+    text: "text-[#15803D] dark:text-[#7ED8A0]",
     dot: "bg-[#16A34A] dark:bg-[#7ED8A0]",
     icon: "text-[#16A34A] dark:text-[#7ED8A0]",
     rail: "bg-[#7ED8A0]",
@@ -99,7 +99,7 @@ const STATUS_SPECS: Record<Exclude<NishThreadVisualState, "idle">, StatusVisualS
   failed: {
     ar: "توقّف",
     en: "Error",
-    pill: "bg-[#FF7A68]/14 text-[#B91C1C] ring-[#FF7A68]/32 dark:text-[#FF9182]",
+    text: "text-[#B91C1C] dark:text-[#FF7A68]",
     dot: "bg-[#DC2626] dark:bg-[#FF7A68]",
     icon: "text-[#DC2626] dark:text-[#FF7A68]",
     rail: "bg-[#FF7A68]",
@@ -108,7 +108,7 @@ const STATUS_SPECS: Record<Exclude<NishThreadVisualState, "idle">, StatusVisualS
   limited: {
     ar: "الحدّ",
     en: "Limited",
-    pill: "bg-[#F5B759]/14 text-[#B45309] ring-[#F5B759]/32 dark:text-[#F7C774]",
+    text: "text-[#B45309] dark:text-[#F5B759]",
     dot: "bg-[#D97706] dark:bg-[#F5B759]",
     icon: "text-[#D97706] dark:text-[#F5B759]",
     rail: "bg-[#F5B759]",
@@ -233,8 +233,9 @@ export function NishThreadStatusGlyph({
 }
 
 /**
- * Sidebar status pill controlled by user settings (`svg-label` | `svg-pulse` | `label`)
- * and `pulse` preference. Stays calm, compact, and high-contrast for daily use.
+ * Containerless NISH sidebar status indicator controlled by user settings
+ * (`svg-label` | `svg-pulse` | `label`) and `pulse` preference.
+ * Zero pill boxes or circle borders — pure semantic colored SVG and crisp text directly on the row.
  */
 export function NishThreadStatusBadge({
   state,
@@ -261,12 +262,12 @@ export function NishThreadStatusBadge({
         title={label}
         aria-label={label}
         className={cn(
-          "inline-flex size-6 shrink-0 items-center justify-center rounded-full ring-1 ring-inset",
-          spec.pill,
+          "inline-flex size-5 shrink-0 items-center justify-center",
+          spec.text,
           className,
         )}
       >
-        <NishThreadStatusGlyph state={state} pulse={pulse} className="size-3.5" />
+        <NishThreadStatusGlyph state={state} pulse={pulse} className="size-[17px]" />
       </span>
     );
   }
@@ -277,8 +278,8 @@ export function NishThreadStatusBadge({
         data-nish-thread-status={state}
         data-nish-status-style="label"
         className={cn(
-          "inline-flex h-5.5 shrink-0 items-center gap-1.5 rounded-full px-2 text-[11px] font-medium leading-none ring-1 ring-inset",
-          spec.pill,
+          "inline-flex shrink-0 items-center gap-1.5 text-[11.5px] font-medium leading-none",
+          spec.text,
           className,
         )}
       >
@@ -303,18 +304,18 @@ export function NishThreadStatusBadge({
     );
   }
 
-  // Default: "svg-label" — NISH SVG + pulse + crisp short label
+  // Default: "svg-label" — direct colored NISH SVG + crisp short label, zero container box
   return (
     <span
       data-nish-thread-status={state}
       data-nish-status-style="svg-label"
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2 text-[11px] font-medium leading-none ring-1 ring-inset",
-        spec.pill,
+        "inline-flex shrink-0 items-center gap-1.5 text-[11.5px] font-medium leading-none",
+        spec.text,
         className,
       )}
     >
-      <NishThreadStatusGlyph state={state} pulse={pulse} className="size-3.5" />
+      <NishThreadStatusGlyph state={state} pulse={pulse} className="size-[15px]" />
       <span>{label}</span>
     </span>
   );

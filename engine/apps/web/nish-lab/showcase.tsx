@@ -76,7 +76,6 @@ const { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } = await import("
 const { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } = await import("../src/components/ui/select");
 const { Switch } = await import("../src/components/ui/switch");
 const { Button } = await import("../src/components/ui/button");
-const { Badge } = await import("../src/components/ui/badge");
 const { observeVisibleAnimation } = await import("../src/lib/visibleAnimation");
 const {
   CheckIcon,
@@ -485,21 +484,25 @@ function ArtifactsShowcase() {
           </div>
         ) : (
           <div dir="rtl" className="flex items-center justify-between gap-2 border-b border-border/60 px-3 py-2.5">
-            <div className="flex min-w-0 items-center gap-2">
-              <span
+            <div className="flex min-w-0 items-center gap-2.5">
+              <svg
                 aria-hidden="true"
-                className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#F97316]/14 text-[#C2410C] ring-1 ring-[#F97316]/25 dark:text-[#FB923C]"
+                viewBox="0 0 24 24"
+                className="size-5 shrink-0 text-[#C2410C] dark:text-[#FB923C]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.9}
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                <svg viewBox="0 0 24 24" className="size-[17px]" fill="none" stroke="currentColor" strokeWidth={1.85} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M8 7l-5 5 5 5" />
-                  <path d="M16 7l5 5-5 5" />
-                  <path d="M13.5 5l-3 14" />
-                </svg>
-              </span>
+                <path d="M8 7l-5 5 5 5" />
+                <path d="M16 7l5 5-5 5" />
+                <path d="M13.5 5l-3 14" />
+              </svg>
               <div className="flex min-w-0 flex-col">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <span className="truncate text-[13.5px] font-semibold text-foreground">لوحة أداء الهاتف</span>
-                  <span className="inline-flex shrink-0 items-center rounded-md bg-[#F97316]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#C2410C] ring-1 ring-[#F97316]/30 dark:text-[#FB923C]">
+                  <span className="shrink-0 font-mono text-[10.5px] font-semibold tracking-wider text-[#C2410C] dark:text-[#FB923C]">
                     HTML
                   </span>
                 </div>
@@ -608,17 +611,12 @@ function ArtifactsShowcase() {
       >
         <div dir="rtl" className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#7ED8A0]/14 ring-1 ring-[#7ED8A0]/25">
-              <NishActivityIcon name="list-todo" className="size-[17px]" />
-            </span>
+            <NishActivityIcon name="list-todo" className="size-5 shrink-0" />
             <div className="flex min-w-0 items-center gap-2">
               <h3 className="truncate text-[14px] font-semibold text-foreground">خطة ترقية حزمة المحادثة</h3>
-              <Badge
-                variant="secondary"
-                className="shrink-0 rounded-full border-0 bg-[#7ED8A0]/16 px-2 py-0.5 text-[10.5px] font-semibold text-[#15803D] dark:text-[#7ED8A0]"
-              >
+              <span className="shrink-0 text-[11px] font-semibold text-[#15803D] dark:text-[#7ED8A0]">
                 خطة
-              </Badge>
+              </span>
             </div>
           </div>
           <Button size="icon-sm" variant="outline" className="shrink-0 rounded-full" aria-label="Plan actions">
@@ -734,7 +732,7 @@ function LongDrawerShowcase() {
           compact ? "min-h-[38px] py-1" : "min-h-11 py-1.5"
         } ${
           active
-            ? "bg-[var(--nish-raised)] font-medium text-foreground ring-1 ring-inset ring-[var(--nish-edge)]"
+            ? "bg-[var(--nish-surface)] font-medium text-foreground"
             : "text-foreground/92"
         }`}
       >
@@ -815,7 +813,7 @@ function LongDrawerShowcase() {
                     <NishIcon name="close" className="size-3" />
                   </button>
                 ) : (
-                  <span className="shrink-0 rounded-md bg-background/70 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                  <span className="shrink-0 px-1.5 font-mono text-[10.5px] text-muted-foreground/75">
                     ⌘K
                   </span>
                 )}
@@ -829,13 +827,13 @@ function LongDrawerShowcase() {
               <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14.5px]">
                 <NishIcon name="tasks" className="size-[20px]" />
                 <span className="flex-1">المهام الجارية</span>
-                <span className="flex items-center gap-1.5">
-                  <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#F5B759]/15 px-2 text-[11px] font-medium text-[#B45309] ring-1 ring-inset ring-[#F5B759]/30 dark:text-[#F7C774] tabular-nums">
+                <span className="flex items-center gap-3 text-[12px] font-medium tabular-nums">
+                  <span className="inline-flex items-center gap-1 text-[#B45309] dark:text-[#F5B759]">
                     <span className="size-1.5 rounded-full bg-[#D97706] dark:bg-[#F5B759]" />
                     {attentionCount}
                   </span>
-                  <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#60BFFF]/12 px-2 text-[11px] font-medium text-[#0284C7] ring-1 ring-inset ring-[#60BFFF]/25 dark:text-[#7CCBFF] tabular-nums">
-                    <NishWorkingMark size="sm" className="size-3 text-[#0284C7] dark:text-[#60BFFF]" />
+                  <span className="inline-flex items-center gap-1 text-[#0284C7] dark:text-[#60BFFF]">
+                    <NishWorkingMark size="sm" className="size-3.5 text-[#0284C7] dark:text-[#60BFFF]" />
                     {workingCount}
                   </span>
                 </span>
@@ -875,9 +873,7 @@ function LongDrawerShowcase() {
                       key={p.id}
                       className="flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm"
                     >
-                      <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-[var(--nish-raised)] font-mono text-[11px] font-bold">
-                        {p.badge}
-                      </span>
+                      <NishIcon name="folder" className="size-[18px] shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
                       <NishThreadStatusBadge state={p.state} style="svg-pulse" pulse={pulse} />
                     </div>
@@ -888,7 +884,7 @@ function LongDrawerShowcase() {
 
               <div
                 data-nish-drawer-filters=""
-                className="mb-2 flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]"
+                className="mb-1.5 flex items-center gap-4 overflow-x-auto border-b border-[var(--nish-line)] px-3 [scrollbar-width:none]"
               >
                 {(
                   [
@@ -904,14 +900,14 @@ function LongDrawerShowcase() {
                     data-filter-chip={chip.id}
                     aria-pressed={filter === chip.id}
                     onClick={() => setFilter(chip.id)}
-                    className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium ${
+                    className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 text-xs font-medium ${
                       filter === chip.id
-                        ? "bg-foreground text-background"
-                        : "bg-[var(--nish-surface)] text-muted-foreground"
+                        ? "text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:rounded-full after:bg-foreground"
+                        : "text-muted-foreground"
                     }`}
                   >
                     <span>{chip.label}</span>
-                    <span className="opacity-70 tabular-nums">{chip.count}</span>
+                    <span className="text-[11px] opacity-65 tabular-nums">{chip.count}</span>
                   </button>
                 ))}
               </div>
@@ -921,9 +917,7 @@ function LongDrawerShowcase() {
                   <div className="flex h-9 items-center gap-2 px-3 text-xs text-muted-foreground">
                     <NishIcon name="pin" className="size-[15px]" />
                     <span>المحادثات المثبّتة</span>
-                    <span className="rounded-full bg-[var(--nish-surface)] px-1.5 py-0.5 text-[10.5px] font-medium tabular-nums">
-                      {pinned.length}
-                    </span>
+                    <span className="text-[11px] opacity-65 tabular-nums">{pinned.length}</span>
                   </div>
                   <div className="flex flex-col gap-0.5">{pinned.map(renderRow)}</div>
                 </>
@@ -953,23 +947,27 @@ function LongDrawerShowcase() {
               ) : null}
             </div>
 
-            {/* Thumb-reachable Bottom Active/Waiting Dock above footer */}
+            {/* Containerless thumb-reachable Bottom Active/Waiting Dock above footer */}
             {dockThreads.length > 0 ? (
               <div
                 data-nish-drawer-dock=""
-                className="shrink-0 border-t border-[var(--nish-line)] bg-[var(--nish-drawer)]/95 px-3 py-2"
+                className="shrink-0 border-t border-[var(--nish-line)] bg-[var(--nish-drawer)] px-4 py-2.5"
               >
-                <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
-                  {dockThreads.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      className="inline-flex h-8 max-w-[11rem] shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-[var(--nish-surface)] px-2.5 text-[11.5px] font-medium text-foreground"
-                    >
-                      <NishThreadStatusBadge state={t.state} style="svg-pulse" pulse={pulse} />
-                      <span className="truncate">{t.title}</span>
-                    </button>
-                  ))}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-4 text-[12px] font-medium tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 text-[#0284C7] dark:text-[#60BFFF]">
+                      <NishWorkingMark size="sm" className="size-3.5 text-[#0284C7] dark:text-[#60BFFF]" />
+                      <span>يعمل الآن ({workingCount})</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-[#B45309] dark:text-[#F5B759]">
+                      <span className="relative inline-flex size-1.5 items-center justify-center">
+                        <span aria-hidden className="nish-status-pulse-ring absolute -inset-1 rounded-full bg-[#D97706] dark:bg-[#F5B759]" />
+                        <span aria-hidden className="relative size-1.5 rounded-full bg-[#D97706] dark:bg-[#F5B759]" />
+                      </span>
+                      <span>تحتاجك ({attentionCount})</span>
+                    </span>
+                  </div>
+                  <NishIcon name="chev" className="size-4 shrink-0 rotate-180 text-muted-foreground" />
                 </div>
               </div>
             ) : null}

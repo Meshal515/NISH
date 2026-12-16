@@ -69,7 +69,7 @@ export function NishSidebarSettings() {
               className={cn(
                 "flex items-center justify-between gap-2.5 rounded-xl px-2.5 transition-[min-height] duration-150",
                 sidebarCompact ? "min-h-9 py-1" : "min-h-11 py-1.5",
-                row.state === "working" && "bg-background/70 ring-1 ring-inset ring-border/60",
+                row.state === "working" && "bg-background/60",
               )}
             >
               <span className="min-w-0 flex-1 truncate text-[13.5px] text-foreground">
@@ -84,12 +84,12 @@ export function NishSidebarSettings() {
           ))}
         </div>
         {sidebarActiveDock ? (
-          <div className="mt-2 flex items-center gap-1.5 border-t border-border/60 px-2 pt-2">
-            <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#60BFFF]/12 px-2 text-[10.5px] font-medium text-[#0284C7] ring-1 ring-inset ring-[#60BFFF]/25 dark:text-[#7CCBFF] tabular-nums">
+          <div className="mt-2 flex items-center gap-4 border-t border-border/60 px-2 pt-2 text-[11.5px] font-medium tabular-nums">
+            <span className="inline-flex items-center gap-1.5 text-[#0284C7] dark:text-[#60BFFF]">
               <span className="size-1.5 rounded-full bg-[#0284C7] dark:bg-[#60BFFF]" />
               {isArabic ? "يعمل الآن (1)" : "Working (1)"}
             </span>
-            <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#F5B759]/15 px-2 text-[10.5px] font-medium text-[#B45309] ring-1 ring-inset ring-[#F5B759]/30 dark:text-[#F7C774] tabular-nums">
+            <span className="inline-flex items-center gap-1.5 text-[#B45309] dark:text-[#F5B759]">
               <span className="size-1.5 rounded-full bg-[#D97706] dark:bg-[#F5B759]" />
               {isArabic ? "تحتاجك (2)" : "Needs you (2)"}
             </span>

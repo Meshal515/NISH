@@ -128,8 +128,8 @@ function ThreadRow({
         "relative flex w-full items-center gap-2.5 rounded-xl px-3 text-start",
         sidebarCompact ? "min-h-[38px] py-1" : "min-h-11 py-1.5",
         active
-          ? "bg-[var(--nish-raised)] font-medium text-foreground ring-1 ring-inset ring-[var(--nish-edge)]"
-          : "text-foreground/92 hover:bg-[var(--nish-surface)]/80",
+          ? "bg-[var(--nish-surface)] font-medium text-foreground"
+          : "text-foreground/92 hover:bg-[var(--nish-surface)]/70",
         press,
       )}
     >
@@ -336,9 +336,7 @@ export function NishDrawer() {
     >
       <NishIcon name={icon} className="size-[15px]" />
       <span>{label}</span>
-      <span className="rounded-full bg-[var(--nish-surface)] px-1.5 py-0.5 text-[10.5px] font-medium tabular-nums">
-        {count}
-      </span>
+      <span className="text-[11px] opacity-65 tabular-nums">{count}</span>
       <NishIcon
         name="chev"
         className={cn(
@@ -411,7 +409,7 @@ export function NishDrawer() {
             title={isArabic ? "البحث الشامل والأوامر (⌘K)" : "Command palette (⌘K)"}
             onClick={openFullPalette}
             className={cn(
-              "inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-[10px] border border-[var(--nish-edge)] bg-[var(--nish-raised)]/80 px-2 text-[11.5px] font-medium text-muted-foreground hover:text-foreground",
+              "inline-flex h-8 shrink-0 items-center justify-center gap-0.5 rounded-lg px-2 text-[11.5px] font-medium text-muted-foreground hover:text-foreground",
               press,
             )}
           >
@@ -430,17 +428,17 @@ export function NishDrawer() {
               onClick={() => setShowRunning((value) => !value)}
               trailing={
                 runningAndWaiting.length > 0 ? (
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex items-center gap-3 text-[12px] font-medium tabular-nums">
                     {attentionThreads.length > 0 ? (
-                      <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#F5B759]/15 px-2 text-[11px] font-medium text-[#B45309] ring-1 ring-inset ring-[#F5B759]/30 dark:text-[#F7C774] tabular-nums">
+                      <span className="inline-flex items-center gap-1 text-[#B45309] dark:text-[#F5B759]">
                         <span className="size-1.5 rounded-full bg-[#D97706] dark:bg-[#F5B759]" />
                         {attentionThreads.length}
                       </span>
                     ) : null}
                     {workingThreads.length > 0 ? (
-                      <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#60BFFF]/12 px-2 text-[11px] font-medium text-[#0284C7] ring-1 ring-inset ring-[#60BFFF]/25 dark:text-[#7CCBFF] tabular-nums">
+                      <span className="inline-flex items-center gap-1 text-[#0284C7] dark:text-[#60BFFF]">
                         {sidebarStatusPulse ? (
-                          <NishWorkingMark size="sm" className="size-3 text-[#0284C7] dark:text-[#60BFFF]" />
+                          <NishWorkingMark size="sm" className="size-3.5 text-[#0284C7] dark:text-[#60BFFF]" />
                         ) : (
                           <span className="size-1.5 rounded-full bg-[#0284C7] dark:bg-[#60BFFF]" />
                         )}
@@ -573,7 +571,7 @@ export function NishDrawer() {
         {!isSearching && hasAttentionStrip ? (
           <div
             data-nish-drawer-filters=""
-            className="mb-2 flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="mb-1.5 flex items-center gap-4 overflow-x-auto border-b border-[var(--nish-line)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {(
               [
@@ -615,14 +613,14 @@ export function NishDrawer() {
                   aria-pressed={active}
                   onClick={() => setFilter(chip.id)}
                   className={cn(
-                    "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
+                    "relative inline-flex h-9 shrink-0 items-center gap-1.5 text-xs font-medium transition-colors",
                     active
-                      ? "bg-foreground text-background"
-                      : "bg-[var(--nish-surface)] text-muted-foreground hover:text-foreground",
+                      ? "text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:rounded-full after:bg-foreground"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <span>{chip.label}</span>
-                  <span className="opacity-70 tabular-nums">{chip.count}</span>
+                  <span className="text-[11px] opacity-65 tabular-nums">{chip.count}</span>
                 </button>
               );
             })}
@@ -719,103 +717,101 @@ export function NishDrawer() {
       {showActiveDock ? (
         <div
           data-nish-drawer-dock=""
-          className="shrink-0 border-t border-[var(--nish-line)] bg-[var(--nish-drawer)] px-2.5 py-2"
+          className="shrink-0 border-t border-[var(--nish-line)] bg-[var(--nish-drawer)]"
         >
-          <div className="overflow-hidden rounded-2xl border border-[var(--nish-edge)]/85 bg-[var(--nish-surface)]/85">
-            <Fold open={dockExpanded}>
-              <div
-                data-nish-drawer-dock-list=""
-                className="flex max-h-44 flex-col gap-0.5 overflow-y-auto overscroll-contain border-b border-[var(--nish-line)] px-1.5 py-1.5"
-              >
-                {dockExpanded
-                  ? runningAndWaiting.map((thread) => {
-                      const key = threadKey(thread);
-                      return (
-                        <ThreadRow
-                          key={key}
-                          thread={thread}
-                          state={stateByKey.get(key) ?? "idle"}
-                          active={key === activeRouteKey}
-                          onOpen={() => open(thread)}
-                        />
-                      );
-                    })
-                  : null}
-              </div>
-            </Fold>
-            <button
-              type="button"
-              aria-expanded={dockExpanded}
-              aria-label={isArabic ? "المهام الجارية والطلبات التي تحتاجك" : "Active and waiting chats"}
-              onClick={() => setDockExpanded((value) => !value)}
-              className={cn(
-                "flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-start",
-                press,
-              )}
+          <Fold open={dockExpanded}>
+            <div
+              data-nish-drawer-dock-list=""
+              className="flex max-h-44 flex-col gap-0.5 overflow-y-auto overscroll-contain border-b border-[var(--nish-line)] px-2.5 py-1.5"
             >
-              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-                {workingThreads.length > 0 ? (
-                  <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-[#60BFFF]/14 px-2.5 text-[11.5px] font-medium text-[#0284C7] ring-1 ring-inset ring-[#60BFFF]/28 dark:text-[#7CCBFF] tabular-nums">
-                    {sidebarStatusPulse ? (
-                      <NishWorkingMark size="sm" className="size-3.5 text-[#0284C7] dark:text-[#60BFFF]" />
-                    ) : (
-                      <span className="size-1.5 rounded-full bg-[#0284C7] dark:bg-[#60BFFF]" />
-                    )}
-                    <span>
-                      {isArabic
-                        ? `يعمل الآن (${workingThreads.length})`
-                        : `Working (${workingThreads.length})`}
-                    </span>
+              {dockExpanded
+                ? runningAndWaiting.map((thread) => {
+                    const key = threadKey(thread);
+                    return (
+                      <ThreadRow
+                        key={key}
+                        thread={thread}
+                        state={stateByKey.get(key) ?? "idle"}
+                        active={key === activeRouteKey}
+                        onOpen={() => open(thread)}
+                      />
+                    );
+                  })
+                : null}
+            </div>
+          </Fold>
+          <button
+            type="button"
+            aria-expanded={dockExpanded}
+            aria-label={isArabic ? "المهام الجارية والطلبات التي تحتاجك" : "Active and waiting chats"}
+            onClick={() => setDockExpanded((value) => !value)}
+            className={cn(
+              "flex min-h-11 w-full items-center gap-3 px-4 py-1.5 text-start",
+              press,
+            )}
+          >
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-4 text-[12px] font-medium tabular-nums">
+              {workingThreads.length > 0 ? (
+                <span className="inline-flex items-center gap-1.5 text-[#0284C7] dark:text-[#60BFFF]">
+                  {sidebarStatusPulse ? (
+                    <NishWorkingMark size="sm" className="size-3.5 text-[#0284C7] dark:text-[#60BFFF]" />
+                  ) : (
+                    <span className="size-1.5 rounded-full bg-[#0284C7] dark:bg-[#60BFFF]" />
+                  )}
+                  <span>
+                    {isArabic
+                      ? `يعمل الآن (${workingThreads.length})`
+                      : `Working (${workingThreads.length})`}
                   </span>
-                ) : null}
-                {attentionThreads.length > 0 ? (
-                  <span
-                    className={cn(
-                      "inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-medium ring-1 ring-inset tabular-nums",
-                      hasApprovalAttention
-                        ? "bg-[#F5B759]/16 text-[#B45309] ring-[#F5B759]/35 dark:text-[#F7C774]"
-                        : "bg-[#C4A0FF]/16 text-[#6D28D9] ring-[#C4A0FF]/35 dark:text-[#D0B4FF]",
-                    )}
-                  >
-                    <span className="relative inline-flex size-1.5 shrink-0 items-center justify-center">
-                      {sidebarStatusPulse ? (
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "nish-status-pulse-ring absolute -inset-1 rounded-full",
-                            hasApprovalAttention
-                              ? "bg-[#D97706] dark:bg-[#F5B759]"
-                              : "bg-[#7C3AED] dark:bg-[#C4A0FF]",
-                          )}
-                        />
-                      ) : null}
+                </span>
+              ) : null}
+              {attentionThreads.length > 0 ? (
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5",
+                    hasApprovalAttention
+                      ? "text-[#B45309] dark:text-[#F5B759]"
+                      : "text-[#6D28D9] dark:text-[#C4A0FF]",
+                  )}
+                >
+                  <span className="relative inline-flex size-1.5 shrink-0 items-center justify-center">
+                    {sidebarStatusPulse ? (
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "relative size-1.5 rounded-full",
+                          "nish-status-pulse-ring absolute -inset-1 rounded-full",
                           hasApprovalAttention
                             ? "bg-[#D97706] dark:bg-[#F5B759]"
                             : "bg-[#7C3AED] dark:bg-[#C4A0FF]",
                         )}
                       />
-                    </span>
-                    <span>
-                      {isArabic
-                        ? `تحتاجك (${attentionThreads.length})`
-                        : `Needs you (${attentionThreads.length})`}
-                    </span>
+                    ) : null}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "relative size-1.5 rounded-full",
+                        hasApprovalAttention
+                          ? "bg-[#D97706] dark:bg-[#F5B759]"
+                          : "bg-[#7C3AED] dark:bg-[#C4A0FF]",
+                      )}
+                    />
                   </span>
-                ) : null}
-              </span>
-              <NishIcon
-                name="chev"
-                className={cn(
-                  "size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none",
-                  !dockExpanded && "rotate-180",
-                )}
-              />
-            </button>
-          </div>
+                  <span>
+                    {isArabic
+                      ? `تحتاجك (${attentionThreads.length})`
+                      : `Needs you (${attentionThreads.length})`}
+                  </span>
+                </span>
+              ) : null}
+            </span>
+            <NishIcon
+              name="chev"
+              className={cn(
+                "size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none",
+                !dockExpanded && "rotate-180",
+              )}
+            />
+          </button>
         </div>
       ) : null}
       <footer
