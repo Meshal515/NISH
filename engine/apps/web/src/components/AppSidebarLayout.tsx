@@ -1,3 +1,4 @@
+import { useCanvasOrigin } from "./nish/canvas/route";
 import { NishDrawer } from "./nish/Drawer";
 import { isArabic } from "./nish/text";
 import { NishBottomNav } from "./nish/BottomNav";
@@ -433,12 +434,14 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
 
 export function AppSidebarLayout({
   children,
-  showSidebar = true,
+  showSidebar: requestedSidebar = true,
 }: {
   children: ReactNode;
   showSidebar?: boolean;
 }) {
   const gt = useGT();
+  const origin = useCanvasOrigin();
+  const showSidebar = requestedSidebar && !origin;
   const sidebarArea = workspaceAreaProps("sidebar", 0, gt`Threads`);
   // in Arabic the sidebar sits where reading starts
   const nishPhoneSide = isArabic ? "right" : "left";

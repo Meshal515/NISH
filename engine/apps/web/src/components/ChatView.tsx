@@ -348,9 +348,11 @@ import {
 } from "./chat/composerPromptHistory";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
 import { useAgentWait } from "./nish/AgentLimit";
+import { CanvasChat } from "./nish/canvas/CanvasChat";
+import { useCanvasOrigin } from "./nish/canvas/route";
 import { NishTopBar } from "./nish/TopBar";
 import { modelSwitchBannerItem, pendingModelSwitch } from "./nish/modelSwitch";
-import { isArabic } from "./nish/text";
+import { shellText as nishText } from "./nish/textShell";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
@@ -772,6 +774,7 @@ export default function ChatView(props: ChatViewProps) {
   const clientSettingsHydrated = useClientSettingsHydrated();
   const timestampFormat = settings.timestampFormat;
   const navigate = useNavigate();
+  const canvasOrigin = useCanvasOrigin();
   // Selects a quote link's location only: any other navigation would render the outgoing
   // thread once more before the route's params change.
   const routeCitationHref = useLocation({ select: selectAssistantCitationHref });
@@ -4085,6 +4088,19 @@ export default function ChatView(props: ChatViewProps) {
       </div>
     </div>
   );
+  const chatPanels = isServerThread
+    ? [
+        ...(activeProject === null
+          ? []
+          : [
+              { label: nishText.files, run: addFilesSurfaceStable },
+              ...(isGitRepo ? [{ label: nishText.changes, run: addDiffSurfaceStable }] : []),
+              { label: nishText.terminal, run: toggleTerminalVisibilityStable },
+            ]),
+        { label: nishText.browserTools, run: toggleRightPanelStable },
+        { label: nishText.chatDetails, run: toggleThreadPanelStable },
+      ]
+    : [];
   const nishChatHeader = (
     <ChatHeader
       activeThreadEnvironmentId={activeThread.environmentId}
@@ -4165,43 +4181,41 @@ export default function ChatView(props: ChatViewProps) {
               COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS,
             )}
           >
-            {isMobileViewport && !isElectron ? (
-              <NishTopBar
-                {...(isServerThread
-                  ? {
-                      panels: [
-                        ...(activeProject === null
-                          ? []
-                          : [
-                              {
-                                label: isArabic ? "الملفات" : "Files",
-                                run: addFilesSurfaceStable,
-                              },
-                              ...(isGitRepo
-                                ? [
-                                    {
-                                      label: isArabic ? "التغييرات" : "Changes",
-                                      run: addDiffSurfaceStable,
-                                    },
-                                  ]
-                                : []),
-                              {
-                                label: isArabic ? "الطرفية" : "Terminal",
-                                run: toggleTerminalVisibilityStable,
-                              },
-                            ]),
-                        {
-                          label: isArabic ? "المتصفح وبقية الأدوات" : "Browser and other tools",
-                          run: toggleRightPanelStable,
-                        },
-                        {
-                          label: isArabic ? "تفاصيل المحادثة والمهام" : "Chat details and tasks",
-                          run: toggleThreadPanelStable,
-                        },
-                      ],
-                    }
-                  : {})}
-              >
+            {canvasOrigin &&
+            canvasOrigin.threadId === threadId &&
+            canvasOrigin.environmentId === environmentId ? (
+              <CanvasChat
+                key={canvasOrigin.board + ":" + canvasOrigin.agentId}
+                origin={canvasOrigin}
+                panels={chatPanels}
+                readDraft={() => {
+                  const c = composerRef.current?.getSendContext();
+                  if (
+                    !c ||
+                    !canOperateThread ||
+                    c.answeringPendingUserInput ||
+                    c.shownPendingApprovalIds.length ||
+                    c.images.length ||
+                    c.files.length ||
+                    c.terminalContexts.length ||
+                    c.previewAnnotations.length ||
+                    c.reviewComments.length ||
+                    c.threadContexts.length ||
+                    c.environmentContexts.length
+                  )
+                    return "";
+                  return c.prompt.trim();
+                }}
+                insert={(text) => {
+                  const ok =
+                    composerRef.current?.insertTextAtEnd(text, { ensureLeadingBoundary: true }) ??
+                    false;
+                  if (ok) scheduleComposerFocusStable();
+                  return ok;
+                }}
+              />
+            ) : isMobileViewport && !isElectron ? (
+              <NishTopBar panels={chatPanels}>
                 {/* The model is chosen in the composer, beside +; the bar keeps the chat's title. */}
                 {isServerThread ? (
                   <div

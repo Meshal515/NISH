@@ -24,6 +24,7 @@ import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as TestClock from "effect/testing/TestClock";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
+import { accessVault } from "../vault/Access.ts";
 import { runMigrations } from "../persistence/Migrations.ts";
 import * as CanvasStore from "./CanvasStore.ts";
 import { makeWorkspace } from "./Workspace.ts";
@@ -1027,6 +1028,90 @@ it.effect(
       assert.equal(saved?.sessions.length, 0);
       assert.equal(saved?.canCoordinate, false);
     }).pipe(Effect.provide(memory)),
+);
+it.effect(
+  "appoints the first agent, transfers authority only by user command and preserves bindings",
+  () =>
+    Effect.gen(function* () {
+      yield* runMigrations();
+      const store = yield* CanvasStore.CanvasStore;
+      yield* store.commit(create);
+      for (const [index, id] of ["alpha", "beta"].entries()) {
+        yield* seedThread(id);
+        const { agentId, threadId, instanceId, driver, name, role } = agent(id);
+        yield* store.commit({
+          ...create,
+          version: index + 1,
+          idempotencyKey: id,
+          change: {
+            type: "register",
+            agentId,
+            environmentId,
+            threadId,
+            instanceId,
+            driver,
+            name,
+            role,
+            lead: index === 0,
+          },
+        });
+      }
+      assert.equal((yield* store.restore(projectId))?.project.coordinatorId, "alpha");
+      const command = {
+        ...create,
+        version: 3,
+        idempotencyKey: "appoint",
+        change: { type: "appoint", agentId: "beta" },
+      } as const;
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(
+            store.commit({ ...command, actor: { type: "coordinator", agentId: "alpha" } }),
+          ),
+        ),
+      );
+      yield* store.commit(command);
+      yield* store.commit(command);
+      const snapshot = yield* store.restore(projectId);
+      assert.equal(snapshot?.version, 4);
+      assert.equal(snapshot?.project.coordinatorId, "beta");
+      assert.deepEqual(
+        snapshot?.agents.map((a) => a.threadId),
+        ["thread-alpha", "thread-beta"],
+      );
+    }).pipe(Effect.provide(memory)),
+);
+it.effect("scopes Canvas briefs to an opted-in caller and checks authority on each read", () =>
+  Effect.gen(function* () {
+    const { send } = yield* setup();
+    const origin = { thread: "thread-a", project: "repo", provider: "codex", environmentId };
+    const read = (caller = origin) => accessVault(caller, { kind: "canvas" });
+    const grant = { type: "briefAccess", agentId: "a", enabled: true } as const;
+    assert.isTrue(Exit.isFailure(yield* Effect.exit(read())));
+    yield* send(grant);
+    const own = yield* read();
+    assert.include(own, '"title":"one"');
+    assert.notInclude(own, '"title":"two"');
+    assert.notInclude(own, "thread-a");
+    for (const other of [
+      { thread: "thread-b" },
+      { provider: "other" },
+      { environmentId: EnvironmentId.make("elsewhere") },
+    ]) {
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(read({ ...origin, ...other }))));
+    }
+    yield* send({ type: "appoint", agentId: "a" });
+    assert.include(yield* read(), '"title":"two"');
+    assert.isTrue(
+      Exit.isFailure(
+        yield* Effect.exit(send({ ...grant, agentId: "b" }, { type: "coordinator", agentId: "a" })),
+      ),
+    );
+    yield* send({ type: "appoint", agentId: "b" });
+    assert.notInclude(yield* read(), '"title":"two"');
+    yield* send({ ...grant, enabled: false });
+    assert.isTrue(Exit.isFailure(yield* Effect.exit(read())));
+  }).pipe(Effect.provide(memory)),
 );
 it.effect("refuses unclaimed files and restores the original attachment reference", () =>
   Effect.gen(function* () {

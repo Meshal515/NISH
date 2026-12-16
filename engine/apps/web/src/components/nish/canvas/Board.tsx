@@ -15,7 +15,7 @@ import {
   Rows3,
   BookMarked,
   UserRound,
-  FolderGit2,
+  Crown,
   PanelRight,
   ArrowLeft,
   ArrowUpLeft,
@@ -45,7 +45,9 @@ import { hasExecutionCycle } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { Sheet } from "./Pages";
 import { Links, EdgePanel, relations, type Wire } from "./Links";
-import { agentStatus, AgentBody, AgentPicker, VaultBody, VaultPicker } from "./People";
+import { Team, AgentActions } from "./Team";
+import { useAgentChat } from "./route";
+import { AgentBody, AgentPicker, VaultBody, VaultPicker } from "./People";
 import { AssetCard, stageFile } from "./Assets";
 import { Repositories } from "./Repositories";
 import { SidebarInset } from "../../ui/sidebar";
@@ -128,6 +130,18 @@ export function Board({
   const [projects, list] = useState<readonly CanvasSummary[]>();
   const blueprint = project.pageKind === "blueprint";
   const projectId = project.projectId;
+  const [agentId, inspect] = useState("");
+  const inspected = record.agents.find((a) => a.agentId === agentId);
+  const leader = record.agents.find((a) => a.agentId === project.coordinatorId);
+  const chat = useAgentChat(projectId);
+  function locate(ref: string) {
+    const node = nodes.find((n) => n.refId === ref);
+    if (!node) return;
+    list(undefined);
+    inspect("");
+    choose([node.nodeId]);
+    focus([node], [node.nodeId]);
+  }
   const locked = ["Completed", "Archived"].includes(project.state);
   const [drawing, setDrawing] = useState<CanvasDrawing>({
     type: "drawing",
@@ -172,6 +186,7 @@ export function Board({
   const [previous, remember] = useState<Camera>();
   const viewport = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
+  const moved = useRef(false);
   const points = useRef(new Map<number, Point>());
   const version = useRef(record.version);
   const viewVersion = useRef(initial.view?.version ?? 0);
@@ -412,6 +427,7 @@ export function Board({
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
   function down(e: Pointer<HTMLDivElement>) {
+    moved.current = false;
     const target = e.target as HTMLElement;
     if (target.closest("[data-edge]")) return;
     pick("");
@@ -485,6 +501,7 @@ export function Board({
       return;
     }
     if (distance(p, d.start) < 3) return;
+    moved.current = true;
     window.clearTimeout(d.timer);
     const dx = p.x - d.start.x,
       dy = p.y - d.start.y;
@@ -682,11 +699,19 @@ export function Board({
           ref={initialFit}
           style={{
             backgroundPosition: camera.x + "px " + camera.y + "px",
-            backgroundSize: 20 * camera.zoom + "px " + 20 * camera.zoom + "px",
+            backgroundSize:
+              Math.max(12, 22 * camera.zoom) + "px " + Math.max(12, 22 * camera.zoom) + "px",
           }}
           onWheel={(e) => {
             if (!(e.target as HTMLElement).closest("textarea"))
               zoom(Math.exp(-e.deltaY * 0.0015), local(e));
+          }}
+          onClickCapture={(e) => {
+            if (moved.current && e.detail > 0) {
+              e.preventDefault();
+              e.stopPropagation();
+              moved.current = false;
+            }
           }}
           onPointerDown={down}
           onPointerMove={move}
@@ -718,6 +743,11 @@ export function Board({
                   className="nc-card"
                   style={{ left: n.x, top: n.y, width: n.width, height: n.height }}
                 >
+                  {(agent || file || n.type === "vault_ref") && (
+                    <span className="nc-grip" aria-hidden="true">
+                      <GripHorizontal size={18} />
+                    </span>
+                  )}
                   {file ? (
                     <AssetCard
                       file={file}
@@ -731,6 +761,7 @@ export function Board({
                     agent && (
                       <AgentBody
                         agent={agent}
+                        inspect={() => inspect(agent.agentId)}
                         zoom={camera.zoom}
                         record={record}
                         save={save}
@@ -809,55 +840,35 @@ export function Board({
             })}
           </div>
         </div>
+        {inspected && (
+          <AgentActions
+            agent={inspected}
+            record={record}
+            close={() => inspect("")}
+            focus={locate}
+            locked={locked}
+            allowBrief={(enabled) => save({ type: "briefAccess", agentId, enabled })}
+            rename={(name) => save({ type: "rename", agentId, name })}
+            appoint={() => {
+              save({ type: "appoint", agentId });
+              inspect("");
+            }}
+          />
+        )}
         {projects && (
-          <Sheet side title={tr("كانفاس", "Canvas")} close={() => list(undefined)}>
-            <div className="mb-4 rounded-2xl bg-muted p-4">
-              <h2 className="truncate font-medium">{project.title}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {tr("الوكلاء", "Agents")} {record.agents.length} · {tr("المهام", "Tasks")}{" "}
-                {record.tasks.length}
-              </p>
-              <button
-                type="button"
-                className="mt-2 flex h-11 items-center gap-2 text-sm"
-                onClick={() => {
-                  list(undefined);
-                  showRepos(true);
-                }}
-              >
-                <FolderGit2 size={17} />
-                {tr("المستودعات", "Repositories")}
-              </button>
-              {nodes
-                .filter((n) => n.type === "agent" || n.type === "task")
-                .map((n) => (
-                  <button
-                    type="button"
-                    key={n.nodeId}
-                    className="flex min-h-11 w-full items-center gap-2 text-sm"
-                    onClick={() => {
-                      choose([n.nodeId]);
-                      focus([n], [n.nodeId]);
-                      list(undefined);
-                    }}
-                  >
-                    {n.type === "agent" ? <UserRound size={16} /> : <CheckSquare size={16} />}
-                    <span className="truncate">
-                      {record.agents.find((a) => a.agentId === n.refId)?.name ??
-                        record.tasks.find((t) => t.taskId === n.refId)?.title}
-                    </span>
-                    <small className="ms-auto shrink-0 text-muted-foreground">
-                      {n.type === "agent"
-                        ? record.agents
-                            .filter((a) => a.agentId === n.refId)
-                            .map((a) =>
-                              agentStatus(a, record.unverifiedAgentIds.includes(a.agentId)),
-                            )
-                        : record.tasks.find((t) => t.taskId === n.refId)?.state}
-                    </small>
-                  </button>
-                ))}
-            </div>
+          <Sheet side="project" title={tr("كانفاس", "Canvas")} close={() => list(undefined)}>
+            <Team
+              record={record}
+              focus={locate}
+              repos={() => {
+                list(undefined);
+                showRepos(true);
+              }}
+              select={(a) => {
+                list(undefined);
+                inspect(a.agentId);
+              }}
+            />
             <h3 className="mb-2 px-3 text-xs text-muted-foreground">
               {tr("المشاريع", "Projects")}
             </h3>
@@ -1018,6 +1029,11 @@ export function Board({
           </div>
         )}
         <div className="nc-tools">
+          {leader && (
+            <Tool name={tr("محادثة الأب", "Chat with coordinator")} click={() => chat(leader)}>
+              <Crown />
+            </Tool>
+          )}
           <Tool name={tr("تصغير", "Zoom out")} click={() => zoom(0.8)}>
             <Minus />
           </Tool>

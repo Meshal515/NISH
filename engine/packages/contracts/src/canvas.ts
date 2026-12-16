@@ -200,6 +200,7 @@ const agent = {
 };
 export const AgentRecord = Schema.Struct({
   ...agent,
+  briefAccess: Schema.optionalKey(Schema.Boolean),
   sessions: Schema.Array(
     Schema.Struct({
       ...provider,
@@ -474,6 +475,7 @@ const metadata = Schema.Struct({
 });
 const register = Schema.Struct({
   type: Schema.Literal("register"),
+  lead: Schema.optionalKey(Schema.Boolean),
   agentId: Id,
   name: Id,
   role: Id,
@@ -481,6 +483,12 @@ const register = Schema.Struct({
   environmentId: EnvironmentId,
   ...provider,
 });
+const briefAccess = Schema.Struct({
+  type: Schema.Literal("briefAccess"),
+  agentId: Id,
+  enabled: Schema.Boolean,
+});
+const appoint = Schema.Struct({ type: Schema.Literal("appoint"), agentId: Id });
 const rename = Schema.Struct({ type: Schema.Literal("rename"), agentId: Id, name: Id });
 const vault = Schema.Struct({ type: Schema.Literal("vaultRef"), value: CanvasVaultRef });
 const repositories = Schema.Struct({
@@ -501,6 +509,8 @@ const change = Schema.Union([
   repositories,
   Schema.Struct({ type: Schema.Literal("asset"), value: asset }),
   register,
+  appoint,
+  briefAccess,
   rename,
   metadata,
   CanvasDrawing,
@@ -601,6 +611,8 @@ export const CanvasRequest = Schema.Union([
       metadata,
       CanvasDrawing,
       register,
+      appoint,
+      briefAccess,
       rename,
       vault,
       upload,

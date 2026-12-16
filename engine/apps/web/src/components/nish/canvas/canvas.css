@@ -328,3 +328,70 @@
 .nc-sheet:focus {
   outline: none;
 }
+.nc-grip {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 27px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted-foreground);
+  border-radius: 16px;
+  cursor: grab;
+  touch-action: none;
+}
+.nc-card:active .nc-grip {
+  cursor: grabbing;
+}
+.nc-grip svg {
+  pointer-events: none;
+}
+.nc-card:has(.nc-grip) {
+  padding-top: 10px;
+}
+.nc-card input,
+.nc-card textarea {
+  max-width: 100%;
+}
+@media (width < 48rem) {
+  [data-nish-page] .nc-top {
+    padding-left: 0.5rem;
+  }
+  .nc-top .nc-action {
+    width: 38px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-nc-child] {
+    animation: nc-appear 0.18s ease-out;
+  }
+  @keyframes nc-appear {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+.nc-card {
+  font-variant-numeric: tabular-nums;
+}
+.nc-card input:focus-visible {
+  outline: 1px solid var(--border);
+  outline-offset: 1px;
+}
+.nc-lines path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nc-drawer[data-project-drawer] {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}

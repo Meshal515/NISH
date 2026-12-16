@@ -40,13 +40,13 @@ export function Sheet({
   title: string;
   close: () => void;
   children: ReactNode;
-  side?: boolean;
+  side?: boolean | "project";
 }) {
   const panel = useRef<HTMLElement>(null);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- modal portal shields the application and restores keyboard focus on exit
   useEffect(() => {
     const app = document
-      .querySelector<HTMLElement>("[data-nish-page]")
+      .querySelector<HTMLElement>("[data-nish-page], [data-chat-header]")
       ?.closest<HTMLElement>("body > *");
     const previous = document.activeElement;
     const wasInert = app?.inert ?? false;
@@ -78,6 +78,7 @@ export function Sheet({
         tabIndex={-1}
         aria-label={title}
         aria-modal="true"
+        data-project-drawer={side === "project" ? "" : undefined}
         className={side ? "nc-drawer" : "nc-sheet"}
       >
         <header className="mb-2 flex min-h-11 items-center justify-between">

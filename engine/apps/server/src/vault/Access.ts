@@ -32,7 +32,11 @@ function subject(value: string) {
 }
 export const accessVault = Effect.fn("Vault.tools")(function* (
   origin: Origin,
-  input: Read | Write | { kind: "image"; id: string; refId: string },
+  input:
+    | Read
+    | Write
+    | { kind: "canvas"; offset?: number }
+    | { kind: "image"; id: string; refId: string },
 ) {
   const sql = yield* SqlClient.SqlClient;
   const { thread, provider, project, environmentId } = origin;
@@ -44,6 +48,57 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
  WHERE json_extract(a.value,'$.threadId')=${thread} AND json_extract(a.value,'$.environmentId')=${environmentId}
  AND json_extract(a.value,'$.state')<>'Archived' AND json_extract(p.snapshot,'$.project.state')<>'Archived'`;
   if (bindings.length > 1) return yield* denied;
+  // This separate opt-in grants a bounded project brief, never memory or document access.
+  if (input.kind === "canvas") {
+    const binding = bindings[0];
+    if (!binding) return yield* denied;
+    const [row] = yield* sql<{
+      snapshot: string;
+    }>`SELECT snapshot FROM canvas_projects WHERE project_id=${binding.canvas}`;
+    if (!row) return yield* denied;
+    const w = yield* decode(row.snapshot);
+    const me = w.agents.find(
+      (a) =>
+        a.agentId === binding.agent && a.threadId === thread && a.environmentId === environmentId,
+    );
+    if (
+      !me?.briefAccess ||
+      me.instanceId !== provider ||
+      me.state === "Archived" ||
+      w.project.pageKind ||
+      !["Created", "Active", "Waiting"].includes(w.project.state)
+    )
+      return yield* denied;
+    const coordinator = w.project.coordinatorId === me.agentId;
+    const offset = input.offset ?? 0;
+    const open = w.tasks.filter(
+      (t) =>
+        (coordinator || t.assigneeId === me.agentId) &&
+        !["Completed", "Cancelled"].includes(t.state),
+    );
+    return yield* encode({
+      version: w.version,
+      project: w.project.title.slice(0, 160),
+      goal: w.project.shared.goal.slice(0, 600),
+      name: me.name.slice(0, 100),
+      role: me.role.slice(0, 100),
+      coordinator,
+      ...(coordinator
+        ? {
+            team: w.agents
+              .filter((a) => a.state !== "Archived")
+              .slice(0, 12)
+              .map((a) => a.name.slice(0, 100)),
+          }
+        : {}),
+      tasks: open.slice(offset, offset + 8).map((t) => ({
+        title: t.title.slice(0, 180),
+        state: t.state,
+        assignee: w.agents.find((a) => a.agentId === t.assigneeId)?.name.slice(0, 100),
+      })),
+      nextOffset: offset + 8 < open.length ? offset + 8 : null,
+    });
+  }
   for (const b of bindings) context.push("canvas:" + b.canvas, "agent:" + b.agent);
   const rows = yield* sql<{
     owner: string;
