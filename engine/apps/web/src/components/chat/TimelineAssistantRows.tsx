@@ -6,14 +6,23 @@ import {
   readAloudHighlightRoot,
 } from "../../speech/readAloudHighlight";
 import { shouldPreserveAssistantLineBreaks } from "@t3tools/shared/assistantInsights";
-import { MessageId, type TurnItemId } from "@t3tools/contracts";
+import {
+  AuthOrchestrationReadScope,
+  MessageId,
+  type EnvironmentId,
+  type TurnItemId,
+} from "@t3tools/contracts";
+import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
+import { filePreviewKind } from "@t3tools/shared/filePreview";
 import { canForkProjectedAssistantItem } from "@t3tools/client-runtime/state/thread-workflows";
 import { agentWorkingDirectories } from "@t3tools/client-runtime/workspace-basename-lookup";
 import { T, useGT, useMessages } from "gt-react";
-import { use, useState } from "react";
-import { type ChatMessage } from "../../types";
+import { use, useState, type ReactNode } from "react";
+import { isFileAttachment, type ChatFileAttachment, type ChatMessage } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
-import { GitForkIcon, ReplyIcon } from "lucide-react";
+import { DownloadIcon, FileTextIcon, GitForkIcon, ReplyIcon } from "lucide-react";
+import { useFormattingLocale } from "../../i18n/I18nProvider";
+import { useEnvironmentScope } from "../../state/session";
 import { captureAssistantMessageOpening } from "~/lib/assistantTextSelection";
 import { responseContextRecord } from "~/lib/composerContextRecords";
 import { Button } from "../ui/button";
@@ -28,7 +37,12 @@ import { cn } from "~/lib/utils";
 import { formatChatTimestampTooltip, formatDayAwareTimestamp } from "../../timestampFormat";
 import { readThreadTurnItems } from "../../state/entities";
 import { useV2ItemSupport } from "../../state/v2ItemSupport";
-import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./timelineRowContext";
+import {
+  TimelineRowCtx,
+  TimelineRowActivityCtx,
+  type TimelineRow,
+  type TimelineRowSharedState,
+} from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts";
 import { TurnHeader } from "../nish/TurnHeader";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -43,10 +57,32 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
   );
   const text = liveText ?? row.message.text;
   const readAloudId = `${ctx.routeThreadKey}:${row.message.id}`;
-  const messageText =
-    !row.message.streaming && !row.suppressEmptyResponse && text.trim().length === 0
-      ? gt`(empty response)`
-      : text;
+  const pdfReceipts = readOwnedPdfReceipts(row, ctx);
+  const showEmptyResponse =
+    !row.message.streaming && !row.suppressEmptyResponse && text.trim().length === 0;
+  const messageText = showEmptyResponse ? gt`(empty response)` : text;
+  const messageBody = (
+    <ChatMarkdown
+      text={messageText}
+      renderInsights
+      previewMarkdownFences
+      cwd={ctx.markdownCwd}
+      agentDirectories={() =>
+        ctx.threadRef && row.projectedItem
+          ? agentWorkingDirectories(readThreadTurnItems(ctx.threadRef), row.projectedItem)
+          : []
+      }
+      threadRef={ctx.threadRef ?? undefined}
+      isStreaming={Boolean(row.message.streaming)}
+      streamingId={row.message.id}
+      lineBreaks={shouldPreserveAssistantLineBreaks(messageText)}
+      skills={ctx.skills}
+      headingLevelOffset={MESSAGE_HEADING_LEVEL}
+      onUseArtifactTemplate={ctx.onUseArtifactTemplate}
+      onRunShellCommand={ctx.onRunShellCommand}
+      onImageExpand={ctx.onImageExpand}
+    />
+  );
 
   return (
     <>
@@ -71,28 +107,16 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
             request={ctx.citationRequest}
             listRef={ctx.listRef}
           >
-            <ChatMarkdown
-              text={messageText}
-              renderInsights
-              previewMarkdownFences
-              cwd={ctx.markdownCwd}
-              agentDirectories={() =>
-                ctx.threadRef && row.projectedItem
-                  ? agentWorkingDirectories(readThreadTurnItems(ctx.threadRef), row.projectedItem)
-                  : []
-              }
-              threadRef={ctx.threadRef ?? undefined}
-              isStreaming={Boolean(row.message.streaming)}
-              streamingId={row.message.id}
-              lineBreaks={shouldPreserveAssistantLineBreaks(messageText)}
-              skills={ctx.skills}
-              headingLevelOffset={MESSAGE_HEADING_LEVEL}
-              onUseArtifactTemplate={ctx.onUseArtifactTemplate}
-              onRunShellCommand={ctx.onRunShellCommand}
-              onImageExpand={ctx.onImageExpand}
-            />
+            {showEmptyResponse && pdfReceipts ? (
+              <PdfReceiptEmptyFallback environmentId={pdfReceipts.environmentId}>
+                {messageBody}
+              </PdfReceiptEmptyFallback>
+            ) : (
+              messageBody
+            )}
           </AssistantCitationSource>
         </div>
+        {pdfReceipts ? <OwnedPdfReceipts {...pdfReceipts} /> : null}
         {!row.showAssistantMeta &&
         !row.assistantMetaBelow &&
         row.projectedItem?.item.status === "interrupted" ? (
@@ -111,6 +135,139 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
         ) : null}
       </div>
     </>
+  );
+}
+
+type PdfReceipts = {
+  readonly environmentId: EnvironmentId;
+  readonly files: ReadonlyArray<ChatFileAttachment>;
+  readonly onPreview: (file: ChatFileAttachment) => void;
+  readonly onDownload: (file: ChatFileAttachment) => void;
+};
+
+// AssetAccess assigns inline MIME from the canonical stored ID suffix, not the
+// reported MIME or display name. Match only its finalized same-thread PDF ID
+// subset. This is a UI eligibility check, not an authorization or byte check.
+const STORED_PDF_ID =
+  /^([a-z0-9_]+(?:-[a-z0-9_]+)*)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-pdf$/i;
+
+function storedThreadSegment(threadId: string) {
+  // Mirrors the storage name transform in server attachmentStore, without a
+  // server dependency. An unknown or non-canonical ID keeps its old UI.
+  const segment = threadId
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/gi, "-")
+    .replace(/-+/g, "-")
+    .replace(/^[-_]+|[-_]+$/g, "")
+    .slice(0, 80)
+    .replace(/[-_]+$/g, "");
+  return segment === "pending" ? "_pending" : segment;
+}
+
+/** The owning thread is the authority, not a filename in Markdown or a preview override. */
+function readOwnedPdfReceipts(
+  row: Extract<TimelineRow, { kind: "message" }>,
+  ctx: TimelineRowSharedState,
+): PdfReceipts | null {
+  const thread = ctx.threadRef;
+  const projected = row.projectedItem;
+  if (
+    thread === null ||
+    ctx.activeThreadEnvironmentId !== thread.environmentId ||
+    !ctx.canOperateThread ||
+    ctx.renderHtmlRender !== undefined ||
+    typeof ctx.onFileOpen !== "function" ||
+    typeof ctx.onFileDownload !== "function" ||
+    projected?.visibility !== "local" ||
+    projected.sourceThreadId !== thread.threadId ||
+    projected.item.type !== "assistant_message" ||
+    projected.item.threadId !== thread.threadId ||
+    projected.item.messageId !== row.message.id ||
+    !projected.item.attachments?.length
+  ) {
+    return null;
+  }
+  const segment = storedThreadSegment(thread.threadId);
+  if (!segment) return null;
+  const files = new Map<string, ChatFileAttachment>();
+  for (const file of projected.item.attachments) {
+    if (
+      isFileAttachment(file) &&
+      file.id === file.id.trim() &&
+      STORED_PDF_ID.exec(file.id)?.[1]?.toLowerCase() === segment &&
+      file.mimeType.split(";", 1)[0]?.trim().toLowerCase() === "application/pdf" &&
+      Number.isSafeInteger(file.sizeBytes) &&
+      file.sizeBytes > 0 &&
+      filePreviewKind(file) === "pdf" &&
+      !files.has(file.id)
+    ) {
+      files.set(file.id, file);
+    }
+  }
+  if (files.size === 0) return null;
+  return {
+    environmentId: thread.environmentId,
+    files: [...files.values()],
+    onPreview: ctx.onFileOpen,
+    onDownload: ctx.onFileDownload,
+  };
+}
+
+function PdfReceiptEmptyFallback({
+  environmentId,
+  children,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly children: ReactNode;
+}) {
+  // Mounts only for a terminal empty reply with at least one eligible receipt.
+  // Match the actual receipt list's read scope; denied/unknown keeps fallback.
+  return useEnvironmentScope(environmentId, AuthOrchestrationReadScope) ? null : children;
+}
+
+function OwnedPdfReceipts({ environmentId, files, onPreview, onDownload }: PdfReceipts) {
+  const canReadAttachments = useEnvironmentScope(environmentId, AuthOrchestrationReadScope);
+  const gt = useGT();
+  const messages = useMessages();
+  const locale = useFormattingLocale();
+  if (!canReadAttachments) return null;
+  return (
+    <ul aria-label={gt`Files`} className="my-2 grid max-w-sm list-none gap-1.5 p-0">
+      {files.map((file) => (
+        <li
+          key={file.id}
+          data-nish-assistant-pdf=""
+          className="flex min-w-0 items-center gap-1 rounded-xl border border-border/60 bg-[var(--nish-surface)] px-1.5 py-0.5"
+        >
+          <button
+            type="button"
+            aria-label={gt`Preview ${{ label: file.name }}`}
+            onClick={() => onPreview(file)}
+            className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-start focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <FileTextIcon aria-hidden="true" className="size-[18px] shrink-0 text-rose-700 dark:text-rose-300" />
+            <span className="min-w-0">
+              <bdi className="block truncate text-sm font-medium text-foreground">{file.name}</bdi>
+              <span className="block text-xs text-muted-foreground tabular-nums">
+                <bdi dir="ltr">PDF</bdi> ·{" "}
+                <bdi dir="auto">{formatAttachmentSize(file.sizeBytes, messages, locale)}</bdi>
+              </span>
+            </span>
+          </button>
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            aria-label={gt`Download ${{ label: file.name }}`}
+            onClick={() => onDownload(file)}
+            className="size-11 shrink-0"
+          >
+            <DownloadIcon aria-hidden="true" className="size-[17px]" />
+          </Button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
