@@ -1,5 +1,6 @@
 import {
   CanvasSnapshot,
+  canonicalJsonDigest,
   VaultError,
   type EnvironmentId,
   type MemoryChange,
@@ -24,7 +25,7 @@ const decode = S.decodeUnknownEffect(S.fromJsonString(CanvasSnapshot));
 const encode = S.encodeEffect(S.fromJsonString(S.Unknown));
 export const accessVault = Effect.fn("Vault.tools")(function* (
   origin: Origin,
-  input: Read | Write,
+  input: Read | Write | { kind: "image"; id: string; refId: string },
 ) {
   const sql = yield* SqlClient.SqlClient;
   const { thread, provider, project, environmentId } = origin;
@@ -88,13 +89,13 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     .map((p) => p.scope.slice(4));
   if (!docs.length) return yield* denied;
   if (!input.id) {
-    if ("op" in input) return yield* denied;
+    if ("op" in input || input.kind === "image") return yield* denied;
     const query = input.query ?? "";
     const matches =
       yield* sql`SELECT p.project_id AS id,json_extract(snapshot,'$.project.title') AS title,json_extract(snapshot,'$.project.pageKind') AS kind,json_extract(snapshot,'$.version') AS version
   FROM canvas_projects p JOIN canvas_events e ON e.project_id=p.project_id AND e.sequence=1
   WHERE p.project_id IN ${sql.in(docs)} AND json_extract(e.payload,'$.actor.userId')=${owner}
-  AND json_extract(snapshot,'$.project.pageKind') IN ('note','blueprint')
+  AND json_extract(snapshot,'$.project.pageKind') IN ('note','blueprint') AND json_extract(snapshot,'$.project.state')<>'Archived'
   AND instr(lower(json_extract(snapshot,'$.project.title') || ' ' || coalesce(json_extract(snapshot,'$.document'),'') || ' ' || coalesce(json_extract(snapshot,'$.texts'),'')),lower(${query}))>0 ORDER BY p.project_id LIMIT 8 OFFSET ${input.offset ?? 0}`;
     return yield* encode(matches);
   }
@@ -109,15 +110,27 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     doc.project.state === "Archived"
   )
     return yield* denied;
+  const attached = (refId: string) =>
+    doc.project.pageKind === "note"
+      ? doc.document?.includes("](nish-attachment:" + refId + ")")
+      : doc.nodes.some((n) => n.refId === refId && (n.type === "image" || n.type === "file"));
+  if (input.kind === "image") {
+    const asset = doc.files?.find((f) => f.refId === input.refId);
+    if (
+      !grants.get("doc:" + input.id)?.images ||
+      !attached(input.refId) ||
+      asset?.attachment.type !== "image"
+    )
+      return yield* denied;
+    return yield* encode({
+      attachmentId: asset.attachment.id,
+      mimeType: asset.attachment.mimeType,
+      digest: asset.digest,
+    });
+  }
   if ("op" in input) {
     const grant = grants.get("doc:" + input.id);
-    if (
-      !grant ||
-      mode(grant) !== "auto" ||
-      input.op !== "save" ||
-      doc.project.pageKind !== "note" ||
-      !input.link
-    )
+    if (!grant || mode(grant) !== "auto" || input.op !== "save" || !input.link)
       return yield* denied;
     const store = yield* CanvasStore.CanvasStore.pipe(
       Effect.provide(CanvasStore.layer),
@@ -125,17 +138,15 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
         getEnvironmentId: Effect.succeed(environmentId),
       }),
     );
-    const text = doc.document ?? "";
-    const pos = text.indexOf(input.link);
-    if (pos < 0 || text.indexOf(input.link, pos + 1) !== -1) return yield* denied;
     const event = yield* store.commit({
       projectId: input.id,
       actor: { type: "user", userId: "mcp:" + provider + ":" + thread },
       version: input.version,
-      idempotencyKey: input.idempotencyKey,
+      idempotencyKey: "mcp:" + canonicalJsonDigest([provider, thread, input.idempotencyKey]),
       change: {
-        type: "document",
-        text: text.slice(0, pos) + input.text + text.slice(pos + input.link.length),
+        type: "passage",
+        before: input.link,
+        after: input.text,
       },
     });
     return yield* encode({ id: input.id, version: event.sequence });
@@ -156,7 +167,8 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     content: body.slice(offset, offset + 4000),
     total: body.length,
     files: doc.files
-      ?.slice(0, 16)
+      ?.filter((f) => attached(f.refId))
+      .slice(0, 16)
       .map((f) => ({ refId: f.refId, name: f.attachment.name, type: f.attachment.type })),
   });
 });

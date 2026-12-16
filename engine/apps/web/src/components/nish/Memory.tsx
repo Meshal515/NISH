@@ -407,6 +407,7 @@ export function Memory({
                       version: rule?.version ?? 0,
                       idempotencyKey: uid(),
                       read: f.has("read"),
+                      images: f.has("images"),
                       write: f.get("write") as VaultPolicy["write"],
                     });
                   }}
@@ -415,6 +416,12 @@ export function Memory({
                     <input type="checkbox" name="read" defaultChecked={!!rule?.read} />
                     {tr("السماح بالقراءة", "Allow reading")}
                   </label>
+                  {scope.startsWith("doc:") && (
+                    <label className="flex min-h-11 items-center gap-3">
+                      <input type="checkbox" name="images" defaultChecked={!!rule?.images} />
+                      {tr("السماح بقراءة الصور عند الطلب", "Allow images on request")}
+                    </label>
+                  )}
                   <select
                     name="write"
                     aria-label={tr("الكتابة", "Writing")}

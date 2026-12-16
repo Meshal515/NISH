@@ -1,3 +1,14 @@
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import * as Digest from "effect/crypto/Digest";
+import * as Hex from "effect/encoding/Hex";
+import * as S from "effect/Schema";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import { createAttachmentId } from "../attachmentStore.ts";
+import * as Config from "../config.ts";
+import { imageBytes } from "../mcp/VaultTools.ts";
+import * as Store from "../canvas/CanvasStore.ts";
 import { EnvironmentId } from "@t3tools/contracts";
 import { ServerEnvironmentIdentity } from "../environment/ServerEnvironment.ts";
 import { makeWorkspace } from "../canvas/Workspace.ts";
@@ -9,6 +20,7 @@ import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { runMigrations } from "../persistence/Migrations.ts";
 import { handleVault, mutateVault, searchMemory } from "./Memory.ts";
 
+const decodeImage = S.decodeEffect(S.Uint8ArrayFromBase64);
 const memory = NodeSqliteClient.layer({ filename: ":memory:" });
 const draft = {
   type: "memory",
@@ -143,6 +155,7 @@ it.effect("edits the exact original note with a document grant and rejects stale
     assert.include(yield* accessVault(origin, read), "Use blue");
     const update = { ...draft, ...read, link: "blue", text: "ink", version: 2 };
     yield* accessVault(origin, update);
+    yield* accessVault(origin, update);
     const actual = yield* call({ ...location, type: "open" });
     assert.isTrue(actual.type === "open" && actual.workspace.document === "# UX\nUse ink");
     assert.isTrue(
@@ -158,4 +171,127 @@ it.effect("edits the exact original note with a document grant and rejects stale
     }),
     Effect.provide(memory),
   ),
+);
+
+it.effect(
+  "reads only active, granted image bytes and updates Blueprint captions without replacing the graph",
+  () =>
+    Effect.gen(function* () {
+      yield* runMigrations();
+      const owner = "owner";
+      const run = yield* handleVault(owner);
+      const call = yield* makeWorkspace(owner);
+      const store = yield* Store.CanvasStore.pipe(Effect.provide(Store.layer));
+      const projectId = "poster";
+      const deviceId = "phone";
+      yield* call({
+        type: "create",
+        pageKind: "blueprint",
+        title: "Poster",
+        projectId,
+        deviceId,
+        idempotencyKey: "open",
+        version: 0,
+      });
+      const refId = "cover";
+      const fs = yield* FileSystem.FileSystem;
+      const { attachmentsDir } = yield* Config.ServerConfig;
+      const bytes = yield* decodeImage(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      );
+      const id = createAttachmentId("poster")!;
+      yield* fs.makeDirectory(attachmentsDir, { recursive: true });
+      const path = attachmentsDir + "/" + id + ".png";
+      yield* fs.writeFile(path, bytes);
+      const digest = Hex.encode(yield* (yield* Digest.Digest).digest(Digest.sha256, bytes));
+      yield* store.commit({
+        actor: { type: "user", userId: owner },
+        projectId,
+        version: 1,
+        idempotencyKey: "add",
+        change: {
+          type: "asset",
+          value: {
+            refId,
+            digest,
+            receipt: "test",
+            attachment: {
+              id,
+              type: "image",
+              name: "drawing.png",
+              sizeBytes: bytes.length,
+              mimeType: "image/png",
+            },
+          },
+        },
+      });
+      const request = { kind: "image", id: projectId, refId } as const;
+      const grant = {
+        ...policy,
+        provider: origin.provider,
+        scope: "doc:poster",
+        idempotencyKey: "grant",
+      };
+      yield* run(grant);
+      const node = {
+        type: "image",
+        refId,
+        nodeId: "photo",
+        width: 200,
+        height: 180,
+        x: 1,
+        y: 3,
+      } as const;
+      yield* call({
+        type: "edit",
+        projectId,
+        deviceId,
+        version: 2,
+        idempotencyKey: "layout",
+        change: {
+          type: "drawing",
+          nodes: [node],
+          edges: [],
+          texts: [{ refId, content: "soft light" }],
+        },
+      });
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(accessVault(origin, request))));
+      yield* run({ ...grant, images: true, version: 1, idempotencyKey: "allow" });
+      const descriptor = yield* accessVault(origin, request);
+      assert.deepEqual((yield* imageBytes(descriptor)).data, bytes);
+      yield* fs.writeFileString(path, "changed");
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(imageBytes(descriptor))));
+      const edit = {
+        ...draft,
+        kind: "knowledge",
+        id: projectId,
+        link: "soft",
+        text: "warm",
+        version: 3,
+      } as const;
+      yield* accessVault(origin, edit);
+      yield* accessVault(origin, edit);
+      const result = yield* store.restore(projectId);
+      assert.equal(result?.texts?.[0]?.content, "warm light");
+      assert.equal(result?.nodes[0]?.nodeId, "photo");
+      assert.equal(result?.version, 4);
+      yield* call({
+        type: "edit",
+        projectId,
+        deviceId,
+        version: 4,
+        idempotencyKey: "clear",
+        change: { type: "drawing", nodes: [], edges: [], texts: [] },
+      });
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(accessVault(origin, request))));
+    }).pipe(
+      Effect.provideService(ServerEnvironmentIdentity, {
+        getEnvironmentId: Effect.succeed(origin.environmentId),
+      }),
+      Effect.provide(
+        Layer.merge(memory, Config.layerTest(process.cwd(), { prefix: "vault-test-" })).pipe(
+          Layer.provideMerge(Layer.merge(NodeServices.layer, NodeCrypto.layer)),
+        ),
+      ),
+    ),
 );

@@ -492,6 +492,11 @@ const documentEdit = Schema.Struct({
   text: Schema.String.check(Schema.isMaxLength(500000)),
 });
 const change = Schema.Union([
+  Schema.Struct({
+    type: Schema.Literal("passage"),
+    before: Id.check(Schema.isMaxLength(3200)),
+    after: Schema.String.check(Schema.isMaxLength(3200)),
+  }),
   documentEdit,
   repositories,
   Schema.Struct({ type: Schema.Literal("asset"), value: asset }),

@@ -177,9 +177,9 @@ export const decide = Effect.fn("Canvas.decide")(function* (
         "metadata",
         "asset",
         ...(project.pageKind === "note"
-          ? ["document"]
+          ? ["document", "passage"]
           : project.pageKind === "blueprint"
-            ? ["drawing", "vaultRef"]
+            ? ["drawing", "vaultRef", "passage"]
             : []),
       ].includes(change.type) ||
       (project.pageKind === "vault" && project.parentPageId !== undefined) ||
@@ -194,6 +194,53 @@ export const decide = Effect.fn("Canvas.decide")(function* (
   let type: ProjectEvent["type"] = change.type;
   const affectedIds: string[] = [];
   switch (change.type) {
+    case "passage": {
+      if (!user || !project.pageKind) return yield* denied;
+      const { before, after } = change;
+      const replace = (text: string) => text.replace(before, () => after);
+      if (project.pageKind === "note") {
+        const text = state.document ?? "";
+        if (!text.includes(before) || text.indexOf(before) !== text.lastIndexOf(before))
+          return yield* denied;
+        const next = replace(text);
+        // A text grant cannot introduce references to previously removed files.
+        const refs = (source: string) => source.match(/\]\(nish-attachment:[^)]+\)/g) ?? [];
+        if (
+          next.length > 500000 ||
+          canonicalJsonDigest(refs(text)) !== canonicalJsonDigest(refs(next))
+        )
+          return yield* denied;
+        state = { ...state, document: next };
+        affectedIds.push(projectId);
+      } else {
+        const texts = state.texts ?? [];
+        const matches = texts.filter((t) => t.content.includes(before));
+        const t = matches[0];
+        if (
+          !t ||
+          matches.length !== 1 ||
+          t.content.indexOf(before) !== t.content.lastIndexOf(before)
+        )
+          return yield* denied;
+        const content = replace(t.content);
+        if (content.length > 100000) return yield* denied;
+        const update = applyDrawing(
+          state,
+          {
+            type: "drawing",
+            nodes: state.nodes,
+            edges: state.edges,
+            texts: texts.map((row) => (row === t ? { ...row, content } : row)),
+          },
+          actor.userId,
+          now,
+          affectedIds,
+        );
+        if ("_tag" in update) return yield* update;
+        state = update;
+      }
+      break;
+    }
     case "document": {
       if (!user || project.pageKind !== "note") return yield* denied;
       state = { ...state, document: change.text };

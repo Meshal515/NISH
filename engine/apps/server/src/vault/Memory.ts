@@ -53,10 +53,13 @@ export const mutateVault = Effect.fn("Vault.mutate")(function* (
   const key =
     input.type === "policy" ? "p:" + canonicalJsonDigest([provider, input.scope]) : "m:" + input.id;
   const digest = canonicalJsonDigest([input, agent ?? null]);
+  const operationKey = agent
+    ? "mcp:" + canonicalJsonDigest([agent.provider, agent.thread, input.idempotencyKey])
+    : input.idempotencyKey;
   const [prior] = yield* sql<{
     digest: string;
     payload: string;
-  }>`SELECT digest,payload FROM vault_revisions WHERE owner=${owner} AND op_key=${input.idempotencyKey}`;
+  }>`SELECT digest,payload FROM vault_revisions WHERE owner=${owner} AND op_key=${operationKey}`;
   if (prior) {
     if (prior.digest !== digest) return yield* stale;
     return input.type === "policy" ? null : yield* read(prior.payload);
@@ -75,6 +78,7 @@ export const mutateVault = Effect.fn("Vault.mutate")(function* (
       scope: input.scope,
       version,
       read: input.read,
+      images: input.read && input.scope.startsWith("doc:") && !!input.images,
       write: input.write,
     });
   } else {
@@ -143,7 +147,7 @@ export const mutateVault = Effect.fn("Vault.mutate")(function* (
       if (first) yield* sql`INSERT INTO vault_terms ${sql.insert([first, ...rest])}`;
     }
   }
-  yield* sql`INSERT INTO vault_revisions VALUES (${owner},${key},${version},${input.idempotencyKey},${digest},${payload})`;
+  yield* sql`INSERT INTO vault_revisions VALUES (${owner},${key},${version},${operationKey},${digest},${payload})`;
   yield* sql`INSERT INTO vault_current VALUES (${owner},${key},${version},${input.scope},${provider}) ON CONFLICT(owner,id) DO UPDATE SET version=excluded.version`;
   return item;
 });

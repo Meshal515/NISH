@@ -9,6 +9,7 @@ export const VaultPolicy = S.Struct({
   provider: Id,
   scope,
   read: S.Boolean,
+  images: S.optionalKey(S.Boolean),
   write: mode,
   version: NonNegativeInt,
 });

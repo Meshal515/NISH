@@ -1,3 +1,8 @@
+import * as FileSystem from "effect/FileSystem";
+import * as Digest from "effect/crypto/Digest";
+import * as Hex from "effect/encoding/Hex";
+import { ServerConfig } from "../config.ts";
+import { resolveAttachmentPathById } from "../attachmentStore.ts";
 import {
   OrchestratorMcpFailure,
   NonNegativeInt,
@@ -18,6 +23,7 @@ const common = {
   success: S.String,
   dependencies: [McpInvocationContext, ThreadManagementService, SqlClient.SqlClient],
 };
+const imageType = S.Literals(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 const kind = S.Literals(["memory", "knowledge"]);
 export const VaultToolkit = Toolkit.make(
   Tool.make("t3_vault_read", {
@@ -34,10 +40,21 @@ export const VaultToolkit = Toolkit.make(
     .annotate(Tool.Readonly, true)
     .annotate(Tool.Destructive, false)
     .annotate(McpSchema.EnabledWhen, hiddenFromOutsideClients),
+  Tool.make("t3_vault_image", {
+    ...common,
+    description:
+      "Read one authorized Vault image only when pixels are necessary. Use document id and refId from t3_vault_read.",
+    success: S.Struct({ data: S.Uint8ArrayFromBase64, mimeType: imageType }),
+    dependencies: [...common.dependencies, FileSystem.FileSystem, ServerConfig, Digest.Digest],
+    parameters: S.Struct({ id: Id, refId: Id }),
+  })
+    .annotate(Tool.Readonly, true)
+    .annotate(Tool.Destructive, false)
+    .annotate(McpSchema.EnabledWhen, hiddenFromOutsideClients),
   Tool.make("t3_vault_write", {
     ...common,
     description:
-      "Save non-sensitive durable facts or propose a merge, conflict or removal. Use authorized scope and version (new memory: fresh id, 0); link identifies related item. For knowledge save, id is note id, link is the exact unique passage to replace. Reuse idempotencyKey on retry.",
+      "Save non-sensitive durable facts or propose a merge, conflict or removal. Use authorized scope and version (new memory: fresh id, 0); link identifies related item. For knowledge save, id is document id, link is the exact unique note or card passage to replace. Reuse idempotencyKey on retry.",
     parameters: S.Struct({
       kind,
       id: Id,
@@ -77,7 +94,30 @@ const execute = Effect.fn("Vault.invoke")(function* (input: Parameters<typeof ac
     )
     .pipe(Effect.mapError(() => refuse));
 });
+const imageDescriptor = S.decodeUnknownEffect(
+  S.fromJsonString(S.Struct({ attachmentId: Id, mimeType: imageType, digest: Id })),
+);
+export const imageBytes = Effect.fn("Vault.image")(function* (descriptor: string) {
+  const { attachmentId, mimeType, digest } = yield* imageDescriptor(descriptor);
+  const { attachmentsDir } = yield* ServerConfig;
+  const path = resolveAttachmentPathById({ attachmentsDir, attachmentId });
+  if (!path) return yield* refuse;
+  const fs = yield* FileSystem.FileSystem;
+  const info = yield* fs.stat(path);
+  if (info.type !== "File" || info.size > 3_000_000n) return yield* refuse;
+  const data = yield* fs.readFile(path);
+  const crypto = yield* Digest.Digest;
+  if (data.length > 3_000_000 || Hex.encode(yield* crypto.digest(Digest.sha256, data)) !== digest)
+    return yield* refuse;
+  return { data, mimeType };
+});
 export const layer = Access.toLayer(VaultToolkit, {
+  t3_vault_image: Access.readsAsCaller((input) =>
+    execute({ ...input, kind: "image" }).pipe(
+      Effect.flatMap(imageBytes),
+      Effect.mapError(() => refuse),
+    ),
+  ),
   t3_vault_read: Access.readsAsCaller((input) => execute(input)),
   t3_vault_write: Access.writesEnvironment((input, check) =>
     check.pipe(Effect.andThen(execute(input))),
