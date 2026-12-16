@@ -1,5 +1,6 @@
 import { msg, useGT, useMessages } from "gt-react";
 
+import { nishSettingsRouteTitle } from "../nish/SettingsIndex";
 import {
   WorkspaceBreadcrumb,
   WorkspaceBreadcrumbItem,
@@ -23,9 +24,10 @@ function settingsBreadcrumbLabel(pathname: string): string | null {
 /** The phone's header: where you are, without the trail that got you there. */
 export function SettingsSectionTitle({ pathname }: { pathname: string }) {
   const m = useMessages();
+  const localized = nishSettingsRouteTitle(pathname);
   return (
     <h1 className="truncate text-xl font-semibold">
-      {m(settingsBreadcrumbLabel(pathname) ?? SETTINGS_LABEL)}
+      {localized ?? m(settingsBreadcrumbLabel(pathname) ?? SETTINGS_LABEL)}
     </h1>
   );
 }

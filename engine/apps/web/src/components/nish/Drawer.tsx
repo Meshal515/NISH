@@ -1,11 +1,14 @@
 import { useMatches, useNavigate } from "@tanstack/react-router";
+import { CommandIcon } from "lucide-react";
 import { startTransition, useState, type ReactNode } from "react";
 
 import { openCommandPalette } from "../../commandPaletteBus";
 import { useThreadActionMenu } from "../../hooks/useThreadActionMenu";
 import { cn } from "../../lib/utils";
+import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { resolveThreadRouteRef } from "../../threadRoutes";
 import { useUiStateStore } from "../../uiStateStore";
+import { ProjectFavicon } from "../ProjectFavicon";
 import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { readIssueListPreferences } from "../issue/issueListPreferences";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
@@ -39,6 +42,14 @@ const press =
   "touch-manipulation outline-none transition-[background-color,scale] duration-150 active:scale-[0.98] active:bg-[var(--nish-raised)] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-foreground/30";
 
 type AttentionFilter = "all" | "attention" | "working" | "done";
+
+function resolveCustomIconProject(project: SidebarProjectSnapshot) {
+  if (project.projectIcon || project.faviconPath) return project;
+  return (
+    project.memberProjects.find((member) => Boolean(member.projectIcon || member.faviconPath)) ??
+    null
+  );
+}
 
 function Item(props: {
   icon: NishIconName;
@@ -162,7 +173,7 @@ export function NishDrawer() {
   const newChat = useNewChat();
   const provider = useCurrentProvider();
   const visitedMap = useUiStateStore((state) => state.threadLastVisitedAtById);
-  const { sidebarStatusPulse } = useNishPreferences();
+  const { sidebarStatusPulse, sidebarActiveDock } = useNishPreferences();
   const activeRouteKey = useMatches({
     select: (matches) => {
       const ref = resolveThreadRouteRef(matches.at(-1)?.params ?? {});
@@ -176,15 +187,19 @@ export function NishDrawer() {
   const [showRecent, setShowRecent] = useState(true);
   const [showPinnedChats, setShowPinnedChats] = useState(true);
   const [filter, setFilter] = useState<AttentionFilter>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [dockExpanded, setDockExpanded] = useState(false);
   const [shown, setShown] = useState(12);
 
   const close = () => setOpenMobile(false);
   const after = (run: () => void) => startTransition(run);
   const go = (to: string, search?: object) => {
+    setSearchQuery("");
     close();
     after(() => void navigate({ to, ...(search ? { search } : {}) } as never));
   };
   const open = (thread: EnvironmentThreadShell) => {
+    setSearchQuery("");
     close();
     after(() => openThread(thread));
   };
@@ -193,6 +208,7 @@ export function NishDrawer() {
   const workingThreads: EnvironmentThreadShell[] = [];
   const attentionThreads: EnvironmentThreadShell[] = [];
   const doneThreads: EnvironmentThreadShell[] = [];
+  let hasApprovalAttention = false;
 
   for (const thread of threads) {
     const key = threadKey(thread);
@@ -200,7 +216,10 @@ export function NishDrawer() {
     const state = resolveNishThreadState({ ...thread, lastVisitedAt });
     stateByKey.set(key, state);
     if (state === "working") workingThreads.push(thread);
-    if (state === "approval" || state === "question") attentionThreads.push(thread);
+    if (state === "approval" || state === "question") {
+      attentionThreads.push(thread);
+      if (state === "approval") hasApprovalAttention = true;
+    }
     if (state === "done") doneThreads.push(thread);
   }
 
@@ -216,6 +235,29 @@ export function NishDrawer() {
           ? "all"
           : filter;
 
+  const wanted = searchQuery.trim().toLowerCase();
+  const isSearching = wanted.length > 0;
+  const projectNameByMemberKey = new Map<string, string>();
+  for (const project of projects) {
+    for (const ref of project.memberProjectRefs) {
+      projectNameByMemberKey.set(`${ref.environmentId}:${ref.projectId}`, project.displayName);
+    }
+  }
+
+  const matchesProjectSearch = (project: SidebarProjectSnapshot) =>
+    !isSearching ||
+    project.displayName.toLowerCase().includes(wanted) ||
+    project.memberProjects.some((member) => member.workspaceRoot.toLowerCase().includes(wanted));
+
+  const matchesThreadSearch = (thread: EnvironmentThreadShell) =>
+    !isSearching ||
+    thread.title.toLowerCase().includes(wanted) ||
+    (projectNameByMemberKey
+      .get(`${thread.environmentId}:${thread.projectId}`)
+      ?.toLowerCase()
+      .includes(wanted) ??
+      false);
+
   const matchesFilter = (thread: EnvironmentThreadShell) => {
     if (effectiveFilter === "all") return true;
     const state = stateByKey.get(threadKey(thread)) ?? "idle";
@@ -224,34 +266,60 @@ export function NishDrawer() {
     return state === "done";
   };
 
-  const pinnedChats = threads.filter((thread) => thread.pinnedAt != null && matchesFilter(thread));
-  const recentChats = threads.filter((thread) => thread.pinnedAt == null && matchesFilter(thread));
-  const pinnedProjects = projects.filter((project) => project.pinned);
-  const otherProjects = projects.filter((project) => !project.pinned);
-  const remainingCount = Math.max(0, recentChats.length - shown);
-
-  const projectRow = (project: (typeof projects)[number]) => (
-    <div key={project.projectKey} className="flex items-center">
-      <button
-        type="button"
-        onClick={() => go("/nish/project", { key: project.projectKey })}
-        className={cn("flex h-10 min-w-0 flex-1 items-center gap-3 rounded-xl px-3 text-start", press)}
-      >
-        <NishIcon name="folder" className="size-[18px] shrink-0 text-muted-foreground" />
-        <span className="min-w-0 flex-1 truncate text-sm">
-          <bdi>{project.displayName}</bdi>
-        </span>
-      </button>
-      <button
-        type="button"
-        aria-label={t.projectSettings}
-        onClick={() => go("/settings/projects", { project: project.projectKey, machine: undefined })}
-        className={cn("grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground", press)}
-      >
-        <NishIcon name="more" className="size-[18px]" />
-      </button>
-    </div>
+  const pinnedChats = threads.filter(
+    (thread) => thread.pinnedAt != null && matchesFilter(thread) && matchesThreadSearch(thread),
   );
+  const recentChats = threads.filter(
+    (thread) => thread.pinnedAt == null && matchesFilter(thread) && matchesThreadSearch(thread),
+  );
+  const pinnedProjects = projects.filter(
+    (project) => project.pinned && matchesProjectSearch(project),
+  );
+  const otherProjects = projects.filter(
+    (project) => !project.pinned && matchesProjectSearch(project),
+  );
+  const visibleRecentChats = isSearching ? recentChats : recentChats.slice(0, shown);
+  const remainingCount = isSearching ? 0 : Math.max(0, recentChats.length - shown);
+  const totalSearchMatches =
+    pinnedProjects.length + otherProjects.length + pinnedChats.length + recentChats.length;
+  const showActiveDock = sidebarActiveDock && runningAndWaiting.length > 0;
+
+  const openFullPalette = () => {
+    const pending = searchQuery.trim();
+    setSearchQuery("");
+    close();
+    openCommandPalette(pending ? { query: pending } : undefined);
+  };
+
+  const projectRow = (project: (typeof projects)[number]) => {
+    const iconProject = resolveCustomIconProject(project);
+    return (
+      <div key={project.projectKey} className="flex items-center">
+        <button
+          type="button"
+          onClick={() => go("/nish/project", { key: project.projectKey })}
+          className={cn("flex h-10 min-w-0 flex-1 items-center gap-3 rounded-xl px-3 text-start", press)}
+        >
+          {iconProject ? (
+            <ProjectFavicon project={iconProject} className="size-[18px] shrink-0" defer />
+          ) : (
+            <NishIcon name="folder" className="size-[18px] shrink-0 text-muted-foreground" />
+          )}
+          <span className="min-w-0 flex-1 truncate text-sm">
+            <bdi>{project.displayName}</bdi>
+          </span>
+        </button>
+        <button
+          type="button"
+          aria-label={t.projectSettings}
+          onClick={() => go("/settings/projects", { project: project.projectKey, machine: undefined })}
+          className={cn("grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground", press)}
+        >
+          <NishIcon name="more" className="size-[18px]" />
+        </button>
+      </div>
+    );
+  };
 
   const head = (
     icon: NishIconName,
@@ -303,128 +371,206 @@ export function NishDrawer() {
         data-nish-drawer-scroll=""
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-2.5 pb-4"
       >
-        <button
-          type="button"
-          onClick={() => {
-            close();
-            openCommandPalette();
-          }}
-          className="mx-0.5 mb-2 flex h-11 w-[calc(100%-0.25rem)] items-center gap-3 rounded-[14px] bg-[var(--nish-surface)] px-3 text-[15px] text-muted-foreground"
+        <div
+          role="search"
+          data-nish-drawer-search=""
+          className="mx-0.5 mb-2 flex h-11 w-[calc(100%-0.25rem)] items-center gap-2 rounded-[14px] bg-[var(--nish-surface)] ps-3 pe-1.5 text-muted-foreground ring-1 ring-inset ring-transparent transition-[box-shadow,background-color] duration-150 focus-within:ring-foreground/25"
         >
-          <NishIcon name="search" className="size-[19px]" />
-          {t.search}
-        </button>
-        <Item icon="newchat" label={t.newChat} onClick={() => (close(), after(newChat))} />
-        <Item
-          icon="tasks"
-          label={t.running}
-          expanded={showRunning}
-          onClick={() => setShowRunning((value) => !value)}
-          trailing={
-            runningAndWaiting.length > 0 ? (
-              <span className="flex items-center gap-1.5">
-                {attentionThreads.length > 0 ? (
-                  <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#F5B759]/15 px-2 text-[11px] font-medium text-[#B45309] ring-1 ring-inset ring-[#F5B759]/30 dark:text-[#F7C774] tabular-nums">
-                    <span className="size-1.5 rounded-full bg-[#D97706] dark:bg-[#F5B759]" />
-                    {attentionThreads.length}
-                  </span>
-                ) : null}
-                {workingThreads.length > 0 ? (
-                  <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#60BFFF]/12 px-2 text-[11px] font-medium text-[#0284C7] ring-1 ring-inset ring-[#60BFFF]/25 dark:text-[#7CCBFF] tabular-nums">
-                    {sidebarStatusPulse ? (
-                      <NishWorkingMark size="sm" className="size-3 text-[#0284C7] dark:text-[#60BFFF]" />
-                    ) : (
-                      <span className="size-1.5 rounded-full bg-[#0284C7] dark:bg-[#60BFFF]" />
-                    )}
-                    {workingThreads.length}
-                  </span>
-                ) : null}
-              </span>
-            ) : null
-          }
-        />
-        <Fold open={showRunning}>
-          {runningAndWaiting.length === 0 ? (
-            <p className="px-6 py-2 text-[13px] text-muted-foreground">{t.nothingRunning}</p>
-          ) : null}
-          {showRunning &&
-            runningAndWaiting.map((thread) => {
-              const key = threadKey(thread);
-              return (
-                <ThreadRow
-                  key={key}
-                  thread={thread}
-                  state={stateByKey.get(key) ?? "idle"}
-                  active={key === activeRouteKey}
-                  onOpen={() => open(thread)}
-                />
-              );
-            })}
-        </Fold>
-        <Item icon="canvas" label={t.canvas} onClick={() => go("/nish/canvas")} />
-        <Item icon="vault" label={t.vault} onClick={() => go("/nish/vault")} />
-        <Item icon="plugins" label={t.plugins} onClick={() => go("/settings/tools")} />
-        <Item icon="auto" label={t.automations} onClick={() => go("/settings/scheduled-tasks")} />
-        <Item
-          icon="more"
-          label={t.more}
-          expanded={more}
-          onClick={() => setMore((value) => !value)}
-          trailing={
-            <NishIcon
-              name="chev"
+          <NishIcon name="search" className="size-[18px] shrink-0" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && searchQuery) {
+                event.stopPropagation();
+                setSearchQuery("");
+              }
+            }}
+            dir="auto"
+            aria-label={isArabic ? "بحث في المشاريع والمحادثات" : "Search projects and chats"}
+            placeholder={t.search}
+            className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground sm:text-[15px]"
+          />
+          {searchQuery ? (
+            <button
+              type="button"
+              aria-label={isArabic ? "مسح البحث" : "Clear search"}
+              onClick={() => setSearchQuery("")}
               className={cn(
-                "size-4 text-muted-foreground transition-transform duration-200",
-                more && "rotate-180",
+                "grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-foreground",
+                press,
               )}
-            />
-          }
-        />
-        <Fold open={more}>
-          <Item small icon="pr" label={t.pullRequests} onClick={() => go("/pull-requests", readPullRequestListPreferences())} />
-          <Item small icon="issue" label={t.issues} onClick={() => go("/issues", readIssueListPreferences())} />
-          <Item small icon="flow" label={t.workflows} onClick={() => go("/workflows")} />
-          <Item small icon="usage" label={t.usage} onClick={() => go("/usage")} />
-          <Item small icon="archive" label={t.archived} onClick={() => go("/settings/archived")} />
-        </Fold>
-
-        <div className="mx-3 my-3 h-px bg-[var(--nish-line)]" />
-        <div className="flex items-center ps-3">
-          <h2 className="flex-1 text-[15px] font-semibold">{t.projects}</h2>
+            >
+              <NishIcon name="close" className="size-4" />
+            </button>
+          ) : null}
           <button
             type="button"
-            aria-label={t.addProject}
-            onClick={() => {
-              close();
-              openCommandPalette({ open: "add-project" });
-            }}
-            className={cn("grid size-10 place-items-center rounded-full", press)}
+            aria-label={isArabic ? "فتح البحث الشامل والأوامر" : "Open command palette"}
+            title={isArabic ? "البحث الشامل والأوامر (⌘K)" : "Command palette (⌘K)"}
+            onClick={openFullPalette}
+            className={cn(
+              "inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-[10px] border border-[var(--nish-edge)] bg-[var(--nish-raised)]/80 px-2 text-[11.5px] font-medium text-muted-foreground hover:text-foreground",
+              press,
+            )}
           >
-            <NishIcon name="plus" className="size-5" />
+            <CommandIcon className="size-3.5" aria-hidden="true" />
+            <span className="font-mono text-[11px] leading-none">K</span>
           </button>
         </div>
-        {projects.length === 0 ? (
-          <p className="px-3 py-2 text-sm text-muted-foreground">{t.noProjects}</p>
-        ) : null}
-        {pinnedProjects.length > 0 ? (
+
+        {!isSearching ? (
           <>
-            {head("pin", t.pinned, pinnedProjects.length, showPinned, () =>
-              setShowPinned((value) => !value),
-            )}
-            <Fold open={showPinned}>{showPinned ? pinnedProjects.map(projectRow) : null}</Fold>
-          </>
-        ) : null}
-        {otherProjects.length > 0 ? (
-          <>
-            {head("auto", t.recent, otherProjects.length, showRecent, () =>
-              setShowRecent((value) => !value),
-            )}
-            <Fold open={showRecent}>{showRecent ? otherProjects.map(projectRow) : null}</Fold>
+            <Item icon="newchat" label={t.newChat} onClick={() => (close(), after(newChat))} />
+            <Item
+              icon="tasks"
+              label={t.running}
+              expanded={showRunning}
+              onClick={() => setShowRunning((value) => !value)}
+              trailing={
+                runningAndWaiting.length > 0 ? (
+                  <span className="flex items-center gap-1.5">
+                    {attentionThreads.length > 0 ? (
+                      <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#F5B759]/15 px-2 text-[11px] font-medium text-[#B45309] ring-1 ring-inset ring-[#F5B759]/30 dark:text-[#F7C774] tabular-nums">
+                        <span className="size-1.5 rounded-full bg-[#D97706] dark:bg-[#F5B759]" />
+                        {attentionThreads.length}
+                      </span>
+                    ) : null}
+                    {workingThreads.length > 0 ? (
+                      <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#60BFFF]/12 px-2 text-[11px] font-medium text-[#0284C7] ring-1 ring-inset ring-[#60BFFF]/25 dark:text-[#7CCBFF] tabular-nums">
+                        {sidebarStatusPulse ? (
+                          <NishWorkingMark size="sm" className="size-3 text-[#0284C7] dark:text-[#60BFFF]" />
+                        ) : (
+                          <span className="size-1.5 rounded-full bg-[#0284C7] dark:bg-[#60BFFF]" />
+                        )}
+                        {workingThreads.length}
+                      </span>
+                    ) : null}
+                  </span>
+                ) : null
+              }
+            />
+            <Fold open={showRunning}>
+              {runningAndWaiting.length === 0 ? (
+                <p className="px-6 py-2 text-[13px] text-muted-foreground">{t.nothingRunning}</p>
+              ) : null}
+              {showRunning &&
+                runningAndWaiting.map((thread) => {
+                  const key = threadKey(thread);
+                  return (
+                    <ThreadRow
+                      key={key}
+                      thread={thread}
+                      state={stateByKey.get(key) ?? "idle"}
+                      active={key === activeRouteKey}
+                      onOpen={() => open(thread)}
+                    />
+                  );
+                })}
+            </Fold>
+            <Item icon="canvas" label={t.canvas} onClick={() => go("/nish/canvas")} />
+            <Item icon="vault" label={t.vault} onClick={() => go("/nish/vault")} />
+            <Item icon="plugins" label={t.plugins} onClick={() => go("/settings/tools")} />
+            <Item icon="auto" label={t.automations} onClick={() => go("/settings/scheduled-tasks")} />
+            <Item
+              icon="more"
+              label={t.more}
+              expanded={more}
+              onClick={() => setMore((value) => !value)}
+              trailing={
+                <NishIcon
+                  name="chev"
+                  className={cn(
+                    "size-4 text-muted-foreground transition-transform duration-200",
+                    more && "rotate-180",
+                  )}
+                />
+              }
+            />
+            <Fold open={more}>
+              <Item small icon="pr" label={t.pullRequests} onClick={() => go("/pull-requests", readPullRequestListPreferences())} />
+              <Item small icon="issue" label={t.issues} onClick={() => go("/issues", readIssueListPreferences())} />
+              <Item small icon="flow" label={t.workflows} onClick={() => go("/workflows")} />
+              <Item small icon="usage" label={t.usage} onClick={() => go("/usage")} />
+              <Item small icon="archive" label={t.archived} onClick={() => go("/settings/archived")} />
+            </Fold>
+
+            <div className="mx-3 my-3 h-px bg-[var(--nish-line)]" />
           </>
         ) : null}
 
-        <div className="mx-3 my-3 h-px bg-[var(--nish-line)]" />
-        {hasAttentionStrip ? (
+        {isSearching && totalSearchMatches === 0 ? (
+          <div role="status" className="flex flex-col items-center gap-3 px-3 py-10 text-center">
+            <p className="text-sm text-muted-foreground">
+              {isArabic
+                ? "لا توجد مشاريع أو محادثات مطابقة."
+                : "No matching projects or chats."}
+            </p>
+            <button
+              type="button"
+              onClick={openFullPalette}
+              className={cn(
+                "inline-flex h-10 items-center gap-2 rounded-full bg-[var(--nish-surface)] px-4 text-xs font-medium text-foreground ring-1 ring-inset ring-[var(--nish-edge)]",
+                press,
+              )}
+            >
+              <CommandIcon className="size-3.5" aria-hidden="true" />
+              <span>{isArabic ? "بحث شامل في الرسائل والأوامر" : "Search all messages & commands"}</span>
+            </button>
+          </div>
+        ) : null}
+
+        {!isSearching || pinnedProjects.length + otherProjects.length > 0 ? (
+          <>
+            <div className="flex items-center ps-3">
+              <h2 className="flex-1 text-[15px] font-semibold">{t.projects}</h2>
+              <button
+                type="button"
+                aria-label={t.addProject}
+                onClick={() => {
+                  setSearchQuery("");
+                  close();
+                  openCommandPalette({ open: "add-project" });
+                }}
+                className={cn("grid size-10 place-items-center rounded-full", press)}
+              >
+                <NishIcon name="plus" className="size-5" />
+              </button>
+            </div>
+            {!isSearching && projects.length === 0 ? (
+              <p className="px-3 py-2 text-sm text-muted-foreground">{t.noProjects}</p>
+            ) : null}
+            {pinnedProjects.length > 0 ? (
+              <>
+                {head("pin", t.pinned, pinnedProjects.length, isSearching || showPinned, () =>
+                  setShowPinned((value) => !value),
+                )}
+                <Fold open={isSearching || showPinned}>
+                  {isSearching || showPinned ? pinnedProjects.map(projectRow) : null}
+                </Fold>
+              </>
+            ) : null}
+            {otherProjects.length > 0 ? (
+              <>
+                {head("auto", t.recent, otherProjects.length, isSearching || showRecent, () =>
+                  setShowRecent((value) => !value),
+                )}
+                <Fold open={isSearching || showRecent}>
+                  {isSearching || showRecent ? otherProjects.map(projectRow) : null}
+                </Fold>
+              </>
+            ) : null}
+          </>
+        ) : null}
+
+        {!isSearching ||
+        (pinnedProjects.length + otherProjects.length > 0 &&
+          pinnedChats.length + recentChats.length > 0) ? (
+          <div className="mx-3 my-3 h-px bg-[var(--nish-line)]" />
+        ) : null}
+
+        {!isSearching && hasAttentionStrip ? (
           <div
             data-nish-drawer-filters=""
             className="mb-2 flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -489,11 +635,11 @@ export function NishDrawer() {
               "pin",
               isArabic ? "المحادثات المثبّتة" : "Pinned chats",
               pinnedChats.length,
-              showPinnedChats,
+              isSearching || showPinnedChats,
               () => setShowPinnedChats((value) => !value),
             )}
-            <Fold open={showPinnedChats}>
-              {showPinnedChats
+            <Fold open={isSearching || showPinnedChats}>
+              {isSearching || showPinnedChats
                 ? pinnedChats.map((thread) => {
                     const key = threadKey(thread);
                     return (
@@ -510,7 +656,7 @@ export function NishDrawer() {
             </Fold>
           </>
         )}
-        {(recentChats.length > 0 || threads.length === 0) && (
+        {(recentChats.length > 0 || (!isSearching && threads.length === 0)) && (
           <div className="flex items-center justify-between px-3 pt-2 pb-1">
             <h2 className="text-xs text-muted-foreground">{t.recentChats}</h2>
             {recentChats.length > 0 ? (
@@ -520,11 +666,11 @@ export function NishDrawer() {
             ) : null}
           </div>
         )}
-        {threads.length === 0 ? (
+        {!isSearching && threads.length === 0 ? (
           <p className="px-3 py-2 text-sm text-muted-foreground">{t.noChats}</p>
         ) : null}
         <div className="flex flex-col gap-0.5">
-          {recentChats.slice(0, shown).map((thread) => {
+          {visibleRecentChats.map((thread) => {
             const key = threadKey(thread);
             return (
               <ThreadRow
@@ -537,7 +683,7 @@ export function NishDrawer() {
             );
           })}
         </div>
-        {remainingCount > 0 || shown > 12 ? (
+        {!isSearching && (remainingCount > 0 || shown > 12) ? (
           <div className="mt-2 flex items-center gap-2 px-1">
             {remainingCount > 0 ? (
               <button
@@ -570,6 +716,108 @@ export function NishDrawer() {
           </div>
         ) : null}
       </div>
+      {showActiveDock ? (
+        <div
+          data-nish-drawer-dock=""
+          className="shrink-0 border-t border-[var(--nish-line)] bg-[var(--nish-drawer)] px-2.5 py-2"
+        >
+          <div className="overflow-hidden rounded-2xl border border-[var(--nish-edge)]/85 bg-[var(--nish-surface)]/85">
+            <Fold open={dockExpanded}>
+              <div
+                data-nish-drawer-dock-list=""
+                className="flex max-h-44 flex-col gap-0.5 overflow-y-auto overscroll-contain border-b border-[var(--nish-line)] px-1.5 py-1.5"
+              >
+                {dockExpanded
+                  ? runningAndWaiting.map((thread) => {
+                      const key = threadKey(thread);
+                      return (
+                        <ThreadRow
+                          key={key}
+                          thread={thread}
+                          state={stateByKey.get(key) ?? "idle"}
+                          active={key === activeRouteKey}
+                          onOpen={() => open(thread)}
+                        />
+                      );
+                    })
+                  : null}
+              </div>
+            </Fold>
+            <button
+              type="button"
+              aria-expanded={dockExpanded}
+              aria-label={isArabic ? "المهام الجارية والطلبات التي تحتاجك" : "Active and waiting chats"}
+              onClick={() => setDockExpanded((value) => !value)}
+              className={cn(
+                "flex min-h-11 w-full items-center gap-2 px-3 py-1.5 text-start",
+                press,
+              )}
+            >
+              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                {workingThreads.length > 0 ? (
+                  <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-[#60BFFF]/14 px-2.5 text-[11.5px] font-medium text-[#0284C7] ring-1 ring-inset ring-[#60BFFF]/28 dark:text-[#7CCBFF] tabular-nums">
+                    {sidebarStatusPulse ? (
+                      <NishWorkingMark size="sm" className="size-3.5 text-[#0284C7] dark:text-[#60BFFF]" />
+                    ) : (
+                      <span className="size-1.5 rounded-full bg-[#0284C7] dark:bg-[#60BFFF]" />
+                    )}
+                    <span>
+                      {isArabic
+                        ? `يعمل الآن (${workingThreads.length})`
+                        : `Working (${workingThreads.length})`}
+                    </span>
+                  </span>
+                ) : null}
+                {attentionThreads.length > 0 ? (
+                  <span
+                    className={cn(
+                      "inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-medium ring-1 ring-inset tabular-nums",
+                      hasApprovalAttention
+                        ? "bg-[#F5B759]/16 text-[#B45309] ring-[#F5B759]/35 dark:text-[#F7C774]"
+                        : "bg-[#C4A0FF]/16 text-[#6D28D9] ring-[#C4A0FF]/35 dark:text-[#D0B4FF]",
+                    )}
+                  >
+                    <span className="relative inline-flex size-1.5 shrink-0 items-center justify-center">
+                      {sidebarStatusPulse ? (
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "nish-status-pulse-ring absolute -inset-1 rounded-full",
+                            hasApprovalAttention
+                              ? "bg-[#D97706] dark:bg-[#F5B759]"
+                              : "bg-[#7C3AED] dark:bg-[#C4A0FF]",
+                          )}
+                        />
+                      ) : null}
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "relative size-1.5 rounded-full",
+                          hasApprovalAttention
+                            ? "bg-[#D97706] dark:bg-[#F5B759]"
+                            : "bg-[#7C3AED] dark:bg-[#C4A0FF]",
+                        )}
+                      />
+                    </span>
+                    <span>
+                      {isArabic
+                        ? `تحتاجك (${attentionThreads.length})`
+                        : `Needs you (${attentionThreads.length})`}
+                    </span>
+                  </span>
+                ) : null}
+              </span>
+              <NishIcon
+                name="chev"
+                className={cn(
+                  "size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none",
+                  !dockExpanded && "rotate-180",
+                )}
+              />
+            </button>
+          </div>
+        </div>
+      ) : null}
       <footer
         data-nish-drawer-footer=""
         className="shrink-0 border-t border-[var(--nish-line)] bg-[var(--nish-drawer)] px-4 pt-2 pb-[max(env(safe-area-inset-bottom),0.75rem)]"

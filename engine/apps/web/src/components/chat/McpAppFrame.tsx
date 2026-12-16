@@ -44,6 +44,7 @@ import { mcpAppEnvironment } from "~/state/mcpApps";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { observeResize } from "~/lib/observeResize";
 import { attachMcpAppDocumentLink } from "./mcpAppDocumentLink";
+import { nishDir } from "../nish/text";
 import { useNativeTitlebarHeight } from "~/lib/windowControlsOverlay";
 import { buildThreadRouteParams } from "~/threadRoutes";
 
@@ -456,7 +457,10 @@ export function McpAppFrame(props: {
 
   if (closed) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-muted-foreground text-xs">
+      <div
+        dir={nishDir}
+        className="flex items-center justify-between gap-2 rounded-[22px] border border-border/80 bg-[var(--nish-surface)] px-3.5 py-2.5 text-muted-foreground text-xs"
+      >
         <span>
           <T>
             The <Var>{app.server}</Var> app was closed
@@ -465,6 +469,7 @@ export function McpAppFrame(props: {
         <Button
           size="xs"
           variant="ghost"
+          className="rounded-full"
           onClick={() => {
             setAppDocument(null);
             setDocumentId(randomUUID());
@@ -483,7 +488,10 @@ export function McpAppFrame(props: {
     (appDocument === null && asset._tag === "Success" && asset.mcpAppDocumentProof === undefined)
   ) {
     return (
-      <p className="rounded-lg border border-border px-3 py-2 text-muted-foreground text-xs">
+      <p
+        dir={nishDir}
+        className="rounded-[22px] border border-border/80 bg-[var(--nish-surface)] px-3.5 py-2.5 text-muted-foreground text-xs"
+      >
         <T>
           The <Var>{app.server}</Var> app needs a newer <Var>{APP_BASE_NAME}</Var> server on this
           environment. Update the server to use it.
@@ -496,10 +504,11 @@ export function McpAppFrame(props: {
   return (
     // Preserve inline row height during fullscreen to prevent timeline jumps.
     <div
+      data-nish-artifact="mcp-app"
       // Content-box keeps the iframe at the height the app reported.
       className={
         app.prefersBorder === true
-          ? "box-content overflow-hidden rounded-lg border border-border"
+          ? "box-content overflow-hidden rounded-[22px] border border-border/80 bg-[var(--nish-surface)]"
           : undefined
       }
       style={{ height }}
@@ -523,13 +532,22 @@ export function McpAppFrame(props: {
         {fullscreen ? (
           <div
             ref={attachFullscreenChrome}
-            className="flex h-10 shrink-0 items-center justify-between border-border border-b px-3 text-sm"
+            dir={nishDir}
+            className="flex min-h-12 shrink-0 items-center justify-between gap-2.5 border-b border-border/60 bg-[var(--nish-surface)] px-3.5 py-2 text-sm"
           >
-            <span className="truncate">{app.server}</span>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-flex shrink-0 items-center rounded-md bg-foreground/8 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-muted-foreground ring-1 ring-border/70">
+                APP
+              </span>
+              <span className="truncate text-[13.5px] font-semibold text-foreground">
+                {app.server}
+              </span>
+            </div>
             <Button
               aria-label={gt`Exit full screen`}
               size="icon-sm"
-              variant="ghost"
+              variant="outline"
+              className="rounded-full"
               onClick={() => setDisplayMode("inline")}
             >
               <Minimize2Icon className="size-4" />

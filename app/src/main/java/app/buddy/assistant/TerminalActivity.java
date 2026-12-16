@@ -38,13 +38,12 @@ public class TerminalActivity extends Screen implements TermView.Callbacks {
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         TermColors.apply(DARK, ACCENT);
         int bg = TermColors.DEFAULT_BG, fg = TermColors.DEFAULT_FG;
-        getWindow().setStatusBarColor(bg);
-        getWindow().setNavigationBarColor(bg);
+        NishTheme.applyWindowBars(this, true, bg);
         if (Prefs.termAwake(this)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         LinearLayout root = column(this);
         root.setBackgroundColor(bg);
-        root.setFitsSystemWindows(true);
+        NishTheme.applyEdgeToEdgeInsets(root, true);
 
         // top bar: back · title + status · keyboard · menu
         LinearLayout bar = row(this);
@@ -61,7 +60,7 @@ public class TerminalActivity extends Screen implements TermView.Callbacks {
         LinearLayout sub = row(this);
         statusDot = dot(this, OK, 7);
         sub.addView(statusDot);
-        subView = single(monoText(this, "buddy linux · alpine", 12, Theme.withAlpha(fg, 0x99)));
+        subView = single(monoText(this, "nish linux · alpine", 12, Theme.withAlpha(fg, 0x99)));
         subView.setPaddingRelative(dp(this, 6), 0, 0, 0);
         sub.addView(subView);
         titles.addView(sub);

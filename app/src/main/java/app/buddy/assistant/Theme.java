@@ -126,16 +126,7 @@ final class Theme {
     /** Load the palette and style the window (bar colours and icon contrast) for an activity. */
     static void apply(Activity a) {
         load(a);
-        Window w = a.getWindow();
-        w.setStatusBarColor(Ui.BG);
-        w.setNavigationBarColor(Ui.BG); // the nav floats as a pill on BG
-        int flags = w.getDecorView().getSystemUiVisibility();
-        if (Ui.DARK) {
-            flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        } else {
-            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        }
-        w.getDecorView().setSystemUiVisibility(flags);
+        NishTheme.applyWindowBars(a, Ui.DARK, Ui.BG);
     }
 
     /** Settings changed: recalc, and tell the bubble to restyle itself. */

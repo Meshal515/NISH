@@ -80,7 +80,7 @@ public class RulesActivity extends Screen {
         root.addView(sv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(BG);
-        frame.setFitsSystemWindows(true);
+        NishTheme.applyEdgeToEdgeInsets(frame, true);
         frame.addView(root);
         // agents never change rules (a rule can let them act on their own), even when they may tap Buddy's screens
         setContentView(protect(frame));

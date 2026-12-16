@@ -35,7 +35,8 @@ const PREVIEW_ROWS: ReadonlyArray<{
  * and Appearance settings with a live interactive preview.
  */
 export function NishSidebarSettings() {
-  const { sidebarStatusStyle, sidebarStatusPulse, sidebarCompact } = useNishPreferences();
+  const { sidebarStatusStyle, sidebarStatusPulse, sidebarCompact, sidebarActiveDock } =
+    useNishPreferences();
 
   return (
     <SettingsSection
@@ -82,6 +83,18 @@ export function NishSidebarSettings() {
             </div>
           ))}
         </div>
+        {sidebarActiveDock ? (
+          <div className="mt-2 flex items-center gap-1.5 border-t border-border/60 px-2 pt-2">
+            <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#60BFFF]/12 px-2 text-[10.5px] font-medium text-[#0284C7] ring-1 ring-inset ring-[#60BFFF]/25 dark:text-[#7CCBFF] tabular-nums">
+              <span className="size-1.5 rounded-full bg-[#0284C7] dark:bg-[#60BFFF]" />
+              {isArabic ? "يعمل الآن (1)" : "Working (1)"}
+            </span>
+            <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#F5B759]/15 px-2 text-[10.5px] font-medium text-[#B45309] ring-1 ring-inset ring-[#F5B759]/30 dark:text-[#F7C774] tabular-nums">
+              <span className="size-1.5 rounded-full bg-[#D97706] dark:bg-[#F5B759]" />
+              {isArabic ? "تحتاجك (2)" : "Needs you (2)"}
+            </span>
+          </div>
+        ) : null}
       </div>
 
       <SettingsRow
@@ -151,6 +164,26 @@ export function NishSidebarSettings() {
             checked={sidebarCompact}
             onCheckedChange={(checked) => setNishPreferences({ sidebarCompact: Boolean(checked) })}
             aria-label={isArabic ? "قائمة سايدبار مضغوطة" : "Compact sidebar list"}
+          />
+        }
+      />
+
+      <SettingsRow
+        title={isArabic ? "شريط المهام الجارية أسفل السايدبار" : "Active dock at bottom of sidebar"}
+        description={
+          isArabic
+            ? "تثبيت شريط تفاعلي أسفل السايدبار للوصول السريع للمحادثات الجارية أو التي تحتاج ردّك."
+            : "Pin a thumb-reachable dock above the sidebar footer for running chats and requests waiting on you."
+        }
+        control={
+          <Switch
+            checked={sidebarActiveDock}
+            onCheckedChange={(checked) =>
+              setNishPreferences({ sidebarActiveDock: Boolean(checked) })
+            }
+            aria-label={
+              isArabic ? "شريط المهام الجارية أسفل السايدبار" : "Active dock at bottom of sidebar"
+            }
           />
         }
       />

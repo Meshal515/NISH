@@ -8,13 +8,17 @@ import { FolderGit2Icon, LinkIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { T, useGT } from "gt-react";
 
+import { cn } from "~/lib/utils";
 import { sourceControlIcon } from "~/sourceControlPresentation";
 import { ITEM_ICON_CLASS } from "./CommandPalette.logic";
+import { isArabic, nishDir } from "./nish/text";
 import { Button } from "./ui/button";
 import { Kbd, KbdGroup } from "./ui/kbd";
 import { PickerRowContent } from "./ui/picker-row-content";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "./ui/select";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
+
+const ar = (copy: string) => copy;
 
 export function remoteProjectSourceIcon(
   source: AddProjectRemoteSource,
@@ -48,9 +52,9 @@ export function CommandPaletteSubmitButton(props: {
       render={
         <Button
           id={props.id}
-          variant="outline"
+          variant="default"
           size="xs"
-          className="absolute inset-e-2.5 top-1/2 -translate-y-1/2"
+          className="absolute inset-e-2.5 top-1/2 min-h-8 -translate-y-1/2 rounded-full px-3 shadow-none transition-[scale,opacity] active:scale-[0.97] sm:min-h-7 [&_[data-slot=kbd]]:bg-background/18 [&_[data-slot=kbd]]:text-current"
           aria-label={props.ariaLabel}
           disabled={props.disabled}
           onMouseDown={(event) => {
@@ -62,7 +66,7 @@ export function CommandPaletteSubmitButton(props: {
       label={props.tooltip}
     >
       <span>{props.label}</span>
-      <KbdGroup className="pointer-events-none -me-0.5">
+      <KbdGroup className="pointer-events-none -me-0.5 opacity-75 max-sm:hidden">
         <Kbd>{props.shortcutLabel}</Kbd>
       </KbdGroup>
     </SharedTooltipTrigger>
@@ -102,16 +106,28 @@ export function NewProjectPublishHostPicker(props: {
           if (kind !== null) props.onValueChange(kind);
         }}
       >
-        <SelectTrigger size="xs" variant="ghost" aria-label={gt`Host for the new repository`}>
+        <SelectTrigger
+          size="xs"
+          variant="ghost"
+          className="min-h-8 rounded-full border border-border/70 bg-[var(--nish-surface)] px-2.5 sm:min-h-7"
+          aria-label={
+            isArabic ? ar("منصة استضافة المستودع الجديد") : gt`Host for the new repository`
+          }
+        >
           <SelectValue>
             {(kind: SourceControlProviderKind) => sourceControlClients.get(kind).label}
           </SelectValue>
         </SelectTrigger>
-        <SelectPopup align="end" alignItemWithTrigger={false}>
+        <SelectPopup dir={nishDir} align="end" alignItemWithTrigger={false} className="rounded-[18px]">
           {props.targets.map((target) => (
-            <SelectItem key={target.definition.kind} hideIndicator value={target.definition.kind}>
-              <span className="inline-flex items-center gap-1.5">
-                {sourceControlHostIcon(target.definition, "size-3.5")}
+            <SelectItem
+              key={target.definition.kind}
+              hideIndicator
+              value={target.definition.kind}
+              className="min-h-10 rounded-xl"
+            >
+              <span className="inline-flex items-center gap-2">
+                {sourceControlHostIcon(target.definition, "size-4")}
                 {target.definition.label}
               </span>
             </SelectItem>
@@ -131,23 +147,75 @@ export function NewProjectSummary(props: {
   const gt = useGT();
   const environment = props.environmentLabel;
   return (
-    <div className="p-2 pb-0">
-      <div className="flex min-h-8 items-center rounded-sm px-2 py-1.5">
+    <div dir={nishDir} className="px-3 pt-2.5 pb-1">
+      <div className="flex min-h-12 items-center rounded-[22px] border border-border/75 bg-[var(--nish-surface)] px-3.5 py-2.5">
         <PickerRowContent
           variant="palette"
-          icon={<FolderGit2Icon className={ITEM_ICON_CLASS} />}
+          icon={
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-background/75 text-foreground ring-1 ring-inset ring-border/60">
+              <FolderGit2Icon className={cn(ITEM_ICON_CLASS, "size-4.5")} />
+            </span>
+          }
           title={
-            <span className="truncate">{props.name.length > 0 ? props.name : gt`New project`}</span>
+            <span className="truncate font-medium">
+              {props.name.length > 0 ? (
+                <bdi>{props.name}</bdi>
+              ) : isArabic ? (
+                ar("مشروع جديد")
+              ) : (
+                gt`New project`
+              )}
+            </span>
           }
           description={
-            <span className="truncate text-muted-foreground/85 text-xs">
-              {props.name.length > 0
-                ? environment === null
-                  ? gt`Creates ${{ path: props.pathPreview }}`
-                  : gt`Creates ${{ path: props.pathPreview }} on ${{ environment }}`
-                : environment === null
-                  ? gt`Goes in ${{ root: String(props.projectsRoot) }}`
-                  : gt`Goes in ${{ root: String(props.projectsRoot) }} on ${{ environment }}`}
+            <span className="truncate text-xs text-muted-foreground/85">
+              {isArabic ? (
+                props.name.length > 0 ? (
+                  environment === null ? (
+                    <>
+                      {ar("سيُنشأ في ")}
+                      <bdi dir="ltr" className="font-mono">
+                        {props.pathPreview}
+                      </bdi>
+                    </>
+                  ) : (
+                    <>
+                      {ar("سيُنشأ في ")}
+                      <bdi dir="ltr" className="font-mono">
+                        {props.pathPreview}
+                      </bdi>
+                      {ar(" على ")}
+                      <bdi>{environment}</bdi>
+                    </>
+                  )
+                ) : environment === null ? (
+                  <>
+                    {ar("يُحفظ داخل ")}
+                    <bdi dir="ltr" className="font-mono">
+                      {String(props.projectsRoot)}
+                    </bdi>
+                  </>
+                ) : (
+                  <>
+                    {ar("يُحفظ داخل ")}
+                    <bdi dir="ltr" className="font-mono">
+                      {String(props.projectsRoot)}
+                    </bdi>
+                    {ar(" على ")}
+                    <bdi>{environment}</bdi>
+                  </>
+                )
+              ) : props.name.length > 0 ? (
+                environment === null ? (
+                  gt`Creates ${{ path: props.pathPreview }}`
+                ) : (
+                  gt`Creates ${{ path: props.pathPreview }} on ${{ environment }}`
+                )
+              ) : environment === null ? (
+                gt`Goes in ${{ root: String(props.projectsRoot) }}`
+              ) : (
+                gt`Goes in ${{ root: String(props.projectsRoot) }} on ${{ environment }}`
+              )}
             </span>
           }
         />
@@ -162,17 +230,30 @@ export function RemoteRepositorySummary(props: {
   readonly description: string;
 }) {
   return (
-    <div className="shrink-0 p-2 pb-0">
-      <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">
-        <T>Repository</T>
+    <div dir={nishDir} className="shrink-0 px-3 pt-2.5 pb-1">
+      <div className="px-1 pb-1.5 text-xs font-medium text-muted-foreground">
+        {isArabic ? ar("المستودع") : <T>Repository</T>}
       </div>
-      <div className="flex min-h-8 items-center rounded-sm px-2 py-1.5">
+      <div className="flex min-h-12 items-center rounded-[22px] border border-border/75 bg-[var(--nish-surface)] px-3.5 py-2.5">
         <PickerRowContent
           variant="palette"
-          icon={remoteProjectSourceIcon(props.source, ITEM_ICON_CLASS)}
-          title={<span className="truncate">{props.title}</span>}
+          icon={
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-background/75 text-foreground ring-1 ring-inset ring-border/60">
+              {remoteProjectSourceIcon(props.source, cn(ITEM_ICON_CLASS, "size-4.5"))}
+            </span>
+          }
+          title={
+            <span dir="auto" className="truncate font-medium">
+              <bdi>{props.title}</bdi>
+            </span>
+          }
           description={
-            <span className="truncate text-muted-foreground/85 text-xs">{props.description}</span>
+            <span
+              dir="ltr"
+              className="truncate font-mono text-xs text-muted-foreground/85 rtl:text-right"
+            >
+              {props.description}
+            </span>
           }
         />
       </div>

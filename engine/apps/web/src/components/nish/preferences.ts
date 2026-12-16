@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 const STORAGE_KEY = "nish:preferences:v1";
 
 export type SidebarStatusStyle = "svg-label" | "svg-pulse" | "label";
+export type ThinkingLanguageMode = "auto" | "arabic" | "original";
 
 export interface NishPreferences {
   readonly showAvatars: boolean;
@@ -14,9 +15,14 @@ export interface NishPreferences {
   readonly sidebarStatusPulse: boolean;
   /** Tighter row height so long sidebars stay easy to scan. */
   readonly sidebarCompact: boolean;
+  /** Pin a thumb-reachable running/needs-you dock above the drawer footer. */
+  readonly sidebarActiveDock: boolean;
+  /** Preferred language presentation for model reasoning blocks when UI is Arabic. */
+  readonly thinkingLanguage: ThinkingLanguageMode;
 }
 
 const VALID_SIDEBAR_STYLES = new Set<SidebarStatusStyle>(["svg-label", "svg-pulse", "label"]);
+const VALID_THINKING_MODES = new Set<ThinkingLanguageMode>(["auto", "arabic", "original"]);
 
 const DEFAULTS: NishPreferences = {
   showAvatars: true,
@@ -24,6 +30,8 @@ const DEFAULTS: NishPreferences = {
   sidebarStatusStyle: "svg-label",
   sidebarStatusPulse: true,
   sidebarCompact: false,
+  sidebarActiveDock: true,
+  thinkingLanguage: "auto",
 };
 
 let current: NishPreferences | undefined;
@@ -35,6 +43,7 @@ function read(): NishPreferences {
       localStorage.getItem(STORAGE_KEY) ?? "null",
     ) as Partial<NishPreferences> | null;
     const style = saved?.sidebarStatusStyle;
+    const thinking = saved?.thinkingLanguage;
     return {
       showAvatars: saved?.showAvatars !== false,
       photo: typeof saved?.photo === "string" ? saved.photo : null,
@@ -44,6 +53,11 @@ function read(): NishPreferences {
           : DEFAULTS.sidebarStatusStyle,
       sidebarStatusPulse: saved?.sidebarStatusPulse !== false,
       sidebarCompact: saved?.sidebarCompact === true,
+      sidebarActiveDock: saved?.sidebarActiveDock !== false,
+      thinkingLanguage:
+        typeof thinking === "string" && VALID_THINKING_MODES.has(thinking as ThinkingLanguageMode)
+          ? (thinking as ThinkingLanguageMode)
+          : DEFAULTS.thinkingLanguage,
     };
   } catch {
     return DEFAULTS;

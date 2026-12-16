@@ -16,7 +16,7 @@ import android.view.animation.PathInterpolator;
  * close the gaps between them until it is solid, and leave. Draws nothing once hidden.
  */
 final class NishMarkView extends View {
-    private static final int GHOST = 0xFF1C1C1B, STRIPS = 18;
+    private static final int STRIPS = 18;
     private static final float CYCLE_MS = 2800, STAGGER_MS = 35, THIN = 0.34f, FULL = 1.06f;
     /** The part of ic_nish_mark's coordinates that is shown, with room around the shape. */
     private static final float LEFT = 332, TOP = 307, WIDTH = 590, HEIGHT = 660;
@@ -34,9 +34,15 @@ final class NishMarkView extends View {
         shape(362, 401, 486, 327, 765, 508, 765, 602, 486, 411, 435, 443, 435, 812, 549, 885, 484, 928, 362, 852);
         shape(704, 371, 771, 327, 892, 401, 892, 851, 739, 945, 490, 784, 490, 700, 739, 862, 817, 812, 817, 443);
         shape(490, 571, 537, 540, 765, 695, 765, 744, 730, 766, 490, 609);
-        ghost.setColor(GHOST);
-        strip.setColor(NishActivity.IVORY);
+        refreshTheme();
         strip.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP));
+    }
+
+    /** Re-reads NISH's active Dark/Light ink & ghost tones. */
+    void refreshTheme() {
+        ghost.setColor(NishTheme.markGhost(getContext()));
+        strip.setColor(NishTheme.ink(getContext()));
+        invalidate();
     }
 
     private void shape(float... p) {
@@ -58,10 +64,14 @@ final class NishMarkView extends View {
         canvas.translate((getWidth() - WIDTH * scale) / 2, (getHeight() - HEIGHT * scale) / 2);
         canvas.scale(scale, scale);
         canvas.translate(-LEFT, -TOP);
+        int ghostColor = NishTheme.markGhost(getContext());
+        int inkColor = NishTheme.ink(getContext());
+        ghost.setColor(ghostColor);
+        strip.setColor(inkColor);
         if (!loading || !ValueAnimator.areAnimatorsEnabled()) {
-            ghost.setColor(NishActivity.IVORY);
+            ghost.setColor(inkColor);
             canvas.drawPath(mark, ghost);
-            ghost.setColor(GHOST);
+            ghost.setColor(ghostColor);
             return;
         }
         if (since == 0) since = SystemClock.uptimeMillis();

@@ -472,7 +472,8 @@ export function HtmlRenderDocument(props: {
         src={src}
         title={props.title}
         // Never allow-same-origin: the opaque origin keeps the page out of the app's session.
-        sandbox="allow-scripts allow-forms"
+        // allow-downloads lets interactive artifacts export files (CSV, SVG, PNG, HTML) cleanly.
+        sandbox="allow-scripts allow-forms allow-downloads"
         // Lets a page's video or image viewer take the screen.
         allow="fullscreen"
         loading={props.onUnhandledEscape === undefined ? "lazy" : "eager"}

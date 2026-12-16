@@ -2,13 +2,15 @@ import { useNavigate } from "@tanstack/react-router";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useId, type ReactNode } from "react";
 
-import { SidebarInset } from "../ui/sidebar";
+import { SidebarInset, SidebarTrigger } from "../ui/sidebar";
 import { NishIcon, type NishIconName } from "./icons";
-import { nishDir } from "./text";
+import { isArabic, nishDir } from "./text";
 import { shellText as t } from "./textShell";
 
 export const press =
   "outline-none transition-[background-color,scale] duration-150 active:scale-[0.99] active:bg-[var(--nish-surface)] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-foreground/30";
+
+const ar = (copy: string) => copy;
 
 /** A NISH screen: one scrolling column that rises softly into place. */
 export function NishPage(props: { children: ReactNode; footer?: ReactNode }) {
@@ -17,13 +19,23 @@ export function NishPage(props: { children: ReactNode; footer?: ReactNode }) {
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-6 duration-300 ease-out animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
         <div className="mx-auto w-full max-w-md">{props.children}</div>
       </div>
-      {props.footer ? <div className="shrink-0 px-5 pb-3">{props.footer}</div> : null}
+      {props.footer ? (
+        <div className="shrink-0 px-5 pt-2 pb-3">
+          <div className="mx-auto w-full max-w-md">{props.footer}</div>
+        </div>
+      ) : null}
     </SidebarInset>
   );
 }
 
-export function NishTitle(props: { title: string; back?: boolean; end?: ReactNode }) {
+export function NishTitle(props: {
+  title: string;
+  back?: boolean;
+  showMenu?: boolean;
+  end?: ReactNode;
+}) {
   const navigate = useNavigate();
+  const showMenu = props.showMenu ?? !props.back;
   return (
     <header className="mb-4 flex min-h-11 items-center gap-2">
       {props.back ? (
@@ -35,6 +47,12 @@ export function NishTitle(props: { title: string; back?: boolean; end?: ReactNod
         >
           <NishIcon name="back" className="size-6" />
         </button>
+      ) : null}
+      {showMenu ? (
+        <SidebarTrigger
+          {...(isArabic ? { "aria-label": ar("فتح القائمة") } : {})}
+          className={`${props.back ? "" : "-ms-2.5"} grid size-11! min-h-11 min-w-11 shrink-0 place-items-center rounded-full before:rounded-full [--control-icon-color:currentColor] md:hidden ${press}`}
+        />
       ) : null}
       <h1
         dir="auto"

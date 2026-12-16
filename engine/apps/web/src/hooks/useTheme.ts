@@ -319,6 +319,9 @@ function applyTheme(theme: Theme, { suppressTransitions = false, preservePreview
     lastAppliedTheme.appearanceMode === appearanceMode &&
     themeHalvesSignature(lastAppliedTheme.themeHalves) === themeHalvesSignature(themeHalves)
   ) {
+    syncAndroidNativeTheme(
+      resolveThemeAppearance(theme, systemDark, followSystem, appearanceMode, themeHalves),
+    );
     syncDesktopTheme(theme, followSystem, appearanceMode);
     return;
   }
@@ -337,6 +340,7 @@ function applyTheme(theme: Theme, { suppressTransitions = false, preservePreview
   document.documentElement.classList.toggle("dark", resolvedAppearance === "dark");
   lastAppliedTheme = { theme, systemDark, followSystem, appearanceMode, themeHalves };
   syncBrowserChromeTheme();
+  syncAndroidNativeTheme(resolvedAppearance);
   syncDesktopTheme(theme, followSystem, appearanceMode);
   if (suppressTransitions) {
     // Force a reflow so the no-transitions class takes effect before removal
@@ -358,6 +362,20 @@ async function syncDesktopThemePreference(
     await bridge.setTheme(resolveDesktopTheme(theme, followSystem, appearanceMode, halves));
   } catch (cause) {
     throw new DesktopThemeSyncError({ theme, cause });
+  }
+}
+
+function syncAndroidNativeTheme(appearance: "light" | "dark") {
+  if (typeof window === "undefined") return;
+  try {
+    const native = (
+      window as unknown as {
+        NishNative?: { setThemeMode?: (mode: string) => void };
+      }
+    ).NishNative;
+    native?.setThemeMode?.(appearance);
+  } catch {
+    // Ignore when running outside the Android WebView shell.
   }
 }
 

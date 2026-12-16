@@ -76,7 +76,7 @@ public class BackgroundActivity extends Screen {
         root.addView(sv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(BG);
-        frame.setFitsSystemWindows(true);
+        NishTheme.applyEdgeToEdgeInsets(frame, true);
         frame.addView(root);
         setContentView(protect(frame));
     }

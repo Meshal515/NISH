@@ -184,7 +184,10 @@ function SettingsContentLayout() {
     return (
       <AppRouteModal label={gt`Settings`} onEscape={stepBack}>
         <div data-nish-settings {...contentArea} className="flex min-h-0 flex-1 flex-col">
-          <header dir={nishDir} className="flex min-h-14 shrink-0 items-center gap-1 px-3 pt-1">
+          <header
+            dir={nishDir}
+            className={`flex min-h-14 shrink-0 items-center gap-1.5 px-3 pt-[max(env(safe-area-inset-top),0.25rem)] ${onList ? "" : "border-b border-border/50 pb-1"}`}
+          >
             <DialogPrimitive.Close
               aria-label={isArabic ? "رجوع" : "Back"}
               // Inside a page opened from the list, Back returns to the list instead.

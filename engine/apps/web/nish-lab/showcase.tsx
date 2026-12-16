@@ -73,12 +73,23 @@ const {
 } = await import("../src/components/ui/combobox");
 const { Popover, PopoverPopup, PopoverTrigger } = await import("../src/components/ui/popover");
 const { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } = await import("../src/components/ui/menu");
+const { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } = await import("../src/components/ui/select");
 const { Switch } = await import("../src/components/ui/switch");
 const { Button } = await import("../src/components/ui/button");
 const { Badge } = await import("../src/components/ui/badge");
 const { observeVisibleAnimation } = await import("../src/lib/visibleAnimation");
-const { CheckIcon, EllipsisIcon, GitBranchIcon, Maximize2Icon, CopyIcon, DownloadIcon, FolderIcon } =
-  await import("lucide-react");
+const {
+  CheckIcon,
+  EllipsisIcon,
+  GitBranchIcon,
+  Maximize2Icon,
+  CopyIcon,
+  DownloadIcon,
+  FolderIcon,
+  LanguagesIcon,
+  PanelTopCloseIcon,
+  PanelTopOpenIcon,
+} = await import("lucide-react");
 
 // 1. Live Activity + Long-chat continuous SVG motion + RTL avatar
 function ActivityShowcase() {
@@ -370,6 +381,25 @@ function SheetsShowcase() {
           </Popover>
         </div>
 
+        {/* Real Select Picker (Settings dropdown -> full-width NISH bottom sheet on phones) */}
+        <div className="rounded-[20px] border border-border/75 bg-[var(--nish-surface)] p-4">
+          <p className="mb-2 text-xs text-muted-foreground">قائمة اختيار الإعدادات (Select ← ورقة سفلية)</p>
+          <Select defaultValue="enter">
+            <SelectTrigger
+              data-open-select-sheet=""
+              className="h-11 w-full rounded-xl px-3.5"
+              aria-label="اختصار الإرسال"
+            >
+              <SelectValue>Enter للإرسال المباشر</SelectValue>
+            </SelectTrigger>
+            <SelectPopup>
+              <SelectItem value="enter">Enter للإرسال المباشر</SelectItem>
+              <SelectItem value="mod-enter-multiline">Ctrl + Enter للأسطر المتعددة</SelectItem>
+              <SelectItem value="mod-enter">Ctrl + Enter للإرسال دائمًا</SelectItem>
+            </SelectPopup>
+          </Select>
+        </div>
+
         {/* Real Chat / Plan Actions Menu */}
         <div className="rounded-[20px] border border-border/75 bg-[var(--nish-surface)] p-4">
           <p className="mb-2 text-xs text-muted-foreground">قائمة الإجراءات (⋯ تتحول لورقة سفلية)</p>
@@ -411,50 +441,101 @@ function SheetsShowcase() {
   );
 }
 
-// 3. NISH HTML Artifact Card + Proposed Plan Card Showcase
+// 3. NISH HTML Artifact Card (with Copy / Download / Frameless Canvas) + Arabic Reasoning + Proposed Plan Card
 function ArtifactsShowcase() {
   const [expanded, setExpanded] = useState(false);
+  const [frameless, setFrameless] = useState(false);
+  const [copiedHtml, setCopiedHtml] = useState(false);
+  const [translated, setTranslated] = useState(false);
+  const [copiedThinking, setCopiedThinking] = useState(false);
+
   return (
     <div dir={document.documentElement.dir} className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 bg-background px-4 pt-5 pb-10 text-foreground">
       <header className="flex items-center justify-between border-b border-border/60 pb-3">
         <div>
           <h1 className="text-[18px] font-semibold">بطاقات المحادثة · NISH</h1>
-          <p className="text-xs text-muted-foreground">HTML التفاعلي + بطاقة الخطة لجميع المزوّدين</p>
+          <p className="text-xs text-muted-foreground">HTML التفاعلي الحر · التفكير والترجمة · بطاقة الخطة</p>
         </div>
       </header>
 
-      {/* NISH HTML Artifact Card (mirrors HtmlRenderFrame.tsx) */}
+      {/* NISH HTML Artifact Card (mirrors upgraded HtmlRenderFrame.tsx) */}
       <div
         data-nish-artifact="html"
-        className="group/html-render overflow-hidden rounded-[22px] border border-border/80 bg-[var(--nish-surface)]"
+        data-nish-frameless={frameless ? "true" : "false"}
+        className="group/html-render relative overflow-hidden rounded-[22px] border border-border/80 bg-[var(--nish-surface)]"
       >
-        <div dir="rtl" className="flex items-center justify-between gap-2.5 border-b border-border/60 px-3.5 py-2.5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#F97316]/14 text-[#C2410C] ring-1 ring-[#F97316]/25 dark:text-[#FB923C]"
+        {frameless ? (
+          <div className="pointer-events-none absolute top-2 end-2 z-10 flex items-center gap-0.5 rounded-full border border-border/70 bg-[var(--nish-surface)]/85 p-0.5 shadow-sm backdrop-blur-md">
+            <button
+              type="button"
+              data-toggle-frameless=""
+              aria-label="إظهار الشريط"
+              onClick={() => setFrameless(false)}
+              className="pointer-events-auto grid size-7 place-items-center rounded-full text-foreground"
             >
-              <svg viewBox="0 0 24 24" className="size-[17px]" fill="none" stroke="currentColor" strokeWidth={1.85} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M8 7l-5 5 5 5" />
-                <path d="M16 7l5 5-5 5" />
-                <path d="M13.5 5l-3 14" />
-              </svg>
-            </span>
-            <div className="flex min-w-0 flex-col">
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="truncate text-[13.5px] font-semibold text-foreground">لوحة أداء الهاتف</span>
-                <span className="inline-flex shrink-0 items-center rounded-md bg-[#F97316]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#C2410C] ring-1 ring-[#F97316]/30 dark:text-[#FB923C]">
-                  HTML
-                </span>
+              <PanelTopOpenIcon className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label="ملء الشاشة"
+              className="pointer-events-auto grid size-7 place-items-center rounded-full text-foreground"
+            >
+              <Maximize2Icon className="size-3.5" />
+            </button>
+          </div>
+        ) : (
+          <div dir="rtl" className="flex items-center justify-between gap-2 border-b border-border/60 px-3 py-2.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#F97316]/14 text-[#C2410C] ring-1 ring-[#F97316]/25 dark:text-[#FB923C]"
+              >
+                <svg viewBox="0 0 24 24" className="size-[17px]" fill="none" stroke="currentColor" strokeWidth={1.85} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8 7l-5 5 5 5" />
+                  <path d="M16 7l5 5-5 5" />
+                  <path d="M13.5 5l-3 14" />
+                </svg>
+              </span>
+              <div className="flex min-w-0 flex-col">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="truncate text-[13.5px] font-semibold text-foreground">لوحة أداء الهاتف</span>
+                  <span className="inline-flex shrink-0 items-center rounded-md bg-[#F97316]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#C2410C] ring-1 ring-[#F97316]/30 dark:text-[#FB923C]">
+                    HTML
+                  </span>
+                </div>
+                <span className="text-[11px] text-muted-foreground">بطاقة تفاعلية حرة</span>
               </div>
-              <span className="text-[11px] text-muted-foreground">بطاقة تفاعلية</span>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label="نسخ HTML"
+                onClick={() => setCopiedHtml(true)}
+                className="size-8 rounded-full"
+              >
+                {copiedHtml ? <CheckIcon className="size-3.5 text-[#16A34A]" /> : <CopyIcon className="size-3.5" />}
+              </Button>
+              <Button size="icon-sm" variant="ghost" aria-label="تنزيل HTML" className="size-8 rounded-full">
+                <DownloadIcon className="size-3.5" />
+              </Button>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                data-toggle-frameless=""
+                aria-label="وضع اللوحة الكاملة"
+                onClick={() => setFrameless(true)}
+                className="size-8 rounded-full"
+              >
+                <PanelTopCloseIcon className="size-3.5" />
+              </Button>
+              <Button size="sm" variant="outline" className="h-8 gap-1 rounded-full px-2.5 text-xs">
+                <Maximize2Icon className="size-3.5" />
+                <span>ملء</span>
+              </Button>
             </div>
           </div>
-          <Button size="sm" variant="outline" className="h-8 shrink-0 gap-1.5 rounded-full px-2.5 text-xs">
-            <Maximize2Icon className="size-3.5" />
-            <span>ملء الشاشة</span>
-          </Button>
-        </div>
+        )}
         <div className="bg-background p-4">
           <div className="grid grid-cols-3 gap-2 text-center">
             {[
@@ -477,6 +558,46 @@ function ArtifactsShowcase() {
               />
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* NISH Arabic Reasoning / Thinking Utility Bar (mirrors upgraded TimelineWorkEntryRow.tsx) */}
+      <div
+        data-nish-thinking-card=""
+        className="overflow-hidden rounded-[20px] border border-border/75 bg-[var(--nish-surface)] p-3.5"
+      >
+        <div dir="rtl" className="mb-2 flex items-center justify-between gap-2 border-b border-border/50 pb-2">
+          <div className="flex items-center gap-2 text-xs font-medium text-foreground/85">
+            <NishActivityIcon name="brain" className="size-4" />
+            <span>فكّر لمدة 6 ثوانٍ</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-translate-thinking=""
+              onClick={() => setTranslated((v) => !v)}
+              className="inline-flex h-7 items-center gap-1 rounded-full bg-background/80 px-2.5 text-[11px] font-medium text-foreground ring-1 ring-inset ring-border/70"
+            >
+              <LanguagesIcon className="size-3.5 text-[#0284C7] dark:text-[#60BFFF]" />
+              <span>{translated ? "النص الأصلي" : "ترجمة للعربية"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCopiedThinking(true)}
+              aria-label="نسخ التفكير"
+              className="inline-flex size-7 items-center justify-center rounded-full bg-background/80 text-muted-foreground ring-1 ring-inset ring-border/70"
+            >
+              {copiedThinking ? <CheckIcon className="size-3.5 text-[#16A34A]" /> : <CopyIcon className="size-3.5" />}
+            </button>
+          </div>
+        </div>
+        <div
+          dir="auto"
+          className="text-[12.5px] leading-relaxed text-muted-foreground [unicode-bidi:plaintext]"
+        >
+          {translated
+            ? "الالتزام الصارم بمبدأ التوسّع: عدم حذف أو إخفاء أي قدرة موجودة، بل إعادة تنظيم الشاشات الكثيفة وتوحيد الهوية البصرية عبر السايدبار والإعدادات وغلاف Android الأصلي."
+            : "Adhering strictly to the expansion mandate: zero feature deletion or occlusion of existing capabilities. Extending NISH craft seamlessly across sidebar, all 29 settings routes, and the native Android shell."}
         </div>
       </div>
 
@@ -567,22 +688,34 @@ function LongDrawerShowcase() {
   const styleParam = params.get("style") as "svg-label" | "svg-pulse" | "label" | null;
   const compactParam = params.get("compact") === "1";
   const [filter, setFilter] = useState<"all" | "attention" | "working" | "done">("all");
+  const [query, setQuery] = useState("");
   const [shown, setShown] = useState(params.get("expand") === "1" ? 60 : 12);
   const [style, setStyle] = useState<"svg-label" | "svg-pulse" | "label">(styleParam ?? "svg-label");
   const [pulse] = useState(params.get("pulse") !== "0");
   const [compact] = useState(compactParam);
 
   const activeId = "t-1";
+  const q = query.trim().toLowerCase();
+  const projects = [
+    { id: "p-1", name: "NISH", badge: "N", chats: 14, state: "working" as const },
+    { id: "p-2", name: "Mobile Vault", badge: "V", chats: 6, state: "approval" as const },
+    { id: "p-3", name: "Design System", badge: "D", chats: 4, state: "done" as const },
+  ].filter((p) => !q || p.name.toLowerCase().includes(q));
   const attentionCount = LONG_THREADS.filter((t) => t.state === "approval" || t.state === "question").length;
   const workingCount = LONG_THREADS.filter((t) => t.state === "working").length;
   const doneCount = LONG_THREADS.filter((t) => t.state === "done").length;
 
   const matches = (t: MockThread) => {
+    if (q && !t.title.toLowerCase().includes(q)) return false;
     if (filter === "all") return true;
     if (filter === "attention") return t.state === "approval" || t.state === "question";
     if (filter === "working") return t.state === "working";
     return t.state === "done";
   };
+
+  const dockThreads = LONG_THREADS.filter(
+    (t) => t.state === "working" || t.state === "approval" || t.state === "question",
+  );
 
   const pinned = LONG_THREADS.filter((t) => t.pinned && matches(t));
   const recent = LONG_THREADS.filter((t) => !t.pinned && matches(t));
@@ -661,17 +794,40 @@ function LongDrawerShowcase() {
               data-nish-drawer-scroll=""
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-2.5 pb-4"
             >
-              <div className="mx-0.5 mb-2 flex h-11 items-center gap-3 rounded-[14px] bg-[var(--nish-surface)] px-3 text-[15px] text-muted-foreground">
-                <NishIcon name="search" className="size-[19px]" />
-                <span>بحث</span>
+              {/* Inline live search bar filtering Projects + Chats */}
+              <div className="mx-0.5 mb-2 flex h-11 items-center gap-2 rounded-[14px] border border-border/60 bg-[var(--nish-surface)] px-3 text-[15px] text-muted-foreground">
+                <NishIcon name="search" className="size-[18px] shrink-0" />
+                <input
+                  dir="auto"
+                  data-drawer-search=""
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="بحث في المشاريع والمحادثات..."
+                  className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    aria-label="مسح"
+                    onClick={() => setQuery("")}
+                    className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground/10 text-foreground"
+                  >
+                    <NishIcon name="close" className="size-3" />
+                  </button>
+                ) : (
+                  <span className="shrink-0 rounded-md bg-background/70 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                    ⌘K
+                  </span>
+                )}
               </div>
 
-              <div className="flex h-11 items-center gap-3 rounded-xl px-3 text-[15px]">
-                <NishIcon name="newchat" className="size-[21px]" />
+              {/* Preserved beloved 6+1 top structure */}
+              <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14.5px]">
+                <NishIcon name="newchat" className="size-[20px]" />
                 <span className="flex-1">محادثة جديدة</span>
               </div>
-              <div className="flex h-11 items-center gap-3 rounded-xl px-3 text-[15px]">
-                <NishIcon name="tasks" className="size-[21px]" />
+              <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14.5px]">
+                <NishIcon name="tasks" className="size-[20px]" />
                 <span className="flex-1">المهام الجارية</span>
                 <span className="flex items-center gap-1.5">
                   <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-[#F5B759]/15 px-2 text-[11px] font-medium text-[#B45309] ring-1 ring-inset ring-[#F5B759]/30 dark:text-[#F7C774] tabular-nums">
@@ -684,16 +840,51 @@ function LongDrawerShowcase() {
                   </span>
                 </span>
               </div>
-              <div className="flex h-11 items-center gap-3 rounded-xl px-3 text-[15px]">
-                <NishIcon name="canvas" className="size-[21px]" />
+              <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14.5px]">
+                <NishIcon name="canvas" className="size-[20px]" />
                 <span className="flex-1">اللوحة</span>
               </div>
-              <div className="flex h-11 items-center gap-3 rounded-xl px-3 text-[15px]">
-                <NishIcon name="vault" className="size-[21px]" />
+              <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14.5px]">
+                <NishIcon name="vault" className="size-[20px]" />
                 <span className="flex-1">الخزنة</span>
               </div>
+              <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14.5px]">
+                <NishIcon name="plugins" className="size-[20px]" />
+                <span className="flex-1">الإضافات</span>
+              </div>
+              <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14.5px]">
+                <NishIcon name="auto" className="size-[20px]" />
+                <span className="flex-1">الأتمتة</span>
+              </div>
+              <div className="flex h-10 items-center gap-3 rounded-xl px-3 text-[14.5px] text-muted-foreground">
+                <NishIcon name="more" className="size-[20px]" />
+                <span className="flex-1">المزيد</span>
+              </div>
 
-              <div className="mx-3 my-3 h-px bg-[var(--nish-line)]" />
+              <div className="mx-3 my-2.5 h-px bg-[var(--nish-line)]" />
+
+              {/* Projects section right below top items */}
+              {projects.length > 0 ? (
+                <div data-nish-drawer-projects="" className="mb-2">
+                  <div className="flex items-center justify-between px-3 py-1">
+                    <span className="text-xs text-muted-foreground">المشاريع</span>
+                    <span className="text-[11px] text-muted-foreground/75 tabular-nums">{projects.length}</span>
+                  </div>
+                  {projects.map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm"
+                    >
+                      <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-[var(--nish-raised)] font-mono text-[11px] font-bold">
+                        {p.badge}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
+                      <NishThreadStatusBadge state={p.state} style="svg-pulse" pulse={pulse} />
+                    </div>
+                  ))}
+                  <div className="mx-3 my-2.5 h-px bg-[var(--nish-line)]" />
+                </div>
+              ) : null}
 
               <div
                 data-nish-drawer-filters=""
@@ -761,6 +952,27 @@ function LongDrawerShowcase() {
                 </div>
               ) : null}
             </div>
+
+            {/* Thumb-reachable Bottom Active/Waiting Dock above footer */}
+            {dockThreads.length > 0 ? (
+              <div
+                data-nish-drawer-dock=""
+                className="shrink-0 border-t border-[var(--nish-line)] bg-[var(--nish-drawer)]/95 px-3 py-2"
+              >
+                <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
+                  {dockThreads.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className="inline-flex h-8 max-w-[11rem] shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-[var(--nish-surface)] px-2.5 text-[11.5px] font-medium text-foreground"
+                    >
+                      <NishThreadStatusBadge state={t.state} style="svg-pulse" pulse={pulse} />
+                      <span className="truncate">{t.title}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
 
             <footer
               data-nish-drawer-footer=""
@@ -901,6 +1113,170 @@ function SidebarSettingsShowcase() {
   );
 }
 
+// 6. Unified NISH Settings Index (6 pillars covering ALL 29 routes + ChatThinkingSettings)
+function SettingsUnifiedShowcase() {
+  const { thinkingLanguage } = useNishPreferences();
+  const [openFold, setOpenFold] = useState<string | null>("System & Advanced");
+  const thinkingOptions = [
+    { value: "auto" as const, label: "ذكي" },
+    { value: "arabic" as const, label: "عربي تلقائي" },
+    { value: "original" as const, label: "الأصلي فقط" },
+  ];
+  const folds = [
+    {
+      id: "Projects & Code",
+      title: "المشاريع والكود",
+      icon: "folder" as const,
+      summary: "المشاريع، التحكم بالكود، نسخ العمل، الفروقات، المهام المجدولة",
+      items: ["المشاريع", "التحكم بالكود", "نسخ العمل", "عرض الفروقات", "المهام المجدولة"],
+    },
+    {
+      id: "Devices, Sync & Safety",
+      title: "الأجهزة والاتصال والأمان",
+      icon: "server" as const,
+      summary: "الاتصالات والبيئات، الأجهزة المرتبطة، المتصفح، الأمان",
+      items: ["الاتصالات والبيئات", "الأجهزة المرتبطة", "المتصفح والمعاينة", "المشاركة والأمان"],
+    },
+    {
+      id: "Phone & Engine",
+      title: "الهاتف والمحرك",
+      icon: "phone" as const,
+      summary: "التحكم، الأذونات، صحة المحرك، الطرفية، النسخ الاحتياطي",
+      items: ["التحكم بالهاتف", "تثبيت التطبيقات", "صحة NISH (مستقر)", "طرفية لينكس", "النسخ الاحتياطي"],
+    },
+    {
+      id: "System & Advanced",
+      title: "النظام والمتقدم",
+      icon: "gear" as const,
+      summary: "الصيانة، التشخيص، التجارب، المؤرشفة، الاختصارات، SnapShots، حول NISH",
+      items: [
+        "الصيانة والتخزين",
+        "التشخيص والسجلات",
+        "التجارب والميزات الجديدة",
+        "المؤرشفة",
+        "اختصارات لوحة المفاتيح",
+        "لقطات الواجهة SnapShots",
+        "حول NISH",
+        "تراخيص المصادر المفتوحة",
+      ],
+    },
+  ];
+
+  return (
+    <div
+      dir={document.documentElement.dir}
+      data-nish-settings=""
+      className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 bg-background px-4 pt-4 pb-10 text-foreground"
+    >
+      <header className="flex items-center gap-2 border-b border-border/50 pb-2.5">
+        <span className="grid size-10 place-items-center rounded-full bg-[var(--nish-surface)]">
+          <NishIcon name="back" className="size-5" />
+        </span>
+        <h1 className="flex-1 text-xl font-semibold">الإعدادات الموحّدة</h1>
+        <span className="rounded-full bg-[var(--nish-surface)] px-2.5 py-1 text-[11px] text-muted-foreground">
+          6 محاور · 29 مسار
+        </span>
+      </header>
+
+      {/* Search bar */}
+      <div className="flex h-11 items-center gap-2.5 rounded-[14px] border border-border/60 bg-[var(--nish-surface)] px-3 text-sm text-muted-foreground">
+        <NishIcon name="search" className="size-4.5" />
+        <span>ابحث في جميع الإعدادات...</span>
+      </div>
+
+      {/* Pillar 1: App & Appearance */}
+      <section>
+        <div className="mb-1.5 px-1 text-xs font-medium text-muted-foreground">التطبيق والمظهر</div>
+        <div data-slot="settings-group" className="divide-y divide-border/50">
+          {[
+            { icon: "gear" as const, label: "عام", val: "العربية" },
+            { icon: "paint" as const, label: "المظهر", val: document.documentElement.classList.contains("dark") ? "داكن" : "فاتح" },
+            { icon: "newchat" as const, label: "المحادثة والتفكير", val: thinkingLanguage === "arabic" ? "عربي تلقائي" : thinkingLanguage === "original" ? "الأصلي" : "ذكي" },
+            { icon: "tasks" as const, label: "السايدبار والمؤشرات", val: "أيقونة + نص" },
+            { icon: "mic" as const, label: "الصوت", val: "" },
+          ].map((r) => (
+            <div key={r.label} data-slot="settings-row" className="flex items-center gap-3 text-sm">
+              <NishIcon name={r.icon} className="size-4.5 text-muted-foreground" />
+              <span className="flex-1 font-medium">{r.label}</span>
+              {r.val ? <span className="text-xs text-muted-foreground">{r.val}</span> : null}
+              <NishIcon name="fwd" className="size-4 text-muted-foreground/70" />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ChatThinkingSettings embedded preview */}
+      <section data-nish-thinking-settings="">
+        <div className="mb-1.5 px-1 text-xs font-medium text-muted-foreground">تفكير النموذج والترجمة</div>
+        <div data-slot="settings-group" className="p-3.5">
+          <div className="text-sm font-medium">لغة عرض التفكير</div>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            يحافظ على أعلى ذكاء برمجي للنموذج دون استهلاك توكنز إضافية، مع ترجمة عربية فورية بضغطة واحدة.
+          </p>
+          <div
+            role="radiogroup"
+            aria-label="لغة عرض التفكير"
+            className="mt-3 grid grid-cols-3 gap-1 rounded-[14px] border border-border/70 bg-background/70 p-1"
+          >
+            {thinkingOptions.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                role="radio"
+                data-thinking-option={opt.value}
+                aria-checked={thinkingLanguage === opt.value}
+                onClick={() => setNishPreferences({ thinkingLanguage: opt.value })}
+                className={`min-h-9 rounded-[10px] text-xs font-medium ${
+                  thinkingLanguage === opt.value ? "bg-foreground text-background shadow-xs" : "text-muted-foreground"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Expandable 4 remaining pillars (all 29 routes visible & reachable!) */}
+      <div className="flex flex-col gap-2">
+        {folds.map((f) => {
+          const open = openFold === f.id;
+          return (
+            <div
+              key={f.id}
+              data-settings-pillar={f.id}
+              className="overflow-hidden rounded-[20px] border border-[var(--nish-line)] bg-[var(--nish-surface)]"
+            >
+              <button
+                type="button"
+                onClick={() => setOpenFold(open ? null : f.id)}
+                className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-start"
+              >
+                <NishIcon name={f.icon} className="size-5 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-medium">{f.title}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{f.summary}</span>
+                </span>
+                <NishIcon name="chev" className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+              </button>
+              {open ? (
+                <div className="border-t border-border/50 px-4 py-1.5">
+                  {f.items.map((item) => (
+                    <div key={item} className="flex min-h-10 items-center justify-between text-sm text-foreground/90">
+                      <span>{item}</span>
+                      <NishIcon name="fwd" className="size-3.5 text-muted-foreground/70" />
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [, setTick] = useState(0);
   rerenderRoot = () => setTick((t) => t + 1);
@@ -909,6 +1285,7 @@ function App() {
   if (mode === "artifacts") return <ArtifactsShowcase />;
   if (mode === "drawer") return <LongDrawerShowcase />;
   if (mode === "sidebar-settings") return <SidebarSettingsShowcase />;
+  if (mode === "settings") return <SettingsUnifiedShowcase />;
   // Mirror the real Settings AppRouteModal host (fixed inset-0 z-50 opaque background + ModalOverlayLayerContext)
   return (
     <ModalOverlayLayerContext value={true}>

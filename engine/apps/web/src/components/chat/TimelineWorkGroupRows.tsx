@@ -529,7 +529,7 @@ export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind:
         (providerStartingLabel === null ? null : m(providerStartingLabel)) ??
         row.label ??
         liveAnswerPreview ??
-        gt`Thinking`
+        (isArabic ? "يفكّر…" : gt`Thinking`)
       }
       iconName="brain"
       iconNode={
@@ -550,7 +550,7 @@ export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind:
   return (
     <button
       type="button"
-      className="group/live-work flex min-h-6 w-full max-w-full cursor-pointer items-center rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+      className="group/live-work flex min-h-6 w-full max-w-full cursor-pointer items-center rounded-md text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
       aria-expanded={row.expanded === true}
       onClick={() => ctx.onToggleWorkGroup(groupId, row.id)}
     >
@@ -670,6 +670,7 @@ function LiveActivityContent({
       }
       label={
         <span
+          dir={iconName === "brain" ? "auto" : undefined}
           className={cn(
             "block truncate",
             highlighted && "nish-shimmer-text",
@@ -732,7 +733,13 @@ export function LiveWorkEntryTimelineRow({
 
   const formattedLiveLabel: ReactNode = thoughtIsStatus ? (
     executing ? (
-      gt`Thinking`
+      isArabic ? (
+        "يفكّر"
+      ) : (
+        gt`Thinking`
+      )
+    ) : isArabic ? (
+      "تفكير"
     ) : (
       gt`Thought`
     )
@@ -744,8 +751,8 @@ export function LiveWorkEntryTimelineRow({
       parseRawHtml={false}
       extensions={
         executing
-          ? thoughtPreviewMarkdown(gt`Thinking`)
-          : thoughtPreviewMarkdown(gt`Thought`)
+          ? thoughtPreviewMarkdown(isArabic ? "يفكّر" : gt`Thinking`)
+          : thoughtPreviewMarkdown(isArabic ? "تفكير" : gt`Thought`)
       }
     />
   ) : threadLabel ? (
@@ -803,13 +810,13 @@ export function LiveWorkEntryTimelineRow({
             </span>
           }
           label={
-            <span className="line-clamp-4">
+            <span dir="auto" className="block line-clamp-4 text-start">
               <ChatMarkdown
                 inline
                 text={escapeAsterisksOutsideMath(thoughtLine)}
                 cwd={ctx.markdownCwd}
                 parseRawHtml={false}
-                extensions={thoughtPreviewMarkdown(gt`Thought`, "text")}
+                extensions={thoughtPreviewMarkdown(isArabic ? "تفكير" : gt`Thought`, "text")}
               />
             </span>
           }

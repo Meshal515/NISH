@@ -90,6 +90,11 @@ final class NishGovernor {
         return level;
     }
 
+    /** Most recent telemetry sample, or null before the first look. */
+    NishPolicy.Sample latest() {
+        return last;
+    }
+
     /** Below Warning: new work may start. */
     boolean allowNewWork() {
         return level.compareTo(NishPolicy.Level.WARNING) < 0;
@@ -330,18 +335,37 @@ final class NishGovernor {
         String title = app.getString(NishSafety.stoppedBy(app) != null ? R.string.nish_health_stopped_note
                 : s.childLimit > 0 && s.processes >= s.childLimit - 4 ? R.string.nish_limit_note
                 : R.string.nish_health_pressure_note);
+        String body = formatNotificationBody(now, s);
         Notification n = new Notification.Builder(app, CHANNEL)
                 .setSmallIcon(R.drawable.ic_nish_mark)
                 .setContentTitle(title)
-                .setContentText(now + ": " + s.why)
-                .setStyle(new Notification.BigTextStyle().bigText(now + ": " + s.why))
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setContentIntent(open)
+                .setOnlyAlertOnce(true)
                 .setAutoCancel(true)
                 .build();
         try {
             nm.notify(NOTE, n);
         } catch (Exception ignored) { // notifications not allowed
         }
+    }
+
+    private String formatNotificationBody(NishPolicy.Level now, NishPolicy.Sample s) {
+        boolean ar = "ar".equals(Ui.locale(app).getLanguage());
+        if (!ar) return now + (s.why.isEmpty() ? "" : ": " + s.why);
+        String levelLabel = now == NishPolicy.Level.EMERGENCY ? "طوارئ"
+                : now == NishPolicy.Level.CRITICAL ? "ضغط حرج"
+                : now == NishPolicy.Level.WARNING ? "تنبيه"
+                : "مستقر";
+        StringBuilder b = new StringBuilder(levelLabel);
+        if (s.availMem >= 0 && s.totalMem > 0) {
+            b.append(" · المتاح ").append(s.availMem >> 20).append(" MB من ").append(s.totalMem >> 20).append(" MB");
+        }
+        if (s.processes > 0) {
+            b.append(" · ").append(s.processes).append(" عملية");
+        }
+        return b.toString();
     }
 
     private void cancelNote() {

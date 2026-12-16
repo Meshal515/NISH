@@ -44,7 +44,6 @@ public final class NishBackupActivity extends Activity {
     /** The web screen's own settings, handed over to travel inside the backup. */
     static final String EXTRA_WEB = "web";
     private static final int CREATE = 1, OPEN = 2;
-    private static final int INK = 0xFF080808, SURFACE = 0xFF151515, IVORY = 0xFFF5F3ED, MUTED = 0xFF999999;
 
     /** While true nothing may start the engine: the database is being read or replaced. */
     static volatile boolean busy;
@@ -61,25 +60,27 @@ public final class NishBackupActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(INK);
-        getWindow().setNavigationBarColor(INK);
+        NishTheme.applyWindowBars(this);
+        int bg = NishTheme.bg(this), surface = NishTheme.surface(this),
+                ink = NishTheme.ink(this), muted = NishTheme.muted(this);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(24), dp(56), dp(24), dp(32));
-        page.addView(text(R.string.nish_backup_title, 24, IVORY, 0));
-        page.addView(text(R.string.nish_backup_about, 15, MUTED, 12));
-        page.addView(text(R.string.nish_backup_out, 13, MUTED, 8));
-        save = button(R.string.nish_backup_save, IVORY, INK, 32, v -> pick(CREATE));
-        restore = button(R.string.nish_backup_restore, SURFACE, IVORY, 12, v -> pick(OPEN));
+        page.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
+        page.setPadding(dp(20), dp(14), dp(20), dp(32));
+        page.addView(NishTheme.header(this, getString(R.string.nish_backup_title)));
+        page.addView(text(R.string.nish_backup_about, 15, muted, 6));
+        page.addView(text(R.string.nish_backup_out, 13, muted, 8));
+        save = button(R.string.nish_backup_save, ink, bg, 28, v -> pick(CREATE));
+        restore = button(R.string.nish_backup_restore, surface, ink, 12, v -> pick(OPEN));
         page.addView(save);
         page.addView(restore);
         spinner = new ProgressBar(this);
         page.addView(spinner, params(LinearLayout.LayoutParams.WRAP_CONTENT, 24));
-        status = text(0, 15, IVORY, 12);
+        status = text(0, 15, ink, 12);
         page.addView(status);
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(INK);
-        scroll.setFitsSystemWindows(true);
+        scroll.setBackgroundColor(bg);
+        NishTheme.applyEdgeToEdgeInsets(scroll, true);
         scroll.addView(page);
         setContentView(scroll);
     }

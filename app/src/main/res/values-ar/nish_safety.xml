@@ -10,7 +10,7 @@
     <string name="nish_health_log_empty">ما فيه شيء مسجّل للحين.</string>
     <string name="nish_health_copy">نسخ التشخيص</string>
     <string name="nish_health_copied">انتسخ. ما فيه مفاتيح ولا رموز دخول.</string>
-    <string name="nish_health_pressure_note">الجوال تحت ضغط: NISH يخفف شغله</string>
+    <string name="nish_health_pressure_note">الجوال تحت ضغط: NISH يحمي استقرار الجهاز</string>
     <string name="nish_health_stopped_note">NISH أوقف كل اللي يشغّله حمايةً للجوال</string>
     <string name="nish_health_held_run">NISH موقوف أو في الوضع الآمن. شغّله من NISH أو من صحة NISH.</string>
     <string name="nish_health_busy">الجوال تحت ضغط (%1$s): جرّب بعد ما يهدأ. صحة NISH توضح السبب.</string>

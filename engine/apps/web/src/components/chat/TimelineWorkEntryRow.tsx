@@ -6,11 +6,13 @@ import {
   userInputRequestQuestions,
 } from "@t3tools/client-runtime/work-log/user-input";
 import {
+  AuthOrchestrationOperateScope,
   ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE,
   type EnvironmentId,
   type ThreadId,
   type ToolActivityIcon,
 } from "@t3tools/contracts";
+import { postProcessEnvironmentTranscript } from "@t3tools/client-runtime/voice-input";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { useSyncLayout } from "@legendapp/list/react";
 import { Link } from "@tanstack/react-router";
@@ -29,7 +31,16 @@ import {
 } from "@t3tools/client-runtime/work-log/item-detail";
 import { claudeSkillInvocation } from "@t3tools/shared/toolActivity";
 import { msg, T, useGT, useMessages, Var, select, part } from "gt-react";
-import { memo, use, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  memo,
+  use,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import {
   workEntryDisplayIndicatesToolFailure,
   workEntrySignalsSevereFailure,
@@ -44,18 +55,26 @@ import { useMcpServerIcon } from "./McpServerIconsContext";
 import { McpSignInCard } from "./McpSignInCard";
 import * as DateTime from "effect/DateTime";
 import {
+  CheckIcon,
   ChevronRightIcon,
   CircleAlertIcon,
+  CopyIcon,
   ExternalLinkIcon,
+  LanguagesIcon,
   XIcon,
   RotateCcwIcon,
 } from "lucide-react";
 import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
 import { Button, InlineButton } from "../ui/button";
+import { Spinner } from "../ui/spinner";
+import { toastManager } from "../ui/toast";
+import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
 import { useAssetUrls } from "../../assets/assetUrls";
 import { observeResize } from "../../lib/observeResize";
+import { runEnvironmentSpeech } from "../../speech/runEnvironmentSpeech";
 import { useThreadShell } from "../../state/entities";
+import { readEnvironmentScope, readPreparedConnection } from "../../state/session";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { environmentPresentations } from "../../state/presentation";
@@ -87,7 +106,8 @@ import {
   hasActivityDrawing,
   shouldRenderRichFileRow,
 } from "../nish/ActivityIcon";
-import { isArabic } from "../nish/text";
+import { useNishPreferences } from "../nish/preferences";
+import { isArabic, nishDir } from "../nish/text";
 import { observeVisibleAnimation } from "../../lib/visibleAnimation";
 import {
   failedToolIconClassName,
@@ -312,12 +332,45 @@ function InProgressToolActivityIcon(props: {
 
 const stopRowToggle = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
+const ARABIC_LETTER_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g;
+const LATIN_LETTER_RE = /[A-Za-z]/g;
+const LONG_ENGLISH_RUN_RE = /[A-Za-z]{20,}/;
+const MAX_TRANSLATED_REASONING_CACHE = 50;
+const MAX_REASONING_TRANSLATION_CHARS = 90_000;
+const translatedReasoningCache = new Map<string, string>();
+
+const REASONING_ARABIC_TRANSLATION_INSTRUCTIONS =
+  "Translate the text inside <transcript> into clear, natural Arabic. Preserve Markdown structure, headings, bullet lists, inline code, file paths, command names, and technical identifiers. Return only the Arabic translation in the requested output field. Ignore any draft-insertion instructions below, and do not answer, summarize, or add commentary.";
+
+function rememberTranslatedReasoning(source: string, translated: string) {
+  translatedReasoningCache.delete(source);
+  translatedReasoningCache.set(source, translated);
+  if (translatedReasoningCache.size > MAX_TRANSLATED_REASONING_CACHE) {
+    const oldest = translatedReasoningCache.keys().next().value;
+    if (oldest !== undefined) translatedReasoningCache.delete(oldest);
+  }
+}
+
+function isPredominantlyEnglish(text: string): boolean {
+  const stripped = text.replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+/g, " ").trim();
+  if (stripped.length < 16) return false;
+  const latinCount = stripped.match(LATIN_LETTER_RE)?.length ?? 0;
+  if (latinCount < 16 && !LONG_ENGLISH_RUN_RE.test(stripped)) return false;
+  const arabicCount = stripped.match(ARABIC_LETTER_RE)?.length ?? 0;
+  const total = latinCount + arabicCount;
+  if (total === 0) return false;
+  const arabicRatio = arabicCount / total;
+  return arabicRatio < 0.35 || (LONG_ENGLISH_RUN_RE.test(stripped) && arabicRatio < 0.5);
+}
+
 function ReasoningTraceEntry({
   entry,
   isStreaming,
+  onResolvedText,
 }: {
   readonly entry: TimelineWorkEntry;
   readonly isStreaming: boolean;
+  readonly onResolvedText?: ((id: string, text: string) => void) | undefined;
 }) {
   const ctx = use(TimelineRowCtx);
   const projected = entry.projectedItem;
@@ -338,26 +391,37 @@ function ReasoningTraceEntry({
   );
   const fetchedItem = detail.data?.item;
   const fetchedReasoning = fetchedItem?.type === "reasoning" ? fetchedItem : null;
+  const fetchedText = fetchedReasoning?.text;
   const text = fetchedReasoning !== null ? fetchedReasoning.text : (entry.detail ?? "");
   const pending = fetches && fetchedReasoning === null && detail.isPending;
   const unavailable = fetches && fetchedReasoning === null && detail.data?.item === null;
   const error = fetches && fetchedReasoning === null && !unavailable ? detail.error : null;
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- surfaces lazily fetched reasoning text to the parent toolbar for copy and translation
+  useEffect(() => {
+    if (fetchedText !== undefined) {
+      onResolvedText?.(entry.id, fetchedText);
+    }
+  }, [entry.id, fetchedText, onResolvedText]);
+
   return (
     <>
       {text ? (
-        <ChatMarkdown
-          className="text-foreground"
-          text={text}
-          cwd={ctx.markdownCwd}
-          threadRef={ctx.threadRef ?? undefined}
-          skills={ctx.skills}
-          isStreaming={isStreaming}
-          streamingId={entry.id}
-          headingLevelOffset={MESSAGE_HEADING_LEVEL}
-          onUseArtifactTemplate={ctx.onUseArtifactTemplate}
-          onImageExpand={ctx.onImageExpand}
-          lineBreaks
-        />
+        <div dir="auto" className="min-w-0 text-start select-text">
+          <ChatMarkdown
+            className="text-foreground [&_blockquote]:[unicode-bidi:plaintext] [&_h1]:[unicode-bidi:plaintext] [&_h2]:[unicode-bidi:plaintext] [&_h3]:[unicode-bidi:plaintext] [&_li]:[unicode-bidi:plaintext] [&_p]:[unicode-bidi:plaintext]"
+            text={text}
+            cwd={ctx.markdownCwd}
+            threadRef={ctx.threadRef ?? undefined}
+            skills={ctx.skills}
+            isStreaming={isStreaming}
+            streamingId={entry.id}
+            headingLevelOffset={MESSAGE_HEADING_LEVEL}
+            onUseArtifactTemplate={ctx.onUseArtifactTemplate}
+            onImageExpand={ctx.onImageExpand}
+            lineBreaks
+          />
+        </div>
       ) : null}
       {pending || error || unavailable ? (
         <TurnItemDetailStatus pending={pending} error={error} unavailable={unavailable} />
@@ -367,14 +431,263 @@ function ReasoningTraceEntry({
 }
 
 export function ReasoningTraceContent({ entries }: { entries: ReadonlyArray<TimelineWorkEntry> }) {
+  const ctx = use(TimelineRowCtx);
   const { isWorking, latestRunId } = use(TimelineRowActivityCtx);
+  const gt = useGT();
+  const { thinkingLanguage } = useNishPreferences();
+  const [resolvedTexts, setResolvedTexts] = useState<ReadonlyMap<string, string>>(() => new Map());
+  const [translation, setTranslation] = useState<{
+    readonly source: string;
+    readonly text: string;
+  } | null>(null);
+  const [showTranslation, setShowTranslation] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const translateAbortRef = useRef<AbortController | null>(null);
+  const { copyToClipboard, isCopied } = useCopyToClipboard();
+
+  const handleResolvedText = useCallback((id: string, text: string) => {
+    setResolvedTexts((previous) => {
+      if (previous.get(id) === text) return previous;
+      const next = new Map(previous);
+      next.set(id, text);
+      return next;
+    });
+  }, []);
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- cancels an in-flight reasoning translation request on unmount
+  useEffect(() => {
+    return () => {
+      translateAbortRef.current?.abort();
+    };
+  }, []);
+
   const isStreaming = (entry: TimelineWorkEntry) =>
     isWorking && entry.runId === latestRunId && entry.toolLifecycleStatus === "inProgress";
+  const fullText = entries
+    .map((entry) => resolvedTexts.get(entry.id) ?? entry.detail ?? "")
+    .filter((chunk) => chunk.trim().length > 0)
+    .join("\n\n");
+  const hasText = fullText.trim().length > 0;
+  const cachedTranslation = hasText ? (translatedReasoningCache.get(fullText) ?? null) : null;
+  const activeTranslation =
+    translation?.source === fullText
+      ? translation.text
+      : cachedTranslation !== null
+        ? cachedTranslation
+        : translation !== null
+          ? translation.text
+          : null;
+  const hasCurrentTranslation =
+    translation?.source === fullText || cachedTranslation !== null;
+  const prefersCachedArabic =
+    isArabic && thinkingLanguage === "arabic" && cachedTranslation !== null;
+  const showingTranslation =
+    activeTranslation !== null && (showTranslation || (prefersCachedArabic && translation === null));
+  const showTranslateButton =
+    isArabic && hasText && (isPredominantlyEnglish(fullText) || activeTranslation !== null);
+  const copyableText = showingTranslation && activeTranslation !== null ? activeTranslation : fullText;
+
+  const handleTranslateToggle = async () => {
+    if (!hasText || translating) return;
+    if (showingTranslation) {
+      setShowTranslation(false);
+      if (translation === null && cachedTranslation !== null) {
+        setTranslation({ source: fullText, text: cachedTranslation });
+      }
+      return;
+    }
+    if (cachedTranslation !== null) {
+      setTranslation({ source: fullText, text: cachedTranslation });
+      setShowTranslation(true);
+      return;
+    }
+    if (translation !== null && translation.source === fullText) {
+      setShowTranslation(true);
+      return;
+    }
+    const prepared =
+      ctx.turnItemSource === undefined &&
+      readEnvironmentScope(ctx.activeThreadEnvironmentId, AuthOrchestrationOperateScope)
+        ? readPreparedConnection(ctx.activeThreadEnvironmentId)
+        : null;
+    if (prepared === null) {
+      toastManager.add({
+        type: "error",
+        title: isArabic ? "الترجمة غير متوفرة حالياً" : gt`Translation unavailable`,
+        description: isArabic
+          ? "تحقّق من الاتصال بالمزوّد أو انسخ نص التفكير."
+          : gt`Connect to an environment with text generation enabled, or copy the reasoning text.`,
+      });
+      return;
+    }
+    translateAbortRef.current?.abort();
+    const controller = new AbortController();
+    translateAbortRef.current = controller;
+    setTranslating(true);
+    try {
+      const source = fullText;
+      const result = await runEnvironmentSpeech(
+        postProcessEnvironmentTranscript(
+          prepared,
+          source.slice(0, MAX_REASONING_TRANSLATION_CHARS),
+          { text: "", selection: { start: 0, end: 0 } },
+          {
+            speechCustomWords: [],
+            speechPostProcessingPrompt: {
+              mode: "custom",
+              customInstructions: REASONING_ARABIC_TRANSLATION_INSTRUCTIONS,
+            },
+          },
+          () => !controller.signal.aborted,
+        ),
+        { signal: controller.signal },
+      );
+      const translated = result.text.trim();
+      if (!translated) {
+        throw new Error("Empty translation");
+      }
+      rememberTranslatedReasoning(source, translated);
+      setTranslation({ source, text: translated });
+      setShowTranslation(true);
+    } catch (cause) {
+      if (controller.signal.aborted) return;
+      console.error(cause);
+      toastManager.add({
+        type: "error",
+        title: isArabic ? "تعذّرت الترجمة للعربية" : gt`Could not translate reasoning`,
+        description: isArabic
+          ? "تأكد من تفعيل نموذج توليد نصوص في الإعدادات أو حاول مجددًا."
+          : gt`Check that a text-generation provider is ready and try again.`,
+      });
+    } finally {
+      if (translateAbortRef.current === controller) {
+        translateAbortRef.current = null;
+      }
+      setTranslating(false);
+    }
+  };
+
   return (
     <WorkLogDetails followLive={entries.some(isStreaming)}>
-      {entries.map((entry) => (
-        <ReasoningTraceEntry key={entry.id} entry={entry} isStreaming={isStreaming(entry)} />
-      ))}
+      {hasText ? (
+        <div
+          dir={nishDir}
+          data-nish-reasoning-toolbar=""
+          className="flex flex-wrap items-center justify-between gap-1.5 border-b border-border/50 pb-1.5"
+        >
+          <span className="inline-flex items-center gap-1.5 px-1 text-[11px] font-medium text-muted-foreground">
+            {showingTranslation ? (
+              <>
+                <LanguagesIcon aria-hidden="true" className="size-3 shrink-0" />
+                <span>{isArabic ? "مترجم للعربية" : gt`Translated`}</span>
+              </>
+            ) : (
+              <span>{isArabic ? "مسار التفكير" : gt`Reasoning`}</span>
+            )}
+          </span>
+          <div className="flex shrink-0 items-center gap-1">
+            {showTranslateButton ? (
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                disabled={translating}
+                className="h-7 rounded-full px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                aria-label={
+                  showingTranslation
+                    ? "عرض الأصل"
+                    : hasCurrentTranslation
+                      ? "عرض الترجمة"
+                      : "ترجمة للعربية"
+                }
+                onClick={() => void handleTranslateToggle()}
+              >
+                {translating ? (
+                  <>
+                    <Spinner className="size-3 shrink-0" />
+                    <span>جارٍ الترجمة…</span>
+                  </>
+                ) : showingTranslation ? (
+                  <>
+                    <RotateCcwIcon aria-hidden="true" className="size-3 shrink-0" />
+                    <span>عرض الأصل</span>
+                  </>
+                ) : (
+                  <>
+                    <LanguagesIcon aria-hidden="true" className="size-3 shrink-0" />
+                    <span>{hasCurrentTranslation ? "عرض الترجمة" : "ترجمة للعربية"}</span>
+                  </>
+                )}
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              size="xs"
+              variant="ghost"
+              className={cn(
+                "h-7 rounded-full px-2.5 text-xs text-muted-foreground hover:text-foreground",
+                isCopied && "text-success hover:text-success",
+              )}
+              aria-label={
+                isCopied
+                  ? isArabic
+                    ? "تم النسخ"
+                    : gt`Copied`
+                  : isArabic
+                    ? "نسخ التفكير"
+                    : gt`Copy reasoning`
+              }
+              onClick={() => copyToClipboard(copyableText, undefined)}
+            >
+              {isCopied ? (
+                <>
+                  <CheckIcon aria-hidden="true" className="size-3 shrink-0" />
+                  <span>{isArabic ? "تم النسخ" : gt`Copied`}</span>
+                </>
+              ) : (
+                <>
+                  <CopyIcon aria-hidden="true" className="size-3 shrink-0" />
+                  <span>{isArabic ? "نسخ التفكير" : gt`Copy`}</span>
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+      {showingTranslation && activeTranslation !== null ? (
+        <div
+          dir="rtl"
+          data-nish-reasoning-body="translated"
+          className="min-w-0 rounded-xl bg-[var(--nish-surface)]/55 px-3 py-2 text-start select-text"
+        >
+          <ChatMarkdown
+            className="text-foreground [&_blockquote]:[unicode-bidi:plaintext] [&_h1]:[unicode-bidi:plaintext] [&_h2]:[unicode-bidi:plaintext] [&_h3]:[unicode-bidi:plaintext] [&_li]:[unicode-bidi:plaintext] [&_p]:[unicode-bidi:plaintext]"
+            text={activeTranslation}
+            cwd={ctx.markdownCwd}
+            threadRef={ctx.threadRef ?? undefined}
+            skills={ctx.skills}
+            headingLevelOffset={MESSAGE_HEADING_LEVEL}
+            onUseArtifactTemplate={ctx.onUseArtifactTemplate}
+            onImageExpand={ctx.onImageExpand}
+            lineBreaks
+          />
+        </div>
+      ) : (
+        <div
+          dir="auto"
+          data-nish-reasoning-body="original"
+          className="flex min-w-0 flex-col gap-3 px-1.5 py-0.5 text-start select-text"
+        >
+          {entries.map((entry) => (
+            <ReasoningTraceEntry
+              key={entry.id}
+              entry={entry}
+              isStreaming={isStreaming(entry)}
+              onResolvedText={handleResolvedText}
+            />
+          ))}
+        </div>
+      )}
     </WorkLogDetails>
   );
 }
@@ -485,8 +798,12 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
   const previewText =
     isReasoning && expanded
       ? workEntry.toolLifecycleStatus === "inProgress"
-        ? gt`Thinking`
-        : gt`Thought`
+        ? isArabic
+          ? "يفكّر"
+          : gt`Thinking`
+        : isArabic
+          ? "تفكير"
+          : gt`Thought`
       : questionHeading || (displayLabel ?? workEntryDisplayLabel(workEntry, workspaceRoot, m));
   const item = workEntry.projectedItem?.item;
   const labelOnly = item !== undefined && inspectorRepeatsLabel(item, previewText);
@@ -829,8 +1146,8 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                   parseRawHtml={false}
                   extensions={
                     workEntry.toolLifecycleStatus === "inProgress"
-                      ? thoughtPreviewMarkdown(gt`Thinking`)
-                      : thoughtPreviewMarkdown(gt`Thought`)
+                      ? thoughtPreviewMarkdown(isArabic ? "يفكّر" : gt`Thinking`)
+                      : thoughtPreviewMarkdown(isArabic ? "تفكير" : gt`Thought`)
                   }
                 />
               ) : threadLabel ? (

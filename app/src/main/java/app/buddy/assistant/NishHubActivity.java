@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /** What the agents may do with the phone, and the engine; also adds an account when asked (ADD). */
 public final class NishHubActivity extends Activity {
-    private static final int CARD = 0xFF131210, LINE = 0x24FAF8F2;
+    private ScrollView scroll;
     private LinearLayout page;
     /** Extra: add an account of this kind at once, then go back. */
     static final String ADD = "add";
@@ -32,17 +32,13 @@ public final class NishHubActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(NishActivity.INK);
-        scroll.setOnApplyWindowInsetsListener((v, insets) -> {
-            android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars()
-                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-            v.setPadding(i.left, i.top, i.right, i.bottom);
-            return WindowInsets.CONSUMED;
-        });
+        NishTheme.applyWindowBars(this);
+        scroll = new ScrollView(this);
+        scroll.setBackgroundColor(NishTheme.bg(this));
+        NishTheme.applyEdgeToEdgeInsets(scroll, true);
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(18), dp(18), dp(18), dp(32));
+        page.setPadding(dp(18), dp(14), dp(18), dp(32));
         page.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         scroll.addView(page);
         setContentView(scroll);
@@ -88,10 +84,10 @@ public final class NishHubActivity extends Activity {
      * engine. With the engine up, the same settings live on the Account page, beside accounts and updates.
      */
     private void draw() {
+        NishTheme.applyWindowBars(this);
+        if (scroll != null) scroll.setBackgroundColor(NishTheme.bg(this));
         page.removeAllViews();
-        TextView title = text(getString(R.string.nish_phone), 24, NishActivity.IVORY);
-        title.setTypeface(Ui.sans(this, 600));
-        page.addView(title);
+        page.addView(NishTheme.header(this, getString(R.string.nish_phone)));
         boolean ready = Nish.installed(this);
 
         row(getString(R.string.nish_control), getString(R.string.nish_control_hint), BuddyService.get() != null,
@@ -122,7 +118,7 @@ public final class NishHubActivity extends Activity {
 
         section(R.string.nish_engine);
         page.addView(text(getString(NishEngineService.alive ? R.string.nish_engine_running : R.string.nish_engine_off),
-                13, NishActivity.MUTED));
+                13, NishTheme.muted(this)));
         link(getString(R.string.nish_health_title) + "  ·  " + NishGovernor.get(this).level(),
                 v -> NishPhone.open(this, "health"));
         link(getString(R.string.nish_restart), v -> {
@@ -141,7 +137,7 @@ public final class NishHubActivity extends Activity {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         });
         link(getString(R.string.nish_terminal), v -> NishPhone.open(this, "terminal"));
-        TextView about = text("NISH " + Updates.installed(this), 11, NishActivity.MUTED);
+        TextView about = text("NISH " + Updates.installed(this), 11, NishTheme.muted(this));
         about.setPadding(0, dp(28), 0, 0);
         page.addView(about);
     }
@@ -150,14 +146,14 @@ public final class NishHubActivity extends Activity {
     private void link(String label, View.OnClickListener click) {
         LinearLayout line = new LinearLayout(this);
         line.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        line.setMinimumHeight(dp(52));
+        line.setMinimumHeight(dp(54));
         line.setPadding(dp(16), 0, dp(14), 0);
         line.setBackground(box());
         line.setClickable(true);
         line.setOnClickListener(click);
-        line.addView(text(label, 15, NishActivity.IVORY), new LinearLayout.LayoutParams(0, -2, 1));
+        line.addView(text(label, 15, NishTheme.ink(this)), new LinearLayout.LayoutParams(0, -2, 1));
         boolean rtl = getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-        line.addView(text(rtl ? "‹" : "›", 20, NishActivity.MUTED));
+        line.addView(text(rtl ? "‹" : "›", 20, NishTheme.muted(this)));
         page.addView(line, spaced());
     }
 
@@ -204,8 +200,8 @@ public final class NishHubActivity extends Activity {
         LinearLayout card = card();
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(text(name, 15, NishActivity.IVORY));
-        words.addView(text(hint, 12, NishActivity.MUTED));
+        words.addView(text(name, 15, NishTheme.ink(this)));
+        words.addView(text(hint, 12, NishTheme.muted(this)));
         card.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         Switch s = new Switch(this);
         s.setChecked(checked);
@@ -216,8 +212,9 @@ public final class NishHubActivity extends Activity {
     }
 
     private void section(int title) {
-        TextView t = text(getString(title), 13, NishActivity.MUTED);
-        t.setPadding(0, dp(26), 0, dp(4));
+        TextView t = text(getString(title), 13, NishTheme.muted(this));
+        t.setTypeface(Ui.sans(this, 600));
+        t.setPadding(0, dp(24), 0, dp(4));
         page.addView(t);
     }
 
@@ -225,17 +222,13 @@ public final class NishHubActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(16), dp(12), dp(12), dp(12));
+        card.setPadding(dp(16), dp(14), dp(14), dp(14));
         card.setBackground(box());
         return card;
     }
 
     private GradientDrawable box() {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(CARD);
-        g.setCornerRadius(dp(14));
-        g.setStroke(Math.max(1, dp(1)), LINE);
-        return g;
+        return NishTheme.card(this, 18);
     }
 
     private LinearLayout.LayoutParams spaced() {

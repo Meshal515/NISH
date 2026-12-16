@@ -37,7 +37,7 @@ public final class NishActivity extends Activity {
 
     private FrameLayout root;
     private LinearLayout splash;
-    private TextView status, detail, greeting;
+    private TextView brandName, status, detail, greeting;
     private NishMarkView mark;
     private Button retry, hub;
     private boolean quiet;
@@ -55,7 +55,8 @@ public final class NishActivity extends Activity {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         root = new FrameLayout(this);
-        root.setBackgroundColor(INK);
+        root.setBackgroundColor(NishTheme.bg(this));
+        NishTheme.applyWindowBars(this);
         // targetSdk 36 draws edge to edge: keep the screen clear of the bars and the keyboard
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars()
@@ -126,17 +127,17 @@ public final class NishActivity extends Activity {
         splash.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         mark = new NishMarkView(this);
         splash.addView(mark, new LinearLayout.LayoutParams(dp(150), dp(168)));
-        TextView name = text("NISH", 30, IVORY);
-        name.setLetterSpacing(0.34f);
-        name.setTypeface(Ui.sans(this, 700));
-        name.setPadding(0, dp(12), 0, dp(28));
-        splash.addView(name);
-        greeting = text("", 20, IVORY);
+        brandName = text("NISH", 30, NishTheme.ink(this));
+        brandName.setLetterSpacing(0.34f);
+        brandName.setTypeface(Ui.sans(this, 700));
+        brandName.setPadding(0, dp(12), 0, dp(28));
+        splash.addView(brandName);
+        greeting = text("", 20, NishTheme.ink(this));
         greeting.setPadding(0, 0, 0, dp(8));
         splash.addView(greeting);
-        status = text("", 14, MUTED);
+        status = text("", 14, NishTheme.muted(this));
         splash.addView(status);
-        detail = text("", 12, MUTED);
+        detail = text("", 12, NishTheme.muted(this));
         detail.setPadding(0, dp(16), 0, dp(16));
         detail.setTextIsSelectable(true);
         splash.addView(detail);
@@ -147,10 +148,23 @@ public final class NishActivity extends Activity {
         splash.addView(retry);
         hub = new Button(this, null, android.R.attr.borderlessButtonStyle);
         hub.setText(R.string.nish_hub);
-        hub.setTextColor(MUTED);
+        hub.setTextColor(NishTheme.muted(this));
         hub.setOnClickListener(v -> startActivity(new Intent(this, NishHubActivity.class)));
         splash.addView(hub);
         root.addView(splash, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    /** Re-applies NISH Dark/Light tones to the native chrome and splash screen. */
+    private void refreshTheme() {
+        NishTheme.applyWindowBars(this);
+        if (root != null) root.setBackgroundColor(NishTheme.bg(this));
+        if (mark != null) mark.refreshTheme();
+        int ink = NishTheme.ink(this), muted = NishTheme.muted(this);
+        if (brandName != null) brandName.setTextColor(ink);
+        if (greeting != null) greeting.setTextColor(ink);
+        if (status != null) status.setTextColor(muted);
+        if (detail != null) detail.setTextColor(muted);
+        if (hub != null) hub.setTextColor(muted);
     }
 
     private TextView text(String s, int sp, int color) {
@@ -501,6 +515,15 @@ public final class NishActivity extends Activity {
                     });
                 }
 
+                /** Syncs the WebView's active theme ("dark", "light", or "system") into Android native bars & screens. */
+                @JavascriptInterface
+                public void setThemeMode(String mode) {
+                    runOnUiThread(() -> {
+                        NishTheme.sync(NishActivity.this, mode);
+                        refreshTheme();
+                    });
+                }
+
                 /** Signs this screen in to the engine again, as on first start. */
                 @JavascriptInterface
                 public void screenReconnect() {
@@ -679,6 +702,7 @@ public final class NishActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshTheme();
         NishGovernor.get(this).kick();
         if (web != null) {
             web.onResume();

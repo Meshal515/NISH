@@ -25,9 +25,10 @@ import android.widget.Toast;
  * Plain views and no web view, so it works in safe mode and on a phone that is struggling.
  */
 public final class NishHealthActivity extends Activity implements NishGovernor.Listener {
-    private static final int CARD = 0xFF131210, LINE = 0x24FAF8F2, RED = 0xFFE5484D;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private ScrollView scroll;
     private LinearLayout page;
+    private TextView metricLevel, metricRam, metricSwap, metricProcs;
     private TextView state, log;
 
     /** The user's own choice: the engine's screen without animations, transitions or blur, whatever the load. */
@@ -38,16 +39,13 @@ public final class NishHealthActivity extends Activity implements NishGovernor.L
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(NishActivity.INK);
-        scroll.setOnApplyWindowInsetsListener((v, insets) -> {
-            android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-            v.setPadding(i.left, i.top, i.right, i.bottom);
-            return WindowInsets.CONSUMED;
-        });
+        NishTheme.applyWindowBars(this);
+        scroll = new ScrollView(this);
+        scroll.setBackgroundColor(NishTheme.bg(this));
+        NishTheme.applyEdgeToEdgeInsets(scroll, false);
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(18), dp(18), dp(18), dp(32));
+        page.setPadding(dp(18), dp(14), dp(18), dp(32));
         page.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
         scroll.addView(page);
         setContentView(scroll);
@@ -57,7 +55,10 @@ public final class NishHealthActivity extends Activity implements NishGovernor.L
     @Override
     protected void onResume() {
         super.onResume();
+        NishTheme.applyWindowBars(this);
+        if (scroll != null) scroll.setBackgroundColor(NishTheme.bg(this));
         NishGovernor.get(this).addListener(this);
+        draw();
         refresh.run();
     }
 
@@ -84,16 +85,28 @@ public final class NishHealthActivity extends Activity implements NishGovernor.L
 
     private void draw() {
         page.removeAllViews();
-        TextView title = text(getString(R.string.nish_health_title), 24, NishActivity.IVORY);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        page.addView(title);
-        page.addView(text(getString(R.string.nish_health_intro), 13, NishActivity.MUTED));
+        page.addView(NishTheme.header(this, getString(R.string.nish_health_title)));
+        page.addView(text(getString(R.string.nish_health_intro), 13, NishTheme.muted(this)));
+
+        // 2x2 structured live metrics grid (Governor status, RAM, ZRAM, Linux processes)
+        boolean ar = "ar".equals(Ui.locale(this).getLanguage());
+        LinearLayout topRow = new LinearLayout(this);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        metricLevel = metricCard(topRow, ar ? "حالة الجهاز" : "Governor", true);
+        metricRam = metricCard(topRow, ar ? "الذاكرة المتاحة" : "Available RAM", false);
+        page.addView(topRow, spaced());
+
+        LinearLayout botRow = new LinearLayout(this);
+        botRow.setOrientation(LinearLayout.HORIZONTAL);
+        metricSwap = metricCard(botRow, ar ? "الضغط (ZRAM)" : "ZRAM Swap", true);
+        metricProcs = metricCard(botRow, ar ? "عمليات Linux" : "Linux Processes", false);
+        page.addView(botRow, spaced());
 
         Button stop = button(getString(R.string.nish_emergency_stop), v -> confirmStop());
-        stop.setTextColor(RED);
+        stop.setTextColor(NishTheme.err(this));
         page.addView(stop);
         if (NishSafety.stoppedBy(this) != null) {
-            page.addView(text(getString(R.string.nish_held_user) + "\n" + NishSafety.stoppedWhy(this), 13, NishActivity.MUTED));
+            page.addView(text(getString(R.string.nish_held_user) + "\n" + NishSafety.stoppedWhy(this), 13, NishTheme.muted(this)));
             page.addView(button(getString(R.string.nish_start_again), v -> {
                 NishSafety.release(this);
                 if (!NishEngineService.start(this)) {
@@ -123,7 +136,7 @@ public final class NishHealthActivity extends Activity implements NishGovernor.L
             section(R.string.nish_limit_title);
             int limit = NishGovernor.childLimit(this);
             page.addView(text(limit == 0 ? getString(R.string.nish_limit_off)
-                    : getString(R.string.nish_limit_body, NishProcs.scan().size(), limit), 13, NishActivity.MUTED));
+                    : getString(R.string.nish_limit_body, NishProcs.scan().size(), limit), 13, NishTheme.muted(this)));
             if (limit > 0) page.addView(button(getString(R.string.nish_limit_open), v -> developerOptions()));
         }
 
@@ -138,10 +151,56 @@ public final class NishHealthActivity extends Activity implements NishGovernor.L
         fill();
     }
 
+    private TextView metricCard(LinearLayout parent, String label, boolean firstInRow) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.setBackground(box());
+        TextView cap = text(label, 11, NishTheme.muted(this));
+        card.addView(cap);
+        TextView val = text("—", 16, NishTheme.ink(this));
+        val.setTypeface(Ui.sans(this, 600));
+        val.setPadding(0, dp(4), 0, 0);
+        card.addView(val);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+        if (firstInRow) lp.setMarginEnd(dp(8));
+        parent.addView(card, lp);
+        return val;
+    }
+
     private void fill() {
         if (state == null) return;
-        NishGovernor.get(this).kick();
-        state.setText(NishGovernor.get(this).describe());
+        NishGovernor gov = NishGovernor.get(this);
+        gov.kick();
+        NishPolicy.Level lv = gov.level();
+        NishPolicy.Sample s = gov.latest();
+        boolean ar = "ar".equals(Ui.locale(this).getLanguage());
+        if (metricLevel != null) {
+            String lvText = lv == NishPolicy.Level.NORMAL ? (ar ? "مستقر" : "Steady")
+                    : lv == NishPolicy.Level.ELEVATED ? (ar ? "نشط" : "Elevated")
+                    : lv == NishPolicy.Level.WARNING ? (ar ? "تحت ضغط" : "Warning")
+                    : lv == NishPolicy.Level.CRITICAL ? (ar ? "حرج" : "Critical")
+                    : (ar ? "طوارئ" : "Emergency");
+            metricLevel.setText(lvText);
+            metricLevel.setTextColor(lv == NishPolicy.Level.NORMAL ? NishTheme.ok(this)
+                    : lv.compareTo(NishPolicy.Level.CRITICAL) >= 0 ? NishTheme.err(this)
+                    : NishTheme.warn(this));
+        }
+        if (metricRam != null) {
+            metricRam.setText(s != null && s.availMem >= 0 && s.totalMem > 0
+                    ? (s.availMem >> 20) + " / " + (s.totalMem >> 20) + " MB" : "—");
+        }
+        if (metricSwap != null) {
+            metricSwap.setText(s != null && s.swapTotal > 0 && s.swapFree >= 0
+                    ? ((s.swapTotal - s.swapFree) >> 20) + " / " + (s.swapTotal >> 20) + " MB"
+                    : (ar ? "غير متاح" : "N/A"));
+        }
+        if (metricProcs != null) {
+            metricProcs.setText(s != null
+                    ? s.processes + (s.childLimit > 0 ? " / " + s.childLimit : "")
+                    : "—");
+        }
+        state.setText(gov.describe());
         String tail = NishSafety.tail(this, 6000);
         log.setText(tail.isEmpty() ? getString(R.string.nish_health_log_empty) : tail);
     }
@@ -191,12 +250,12 @@ public final class NishHealthActivity extends Activity implements NishGovernor.L
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(16), dp(12), dp(12), dp(12));
+        card.setPadding(dp(16), dp(14), dp(14), dp(14));
         card.setBackground(box());
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(text(name, 15, NishActivity.IVORY));
-        words.addView(text(hint, 12, NishActivity.MUTED));
+        words.addView(text(name, 15, NishTheme.ink(this)));
+        words.addView(text(hint, 12, NishTheme.muted(this)));
         card.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         Switch s = new Switch(this);
         s.setChecked(checked);
@@ -207,19 +266,20 @@ public final class NishHealthActivity extends Activity implements NishGovernor.L
     }
 
     private void section(int title) {
-        TextView t = text(getString(title), 13, NishActivity.MUTED);
-        t.setPadding(0, dp(26), 0, dp(4));
+        TextView t = text(getString(title), 13, NishTheme.muted(this));
+        t.setTypeface(Ui.sans(this, 600));
+        t.setPadding(0, dp(24), 0, dp(4));
         page.addView(t);
     }
 
     private TextView mono() {
-        TextView t = text("", 11, NishActivity.IVORY);
-        t.setTypeface(Typeface.MONOSPACE);
+        TextView t = text("", 11, NishTheme.ink(this));
+        t.setTypeface(Ui.mono(this, 400));
         t.setTextIsSelectable(true);
         t.setTextDirection(View.TEXT_DIRECTION_LTR);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         t.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        t.setPadding(dp(12), dp(10), dp(12), dp(10));
+        t.setPadding(dp(14), dp(12), dp(14), dp(12));
         t.setBackground(box());
         return t;
     }
@@ -228,7 +288,8 @@ public final class NishHealthActivity extends Activity implements NishGovernor.L
         Button b = new Button(this);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextColor(NishActivity.IVORY);
+        b.setTypeface(Ui.sans(this, 600));
+        b.setTextColor(NishTheme.ink(this));
         b.setBackground(box());
         b.setOnClickListener(click);
         b.setLayoutParams(spaced());
@@ -236,11 +297,7 @@ public final class NishHealthActivity extends Activity implements NishGovernor.L
     }
 
     private GradientDrawable box() {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(CARD);
-        g.setCornerRadius(dp(14));
-        g.setStroke(Math.max(1, dp(1)), LINE);
-        return g;
+        return NishTheme.card(this, 18);
     }
 
     private LinearLayout.LayoutParams spaced() {

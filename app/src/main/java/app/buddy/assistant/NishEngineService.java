@@ -43,7 +43,7 @@ import java.nio.file.Files;
  *   worse when no one asked.
  */
 public final class NishEngineService extends Service {
-    private static final String CHANNEL = "nish_engine", ACTION_STOP = "app.nish.hub.STOP_ENGINE";
+    private static final String CHANNEL = "nish_engine", ACTION_STOP_SUFFIX = ".STOP_ENGINE";
     private static final int ID = 3773;
     private static final long WAKE_MS = 10 * 60_000L;
 
@@ -100,7 +100,9 @@ public final class NishEngineService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+        String actionStop = getPackageName() + ACTION_STOP_SUFFIX;
+        if (intent != null && (actionStop.equals(intent.getAction())
+                || "app.nish.hub.STOP_ENGINE".equals(intent.getAction()))) {
             Nish.prefs(this).edit().putBoolean("engine_off", true).apply();
             NishSafety.log(this, "engine stopped from its notification");
             stopSelf();
@@ -112,14 +114,20 @@ public final class NishEngineService extends Service {
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, NishActivity.class),
                 PendingIntent.FLAG_IMMUTABLE);
         PendingIntent halt = PendingIntent.getService(this, 1,
-                new Intent(this, NishEngineService.class).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE);
+                new Intent(this, NishEngineService.class).setAction(actionStop), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent health = PendingIntent.getActivity(this, 2, new Intent(this, NishHealthActivity.class),
                 PendingIntent.FLAG_IMMUTABLE);
+        String appName = getString(R.string.app_name);
+        String runningTitle = getString(R.string.nish_engine_running);
+        if (!"NISH".equals(appName) && runningTitle.contains("NISH")) {
+            runningTitle = runningTitle.replace("NISH", appName);
+        }
         Notification n = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_nish_mark)
-                .setContentTitle(getString(R.string.nish_engine_running))
+                .setContentTitle(runningTitle)
                 .setContentIntent(open)
                 .setOngoing(true)
+                .setOnlyAlertOnce(true)
                 .addAction(new Notification.Action.Builder(null, getString(R.string.nish_stop), halt).build())
                 .addAction(new Notification.Action.Builder(null, getString(R.string.nish_health_title), health).build())
                 .build();

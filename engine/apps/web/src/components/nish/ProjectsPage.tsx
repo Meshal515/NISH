@@ -3,6 +3,11 @@ import { useState } from "react";
 
 import { openCommandPalette } from "../../commandPaletteBus";
 import { useProjectPin } from "../../hooks/useProjectGroupUpdate";
+import { cn } from "../../lib/utils";
+import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
+import { useUiStateStore } from "../../uiStateStore";
+import { ProjectFavicon } from "../ProjectFavicon";
+import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import {
   ago,
   isRunning,
@@ -16,14 +21,56 @@ import {
   useOpenThread,
 } from "./data";
 import { NishIcon } from "./icons";
-import { NishProjectGlance } from "./ProjectGlance";
 import { NishHead, NishPage, NishTitle, press } from "./Page";
-import { shellText as t } from "./textShell";
+import { useNishPreferences } from "./preferences";
+import { NishProjectGlance } from "./ProjectGlance";
 import { isArabic } from "./text";
+import { shellText as t } from "./textShell";
+import {
+  NishThreadStatusBadge,
+  nishThreadStatusLabel,
+  nishThreadStatusRailClass,
+  resolveNishThreadState,
+  type NishThreadVisualState,
+} from "./ThreadStatusBadge";
+
+const STATE_PRIORITY: Readonly<Record<NishThreadVisualState, number>> = {
+  approval: 7,
+  question: 6,
+  working: 5,
+  failed: 4,
+  limited: 3,
+  done: 2,
+  plan: 1,
+  idle: 0,
+};
+
+function resolveCustomIconProject(project: SidebarProjectSnapshot) {
+  if (project.projectIcon || project.faviconPath) return project;
+  return (
+    project.memberProjects.find((member) => Boolean(member.projectIcon || member.faviconPath)) ??
+    null
+  );
+}
+
+function ProjectAvatar({ project }: { project: SidebarProjectSnapshot }) {
+  const iconProject = resolveCustomIconProject(project);
+  return (
+    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--nish-surface)]">
+      {iconProject ? (
+        <ProjectFavicon project={iconProject} className="size-5" defer />
+      ) : (
+        <NishIcon name={project.pinned ? "pin" : "folder"} className="size-5" />
+      )}
+    </span>
+  );
+}
 
 export function NishProjectsPage() {
   const projects = useNishProjects();
   const threads = useNishThreads();
+  const visitedMap = useUiStateStore((state) => state.threadLastVisitedAtById);
+  const { sidebarStatusStyle, sidebarStatusPulse } = useNishPreferences();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const wanted = query.trim().toLowerCase();
@@ -37,6 +84,15 @@ export function NishProjectsPage() {
     const busy = chats.filter(isRunning).length;
     const waiting = chats.some(needsYou);
     const newest = chats[0];
+    let projectState: NishThreadVisualState = "idle";
+    for (const chat of chats) {
+      const key = threadKey(chat);
+      const lastVisitedAt = resolveThreadLastVisitedAt(chat.lastVisitedAt, visitedMap[key]);
+      const nextState = resolveNishThreadState({ ...chat, lastVisitedAt });
+      if (STATE_PRIORITY[nextState] > STATE_PRIORITY[projectState]) {
+        projectState = nextState;
+      }
+    }
     const sub = [waiting ? t.needsYou : busy > 0 ? t.agentsWorking(busy) : t.chatCount(chats.length), newest ? ago(newest) : ""]
       .filter(Boolean)
       .join(" · ");
@@ -47,16 +103,20 @@ export function NishProjectsPage() {
           onClick={() => void navigate({ to: "/nish/project", search: { key: project.projectKey } })}
           className={`flex min-h-[54px] min-w-0 flex-1 items-center gap-3.5 rounded-xl py-1.5 text-start ${press}`}
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--nish-surface)]">
-            <NishIcon name={project.pinned ? "pin" : "folder"} className="size-5" />
-          </span>
+          <ProjectAvatar project={project} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[15px]">
               <bdi>{project.displayName}</bdi>
             </span>
             <span className="block truncate text-xs text-muted-foreground">{sub}</span>
           </span>
-          {waiting ? <span className="size-[7px] shrink-0 rounded-full bg-[#d9a45b]" /> : busy > 0 ? <span className="size-[7px] shrink-0 rounded-full bg-[#8fb89a]" /> : null}
+          {projectState !== "idle" ? (
+            <NishThreadStatusBadge
+              state={projectState}
+              style={sidebarStatusStyle}
+              pulse={sidebarStatusPulse}
+            />
+          ) : null}
         </button>
         <button
           type="button"
@@ -136,6 +196,8 @@ export function NishProjectsPage() {
 export function NishProjectPage({ projectKey }: { projectKey: string }) {
   const project = useNishProjects().find((entry) => entry.projectKey === projectKey);
   const threads = useNishThreads();
+  const visitedMap = useUiStateStore((state) => state.threadLastVisitedAtById);
+  const { sidebarStatusStyle, sidebarStatusPulse } = useNishPreferences();
   const openThread = useOpenThread();
   const newChat = useNewChat();
   const navigate = useNavigate();
@@ -207,11 +269,17 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
           </>
         }
       />
-      {member ? (
-        <p dir="ltr" className="-mt-2 mb-4 truncate font-mono text-xs text-muted-foreground rtl:text-right">
-          {member.workspaceRoot}
-        </p>
-      ) : null}
+      <div className="-mt-1 mb-4 flex items-center gap-3">
+        <ProjectAvatar project={project} />
+        <div className="min-w-0 flex-1">
+          {member ? (
+            <p dir="ltr" className="truncate font-mono text-xs text-muted-foreground rtl:text-right">
+              {member.workspaceRoot}
+            </p>
+          ) : null}
+          <p className="truncate text-xs text-muted-foreground/85">{t.chatCount(chats.length)}</p>
+        </div>
+      </div>
       {member ? (
         <NishProjectGlance environmentId={member.environmentId} cwd={member.workspaceRoot} />
       ) : null}
@@ -219,27 +287,56 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
       {chats.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted-foreground">{t.noChats}</p>
       ) : null}
-      {chats.map((thread, index) => (
-        <div key={threadKey(thread)}>
-        {!needsYou(thread) && (index === 0 || needsYou(chats[index - 1]!)) && <NishHead>{t.chats}</NishHead>}
-        <button
-          type="button"
-          onClick={() => openThread(thread)}
-          className={`flex min-h-[54px] w-full items-center gap-3 rounded-xl py-1.5 text-start ${press}`}
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px]">
-              <bdi>{thread.title}</bdi>
-            </span>
-            <span className="block truncate text-xs text-muted-foreground">
-              {threadStatus(thread)}
-            </span>
-          </span>
-          {isRunning(thread) ? <span className="size-[7px] rounded-full bg-[#8fb89a]" /> : null}
-          <span className="shrink-0 text-xs text-[var(--nish-faint)]">{ago(thread)}</span>
-        </button>
-        </div>
-      ))}
+      {chats.map((thread, index) => {
+        const key = threadKey(thread);
+        const lastVisitedAt = resolveThreadLastVisitedAt(thread.lastVisitedAt, visitedMap[key]);
+        const state = resolveNishThreadState({ ...thread, lastVisitedAt });
+        const rail = nishThreadStatusRailClass(state);
+        const statusText = nishThreadStatusLabel(state) ?? threadStatus(thread);
+        return (
+          <div key={key}>
+            {!needsYou(thread) && (index === 0 || needsYou(chats[index - 1]!)) && <NishHead>{t.chats}</NishHead>}
+            <button
+              type="button"
+              onClick={() => openThread(thread)}
+              className={cn(
+                "relative -mx-2 flex min-h-[54px] w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2.5 py-1.5 text-start",
+                press,
+              )}
+            >
+              {rail ? (
+                <span
+                  aria-hidden="true"
+                  className={cn("absolute inset-y-2.5 start-0.5 w-[2.5px] rounded-full opacity-85", rail)}
+                />
+              ) : null}
+              <span className="min-w-0 flex-1">
+                <span
+                  className={cn(
+                    "block truncate text-[15px]",
+                    state === "done" || state === "approval" || state === "question"
+                      ? "font-medium text-foreground"
+                      : null,
+                  )}
+                >
+                  <bdi>{thread.title}</bdi>
+                </span>
+                <span className="block truncate text-xs text-muted-foreground">{statusText}</span>
+              </span>
+              {state !== "idle" ? (
+                <NishThreadStatusBadge
+                  state={state}
+                  style={sidebarStatusStyle}
+                  pulse={sidebarStatusPulse}
+                />
+              ) : null}
+              <span className="shrink-0 text-xs text-[var(--nish-faint)] tabular-nums">
+                {ago(thread)}
+              </span>
+            </button>
+          </div>
+        );
+      })}
     </NishPage>
   );
 }

@@ -437,7 +437,7 @@ export function extractFileChangeSummary(
     readonly action?: string;
     readonly label?: string;
     readonly toolData?: unknown;
-    readonly structuredPayload?: { readonly type: string; readonly toolName?: string; readonly input?: unknown } | undefined;
+    readonly structuredPayload?: { readonly type: string; readonly toolName?: string | null; readonly input?: unknown } | undefined;
     readonly projectedItem?: { readonly item: Record<string, unknown> } | undefined;
   },
   iconName: WorkEntryIconName,

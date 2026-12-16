@@ -4,6 +4,7 @@ import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { isWindowsAbsolutePath } from "@t3tools/shared/path";
 import { msg, useGT, useMessages } from "gt-react";
+import { ImageIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
 import type { MessageResolver } from "~/i18n/messages";
@@ -19,9 +20,12 @@ import {
   PROJECT_FILE_PICKER_RESULT_LIMIT,
 } from "../files/ProjectFilePicker.logic";
 import { useProjectFilePickerQuery } from "../files/projectFilesQueryState";
+import { isArabic, nishDir } from "../nish/text";
 import { CommandDialog, CommandDialogPopup, CommandFooterAction } from "../ui/command";
 import { toastManager } from "../ui/toast";
 import { ProjectFaviconThumbnail } from "./ProjectFaviconThumbnail";
+
+const ar = (copy: string) => copy;
 
 function emptyMessage(
   query: string,
@@ -30,6 +34,14 @@ function emptyMessage(
   resolve: MessageResolver,
 ): string {
   if (error) return error;
+  if (isArabic) {
+    if (isPending) {
+      return query.trim()
+        ? ar("جارٍ البحث في ملفات المشروع…")
+        : ar("جارٍ فهرسة ملفات المشروع…");
+    }
+    return query.trim() ? ar("لا توجد ملفات صور مطابقة.") : ar("لم يتم العثور على ملفات صور.");
+  }
   if (isPending)
     return query.trim()
       ? resolve(msg("Searching project files…"))
@@ -70,6 +82,8 @@ export function ProjectFaviconPickerDialog(props: {
     typeof navigator === "undefined" ? "" : navigator.platform,
     m,
   );
+  const dialogLabel = isArabic ? ar("اختيار صورة لأيقونة المشروع") : gt`Choose project icon`;
+  const closeLabel = isArabic ? ar("إغلاق") : gt`Close`;
   const items: CommandPaletteActionItem[] = getProjectFilePickerMatches(
     result.entries,
     result.matchedQuery,
@@ -80,12 +94,14 @@ export function ProjectFaviconPickerDialog(props: {
     title: match.name,
     description: match.path,
     icon: (
-      <ProjectFaviconThumbnail
-        cwd={props.cwd}
-        environmentId={props.environmentId}
-        fallback={<PierreEntryIcon pathValue={match.path} kind="file" theme={resolvedTheme} />}
-        path={match.path}
-      />
+      <span className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-border/65 bg-[var(--nish-surface)] p-1">
+        <ProjectFaviconThumbnail
+          cwd={props.cwd}
+          environmentId={props.environmentId}
+          fallback={<PierreEntryIcon pathValue={match.path} kind="file" theme={resolvedTheme} />}
+          path={match.path}
+        />
+      </span>
     ),
     run: async () => onSelect(match.path),
   }));
@@ -99,19 +115,45 @@ export function ProjectFaviconPickerDialog(props: {
     <CommandDialog open={props.open} onOpenChange={props.onOpenChange}>
       {props.open ? (
         <CommandDialogPopup
-          aria-label={gt`Choose project icon`}
-          className="overflow-hidden"
+          dir={nishDir}
+          aria-label={dialogLabel}
+          className="max-h-[min(34rem,84dvh)] overflow-hidden rounded-[22px] border border-border/80 bg-background [&_[data-slot=command-item]]:min-h-12 [&_[data-slot=command-item]]:rounded-[16px] [&_[data-slot=command-item]]:px-3 [&_[data-slot=command-item]]:py-2"
           onBackdropPointerDown={() => props.onOpenChange(false)}
         >
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/65 bg-[var(--nish-surface)]/75 px-4 py-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="grid size-10 shrink-0 place-items-center rounded-[14px] border border-border/65 bg-background/80 text-foreground"
+              >
+                <ImageIcon className="size-4.5" />
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-sm font-semibold text-foreground">{dialogLabel}</div>
+                <div className="truncate text-xs text-muted-foreground">
+                  <bdi>{props.projectName}</bdi>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-label={closeLabel}
+              onClick={() => props.onOpenChange(false)}
+              className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:size-8"
+            >
+              <XIcon className="size-4" />
+            </button>
+          </div>
           <CommandPaletteContent
-            aria-label={gt`Choose project icon`}
+            aria-label={dialogLabel}
             autoHighlight="always"
-            escapeLabel={gt`Close`}
-            footerActionLabel={gt`Select icon`}
+            escapeLabel={closeLabel}
+            footerActionLabel={isArabic ? ar("اختيار الصورة") : gt`Select icon`}
             footerTrailing={
               pickExternal ? (
                 <CommandFooterAction
                   disabled={isPickingExternal}
+                  className="min-h-10 rounded-full bg-[var(--nish-surface)] px-3 text-foreground/85 hover:bg-[var(--nish-raised)] sm:min-h-7"
                   onClick={() => {
                     setIsPickingExternal(true);
                     void pickExternal()
@@ -123,21 +165,32 @@ export function ProjectFaviconPickerDialog(props: {
                       .catch((error: unknown) => {
                         toastManager.add({
                           type: "error",
-                          title: gt`Could not open image picker`,
+                          title: isArabic
+                            ? ar("تعذّر فتح منتقي الصور")
+                            : gt`Could not open image picker`,
                           description:
                             error instanceof Error
                               ? (thrownErrorMessage(error, resolveMessage) ?? error.message)
-                              : gt`An error occurred.`,
+                              : isArabic
+                                ? ar("حدث خطأ غير متوقع.")
+                                : gt`An error occurred.`,
                         });
                       })
                       .finally(() => setIsPickingExternal(false));
                   }}
                 >
-                  {gt`Open in ${{ fileManager: fileManagerName }}`}
+                  {isArabic
+                    ? ar(`فتح في ${fileManagerName}`)
+                    : gt`Open in ${{ fileManager: fileManagerName }}`}
                 </CommandFooterAction>
               ) : null
             }
-            inputProps={{ placeholder: gt`Search image files…` }}
+            inputProps={{
+              placeholder: isArabic ? ar("ابحث في ملفات الصور…") : gt`Search image files…`,
+              dir: "auto",
+              className:
+                "[&_[data-slot=autocomplete-input]]:min-h-11 sm:[&_[data-slot=autocomplete-input]]:min-h-9",
+            }}
             mode="none"
             items={items.map((item) => item.value)}
             onItemHighlighted={(value) => {
