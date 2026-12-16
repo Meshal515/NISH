@@ -1,3 +1,4 @@
+import { handleVault } from "./vault/Memory.ts";
 import {
   AgentToolsListError,
   GitCommandError,
@@ -2214,6 +2215,7 @@ export const layerWsRpc = (
         yield* LayoutCommandApprovalWrites.LayoutCommandApprovalWrites;
       const workspaceFileSystem = yield* WorkspaceFileSystem.WorkspaceFileSystem;
       const serverEnvironment = yield* ServerEnvironment.ServerEnvironment;
+      const vault = yield* handleVault(currentSession.subject);
       const workspace = yield* makeWorkspace(currentSession.subject, (...args) =>
         uploadFile(...args).pipe(Effect.provide(intakeContext)),
       ).pipe(Effect.provideService(ServerEnvironment.ServerEnvironmentIdentity, serverEnvironment));
@@ -4018,6 +4020,7 @@ export const layerWsRpc = (
               (cause) => new OrchestrationDispatchCommandError({ message: cause.message, cause }),
             ),
           ),
+        [WS_METHODS.vaultMemory]: vault,
         [WS_METHODS.canvasWorkspace]: workspace,
         [WS_METHODS.projectsCreateNew]: (input) =>
           managedFolders

@@ -1,3 +1,4 @@
+import { VaultRequest, VaultResult, VaultError } from "./vault.ts";
 import { CanvasRequest, CanvasResult, CanvasRequestError } from "./canvas.ts";
 import {
   OrchestrationV2SearchThreadError,
@@ -543,6 +544,7 @@ export const WS_METHODS = {
   projectsWriteFile: "projects.writeFile",
   projectsMutate: "projects.mutate",
   projectsEnsureScratch: "projects.ensureScratch",
+  vaultMemory: "vault.memory",
   canvasWorkspace: "canvas.workspace",
   projectsCreateNew: "projects.createNew",
   projectsCreateFromThread: "projects.createFromThread",
@@ -1866,6 +1868,11 @@ const WsProjectsEnsureScratchRpc = Rpc.make(WS_METHODS.projectsEnsureScratch, {
   error: Schema.Union([OrchestrationDispatchCommandError, EnvironmentAuthorizationError]),
 });
 
+const WsVaultMemoryRpc = Rpc.make(WS_METHODS.vaultMemory, {
+  payload: VaultRequest,
+  success: VaultResult,
+  error: Schema.Union([VaultError, EnvironmentAuthorizationError]),
+});
 const WsCanvasWorkspaceRpc = Rpc.make(WS_METHODS.canvasWorkspace, {
   payload: CanvasRequest,
   success: CanvasResult,
@@ -2945,6 +2952,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsProjectsSearchContentsRpc,
   WsProjectsSearchEntriesRpc,
   WsProjectsEnsureScratchRpc,
+  WsVaultMemoryRpc,
   WsCanvasWorkspaceRpc,
   WsProjectsCreateNewRpc,
   WsProjectsCreateFromThreadRpc,
