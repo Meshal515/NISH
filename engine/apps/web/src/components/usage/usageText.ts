@@ -1,5 +1,9 @@
 import { isArabic } from "../nish/text";
 export const usageText = {
+  soon: isArabic ? "التجديد وشيك" : "Reset due",
+  noData: isArabic ? "لا تتوفّر بيانات" : "Not reported",
+  account: isArabic ? "الحساب" : "Account",
+  combine: isArabic ? "دمج الحسابات" : "Combine accounts",
   full: "Full Usage",
   periods: { 1: "آخر ٢٤ ساعة", 7: "٧ أيام", 30: "٣٠ يومًا", 90: "٩٠ يومًا" },
   limits: isArabic ? "الحدود" : "Limits",
@@ -9,7 +13,7 @@ export const usageText = {
   total: isArabic ? "إجمالي التوكنز" : "Total tokens",
   details: isArabic ? "تفاصيل الحسابات" : "Account details",
   explanation: isArabic
-    ? "تُحسب كل حصة من الحسابات التي أبلغت عنها، حسب سعة الخطط إن عُرفت وإلا بمتوسط متساوٍ. التجديد يخص أقرب حساب فقط."
+    ? "تُحسب النسب حسب سعة الاشتراكات المتاحة، أو بمتوسط متساوٍ عند غياب بيانات السعة. يظهر أقرب موعد للتجديد."
     : "Each limit includes reporting accounts only, weighted by known plan capacity or averaged equally. Refill times show the earliest account reset.",
   unavailable: isArabic ? "حدود الاشتراك غير متاحة" : "No limits reported",
   empty: isArabic
@@ -18,8 +22,8 @@ export const usageText = {
   day: isArabic ? "ي" : "d",
   hour: isArabic ? "س" : "h",
   minute: isArabic ? "د" : "m",
-  used: isArabic ? "مستخدم" : "Used",
-  left: isArabic ? "متبقٍّ" : "Left",
+  used: isArabic ? "المُستخدَم" : "Used",
+  left: isArabic ? "المتبقّي" : "Left",
   five: isArabic ? "٥ ساعات" : "5 hours",
   weekly: isArabic ? "أسبوعي" : "Weekly",
   accounts: isArabic ? "الحسابات" : "Accounts",
