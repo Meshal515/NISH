@@ -90,18 +90,44 @@ public class StabilityTest {
         s.treeRssKb = 4800L * 1024; // ~43% of 11 GB
         check(NishPolicy.level(s) == NishPolicy.Level.CRITICAL, "NISH holding ~43% of RAM is Critical");
 
-        // ZRAM swap thrashing with shrinking free RAM raises Warning/Critical before Android's lowMemory flag
+        // Android / OneUI ZRAM calibration: Samsung OneUI normally keeps 45-65% of its 16 GB ZRAM
+        // compressed with ~21-25% MemAvailable while completely idle — that MUST stay Normal.
         s = healthy();
-        s.swapTotal = 16 * GB;
-        s.swapFree = 12 * GB; // 4 GB swapped, 5 GB free -> still Normal
-        check(NishPolicy.level(s) == NishPolicy.Level.NORMAL, "moderate swap with ample free RAM is Normal");
-        s.availMem = 2400 * MB; // ~21% free
-        s.swapFree = 10 * GB; // 6 GB swapped (~54% of 11 GB RAM)
-        check(NishPolicy.level(s) == NishPolicy.Level.WARNING, "high swap + <25% free RAM is Warning");
-        s.availMem = 1800 * MB; // ~16% free
-        s.swapFree = 8 * GB; // 8 GB swapped (~72% of 11 GB RAM)
-        check(NishPolicy.level(s) == NishPolicy.Level.CRITICAL, "heavy ZRAM swap + <20% free RAM is Critical");
+        s.totalMem = 11044L * MB;
+        s.availMem = 2394L * MB; // 21.7% free — exact idle /proc/meminfo on Samsung S23 Ultra
+        s.swapTotal = 16384L * MB;
+        s.swapFree = 8733L * MB; // 7651 MB swapped (46.7% of ZRAM)
+        check(NishPolicy.level(s) == NishPolicy.Level.NORMAL,
+                "OneUI idle 7.6 GB/16 GB ZRAM + 2.4 GB free must be Normal, got " + NishPolicy.level(s) + " (" + s.why + ")");
+        s.availMem = 1900L * MB; // 17.2% free
+        s.swapFree = 5884L * MB; // 10.5 GB swapped (64% of ZRAM)
+        check(NishPolicy.level(s) == NishPolicy.Level.NORMAL,
+                "OneUI multitasking 10.5 GB/16 GB ZRAM + 1.9 GB free stays Normal, got " + NishPolicy.level(s));
+        // Real ZRAM saturation + genuinely tight free RAM still raises Warning / Critical
+        s.availMem = 1500L * MB; // 13.6% free (<16%)
+        s.swapFree = 3184L * MB; // 13.2 GB swapped (80.6% of ZRAM >= 78%)
+        check(NishPolicy.level(s) == NishPolicy.Level.WARNING, "saturated ZRAM (81%) + <16% free RAM is Warning");
+        s.availMem = 1100L * MB; // 10.0% free (<12%)
+        s.swapFree = 2184L * MB; // 14.2 GB swapped (86.7% of ZRAM >= 85%)
+        check(NishPolicy.level(s) == NishPolicy.Level.CRITICAL, "exhausted ZRAM (87%) + <12% free RAM is Critical");
         check(s.why.startsWith("swap pressure"), "why names swap pressure: " + s.why);
+
+        // Display/animation decoupling: Calm CSS is strictly opt-in and never freezes live feedback indicators
+        check(NishPolicy.calmCss(false).isEmpty(), "calmCss(false) injects no CSS at all");
+        String optInCalm = NishPolicy.calmCss(true);
+        check(!optInCalm.isEmpty() && optInCalm.contains("backdrop-filter:none!important"),
+                "calmCss(true) drops heavy blur when user opts in");
+        check(optInCalm.contains(":not([data-nish-working-mark])")
+                        && optInCalm.contains(":not(.visible-animate-spin)")
+                        && optInCalm.contains(":not([data-nish-activity][data-nish-moving=\"true\"])"),
+                "calmCss(true) preserves NISH working mark, spinners and live activity SVGs");
+        String nishActivitySrc = readOrEmpty(new File("app/src/main/java/app/buddy/assistant/NishActivity.java"));
+        if (!nishActivitySrc.isEmpty()) {
+            check(!nishActivitySrc.contains("implements NishGovernor.Listener"),
+                    "NishActivity must stay decoupled from NishGovernor.Listener");
+            check(!nishActivitySrc.contains("NishPolicy.Level.WARNING"),
+                    "NishActivity must never disable UI animations on Governor WARNING");
+        }
 
         int[] thermal = {0, 1, 2, 3, 4, 5, 6};
         NishPolicy.Level[] want = {NishPolicy.Level.NORMAL, NishPolicy.Level.ELEVATED, NishPolicy.Level.WARNING,

@@ -11,7 +11,7 @@
 #   (UV_THREADPOOL_SIZE=2, GOMAXPROCS=1 unless overridden) to avoid libproot.so ptrace storms.
 set -u
 LOCK=${TMPDIR:-/tmp}/nish-heavy.lock
-MIN_START=${MIN_START:-2200} MIN_RUN=${MIN_RUN:-1400}
+MIN_START=${MIN_START:-1800} MIN_RUN=${MIN_RUN:-1200}
 MAX_START=${MAX_START:-20} MAX_RUN=${MAX_RUN:-26}
 MAX_BATT_START=${MAX_BATT_START:-43000} MAX_BATT_RUN=${MAX_BATT_RUN:-45000}
 MAX_CPU_START=${MAX_CPU_START:-88000} MAX_CPU_RUN=${MAX_CPU_RUN:-93000}
@@ -28,7 +28,7 @@ swap_pressure() {
     /^SwapTotal:/ { st = $2 }
     /^SwapFree:/ { sf = $2 }
     END {
-      if (mt > 0 && st > 0 && (st - sf) > mt * 0.68 && ma < 1800 * 1024) print 1;
+      if (mt > 0 && st > 0 && (st - sf) > st * 0.80 && ma < 1400 * 1024) print 1;
       else print 0;
     }
   ' /proc/meminfo 2>/dev/null

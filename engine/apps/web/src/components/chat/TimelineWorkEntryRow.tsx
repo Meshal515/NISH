@@ -85,6 +85,7 @@ import {
   FileTypeBadge,
   formatCompactActivityPath,
   hasActivityDrawing,
+  shouldRenderRichFileRow,
 } from "../nish/ActivityIcon";
 import { isArabic } from "../nish/text";
 import { observeVisibleAnimation } from "../../lib/visibleAnimation";
@@ -834,7 +835,15 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                 />
               ) : threadLabel ? (
                 <ThreadReadLabel label={threadLabel} linked={ctx.threadRef !== null} />
-              ) : entryFilePath && compactFilePath && fileChangeSummary && !displayLabel && !expanded ? (
+              ) : shouldRenderRichFileRow({
+                  entryFilePath,
+                  compactFilePath,
+                  fileChangeSummary,
+                  expanded,
+                }) &&
+                entryFilePath &&
+                compactFilePath &&
+                fileChangeSummary ? (
                 <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
                   <span
                     className={cn(

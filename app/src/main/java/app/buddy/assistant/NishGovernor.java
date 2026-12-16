@@ -29,9 +29,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * be read, the phone's thermal status, storage, battery) and at everything NISH runs (its Linux processes, their
  * memory and CPU), and sets one level: Normal, Elevated, Warning, Critical, Emergency (see NishPolicy). As the level
  * rises NISH does less, in this order:
- * - Elevated: the screen drops its animations and blur (listeners).
- * - Warning: no new work starts (adding an account, restarting the engine by itself).
- * - Critical: daemons that only cache (Gradle, Kotlin) and retry loops are ended; the user is told.
+ * - Elevated: recorded for diagnostics; WebView rendering and animations stay unaffected.
+ * - Warning: no new heavy engine starts (adding an account, restarting the engine by itself).
+ * - Critical: orphans, cache daemons, test browsers, and the heaviest build/check worker are shed; the user is told.
  * - Near Android's limit for child processes, at any level: what nothing owns, caches and test browsers are ended
  *   before Android ends the engine (NishPolicy.shed).
  * - Emergency, two looks in a row: everything NISH runs is stopped, gently first, and stays stopped until the user

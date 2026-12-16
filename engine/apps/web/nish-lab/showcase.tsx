@@ -52,22 +52,21 @@ let rerenderRoot: (() => void) | null = null;
 
 const { NishExtensionsPage, NishExtensionsActions } = await import("../src/components/nish/Extensions");
 const { NishSkillsHub } = await import("../src/components/nish/SkillsHub");
-const { NishActivityIcon, NishWorkingMark, FileTypeBadge, formatCompactActivityPath } = await import(
+const { NishActivityIcon, NishWorkingMark, FileTypeBadge, FileDiffCounts, formatCompactActivityPath } = await import(
   "../src/components/nish/ActivityIcon"
 );
+const { Spinner } = await import("../src/components/ui/spinner");
 
 function ActivityShowcase() {
   const rows = [
     { icon: "eye" as const, verb: "يقرأ", file: "/root/.nish/data/projects/nish/src/app.js", live: true },
-    { icon: "square-pen" as const, verb: "يعدّل", file: "/root/.nish/data/projects/nish/engine/apps/web/src/components/nish/Extensions.tsx", live: true },
+    { icon: "square-pen" as const, verb: "يعدّل", file: "/root/.nish/data/projects/nish/engine/apps/web/src/components/nish/Extensions.tsx", live: true, add: 24, del: 6 },
+    { icon: "square-pen" as const, verb: "أنشأ", file: "/root/.nish/data/projects/nish/engine/apps/web/src/components/nish/SkillsHub.tsx", live: false, add: 118, del: 0 },
     { icon: "eye" as const, verb: "قرأ", file: "/root/.nish/data/userdata/providers/antigravity/7be9b928/config/skills/impeccable/SKILL.md", live: false },
-    { icon: "eye" as const, verb: "قرأ", file: "/root/.nish/data/projects/nish/docs/nish/CANVAS.md", live: false },
-    { icon: "square-pen" as const, verb: "عدّل", file: "/root/.nish/data/projects/nish/engine/nish/brand/nish.css", live: false },
-    { icon: "terminal" as const, verb: "يشغّل", cmd: "vp test run SkillManager.test.ts", live: true },
+    { icon: "square-pen" as const, verb: "عدّل", file: "/root/.nish/data/projects/nish/engine/nish/brand/nish.css", live: false, add: 14, del: 3 },
+    { icon: "terminal" as const, verb: "يشغّل", cmd: "vp test run WireProjection.test.ts", live: true },
     { icon: "search" as const, verb: "يبحث في", cmd: "ActivityIcon · TimelineWorkGroupRows", live: true },
-    { icon: "brain" as const, verb: "يفكّر", cmd: "مراجعة التباين وتباعد السجلات على شاشة 360px", live: true },
-    { icon: "bot" as const, verb: "وكيل التصميم", cmd: "يفحص لقطات المظهر الداكن والفاتح", live: true },
-    { icon: "globe" as const, verb: "يتصفح", cmd: "registry.modelcontextprotocol.io", live: false },
+    { icon: "brain" as const, verb: "يفكّر", cmd: "فحص فصل Governor عن الأنيميشن", live: true },
   ];
   return (
     <div dir={document.documentElement.dir} className="mx-auto flex min-h-dvh max-w-md flex-col bg-background px-4 pt-4 pb-8 text-foreground">
@@ -81,13 +80,16 @@ function ActivityShowcase() {
         أكمل الشغل واضبط السجلات الملونة وشعار نيش المتحرك وقت العمل.
       </div>
 
-      {/* WorkingTimelineRow with genuine geometric animated NishWorkingMark */}
+      {/* WorkingTimelineRow with genuine geometric animated NishWorkingMark + Spinner */}
       <div className="border-b border-border/60 py-2.5">
-        <div className="flex items-center gap-2.5 text-[14px] text-muted-foreground tabular-nums">
-          <NishWorkingMark size="md" />
-          <span className="font-medium text-foreground/90">
-            يعمل منذ <bdi>55 ث</bdi>
+        <div className="flex items-center justify-between gap-2.5 text-[14px] text-muted-foreground tabular-nums">
+          <span className="flex items-center gap-2.5">
+            <NishWorkingMark size="md" />
+            <span className="font-medium text-foreground/90">
+              يعمل منذ <bdi>55 ث</bdi>
+            </span>
           </span>
+          <Spinner size="sm" />
         </div>
       </div>
 
@@ -113,6 +115,9 @@ function ActivityShowcase() {
                   <bdi dir="ltr" className="min-w-0 truncate text-foreground/90">
                     {formatCompactActivityPath(r.file, "/root/.nish/data/projects/nish")}
                   </bdi>
+                  {"add" in r && r.add !== undefined ? (
+                    <FileDiffCounts additions={r.add} deletions={r.del ?? 0} />
+                  ) : null}
                 </>
               ) : (
                 <bdi dir="auto" className="min-w-0 truncate text-muted-foreground">

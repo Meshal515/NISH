@@ -316,6 +316,64 @@ describe("orchestration V2 wire projection", () => {
     expect(failed).not.toHaveProperty("newStr");
   });
 
+  it("derives additions, deletions, and create/delete operation before stripping diffStr or oldStr/newStr", () => {
+    const edited = projectTurnItemForWire({
+      ...base,
+      type: "file_change" as const,
+      fileName: "tools/nish/whats-new-beta.md",
+      diffStr:
+        "--- tools/nish/whats-new-beta.md\n+++ tools/nish/whats-new-beta.md\n@@ -1,2 +1,3 @@\n keep\n-old line\n+new line 1\n+new line 2\n",
+    });
+    expect(edited).not.toHaveProperty("diffStr");
+    expect(edited).toMatchObject({
+      fileName: "tools/nish/whats-new-beta.md",
+      additions: 2,
+      deletions: 1,
+    });
+
+    const created = projectTurnItemForWire({
+      ...base,
+      type: "file_change" as const,
+      fileName: "src/fresh.ts",
+      diffStr: "--- /dev/null\n+++ src/fresh.ts\n@@ -0,0 +1,2 @@\n+export const x = 1;\n+export const y = 2;\n",
+    });
+    expect(created).not.toHaveProperty("diffStr");
+    expect(created).toMatchObject({
+      fileName: "src/fresh.ts",
+      additions: 2,
+      deletions: 0,
+      changes: [{ operation: "create", path: "src/fresh.ts" }],
+    });
+
+    const deleted = projectTurnItemForWire({
+      ...base,
+      type: "file_change" as const,
+      fileName: "src/legacy.ts",
+      diffStr: "--- src/legacy.ts\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-old1\n-old2\n",
+    });
+    expect(deleted).toMatchObject({
+      fileName: "src/legacy.ts",
+      additions: 0,
+      deletions: 2,
+      changes: [{ operation: "delete", path: "src/legacy.ts" }],
+    });
+
+    const snippetEdit = projectTurnItemForWire({
+      ...base,
+      type: "file_change" as const,
+      fileName: "src/snippet.ts",
+      oldStr: "a\nb\nc",
+      newStr: "a\nb1\nb2\nc",
+    });
+    expect(snippetEdit).not.toHaveProperty("oldStr");
+    expect(snippetEdit).not.toHaveProperty("newStr");
+    expect(snippetEdit).toMatchObject({
+      fileName: "src/snippet.ts",
+      additions: 2,
+      deletions: 1,
+    });
+  });
+
   it("retains only result identities and failure metadata in live tool events", () => {
     const output = {
       isError: true,

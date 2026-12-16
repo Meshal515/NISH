@@ -461,12 +461,16 @@ export function extractFileChangeSummary(
 
   if (item?.type === "file_change") {
     const changes = Array.isArray(item.changes) ? item.changes : [];
-    const kinds = changes
-      .map((c) => (c && typeof c === "object" && "kind" in c ? String((c as { kind?: unknown }).kind).toLowerCase() : ""))
+    const ops = changes
+      .map((c) => {
+        if (!c || typeof c !== "object") return "";
+        const rec = c as { operation?: unknown; kind?: unknown };
+        return String(rec.operation ?? rec.kind ?? "").toLowerCase();
+      })
       .filter(Boolean);
-    if (kinds.length > 0 && kinds.every((k) => k === "create" || k === "add" || k === "added")) {
+    if (ops.length > 0 && ops.every((k) => k === "create" || k === "add" || k === "added")) {
       action = "create";
-    } else if (kinds.length > 0 && kinds.every((k) => k === "delete" || k === "remove" || k === "deleted")) {
+    } else if (ops.length > 0 && ops.every((k) => k === "delete" || k === "remove" || k === "deleted")) {
       action = "delete";
     }
     const diffText =
@@ -590,6 +594,21 @@ export function activityFileActionVerb(
   if (action === "create") return executing ? "Creating" : "Created";
   if (action === "delete") return executing ? "Deleting" : "Deleted";
   return executing ? "Editing" : "Edited";
+}
+
+/**
+ * Single-file edits/reads arrive with a group `displayLabel` (e.g. "Changed 1 file"), which must NOT
+ * suppress the rich file row (action verb + language badge + compact path + `+N -M` diff counts).
+ */
+export function shouldRenderRichFileRow(input: {
+  readonly entryFilePath: string | null;
+  readonly compactFilePath: string | null;
+  readonly fileChangeSummary: ActivityFileChangeSummary | null;
+  readonly expanded: boolean;
+}): boolean {
+  return Boolean(
+    input.entryFilePath && input.compactFilePath && input.fileChangeSummary && !input.expanded,
+  );
 }
 
 /** Compact inline +additions / -deletions diff indicator for edited and created files. */

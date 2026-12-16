@@ -31,7 +31,7 @@ import android.widget.TextView;
 import android.window.OnBackInvokedDispatcher;
 
 /** NISH's front door: sets the phone up the first time, then shows the engine's screen. */
-public final class NishActivity extends Activity implements NishGovernor.Listener {
+public final class NishActivity extends Activity {
     static final int INK = 0xFF000000, IVORY = 0xFFFAF8F2, MUTED = 0xFFA29D92;
     private static final int PICK_FILES = 1, ASK_NOTIFY = 2, ASK_MIC = 3, ASK_DICTATE = 4;
 
@@ -50,8 +50,6 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
     private volatile boolean composerFocused;
     private android.graphics.Insets settled;
     private final Runnable settleLate = this::settle;
-    /** The governor's level when last told; the screen drops animations and blur from Elevated up. */
-    private NishPolicy.Level load = NishPolicy.Level.NORMAL;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -681,8 +679,11 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
     @Override
     protected void onResume() {
         super.onResume();
-        NishGovernor.get(this).addListener(this);
-        if (web != null) web.onResume();
+        NishGovernor.get(this).kick();
+        if (web != null) {
+            web.onResume();
+            calm(web);
+        }
         boolean after = waitingForBackup && !NishBackupActivity.busy;
         if (after) waitingForBackup = false;
         if (NishSafety.held(this) && !working) held();
@@ -723,7 +724,6 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
         CookieManager.getInstance().flush();
         // out of sight the page's animations and timers stop drawing and waking the phone; the engine works on
         if (web != null) web.onPause();
-        NishGovernor.get(this).removeListener(this);
         super.onPause();
     }
 
@@ -862,27 +862,12 @@ public final class NishActivity extends Activity implements NishGovernor.Listene
         super.onDestroy();
     }
 
-    @Override
-    public void level(NishPolicy.Level level) {
-        load = level;
-        if (web != null) calm(web);
-    }
-
     /**
-     * The page draws less as the phone struggles. Elevated (common: the engine's share of memory, a low battery, a
-     * warm phone) drops the background blur, the costly part. Warning and up, or when the user asked for it, also stop
-     * animations and transitions. Slow transform-only motion (the Extensions logos) costs the compositor next to
-     * nothing, so stopping it at the first sign of load only made the app look broken. Put back when the load goes.
+     * Applies only the user's explicit Calm screen toggle from NISH Health. Resource-governor memory/load
+     * warnings manage background processes independently and never disable WebView animations or transitions.
      */
     private void calm(WebView view) {
-        boolean full = load.compareTo(NishPolicy.Level.WARNING) >= 0 || NishHealthActivity.calm(this);
-        boolean light = !full && load.compareTo(NishPolicy.Level.ELEVATED) >= 0;
-        String css = full
-                ? "*,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;"
-                + "transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;"
-                + "scroll-behavior:auto!important}"
-                : light ? "*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}"
-                : "";
+        String css = NishPolicy.calmCss(NishHealthActivity.calm(this));
         view.evaluateJavascript("(function(css){var e=document.getElementById('nish-calm');"
                 + "if(css){if(!e){e=document.createElement('style');e.id='nish-calm';"
                 + "(document.head||document.documentElement).appendChild(e);}if(e.textContent!==css)e.textContent=css;}"

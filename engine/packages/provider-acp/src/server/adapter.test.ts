@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { EnvironmentId, McpServerName, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
 
-import { acpMcpContext, acpUnnamedTextEndsInsideCode } from "./adapter.ts";
+import { acpFileChangeMetrics, acpMcpContext, acpUnnamedTextEndsInsideCode } from "./adapter.ts";
 
 describe("acpMcpContext", () => {
   it("reaches gateway-routed servers over the stdio bridge when the agent takes no HTTP", () => {
@@ -62,5 +62,44 @@ describe("acpUnnamedTextEndsInsideCode", () => {
     expect(acpUnnamedTextEndsInsideCode("I'll search **/*.ts for usages.")).toBe(false);
     expect(acpUnnamedTextEndsInsideCode("Checking")).toBe(false);
     expect(acpUnnamedTextEndsInsideCode("")).toBe(false);
+  });
+});
+
+describe("acpFileChangeMetrics", () => {
+  it("computes additions/deletions for multi-edit rawInput when diffText is omitted (unpreviewable)", () => {
+    expect(
+      acpFileChangeMetrics({
+        kind: "edit",
+        diffText: undefined,
+        content: [{ type: "diff", path: "nish.css", patch: { format: "omitted" } }],
+        rawInputRecord: {
+          Path: "/repo/nish.css",
+          Edits: [
+            { Target: "a\nb", Replacement: "a\nb1\nb2" },
+            { Target: "x\ny\nz", Replacement: "x" },
+          ],
+        },
+      }),
+    ).toEqual({ additions: 2, deletions: 3 });
+  });
+
+  it("detects create on write_file Content without Overwrite and delete on kind=delete", () => {
+    expect(
+      acpFileChangeMetrics({
+        kind: "edit",
+        diffText: undefined,
+        content: undefined,
+        rawInputRecord: { Path: "/repo/new.ts", Content: "line1\nline2\nline3\n" },
+      }),
+    ).toEqual({ additions: 3, deletions: 0, operation: "create" });
+
+    expect(
+      acpFileChangeMetrics({
+        kind: "delete",
+        diffText: undefined,
+        content: [{ type: "diff", path: "old.ts", oldText: "a\nb\n" }],
+        rawInputRecord: undefined,
+      }),
+    ).toEqual({ additions: 0, deletions: 2, operation: "delete" });
   });
 });
