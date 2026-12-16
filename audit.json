@@ -1,0 +1,1459 @@
+{
+ "pages": {
+  "001-home": {
+   "english": [
+    "‏Claude جاهز. أضف غيره متى شئت.",
+    "Claude",
+    "Codex",
+    "Antigravity",
+    "GitHub"
+   ],
+   "sideways": false
+  },
+  "002-new": {
+   "english": [
+    "‏Claude جاهز. أضف غيره متى شئت.",
+    "Claude",
+    "Codex",
+    "Antigravity",
+    "GitHub"
+   ],
+   "sideways": false
+  },
+  "003-nish-projects": {
+   "english": [],
+   "sideways": false
+  },
+  "004-nish-project": {
+   "english": [],
+   "sideways": false
+  },
+  "005-nish-vault": {
+   "english": [],
+   "sideways": false
+  },
+  "006-nish-canvas": {
+   "english": [
+    "Canvas"
+   ],
+   "sideways": false
+  },
+  "007-nish-account": {
+   "english": [
+    "حول NISH",
+    "GitHub",
+    "Meshal515/NISH"
+   ],
+   "sideways": false
+  },
+  "008-usage": {
+   "english": [
+    "يقرأ NISH هذه البيانات من كل وكيل على الجهاز. اختر الوكلاء المسموح لهم.",
+    "Codex"
+   ],
+   "sideways": false
+  },
+  "009-usage-popup1": {
+   "english": [
+    "يقرأ NISH هذه البيانات من كل وكيل على الجهاز. اختر الوكلاء المسموح لهم.",
+    "Codex",
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "010-usage-popup2": {
+   "english": [
+    "يقرأ NISH هذه البيانات من كل وكيل على الجهاز. اختر الوكلاء المسموح لهم.",
+    "Codex",
+    "Claude Code",
+    "Grok Build (legacy ACP)",
+    "Grok Build",
+    "OpenCode",
+    "Antigravity",
+    "Muse Code"
+   ],
+   "sideways": false
+  },
+  "011-pull-requests": {
+   "english": [],
+   "sideways": false
+  },
+  "012-pull-requests-popup1": {
+   "english": [],
+   "sideways": false
+  },
+  "013-pull-requests-popup2": {
+   "english": [],
+   "sideways": false
+  },
+  "014-pull-requests-popup3": {
+   "english": [],
+   "sideways": false
+  },
+  "015-pull-requests-popup4": {
+   "english": [],
+   "sideways": false
+  },
+  "016-issues": {
+   "english": [],
+   "sideways": false
+  },
+  "017-issues-popup1": {
+   "english": [],
+   "sideways": false
+  },
+  "018-issues-popup2": {
+   "english": [],
+   "sideways": false
+  },
+  "019-issues-popup3": {
+   "english": [],
+   "sideways": false
+  },
+  "020-workflows": {
+   "english": [],
+   "sideways": false
+  },
+  "021-welcome": {
+   "english": [
+    "‏Claude جاهز. أضف غيره متى شئت.",
+    "Claude",
+    "Codex",
+    "Antigravity",
+    "GitHub"
+   ],
+   "sideways": false
+  },
+  "022-connect": {
+   "english": [
+    "‏Claude جاهز. أضف غيره متى شئت.",
+    "Claude",
+    "Codex",
+    "Antigravity",
+    "GitHub"
+   ],
+   "sideways": false
+  },
+  "023-settings": {
+   "english": [
+    "الإضافات وMCP"
+   ],
+   "sideways": false
+  },
+  "024-settings-general": {
+   "english": [],
+   "sideways": false
+  },
+  "025-settings-general-2": {
+   "english": [],
+   "sideways": false
+  },
+  "026-settings-general-popup1": {
+   "english": [],
+   "sideways": false
+  },
+  "027-settings-general-popup2": {
+   "english": [],
+   "sideways": false
+  },
+  "028-settings-general-popup3": {
+   "english": [],
+   "sideways": false
+  },
+  "029-settings-general-popup4": {
+   "english": [
+    "English",
+    "Deutsch",
+    "Español",
+    "Français",
+    "Polski",
+    "Português (Brasil)",
+    "Svenska"
+   ],
+   "sideways": false
+  },
+  "030-settings-general-popup5": {
+   "english": [],
+   "sideways": false
+  },
+  "031-settings-appearance": {
+   "english": [
+    "NISH",
+    "NISH Chat",
+    "Grove",
+    "Ocean",
+    "Ember",
+    "Iris",
+    "placeholder: Inter Variable",
+    "placeholder: Liberation Mono"
+   ],
+   "sideways": false
+  },
+  "032-settings-appearance-2": {
+   "english": [
+    "Ember",
+    "Iris",
+    "نشر تحديث Beta",
+    "إصلاح حركة الـ SVG",
+    "placeholder: Inter Variable",
+    "placeholder: Liberation Mono"
+   ],
+   "sideways": false
+  },
+  "033-settings-appearance-3": {
+   "english": [
+    "عرض معاينة HTML",
+    "placeholder: Inter Variable",
+    "placeholder: Liberation Mono"
+   ],
+   "sideways": false
+  },
+  "034-settings-appearance-4": {
+   "english": [
+    "Use",
+    "frontend-design",
+    "to fix the flaky test in",
+    "surface.test.ts",
+    "and align the header with",
+    "SettingsPanels.tsx",
+    "before shipping.",
+    "placeholder: Inter Variable",
+    "placeholder: Liberation Mono"
+   ],
+   "sideways": false
+  },
+  "035-settings-appearance-popup1": {
+   "english": [
+    "عرض معاينة HTML",
+    "placeholder: Inter Variable",
+    "placeholder: Liberation Mono"
+   ],
+   "sideways": false
+  },
+  "036-settings-appearance-popup2": {
+   "english": [
+    "عرض معاينة HTML",
+    "placeholder: Inter Variable",
+    "placeholder: Liberation Mono"
+   ],
+   "sideways": false
+  },
+  "037-settings-appearance-popup3": {
+   "english": [
+    "عرض معاينة HTML",
+    "أوامر Git",
+    "placeholder: Inter Variable",
+    "placeholder: Liberation Mono"
+   ],
+   "sideways": false
+  },
+  "038-settings-appearance-popup4": {
+   "english": [
+    "عرض معاينة HTML",
+    "NISH",
+    "t3code",
+    "runnervm0bzw9",
+    "website",
+    "Rename the settings sections",
+    "Fix the flaky deploy check",
+    "Upgrade the editor to the new API",
+    "Review the onboarding copy",
+    "Speed up the build cache",
+    "Find out why the sidebar jumps when the window is resized in split view",
+    "placeholder: Inter Variable",
+    "placeholder: Liberation Mono"
+   ],
+   "sideways": false
+  },
+  "039-settings-appearance-popup5": {
+   "english": [
+    "عرض معاينة HTML",
+    "placeholder: Inter Variable",
+    "placeholder: Liberation Mono"
+   ],
+   "sideways": false
+  },
+  "040-settings-chat": {
+   "english": [
+    "Enter"
+   ],
+   "sideways": false
+  },
+  "041-settings-chat-2": {
+   "english": [
+    "Enter"
+   ],
+   "sideways": false
+  },
+  "042-settings-chat-popup1": {
+   "english": [
+    "Enter",
+    "Ctrl + Enter for multiline prompts",
+    "Ctrl + Enter always"
+   ],
+   "sideways": false
+  },
+  "043-settings-chat-popup2": {
+   "english": [
+    "Enter"
+   ],
+   "sideways": false
+  },
+  "044-settings-chat-popup3": {
+   "english": [
+    "Enter"
+   ],
+   "sideways": false
+  },
+  "045-settings-chat-popup4": {
+   "english": [
+    "Enter"
+   ],
+   "sideways": false
+  },
+  "046-settings-chat-popup5": {
+   "english": [
+    "Enter"
+   ],
+   "sideways": false
+  },
+  "047-settings-threads": {
+   "english": [
+    "نشر تحديث Beta",
+    "إصلاح حركة الـ SVG"
+   ],
+   "sideways": false
+  },
+  "048-settings-threads-2": {
+   "english": [
+    "Opus 5.5",
+    "High",
+    "hour",
+    "hours"
+   ],
+   "sideways": false
+  },
+  "049-settings-threads-3": {
+   "english": [
+    "hours"
+   ],
+   "sideways": false
+  },
+  "050-settings-threads-4": {
+   "english": [
+    "gpt-6-luna",
+    "low"
+   ],
+   "sideways": false
+  },
+  "051-settings-threads-popup1": {
+   "english": [
+    "نشر تحديث Beta",
+    "إصلاح حركة الـ SVG",
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "052-settings-threads-popup2": {
+   "english": [
+    "Opus 5.5",
+    "High",
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "053-settings-threads-popup3": {
+   "english": [
+    "Opus 5.5",
+    "High",
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "054-settings-threads-popup4": {
+   "english": [
+    "Opus 5.5",
+    "High",
+    "Claude",
+    "Fable 5.2",
+    "Sonnet 5.5",
+    "Haiku 5.5"
+   ],
+   "sideways": false
+  },
+  "055-settings-threads-popup5": {
+   "english": [
+    "Opus 5.5",
+    "High",
+    "Reasoning",
+    "Low",
+    "Medium",
+    "Extra High",
+    "Max"
+   ],
+   "sideways": false
+  },
+  "056-settings-voice": {
+   "english": [],
+   "sideways": false
+  },
+  "057-settings-voice-popup1": {
+   "english": [
+    "runnervm0bzw9",
+    "OpenAI",
+    "Grok Voice Transcribe",
+    "OpenRouter",
+    "ElevenLabs"
+   ],
+   "sideways": false
+  },
+  "058-settings-voice-popup2": {
+   "english": [
+    "runnervm0bzw9",
+    "Grok TTS",
+    "OpenRouter",
+    "ElevenLabs"
+   ],
+   "sideways": false
+  },
+  "059-settings-keybindings": {
+   "english": [
+    "Ctrl",
+    "Shift",
+    "Alt"
+   ],
+   "sideways": false
+  },
+  "060-settings-keybindings-2": {
+   "english": [
+    "Ctrl",
+    "Alt",
+    "Shift"
+   ],
+   "sideways": false
+  },
+  "061-settings-keybindings-3": {
+   "english": [
+    "Ctrl",
+    "Shift",
+    "Alt",
+    "Thread: Jump: 1",
+    "Thread: Jump: 2",
+    "Thread: Jump: 3",
+    "Thread: Jump: 4",
+    "Thread: Jump: 5",
+    "Thread: Jump: 6",
+    "Thread: Jump: 7",
+    "Thread: Jump: 8",
+    "Thread: Jump: 9"
+   ],
+   "sideways": false
+  },
+  "062-settings-keybindings-4": {
+   "english": [
+    "Ctrl",
+    "Shift",
+    "Enter",
+    "Esc"
+   ],
+   "sideways": false
+  },
+  "063-settings-keybindings-popup1": {
+   "english": [
+    "Ctrl",
+    "Shift",
+    "Alt"
+   ],
+   "sideways": false
+  },
+  "064-settings-keybindings-popup2": {
+   "english": [
+    "Ctrl",
+    "Shift",
+    "Alt"
+   ],
+   "sideways": false
+  },
+  "065-settings-keybindings-popup3": {
+   "english": [
+    "Ctrl",
+    "Shift",
+    "Alt"
+   ],
+   "sideways": false
+  },
+  "066-settings-keybindings-popup4": {
+   "english": [
+    "Ctrl",
+    "Shift",
+    "Alt"
+   ],
+   "sideways": false
+  },
+  "067-settings-keybindings-popup5": {
+   "english": [
+    "Ctrl",
+    "Shift",
+    "Alt"
+   ],
+   "sideways": false
+  },
+  "068-settings-about": {
+   "english": [
+    "حول NISH",
+    "Android"
+   ],
+   "sideways": false
+  },
+  "069-settings-about-popup1": {
+   "english": [
+    "حول NISH",
+    "Android",
+    "App Store"
+   ],
+   "sideways": false
+  },
+  "070-settings-about-popup2": {
+   "english": [
+    "حول NISH",
+    "Android",
+    "Google Play"
+   ],
+   "sideways": false
+  },
+  "071-settings-providers": {
+   "english": [
+    "runnervm0bzw9",
+    "Codex",
+    "Claude",
+    "placeholder: Codex",
+    "placeholder: codex",
+    "placeholder: ~/.codex",
+    "placeholder: ~/.codex-t3/personal"
+   ],
+   "sideways": false
+  },
+  "072-settings-providers-2": {
+   "english": [
+    "runnervm0bzw9",
+    "مسار CODEX_HOME",
+    "placeholder: Codex",
+    "placeholder: codex",
+    "placeholder: ~/.codex",
+    "placeholder: ~/.codex-t3/personal"
+   ],
+   "sideways": false
+  },
+  "073-settings-providers-3": {
+   "english": [
+    "مسار CODEX_HOME",
+    "أضف مصدر HTTP",
+    "placeholder: Codex",
+    "placeholder: codex",
+    "placeholder: ~/.codex",
+    "placeholder: ~/.codex-t3/personal"
+   ],
+   "sideways": false
+  },
+  "074-settings-providers-4": {
+   "english": [
+    "أضف مصدر HTTP",
+    "seconds",
+    "placeholder: Codex",
+    "placeholder: codex",
+    "placeholder: ~/.codex",
+    "placeholder: ~/.codex-t3/personal"
+   ],
+   "sideways": false
+  },
+  "075-settings-providers-popup1": {
+   "english": [
+    "runnervm0bzw9",
+    "Codex",
+    "Claude",
+    "placeholder: Codex",
+    "placeholder: codex",
+    "placeholder: ~/.codex",
+    "placeholder: ~/.codex-t3/personal"
+   ],
+   "sideways": false
+  },
+  "076-settings-providers-popup2": {
+   "english": [
+    "runnervm0bzw9",
+    "Codex",
+    "Claude",
+    "placeholder: Codex",
+    "placeholder: codex",
+    "placeholder: ~/.codex",
+    "placeholder: ~/.codex-t3/personal"
+   ],
+   "sideways": false
+  },
+  "077-settings-providers-popup3": {
+   "english": [
+    "runnervm0bzw9",
+    "Codex",
+    "Claude",
+    "placeholder: Codex",
+    "placeholder: codex",
+    "placeholder: ~/.codex",
+    "placeholder: ~/.codex-t3/personal"
+   ],
+   "sideways": false
+  },
+  "078-settings-providers-popup4": {
+   "english": [
+    "runnervm0bzw9",
+    "مسار CODEX_HOME",
+    "ChatGPT account",
+    "API key",
+    "placeholder: Codex",
+    "placeholder: codex",
+    "placeholder: ~/.codex",
+    "placeholder: ~/.codex-t3/personal"
+   ],
+   "sideways": false
+  },
+  "079-settings-providers-popup5": {
+   "english": [
+    "أضف مصدر HTTP",
+    "seconds",
+    "runnervm0bzw9",
+    "placeholder: Codex",
+    "placeholder: codex",
+    "placeholder: ~/.codex",
+    "placeholder: ~/.codex-t3/personal"
+   ],
+   "sideways": false
+  },
+  "080-settings-tools": {
+   "english": [
+    "GitHub",
+    "Context7",
+    "Vercel",
+    "Supabase",
+    "Cloudflare",
+    "Workers وKV وR2 وD1",
+    "Linear",
+    "Sentry",
+    "GitLab",
+    "Neon",
+    "Postgres بلا خوادم",
+    "DeepWiki",
+    "Netlify",
+    "Expo",
+    "Figma",
+    "Canva",
+    "Gamma",
+    "Webflow",
+    "Wix",
+    "Miro"
+   ],
+   "sideways": false
+  },
+  "081-settings-tools-2": {
+   "english": [
+    "Notion",
+    "Slack",
+    "Linear",
+    "Asana",
+    "Jira & Confluence",
+    "monday.com",
+    "ClickUp",
+    "Todoist",
+    "Granola",
+    "Dropbox",
+    "Box",
+    "Exa",
+    "DeepWiki",
+    "Context7",
+    "Hugging Face",
+    "النماذج والبيانات وSpaces",
+    "Tavily",
+    "Microsoft Learn",
+    "توثيق Microsoft وAzure",
+    "AWS Knowledge",
+    "توثيق AWS وإرشاداتها",
+    "Cloudflare Docs",
+    "توثيق Cloudflare",
+    "PostHog",
+    "Amplitude",
+    "Datadog",
+    "Grafana",
+    "Supabase",
+    "MongoDB",
+    "عناقيد Atlas وبياناتها",
+    "Airtable",
+    "Prisma",
+    "Prisma Postgres والترحيلات",
+    "Honeycomb"
+   ],
+   "sideways": false
+  },
+  "082-settings-tools-3": {
+   "english": [
+    "Exa",
+    "DeepWiki",
+    "Context7",
+    "Hugging Face",
+    "النماذج والبيانات وSpaces",
+    "Tavily",
+    "Microsoft Learn",
+    "توثيق Microsoft وAzure",
+    "AWS Knowledge",
+    "توثيق AWS وإرشاداتها",
+    "Cloudflare Docs",
+    "توثيق Cloudflare",
+    "PostHog",
+    "Amplitude",
+    "Datadog",
+    "Grafana",
+    "Supabase",
+    "MongoDB",
+    "عناقيد Atlas وبياناتها",
+    "Airtable",
+    "Prisma",
+    "Prisma Postgres والترحيلات",
+    "Honeycomb",
+    "Stripe",
+    "PayPal",
+    "Square",
+    "Plaid",
+    "تكامل Plaid الخاص بك",
+    "Mercury",
+    "Ramp"
+   ],
+   "sideways": false
+  },
+  "083-settings-tools-popup1": {
+   "english": [
+    "GitHub",
+    "Context7",
+    "Vercel",
+    "Supabase",
+    "Cloudflare",
+    "Workers وKV وR2 وD1",
+    "Linear",
+    "Sentry",
+    "GitLab",
+    "Neon",
+    "Postgres بلا خوادم",
+    "DeepWiki",
+    "Netlify",
+    "Expo",
+    "Figma",
+    "Canva",
+    "Gamma",
+    "Webflow",
+    "Wix",
+    "Miro",
+    "أضف خادم MCP",
+    "استورد إعداد MCP",
+    "الصق ملف mcpServers من Claude أو Cursor أو VS Code."
+   ],
+   "sideways": false
+  },
+  "084-settings-secrets": {
+   "english": [],
+   "sideways": false
+  },
+  "085-settings-secrets-2": {
+   "english": [],
+   "sideways": false
+  },
+  "086-settings-secrets-popup1": {
+   "english": [],
+   "sideways": false
+  },
+  "087-settings-secrets-popup2": {
+   "english": [],
+   "sideways": false
+  },
+  "088-settings-secrets-popup3": {
+   "english": [],
+   "sideways": false
+  },
+  "089-settings-secrets-popup4": {
+   "english": [
+    "English",
+    "Deutsch",
+    "Español",
+    "Français",
+    "Polski",
+    "Português (Brasil)",
+    "Svenska"
+   ],
+   "sideways": false
+  },
+  "090-settings-secrets-popup5": {
+   "english": [],
+   "sideways": false
+  },
+  "091-settings-snap-shot": {
+   "english": [
+    "SnapShots"
+   ],
+   "sideways": false
+  },
+  "092-settings-projects": {
+   "english": [],
+   "sideways": false
+  },
+  "093-settings-projects-popup1": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "094-settings-source-control": {
+   "english": [
+    "Git",
+    "git version 2.54.1",
+    "Jujutsu",
+    "GitHub",
+    "Install the GitHub command-line tool (`gh`) via https://cli.github.com/ or your ",
+    "Cursor Origin",
+    "Install the Origin CLI with `curl -fsSL https://downloads.cursor.com/origin/inst",
+    "placeholder: yourteam.atlassian.net",
+    "placeholder: you@example.com"
+   ],
+   "sideways": false
+  },
+  "095-settings-source-control-2": {
+   "english": [
+    "Cursor Origin",
+    "Install the Origin CLI with `curl -fsSL https://downloads.cursor.com/origin/inst",
+    "GitLab",
+    "Install the GitLab command-line tool (`glab`) from https://gitlab.com/gitlab-org",
+    "GitCafe",
+    "Install the GitCafe CLI with `bun install -g @gitcafe/cli`, then run `cafe auth ",
+    "Forgejo / Gitea",
+    "Install `fj` 0.6 or later from https://codeberg.org/forgejo-contrib/forgejo-cli ",
+    "Bitbucket",
+    "أضف رمز Bitbucket من الإعدادات ← التحكم بالكود.",
+    "Azure DevOps",
+    "Install the Azure command-line tools (`az`), then enable Azure DevOps support wi",
+    "placeholder: yourteam.atlassian.net",
+    "placeholder: you@example.com"
+   ],
+   "sideways": false
+  },
+  "096-settings-source-control-3": {
+   "english": [
+    "Install `fj` 0.6 or later from https://codeberg.org/forgejo-contrib/forgejo-cli ",
+    "Bitbucket",
+    "أضف رمز Bitbucket من الإعدادات ← التحكم بالكود.",
+    "Azure DevOps",
+    "Install the Azure command-line tools (`az`), then enable Azure DevOps support wi",
+    "Linear",
+    "غير مربوط. أضف مفتاح API الخاص بك لعرض المشاكل.",
+    "Jira",
+    "غير مربوط. أضف رمز API الخاص بك لعرض المشاكل.",
+    "placeholder: yourteam.atlassian.net",
+    "placeholder: you@example.com"
+   ],
+   "sideways": false
+  },
+  "097-settings-source-control-popup1": {
+   "english": [
+    "Git",
+    "git version 2.54.1",
+    "Jujutsu",
+    "GitHub",
+    "Install the GitHub command-line tool (`gh`) via https://cli.github.com/ or your ",
+    "Cursor Origin",
+    "Install the Origin CLI with `curl -fsSL https://downloads.cursor.com/origin/inst",
+    "runnervm0bzw9",
+    "placeholder: yourteam.atlassian.net",
+    "placeholder: you@example.com"
+   ],
+   "sideways": false
+  },
+  "098-settings-source-control-popup2": {
+   "english": [
+    "Git",
+    "git version 2.54.1",
+    "Jujutsu",
+    "GitHub",
+    "Install the GitHub command-line tool (`gh`) via https://cli.github.com/ or your ",
+    "Cursor Origin",
+    "Install the Origin CLI with `curl -fsSL https://downloads.cursor.com/origin/inst",
+    "runnervm0bzw9",
+    "placeholder: yourteam.atlassian.net",
+    "placeholder: you@example.com"
+   ],
+   "sideways": false
+  },
+  "099-settings-source-control-popup3": {
+   "english": [
+    "Git",
+    "git version 2.54.1",
+    "Jujutsu",
+    "GitHub",
+    "Install the GitHub command-line tool (`gh`) via https://cli.github.com/ or your ",
+    "Cursor Origin",
+    "Install the Origin CLI with `curl -fsSL https://downloads.cursor.com/origin/inst",
+    "runnervm0bzw9",
+    "placeholder: yourteam.atlassian.net",
+    "placeholder: you@example.com"
+   ],
+   "sideways": false
+  },
+  "100-settings-source-control-popup4": {
+   "english": [
+    "Git",
+    "git version 2.54.1",
+    "Jujutsu",
+    "GitHub",
+    "Install the GitHub command-line tool (`gh`) via https://cli.github.com/ or your ",
+    "Cursor Origin",
+    "Install the Origin CLI with `curl -fsSL https://downloads.cursor.com/origin/inst",
+    "placeholder: yourteam.atlassian.net",
+    "placeholder: you@example.com"
+   ],
+   "sideways": false
+  },
+  "101-settings-source-control-popup5": {
+   "english": [
+    "Install `fj` 0.6 or later from https://codeberg.org/forgejo-contrib/forgejo-cli ",
+    "Bitbucket",
+    "أضف رمز Bitbucket من الإعدادات ← التحكم بالكود.",
+    "Azure DevOps",
+    "Install the Azure command-line tools (`az`), then enable Azure DevOps support wi",
+    "Linear",
+    "غير مربوط. أضف مفتاح API الخاص بك لعرض المشاكل.",
+    "Jira",
+    "غير مربوط. أضف رمز API الخاص بك لعرض المشاكل.",
+    "runnervm0bzw9",
+    "placeholder: yourteam.atlassian.net",
+    "placeholder: you@example.com"
+   ],
+   "sideways": false
+  },
+  "102-settings-worktrees": {
+   "english": [],
+   "sideways": false
+  },
+  "103-settings-worktrees-popup1": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "104-settings-worktrees-popup2": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "105-settings-worktrees-popup3": {
+   "english": [
+    "runnervm0bzw9",
+    "static"
+   ],
+   "sideways": false
+  },
+  "106-settings-worktrees-popup4": {
+   "english": [],
+   "sideways": false
+  },
+  "107-settings-worktrees-popup5": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "108-settings-diffs": {
+   "english": [
+    "Open pull requests in NISH"
+   ],
+   "sideways": false
+  },
+  "109-settings-diffs-popup1": {
+   "english": [
+    "Open pull requests in NISH"
+   ],
+   "sideways": false
+  },
+  "110-settings-diffs-popup2": {
+   "english": [
+    "Open pull requests in NISH"
+   ],
+   "sideways": false
+  },
+  "111-settings-diffs-popup3": {
+   "english": [
+    "Open pull requests in NISH"
+   ],
+   "sideways": false
+  },
+  "112-settings-scheduled-tasks": {
+   "english": [],
+   "sideways": false
+  },
+  "113-settings-scheduled-tasks-2": {
+   "english": [],
+   "sideways": false
+  },
+  "114-settings-connections": {
+   "english": [],
+   "sideways": false
+  },
+  "115-settings-connections-popup1": {
+   "english": [
+    "placeholder: backend.example.com"
+   ],
+   "sideways": false
+  },
+  "116-settings-connections-popup2": {
+   "english": [
+    "Link runnervm0bzw9 to another machine",
+    "placeholder: https://box.example.ts.net"
+   ],
+   "sideways": false
+  },
+  "117-settings-devices": {
+   "english": [],
+   "sideways": false
+  },
+  "118-settings-devices-popup1": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "119-settings-devices-popup2": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "120-settings-devices-popup3": {
+   "english": [
+    "جهاز عبر SSH",
+    "Expo Simulators"
+   ],
+   "sideways": false
+  },
+  "121-settings-browser": {
+   "english": [
+    "Default",
+    "DuckDuckGo",
+    "fps"
+   ],
+   "sideways": false
+  },
+  "122-settings-browser-2": {
+   "english": [
+    "Default",
+    "DuckDuckGo",
+    "fps"
+   ],
+   "sideways": false
+  },
+  "123-settings-browser-popup1": {
+   "english": [
+    "Default",
+    "DuckDuckGo",
+    "fps",
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "124-settings-browser-popup5": {
+   "english": [
+    "Default",
+    "DuckDuckGo",
+    "fps",
+    "Google",
+    "Bing",
+    "Brave Search",
+    "Kagi",
+    "Ecosia"
+   ],
+   "sideways": false
+  },
+  "125-settings-access": {
+   "english": [
+    "runnervm0bzw9",
+    "رابط MCP",
+    "استخدمه في تطبيق ثاني (MCP)"
+   ],
+   "sideways": false
+  },
+  "126-settings-access-popup1": {
+   "english": [
+    "runnervm0bzw9",
+    "رابط MCP",
+    "استخدمه في تطبيق ثاني (MCP)"
+   ],
+   "sideways": false
+  },
+  "127-settings-access-popup2": {
+   "english": [
+    "runnervm0bzw9",
+    "رابط MCP",
+    "استخدمه في تطبيق ثاني (MCP)"
+   ],
+   "sideways": false
+  },
+  "128-settings-maintenance": {
+   "english": [],
+   "sideways": false
+  },
+  "129-settings-maintenance-2": {
+   "english": [
+    "0 removed, 0 kept"
+   ],
+   "sideways": false
+  },
+  "130-settings-maintenance-popup1": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "131-settings-maintenance-popup2": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "132-settings-maintenance-popup3": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "133-settings-maintenance-popup4": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "134-settings-maintenance-popup5": {
+   "english": [],
+   "sideways": false
+  },
+  "135-settings-diagnostics": {
+   "english": [
+    "unavailable",
+    "NISH system footprint",
+    "0s observed CPU time",
+    "0 B combined process peaks",
+    "0 starts · 0 exits",
+    "0 B observed",
+    "unknown thermal state"
+   ],
+   "sideways": false
+  },
+  "136-settings-diagnostics-2": {
+   "english": [
+    "Resource monitoring is unsupported on linux/arm64.",
+    "unavailable",
+    "0/0 retained"
+   ],
+   "sideways": false
+  },
+  "137-settings-diagnostics-3": {
+   "english": [
+    "0/0 retained",
+    "Native counters identify which process is reading or writing. These application-"
+   ],
+   "sideways": false
+  },
+  "138-settings-diagnostics-4": {
+   "english": [
+    "Native counters identify which process is reading or writing. These application-",
+    "server-trace",
+    "append",
+    "Resource monitoring is unsupported on linux/arm64.",
+    "Checked الآن"
+   ],
+   "sideways": false
+  },
+  "139-settings-labs": {
+   "english": [
+    "بوابة MCP",
+    "Simlock device hosts (alpha)"
+   ],
+   "sideways": false
+  },
+  "140-settings-archived": {
+   "english": [],
+   "sideways": false
+  },
+  "141-settings-integrations": {
+   "english": [
+    "Default",
+    "DuckDuckGo",
+    "fps"
+   ],
+   "sideways": false
+  },
+  "142-settings-integrations-2": {
+   "english": [
+    "Default",
+    "DuckDuckGo",
+    "fps"
+   ],
+   "sideways": false
+  },
+  "143-settings-integrations-popup1": {
+   "english": [
+    "Default",
+    "DuckDuckGo",
+    "fps",
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "144-settings-integrations-popup5": {
+   "english": [
+    "Default",
+    "DuckDuckGo",
+    "fps",
+    "Google",
+    "Bing",
+    "Brave Search",
+    "Kagi",
+    "Ecosia"
+   ],
+   "sideways": false
+  },
+  "145-settings-storage": {
+   "english": [],
+   "sideways": false
+  },
+  "146-settings-storage-2": {
+   "english": [
+    "0 removed, 0 kept"
+   ],
+   "sideways": false
+  },
+  "147-settings-storage-popup1": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "148-settings-storage-popup2": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "149-settings-storage-popup3": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "150-settings-storage-popup4": {
+   "english": [
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "151-settings-storage-popup5": {
+   "english": [],
+   "sideways": false
+  },
+  "152-settings-beta": {
+   "english": [
+    "بوابة MCP",
+    "Simlock device hosts (alpha)"
+   ],
+   "sideways": false
+  },
+  "153-settings-open-source-licenses": {
+   "english": [
+    "@anthropic-ai/claude-agent-sdk",
+    "SEE LICENSE IN README.md",
+    "@babel/runtime",
+    "MIT",
+    "@base-ui/react",
+    "@base-ui/utils",
+    "@betteroffice/docx",
+    "Apache-2.0",
+    "@betteroffice/fonts",
+    "(Apache-2.0 AND OFL-1.1)",
+    "@betteroffice/fonts-cjk",
+    "@betteroffice/fonts-latin",
+    "@betteroffice/pptx",
+    "@betteroffice/xlsx",
+    "@breezystack/lamejs",
+    "LGPL-3.0",
+    "@clerk/clerk-js",
+    "@clerk/electron",
+    "@clerk/react",
+    "@clerk/shared",
+    "@cursor/sdk",
+    "SEE LICENSE IN LICENSE.md",
+    "@cursor/sdk-linux-arm64",
+    "@date-fns/tz",
+    "@daypicker/react"
+   ],
+   "sideways": false
+  },
+  "154-settings-open-source-licenses-2": {
+   "english": [
+    "@cursor/sdk",
+    "SEE LICENSE IN LICENSE.md",
+    "@cursor/sdk-linux-arm64",
+    "@date-fns/tz",
+    "MIT",
+    "@daypicker/react",
+    "@dnd-kit/accessibility",
+    "@dnd-kit/core",
+    "@dnd-kit/modifiers",
+    "@dnd-kit/sortable",
+    "@dnd-kit/utilities",
+    "@effect/atom-react",
+    "@effect/platform-node",
+    "@effect/platform-node-shared",
+    "@ff-labs/fff-bin-linux-arm64-gnu",
+    "@ff-labs/fff-node",
+    "@floating-ui/core",
+    "@floating-ui/dom",
+    "@floating-ui/react-dom",
+    "@floating-ui/utils",
+    "@fontsource-variable/inter",
+    "OFL-1.1",
+    "@generaltranslation/api",
+    "0.7.0-samsara.4",
+    "@generaltranslation/format",
+    "1.0.0-samsara.13",
+    "@generaltranslation/icu",
+    "1.0.0-samsara.11",
+    "@generaltranslation/react-core",
+    "12.0.0-samsara.15"
+   ],
+   "sideways": false
+  },
+  "155-settings-open-source-licenses-3": {
+   "english": [
+    "@generaltranslation/api",
+    "0.7.0-samsara.4",
+    "MIT",
+    "@generaltranslation/format",
+    "1.0.0-samsara.13",
+    "@generaltranslation/icu",
+    "1.0.0-samsara.11",
+    "@generaltranslation/react-core",
+    "12.0.0-samsara.15",
+    "@koromix/koffi-linux-arm64",
+    "@legendapp/list",
+    "@muse-code/sdk",
+    "@napi-rs/canvas",
+    "@napi-rs/canvas-linux-arm64-gnu",
+    "@noble/ciphers",
+    "@noble/curves",
+    "@noble/hashes",
+    "@nodable/entities",
+    "@opencode-ai/sdk",
+    "@opencode/client",
+    "@opencode/protocol",
+    "@opencode/schema",
+    "@pierre/diffs",
+    "1.7.0-beta.4",
+    "apache-2.0",
+    "@pierre/highlights",
+    "@pierre/patches",
+    "@pierre/theme"
+   ],
+   "sideways": false
+  },
+  "156-settings-open-source-licenses-4": {
+   "english": [
+    "@pierre/diffs",
+    "1.7.0-beta.4",
+    "apache-2.0",
+    "@pierre/highlights",
+    "@pierre/patches",
+    "@pierre/theme",
+    "@pierre/theming",
+    "@pierre/trees",
+    "@pierre/words",
+    "@shikijs/core",
+    "MIT",
+    "@shikijs/engine-javascript",
+    "@shikijs/engine-oniguruma",
+    "@shikijs/langs",
+    "@shikijs/primitive",
+    "@shikijs/themes",
+    "@shikijs/types",
+    "@shikijs/vscode-textmate",
+    "@standard-schema/spec",
+    "@statsig/client-core",
+    "ISC",
+    "@statsig/js-client",
+    "@stripe/stripe-js",
+    "@swc/helpers",
+    "Apache-2.0",
+    "@tanstack/devtools-event-client",
+    "@tanstack/history",
+    "@tanstack/pacer"
+   ],
+   "sideways": false
+  },
+  "157-setup-accounts": {
+   "english": [
+    "‏Claude جاهز. أضف غيره متى شئت.",
+    "Claude",
+    "Codex",
+    "Antigravity",
+    "GitHub"
+   ],
+   "sideways": false
+  },
+  "158-composer-home": {
+   "english": [
+    "Opus 5.5",
+    "اكتب لـ NISH",
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "159-model-sheet-failed": {
+   "english": [
+    "Opus 5.5",
+    "اكتب لـ NISH",
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "160-composer-filled": {
+   "english": [
+    "Opus 5.5",
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  },
+  "161-thread-failed": {
+   "english": [
+    "Opus 5.5",
+    "runnervm0bzw9"
+   ],
+   "sideways": false
+  }
+ },
+ "errors": {
+  "http://127.0.0.1:3773/: Minified React error #185; visit https://react.dev/errors/185 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.": {
+   "after": 1,
+   "times": 106,
+   "stack": "Error: Minified React error #185; visit https://react.dev/errors/185 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.\n    at ai (http://127.0.0.1:3773/assets/diffRendering-DSBZS3Zm.js:11:28181)\n    at ni (http://127.0.0.1:3773/assets/diffRendering-DSBZS3Zm.js:11:27706)\n    at ys (http://127.0.0.1:3773/assets/diffRendering-DSBZS3Zm.js:11:60388)\n    at ete (http://127.0.0.1:3773/assets/diffRendering-DSBZS3Zm.js:11:60009)\n    at Gre.e.startTransition (http://127.0.0.1:3773/assets/main-BMIkTv-r.js:2:74325)\n    at http://127.0.0.1:3773/assets/main-BMIkTv-r.js:2:45860\n    at new Promise (<anonymous>)\n    at load (http://127.0.0.1:3773/assets/main-BMIkTv-r.js:2:45839)\n    at http://127.0.0.1:3773/assets/main-BMIkTv-r.js:2:32053\n    at Set.forEach (<anonymous>)",
+   "code": [
+    "stateNode,i&&t!==null&&(i=31-ot(n),e=a.hiddenUpdates,r=e[i],r===null?e[i]=[t]:r.push(t),t.lane=n|536870912),a):null}function ai(e){if(50<Mu)throw Mu=0,Nu=null,Error(i(185));for(var t=e.return;t!==null;)e=t,t=e.return;return e.tag===3?e.stateNode:null}var oi={};function Nee(e,t,n,r){this.tag=e,this.key=n,this.sibling=th",
+    "function ti(e,t,n,r){Zr[Qr++]=e,Zr[Qr++]=t,Zr[Qr++]=n,Zr[Qr++]=r,$r|=r,e.lanes|=r,e=e.alternate,e!==null&&(e.lanes|=r)}function ni(e,t,n,r){return ti(e,t,n,r),ai(e)}function ri(e,t){return ti(e,null,null,t),ai(e)}function ii(e,t,n){e.lanes|=n;var r=e.alternate;r!==null&&(r.lanes|=n);for(var i=!1,a=e.return;a!==null;)a.",
+    "enderedReducer,a!==null))try{var o=t.lastRenderedState,s=a(o,n);if(i.hasEagerState=!0,i.eagerState=s,Sr(s,o))return ti(e,t,i,0),$l===null&&ei(),!1}catch{}if(n=ni(e,t,i,r),n!==null)return Lu(n,e,r),Cs(n,t,r),!0}return!1}function bs(e,t,n,r){if(r={lane:2,revertLane:Fd(),gesture:null,action:r,hasEagerState:!1,eagerState:n",
+    "vertLane:0,gesture:null,action:n,hasEagerState:!1,eagerState:null,next:null},xs(e)?Ss(t,n):(n=ni(e,t,n,r),n!==null&&(Lu(n,e,r),Cs(n,t,r)))}function ete(e,t,n){ys(e,t,n,Pu())}function ys(e,t,n,r){var i={lane:r,revertLane:0,gesture:null,action:n,hasEagerState:!1,eagerState:null,next:null};if(xs(e))Ss(t,i);else{var a=e.al",
+    "d:!1}),[n,r]=Q.useState(!1),i=Fr(e.stores.isLoading,e=>e),a=Fr(e.stores.hasPending,e=>e),o=pv(i),s=i||n||a,c=pv(s),l=i||a,u=pv(l);return e.startTransition=e=>{r(!0),Q.startTransition(()=>{e(),r(!1)})},Q.useEffect(()=>{let t=e.history.subscribe(e.load),n=e.buildLocation({to:e.latestLocation.pathname,search:!0,params:!0,",
+    "es.setCached(t)})},this.load=async e=>{let t=e?.action?.type,n,r,i,a=this.stores.resolvedLocation.get()??this.stores.location.get();for(i=new Promise(o=>{this.startTransition(async()=>{try{this.beforeLoad(),t?$4.set(this.latestLocation,t):$4.delete(this.latestLocation);let n=this.latestLocation,r=Q4(n,this.stores.resol",
+    "tPending(e),this.stores.setCached(t)})},this.load=async e=>{let t=e?.action?.type,n,r,i,a=this.stores.resolvedLocation.get()??this.stores.location.get();for(i=new Promise(o=>{this.startTransition(async()=>{try{this.beforeLoad(),t?$4.set(this.latestLocation,t):$4.delete(this.latestLocation);let n=this.latestLocation,r=Q",
+    ".get(),a)||n.set(a)})}var H4=`__TSR_index`,U4=`popstate`,W4=`beforeunload`;function G4(e){let t=e.getLocation(),n=new Set,r=r=>{t=e.getLocation(),n.forEach(e=>e({location:t,action:r}))},i=n=>{e.notifyOnIndexChange??!0?r(n):t=e.getLocation()},a=async({task:n,navigateOpts:r,...i})=>{if(r?.ignoreBlocker??!1){n();return}le"
+   ]
+  }
+ }
+}
