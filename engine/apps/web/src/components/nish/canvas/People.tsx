@@ -1,4 +1,5 @@
 /* oxlint-disable shadcn/no-unknown-classes -- Scoped styles in canvas.css. */
+import { VaultNotes, VaultNoteCard } from "../VaultNotes";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -279,11 +280,12 @@ export function VaultPicker({ place, close }: Pick<Props, "place" | "close">) {
         <X />
         {tr("الخزنة", "Vault")}
       </button>
-      {!refs.length && (
-        <p className="p-3 text-sm text-muted-foreground">
-          {tr("لا توجد عناصر مثبّتة", "Nothing pinned yet")}
-        </p>
-      )}
+      <VaultNotes
+        link={(ref) => {
+          const refId = uid();
+          place(refId, { type: "vaultRef", value: { ...ref, refId } });
+        }}
+      />
       {refs.map((r) => (
         <button
           type="button"
@@ -312,6 +314,7 @@ export function VaultPicker({ place, close }: Pick<Props, "place" | "close">) {
 export function VaultBody({ record, id }: { record: CanvasRestore; id: string }) {
   const ref = record.vaultRefs.find((r) => r.refId === id);
   const item = useReferences().find((r) => r.sourceId === ref?.sourceId);
+  if (ref?.kind === "markdown") return <VaultNoteCard note={ref} />;
   return (
     <>
       <span className="flex items-center gap-2 py-3 text-xs text-muted-foreground">

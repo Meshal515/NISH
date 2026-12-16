@@ -1,3 +1,4 @@
+import { VaultNotes } from "./VaultNotes";
 import { useNavigate } from "@tanstack/react-router";
 import { type EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { ago, isRunning, needsYou, threadKey, threadStatus, useNishProjects, useNishThreads, useOpenThread } from "./data";
@@ -51,6 +52,7 @@ export function NishVaultPage() {
   return (
     <NishPage>
       <NishTitle title={t.vault} />
+      <VaultNotes />
       {projects.length + chats.length === 0 && <Empty />}
       {projects.length > 0 && <NishHead>{t.projects}</NishHead>}
       {projects.map((project) => (
