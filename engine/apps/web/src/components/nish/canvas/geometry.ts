@@ -1,4 +1,4 @@
-import type { CanvasNode, CanvasDrawing, CanvasViewState } from "@t3tools/contracts";
+import type { CanvasNode, CanvasEdge, CanvasDrawing, CanvasViewState } from "@t3tools/contracts";
 export type Camera = CanvasViewState["camera"];
 export type Point = Pick<Camera, "x" | "y">;
 export const world = (c: Camera, p: Point) => ({
@@ -76,4 +76,17 @@ export function position(nodes: readonly CanvasNode[], center: Point) {
     y += Math.round(Math.sqrt(nodes.length)) > 1 && i % 2 === 0 ? 0 : 196;
   }
   return { x, y };
+}
+
+export function purposes(
+  a: CanvasNode,
+  b: CanvasNode,
+  manual: boolean,
+): readonly CanvasEdge["type"][] {
+  if (manual) return ["knowledge_ref", "shared_resource", "result"];
+  if (a.type === "task" && b.type === "agent") return ["ownership", "review", "communication"];
+  if (a.type === "task" && b.type === "task") return ["dependency", "review", "result"];
+  if (a.type === "agent" && b.type === "agent") return ["communication", "delegation", "review"];
+  if (a.type === "agent" && b.type === "task") return ["review", "result", "knowledge_ref"];
+  return ["knowledge_ref", "shared_resource", "result", "review"];
 }

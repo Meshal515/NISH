@@ -30,7 +30,7 @@ import { CreatePage, NotePage, PageTree, Sheet } from "./canvas/Pages";
 import { device, tr, uid, useCanvas } from "./canvas/client";
 import "./canvas/canvas.css";
 
-type Params = { page?: string; folder?: string; mode?: string };
+type Params = { asset?: string; page?: string; folder?: string; mode?: string };
 const vault = tr("الخزنة", "Vault"),
   explorer = tr("مستكشف الملفات", "File explorer"),
   knowledge = tr("المعرفة", "Knowledge"),
@@ -51,6 +51,7 @@ export function Vault(props: Params) {
   );
 }
 function Connected({
+  asset,
   page,
   folder,
   mode,
@@ -87,6 +88,7 @@ function Connected({
           fail(true);
           return;
         }
+        if (asset) preview(doc.workspace.files?.find((f) => f.refId === asset)?.attachment);
         open(doc);
       }
       loaded(true);
@@ -94,7 +96,7 @@ function Connected({
     return () => {
       active = false;
     };
-  }, [page, deviceId]);
+  }, [page, deviceId, asset]);
   function go(search: Params = {}) {
     show(false);
     void navigate({ to: "/nish/vault", search });

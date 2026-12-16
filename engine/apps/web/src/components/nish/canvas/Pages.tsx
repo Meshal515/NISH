@@ -1,6 +1,6 @@
 /* oxlint-disable shadcn/no-unknown-classes -- Scoped styles live in canvas.css. */
 import { useNavigate } from "@tanstack/react-router";
-import { useState, useRef, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowLeft,
@@ -42,6 +42,21 @@ export function Sheet({
   children: ReactNode;
   side?: boolean;
 }) {
+  const panel = useRef<HTMLElement>(null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- modal portal shields the application and restores keyboard focus on exit
+  useEffect(() => {
+    const app = document
+      .querySelector<HTMLElement>("[data-nish-page]")
+      ?.closest<HTMLElement>("body > *");
+    const previous = document.activeElement;
+    const wasInert = app?.inert ?? false;
+    if (app) app.inert = true;
+    panel.current?.focus();
+    return () => {
+      if (app) app.inert = wasInert;
+      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
+    };
+  }, []);
   return createPortal(
     <div
       dir={nishDir}
@@ -59,6 +74,8 @@ export function Sheet({
       />
       <section
         role="dialog"
+        ref={panel}
+        tabIndex={-1}
         aria-label={title}
         aria-modal="true"
         className={side ? "nc-drawer" : "nc-sheet"}
@@ -174,70 +191,70 @@ export function PageTree({
         t.toLowerCase().includes(query.trim().toLowerCase()),
       ),
   );
+  const ids = new Set(filtered.map((p) => p.projectId));
+  const groups = new Map<string | null, CanvasSummary[]>();
+  for (const p of filtered) {
+    const key = p.parentPageId && ids.has(p.parentPageId) ? p.parentPageId : null;
+    const siblings = groups.get(key) ?? [];
+    siblings.push(p);
+    groups.set(key, siblings);
+  }
   function tree(parent: string | null, depth: number): ReactNode {
-    return filtered
-      .filter(
-        (p) =>
-          (filtered.some((a) => a.projectId === p.parentPageId) ? p.parentPageId : null) === parent,
-      )
-      .map((p) => {
-        const id = p.projectId;
-        const children =
-          filtered.some((a) => a.parentPageId === id) || (file && !!p.attachments?.length);
-        const folded = collapsed.includes(id) && !query;
-        return (
-          <div key={id} className={depth ? "ms-4 border-s border-border ps-1" : ""}>
-            <div
-              className="flex min-h-11 items-center rounded-xl px-1 aria-[current=page]:bg-muted"
-              aria-current={current === id ? "page" : undefined}
-            >
-              {children ? (
-                <button
-                  type="button"
-                  className="grid size-8 shrink-0 place-items-center"
-                  aria-label={
-                    (folded ? tr("توسيع", "Expand") : tr("طي", "Collapse")) + " " + p.title
-                  }
-                  aria-expanded={!folded}
-                  onClick={() =>
-                    setCollapsed(folded ? collapsed.filter((k) => k !== id) : [...collapsed, id])
-                  }
-                >
-                  {folded ? (
-                    <ChevronRight className="rtl:rotate-180" size={16} />
-                  ) : (
-                    <ChevronDown size={16} />
-                  )}
-                </button>
-              ) : (
-                <span className="w-8" />
-              )}
+    return (groups.get(parent) ?? []).map((p) => {
+      const id = p.projectId;
+      const children = groups.has(id) || (file && !!p.attachments?.length);
+      const folded = collapsed.includes(id) && !query;
+      return (
+        <div key={id} className={depth ? "ms-4 border-s border-border ps-1" : ""}>
+          <div
+            className="flex min-h-11 items-center rounded-xl px-1 aria-[current=page]:bg-muted"
+            aria-current={current === id ? "page" : undefined}
+          >
+            {children ? (
               <button
                 type="button"
-                className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-start text-sm"
-                onClick={() => pick(p)}
+                className="grid size-8 shrink-0 place-items-center"
+                aria-label={(folded ? tr("توسيع", "Expand") : tr("طي", "Collapse")) + " " + p.title}
+                aria-expanded={!folded}
+                onClick={() =>
+                  setCollapsed(folded ? collapsed.filter((k) => k !== id) : [...collapsed, id])
+                }
               >
-                <PageMark kind={p.pageKind ?? "note"} />
-                <bdi className="truncate">{p.title}</bdi>
+                {folded ? (
+                  <ChevronRight className="rtl:rotate-180" size={16} />
+                ) : (
+                  <ChevronDown size={16} />
+                )}
               </button>
-            </div>
-            {file &&
-              !folded &&
-              p.attachments?.map((f) => (
-                <button
-                  key={f.refId}
-                  className="flex min-h-10 w-full items-center gap-2 ps-14 text-sm text-muted-foreground"
-                  type="button"
-                  onClick={() => file(p, f.refId)}
-                >
-                  <Paperclip size={14} />
-                  <bdi className="truncate">{f.name}</bdi>
-                </button>
-              ))}
-            {children && !folded && tree(id, depth + 1)}
+            ) : (
+              <span className="w-8" />
+            )}
+            <button
+              type="button"
+              className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-start text-sm"
+              onClick={() => pick(p)}
+            >
+              <PageMark kind={p.pageKind ?? "note"} />
+              <bdi className="truncate">{p.title}</bdi>
+            </button>
           </div>
-        );
-      });
+          {file &&
+            !folded &&
+            p.attachments?.map((f) => (
+              <button
+                key={f.refId}
+                className="flex min-h-10 w-full items-center gap-2 ps-14 text-sm text-muted-foreground"
+                type="button"
+                onClick={() => file(p, f.refId)}
+              >
+                <Paperclip size={14} />
+                <bdi className="truncate">{f.name}</bdi>
+              </button>
+            ))}
+          {children && !folded && tree(id, depth + 1)}
+        </div>
+      );
+    });
   }
   return (
     <>

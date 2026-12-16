@@ -7,6 +7,7 @@ import {
   canonicalJsonDigest,
   type CanvasRequest,
   type CanvasRestore,
+  type CanvasSummary,
   type EnvironmentId,
   type AgentRecord,
   type ProviderInstanceId,
@@ -23,6 +24,7 @@ import { useAtomCommand } from "../../../state/use-atom-command";
 import { ProviderInstanceIcon } from "../../chat/ProviderInstanceIcon";
 import { NishModelSheet } from "../ModelSheet";
 import { useNishProjects, useNishThreads, useOpenThread } from "../data";
+import { PageTree, Sheet, PageMark } from "./Pages";
 import { tr, uid } from "./client";
 type Edit = Extract<CanvasRequest, { type: "edit" }>["change"];
 type Props = {
@@ -272,48 +274,119 @@ function useReferences() {
       })),
   ];
 }
-export function VaultPicker({ place, close }: Pick<Props, "place" | "close">) {
+export function VaultPicker({
+  place,
+  close,
+  pages,
+}: Pick<Props, "place" | "close"> & { pages: readonly CanvasSummary[] }) {
   const refs = useReferences();
+  function link(p: CanvasSummary, fileRefId?: string) {
+    if (p.pageKind !== "note" && p.pageKind !== "blueprint") return;
+    const refId = uid();
+    place(refId, {
+      type: "vaultRef",
+      value: {
+        refId,
+        providerId: "nish-pages",
+        sourceId: p.projectId,
+        versionHash: String(p.version),
+        kind: p.pageKind,
+        ...(fileRefId ? { fileRefId } : {}),
+      },
+    });
+  }
   return (
-    <div className="nc-popup absolute end-3 top-2 max-h-96 overflow-auto">
-      <button type="button" onClick={close}>
-        <X />
-        {tr("الخزنة", "Vault")}
-      </button>
-      <VaultNotes
-        link={(ref) => {
-          const refId = uid();
-          place(refId, { type: "vaultRef", value: { ...ref, refId } });
-        }}
+    <Sheet title={tr("مرجع من الخزنة", "Vault reference")} close={close}>
+      <PageTree
+        items={pages.filter((p) => p.pageKind === "note" || p.pageKind === "blueprint")}
+        current=""
+        pick={(p) => link(p)}
+        file={link}
       />
-      {refs.map((r) => (
-        <button
-          type="button"
-          key={r.sourceId}
-          onClick={() => {
+      <details className="mt-4 border-t border-border py-3 text-sm">
+        <summary className="cursor-pointer">
+          {tr("ملفات المشاريع والمثبّتات", "Project files and pins")}
+        </summary>
+        <VaultNotes
+          link={(ref) => {
             const refId = uid();
-            place(refId, {
-              type: "vaultRef",
-              value: {
-                providerId: "nish-pins",
-                refId,
-                sourceId: r.sourceId,
-                versionHash: r.versionHash,
-                kind: "reference",
-              },
-            });
+            place(refId, { type: "vaultRef", value: { ...ref, refId } });
           }}
-        >
-          <BookMarked />
-          <span className="truncate">{r.title}</span>
-        </button>
-      ))}
-    </div>
+        />
+        {refs.map((r) => (
+          <button
+            type="button"
+            className="flex min-h-11 w-full items-center gap-3"
+            key={r.sourceId}
+            onClick={() => {
+              const refId = uid();
+              place(refId, {
+                type: "vaultRef",
+                value: {
+                  providerId: "nish-pins",
+                  refId,
+                  sourceId: r.sourceId,
+                  versionHash: r.versionHash,
+                  kind: "reference",
+                },
+              });
+            }}
+          >
+            <BookMarked />
+            <span className="truncate">{r.title}</span>
+          </button>
+        ))}
+      </details>
+    </Sheet>
   );
 }
-export function VaultBody({ record, id }: { record: CanvasRestore; id: string }) {
+export function VaultBody({
+  record,
+  id,
+  pages,
+}: {
+  record: CanvasRestore;
+  id: string;
+  pages: readonly CanvasSummary[];
+}) {
+  const go = useNavigate();
   const ref = record.vaultRefs.find((r) => r.refId === id);
   const item = useReferences().find((r) => r.sourceId === ref?.sourceId);
+  if (ref?.providerId === "nish-pages") {
+    const page = pages.find((p) => p.projectId === ref.sourceId);
+    const name = ref.fileRefId
+      ? page?.attachments?.find((f) => f.refId === ref.fileRefId)?.name
+      : page?.title;
+    return (
+      <>
+        <span className="flex items-center gap-2 py-3 text-xs text-muted-foreground">
+          <PageMark kind={page?.pageKind ?? "note"} />
+          {ref.fileRefId
+            ? tr("ملف", "File")
+            : ref.kind === "blueprint"
+              ? tr("بلو برنت", "Blueprint")
+              : tr("ملاحظة", "Note")}
+        </span>
+        <button
+          type="button"
+          className="flex min-h-11 items-center justify-between gap-2 text-start font-medium"
+          disabled={!name}
+          onClick={() =>
+            void go({
+              to: "/nish/vault",
+              search: { page: ref.sourceId, ...(ref.fileRefId ? { asset: ref.fileRefId } : {}) },
+            })
+          }
+        >
+          <bdi className="truncate">{name ?? tr("المرجع غير متاح", "Reference unavailable")}</bdi>
+          <ArrowUpRight size={16} />
+        </button>
+        {page && String(page.version) !== ref.versionHash && (
+          <small>{tr("تغير المصدر", "Source changed")}</small>
+        )}
+      </>
+    );
+  }
   if (ref?.kind === "markdown") return <VaultNoteCard note={ref} />;
   return (
     <>

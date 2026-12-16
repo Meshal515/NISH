@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vite-plus/test";
-import { arrange, fit as fitNodes, scale, world } from "./geometry";
+import { purposes, arrange, fit as fitNodes, scale, world } from "./geometry";
 const nodes = ["b", "a"].map((nodeId, i) => ({
   nodeId,
   refId: nodeId,
@@ -31,4 +31,11 @@ describe("Canvas geometry", () => {
     expect(arranged[1]?.y).toBeGreaterThan(120);
     expect(nodes[0]?.y).toBe(10);
   });
+});
+it("limits manual links and distinguishes a person-to-person relationship from a task assignment", () => {
+  const task = nodes[0]!;
+  const agent = { ...task, type: "agent" as const };
+  expect(purposes(agent, agent, false)).toEqual(["communication", "delegation", "review"]);
+  expect(purposes(task, agent, false)[0]).toBe("ownership");
+  expect(purposes(task, agent, true)).toEqual(["knowledge_ref", "shared_resource", "result"]);
 });

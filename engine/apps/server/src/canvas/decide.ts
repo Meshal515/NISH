@@ -266,6 +266,7 @@ export const decide = Effect.fn("Canvas.decide")(function* (
         prior &&
         (prior.providerId !== ref.providerId ||
           prior.sourceId !== ref.sourceId ||
+          prior.fileRefId !== ref.fileRefId ||
           prior.kind !== ref.kind)
       )
         return yield* denied;

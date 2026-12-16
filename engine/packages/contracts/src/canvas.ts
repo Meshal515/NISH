@@ -303,6 +303,7 @@ export const EvidenceRecord = Schema.Struct({
 export type EvidenceRecord = typeof EvidenceRecord.Type;
 
 export const CanvasVaultRef = Schema.Struct({
+  fileRefId: Schema.optionalKey(Id),
   refId: Id,
   providerId: Id,
   sourceId: Id,

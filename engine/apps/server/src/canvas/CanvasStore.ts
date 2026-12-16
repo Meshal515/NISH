@@ -135,6 +135,8 @@ const make = Effect.gen(function* () {
           if (
             !page ||
             page.project.projectId === projectId ||
+            (change.value.fileRefId !== undefined &&
+              !page.files?.some((f) => f.refId === change.value.fileRefId)) ||
             page.project.pageKind !== change.value.kind
           )
             return yield* new CanvasConflict({ reason: "reference" });

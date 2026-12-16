@@ -14,15 +14,9 @@ export const relations: Record<CanvasEdge["type"], string> = {
   communication: tr("تواصل", "Communication"),
   ownership: tr("إسناد", "Assignment"),
 };
-export function infer(source: CanvasNode, target: CanvasNode): CanvasEdge["type"] {
-  if (source.type === "task" && target.type === "agent") return "ownership";
-  if (source.type === "task" && target.type === "task") return "dependency";
-  if (source.type === "agent" && target.type === "agent") return "communication";
-  if (source.type === "report" && target.type === "task") return "result";
-  return "knowledge_ref";
-}
+type Relation = CanvasEdge["type"];
 export type Wire = { source: string; point: Point; side: number };
-function curve(a: CanvasNode, b: Point, side: number) {
+function curve(a: CanvasNode, b: Point, side: number, sameSide = false) {
   const x = a.x + (side === 1 ? a.width : 0),
     y = a.y + a.height / 2;
   const dx = side * Math.max(52, Math.abs(x - b.x) * 0.48);
@@ -36,7 +30,7 @@ function curve(a: CanvasNode, b: Point, side: number) {
     "," +
     y +
     " " +
-    (b.x - dx) +
+    (b.x + (sameSide ? dx : -dx)) +
     "," +
     b.y +
     " " +
@@ -70,7 +64,13 @@ export function Links({
           b = index.get(e.target);
         if (!a || !b) return null;
         const side = a.x + a.width / 2 <= b.x + b.width / 2 ? 1 : -1;
-        const path = curve(a, { x: b.x + (side === 1 ? 0 : b.width), y: b.y + b.height / 2 }, side);
+        const stacked = Math.min(a.x + a.width, b.x + b.width) > Math.max(a.x, b.x);
+        const path = curve(
+          a,
+          { x: b.x + ((stacked ? side === 1 : side === -1) ? b.width : 0), y: b.y + b.height / 2 },
+          side,
+          stacked,
+        );
         return (
           <g key={e.edgeId} fill="none">
             <path
@@ -108,11 +108,13 @@ export function Links({
   );
 }
 export function EdgePanel({
+  choices,
   edge,
   edit,
   close,
   locked,
 }: {
+  choices: readonly Relation[];
   edge: CanvasEdge;
   edit: (value: CanvasEdge | null) => void;
   close: () => void;
@@ -128,9 +130,9 @@ export function EdgePanel({
           value={edge.type}
           onChange={(e) => edit({ ...edge, type: e.target.value as CanvasEdge["type"] })}
         >
-          {Object.entries(relations).map(([type, label]) => (
+          {Array.from(new Set([...choices, edge.type])).map((type) => (
             <option key={type} value={type}>
-              {label}
+              {relations[type]}
             </option>
           ))}
         </select>

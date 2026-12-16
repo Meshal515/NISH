@@ -9,6 +9,9 @@ import {
 } from "react";
 import {
   ImagePlus,
+  Group,
+  Ungroup,
+  Rows3,
   BookMarked,
   UserRound,
   FolderGit2,
@@ -40,7 +43,7 @@ import type {
 import { hasExecutionCycle } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { Sheet } from "./Pages";
-import { Links, EdgePanel, infer, type Wire } from "./Links";
+import { Links, EdgePanel, relations, type Wire } from "./Links";
 import { AgentBody, AgentPicker, VaultBody, VaultPicker } from "./People";
 import { AssetCard, stageFile } from "./Assets";
 import { Repositories } from "./Repositories";
@@ -49,6 +52,7 @@ import { nishDir } from "../text";
 import { uid, tr, useCanvas } from "./client";
 import {
   arrange,
+  purposes,
   distance,
   fit,
   midpoint,
@@ -136,6 +140,23 @@ export function Board({
   const [menu, showMenu] = useState<Point | null>(null);
   const [editing, setEditing] = useState("");
   const [wire, setWire] = useState<Wire | null>(null);
+  const [candidate, propose] = useState<{ a: CanvasNode; b: CanvasNode }>();
+  const [pages, library] = useState<readonly CanvasSummary[]>([]);
+  const needsIndex =
+    panel === "vault_ref" || record.vaultRefs.some((r) => r.providerId === "nish-pages");
+  const fetchPages = useEffectEvent(call);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- resolve the library index once for all visible references
+  useEffect(() => {
+    if (!needsIndex) return;
+    let active = true;
+    void fetchPages({ type: "list", library: true }).then((r) => {
+      if (active && r?.type === "list")
+        library(r.projects.filter((p) => p.projectId !== projectId));
+    });
+    return () => {
+      active = false;
+    };
+  }, [needsIndex, projectId]);
   const [edgeId, pick] = useState("");
   const [notice, notify] = useState("");
   const edge = drawing.edges.find((e) => e.edgeId === edgeId);
@@ -412,14 +433,17 @@ export function Board({
       return;
     }
     const id = target.closest<HTMLElement>("[data-node]")?.dataset.node;
+    const groupId = nodes.find((n) => n.nodeId === id)?.groupId;
     const ids = id
       ? multi || e.shiftKey
         ? selected.includes(id)
           ? selected.filter((s) => s !== id)
           : [...selected, id]
-        : selected.includes(id)
-          ? selected
-          : [id]
+        : groupId && !target.closest("[data-resize]")
+          ? nodes.filter((n) => n.groupId === groupId).map((n) => n.nodeId)
+          : selected.includes(id)
+            ? selected
+            : [id]
       : [];
     if (id) choose(ids);
     const timer =
@@ -488,9 +512,7 @@ export function Board({
       const a = nodes.find((n) => n.nodeId === wire.source),
         b = nodes.find((n) => n.nodeId === id);
       if (!a || !b || a === b) return;
-      const link = { source: a.nodeId, target: b.nodeId, type: infer(a, b), edgeId: uid() };
-      apply({ ...drawing, edges: [...drawing.edges, link] });
-      pick(link.edgeId);
+      propose({ a, b });
       return;
     }
     if (!points.current.delete(e.pointerId)) return;
@@ -504,6 +526,36 @@ export function Board({
     setPreview(undefined);
   }
   const group = nodes.filter((n) => selected.includes(n.nodeId));
+  function label(n: CanvasNode) {
+    const t = texts.find((t) => t.refId === n.refId);
+    const ref = record.vaultRefs.find((r) => r.refId === n.refId);
+    return (
+      record.agents.find((a) => a.agentId === n.refId)?.name ||
+      t?.title ||
+      t?.content.slice(0, 64) ||
+      record.files?.find((f) => f.refId === n.refId)?.attachment.name ||
+      pages.find((p) => p.projectId === ref?.sourceId)?.title ||
+      (n.type === "task" ? task : note)
+    );
+  }
+  const joined = !!group[0]?.groupId && group.every((n) => n.groupId === group[0]?.groupId);
+  function organize(column: boolean) {
+    const id = uid();
+    const anchor = group[0];
+    if (!anchor) return;
+    let y = anchor.y;
+    const next = nodes.map((n) => {
+      if (!selected.includes(n.nodeId)) return n;
+      const { groupId: _, ...rest } = n;
+      if (!column && joined) return rest;
+      if (!column) return { ...rest, groupId: id };
+      const result = { ...rest, groupId: id, x: anchor.x, y };
+      y += n.height + 22;
+      return result;
+    });
+    apply({ ...drawing, nodes: next });
+    if (column) focus(next.filter((n) => selected.includes(n.nodeId)));
+  }
   const parent = nodes.find((n) => n.refId === project.coordinatorId);
   return (
     <SidebarInset data-nish-page dir={nishDir} className="h-dvh min-h-0 overflow-hidden">
@@ -656,6 +708,7 @@ export function Board({
                   key={n.nodeId}
                   data-node={n.nodeId}
                   data-selected={chosen}
+                  data-group={n.groupId}
                   className="nc-card"
                   style={{ left: n.x, top: n.y, width: n.width, height: n.height }}
                 >
@@ -679,7 +732,7 @@ export function Board({
                       />
                     )
                   ) : n.type === "vault_ref" ? (
-                    <VaultBody record={record} id={n.refId} />
+                    <VaultBody pages={pages} record={record} id={n.refId} />
                   ) : (
                     <>
                       <header className="flex h-10 shrink-0 items-center gap-2 text-xs text-muted-foreground">
@@ -820,8 +873,44 @@ export function Board({
             locked={locked || record.tasks.some((t) => t.lease || t.pendingRecovery)}
           />
         )}
+        {candidate && (
+          <Sheet
+            title={tr("ما الغرض من الربط؟", "How should these connect?")}
+            close={() => propose(undefined)}
+          >
+            <div className="mb-3 flex items-center justify-center gap-3 rounded-xl bg-muted px-3 py-4 text-sm">
+              <bdi className="truncate">{label(candidate.a)}</bdi>
+              <span>→</span>
+              <bdi className="truncate">{label(candidate.b)}</bdi>
+            </div>
+            {purposes(candidate.a, candidate.b, blueprint).map((type) => (
+              <button
+                type="button"
+                key={type}
+                className="flex min-h-12 w-full items-center rounded-xl px-4 text-start text-sm font-medium hover:bg-muted"
+                onClick={() => {
+                  const link = {
+                    source: candidate.a.nodeId,
+                    target: candidate.b.nodeId,
+                    edgeId: uid(),
+                    type,
+                  };
+                  propose(undefined);
+                  apply({ ...drawing, edges: [...drawing.edges, link] });
+                }}
+              >
+                {relations[type]}
+              </button>
+            ))}
+          </Sheet>
+        )}
         {edge && !menu && (
           <EdgePanel
+            choices={purposes(
+              nodes.find((n) => n.nodeId === edge.source)!,
+              nodes.find((n) => n.nodeId === edge.target)!,
+              blueprint,
+            )}
             locked={locked}
             edge={{
               ...edge,
@@ -860,6 +949,7 @@ export function Board({
         )}
         {panel === "vault_ref" && (
           <VaultPicker
+            pages={pages}
             close={() => setPanel(null)}
             place={(id, change) => {
               if (change) save(change);
@@ -966,6 +1056,19 @@ export function Board({
         </div>
         {group.length > 0 && (
           <div className="nc-tools nc-selection">
+            {blueprint && !locked && group.length > 1 && (
+              <>
+                <Tool
+                  name={joined ? tr("فك المجموعة", "Ungroup") : tr("تجميع", "Group")}
+                  click={() => organize(false)}
+                >
+                  {joined ? <Ungroup /> : <Group />}
+                </Tool>
+                <Tool name={tr("ترتيب في عمود", "Stack in column")} click={() => organize(true)}>
+                  <Rows3 />
+                </Tool>
+              </>
+            )}
             <Tool name={tr("عرض المحدد", "Focus selection")} click={() => focus(group)}>
               <Maximize />
             </Tool>
