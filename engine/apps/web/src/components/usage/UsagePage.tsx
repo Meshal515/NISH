@@ -1,3 +1,4 @@
+import { usageText } from "./usageText";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { isArabic, nishDir } from "../nish/text";
 import { shellText } from "../nish/textShell";
@@ -398,28 +399,28 @@ export function UsagePage() {
   const metricOptionLabel = METRIC_OPTIONS.find((option) => option.value === metric)?.label;
   const environmentFilter = (
     <UsageEnvironmentFilter
-            environments={environments}
-            selectedEnvironments={selectedEnvironments}
-            selectedEnvironmentIds={selectedEnvironmentIds}
-            onSelectionChange={setSelectedEnvironmentIds}
-            showUsageStatus={!showingLimits}
-            refreshing={refreshingUsage}
-            isPartial={isPartial}
-            duplicateSources={merged.duplicateSources}
-            contractMismatches={merged.contractMismatches}
-            onOpenModelPrices={() => setPriceDialog({})}
-          />
+      environments={environments}
+      selectedEnvironments={selectedEnvironments}
+      selectedEnvironmentIds={selectedEnvironmentIds}
+      onSelectionChange={setSelectedEnvironmentIds}
+      showUsageStatus={!showingLimits}
+      refreshing={refreshingUsage}
+      isPartial={isPartial}
+      duplicateSources={merged.duplicateSources}
+      contractMismatches={merged.contractMismatches}
+      onOpenModelPrices={() => setPriceDialog({})}
+    />
   );
   const providerFilter = (
     <UsageProviderFilter
-            hiddenProviders={hiddenProviders}
-            onChange={(next) => updatePreferences({ hiddenProviders: next })}
-          />
+      hiddenProviders={hiddenProviders}
+      onChange={(next) => updatePreferences({ hiddenProviders: next })}
+    />
   );
   const phoneMetrics = [
-    { value: "limits", label: isArabic ? "الحدود" : "Limits" },
-    { value: "tokens", label: isArabic ? "التوكنز" : "Tokens" },
-    { value: "cost", label: isArabic ? "التكلفة التقديرية" : "Est. cost" },
+    { value: "limits", label: usageText.limits },
+    { value: "tokens", label: usageText.tokens },
+    { value: "cost", label: usageText.cost },
   ] as const;
   const topbarContent = (
     <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 py-2 @4xl/usage-header:flex">
@@ -553,46 +554,67 @@ export function UsagePage() {
     <AppRouteModal label={gt`Usage`} actionsRef={modalActionsRef}>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {phone ? (
-          <header data-nish-usage="" dir={nishDir} className="shrink-0 border-b border-[var(--nish-line)] px-4 pt-2 pb-2">
+          <header
+            data-nish-usage=""
+            dir={nishDir}
+            className="shrink-0 border-b border-border px-4 pt-2 pb-2"
+          >
             <div className="mb-2 flex min-h-11 items-center gap-2">
               <h1 className="min-w-0 flex-1 text-xl font-semibold">{shellText.usage}</h1>
-              <Button variant="ghost" size="icon" onClick={refreshWindow}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={refreshWindow}
                 aria-label={showingLimits ? gt`Refresh limits` : gt`Refresh usage`}
-                aria-busy={isRefreshing} disabled={isRefreshing || (!showingLimits && !canReadDiagnostics)}>
+                aria-busy={isRefreshing}
+                disabled={isRefreshing || (!showingLimits && !canReadDiagnostics)}
+              >
                 <RefreshIcon size="sm" refreshing={isRefreshing} />
               </Button>
               <AppRouteModalClose />
             </div>
-            <div role="group" aria-label={gt`Usage metric`} className="flex gap-1 rounded-2xl bg-[var(--nish-surface)] p-1">
+            <div
+              role="group"
+              aria-label={gt`Usage metric`}
+              className="flex gap-1 rounded-2xl bg-muted p-1"
+            >
               {phoneMetrics.map((option) => (
-                <button type="button" key={option.value} aria-pressed={option.value === metric}
+                <button
+                  type="button"
+                  key={option.value}
+                  aria-pressed={option.value === metric}
                   onClick={() => selectMetric(option.value)}
-                  className="min-h-10 min-w-0 grow rounded-xl px-1 text-[13px] font-medium text-muted-foreground transition-colors aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm motion-reduce:transition-none">
+                  className="min-h-10 min-w-0 grow rounded-xl px-1 text-sm font-medium text-muted-foreground transition-colors aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm motion-reduce:transition-none"
+                >
                   {option.label}
                 </button>
               ))}
             </div>
-            <div className="mt-1 grid grid-cols-2 items-center gap-3 text-[13px]">
+            <div className="mt-2 grid grid-cols-2 items-center gap-2 rounded-xl border border-border/60 px-2 py-1 text-sm">
               {environmentFilter}
               {providerFilter}
             </div>
             {!showingLimits && (
               <div role="group" aria-label={gt`Usage period`} className="grid grid-cols-4 gap-1">
                 {WINDOW_OPTIONS.map((option) => (
-                  <button key={option.days} type="button" aria-pressed={option.days === windowDays}
+                  <button
+                    key={option.days}
+                    type="button"
+                    aria-pressed={option.days === windowDays}
                     onClick={() => selectWindow(option.days)}
-                    className="min-h-10 rounded-full text-xs text-muted-foreground aria-pressed:bg-[var(--nish-raised)] aria-pressed:text-foreground">
-                    {isArabic ? (option.days === 1 ? "آخر ٢٤ ساعة" : option.days === 7 ? "٧ أيام" : option.days === 30 ? "٣٠ يومًا" : "٩٠ يومًا") : m(option.label)}
+                    className="min-h-10 rounded-full text-xs text-muted-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
+                  >
+                    {isArabic ? usageText.periods[option.days] : m(option.label)}
                   </button>
                 ))}
               </div>
             )}
           </header>
         ) : (
-        <header className="@container/usage-header flex min-h-12 shrink-0 items-center gap-1 border-b ps-5 pe-2">
-          {topbarContent}
-          <AppRouteModalClose />
-        </header>
+          <header className="@container/usage-header flex min-h-12 shrink-0 items-center gap-1 border-b bg-muted/20 ps-5 pe-2">
+            {topbarContent}
+            <AppRouteModalClose />
+          </header>
         )}
 
         <ScrollArea className="min-h-0 flex-1" observeContent>
@@ -755,11 +777,17 @@ function UsageOverview({
         </p>
       ))}
       <section className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-5">
-          <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div
+            dir={nishDir}
+            className="flex flex-col gap-2 rounded-3xl border border-border/60 bg-muted/30 p-5"
+          >
+            <h2 className="text-sm font-medium text-muted-foreground">
+              {metric === "cost" ? usageText.estimate : usageText.total}
+            </h2>
             <p
               className={cn(
-                "text-4xl font-semibold text-foreground tabular-nums",
+                "text-3xl font-semibold tracking-tight text-foreground tabular-nums wrap-anywhere sm:text-4xl",
                 figureClass(loadingPartial),
               )}
             >
@@ -820,7 +848,7 @@ function UsageOverview({
             const providerLoading = loadingProviders.has(provider);
             const awaitingData = providerLoading && !providersWithData.has(provider);
             return (
-              <div key={provider} className="flex flex-col gap-1">
+              <div key={provider} dir={nishDir} className="flex flex-col gap-2 px-1">
                 <dl className="flex items-baseline justify-between gap-4">
                   <dt className="flex min-w-0 items-center gap-2 text-sm text-foreground">
                     <span
@@ -857,6 +885,17 @@ function UsageOverview({
                         : formatTokens(totals?.totalTokens ?? 0, locale)}
                   </dd>
                 </dl>
+                {!awaitingData && (
+                  <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: share * 100 + "%",
+                        backgroundColor: PROVIDER_PRESENTATION[provider].color,
+                      }}
+                    />
+                  </div>
+                )}
                 <p
                   className={cn(
                     "text-xs text-muted-foreground",
@@ -879,8 +918,8 @@ function UsageOverview({
           })}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-3">
-          <h2 className="text-sm font-medium text-foreground">
+        <div className="flex min-w-0 flex-col gap-4 rounded-3xl border border-border/60 p-3 sm:p-5">
+          <h2 dir={nishDir} className="text-sm font-semibold text-foreground">
             {shownHourly
               ? metric === "tokens"
                 ? gt`Hourly processed tokens`
@@ -907,68 +946,67 @@ function UsageOverview({
 
       <Disclosure label={nishCopy(locale).t.breakdown}>
         <section className="flex flex-col gap-2">
-        <h2 className="sr-only">
-          <T>Totals</T>
-        </h2>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 py-1 md:grid-cols-5">
-          <Metric
-            loading={loadingPartial}
-            label={gt`Processed tokens`}
-            value={formatTokens(merged.totalTokens, locale)}
-          />
-          <Metric
-            loading={loadingPartial}
-            label={gt`Cached input`}
-            value={formatTokens(merged.cachedInputTokens, locale)}
-          />
-          <Metric
-            loading={loadingPartial}
-            label={gt`Uncached input`}
-            value={formatTokens(merged.uncachedInputTokens, locale)}
-          />
-          <Metric
-            loading={loadingPartial}
-            label={gt({ context: "output tokens" })`Output`}
-            value={formatTokens(merged.outputTokens, locale)}
-          />
-          <Metric
-            loading={loadingPartial}
-            label={gt`Cache savings`}
-            value={formatUsd(merged.costQuality.cacheSavingsUsd, locale)}
-          />
-        </dl>
-      </section>
-
-      {merged.totalTokens > 0 ? (
-        <section
-          className={cn("grid gap-x-12 gap-y-8 lg:grid-cols-2", figureClass(loadingPartial))}
-        >
-          {metric === "tokens" ? (
-            <UsageShareBar
-              label={gt`Tokens by type`}
-              segments={tokenTypeSegments(merged)}
-              format={(value) => formatTokens(value, locale)}
+          <h2 className="sr-only">
+            <T>Totals</T>
+          </h2>
+          <dl dir={nishDir} className="grid grid-cols-2 gap-2 py-2 md:grid-cols-5">
+            <Metric
+              loading={loadingPartial}
+              label={gt`Processed tokens`}
+              value={formatTokens(merged.totalTokens, locale)}
             />
-          ) : (
-            <>
-              <UsageShareBar
-                label={gt`Cost by type`}
-                segments={costTypeSegments(merged.categoryCost)}
-                format={(value: number) => formatUsd(value, locale)}
-              />
-              {merged.speedCost.fast + merged.speedCost.ultrafast > 0 ? (
-                <UsageShareBar
-                  label={gt`Cost by speed`}
-                  segments={speedCostSegments(merged.speedCost)}
-                  format={(value: number) => formatUsd(value, locale)}
-                  aside={<SpeedPremium premiumUsd={merged.speedCost.premium} />}
-                />
-              ) : null}
-            </>
-          )}
+            <Metric
+              loading={loadingPartial}
+              label={gt`Cached input`}
+              value={formatTokens(merged.cachedInputTokens, locale)}
+            />
+            <Metric
+              loading={loadingPartial}
+              label={gt`Uncached input`}
+              value={formatTokens(merged.uncachedInputTokens, locale)}
+            />
+            <Metric
+              loading={loadingPartial}
+              label={gt({ context: "output tokens" })`Output`}
+              value={formatTokens(merged.outputTokens, locale)}
+            />
+            <Metric
+              loading={loadingPartial}
+              label={gt`Cache savings`}
+              value={formatUsd(merged.costQuality.cacheSavingsUsd, locale)}
+            />
+          </dl>
         </section>
-      ) : null}
 
+        {merged.totalTokens > 0 ? (
+          <section
+            className={cn("grid gap-x-12 gap-y-8 lg:grid-cols-2", figureClass(loadingPartial))}
+          >
+            {metric === "tokens" ? (
+              <UsageShareBar
+                label={gt`Tokens by type`}
+                segments={tokenTypeSegments(merged)}
+                format={(value) => formatTokens(value, locale)}
+              />
+            ) : (
+              <>
+                <UsageShareBar
+                  label={gt`Cost by type`}
+                  segments={costTypeSegments(merged.categoryCost)}
+                  format={(value: number) => formatUsd(value, locale)}
+                />
+                {merged.speedCost.fast + merged.speedCost.ultrafast > 0 ? (
+                  <UsageShareBar
+                    label={gt`Cost by speed`}
+                    segments={speedCostSegments(merged.speedCost)}
+                    format={(value: number) => formatUsd(value, locale)}
+                    aside={<SpeedPremium premiumUsd={merged.speedCost.premium} />}
+                  />
+                ) : null}
+              </>
+            )}
+          </section>
+        ) : null}
       </Disclosure>
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1205,7 +1243,7 @@ function Metric({
   readonly loading: boolean;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5">
+    <div className="flex min-w-0 flex-col gap-2 rounded-2xl bg-muted/40 p-3 wrap-anywhere">
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd
         className={cn("text-base font-medium text-foreground tabular-nums", figureClass(loading))}
@@ -1580,7 +1618,7 @@ function UsageSkeleton() {
 
 function MetricSkeletons({ labels }: { readonly labels: readonly string[] }) {
   return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-4 py-1 md:grid-cols-5">
+    <div dir={nishDir} className="grid grid-cols-2 gap-2 py-2 md:grid-cols-5">
       {labels.map((label) => (
         <div key={label} className="flex flex-col gap-0.5">
           <span className="text-xs text-muted-foreground">{label}</span>

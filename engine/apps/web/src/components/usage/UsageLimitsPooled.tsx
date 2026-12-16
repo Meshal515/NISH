@@ -1,4 +1,6 @@
-import { isArabic } from "../nish/text";
+import { usageText } from "./usageText";
+import { FullUsage } from "./FullUsage";
+import { nishDir } from "../nish/text";
 import { NishIcon } from "../nish/icons";
 import {
   CHATGPT_USAGE_URL,
@@ -758,9 +760,13 @@ function PoolSection({
   pool,
   now,
   links,
+  full,
+  showUsed,
 }: {
   readonly pool: LimitPool;
   readonly now: number;
+  readonly full: boolean;
+  readonly showUsed: boolean;
   readonly links: readonly ExternalUsageLink[];
 }) {
   const color = barColor(pool.driver);
@@ -768,9 +774,9 @@ function PoolSection({
   const windows = displayLimitWindows(pool);
   const m = useMessages();
   return (
-    <section className="flex flex-col gap-3">
+    <section dir={full ? nishDir : undefined} className="flex min-w-0 flex-col gap-3">
       <div className="flex items-center gap-1">
-        <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
           <ProviderInstanceIcon
             driverKind={pool.driver}
             displayName={label}
@@ -784,20 +790,34 @@ function PoolSection({
           <ExternalUsageInfo key={`${link.driver}:${link.url}`} link={link} />
         ))}
       </div>
-      {windows.map((window) => {
-        const details =
-          pool.driver === "cursor" ? cursorUsageWindowDetails(window.id, pool, m) : undefined;
-        return (
-          <PoolWindowCard
-            key={`${window.kind}:${window.id}`}
-            pool={window}
-            color={color}
-            now={now}
-            label={details?.label}
-            description={details?.description}
-          />
-        );
-      })}
+      <div className={full ? "grid gap-3 md:grid-cols-2" : "grid gap-3"}>
+        {windows.map((window) => {
+          const details =
+            pool.driver === "cursor" ? cursorUsageWindowDetails(window.id, pool, m) : undefined;
+          if (full)
+            return (
+              <FullUsage
+                key={window.kind + ":" + window.id}
+                window={window}
+                label={details?.label ?? window.label}
+                description={details?.description}
+                color={color}
+                now={now}
+                showUsed={showUsed}
+              />
+            );
+          return (
+            <PoolWindowCard
+              key={`${window.kind}:${window.id}`}
+              pool={window}
+              color={color}
+              now={now}
+              label={details?.label}
+              description={details?.description}
+            />
+          );
+        })}
+      </div>
     </section>
   );
 }
@@ -814,6 +834,7 @@ export function UsageLimitsPooled({
   const m = useMessages();
   const [segmentPopover] = useState(() => PopoverCreateHandle<SegmentPayload>());
   const segmentPopoverActions = useRef<PopoverPrimitive.Root.Actions | null>(null);
+  const [full, setFull] = useState(true);
   const pools = collectLimitPools(collectLimitAccounts(presentations), now);
   const quotaSources = collectHttpQuotaSources(presentations);
   const notices = collectLimitNotices(presentations, m);
@@ -823,23 +844,45 @@ export function UsageLimitsPooled({
   );
   return (
     <div className="flex flex-col gap-8">
+      {pools.length > 0 && (
+        <div dir={nishDir} className="space-y-3">
+          <div className="grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1 sm:max-w-sm">
+            {[true, false].map((summary) => (
+              <button
+                type="button"
+                key={String(summary)}
+                aria-pressed={summary === full}
+                onClick={() => setFull(summary)}
+                className="min-h-10 rounded-xl px-2 text-sm font-medium text-muted-foreground transition-colors aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+              >
+                {summary ? usageText.full : usageText.details}
+              </button>
+            ))}
+          </div>
+          {full && (
+            <p className="text-xs leading-relaxed text-muted-foreground">{usageText.explanation}</p>
+          )}
+        </div>
+      )}
       {pools.length === 0 &&
       notices.length === 0 &&
       externalLinks.length === 0 &&
       quotaSources.length === 0 ? (
-        <section role="status" className="mx-auto flex max-w-sm flex-col items-center px-3 py-12 text-center">
+        <section
+          role="status"
+          className="mx-auto flex max-w-sm flex-col items-center px-3 py-12 text-center"
+        >
           <NishIcon name="usage" className="mb-4 size-9 text-muted-foreground" />
-          <h2 className="text-base font-medium">{isArabic ? "حدود الاشتراك غير متاحة" : "No limits reported"}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {isArabic ? "لم يرسل المزوّدون المحدّدون بيانات الحصص. اختر مزوّدًا آخر أو حدّث البيانات لاحقًا."
-              : "The selected providers haven’t reported subscription limits. Choose another provider or refresh later."}
-          </p>
+          <h2 className="text-base font-medium">{usageText.unavailable}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{usageText.empty}</p>
         </section>
       ) : null}
       <SegmentPopoverContext value={segmentPopover}>
         {pools.map((pool) => (
           <Fragment key={pool.driver}>
             <PoolSection
+              full={full}
+              showUsed={showUsed}
               pool={pool}
               now={now}
               links={externalLinks.filter((link) => link.driver === pool.driver)}
