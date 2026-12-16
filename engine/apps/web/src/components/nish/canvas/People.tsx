@@ -169,6 +169,13 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
     </div>
   );
 }
+export function agentStatus(agent: AgentRecord, unverified: boolean) {
+  return unverified
+    ? tr("التحقق مطلوب", "Unverified")
+    : agent.state === "Created"
+      ? tr("خامل", "Idle")
+      : agent.state;
+}
 export function AgentBody({
   agent,
   record,
@@ -189,11 +196,7 @@ export function AgentBody({
   const task = record.tasks.find(
     (t) => t.assigneeId === agent.agentId && t.state !== "Completed" && t.state !== "Cancelled",
   );
-  const state = record.unverifiedAgentIds.includes(agent.agentId)
-    ? tr("التحقق مطلوب", "Unverified")
-    : agent.state === "Created"
-      ? tr("خامل", "Idle")
-      : agent.state;
+  const state = agentStatus(agent, record.unverifiedAgentIds.includes(agent.agentId));
   const color =
     agent.driver === "claudeAgent" || agent.driver === "claude"
       ? "#db805c"

@@ -134,6 +134,7 @@ function Connected({
             p.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
         )
       : [];
+  const searching = Boolean(search.trim() || filter);
   const add = tr("مشروع جديد", "New canvas");
   return (
     <NishPage>
@@ -200,24 +201,38 @@ function Connected({
             <Layers size={40} strokeWidth={1.3} />
           </div>
           <h2 className="mt-2 text-lg font-medium">
-            {search || filter
+            {searching
               ? tr("لا توجد نتائج", "No matches")
               : tr("مساحة لأفكارك وفريقك", "A space for your ideas and team")}
           </h2>
           <button
             type="button"
             disabled={busy}
-            onClick={() => void create()}
+            onClick={() => {
+              if (searching) {
+                setSearch("");
+                setFilter("");
+              } else void create();
+            }}
             className="mt-1 flex min-h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background"
           >
-            <Plus size={16} />
-            {add}
+            {searching ? (
+              tr("مسح الفلاتر", "Clear filters")
+            ) : (
+              <>
+                <Plus size={16} />
+                {add}
+              </>
+            )}
           </button>
         </section>
       )}
-      <div className="mt-4 divide-y divide-border/60">
+      <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {projects.map((p) => (
-          <div key={p.projectId} className="flex items-center gap-2 py-2">
+          <div
+            key={p.projectId}
+            className="flex min-w-0 items-center gap-2 rounded-2xl border border-border/70 bg-muted/20 p-2 transition-colors hover:bg-muted/50 focus-within:border-foreground/40"
+          >
             <button
               type="button"
               onClick={() => go(p.projectId)}
@@ -241,7 +256,7 @@ function Connected({
                 type="button"
                 disabled={busy}
                 aria-pressed={p.pinned}
-                aria-label={tr("تثبيت", "Pin")}
+                aria-label={p.pinned ? tr("إلغاء التثبيت", "Unpin") : tr("تثبيت", "Pin")}
                 onClick={() => void edit({ ...p, pinned: !p.pinned })}
               >
                 <Pin fill={p.pinned ? "currentColor" : "none"} />

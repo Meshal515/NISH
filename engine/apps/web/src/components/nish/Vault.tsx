@@ -50,6 +50,9 @@ export function Vault(props: Params) {
     </NishPage>
   );
 }
+function focusName(input: HTMLInputElement | null) {
+  input?.focus();
+}
 function Connected({
   asset,
   page,
@@ -99,6 +102,8 @@ function Connected({
   }, [page, deviceId, asset]);
   function go(search: Params = {}) {
     show(false);
+    start(undefined);
+    rename("");
     void navigate({ to: "/nish/vault", search });
   }
   async function browse() {
@@ -190,7 +195,10 @@ function Connected({
           }}
         >
           <input
-            className="min-w-0 flex-1 outline-none"
+            key={kind}
+            ref={focusName}
+            maxLength={120}
+            className="min-h-11 min-w-0 flex-1 outline-none"
             aria-label={kind === "vault" ? newVault : folderLabel}
             placeholder={kind === "vault" ? newVault : folderLabel}
             value={name}
@@ -330,7 +338,15 @@ function Connected({
             ) : (
               <>
                 <div className="mb-4 flex items-center justify-between">
-                  <h2 className="truncate text-2xl font-semibold">{title}</h2>
+                  {parent && (
+                    <Tool
+                      name={tr("المجلد الأعلى", "Parent folder")}
+                      click={() => go(parent.parentPageId ? { folder: parent.parentPageId } : {})}
+                    >
+                      <ArrowLeft className="rtl:rotate-180" />
+                    </Tool>
+                  )}
+                  <h2 className="min-w-0 flex-1 truncate text-2xl font-semibold">{title}</h2>
                   <Tool
                     name={folderLabel}
                     click={() => {
@@ -343,7 +359,18 @@ function Connected({
                 </div>
                 {visible.some((p) => p.parentPageId === (selected ?? null)) ? (
                   <PageTree
-                    items={visible.filter((p) => p.parentPageId === (selected ?? null))}
+                    items={
+                      selected
+                        ? visible.filter((item) => {
+                            let id = item.parentPageId;
+                            while (id) {
+                              if (id === selected) return true;
+                              id = byId.get(id)?.parentPageId ?? null;
+                            }
+                            return false;
+                          })
+                        : visible
+                    }
                     current=""
                     pick={pick}
                     file={(p, id) => void openFile(p, id)}
@@ -369,6 +396,7 @@ function Connected({
           close={() => {
             show(false);
             start(undefined);
+            rename("");
           }}
         >
           {tree}

@@ -105,7 +105,7 @@ function ThreadRow({ thread, onOpen }: { thread: EnvironmentThreadShell; onOpen:
 /** The phone's side panel, as drawn in Figma (01 Sidebar, 02 More). */
 export function NishDrawer() {
   const navigate = useNavigate();
-  const { setOpenMobile } = useSidebar();
+  const { setOpenMobile, isMobile, toggleSidebar } = useSidebar();
   const threads = useNishThreads();
   const projects = useNishProjects();
   const openThread = useOpenThread();
@@ -185,7 +185,7 @@ export function NishDrawer() {
         <button
           type="button"
           aria-label={t.close}
-          onClick={close}
+          onClick={isMobile ? close : toggleSidebar}
           className={cn("-me-2 grid size-10 place-items-center rounded-full text-muted-foreground", press)}
         >
           <NishIcon name="close" className="size-[22px]" />

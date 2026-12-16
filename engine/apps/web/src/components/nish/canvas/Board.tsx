@@ -1,4 +1,5 @@
 /* oxlint-disable shadcn/no-unknown-classes -- Scoped workspace styles live in canvas.css. */
+import { SharedTooltipTrigger } from "../../ui/shared-tooltip";
 import {
   useEffect,
   useEffectEvent,
@@ -44,7 +45,7 @@ import { hasExecutionCycle } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { Sheet } from "./Pages";
 import { Links, EdgePanel, relations, type Wire } from "./Links";
-import { AgentBody, AgentPicker, VaultBody, VaultPicker } from "./People";
+import { agentStatus, AgentBody, AgentPicker, VaultBody, VaultPicker } from "./People";
 import { AssetCard, stageFile } from "./Assets";
 import { Repositories } from "./Repositories";
 import { SidebarInset } from "../../ui/sidebar";
@@ -88,16 +89,21 @@ export function Tool({
   active?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      aria-label={name}
-      disabled={disabled}
-      data-active={active}
-      onClick={click}
-      className="nc-action"
-    >
-      {children}
-    </button>
+    <SharedTooltipTrigger
+      label={name}
+      render={
+        <button
+          type="button"
+          aria-label={name}
+          disabled={disabled}
+          data-active={active}
+          onClick={click}
+          className="nc-action"
+        >
+          {children}
+        </button>
+      }
+    />
   );
 }
 const note = tr("ملاحظة", "Note"),
@@ -840,8 +846,14 @@ export function Board({
                       {record.agents.find((a) => a.agentId === n.refId)?.name ??
                         record.tasks.find((t) => t.taskId === n.refId)?.title}
                     </span>
-                    <small className="ms-auto">
-                      {record.tasks.find((t) => t.taskId === n.refId)?.state}
+                    <small className="ms-auto shrink-0 text-muted-foreground">
+                      {n.type === "agent"
+                        ? record.agents
+                            .filter((a) => a.agentId === n.refId)
+                            .map((a) =>
+                              agentStatus(a, record.unverifiedAgentIds.includes(a.agentId)),
+                            )
+                        : record.tasks.find((t) => t.taskId === n.refId)?.state}
                     </small>
                   </button>
                 ))}

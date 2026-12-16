@@ -184,14 +184,26 @@ export function PageTree({
 }) {
   const [query, setQuery] = useState("");
   const [collapsed, setCollapsed] = useState<string[]>([]);
-  const filtered = items.filter(
+  const term = query.trim().toLowerCase();
+  const byId = new Map(items.map((p) => [p.projectId, p]));
+  const matches = items.filter(
     (p) =>
       p.state !== "Archived" &&
       [p.title, ...(p.attachments?.map((f) => f.name) ?? [])].some((t) =>
-        t.toLowerCase().includes(query.trim().toLowerCase()),
+        t.toLowerCase().includes(term),
       ),
   );
-  const ids = new Set(filtered.map((p) => p.projectId));
+  const ids = new Set(matches.map((p) => p.projectId));
+  for (const item of matches) {
+    let parent = item.parentPageId;
+    while (parent && !ids.has(parent)) {
+      const folder = byId.get(parent);
+      if (!folder || folder.state === "Archived") break;
+      ids.add(parent);
+      parent = folder.parentPageId;
+    }
+  }
+  const filtered = items.filter((p) => ids.has(p.projectId));
   const groups = new Map<string | null, CanvasSummary[]>();
   for (const p of filtered) {
     const key = p.parentPageId && ids.has(p.parentPageId) ? p.parentPageId : null;
@@ -203,11 +215,11 @@ export function PageTree({
     return (groups.get(parent) ?? []).map((p) => {
       const id = p.projectId;
       const children = groups.has(id) || (file && !!p.attachments?.length);
-      const folded = collapsed.includes(id) && !query;
+      const folded = collapsed.includes(id) && !term;
       return (
-        <div key={id} className={depth ? "ms-4 border-s border-border ps-1" : ""}>
+        <div key={id} className={depth && depth < 5 ? "ms-4 border-s border-border ps-1" : ""}>
           <div
-            className="flex min-h-11 items-center rounded-xl px-1 aria-[current=page]:bg-muted"
+            className="flex min-h-11 items-center rounded-xl px-1 hover:bg-muted/50 aria-[current=page]:bg-muted"
             aria-current={current === id ? "page" : undefined}
           >
             {children ? (
@@ -240,17 +252,24 @@ export function PageTree({
           </div>
           {file &&
             !folded &&
-            p.attachments?.map((f) => (
-              <button
-                key={f.refId}
-                className="flex min-h-10 w-full items-center gap-2 ps-14 text-sm text-muted-foreground"
-                type="button"
-                onClick={() => file(p, f.refId)}
-              >
-                <Paperclip size={14} />
-                <bdi className="truncate">{f.name}</bdi>
-              </button>
-            ))}
+            p.attachments
+              ?.filter(
+                (f) =>
+                  !term ||
+                  p.title.toLowerCase().includes(term) ||
+                  f.name.toLowerCase().includes(term),
+              )
+              .map((f) => (
+                <button
+                  key={f.refId}
+                  className="flex min-h-10 w-full items-center gap-2 ps-14 text-sm text-muted-foreground"
+                  type="button"
+                  onClick={() => file(p, f.refId)}
+                >
+                  <Paperclip size={14} />
+                  <bdi className="truncate">{f.name}</bdi>
+                </button>
+              ))}
           {children && !folded && tree(id, depth + 1)}
         </div>
       );
@@ -258,7 +277,7 @@ export function PageTree({
   }
   return (
     <>
-      <label className="mb-3 flex h-11 items-center gap-2 rounded-xl bg-muted/60 px-3">
+      <label className="mb-3 flex h-11 items-center gap-2 rounded-xl bg-muted/60 px-3 focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring">
         <Search size={16} />
         <input
           type="search"
