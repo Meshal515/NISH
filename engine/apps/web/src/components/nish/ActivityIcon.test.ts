@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  activityFileActionVerb,
   extractActivityFilePath,
+  extractFileChangeSummary,
   fileBadgeSpecForPath,
   formatCompactActivityPath,
   hasActivityDrawing,
@@ -49,8 +51,98 @@ describe("ActivityIcon helpers", () => {
   });
 
   it("covers all core chat activity icons with NISH custom drawings", () => {
-    for (const icon of ["eye", "square-pen", "terminal", "search", "globe", "brain", "bot", "circle-alert"] as const) {
+    for (const icon of [
+      "eye",
+      "square-pen",
+      "terminal",
+      "search",
+      "globe",
+      "brain",
+      "bot",
+      "circle-alert",
+      "browser",
+      "computer",
+      "device",
+      "check",
+      "x",
+      "zap",
+      "t3-code",
+    ] as const) {
       expect(hasActivityDrawing(icon)).toBe(true);
     }
+  });
+
+  it("detects created and deleted files from unified diffStr headers", () => {
+    expect(
+      extractFileChangeSummary(
+        {
+          projectedItem: {
+            item: {
+              type: "file_change",
+              diffStr: "--- /dev/null\n+++ /tmp/new.ts\n@@ -0,0 +1,2 @@\n+export const a = 1;\n+export const b = 2;\n",
+            },
+          },
+        },
+        "square-pen",
+      ),
+    ).toEqual({ action: "create", additions: 2, deletions: 0 });
+
+    expect(
+      extractFileChangeSummary(
+        {
+          projectedItem: {
+            item: {
+              type: "file_change",
+              diffStr: "--- /tmp/old.ts\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-old1\n-old2\n",
+            },
+          },
+        },
+        "square-pen",
+      ),
+    ).toEqual({ action: "delete", additions: 0, deletions: 2 });
+  });
+
+  it("distinguishes created, edited, deleted, and read files with accurate line diff counts", () => {
+    expect(
+      extractFileChangeSummary(
+        {
+          projectedItem: {
+            item: { type: "file_change", additions: 14, deletions: 3, changes: [{ kind: "update" }] },
+          },
+        },
+        "square-pen",
+      ),
+    ).toEqual({ action: "edit", additions: 14, deletions: 3 });
+
+    expect(
+      extractFileChangeSummary(
+        {
+          structuredPayload: {
+            type: "dynamic_tool",
+            toolName: "write_file",
+            input: { Path: "/tmp/a.ts", Content: "line1\nline2\nline3\n" },
+          },
+        },
+        "square-pen",
+      ),
+    ).toEqual({ action: "create", additions: 3, deletions: 0 });
+
+    expect(
+      extractFileChangeSummary(
+        {
+          structuredPayload: {
+            type: "dynamic_tool",
+            toolName: "edit_file",
+            input: { Target: "a\nb", Replacement: "a\nb\nc\nd" },
+          },
+        },
+        "square-pen",
+      ),
+    ).toEqual({ action: "edit", additions: 2, deletions: 0 });
+
+    expect(activityFileActionVerb("create", false, true)).toBe("أنشأ");
+    expect(activityFileActionVerb("edit", false, true)).toBe("عدّل");
+    expect(activityFileActionVerb("delete", false, true)).toBe("حذف");
+    expect(activityFileActionVerb("read", true, true)).toBe("يقرأ");
   });
 });

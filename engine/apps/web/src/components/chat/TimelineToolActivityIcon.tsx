@@ -108,9 +108,10 @@ export function ToolActivityIconView(props: {
         fallbackName={props.fallbackName}
         className={props.className}
         muted={props.muted}
+        moving={props.moving}
       />
     ) : (
-      <WorkEntryIcon name={props.fallbackName} className={fallbackClassName} />
+      <WorkEntryIcon name={props.fallbackName} className={fallbackClassName} moving={props.moving ?? false} />
     );
   }
   if (props.icon._tag === "themed-logo") {
@@ -127,6 +128,7 @@ export function ToolActivityIconView(props: {
         fallbackName={props.fallbackName}
         className={props.className}
         muted={props.muted}
+        moving={props.moving}
       />
     );
   }
@@ -136,6 +138,7 @@ export function ToolActivityIconView(props: {
       fallbackName={props.fallbackName}
       className={cn(props.className, "size-5")}
       muted={props.muted}
+      moving={props.moving}
     />
   );
 }
@@ -145,6 +148,7 @@ function NativeAppToolActivityIcon(props: {
   fallbackName: WorkEntryIconName;
   className: string;
   muted: boolean;
+  moving?: boolean | undefined;
 }) {
   const { activeThreadEnvironmentId } = use(TimelineRowCtx);
   const asset = useAssetUrlState(activeThreadEnvironmentId, {
@@ -155,7 +159,8 @@ function NativeAppToolActivityIcon(props: {
     return (
       <WorkEntryIcon
         name={props.fallbackName}
-        className={cn(props.className, props.muted && "opacity-70 light:brightness-60")}
+        className={cn(props.className, props.muted && !hasActivityDrawing(props.fallbackName) && "opacity-70 light:brightness-60")}
+        moving={props.moving ?? false}
       />
     );
   }
@@ -172,6 +177,7 @@ function NativeAppToolActivityIcon(props: {
       fallbackName={props.fallbackName}
       className={props.className}
       muted={props.muted}
+      moving={props.moving}
     />
   );
 }
@@ -184,6 +190,7 @@ function ToolActivityImageIcon(props: {
   fallbackName: WorkEntryIconName;
   className: string;
   muted: boolean;
+  moving?: boolean | undefined;
 }) {
   const [displayedSrc, setDisplayedSrc] = useState<string | null>(
     () => loadedToolActivityIconSrcs.get(props.cacheKey) ?? null,
@@ -200,7 +207,8 @@ function ToolActivityImageIcon(props: {
       {displayedSrc === null ? (
         <WorkEntryIcon
           name={props.fallbackName}
-          className={cn(props.className, props.muted && "opacity-70 light:brightness-60")}
+          className={cn(props.className, props.muted && !hasActivityDrawing(props.fallbackName) && "opacity-70 light:brightness-60")}
+          moving={props.moving ?? false}
         />
       ) : null}
       {displayedSrc ? (

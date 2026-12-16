@@ -29,7 +29,7 @@ export function RefreshIcon({
       ref={refreshing ? observeVisibleAnimation : undefined}
       className={cn(
         refreshIconVariants({ size }),
-        refreshing && "motion-safe:visible-animate-spin",
+        refreshing && "visible-animate-spin",
         className,
       )}
       {...props}

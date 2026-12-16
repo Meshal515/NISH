@@ -49,6 +49,41 @@ function clock(seconds: number) {
 const joinWords = (base: string, words: string) =>
   !words ? base : base && !/\s$/.test(base) ? `${base} ${words}` : `${base}${words}`;
 
+const normalizeDraftCompare = (value: string) => value.replace(/\s+/g, " ").trim();
+
+export interface DictationDraftState {
+  base: string;
+  shown: string;
+  skip: string;
+  written: string;
+  lastSpoken: string;
+}
+
+/**
+ * Reconciles incremental speech recognition output into the composer draft without duplicating words
+ * when Tiptap normalizes whitespace, while still preserving manual user edits mid-dictation.
+ */
+export function applyDictationPartial(
+  s: DictationDraftState,
+  said: string,
+  currentDraft: string,
+): string {
+  const spoken = said.trim();
+  if (!spoken) return currentDraft;
+  const expected = s.written || joinWords(s.base, s.shown);
+  if (normalizeDraftCompare(currentDraft) !== normalizeDraftCompare(expected)) {
+    s.base = currentDraft;
+    s.skip = s.lastSpoken || `${s.skip} ${s.shown}`.trim();
+    s.shown = "";
+  }
+  s.lastSpoken = spoken;
+  const fresh = s.skip && spoken.startsWith(s.skip) ? spoken.slice(s.skip.length).trim() : spoken;
+  s.shown = fresh;
+  const next = joinWords(s.base, fresh);
+  s.written = next;
+  return next;
+}
+
 type Phase = "listening" | "finishing" | "polishing";
 /** A stable child of the editor surface. The editor itself is the only transcript. */
 export function NishMicButton(props: {
@@ -71,19 +106,16 @@ export function NishMicButton(props: {
   const draft = useRef(props);
   draft.current = props;
   // the draft before this recording, the words of it shown, and words already in the draft after typing meanwhile
-  const session = useRef({ base: "", shown: "", skip: "" });
+  const session = useRef<DictationDraftState>({
+    base: "",
+    shown: "",
+    skip: "",
+    written: "",
+    lastSpoken: "",
+  });
   const show = (said: string) => {
-    const spoken = said.trim();
-    const s = session.current;
-    const current = draft.current.readDraft();
-    if (current !== joinWords(s.base, s.shown)) {
-      s.base = current;
-      s.skip = `${s.skip} ${s.shown}`.trim();
-      s.shown = "";
-    }
-    const fresh = spoken.startsWith(s.skip) ? spoken.slice(s.skip.length).trim() : spoken;
-    s.shown = fresh;
-    draft.current.writeDraft(joinWords(s.base, fresh));
+    const next = applyDictationPartial(session.current, said, draft.current.readDraft());
+    draft.current.writeDraft(next);
   };
   const changePhase = (next: Phase | null) => {
     live.current = next;
@@ -211,7 +243,8 @@ export function NishMicButton(props: {
   const start = () => {
     const native = bridge();
     if (!native || live.current) return;
-    session.current = { base: draft.current.readDraft(), shown: "", skip: "" };
+    const initial = draft.current.readDraft();
+    session.current = { base: initial, shown: "", skip: "", written: initial, lastSpoken: "" };
     recording.current = `${Date.now()}-${++nextRecording}`;
     started.current = performance.now();
     levels.current.fill(0);
@@ -237,7 +270,11 @@ export function NishMicButton(props: {
     }
     bridge()?.micCancel();
     const s = session.current;
-    if (!keep && draft.current.readDraft() === joinWords(s.base, s.shown))
+    if (
+      !keep &&
+      normalizeDraftCompare(draft.current.readDraft()) ===
+        normalizeDraftCompare(s.written || joinWords(s.base, s.shown))
+    )
       draft.current.writeDraft(s.base);
   }
 

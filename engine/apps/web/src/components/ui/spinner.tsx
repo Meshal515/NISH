@@ -5,7 +5,8 @@ import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { cn } from "~/lib/utils";
 
 // No default size: inside a Button the parent's svg rule sizes the glyph.
-const spinnerVariants = cva("motion-safe:visible-animate-spin", {
+// Loading spinners are primary state feedback and must not freeze solid under battery-saver reduced motion.
+const spinnerVariants = cva("visible-animate-spin", {
   variants: {
     size: {
       xs: "size-3",

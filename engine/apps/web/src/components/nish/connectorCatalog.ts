@@ -4,7 +4,7 @@
  * `initialize` (2026-12-14). `oauth`: it advertises OAuth sign-in, so one tap and an approval in the
  * browser connect it. `open`: it needs no sign-in. `token`: it only takes a pasted access token.
  */
-export type ConnectorAuth = "oauth" | "open" | "token";
+export type ConnectorAuth = "oauth" | "open" | "token" | "github";
 
 export type ConnectorCategory =
   | "build"
@@ -53,7 +53,7 @@ const c = (
 
 export const CONNECTORS: ReadonlyArray<Connector> = [
   // Build & ship
-  c("github", "GitHub", "github.com", "https://api.githubcopilot.com/mcp/", "build", "Repos, issues and pull requests", "المستودعات والمشاكل وطلبات الدمج", "token"),
+  c("github", "GitHub", "github.com", "https://api.githubcopilot.com/mcp/", "build", "Repos, issues and pull requests", "المستودعات والمشاكل وطلبات الدمج", "github"),
   c("gitlab", "GitLab", "gitlab.com", "https://gitlab.com/api/v4/mcp", "build", "Projects, merge requests and pipelines", "المشاريع وطلبات الدمج وخطوط التشغيل"),
   c("vercel", "Vercel", "vercel.com", "https://mcp.vercel.com", "build", "Deployments, logs and projects", "النشر والسجلات والمشاريع"),
   c("netlify", "Netlify", "www.netlify.com", "https://netlify-mcp.netlify.app/mcp", "build", "Sites, deploys and forms", "المواقع والنشر والنماذج"),

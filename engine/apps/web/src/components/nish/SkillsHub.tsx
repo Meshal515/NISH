@@ -3,7 +3,18 @@ import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId, ServerSettings, ServerSkillScope } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 import { useMessages } from "gt-react";
-import { CheckIcon, CopyIcon, PlusIcon, SearchIcon, Trash2Icon, XIcon } from "lucide-react";
+import {
+  CheckIcon,
+  Code2Icon,
+  CopyIcon,
+  FileTextIcon,
+  PencilIcon,
+  PlusIcon,
+  PowerIcon,
+  SearchIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
 import { type ReactNode, useDeferredValue, useEffect, useRef, useState } from "react";
 
 import { formatEnvironmentQueryError } from "../../state/query";
@@ -12,7 +23,9 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import {
+  formatSkillDisplayPath,
   mergeProviderSkills,
+  parseSkillDocument,
   parseSkillFrontmatterPreview,
   SKILL_TEMPLATES,
   slugifySkillName,
@@ -53,22 +66,26 @@ const L = isArabic
         source: "المصدر",
         agents: "الوكلاء",
         path: "المسار",
-        enable: "تفعيل",
-        disable: "إيقاف",
-        instructions: "تعليمات SKILL.md",
+        enable: "تفعيل المهارة",
+        disable: "إيقاف مؤقت",
+        instructions: "دليل المهارة",
+        previewTab: "عرض",
+        sourceTab: "المصدر",
         edit: "تعديل",
         save: "حفظ التعديلات",
         cancel: "إلغاء",
         delete: "حذف المهارة",
         deleteAsk: "أتحذف هذه المهارة نهائيًا؟",
         deleteConfirm: "نعم، احذفها",
-        readonlyNote: "مهارة نظام أو مشروع؛ يمكنك إيقافها دون حذف ملفها.",
-        loadingFile: "جارٍ قراءة الملف…",
+        readonlyNote: "مهارة مدمجة أو تابعة للمشروع؛ يمكنك إيقافها مؤقتًا دون حذف ملفها.",
+        loadingFile: "جارٍ قراءة التعليمات…",
         saved: "تم حفظ المهارة",
         deleted: (name: string) => `حُذفت ${name}`,
         toggledOn: (name: string) => `فُعّلت ${name}`,
         toggledOff: (name: string) => `أُوقفت ${name}`,
         copy: "نسخ المسار",
+        copyCmd: "نسخ الأمر",
+        noBody: "لا توجد تعليمات إضافية بعد الوصف.",
       },
       addSheet: {
         title: "مهارة جديدة",
@@ -122,22 +139,26 @@ const L = isArabic
         source: "Source",
         agents: "Agents",
         path: "Path",
-        enable: "Enable",
-        disable: "Turn off",
-        instructions: "SKILL.md instructions",
+        enable: "Enable skill",
+        disable: "Pause",
+        instructions: "Skill guide",
+        previewTab: "Overview",
+        sourceTab: "Source",
         edit: "Edit",
         save: "Save changes",
         cancel: "Cancel",
         delete: "Delete skill",
         deleteAsk: "Delete this skill permanently?",
         deleteConfirm: "Yes, delete",
-        readonlyNote: "Built-in or project skill; turn it off instead of removing its file.",
-        loadingFile: "Reading file…",
+        readonlyNote: "Built-in or project skill; pause it instead of removing its file.",
+        loadingFile: "Reading instructions…",
         saved: "Skill saved",
         deleted: (name: string) => `Deleted ${name}`,
         toggledOn: (name: string) => `Enabled ${name}`,
-        toggledOff: (name: string) => `Turned off ${name}`,
+        toggledOff: (name: string) => `Paused ${name}`,
         copy: "Copy path",
+        copyCmd: "Copy command",
+        noBody: "No additional instructions beyond the summary.",
       },
       addSheet: {
         title: "New skill",
@@ -487,13 +508,13 @@ export function NishSkillsHub(props: {
           {deferredSearch ? L.emptySearch : L.emptyFilter}
         </p>
       ) : (
-        <ul className="flex flex-col px-4 pt-1 pb-6">
+        <ul className="flex flex-col gap-2 px-4 pt-1 pb-6">
           {filtered.map((skill) => {
             const toggling = busyKey === `toggle:${skill.name}`;
             return (
               <li
                 key={skill.name}
-                className={`flex min-h-[68px] items-center gap-3 border-b border-foreground/[0.05] py-2.5 last:border-b-0 ${
+                className={`flex min-h-[72px] items-center gap-3 rounded-[20px] border border-foreground/[0.06] bg-[var(--nish-surface)] px-3.5 py-2.5 transition-[opacity,background-color] duration-150 ${
                   skill.enabled ? "" : "opacity-65"
                 }`}
               >
@@ -505,18 +526,18 @@ export function NishSkillsHub(props: {
                   <SkillCategoryMark category={skill.category} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
-                      <span className="truncate text-[15px] font-medium text-foreground">
+                      <span className="truncate text-[15px] font-semibold text-foreground">
                         <bdi>{skill.displayName}</bdi>
                       </span>
-                      <span className="shrink-0 rounded-md bg-foreground/[0.06] px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                      <span className="shrink-0 rounded-full bg-foreground/[0.07] px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                         {L.scopes[skill.scope]}
                       </span>
                     </span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                    <span className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
                       <span
                         aria-hidden
                         className={`size-1.5 shrink-0 rounded-full ${
-                          skill.enabled ? "bg-[#7CCFA1]" : "bg-muted-foreground/45"
+                          skill.enabled ? "bg-[#22C55E] dark:bg-[#7CCFA1]" : "bg-muted-foreground/45"
                         }`}
                       />
                       <span dir="auto" className="min-w-0 truncate text-start">
@@ -594,6 +615,8 @@ function SkillDetailSheet(props: {
   const [askingDelete, setAskingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedCmd, setCopiedCmd] = useState(false);
+  const [docView, setDocView] = useState<"preview" | "source">("preview");
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- loads SKILL.md on sheet open
   useEffect(() => {
@@ -661,60 +684,142 @@ function SkillDetailSheet(props: {
     props.onClose();
   };
 
+  const parsedDoc = content !== null ? parseSkillDocument(content) : null;
+  const fullDescription = parsedDoc?.description || skill.summary;
+  const displayPath = formatSkillDisplayPath(skill.path);
+
   return (
     <SkillSheet label={skill.displayName} onClose={props.onClose}>
       <div className="flex flex-col items-center pt-1 text-center">
-        <SkillCategoryMark category={skill.category} size="lg" />
-        <h2 className="mt-3 text-[21px] font-semibold text-foreground">
+        <div className="relative">
+          <SkillCategoryMark category={skill.category} size="lg" />
+          <span
+            aria-hidden
+            className={`absolute -bottom-1 -end-1 size-4 rounded-full border-2 border-popover ${
+              skill.enabled ? "bg-[#22C55E] dark:bg-[#7CCFA1]" : "bg-muted-foreground/50"
+            }`}
+          />
+        </div>
+        <h2 className="mt-3.5 text-[21px] leading-tight font-semibold tracking-tight text-foreground">
           <bdi>{skill.displayName}</bdi>
         </h2>
-        <p dir="ltr" className="mt-0.5 font-mono text-[12px] text-muted-foreground">
-          ${skill.name}
-        </p>
-        {skill.summary ? (
-          <p className="mt-2 max-w-sm text-[13px] leading-5 text-muted-foreground">{skill.summary}</p>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+          <button
+            type="button"
+            aria-label={L.detail.copyCmd}
+            onClick={() => {
+              void navigator.clipboard?.writeText(`$${skill.name}`).then(() => {
+                setCopiedCmd(true);
+                window.setTimeout(() => setCopiedCmd(false), 1600);
+              });
+            }}
+            className="inline-flex h-7 items-center gap-1 rounded-full bg-foreground/[0.06] px-2.5 font-mono text-[12px] text-foreground/85 transition-colors active:bg-foreground/12"
+          >
+            <span dir="ltr">${skill.name}</span>
+            {copiedCmd ? (
+              <CheckIcon className="size-3 text-[#22C55E] dark:text-[#7CCFA1]" />
+            ) : (
+              <CopyIcon className="size-3 opacity-55" />
+            )}
+          </button>
+          <span
+            className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium ${
+              skill.enabled
+                ? "bg-[#22C55E]/12 text-[#15803D] dark:bg-[#7CCFA1]/15 dark:text-[#7CCFA1]"
+                : "bg-foreground/[0.06] text-muted-foreground"
+            }`}
+          >
+            <span className={`size-1.5 rounded-full ${skill.enabled ? "bg-current" : "bg-muted-foreground/50"}`} />
+            {skill.enabled ? L.state.on : L.state.off}
+          </span>
+        </div>
+        {fullDescription ? (
+          <p dir="auto" className="mt-3 max-w-sm text-[13.5px] leading-relaxed text-muted-foreground">
+            {fullDescription}
+          </p>
         ) : null}
       </div>
 
-      <div className="mt-4 flex gap-2">
+      <div className="mt-5 flex items-center gap-2">
         <button
           type="button"
           disabled={!props.canWrite || props.toggling}
           onClick={props.onToggle}
-          className={`grid h-12 flex-1 place-items-center rounded-2xl text-[15px] font-medium outline-none transition-[scale,opacity] duration-150 active:scale-[0.98] disabled:opacity-45 ${
+          className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl text-[14.5px] font-semibold outline-none transition-[scale,opacity,background-color] duration-150 active:scale-[0.98] disabled:opacity-45 ${
             skill.enabled
-              ? "bg-foreground/[0.08] text-foreground ring-1 ring-inset ring-foreground/[0.08]"
-              : "nish-store-connect"
+              ? "border border-foreground/12 bg-[var(--nish-surface)] text-foreground"
+              : "nish-store-connect shadow-xs"
           }`}
         >
-          {props.toggling ? <Spinner className="size-4" /> : skill.enabled ? L.detail.disable : L.detail.enable}
+          {props.toggling ? (
+            <Spinner className="size-4" />
+          ) : (
+            <>
+              <PowerIcon aria-hidden className="size-4" />
+              <span>{skill.enabled ? L.detail.disable : L.detail.enable}</span>
+            </>
+          )}
         </button>
         {editable && props.canWrite && content !== null ? (
           <button
             type="button"
             onClick={() => setEditing((v) => !v)}
-            className="grid h-12 shrink-0 place-items-center rounded-2xl bg-foreground/[0.08] px-5 text-[14px] font-medium text-foreground ring-1 ring-inset ring-foreground/[0.08] outline-none transition-[scale] duration-150 active:scale-[0.97]"
+            className={`flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-2xl px-4 text-[14px] font-medium outline-none transition-[scale,background-color] duration-150 active:scale-[0.97] ${
+              editing
+                ? "bg-foreground text-background"
+                : "border border-foreground/12 bg-[var(--nish-surface)] text-foreground"
+            }`}
           >
-            {editing ? L.detail.cancel : L.detail.edit}
+            <PencilIcon aria-hidden className="size-4" />
+            <span>{editing ? L.detail.cancel : L.detail.edit}</span>
+          </button>
+        ) : null}
+        {deletable && props.canWrite ? (
+          <button
+            type="button"
+            aria-label={L.detail.delete}
+            aria-expanded={askingDelete}
+            onClick={() => setAskingDelete((v) => !v)}
+            className="grid size-12 shrink-0 place-items-center rounded-2xl border border-destructive/20 bg-destructive/8 text-destructive outline-none transition-[scale,background-color] duration-150 active:scale-95"
+          >
+            <Trash2Icon aria-hidden className="size-[18px]" />
           </button>
         ) : null}
       </div>
 
-      <div className="mt-4 divide-y divide-foreground/[0.06]">
-        <FactRow label={L.detail.status}>
-          <span className="inline-flex items-center gap-1.5">
-            <span className={`size-2 rounded-full ${skill.enabled ? "bg-[#7CCFA1]" : "bg-muted-foreground/45"}`} />
-            {skill.enabled ? L.state.on : L.state.off}
-          </span>
+      {askingDelete && deletable && props.canWrite ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-destructive/20 bg-destructive/8 p-3">
+          <span className="min-w-0 flex-1 text-[13px] font-medium text-destructive">{L.detail.deleteAsk}</span>
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={() => void handleDelete()}
+            className="flex h-9 items-center justify-center rounded-full bg-destructive px-4 text-[13px] font-medium text-white active:scale-95 disabled:opacity-50"
+          >
+            {deleting ? <Spinner className="size-4" /> : L.detail.deleteConfirm}
+          </button>
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={() => setAskingDelete(false)}
+            className="h-9 rounded-full bg-[var(--nish-raised)] px-3.5 text-[13px] font-medium text-foreground active:scale-95"
+          >
+            {L.detail.cancel}
+          </button>
+        </div>
+      ) : null}
+
+      <div className="mt-4 divide-y divide-foreground/[0.06] rounded-[20px] border border-foreground/[0.06] bg-[var(--nish-surface)] px-4">
+        <FactRow label={L.detail.source}>
+          <span className="font-medium">{L.scopes[resolvedScope]}</span>
         </FactRow>
-        <FactRow label={L.detail.source}>{L.scopes[resolvedScope]}</FactRow>
         <FactRow label={L.detail.agents}>
-          <span className="flex flex-wrap justify-end gap-1">
+          <span className="flex flex-wrap justify-end gap-1.5">
             {skill.providers.map((provider) => (
               <span
                 key={provider}
                 dir="ltr"
-                className="rounded-md bg-foreground/[0.06] px-2 py-0.5 text-[12px] text-foreground"
+                className="rounded-full bg-background/80 px-2.5 py-0.5 text-[12px] font-medium text-foreground ring-1 ring-inset ring-foreground/[0.08]"
               >
                 {provider}
               </span>
@@ -726,15 +831,18 @@ function SkillDetailSheet(props: {
             type="button"
             aria-label={L.detail.copy}
             onClick={() => {
-              void navigator.clipboard?.writeText(skill.path).then(() => setCopied(true));
+              void navigator.clipboard?.writeText(skill.path).then(() => {
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1800);
+              });
             }}
-            className="flex max-w-[220px] items-center gap-1.5 text-start"
+            className="flex max-w-[215px] items-center gap-1.5 text-start"
           >
-            <span dir="ltr" className="truncate font-mono text-[12px]">
-              {skill.path}
+            <span dir="ltr" className="truncate font-mono text-[12px] text-foreground/85">
+              {displayPath}
             </span>
             {copied ? (
-              <CheckIcon className="size-3.5 shrink-0 text-[#7CCFA1]" />
+              <CheckIcon className="size-3.5 shrink-0 text-[#22C55E] dark:text-[#7CCFA1]" />
             ) : (
               <CopyIcon className="size-3.5 shrink-0 text-muted-foreground" />
             )}
@@ -742,9 +850,39 @@ function SkillDetailSheet(props: {
         </FactRow>
       </div>
 
-      <div className="mt-4">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-[13px] font-medium text-muted-foreground">{L.detail.instructions}</span>
+      <div className="mt-5">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <span className="text-[13px] font-semibold text-foreground">{L.detail.instructions}</span>
+          {!editing && content !== null ? (
+            <div className="inline-flex rounded-full bg-[var(--nish-surface)] p-0.5 ring-1 ring-inset ring-foreground/[0.06]">
+              <button
+                type="button"
+                aria-pressed={docView === "preview"}
+                onClick={() => setDocView("preview")}
+                className={`inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-medium transition-colors ${
+                  docView === "preview"
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground"
+                }`}
+              >
+                <FileTextIcon aria-hidden className="size-3" />
+                {L.detail.previewTab}
+              </button>
+              <button
+                type="button"
+                aria-pressed={docView === "source"}
+                onClick={() => setDocView("source")}
+                className={`inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-medium transition-colors ${
+                  docView === "source"
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground"
+                }`}
+              >
+                <Code2Icon aria-hidden className="size-3" />
+                {L.detail.sourceTab}
+              </button>
+            </div>
+          ) : null}
         </div>
         {loading ? (
           <div className="flex h-24 items-center justify-center gap-2 rounded-2xl bg-[var(--nish-surface)] text-[13px] text-muted-foreground">
@@ -775,52 +913,123 @@ function SkillDetailSheet(props: {
             {readError}
           </p>
         ) : content !== null ? (
-          <pre
-            dir="auto"
-            className="max-h-56 overflow-y-auto overscroll-contain rounded-2xl bg-[var(--nish-surface)] p-3.5 font-mono text-[12px] leading-5 whitespace-pre-wrap text-foreground/90 select-text"
-          >
-            {content}
-          </pre>
+          docView === "source" ? (
+            <pre
+              dir="ltr"
+              className="max-h-60 overflow-y-auto overscroll-contain rounded-2xl border border-foreground/[0.06] bg-[var(--nish-surface)] p-3.5 font-mono text-[12px] leading-5 whitespace-pre-wrap text-foreground/85 select-text"
+            >
+              {content}
+            </pre>
+          ) : (
+            <SkillMarkdownPreview body={parsedDoc?.body ?? ""} emptyLabel={L.detail.noBody} />
+          )
         ) : null}
       </div>
 
-      {deletable && props.canWrite ? (
-        <div className="mt-4 border-t border-foreground/[0.06] pt-3">
-          {askingDelete ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="flex-1 text-[13px] text-muted-foreground">{L.detail.deleteAsk}</span>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => void handleDelete()}
-                className="flex h-10 items-center justify-center rounded-full bg-destructive/15 px-4 text-[13px] font-medium text-destructive active:scale-95 disabled:opacity-50"
-              >
-                {deleting ? <Spinner className="size-4" /> : L.detail.deleteConfirm}
-              </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => setAskingDelete(false)}
-                className="h-10 rounded-full bg-[var(--nish-raised)] px-4 text-[13px] font-medium text-foreground active:scale-95"
-              >
-                {L.detail.cancel}
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setAskingDelete(true)}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-destructive/10 text-[14px] font-medium text-destructive outline-none transition-[scale] duration-150 active:scale-[0.98]"
-            >
-              <Trash2Icon aria-hidden className="size-4" />
-              {L.detail.delete}
-            </button>
-          )}
-        </div>
-      ) : (
-        <p className="mt-4 text-[12px] leading-5 text-muted-foreground">{L.detail.readonlyNote}</p>
-      )}
+      {!deletable ? (
+        <p className="mt-4 text-center text-[12px] leading-5 text-muted-foreground">{L.detail.readonlyNote}</p>
+      ) : null}
     </SkillSheet>
+  );
+}
+
+/** Lightweight, zero-overhead structured preview of SKILL.md instructions (no raw YAML dump). */
+function SkillMarkdownPreview(props: { readonly body: string; readonly emptyLabel: string }) {
+  const lines = props.body.split(/\r?\n/);
+  const blocks: ReactNode[] = [];
+  let inCode = false;
+  let codeLines: string[] = [];
+
+  const flushCode = (key: number) => {
+    if (codeLines.length === 0) return;
+    blocks.push(
+      <pre
+        key={`code-${key}`}
+        dir="ltr"
+        className="my-2 overflow-x-auto rounded-xl bg-background/75 p-2.5 font-mono text-[11.5px] leading-5 text-foreground/90 ring-1 ring-inset ring-foreground/[0.06]"
+      >
+        {codeLines.join("\n")}
+      </pre>,
+    );
+    codeLines = [];
+  };
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const raw = lines[i]!;
+    const trimmed = raw.trim();
+    if (trimmed.startsWith("```")) {
+      if (inCode) {
+        flushCode(i);
+        inCode = false;
+      } else {
+        inCode = true;
+      }
+      continue;
+    }
+    if (inCode) {
+      codeLines.push(raw);
+      continue;
+    }
+    if (!trimmed) continue;
+    const h = /^(#{1,3})\s+(.+)$/.exec(trimmed);
+    if (h) {
+      const level = h[1]!.length;
+      blocks.push(
+        <p
+          key={i}
+          dir="auto"
+          className={
+            level === 1
+              ? "mt-3 first:mt-0 text-[15px] font-semibold text-foreground"
+              : "mt-2.5 first:mt-0 text-[13.5px] font-semibold text-foreground/95"
+          }
+        >
+          {h[2]!.replace(/\*\*/g, "")}
+        </p>,
+      );
+      continue;
+    }
+    const bullet = /^[-*•]\s+(.+)$/.exec(trimmed);
+    if (bullet) {
+      blocks.push(
+        <div key={i} dir="auto" className="flex items-start gap-2 ps-1 text-[13px] leading-5 text-foreground/85">
+          <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-foreground/45" />
+          <span className="min-w-0 flex-1">{bullet[1]!.replace(/\*\*/g, "")}</span>
+        </div>,
+      );
+      continue;
+    }
+    const numbered = /^(\d+)[.)]\s+(.+)$/.exec(trimmed);
+    if (numbered) {
+      blocks.push(
+        <div key={i} dir="auto" className="flex items-start gap-2 ps-1 text-[13px] leading-5 text-foreground/85">
+          <span className="shrink-0 font-mono text-[11.5px] font-semibold text-muted-foreground tabular-nums">
+            {numbered[1]}.
+          </span>
+          <span className="min-w-0 flex-1">{numbered[2]!.replace(/\*\*/g, "")}</span>
+        </div>,
+      );
+      continue;
+    }
+    blocks.push(
+      <p key={i} dir="auto" className="text-[13px] leading-5 text-foreground/85">
+        {trimmed.replace(/\*\*/g, "")}
+      </p>,
+    );
+  }
+  if (inCode) flushCode(lines.length);
+
+  if (blocks.length === 0) {
+    return (
+      <p className="rounded-2xl border border-foreground/[0.06] bg-[var(--nish-surface)] p-4 text-center text-[13px] text-muted-foreground">
+        {props.emptyLabel}
+      </p>
+    );
+  }
+  return (
+    <div className="max-h-64 space-y-1.5 overflow-y-auto overscroll-contain rounded-2xl border border-foreground/[0.06] bg-[var(--nish-surface)] p-4 select-text">
+      {blocks}
+    </div>
   );
 }
 

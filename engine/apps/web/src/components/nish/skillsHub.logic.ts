@@ -197,20 +197,60 @@ export function parseSkillFrontmatterPreview(markdown: string): {
   readonly name: string;
   readonly description: string;
 } {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(markdown.trimStart());
+  const doc = parseSkillDocument(markdown);
+  return { slug: doc.slug, name: doc.name, description: doc.description };
+}
+
+/** Splits YAML frontmatter from the readable Markdown body of a SKILL.md file. */
+export function parseSkillDocument(markdown: string): {
+  readonly slug: string;
+  readonly name: string;
+  readonly description: string;
+  readonly body: string;
+} {
+  const trimmed = markdown.trimStart();
+  const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(trimmed);
   let name = "";
   let description = "";
   if (match?.[1]) {
-    for (const line of match[1].split(/\r?\n/)) {
-      const m = /^(name|description)\s*:\s*(.+)$/.exec(line.trim());
+    const lines = match[1].split(/\r?\n/);
+    for (let i = 0; i < lines.length; i += 1) {
+      const m = /^(name|description)\s*:\s*(.*)$/.exec(lines[i]!.trim());
       if (!m) continue;
-      const value = m[2]!.trim().replace(/^["']|["']$/g, "");
+      let value = m[2]!.trim();
+      // Handle folded/literal YAML block scalars (| or >)
+      if (value === "|" || value === ">" || value === "|-" || value === ">-") {
+        const block: string[] = [];
+        while (i + 1 < lines.length && /^[ \t]+\S/.test(lines[i + 1]!)) {
+          i += 1;
+          block.push(lines[i]!.trim());
+        }
+        value = block.join(" ");
+      } else {
+        value = value.replace(/^["']|["']$/g, "");
+      }
       if (m[1] === "name" && !name) name = value;
       if (m[1] === "description" && !description) description = value;
     }
   }
+  const body = match ? trimmed.slice(match[0].length).trim() : trimmed;
   const slug = slugifySkillName(name);
-  return { slug, name, description };
+  return { slug, name, description, body };
+}
+
+/** Formats an internal skill path into a concise, human-readable location label. */
+export function formatSkillDisplayPath(rawPath: string): string {
+  const normalized = rawPath.replace(/\\/g, "/");
+  const claudeIdx = normalized.indexOf("/.claude/skills/");
+  if (claudeIdx >= 0) return `~${normalized.slice(claudeIdx)}`;
+  const builtinIdx = normalized.indexOf("/builtin/skills/");
+  if (builtinIdx >= 0) return normalized.slice(builtinIdx + 1);
+  const configIdx = normalized.indexOf("/config/skills/");
+  if (configIdx >= 0) return `nish${normalized.slice(configIdx)}`;
+  const agentsIdx = normalized.indexOf("/.agents/skills/");
+  if (agentsIdx >= 0) return normalized.slice(agentsIdx + 1);
+  const parts = normalized.split("/").filter(Boolean);
+  return parts.length > 3 ? `…/${parts.slice(-3).join("/")}` : normalized;
 }
 
 export function toggleDisabledSkillList(

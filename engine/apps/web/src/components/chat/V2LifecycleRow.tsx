@@ -71,12 +71,13 @@ import {
 } from "../../providerInstances";
 import { formatShortTimestamp } from "../../timestampFormat";
 import { getTriggerDisplayModelName } from "./providerIconUtils";
+import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import { ProviderInstanceIcon, providerTextColor } from "./ProviderInstanceIcon";
 import { cn } from "~/lib/utils";
 import { TimelineSystemDivider } from "./TimelineSystemDivider";
 import { subagentResumedSince } from "./V2LifecycleRow.logic";
 import { Button, InlineButton } from "../ui/button";
-import { T3Wordmark } from "../T3Wordmark";
+import { NishActivityIcon } from "../nish/ActivityIcon";
 
 export type { HandoffTimelineRun } from "@t3tools/client-runtime/handoff";
 
@@ -170,7 +171,7 @@ export function V2LifecycleRow(props: {
     return (
       <WorkLogRow
         data-v2-item-type={item.type}
-        icon={<T3Wordmark className="size-4 text-icon-muted" aria-hidden />}
+        icon={<NishActivityIcon name="t3-code" className="size-4" />}
         label={
           item.title ? (
             <T>
@@ -287,7 +288,7 @@ function SubagentAvatar({
           displayName={displayName ?? driver}
           accentColor={accentColor}
           acpRegistryIconUrl={iconUrl}
-          showBadge={showBadge}
+          showBadge={plain ? false : showBadge}
           size="compact"
           className="z-auto"
           iconClassName={plain ? "size-4" : "size-3.5"}
@@ -720,48 +721,75 @@ export function HandoffRow(props: {
   const settings = useAtomValue(serverEnvironment.settingsValueAtom(props.environmentId));
   const derived = deriveProviderInstanceEntries(props.providers);
   const entries = settings ? applyProviderInstanceSettings(derived, settings, null) : derived;
+  const latestFrom = fromEndpoints.length > 0 ? fromEndpoints[fromEndpoints.length - 1] : null;
+  const earlierFrom = fromEndpoints.length > 1 ? fromEndpoints.slice(0, -1) : [];
+  const earlierSummary = earlierFrom
+    .map((endpoint) => resolveHandoffEndpointMeta(entries, endpoint.instanceId, endpoint.model).tooltip)
+    .join(" · ");
+
   return (
-    <TimelineSystemDivider
-      label={props.pending ? gt`Context handoff pending` : gt`Context handoff`}
-      icon={ArrowRightLeftIcon}
-      tone={props.failed ? "danger" : "neutral"}
-      detail={
-        <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
-          {fromEndpoints.map((endpoint, index) => (
-            <span
-              key={`${endpoint.instanceId}:${endpoint.model ?? ""}`}
-              className="inline-flex min-w-0 items-center"
-            >
-              <HandoffEndpoint
-                entries={entries}
-                instanceId={endpoint.instanceId}
-                model={endpoint.model}
-              />
-              {index < fromEndpoints.length - 1 ? (
-                <span aria-hidden="true" className="ml-0.5">
-                  ,
-                </span>
-              ) : null}
-            </span>
-          ))}
-          {fromEndpoints.length > 0 ? (
-            <ArrowRightIcon aria-hidden="true" className="size-3 shrink-0" />
-          ) : null}
-          <HandoffEndpoint entries={entries} instanceId={to.instanceId} model={to.model} />
-        </span>
-      }
-    />
+    <div
+      data-nish-handoff=""
+      className={cn(
+        "my-2 flex flex-col gap-1.5 rounded-2xl border px-3 py-2 text-xs",
+        props.failed
+          ? "border-destructive/25 bg-destructive/[0.04] text-destructive"
+          : "border-foreground/[0.07] bg-foreground/[0.025] text-muted-foreground",
+      )}
+    >
+      <div className="flex items-center gap-1.5 font-medium">
+        <ArrowRightLeftIcon
+          aria-hidden="true"
+          className={cn("size-3.5 shrink-0", props.failed ? "text-destructive" : "text-icon-muted")}
+        />
+        <span>{props.pending ? gt`Context handoff pending` : gt`Context handoff`}</span>
+      </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+        {earlierFrom.length > 0 ? (
+          <SharedTooltipTrigger
+            render={
+              <span
+                tabIndex={0}
+                className="inline-flex h-6 shrink-0 items-center rounded-full border border-foreground/[0.08] bg-foreground/[0.03] px-2 text-[11px] font-medium text-muted-foreground tabular-nums"
+              >
+                +{earlierFrom.length}
+              </span>
+            }
+            label={earlierSummary}
+          />
+        ) : null}
+        {latestFrom ? (
+          <HandoffEndpoint
+            entries={entries}
+            instanceId={latestFrom.instanceId}
+            model={latestFrom.model}
+          />
+        ) : null}
+        {latestFrom ? (
+          <ArrowRightIcon
+            aria-hidden="true"
+            className="size-3.5 shrink-0 text-muted-foreground/75 rtl:rotate-180"
+          />
+        ) : null}
+        <HandoffEndpoint
+          entries={entries}
+          instanceId={to.instanceId}
+          model={to.model}
+          emphasized
+        />
+      </div>
+    </div>
   );
 }
 
-function HandoffEndpoint(props: {
-  readonly entries: ReadonlyArray<ProviderInstanceEntry>;
-  readonly instanceId: ProviderInstanceId;
-  readonly model?: string | undefined;
-}) {
-  const entry = props.entries.find((candidate) => candidate.instanceId === props.instanceId);
-  const showBadge = entry !== undefined && shouldShowInstanceBadge(entry, props.entries);
-  const model = props.model?.trim();
+function resolveHandoffEndpointMeta(
+  entries: ReadonlyArray<ProviderInstanceEntry>,
+  instanceId: ProviderInstanceId,
+  rawModel?: string | undefined,
+) {
+  const entry = entries.find((candidate) => candidate.instanceId === instanceId);
+  const showAccount = entry !== undefined && shouldShowInstanceBadge(entry, entries);
+  const model = rawModel?.trim();
   const providerModel =
     model === undefined || model.length === 0
       ? undefined
@@ -771,7 +799,27 @@ function HandoffEndpoint(props: {
       ? getTriggerDisplayModelName(providerModel, entry?.driverKind)
       : model !== undefined && model.length > 0
         ? model
-        : (entry?.displayName ?? props.instanceId);
+        : (entry?.displayName ?? instanceId);
+  const accountName = entry?.displayName ?? instanceId;
+  const accentColor = normalizeProviderAccentColor(entry?.accentColor);
+  return {
+    entry,
+    showAccount,
+    label,
+    accountName,
+    accentColor,
+    tooltip: accountName === label ? label : `${accountName} · ${label}`,
+  };
+}
+
+function HandoffEndpoint(props: {
+  readonly entries: ReadonlyArray<ProviderInstanceEntry>;
+  readonly instanceId: ProviderInstanceId;
+  readonly model?: string | undefined;
+  readonly emphasized?: boolean | undefined;
+}) {
+  const { entry, showAccount, label, accountName, accentColor, tooltip } =
+    resolveHandoffEndpointMeta(props.entries, props.instanceId, props.model);
   const labelColor = providerTextColor(
     entry?.driverKind ?? ProviderDriverKind.make(props.instanceId),
   );
@@ -780,20 +828,43 @@ function HandoffEndpoint(props: {
       render={
         <span
           tabIndex={0}
-          className="inline-flex min-w-0 items-center gap-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className={cn(
+            "inline-flex h-6 min-w-0 max-w-full items-center gap-1.5 rounded-full border px-2 text-xs leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            props.emphasized
+              ? "border-foreground/[0.15] bg-background/85 shadow-2xs"
+              : "border-foreground/[0.08] bg-background/45",
+          )}
         >
           <ProviderInstanceIcon
             driverKind={entry?.driverKind ?? ProviderDriverKind.make(props.instanceId)}
-            displayName={entry?.displayName ?? props.instanceId}
+            displayName={accountName}
             accentColor={entry?.accentColor}
             acpRegistryAgentId={entry?.acpRegistryAgentId}
             acpRegistryIconUrl={entry?.acpRegistryIconUrl}
-            showBadge={showBadge}
+            showBadge={false}
             size="compact"
-            iconClassName={cn(showBadge && "opacity-60")}
+            iconClassName="size-3.5"
             indicatorBackground="var(--background)"
           />
+          {showAccount && accountName !== label ? (
+            <span className="inline-flex min-w-0 max-w-[6.5rem] items-center gap-1 text-[11px] text-muted-foreground">
+              {accentColor ? (
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: accentColor }}
+                />
+              ) : null}
+              <span dir="auto" className="truncate font-medium">
+                {accountName}
+              </span>
+              <span aria-hidden="true" className="opacity-50">
+                ·
+              </span>
+            </span>
+          ) : null}
           <span
+            dir="ltr"
             className={cn("truncate font-medium", labelColor.className)}
             style={labelColor.style}
           >
@@ -801,11 +872,7 @@ function HandoffEndpoint(props: {
           </span>
         </span>
       }
-      label={
-        <>
-          {entry?.displayName ?? props.instanceId} · {label}
-        </>
-      }
+      label={tooltip}
     />
   );
 }

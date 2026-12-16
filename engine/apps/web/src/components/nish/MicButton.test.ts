@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
-import { phoneMicKey } from "./MicButton";
+import { applyDictationPartial, phoneMicKey, type DictationDraftState } from "./MicButton";
 
 describe("phoneMicKey", () => {
   it("never collides with the sibling ComposerFooterPrimaryActions key on active or draft threads", () => {
@@ -22,5 +22,23 @@ describe("phoneMicKey", () => {
     const source = readFileSync(composerPath, "utf8");
     expect(source).toContain("key={phoneMicKey(dictationOwnerKey)}");
     expect(source).not.toMatch(/<NishMicButton[\s\S]{0,120}\bkey=\{dictationOwnerKey\}/);
+  });
+});
+
+describe("applyDictationPartial", () => {
+  it("does not duplicate dictated phrases when the editor normalizes whitespace", () => {
+    const state: DictationDraftState = { base: "مرحبا", shown: "", skip: "", written: "مرحبا", lastSpoken: "" };
+    const first = applyDictationPartial(state, "وبعد فترة", "مرحبا ");
+    expect(first).toBe("مرحبا وبعد فترة");
+    // Editor strips or adjusts trailing whitespace — must NOT trigger a fake user edit and repeat words.
+    const second = applyDictationPartial(state, "وبعد فترة ما يلقط كلام", "مرحبا  وبعد فترة ");
+    expect(second).toBe("مرحبا وبعد فترة ما يلقط كلام");
+  });
+
+  it("preserves manual edits made while recording without replaying earlier spoken words", () => {
+    const state: DictationDraftState = { base: "", shown: "", skip: "", written: "", lastSpoken: "" };
+    expect(applyDictationPartial(state, "أول جملة", "")).toBe("أول جملة");
+    const afterManual = applyDictationPartial(state, "أول جملة وثاني جملة", "أول جملة (تعديل)");
+    expect(afterManual).toBe("أول جملة (تعديل) وثاني جملة");
   });
 });

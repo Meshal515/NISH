@@ -441,7 +441,7 @@ button[data-nish~="you-avatar"]::after {
   :root:not([data-theme-id]) [data-slot="composer-shell"] [data-slot="composer-host"]::after,
   :root:not([data-theme-id]) [data-chat-composer-main-surface],
   :root:not([data-theme-id]) [data-chat-composer-surface] {
-    border-radius: 1.75rem;
+    border-radius: 1.8125rem;
   }
   :root:not([data-theme-id]) [data-nish-send] {
     width: 2.5rem;
@@ -576,7 +576,17 @@ button[data-nish~="you-avatar"]::after {
     display: none;
   }
   [data-chat-header]:has([data-nish-topbar]) {
+    height: auto;
+    min-height: calc(3.75rem + env(safe-area-inset-top, 0px));
+    padding-top: max(env(safe-area-inset-top, 0px), 0.375rem);
+    padding-bottom: 0.375rem;
     padding-inline: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--foreground) 7%, transparent);
+  }
+  [data-nish-topbar] [data-nish-chat-title] {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
   }
   /* the title's desktop-controls space would push it over the menu button */
   [data-nish-topbar] div:has(> nav) {
@@ -674,9 +684,9 @@ button[data-nish~="you-avatar"]::after {
 }
 
 /* The editor holds the transcript. Its footer becomes the recording transport in place. */
-[data-chat-composer-main-surface]:has([data-nish-mic][data-listening]) [data-nish-composer-plus],
+[data-chat-composer-surface]:has([data-nish-mic][data-listening]) [data-nish-composer-plus],
 [data-chat-composer-actions]:has(> [data-nish-mic][data-listening]) > :not([data-nish-mic]) { display: none; }
-[data-chat-composer-main-surface] [data-chat-composer-surface]:has([data-nish-mic][data-listening]) {
+:root [data-chat-composer-main-surface] [data-chat-composer-surface]:has([data-nish-mic][data-listening]) {
   flex-direction: column;
   align-items: stretch;
   border-radius: 1.625rem;
@@ -777,33 +787,31 @@ button[data-nish~="you-avatar"]::after {
 .nish-flow-track {
   will-change: transform;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .nish-flow-0 {
-    animation: nish-flow 70s linear infinite;
-  }
-  .nish-flow-1 {
-    animation: nish-flow 90s linear infinite reverse;
-  }
-  .nish-flow-2 {
-    animation: nish-flow 56s linear infinite;
-  }
-  .nish-flow[data-paused] .nish-flow-track {
-    animation-play-state: paused;
-  }
-  .nish-sheet {
-    animation: nish-sheet-up 260ms cubic-bezier(0.2, 0.9, 0.25, 1);
-  }
-  .nish-sheet-scrim {
-    animation: nish-fade 200ms ease-out;
-  }
-  .nish-ext-hero {
-    animation: nish-fade 420ms ease-out both;
-  }
+.nish-flow-0 {
+  animation: nish-flow 70s linear infinite;
+}
+.nish-flow-1 {
+  animation: nish-flow 90s linear infinite reverse;
+}
+.nish-flow-2 {
+  animation: nish-flow 56s linear infinite;
+}
+.nish-flow[data-paused] .nish-flow-track {
+  animation-play-state: paused;
+}
+.nish-sheet {
+  animation: nish-sheet-up 260ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.nish-sheet-scrim {
+  animation: nish-fade 200ms ease-out;
+}
+.nish-ext-hero {
+  animation: nish-fade 420ms ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .nish-flow-track {
-    will-change: auto;
-  }
+  .nish-flow-0 { animation-duration: 140s; }
+  .nish-flow-1 { animation-duration: 170s; }
+  .nish-flow-2 { animation-duration: 120s; }
 }
 @keyframes nish-flow {
   to {
@@ -885,13 +893,13 @@ button[data-nish~="you-avatar"]::after {
   }
 }
 
-/* Phone composer. Keep the editor, IME target and both edge controls mounted.
+/* Phone composer. Keep the editor, IME target and both edge controls mounted inside one unified pill.
    Each side follows the reading direction: + where the line starts, mic and send where it ends. In Arabic that is
-   + on the right, mic and send on the left, as the owner drew it. */
+   + on the right, mic and send on the left, all integrated inside a spacious modern pill container. */
 [data-slot="composer-shell"]:has([data-nish-phone]) {
-  --nish-field-size: 3.25rem;
+  --nish-field-size: 3.625rem;
   --nish-action-size: 2.75rem;
-  --nish-field: color-mix(in srgb, var(--background) 89%, var(--foreground));
+  --nish-field: color-mix(in srgb, var(--background) 90%, var(--foreground));
   --nish-chip: color-mix(in srgb, var(--background) 92%, var(--foreground));
 }
 [data-slot="composer-host"]:has([data-nish-phone]) { box-shadow: none; }
@@ -903,7 +911,7 @@ button[data-nish~="you-avatar"]::after {
   align-items: center;
   gap: .375rem;
   min-block-size: var(--nish-action-size);
-  margin-block-end: .25rem;
+  margin-block-end: .375rem;
   color: var(--foreground);
 }
 [data-nish-model-slot] {
@@ -911,11 +919,11 @@ button[data-nish~="you-avatar"]::after {
   display: flex;
   align-items: center;
   min-width: 0;
-  max-width: 66%;
+  max-width: 64%;
 }
 [data-nish-context-strip]:has([data-slot="composer-context-strip"]) [data-nish-model-slot] {
   flex: none;
-  max-width: 56%;
+  max-width: 52%;
 }
 [data-nish-model-slot] :is([data-nish-model-chip], [data-chat-provider-unavailable]) {
   height: 2.25rem;
@@ -941,16 +949,16 @@ button[data-nish~="you-avatar"]::after {
 }
 [data-nish-access] { margin-inline-start: auto; flex: none; }
 [data-nish-access] button,
-[data-nish-context-strip] [data-slot="composer-context-strip"] [data-composer-context-control] {
+[data-nish-context-strip] [data-slot="composer-context-strip"] :is([data-composer-context-control], button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding-inline: .5rem;
   background: var(--nish-chip);
   color: var(--foreground);
-  min-width: 2.375rem;
+  min-width: 2.25rem;
   height: 2.25rem;
-  border-radius: .625rem;
+  border-radius: .75rem;
 }
 [data-nish-access] button svg { width: 1.05rem; height: 1.05rem; }
 [data-nish-access][data-full-access] button { color: var(--warning, #cf932a); }
@@ -965,38 +973,59 @@ button[data-nish~="you-avatar"]::after {
 [data-nish-phone] [data-chat-composer-main-surface] {
   display: flex;
   align-items: flex-end;
-  gap: .5rem;
   padding: 0;
 }
-[data-nish-composer-plus] { flex: none; }
-[data-nish-composer-plus] > button {
-  width: var(--nish-field-size);
-  height: var(--nish-field-size);
-  border: 1px solid var(--border);
-  background: var(--nish-field);
-  transition: scale 110ms ease-out;
+[data-nish-composer-plus] {
+  flex: none;
+  padding: .4375rem .125rem .4375rem .4375rem;
 }
-[data-nish-composer-plus] > button:active { scale: .94; }
-[data-nish-composer-plus] svg { width: 1.375rem; height: 1.375rem; }
+[dir="rtl"] [data-nish-composer-plus] {
+  padding: .4375rem .4375rem .4375rem .125rem;
+}
+[data-nish-composer-plus] > button {
+  width: var(--nish-action-size);
+  height: var(--nish-action-size);
+  border-radius: 50%;
+  border: 0;
+  background: color-mix(in srgb, var(--foreground) 6.5%, transparent);
+  color: var(--foreground);
+  transition: scale 110ms ease-out, background-color 140ms ease;
+}
+[data-nish-composer-plus] > button:active {
+  scale: .93;
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+[data-nish-composer-plus] svg { width: 1.3125rem; height: 1.3125rem; }
 [data-nish-phone] [data-chat-composer-surface] {
   display: flex;
   align-items: flex-end;
   flex: 1;
   min-width: 0;
   min-height: var(--nish-field-size);
-  border-radius: calc(var(--nish-field-size) / 2);
+  border-radius: 1.8125rem;
   background-color: var(--nish-field);
-  box-shadow: inset 0 0 0 1px var(--border);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--foreground) 11%, transparent),
+    0 2px 10px -4px rgb(0 0 0 / 8%);
+  transition: box-shadow 160ms ease, background-color 160ms ease;
+}
+:root.dark [data-nish-phone] [data-chat-composer-surface] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--foreground) 12%, transparent),
+    0 4px 16px -6px rgb(0 0 0 / 55%);
 }
 [data-nish-phone] [data-chat-composer-surface]:focus-within {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 26%, transparent);
+  box-shadow:
+    inset 0 0 0 1.25px color-mix(in srgb, var(--foreground) 28%, transparent),
+    0 4px 14px -4px rgb(0 0 0 / 10%);
 }
 [data-nish-phone] [data-chat-composer-body] {
   min-width: 0;
   flex: 1 1 0;
   align-self: center;
-  padding-block: .625rem;
-  padding-inline: 1rem .25rem;
+  padding-block: .875rem;
+  padding-inline: .375rem .25rem;
+  font-size: 1rem;
   line-height: 1.5;
 }
 [data-nish-phone] .composer-tiptap {
@@ -1006,7 +1035,7 @@ button[data-nish~="you-avatar"]::after {
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
 }
-[data-nish-phone] [data-chat-composer-footer] { flex: none; padding: .25rem; }
+[data-nish-phone] [data-chat-composer-footer] { flex: none; padding: .4375rem; }
 [data-nish-phone] [data-chat-composer-actions] { flex: none; gap: .25rem; }
 [data-nish-phone] [data-nish-mic] > button,
 :root [data-nish-phone] [data-nish-send] {
@@ -1029,10 +1058,17 @@ button[data-nish~="you-avatar"]::after {
 }
 
 [data-nish-bottom-nav][hidden] { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .nish-nav-selection {
-    transition: transform 235ms cubic-bezier(.2,.8,.2,1), opacity 120ms ease-out;
-  }
+.nish-nav-selection {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease-out;
+  will-change: transform;
+}
+[data-nish-bottom-nav] button[aria-current="page"] svg {
+  animation: nish-nav-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes nish-nav-pop {
+  0% { transform: scale(0.84); }
+  55% { transform: scale(1.1); }
+  100% { transform: scale(1); }
 }
 
 [data-nish-usage] button { min-height: 2.75rem; }
@@ -1046,11 +1082,9 @@ button[data-nish~="you-avatar"]::after {
   /* the model where the line starts; then permissions, branch and project at the far end */
   [data-nish-context-strip] [data-slot="composer-context-strip"] { flex-direction: row-reverse; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  [data-nish-live="true"] svg {
-    animation: nish-live-mark 1600ms ease-in-out infinite;
-    animation-play-state: var(--visible-animation-state, paused);
-  }
+[data-nish-live="true"] svg:not([data-nish-activity]):not([data-nish-working-mark] svg) {
+  animation: nish-live-mark 1600ms ease-in-out infinite;
+  animation-play-state: var(--visible-animation-state, running);
 }
 @keyframes nish-live-mark {
   0%, 100% { opacity: .68; }
@@ -1145,36 +1179,26 @@ button[data-nish~="you-avatar"]::after {
 [data-nish-working-mark] svg {
   display: block;
   overflow: visible;
+  animation: nish-work-orbit 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  animation-play-state: var(--visible-animation-state, running);
 }
-@media (prefers-reduced-motion: no-preference) {
-  [data-nish-working-mark] svg {
-    animation: nish-work-orbit 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
-    animation-play-state: var(--visible-animation-state, running);
-  }
-  [data-nish-working-mark] .nish-s1 {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: nish-work-s1 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
-    animation-play-state: var(--visible-animation-state, running);
-  }
-  [data-nish-working-mark] .nish-s2 {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: nish-work-s2 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
-    animation-play-state: var(--visible-animation-state, running);
-  }
-  [data-nish-working-mark] .nish-s3 {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: nish-work-s3 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
-    animation-play-state: var(--visible-animation-state, running);
-  }
+[data-nish-working-mark] .nish-s1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nish-work-s1 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  animation-play-state: var(--visible-animation-state, running);
 }
-@media (prefers-reduced-motion: reduce) {
-  [data-nish-working-mark] svg {
-    animation: nish-live-mark 2s ease-in-out infinite;
-    animation-play-state: var(--visible-animation-state, running);
-  }
+[data-nish-working-mark] .nish-s2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nish-work-s2 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  animation-play-state: var(--visible-animation-state, running);
+}
+[data-nish-working-mark] .nish-s3 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nish-work-s3 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  animation-play-state: var(--visible-animation-state, running);
 }
 @keyframes nish-work-orbit {
   0%, 100% { transform: rotate(0deg) scale(1); }
@@ -1221,7 +1245,7 @@ button[data-nish~="you-avatar"]::after {
 [data-nish-activity][data-nish-moving="true"] [data-part="gaze"] { animation-name: nish-a-gaze; animation-duration: 2.6s; }
 [data-nish-activity][data-nish-moving="true"] [data-part="draw"] { animation-name: nish-a-draw; animation-duration: 1.8s; }
 @media (prefers-reduced-motion: reduce) {
-  [data-nish-activity][data-nish-moving="true"] [data-part] { animation: none; }
+  [data-nish-activity][data-nish-moving="true"] [data-part] { animation-duration: 3.2s; }
 }
 @keyframes nish-a-glow { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
 @keyframes nish-a-eye-scan { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
@@ -1250,15 +1274,40 @@ button[data-nish~="you-avatar"]::after {
   color: var(--muted-foreground);
   opacity: 1;
 }
-/* Project and branch by name: the branch keeps its whole name while it fits, the project gives way first. */
+/* Project and branch by name: LTR isolation so names never clip backwards ("...h"), branch trims cleanly. */
 @media (width < 48rem) {
-  [data-nish-context-strip] > :last-child:not([data-nish-access]) { flex: 0 1 auto; }
+  [data-nish-context-strip] {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  [data-nish-context-strip]::-webkit-scrollbar { display: none; }
+  [data-nish-context-strip] > :last-child:not([data-nish-access]) { flex: 1 1 auto; min-width: 0; }
   [data-nish-context-strip] [data-slot="composer-context-strip"] { min-width: 0; font-size: 0.8125rem; }
   [data-nish-context-strip] [data-slot="composer-context-strip"] > * { min-width: 0; }
-  [data-nish-context-strip] [data-composer-context-control] { max-width: 7rem; gap: 0.3125rem; }
-  [data-nish-context-strip] [data-composer-context-control] svg { width: 0.875rem; height: 0.875rem; flex: none; }
+  /* Short project names (e.g. "Nish") stay whole instead of shrinking to "N..", while long branches share the rest cleanly. */
+  [data-nish-context-strip] [data-slot="composer-context-strip"] > :has([data-composer-context-control]),
+  [data-nish-context-strip] [data-slot="composer-context-strip"] [data-composer-context-control] {
+    flex: 0 0 auto;
+    max-width: 6.75rem;
+    gap: 0.3125rem;
+  }
+  [data-nish-context-strip] [data-slot="composer-context-strip"] > :not(:has([data-composer-context-control])):not([data-composer-context-control]) {
+    flex: 0 1 auto;
+    max-width: 7.75rem;
+  }
+  [data-nish-context-strip] [data-slot="composer-context-strip"] :is([data-composer-context-control], button) svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex: none;
+  }
   [data-nish-context-strip] [data-composer-label],
-  [data-nish-context-strip] [data-composer-label-motion] { max-width: 5.25rem; opacity: 1; }
+  [data-nish-context-strip] [data-composer-label-motion] {
+    max-width: 6.25rem;
+    opacity: 1;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+  }
   [data-surface-list] kbd { display: none; }
 }
 

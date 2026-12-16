@@ -122,6 +122,7 @@ export function McpQuickConnect({
 }) {
   const m = useMessages();
   const save = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
+  const connectGithubCmd = useAtomCommand(serverEnvironment.mcpGatewayConnectGithub, { reportFailure: false });
   const [busy, setBusy] = useState<string | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const [token, setToken] = useState("");
@@ -185,8 +186,46 @@ export function McpQuickConnect({
       ? [{ name: "Authorization", value: `Bearer ${token.trim()}`, sensitive: true }]
       : [],
   });
-  const connect = (service: Connector) =>
-    save1(service.id, service.label, http(service.url, service.auth === "token"), service.auth === "oauth");
+  const connect = async (service: Connector) => {
+    if (service.auth === "github" && token.trim().length === 0) {
+      setBusy(service.id);
+      const res = await connectGithubCmd({ environmentId, input: {} });
+      setBusy(null);
+      if (res._tag === "Success" && res.value.connected) {
+        const who = res.value.login ? ` (@${res.value.login})` : "";
+        toastManager.add({
+          type: "success",
+          title: isArabic ? `تم ربط GitHub مباشرة${who}` : `Connected GitHub${who}`,
+        });
+        onAdded(service.id);
+        return true;
+      }
+      // Fall back to token prompt or native GitHub sign-in if gh is not authenticated yet.
+      if (res._tag === "Success" && !res.value.connected) {
+        const native = (window as unknown as { NishNative?: { githubSignIn?(): void } }).NishNative;
+        if (native?.githubSignIn && onOpen) {
+          onOpen(service);
+          return false;
+        }
+        setAsking(service.id);
+        return false;
+      }
+      if (res._tag === "Failure") {
+        toastManager.add({
+          type: "error",
+          title: service.label,
+          description: formatEnvironmentQueryError(res.cause, m),
+        });
+      }
+      return false;
+    }
+    return save1(
+      service.id,
+      service.label,
+      http(service.url, service.auth === "token" || (service.auth === "github" && token.trim().length > 0)),
+      service.auth === "oauth",
+    );
+  };
   const connectRegistry = (server: RegistryServer) =>
     save1(nameFor(server.url, taken), server.title, http(server.url, server.needsHeaders), !server.needsHeaders);
 

@@ -20,9 +20,9 @@ export function NishTopBar(props: {
 }) {
   const navigate = useNavigate();
   return (
-    <div data-nish-topbar dir={nishDir} className="flex w-full min-w-0 items-center gap-1 px-2">
+    <div data-nish-topbar dir={nishDir} className="flex w-full min-w-0 items-center gap-1.5 px-2.5">
       <SidebarTrigger className={BUTTON} />
-      <div className="flex min-w-0 flex-1 items-center justify-center">{props.children}</div>
+      <div className="flex min-w-0 flex-1 items-center justify-center px-1">{props.children}</div>
       {props.panels && props.panels.length > 0 ? (
         <Menu>
           <MenuTrigger className={BUTTON} aria-label={t.more}>

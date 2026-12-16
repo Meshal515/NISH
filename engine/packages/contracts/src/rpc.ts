@@ -577,6 +577,7 @@ export const WS_METHODS = {
   mcpGatewaySignInStart: "mcpGateway.signIn.start",
   mcpGatewaySignInComplete: "mcpGateway.signIn.complete",
   mcpGatewaySignOut: "mcpGateway.signOut",
+  mcpGatewayConnectGithub: "mcpGateway.connectGithub",
   providerMcpSignInComplete: "provider.mcpSignIn.complete",
   providerAuthStart: "provider.auth.start",
   providerConsumeResetCredit: "provider.consumeResetCredit",
@@ -2067,6 +2068,24 @@ const WsMcpGatewaySignOutRpc = Rpc.make(WS_METHODS.mcpGatewaySignOut, {
   error: Schema.Union([ProviderMcpSignInError, EnvironmentAuthorizationError]),
 });
 
+export const McpGatewayConnectGithubResult = Schema.Union([
+  Schema.Struct({
+    connected: Schema.Literal(true),
+    login: Schema.NullOr(Schema.String),
+  }),
+  Schema.Struct({
+    connected: Schema.Literal(false),
+    reason: Schema.Literals(["not_signed_in", "gh_unavailable"]),
+  }),
+]);
+export type McpGatewayConnectGithubResult = typeof McpGatewayConnectGithubResult.Type;
+
+const WsMcpGatewayConnectGithubRpc = Rpc.make(WS_METHODS.mcpGatewayConnectGithub, {
+  payload: Schema.Struct({}),
+  success: McpGatewayConnectGithubResult,
+  error: Schema.Union([ServerSettingsError, EnvironmentAuthorizationError]),
+});
+
 const WsSubscribeVcsBranchRpc = Rpc.make(WS_METHODS.subscribeVcsBranch, {
   payload: VcsStatusInput,
   success: VcsBranchStatus,
@@ -2959,6 +2978,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsMcpGatewaySignInStartRpc,
   WsMcpGatewaySignInCompleteRpc,
   WsMcpGatewaySignOutRpc,
+  WsMcpGatewayConnectGithubRpc,
   WsSubscribeVcsStatusRpc,
   WsSubscribeVcsBranchRpc,
   WsVcsRefreshBranchRpc,

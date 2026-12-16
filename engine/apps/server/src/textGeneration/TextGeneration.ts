@@ -1,7 +1,12 @@
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import type { ModelSelection, ProjectId, ProviderInstanceId } from "@t3tools/contracts";
+import type {
+  ModelSelection,
+  ProjectId,
+  ProviderInstanceId,
+  ServerSettings as ServerSettingsValue,
+} from "@t3tools/contracts";
 import {
   isProviderAvailable,
   isProviderTextGenerationCapable,
@@ -115,8 +120,8 @@ export const make = Effect.gen(function* () {
             ?.supportsTextGeneration === false ||
           (selected.status === "error" &&
             (!selected.installed || selected.auth.status === "unauthenticated"))));
-    if (unusable || exhaustedUsageWindow(selected, now, selection.model)) {
-      const settings = yield* serverSettings.getSettings.pipe(
+    const readFallbackSettings = () =>
+      serverSettings.getSettings.pipe(
         Effect.mapError(
           (cause) =>
             new TextGenerationError({
@@ -126,14 +131,24 @@ export const make = Effect.gen(function* () {
             }),
         ),
       );
-      const rejected = selection;
-      const fallbackWhere = (sameInstance: boolean) =>
+    const pickFallback = (
+      settings: ServerSettingsValue,
+      excludedInstances: ReadonlySet<ProviderInstanceId>,
+      excludedSelections: ReadonlySet<string>,
+      rejectedModel: { instanceId: ProviderInstanceId; model: string },
+      allowSameInstanceOtherModel: boolean,
+    ) => {
+      const find = (sameInstance: boolean) =>
         fallbackTextGenerationModelSelection(
           settings.providerInstances,
           (instanceId, _driver, model) => {
             const provider = snapshots.find((candidate) => candidate.instanceId === instanceId);
+            const key = `${instanceId}:${model}`;
             return (
-              (sameInstance ? model !== rejected.model : instanceId !== rejected.instanceId) &&
+              !excludedSelections.has(key) &&
+              (sameInstance
+                ? instanceId === rejectedModel.instanceId && model !== rejectedModel.model
+                : !excludedInstances.has(instanceId)) &&
               provider?.enabled === true &&
               resolveProjectProviderInstanceEnabled(settings, projectId ?? null, instanceId) &&
               provider.installed &&
@@ -149,8 +164,50 @@ export const make = Effect.gen(function* () {
           },
           { defaultModelSelection: settings.defaultModelSelection },
         );
+      const findSameInstanceCatalogModel = (): ModelSelection | undefined => {
+        const provider = snapshots.find(
+          (candidate) => candidate.instanceId === rejectedModel.instanceId,
+        );
+        if (
+          !provider ||
+          provider.enabled !== true ||
+          !resolveProjectProviderInstanceEnabled(settings, projectId ?? null, provider.instanceId) ||
+          !provider.installed ||
+          provider.auth.status === "unauthenticated" ||
+          provider.status === "error" ||
+          !isProviderAvailable(provider) ||
+          !isProviderTextGenerationCapable(provider) ||
+          (operation === "generateReviewGuide" && !investigates(provider.instanceId))
+        ) {
+          return undefined;
+        }
+        const alternative = provider.models.find(
+          (candidate) =>
+            candidate.slug !== rejectedModel.model &&
+            !excludedSelections.has(`${provider.instanceId}:${candidate.slug}`) &&
+            candidate.supportsTextGeneration !== false &&
+            !exhaustedUsageWindow(provider, now, candidate.slug),
+        );
+        return alternative
+          ? { instanceId: provider.instanceId, model: alternative.slug }
+          : undefined;
+      };
+      return (
+        find(false) ??
+        (allowSameInstanceOtherModel ? (find(true) ?? findSameInstanceCatalogModel()) : undefined)
+      );
+    };
+    if (unusable || exhaustedUsageWindow(selected, now, selection.model)) {
+      const settings = yield* readFallbackSettings();
       // Another instance first; the rejected instance's other models only when none qualifies.
-      selection = fallbackWhere(false) ?? fallbackWhere(true) ?? selection;
+      selection =
+        pickFallback(
+          settings,
+          new Set([selection.instanceId]),
+          new Set([`${selection.instanceId}:${selection.model}`]),
+          selection,
+          true,
+        ) ?? selection;
     }
     if (cannotInvestigate && selection.instanceId === rejectedId) {
       return yield* new TextGenerationError({
@@ -166,12 +223,39 @@ export const make = Effect.gen(function* () {
           "No text generation provider is available. Enable a provider that can generate text in Settings → Providers.",
       });
     }
-    return yield* installationGate.execute(
-      selection.instanceId,
-      resolveInstance(registry, operation, selection.instanceId).pipe(
-        Effect.flatMap((service) => invoke(service, selection)),
-      ),
-    );
+    const runWithSelection = (target: ModelSelection) =>
+      installationGate.execute(
+        target.instanceId,
+        resolveInstance(registry, operation, target.instanceId).pipe(
+          Effect.flatMap((service) => invoke(service, target)),
+        ),
+      );
+    const triedInstances = new Set<ProviderInstanceId>([selection.instanceId]);
+    const triedSelections = new Set<string>([`${selection.instanceId}:${selection.model}`]);
+    const maxFallbacks = Math.min(Math.max(snapshots.length + 1, 3), 6);
+    let current = selection;
+    for (let attempt = 0; attempt < maxFallbacks; attempt++) {
+      const outcome = yield* Effect.result(runWithSelection(current));
+      if (outcome._tag === "Success") return outcome.success;
+      const error = outcome.failure;
+      // If the chosen provider hit a runtime usage limit / quota / auth / execution failure,
+      // automatically fall back to another ready provider (or another model on the same instance)
+      // instead of failing dictation cleanup.
+      const recoverable =
+        operation === "generateTranscriptionPostProcessing" ||
+        /usage limit|rate limit|quota|429|overloaded|unauthorized|not authenticated/i.test(
+          error.detail,
+        );
+      if (!recoverable) return yield* Effect.fail(error);
+      const settings = yield* Effect.option(readFallbackSettings());
+      if (settings._tag === "None") return yield* Effect.fail(error);
+      const next = pickFallback(settings.value, triedInstances, triedSelections, current, true);
+      if (!next) return yield* Effect.fail(error);
+      triedInstances.add(next.instanceId);
+      triedSelections.add(`${next.instanceId}:${next.model}`);
+      current = next;
+    }
+    return yield* runWithSelection(current);
   });
   return TextGeneration.of({
     generateCommitMessage: Effect.fn("TextGeneration.generateCommitMessage")(function (input) {
