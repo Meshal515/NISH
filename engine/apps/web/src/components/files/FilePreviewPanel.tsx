@@ -1886,6 +1886,17 @@ function FilePreviewPanelContent({
     })();
   };
 
+  // Access can change while the same panel stays mounted. Keep the hooks stable,
+  // but don't consult workspace pins or record a visit without read access.
+  const pinnedFiles = useNishPinnedFiles(canReadFiles && !isHostFile ? cwd : "");
+  const isCurrentFilePinned =
+    relativePath !== null && !isHostFile && pinnedFiles.includes(relativePath);
+  useEffect(() => {
+    if (canReadFiles && relativePath && !isFolder && !isHostFile && file.isFile) {
+      recordNishRecentFile(cwd, relativePath);
+    }
+  }, [canReadFiles, cwd, file.isFile, isFolder, isHostFile, relativePath]);
+
   if (attachment === undefined && !canReadFiles) {
     if (fileAccess.isPending) {
       return (
@@ -1901,15 +1912,6 @@ function FilePreviewPanelContent({
       </div>
     );
   }
-
-  const pinnedFiles = useNishPinnedFiles(cwd);
-  const isCurrentFilePinned =
-    relativePath !== null && !isHostFile && pinnedFiles.includes(relativePath);
-  useEffect(() => {
-    if (relativePath && !isFolder && !isHostFile) {
-      recordNishRecentFile(cwd, relativePath);
-    }
-  }, [cwd, isFolder, isHostFile, relativePath]);
 
   const showsHeader = breadcrumbPath !== null && breadcrumbTrail !== null;
   return (

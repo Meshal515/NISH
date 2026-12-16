@@ -6,7 +6,7 @@ import {
   type ProjectReadFileResult,
 } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";
-import { StrictMode, type ReactNode } from "react";
+import { cloneElement, StrictMode, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { cdp, userEvent } from "vite-plus/test/browser";
 import { act, fakeTimers, render } from "../../../test/render";
@@ -15,6 +15,8 @@ import { isMacPlatform } from "~/lib/utils";
 import { createWorkspaceFocusController, workspaceAreaProps } from "~/lib/workspaceFocus";
 
 const state = vi.hoisted(() => ({
+  fileAccess: { canReadFiles: true, isPending: false, error: null as string | null },
+  fileFailure: null as string | null,
   file: null as ProjectReadFileResult | null,
   readError: null as ProjectReadFileError | null,
   fileRefresh: vi.fn(),
@@ -43,7 +45,7 @@ vi.mock(import("~/state/session"), async (original) => ({
 }));
 vi.mock(import("~/state/filesystem"), async (original) => ({
   ...(await original()),
-  useFilesystemReadAccess: () => ({ canReadFiles: true, isPending: false, error: null }),
+  useFilesystemReadAccess: () => state.fileAccess,
 }));
 vi.mock(import("~/state/use-atom-command"), async (original) => ({
   ...(await original()),
@@ -165,11 +167,11 @@ vi.mock(import("./projectFilesQueryState"), async (original) => ({
   ...(await original()),
   useProjectFileQuery: () => ({
     data: state.file,
-    error: null,
+    error: state.fileFailure ?? state.readError?.message ?? null,
     isPending: false,
     readError: state.readError,
     isNotFile: false,
-    isFile: true,
+    isFile: state.file !== null || state.readError?.failure === "binary_file",
     refresh: state.fileRefresh,
   }),
   getOptimisticProjectFileQueryData: () => state.optimistic,
@@ -187,6 +189,7 @@ vi.mock(import("./projectFilesQueryState"), async (original) => ({
 
 import { __resetClientSettingsPersistenceForTests } from "~/hooks/useSettings";
 import { useComposerDraftStore } from "~/composerDraftStore";
+import { getNishRecentFiles } from "../nish/fileLibraryStore";
 import FilePreviewPanel from "./FilePreviewPanel";
 
 const environmentId = EnvironmentId.make("markdown-preview-test");
@@ -198,6 +201,8 @@ function setup() {
   localStorage.setItem(keys[1]!, "true");
   state.file = null;
   state.readError = null;
+  state.fileAccess = { canReadFiles: true, isPending: false, error: null };
+  state.fileFailure = null;
   state.fileRefresh.mockReset();
   state.optimistic = null;
   state.assetUrl = { _tag: "Loading" };
@@ -278,6 +283,133 @@ function deepActiveElement() {
   while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
   return active;
 }
+
+describe("file preview read access", () => {
+  const pending = { canReadFiles: false, isPending: true, error: null };
+  const granted = { canReadFiles: true, isPending: false, error: null };
+  const denied = { canReadFiles: false, isPending: false, error: "Read access denied" };
+  const path = "report.md";
+  const text = "Quarterly summary";
+
+  function expectNoCommands() {
+    expect(state.writeFile).not.toHaveBeenCalled();
+    expect(state.openedBrowserUrls).toEqual([]);
+  }
+
+  it("keeps a single preview mounted across a grant, revocation and retry", async () => {
+    using _settings = setup();
+    const cwd = "/workspace/access-cycle";
+    const previous = getNishRecentFiles(cwd);
+    // Keep cached content available to the mock even during denial. The panel must hide it.
+    const show = (access: typeof state.fileAccess) => {
+      state.fileAccess = access;
+      return cloneElement(markdownPreview(false, text, path), { cwd });
+    };
+    await using screen = await render(show(pending));
+    expect(screen.container.textContent).toContain("Checking file access");
+    expect(screen.container.textContent).not.toContain(text);
+    expect(getNishRecentFiles(cwd)).toBe(previous);
+    await screen.rerender(show(granted));
+    await vi.waitFor(() => expect(screen.container.textContent).toContain(text));
+    const opened = getNishRecentFiles(cwd);
+    expect(opened).not.toBe(previous);
+    expect(opened.map((item) => item.path)).toEqual([path]);
+
+    await screen.rerender(show(denied));
+    expect(screen.container.textContent).toContain(denied.error);
+    expect(screen.container.textContent).not.toContain(text);
+    expect(getNishRecentFiles(cwd)).toBe(opened);
+    await screen.rerender(show(pending));
+    expect(screen.container.textContent).toContain("Checking file access");
+    expect(getNishRecentFiles(cwd)).toBe(opened);
+    await screen.rerender(show(granted));
+    await vi.waitFor(() => expect(screen.container.textContent).toContain(text));
+    expect(getNishRecentFiles(cwd).map((item) => item.path)).toEqual([path]);
+    expectNoCommands();
+  });
+
+  it("hides a previously visible preview on revocation without recording another visit", async () => {
+    using _settings = setup();
+    const cwd = "/workspace/revocation";
+    const show = () => cloneElement(markdownPreview(false, text, path), { cwd });
+    await using screen = await render(show());
+    await vi.waitFor(() => expect(screen.container.textContent).toContain(text));
+    const opened = getNishRecentFiles(cwd);
+    state.fileAccess = denied;
+    await screen.rerender(show());
+    expect(screen.container.textContent).toContain(denied.error);
+    expect(screen.container.textContent).not.toContain(text);
+    expect(getNishRecentFiles(cwd)).toBe(opened);
+    expectNoCommands();
+  });
+
+  it("records a recent only when an unresolved or failed read becomes a file", async () => {
+    using _settings = setup();
+    const cwd = "/workspace/read-failure";
+    const previous = getNishRecentFiles(cwd);
+    await using screen = await render(cloneElement(filePreview(path), { cwd }));
+    expect(getNishRecentFiles(cwd)).toBe(previous);
+    state.fileFailure = "No such file";
+    await screen.rerender(cloneElement(filePreview(path), { cwd }));
+    expect(screen.container.textContent).toContain(state.fileFailure);
+    expect(getNishRecentFiles(cwd)).toBe(previous);
+
+    state.fileFailure = null;
+    await screen.rerender(cloneElement(markdownPreview(false, text, path), { cwd }));
+    await vi.waitFor(() => expect(screen.container.textContent).toContain(text));
+    expect(getNishRecentFiles(cwd)).not.toBe(previous);
+    expect(getNishRecentFiles(cwd).map((item) => item.path)).toEqual([path]);
+    expectNoCommands();
+  });
+
+  it("keeps a binary document in recents when text decoding is unavailable", async () => {
+    using _settings = setup();
+    const cwd = "/workspace/binary";
+    const previous = getNishRecentFiles(cwd);
+    state.readError = new ProjectReadFileError({
+      cwd,
+      relativePath: "report.docx",
+      failure: "binary_file",
+    });
+    await using screen = await render(
+      cloneElement(documentPreview("mutation-1", "revision-1"), { cwd }),
+    );
+    await expect
+      .element(screen.getByTestId("office-preview"))
+      .toHaveTextContent("/assets/report.docx?mint=1");
+    expect(getNishRecentFiles(cwd)).not.toBe(previous);
+    expect(getNishRecentFiles(cwd).map((item) => item.path)).toEqual(["report.docx"]);
+    expectNoCommands();
+  });
+
+  it("keeps attachments independent of workspace access and out of workspace recents", async () => {
+    using _settings = setup();
+    const cwd = "/workspace/attachment";
+    const previous = getNishRecentFiles(cwd);
+    state.mintUrl.mockResolvedValue("data:text/markdown;charset=utf-8,%23%20Shared%20note");
+    const show = (access: typeof state.fileAccess) => {
+      state.fileAccess = access;
+      return cloneElement(filePreview(path), {
+        cwd,
+        attachment: {
+          type: "file",
+          id: "shared-note",
+          name: path,
+          mimeType: "text/markdown",
+          sizeBytes: 13,
+        },
+      });
+    };
+    await using screen = await render(show(denied));
+    await vi.waitFor(() => expect(screen.container.textContent).toContain("Shared note"));
+    for (const access of [pending, granted, denied]) {
+      await screen.rerender(show(access));
+      expect(screen.container.textContent).toContain("Shared note");
+      expect(getNishRecentFiles(cwd)).toBe(previous);
+    }
+    expectNoCommands();
+  });
+});
 
 describe("source file focus", () => {
   it("hands panel focus to the file's editor, which owns mod+f", async () => {
