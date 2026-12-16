@@ -20,8 +20,13 @@ export const makeWorkspace = Effect.fn("Canvas.makeWorkspace")(function* (
   const store = yield* CanvasStore.CanvasStore.pipe(Effect.provide(CanvasStore.layer));
   const handle = Effect.fn("Canvas.handle")(function* (input: CanvasRequest) {
     if (input.type === "list") {
-      const rows = yield* sql<{ pinned: number }>`SELECT p.project_id AS projectId,
+      const rows = yield* sql<{
+        pinned: number;
+        attachments: string;
+      }>`SELECT p.project_id AS projectId,
  json_extract(snapshot,'$.project.pageKind') AS pageKind,
+ (SELECT json_group_array(json_object('name', json_extract(f.value,'$.attachment.name'),'refId',json_extract(f.value,'$.refId')))
+ FROM json_each(snapshot,'$.files') f WHERE ${input.library ? 1 : 0}) AS attachments,
  json_extract(snapshot,'$.project.parentPageId') AS parentPageId,
  json_extract(snapshot,'$.project.title') AS title, json_extract(snapshot,'$.project.state') AS state,
  coalesce(json_extract(snapshot,'$.project.pinned'),0) AS pinned,
@@ -29,13 +34,29 @@ export const makeWorkspace = Effect.fn("Canvas.makeWorkspace")(function* (
  json_extract(e.payload,'$.occurredAt') AS updated FROM canvas_projects p
  JOIN canvas_events e ON e.project_id=p.project_id AND e.sequence=json_extract(snapshot,'$.version')
  WHERE (json_extract(snapshot,'$.project.pageKind') IS NOT NULL)=${input.library ? 1 : 0}
+ AND (${input.library ? 1 : 0}=0 OR EXISTS (SELECT 1 FROM canvas_events first
+ WHERE first.project_id=p.project_id AND first.sequence=1 AND json_extract(first.payload,'$.actor.userId')=${userId}))
  ORDER BY pinned DESC,updated DESC,p.project_id`;
       const projects = yield* Effect.forEach(rows, (row) =>
-        summary({ ...row, pinned: row.pinned === 1 }),
+        summary({ ...row, attachments: JSON.parse(row.attachments), pinned: row.pinned === 1 }),
       );
       return { type: "list", projects } as const;
     }
     const { projectId, deviceId } = input;
+    const ids = [projectId];
+    if (input.type === "create" && input.parentPageId) ids.push(input.parentPageId);
+    if (
+      input.type === "edit" &&
+      input.change.type === "vaultRef" &&
+      input.change.value.providerId === "nish-pages"
+    )
+      ids.push(input.change.value.sourceId);
+    const [foreign] =
+      yield* sql`SELECT 1 FROM canvas_projects p JOIN canvas_events e ON p.project_id=e.project_id AND e.sequence=1
+      WHERE p.project_id IN ${sql.in(ids)}
+      AND json_extract(snapshot,'$.project.pageKind') IS NOT NULL
+      AND json_extract(e.payload,'$.actor.userId') IS NOT ${userId} LIMIT 1`;
+    if (foreign) return yield* new CanvasConflict({ reason: "missing" });
     if (input.type === "view") {
       const version = yield* store.saveView({ ...input, userId });
       return { type: "view", version } as const;

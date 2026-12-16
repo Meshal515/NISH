@@ -36,7 +36,7 @@ export const SharedState = Schema.Struct({
 });
 export type SharedState = typeof SharedState.Type;
 
-const pageKind = Schema.Literals(["blueprint", "note"]);
+const pageKind = Schema.Literals(["blueprint", "note", "vault", "folder"]);
 const pageInfo = {
   pageKind: Schema.optionalKey(pageKind),
   parentPageId: Schema.optionalKey(projectId),
@@ -98,6 +98,7 @@ const objectHistory = Schema.Struct({
   archived: Schema.Boolean,
 });
 export const CanvasNode = Schema.Struct({
+  groupId: Schema.optionalKey(Id),
   history: Schema.optionalKey(objectHistory),
   nodeId: Id,
   type: Schema.Literals(["agent", "task", "note", "image", "file", "report", "vault_ref"]),
@@ -611,6 +612,7 @@ export const CanvasRequest = Schema.Union([
 ]);
 export type CanvasRequest = typeof CanvasRequest.Type;
 export const CanvasSummary = Schema.Struct({
+  attachments: Schema.optionalKey(Schema.Array(Schema.Struct({ refId: Id, name: Schema.String }))),
   pageKind: Schema.NullOr(pageKind),
   parentPageId: Schema.NullOr(projectId),
   projectId,

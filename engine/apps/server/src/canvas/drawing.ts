@@ -103,6 +103,7 @@ export function applyDrawing(
     const modified =
       !old ||
       edited ||
+      old.groupId !== n.groupId ||
       old.x !== n.x ||
       old.y !== n.y ||
       old.width !== n.width ||

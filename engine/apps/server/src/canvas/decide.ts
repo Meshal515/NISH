@@ -170,8 +170,24 @@ export const decide = Effect.fn("Canvas.decide")(function* (
   if ((project.state === "Archived" || project.state === "Completed") && change.type !== "project")
     return yield* illegal;
   if (
-    project.pageKind === "note" &&
-    !(["project", "metadata", "document"] as readonly string[]).includes(change.type)
+    project.pageKind &&
+    (!user ||
+      ![
+        "project",
+        "metadata",
+        "asset",
+        ...(project.pageKind === "note"
+          ? ["document"]
+          : project.pageKind === "blueprint"
+            ? ["drawing", "vaultRef"]
+            : []),
+      ].includes(change.type) ||
+      (project.pageKind === "vault" && project.parentPageId !== undefined) ||
+      (change.type === "drawing" &&
+        (change.nodes.some((n) => !["note", "image", "file", "vault_ref"].includes(n.type)) ||
+          change.edges.some(
+            (e) => !["knowledge_ref", "shared_resource", "result"].includes(e.type),
+          ))))
   )
     return yield* illegal;
   let message: CanvasMessage | null = null;

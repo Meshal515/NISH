@@ -1184,3 +1184,76 @@ it.effect(
       );
     }).pipe(Effect.provide(memory)),
 );
+
+it.effect(
+  "isolates nested Knowledge from other subjects and rejects execution on a Blueprint",
+  () =>
+    Effect.gen(function* () {
+      yield* runMigrations();
+      const call = yield* makeWorkspace("one");
+      const other = yield* makeWorkspace("two");
+      const create = {
+        type: "create",
+        deviceId: "d",
+        title: "Docs",
+        version: 0,
+        idempotencyKey: "create",
+      } as const;
+      yield* call({ ...create, projectId: "root", pageKind: "vault" });
+      yield* call({ ...create, projectId: "folder", pageKind: "folder", parentPageId: "root" });
+      yield* call({ ...create, projectId: "plan", pageKind: "blueprint", parentPageId: "folder" });
+      yield* call({ ...create, projectId: "idea", pageKind: "note", parentPageId: "folder" });
+      const hidden = yield* other({ type: "list", library: true });
+      assert.isTrue(hidden.type === "list" && !hidden.projects.length);
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(other({ type: "open", projectId: "idea", deviceId: "d" })),
+        ),
+      );
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(
+            other({ ...create, projectId: "other", pageKind: "note", parentPageId: "folder" }),
+          ),
+        ),
+      );
+      const plan = {
+        type: "edit",
+        projectId: "plan",
+        deviceId: "d",
+        version: 1,
+        idempotencyKey: "forbidden",
+      } as const;
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(call({ ...plan, change: { type: "repositories", value: [] } })),
+        ),
+      );
+      const node = {
+        nodeId: "n",
+        refId: "r",
+        width: 100,
+        height: 100,
+        x: 0,
+        y: 0,
+        groupId: "ideas",
+      };
+      const draw = { type: "drawing", texts: [], edges: [] } as const;
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(
+            call({ ...plan, change: { ...draw, nodes: [{ ...node, type: "task" }] } }),
+          ),
+        ),
+      );
+      const saved = yield* call({
+        ...plan,
+        change: { ...draw, nodes: [{ ...node, type: "note" }] },
+      });
+      assert.isTrue(
+        saved.type === "open" &&
+          saved.workspace.nodes[0]?.groupId === "ideas" &&
+          saved.workspace.agents.length === 0,
+      );
+    }).pipe(Effect.provide(memory)),
+);
