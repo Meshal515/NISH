@@ -1,3 +1,7 @@
+import { EnvironmentId } from "@t3tools/contracts";
+import { ServerEnvironmentIdentity } from "../environment/ServerEnvironment.ts";
+import { makeWorkspace } from "../canvas/Workspace.ts";
+import { accessVault } from "./Access.ts";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -66,4 +70,92 @@ it.effect(
       assert.equal(proposal?.text, "");
       assert.lengthOf(yield* searchMemory("a", "", ["user"]), 1);
     }).pipe(Effect.provide(memory)),
+);
+const origin = {
+  thread: "a",
+  project: "p",
+  provider: "claude",
+  environmentId: EnvironmentId.make("env"),
+};
+const policy = { type: "policy", scope: "user", read: true, write: "auto", version: 0 } as const;
+it.effect(
+  "shares opted-in user memory across two chats and providers, isolates projects and applies immediate denial",
+  () =>
+    Effect.gen(function* () {
+      yield* runMigrations();
+      const run = yield* handleVault("owner");
+      const codex = { ...origin, thread: "b", project: "q", provider: "codex" };
+      const search = { kind: "memory", query: "التصميم" } as const;
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(accessVault(codex, search))));
+      for (const provider of ["claude", "codex"])
+        yield* run({ ...policy, provider, idempotencyKey: provider });
+      yield* accessVault(origin, { ...draft, kind: "memory" });
+      yield* run({ ...draft, scope: "project:p", id: "private", idempotencyKey: "private" });
+      const result = yield* accessVault(codex, search);
+      assert.include(result, "هوية التصميم");
+      assert.notInclude(result, "private");
+      const block = {
+        ...policy,
+        provider: "codex",
+        scope: "thread:b",
+        read: false,
+        idempotencyKey: "block",
+      };
+      yield* run(block);
+      assert.notInclude(yield* accessVault(codex, search), "التصميم");
+      yield* accessVault(codex, { ...draft, id: "new", kind: "memory", idempotencyKey: "blind" });
+      assert.lengthOf(yield* searchMemory("owner", "", ["user"]), 2);
+      yield* run({ ...block, version: 1, idempotencyKey: "stop", write: "manual", read: true });
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(
+            accessVault(codex, { ...draft, id: "third", kind: "memory", idempotencyKey: "fail" }),
+          ),
+        ),
+      );
+    }).pipe(Effect.provide(memory)),
+);
+
+it.effect("edits the exact original note with a document grant and rejects stale revisions", () =>
+  Effect.gen(function* () {
+    yield* runMigrations();
+    const run = yield* handleVault("owner");
+    const call = yield* makeWorkspace("owner");
+    const location = { projectId: "spec", deviceId: "local" };
+    yield* call({
+      ...location,
+      type: "create",
+      pageKind: "note",
+      title: "Design",
+      version: 0,
+      idempotencyKey: "create",
+    });
+    yield* call({
+      ...location,
+      type: "edit",
+      version: 1,
+      idempotencyKey: "text",
+      change: { type: "document", text: "# UX\nUse blue" },
+    });
+    const read = { kind: "knowledge", id: "spec" } as const;
+    assert.isTrue(Exit.isFailure(yield* Effect.exit(accessVault(origin, read))));
+    yield* run({ ...policy, scope: "doc:spec", provider: "claude", idempotencyKey: "grant" });
+    assert.include(yield* accessVault(origin, read), "Use blue");
+    const update = { ...draft, ...read, link: "blue", text: "ink", version: 2 };
+    yield* accessVault(origin, update);
+    const actual = yield* call({ ...location, type: "open" });
+    assert.isTrue(actual.type === "open" && actual.workspace.document === "# UX\nUse ink");
+    assert.isTrue(
+      Exit.isFailure(
+        yield* Effect.exit(
+          accessVault(origin, { ...update, idempotencyKey: "late", link: "ink", text: "red" }),
+        ),
+      ),
+    );
+  }).pipe(
+    Effect.provideService(ServerEnvironmentIdentity, {
+      getEnvironmentId: Effect.succeed(origin.environmentId),
+    }),
+    Effect.provide(memory),
+  ),
 );
