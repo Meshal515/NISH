@@ -227,6 +227,7 @@ export function NishDrawer() {
           ))}
         </Fold>
         <Item icon="canvas" label={t.canvas} onClick={() => go("/nish/canvas")} />
+        <Item icon="vault" label={t.vault} onClick={() => go("/nish/vault")} />
         <Item icon="plugins" label={t.plugins} onClick={() => go("/settings/tools")} />
         <Item icon="auto" label={t.automations} onClick={() => go("/settings/scheduled-tasks")} />
         <Item

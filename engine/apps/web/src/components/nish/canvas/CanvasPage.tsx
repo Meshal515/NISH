@@ -1,7 +1,7 @@
 /* oxlint-disable shadcn/no-unknown-classes -- Scoped workspace styles live in canvas.css. */
 /* oxlint-disable t3code/no-untranslated-copy -- NISH ships Arabic alongside English. */
 import { useAtomValue } from "@effect/atom-react";
-import { useNavigate } from "@tanstack/react-router";
+import { Navigate, useNavigate } from "@tanstack/react-router";
 import type { CanvasResult, CanvasSummary, EnvironmentId } from "@t3tools/contracts";
 import { ChevronDown, Layers, MessagesSquare, Pin, Plus, Search } from "lucide-react";
 import { useEffect, useEffectEvent, useState } from "react";
@@ -118,6 +118,10 @@ function Connected({
   );
   if (board === "live") return <ActiveChats />;
   if (result?.type === "open") {
+    if (result.workspace.project.pageKind)
+      return (
+        <Navigate to="/nish/vault" search={{ page: result.workspace.project.projectId }} replace />
+      );
     return (
       <Board initial={result} deviceId={deviceId} environmentId={environmentId} exit={() => go()} />
     );

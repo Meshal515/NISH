@@ -1,0 +1,415 @@
+/* oxlint-disable shadcn/no-unknown-classes -- Scoped styles live in canvas.css. */
+import { useNavigate } from "@tanstack/react-router";
+import { useState, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import {
+  ArrowLeft,
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
+  Circle,
+  PanelRight,
+  PenLine,
+  Folder,
+  FolderOpen,
+  Paperclip,
+  Search,
+  Square,
+  X,
+} from "lucide-react";
+import type { CanvasResult, CanvasSummary, EnvironmentId } from "@t3tools/contracts";
+import ChatMarkdown from "../../ChatMarkdown";
+import { SidebarInset } from "../../ui/sidebar";
+import { nishDir } from "../text";
+import { device, tr, uid, useCanvas } from "./client";
+type Kind = NonNullable<CanvasSummary["pageKind"]>;
+const note = tr("ملاحظة", "Note");
+const blueprint = tr("بلو برنت", "Blueprint");
+export function PageMark({ kind }: { kind: Kind }) {
+  const Icon =
+    kind === "note" ? Circle : kind === "folder" ? Folder : kind === "vault" ? FolderOpen : Square;
+  return <Icon size={17} strokeWidth={1.8} className="shrink-0" />;
+}
+export function Sheet({
+  title,
+  close,
+  children,
+  side = false,
+}: {
+  title: string;
+  close: () => void;
+  children: ReactNode;
+  side?: boolean;
+}) {
+  return createPortal(
+    <div
+      dir={nishDir}
+      className="nc-layer"
+      onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") close();
+      }}
+    >
+      <button
+        type="button"
+        aria-label={tr("رجوع", "Back")}
+        className="absolute inset-0 bg-black/30"
+        onClick={close}
+      />
+      <section
+        role="dialog"
+        aria-label={title}
+        aria-modal="true"
+        className={side ? "nc-drawer" : "nc-sheet"}
+      >
+        <header className="mb-2 flex min-h-11 items-center justify-between">
+          <h2 className="ps-2 text-base font-semibold">{title}</h2>
+          <button
+            type="button"
+            className="nc-action"
+            aria-label={tr("إغلاق", "Close")}
+            onClick={close}
+          >
+            <X />
+          </button>
+        </header>
+        {children}
+      </section>
+    </div>,
+    document.body,
+  );
+}
+export function CreatePage({
+  environmentId,
+  parentPageId,
+}: {
+  environmentId: EnvironmentId;
+  parentPageId?: string | undefined;
+}) {
+  const call = useCanvas(environmentId);
+  const go = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  async function create(pageKind: Kind) {
+    setBusy(true);
+    const projectId = uid();
+    const r = await call({
+      type: "create",
+      pageKind,
+      projectId,
+      ...(parentPageId ? { parentPageId } : {}),
+      deviceId: device(),
+      version: 0,
+      idempotencyKey: uid(),
+      title:
+        pageKind === "note"
+          ? tr("ملاحظة بلا عنوان", "Untitled note")
+          : tr("لوحة بلا عنوان", "Untitled blueprint"),
+    });
+    if (r?.type === "open") {
+      void go({ to: "/nish/vault", search: { page: projectId } });
+    } else {
+      setError(true);
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="mx-auto my-auto w-full max-w-lg px-5 py-10">
+      <h2 className="mb-6 text-center text-xl font-semibold">{tr("مستند جديد", "New document")}</h2>
+      <div className="grid grid-cols-2 gap-3">
+        {(["blueprint", "note"] as const).map((kind) => (
+          <button
+            type="button"
+            key={kind}
+            className="nc-kind"
+            disabled={busy}
+            onClick={() => void create(kind)}
+          >
+            <span className={kind === "blueprint" ? "nc-surface" : "nc-paper"}>
+              <span aria-hidden className="nc-mini">
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+            </span>
+            <strong className="flex items-center gap-2">
+              <PageMark kind={kind} />
+              {kind === "note" ? note : blueprint}
+            </strong>
+            <small>
+              {kind === "note"
+                ? tr("كتابة وقراءة", "Write and read")
+                : tr("رسم وربط", "Arrange and connect")}
+            </small>
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p className="mt-4 text-sm text-destructive">
+          {tr("تعذّر إنشاء الصفحة", "Page creation failed")}
+        </p>
+      )}
+    </section>
+  );
+}
+export function PageTree({
+  items,
+  current,
+  pick,
+  file,
+}: {
+  items: readonly CanvasSummary[];
+  current: string;
+  pick: (page: CanvasSummary) => void;
+  file?: (page: CanvasSummary, id: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [collapsed, setCollapsed] = useState<string[]>([]);
+  const filtered = items.filter(
+    (p) =>
+      p.state !== "Archived" &&
+      [p.title, ...(p.attachments?.map((f) => f.name) ?? [])].some((t) =>
+        t.toLowerCase().includes(query.trim().toLowerCase()),
+      ),
+  );
+  function tree(parent: string | null, depth: number): ReactNode {
+    return filtered
+      .filter(
+        (p) =>
+          (filtered.some((a) => a.projectId === p.parentPageId) ? p.parentPageId : null) === parent,
+      )
+      .map((p) => {
+        const id = p.projectId;
+        const children =
+          filtered.some((a) => a.parentPageId === id) || (file && !!p.attachments?.length);
+        const folded = collapsed.includes(id) && !query;
+        return (
+          <div key={id} className={depth ? "ms-4 border-s border-border ps-1" : ""}>
+            <div
+              className="flex min-h-11 items-center rounded-xl px-1 aria-[current=page]:bg-muted"
+              aria-current={current === id ? "page" : undefined}
+            >
+              {children ? (
+                <button
+                  type="button"
+                  className="grid size-8 shrink-0 place-items-center"
+                  aria-label={p.title}
+                  aria-expanded={!folded}
+                  onClick={() =>
+                    setCollapsed(folded ? collapsed.filter((k) => k !== id) : [...collapsed, id])
+                  }
+                >
+                  {folded ? (
+                    <ChevronRight className="rtl:rotate-180" size={16} />
+                  ) : (
+                    <ChevronDown size={16} />
+                  )}
+                </button>
+              ) : (
+                <span className="w-8" />
+              )}
+              <button
+                type="button"
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-start text-sm"
+                onClick={() => pick(p)}
+              >
+                <PageMark kind={p.pageKind ?? "note"} />
+                <bdi className="truncate">{p.title}</bdi>
+              </button>
+            </div>
+            {file &&
+              !folded &&
+              p.attachments?.map((f) => (
+                <button
+                  key={f.refId}
+                  className="flex min-h-10 w-full items-center gap-2 ps-14 text-sm text-muted-foreground"
+                  type="button"
+                  onClick={() => file(p, f.refId)}
+                >
+                  <Paperclip size={14} />
+                  <bdi className="truncate">{f.name}</bdi>
+                </button>
+              ))}
+            {children && !folded && tree(id, depth + 1)}
+          </div>
+        );
+      });
+  }
+  return (
+    <>
+      <label className="mb-3 flex h-11 items-center gap-2 rounded-xl bg-muted/60 px-3">
+        <Search size={16} />
+        <input
+          type="search"
+          className="min-w-0 flex-1 text-sm outline-none"
+          value={query}
+          placeholder={tr("بحث في الصفحات", "Search pages")}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </label>
+      {filtered.length ? (
+        tree(null, 0)
+      ) : (
+        <p className="p-4 text-sm text-muted-foreground">{tr("لا توجد صفحات", "No pages found")}</p>
+      )}
+    </>
+  );
+}
+export function NotePage({
+  initial,
+  environmentId,
+  deviceId,
+  exit,
+  browse,
+}: {
+  initial: Extract<CanvasResult, { type: "open" }>;
+  environmentId: EnvironmentId;
+  deviceId: string;
+  exit: () => void;
+  browse: () => void;
+}) {
+  const { project, document = "" } = initial.workspace;
+  const locked = project.state === "Completed" || project.state === "Archived";
+  const [title, setTitle] = useState(project.title);
+  const [text, setText] = useState(document);
+  const [reading, read] = useState(locked);
+  const [status, mark] = useState<"dirty" | "saved" | "error">("saved");
+  const call = useCanvas(environmentId);
+  const version = useRef(initial.workspace.version);
+  const buffer = useRef({ title: project.title, text: document });
+  const saved = useRef({ title: project.title, text: document });
+  const writes = useRef(Promise.resolve(true));
+  const timer = useRef<number | undefined>(undefined);
+  function flush() {
+    window.clearTimeout(timer.current);
+    const snapshot = buffer.current;
+    writes.current = writes.current.then(async (ok) => {
+      if (!ok) return false;
+      const edits = [];
+      if (snapshot.title !== saved.current.title)
+        edits.push({ type: "metadata" as const, title: snapshot.title, pinned: !!project.pinned });
+      if (snapshot.text !== saved.current.text)
+        edits.push({ type: "document" as const, text: snapshot.text });
+      for (const change of edits) {
+        const result = await call({
+          type: "edit",
+          projectId: project.projectId,
+          version: version.current,
+          idempotencyKey: uid(),
+          deviceId,
+          change,
+        });
+        if (result?.type !== "open") {
+          mark("error");
+          return false;
+        }
+        version.current = result.workspace.version;
+      }
+      saved.current = snapshot;
+      if (buffer.current === snapshot) mark("saved");
+      return true;
+    });
+    return writes.current;
+  }
+  function change(value: { title?: string; text?: string }) {
+    buffer.current = { ...buffer.current, ...value };
+    if (status !== "error") mark("dirty");
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(flush, 420);
+  }
+  return (
+    <SidebarInset dir={nishDir} data-nish-page className="h-dvh min-h-0 overflow-hidden">
+      <header className="nc-top flex items-center gap-1 border-b border-border px-2 pb-1">
+        <button
+          className="nc-action"
+          type="button"
+          aria-label={tr("الصفحات", "Pages")}
+          onClick={() =>
+            void flush().then((ok) => {
+              if (ok) exit();
+            })
+          }
+        >
+          <ArrowLeft className="rtl:rotate-180" />
+        </button>
+        <button
+          className="nc-action"
+          type="button"
+          aria-label={tr("مستكشف الملاحظات", "Note explorer")}
+          onClick={() =>
+            void flush().then((ok) => {
+              if (ok) browse();
+            })
+          }
+        >
+          <PanelRight />
+        </button>
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
+          <Circle size={13} />
+          {note}
+        </div>
+        {status === "dirty" && (
+          <small className="text-muted-foreground">{tr("حفظ…", "Saving…")}</small>
+        )}
+        {!locked && (
+          <>
+            <button
+              className="nc-action"
+              type="button"
+              aria-label={reading ? tr("تحرير", "Edit") : tr("قراءة", "Read")}
+              onClick={() => read(!reading)}
+            >
+              {reading ? <PenLine /> : <BookOpen />}
+            </button>
+          </>
+        )}
+      </header>
+      {status === "error" && (
+        <p role="alert" className="p-3 text-sm text-destructive">
+          {tr(
+            "تعذّر الحفظ. احتفظ بنصك قبل إعادة الفتح.",
+            "Could not save. Copy your text before reopening.",
+          )}
+        </p>
+      )}
+      <div className="min-h-0 flex-1 overflow-auto px-6 py-10 scrollbar-gutter-both">
+        <div className="mx-auto flex min-h-full max-w-2xl flex-col gap-6">
+          <input
+            dir="auto"
+            className="w-full bg-transparent text-3xl font-semibold tracking-tight outline-none"
+            aria-label={tr("عنوان الملاحظة", "Note title")}
+            value={title}
+            readOnly={reading}
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              change({ title: e.target.value.trim() || project.title });
+            }}
+            onBlur={() => {
+              setTitle(buffer.current.title);
+              void flush();
+            }}
+          />
+          {reading ? (
+            <ChatMarkdown text={text} cwd={undefined} environmentId={environmentId} />
+          ) : (
+            <textarea
+              aria-label={tr("نص الملاحظة", "Note body")}
+              maxLength={500000}
+              dir="auto"
+              className="min-h-80 flex-1 resize-none bg-transparent text-base leading-8 outline-none"
+              placeholder={tr("ابدأ الكتابة…", "Start writing…")}
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                change({ text: e.target.value });
+              }}
+              onBlur={() => void flush()}
+            />
+          )}
+        </div>
+      </div>
+    </SidebarInset>
+  );
+}

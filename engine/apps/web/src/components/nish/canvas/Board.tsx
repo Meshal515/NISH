@@ -12,6 +12,7 @@ import {
   BookMarked,
   UserRound,
   FolderGit2,
+  PanelRight,
   ArrowLeft,
   ArrowUpLeft,
   CheckSquare,
@@ -30,12 +31,15 @@ import {
 } from "lucide-react";
 import type {
   CanvasDrawing,
+  CanvasSummary,
   CanvasNode,
   CanvasResult,
   CanvasRequest,
   EnvironmentId,
 } from "@t3tools/contracts";
 import { hasExecutionCycle } from "@t3tools/contracts";
+import { useNavigate } from "@tanstack/react-router";
+import { Sheet } from "./Pages";
 import { Links, EdgePanel, infer, type Wire } from "./Links";
 import { AgentBody, AgentPicker, VaultBody, VaultPicker } from "./People";
 import { AssetCard, stageFile } from "./Assets";
@@ -99,15 +103,20 @@ export function Board({
   environmentId,
   deviceId,
   exit,
+  browse,
 }: {
   initial: Open;
   environmentId: EnvironmentId;
   deviceId: string;
   exit: () => void;
+  browse?: () => void;
 }) {
   const call = useCanvas(environmentId);
   const [record, setRecord] = useState(initial.workspace);
   const { project } = record;
+  const navigate = useNavigate();
+  const [projects, list] = useState<readonly CanvasSummary[]>();
+  const blueprint = project.pageKind === "blueprint";
   const projectId = project.projectId;
   const locked = ["Completed", "Archived"].includes(project.state);
   const [drawing, setDrawing] = useState<CanvasDrawing>({
@@ -500,7 +509,7 @@ export function Board({
     <SidebarInset data-nish-page dir={nishDir} className="h-dvh min-h-0 overflow-hidden">
       <header className="nc-top flex items-center gap-1 border-b border-border px-2 pb-1">
         <Tool
-          name={tr("المشاريع", "Projects")}
+          name={blueprint ? tr("الخزنة", "Vault") : tr("المشاريع", "Projects")}
           click={() => {
             if (savedView.current !== undefined) flush();
             void pending.current.then(() => {
@@ -513,7 +522,9 @@ export function Board({
         <input
           className="min-w-0 flex-1 rounded-lg px-1 py-2 font-medium focus:bg-muted"
           dir="auto"
-          aria-label={tr("اسم المشروع", "Project title")}
+          aria-label={
+            blueprint ? tr("عنوان المخطط", "Blueprint title") : tr("اسم المشروع", "Project title")
+          }
           defaultValue={project.title}
           readOnly={locked}
           onFocus={(e) => e.currentTarget.select()}
@@ -532,15 +543,28 @@ export function Board({
           }}
         />
         <Tool
-          name={tr("المستودعات", "Repositories")}
-          active={repositories}
+          name={
+            blueprint
+              ? tr("مستكشف الملفات", "File explorer")
+              : tr("إدارة المشروع", "Project overview")
+          }
           click={() => {
             showMenu(null);
             setPanel(null);
-            showRepos(!repositories);
+            showRepos(false);
+            void pending.current.then(async () => {
+              if (failed.current) return;
+              if (browse) {
+                browse();
+                return;
+              }
+              const r = await call({ type: "list" });
+              if (r?.type === "list") list(r.projects);
+              else setProblem(true);
+            });
           }}
         >
-          <FolderGit2 />
+          <PanelRight />
         </Tool>
         <Tool name={tr("تراجع", "Undo")} disabled={!past.length} click={() => undo(true)}>
           <Undo2 />
@@ -726,7 +750,69 @@ export function Board({
             })}
           </div>
         </div>
-        {repositories && (
+        {projects && (
+          <Sheet side title={tr("كانفاس", "Canvas")} close={() => list(undefined)}>
+            <div className="mb-4 rounded-2xl bg-muted p-4">
+              <h2 className="truncate font-medium">{project.title}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {tr("الوكلاء", "Agents")} {record.agents.length} · {tr("المهام", "Tasks")}{" "}
+                {record.tasks.length}
+              </p>
+              <button
+                type="button"
+                className="mt-2 flex h-11 items-center gap-2 text-sm"
+                onClick={() => {
+                  list(undefined);
+                  showRepos(true);
+                }}
+              >
+                <FolderGit2 size={17} />
+                {tr("المستودعات", "Repositories")}
+              </button>
+              {nodes
+                .filter((n) => n.type === "agent" || n.type === "task")
+                .map((n) => (
+                  <button
+                    type="button"
+                    key={n.nodeId}
+                    className="flex min-h-11 w-full items-center gap-2 text-sm"
+                    onClick={() => {
+                      choose([n.nodeId]);
+                      focus([n], [n.nodeId]);
+                      list(undefined);
+                    }}
+                  >
+                    {n.type === "agent" ? <UserRound size={16} /> : <CheckSquare size={16} />}
+                    <span className="truncate">
+                      {record.agents.find((a) => a.agentId === n.refId)?.name ??
+                        record.tasks.find((t) => t.taskId === n.refId)?.title}
+                    </span>
+                    <small className="ms-auto">
+                      {record.tasks.find((t) => t.taskId === n.refId)?.state}
+                    </small>
+                  </button>
+                ))}
+            </div>
+            <h3 className="mb-2 px-3 text-xs text-muted-foreground">
+              {tr("المشاريع", "Projects")}
+            </h3>
+            {projects.map((p) => (
+              <button
+                type="button"
+                className="min-h-11 shrink-0 truncate rounded-xl px-3 text-start text-sm aria-pressed:bg-muted"
+                key={p.projectId}
+                aria-pressed={p.projectId === projectId}
+                onClick={() => {
+                  list(undefined);
+                  void navigate({ to: "/nish/canvas", search: { board: p.projectId } });
+                }}
+              >
+                {p.title}
+              </button>
+            ))}
+          </Sheet>
+        )}
+        {!blueprint && repositories && (
           <Repositories
             project={project}
             close={() => showRepos(false)}
@@ -784,24 +870,28 @@ export function Board({
         )}
         {menu && (
           <div className="nc-popup absolute end-3 top-2">
-            <button
-              type="button"
-              onClick={() => {
-                showMenu(null);
-                setPanel("agent");
-              }}
-            >
-              <UserRound />
-              {tr("وكيل", "Agent")}
-            </button>
+            {!blueprint && (
+              <button
+                type="button"
+                onClick={() => {
+                  showMenu(null);
+                  setPanel("agent");
+                }}
+              >
+                <UserRound />
+                {tr("وكيل", "Agent")}
+              </button>
+            )}{" "}
             <button type="button" onClick={() => add("note")}>
               <StickyNote />
               {note}
             </button>
-            <button type="button" onClick={() => add("task")}>
-              <CheckSquare />
-              {task}
-            </button>
+            {!blueprint && (
+              <button type="button" onClick={() => add("task")}>
+                <CheckSquare />
+                {task}
+              </button>
+            )}{" "}
             <button
               type="button"
               disabled={uploading}
@@ -829,14 +919,9 @@ export function Board({
           <Tool name={tr("تصغير", "Zoom out")} click={() => zoom(0.8)}>
             <Minus />
           </Tool>
-          <button
-            type="button"
-            className="w-11 text-xs tabular-nums"
-            aria-label={tr("عرض الكل", "Fit all")}
-            onClick={() => focus(nodes)}
-          >
+          <span className="w-11 text-center text-xs tabular-nums">
             {Math.round(camera.zoom * 100)}%
-          </button>
+          </span>{" "}
           <Tool name={tr("تكبير", "Zoom in")} click={() => zoom(1.25)}>
             <Plus />
           </Tool>

@@ -45,13 +45,12 @@ function Empty({ board = false }: { board?: boolean }) {
 }
 
 /** A view of existing pins and the archive. No extra copy of projects or conversations. */
-export function NishVaultPage() {
+export function SavedItems() {
   const projects = useNishProjects().filter((project) => project.pinned);
   const chats = useNishThreads().filter((thread) => thread.pinnedAt != null);
   const navigate = useNavigate();
   return (
-    <NishPage>
-      <NishTitle title={t.vault} />
+    <>
       <VaultNotes />
       {projects.length + chats.length === 0 && <Empty />}
       {projects.length > 0 && <NishHead>{t.projects}</NishHead>}
@@ -65,7 +64,7 @@ export function NishVaultPage() {
         <NishRow icon="archive" label={isArabic ? "المحادثات المؤرشفة" : "Archived chats"}
           onClick={() => void navigate({ to: "/settings/archived" })} />
       </div>
-    </NishPage>
+    </>
   );
 }
 
