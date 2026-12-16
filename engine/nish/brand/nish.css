@@ -1787,8 +1787,21 @@ button[data-nish~="you-avatar"]::after {
   [data-right-panel-tabbar] {
     background: var(--background);
     border-bottom: 1px solid color-mix(in srgb, var(--foreground) 7%, transparent);
-    min-height: 3.125rem;
-    padding-inline: 0.375rem;
+    min-height: 3.25rem;
+    padding-inline: 0.5rem;
+  }
+  [data-right-panel-tabbar] [data-active-tab="true"] {
+    background: var(--nish-surface);
+    color: var(--foreground);
+    border-radius: 0.75rem;
+  }
+  [data-right-panel-surface-content] [data-surface-subheader] {
+    border-color: color-mix(in srgb, var(--foreground) 7%, transparent);
+  }
+  [data-right-panel-surface-content] [data-slot="toggle"][data-pressed] {
+    background: var(--nish-surface);
+    color: var(--foreground);
+    border-color: transparent;
   }
 }
 

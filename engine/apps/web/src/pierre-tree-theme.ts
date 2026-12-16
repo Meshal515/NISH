@@ -1,11 +1,13 @@
 import type { CSSProperties, PointerEvent } from "react";
+import { isNishPhoneWindow } from "./components/nish/phoneEnv";
 
 export const PIERRE_TREE_UNSAFE_CSS = `
   :host {
     --trees-bg-override: transparent;
-    --trees-selected-bg-override: color-mix(in srgb, currentColor 12%, transparent);
-    --trees-hover-bg-override: color-mix(in srgb, currentColor 7%, transparent);
-    --trees-border-color-override: color-mix(in srgb, currentColor 14%, transparent);
+    --trees-selected-bg-override: color-mix(in srgb, currentColor 10%, transparent);
+    --trees-selected-focused-border-color-override: color-mix(in srgb, currentColor 20%, transparent);
+    --trees-hover-bg-override: color-mix(in srgb, currentColor 6%, transparent);
+    --trees-border-color-override: color-mix(in srgb, currentColor 12%, transparent);
     --trees-font-family-override: var(--font-sans);
     --trees-font-size-override: 0.75rem;
   }
@@ -20,7 +22,7 @@ export const PIERRE_TREE_UNSAFE_CSS = `
   :host(:dir(rtl)) [aria-expanded='false'][data-item-type='folder'] > [data-item-section='icon'] > [data-icon-name='file-tree-icon-chevron'] {
     transform: rotate(90deg);
   }
-  @media (width < 40rem) {
+  @media (width < 40rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
     :host { --trees-font-size-override: 0.9375rem; --trees-icon-width-override: 18px; }
   }
   @media (forced-colors: active) {
@@ -64,8 +66,8 @@ export function titleClippedPierreTreeRow(event: PointerEvent<HTMLElement>) {
   else row.removeAttribute("title");
 }
 
-/** Rows a finger can hit on a phone, the dense list elsewhere. */
+/** Rows a finger can hit on a phone (portrait or landscape), the dense list elsewhere. */
 export const pierreTreeRows = () =>
-  window.matchMedia("(width < 40rem)").matches
+  window.matchMedia("(width < 40rem)").matches || isNishPhoneWindow(window)
     ? ({ density: "relaxed", itemHeight: 44 } as const)
     : ({ density: "compact" } as const);

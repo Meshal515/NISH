@@ -1284,13 +1284,13 @@ function RightPanelTab(
       ref={setNodeRef}
       style={{ transform: translation, transition }}
       className={cn(
-        "cursor-pointer group/tab relative isolate flex h-6 max-w-36 shrink-0 items-center gap-0.5 rounded-md pr-2 pl-1.5 text-xs",
+        "cursor-pointer group/tab relative isolate flex h-6 max-w-36 shrink-0 items-center gap-0.5 rounded-md pr-2 pl-1.5 text-xs [[data-nish-phone-app]_&]:h-8.5 [[data-nish-phone-app]_&]:max-w-44 [[data-nish-phone-app]_&]:gap-1.5 [[data-nish-phone-app]_&]:rounded-xl [[data-nish-phone-app]_&]:px-3 [[data-nish-phone-app]_&]:text-[13px]",
         props.ownsDesktopTitleBar && "[-webkit-app-region:no-drag]",
         props.active
-          ? "bg-accent text-foreground"
+          ? "bg-accent text-foreground [[data-nish-phone-app]_&]:bg-[var(--nish-surface)] [[data-nish-phone-app]_&]:font-medium"
           : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
         props.selected &&
-          "bg-primary/15 text-foreground ring-1 ring-inset ring-primary/50 hover:bg-primary/20",
+          "bg-foreground/12 text-foreground ring-1 ring-inset ring-foreground/25 hover:bg-foreground/16",
         props.selected &&
           !isDragging &&
           "in-data-dragging-selection:relative in-data-dragging-selection:z-10 in-data-dragging-selection:transform-(--selected-tab-drag-transform)! in-data-dragging-selection:transition-none!",
@@ -1947,7 +1947,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
               ) : null}
             </div>
           </ScrollArea>
-          {tabScrollState.hasOverflow ? (
+          {tabScrollState.hasOverflow && !phone ? (
             <div
               className="flex shrink-0 items-center gap-0.5 [-webkit-app-region:no-drag]"
               role="group"

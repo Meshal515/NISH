@@ -6,14 +6,19 @@ import type {
   ContextMenuItem as TreeContextMenuItem,
   ContextMenuOpenContext as TreeContextMenuOpenContext,
 } from "@pierre/trees";
-import type { ContextMenuSource, EnvironmentId, ProjectEntry } from "@t3tools/contracts";
+import type {
+  ContextMenuSource,
+  EnvironmentId,
+  ProjectEntry,
+  ScopedThreadRef,
+} from "@t3tools/contracts";
 import { FileTree, useFileTree, useFileTreeSearch, useFileTreeSelector } from "@pierre/trees/react";
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";
 import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Cause from "effect/Cause";
 import { T, useGT, useMessages } from "gt-react";
-import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
+import { ChevronsDownUpIcon, ChevronsUpDownIcon, SearchIcon, XIcon } from "lucide-react";
 import { type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -22,6 +27,7 @@ import { toastManager } from "~/components/ui/toast";
 import { useComposerHandleContext } from "~/composerHandleContext";
 import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import { useStableCallback } from "~/hooks/useStableCallback";
+import { useMediaQuery } from "~/hooks/useMediaQuery";
 import { useTheme } from "~/hooks/useTheme";
 import { useWorkspaceMutationRefresh } from "~/hooks/useWorkspaceMutationRefresh";
 import { useFileContextMenu, type FileContextMenuAction } from "~/fileContextMenu";
@@ -55,6 +61,14 @@ import { isMacPlatform } from "~/lib/utils";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { type PreviewAction, subscribePreviewAction } from "../preview/previewActionBus";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import { NishFilesHub, NishFilesModeBar } from "../nish/NishFilesHub";
+import {
+  recordNishRecentFile,
+  useNishPinnedFiles,
+  useNishRecentFiles,
+  type NishFilesViewMode,
+} from "../nish/fileLibraryStore";
+import { isArabic } from "../nish/text";
 
 interface FileBrowserPanelProps {
   environmentId: EnvironmentId;
@@ -70,6 +84,7 @@ interface FileBrowserPanelProps {
   onRefreshSelectedFile?: () => void;
   workspaceMutationId: string | null;
   answersPanelFind?: boolean;
+  threadRef?: ScopedThreadRef | null;
 }
 
 function treePath(entry: ProjectEntry): string {
@@ -104,23 +119,34 @@ function FileSearchField({
   name: string;
   onClose: () => void;
   onValueChange: (value: string) => void;
+  phone?: boolean;
   ref: Ref<HTMLInputElement>;
   value: string;
 }) {
   const gt = useGT();
   return (
-    <InputGroup variant="ghost" className="h-7 min-w-0 flex-1">
+    <InputGroup
+      variant="ghost"
+      className={
+        props.phone
+          ? "h-10 min-w-0 flex-1 rounded-2xl bg-[var(--nish-surface)] px-3"
+          : "h-7 min-w-0 flex-1"
+      }
+    >
+      {props.phone ? (
+        <SearchIcon className="me-2 size-4 shrink-0 text-muted-foreground/75" aria-hidden />
+      ) : null}
       {/* Native search inputs clear on Escape even during IME composition. */}
       <InputGroupInput
         ref={ref}
         type="text"
         role="searchbox"
         name={props.name}
-        size="sm"
+        size={props.phone ? "default" : "sm"}
         value={props.value}
         aria-label={props.ariaLabel}
-        placeholder={gt`Search files`}
-        data-workspace-focus-default
+        placeholder={isArabic ? "ابحث في كل ملفات المشروع…" : gt`Search files`}
+        {...(props.phone ? {} : { "data-workspace-focus-default": true })}
         spellCheck={false}
         onChange={(event) => props.onValueChange(event.target.value)}
         onKeyDown={(event) => {
@@ -136,6 +162,16 @@ function FileSearchField({
           event.currentTarget.blur();
         }}
       />
+      {props.phone && props.value ? (
+        <button
+          type="button"
+          onClick={props.onClose}
+          aria-label={isArabic ? "مسح البحث" : "Clear search"}
+          className="ms-1 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+        >
+          <XIcon className="size-3.5" />
+        </button>
+      ) : null}
     </InputGroup>
   );
 }
@@ -185,12 +221,19 @@ export default function FileBrowserPanel({
   workspaceMutationId,
   hostFolder = false,
   answersPanelFind = false,
+  threadRef = null,
 }: FileBrowserPanelProps) {
   const panelPath = (relativePath: string) =>
     hostFolder ? joinHostPath(cwd, relativePath) : relativePath;
   const gt = useGT();
   const messages = useMessages();
+  const phone = useMediaQuery("max-sm");
   const { resolvedTheme } = useTheme();
+  const [viewMode, setViewMode] = useState<NishFilesViewMode>(() =>
+    phone && !hostFolder ? "outputs" : "tree",
+  );
+  const pinnedFiles = useNishPinnedFiles(cwd);
+  const recentFiles = useNishRecentFiles(cwd);
   const composerRef = useComposerHandleContext();
   const fileContextMenu = useFileContextMenu(environmentId);
   const downloadFile = useFileDownload(environmentId);
@@ -673,7 +716,11 @@ export default function FileBrowserPanel({
       }}
     >
       <div
-        className="flex h-10 min-h-10 shrink-0 items-center gap-1 border-b border-border/60 bg-background px-2 in-data-[preview-panel-mode=inline]:mb-1 in-data-[preview-panel-mode=inline]:h-9 in-data-[preview-panel-mode=inline]:min-h-9 in-data-[preview-panel-mode=inline]:border-b-transparent"
+        className={
+          phone
+            ? "flex shrink-0 items-center gap-1.5 bg-background px-3 pt-2.5 pb-1"
+            : "flex h-10 min-h-10 shrink-0 items-center gap-1 border-b border-border/60 bg-background px-2 in-data-[preview-panel-mode=inline]:mb-1 in-data-[preview-panel-mode=inline]:h-9 in-data-[preview-panel-mode=inline]:min-h-9 in-data-[preview-panel-mode=inline]:border-b-transparent"
+        }
         data-surface-subheader
       >
         <RefreshFilesButton isPending={isPending} onRefresh={handleRefresh} />
@@ -684,8 +731,9 @@ export default function FileBrowserPanel({
           value={query}
           onValueChange={handleSearchValueChange}
           onClose={closeSearch}
+          phone={phone}
         />
-        {directoryPaths.length > 0 && !hostFolder ? (
+        {viewMode === "tree" && directoryPaths.length > 0 && !hostFolder ? (
           <SharedTooltipTrigger
             render={
               <Button
@@ -706,72 +754,105 @@ export default function FileBrowserPanel({
           </SharedTooltipTrigger>
         ) : null}
       </div>
-      {error || pathSearch.error ? (
-        <button
-          type="button"
-          onClick={handleRefresh}
-          className="p-4 text-left text-xs leading-relaxed text-destructive"
-        >
-          {gt`${{ error: error ?? pathSearch.error }} Click to retry.`}
-        </button>
-      ) : null}
-      {query.trim() && pathSearch.truncated && !pathSearch.isPending ? (
-        <div className="px-3 py-1 text-xs text-muted-foreground">
-          <T>More matches available. Refine your search.</T>
-        </div>
-      ) : null}
-      {(!ready || pathSearch.isPending) && (
-        <div
-          role="status"
-          className={
-            entries.length > 0 && !hasNoSearchMatches
-              ? "sr-only"
-              : "px-3 py-1 text-xs text-muted-foreground"
-          }
-        >
-          <T>Loading files…</T>
-        </div>
-      )}
-      {hasNoSearchMatches ? (
-        ready && !isPending && !pathSearch.isPending && !error && !pathSearch.error ? (
-          <div role="status" className="px-3 py-4 text-xs text-muted-foreground">
-            <T>No matching files.</T>
-          </div>
-        ) : null
-      ) : (
-        <FileTree
-          model={model}
-          aria-label={gt`${{ projectName }} files`}
-          className="min-h-0 flex-1 overflow-hidden"
-          onClickCapture={(event) => {
-            if (
-              event.defaultPrevented ||
-              event.button !== 0 ||
-              event.ctrlKey ||
-              event.metaKey ||
-              event.shiftKey ||
-              event.altKey ||
-              dragMention.isDragInProgress()
-            ) {
-              return;
-            }
-            // Pierre emits no change for its sole selected row; read before the click to avoid double opens.
-            const selected = model.getSelectedPaths();
-            const path = selected.length === 1 ? selected[0] : undefined;
-            if (!path || entryKindsRef.current.get(path) !== "file") return;
-            const clickedSelectedRow = event.nativeEvent
-              .composedPath()
-              .some(
-                (node) =>
-                  node instanceof HTMLElement && node.getAttribute("data-item-path") === path,
-              );
-            if (!clickedSelectedRow) return;
-            treeSelectionPathRef.current = path;
-            onOpenFile(panelPath(path), event.detail >= 2 ? "kept" : "preview");
-          }}
-          style={pierreTreeStyle(resolvedTheme)}
-          onPointerOver={titleClippedPierreTreeRow}
+      {!hostFolder ? (
+        <NishFilesModeBar
+          mode={viewMode}
+          onModeChange={setViewMode}
+          outputsCount={pinnedFiles.length}
+          recentCount={recentFiles.length}
         />
+      ) : null}
+      {!hostFolder && viewMode !== "tree" ? (
+        <NishFilesHub
+          environmentId={environmentId}
+          cwd={cwd}
+          threadRef={threadRef}
+          mode={viewMode}
+          query={query}
+          searchEntries={pathSearch.entries}
+          searchPending={pathSearch.isPending}
+          selectedPath={selectedPath}
+          hostFolder={hostFolder}
+          onOpenFile={(relativePath) => onOpenFile(panelPath(relativePath), "preview")}
+          {...(onOpenFilePreview
+            ? { onOpenFilePreview: (relativePath) => onOpenFilePreview(panelPath(relativePath)) }
+            : {})}
+          {...(downloadFile
+            ? { onDownloadFile: (relativePath) => downloadFile(cwd, relativePath) }
+            : {})}
+          onSwitchToTree={() => setViewMode("tree")}
+        />
+      ) : (
+        <>
+          {error || pathSearch.error ? (
+            <button
+              type="button"
+              onClick={handleRefresh}
+              className="p-4 text-left text-xs leading-relaxed text-destructive"
+            >
+              {gt`${{ error: error ?? pathSearch.error }} Click to retry.`}
+            </button>
+          ) : null}
+          {query.trim() && pathSearch.truncated && !pathSearch.isPending ? (
+            <div className="px-3 py-1 text-xs text-muted-foreground">
+              <T>More matches available. Refine your search.</T>
+            </div>
+          ) : null}
+          {(!ready || pathSearch.isPending) && (
+            <div
+              role="status"
+              className={
+                entries.length > 0 && !hasNoSearchMatches
+                  ? "sr-only"
+                  : "px-3 py-1 text-xs text-muted-foreground"
+              }
+            >
+              <T>Loading files…</T>
+            </div>
+          )}
+          {hasNoSearchMatches ? (
+            ready && !isPending && !pathSearch.isPending && !error && !pathSearch.error ? (
+              <div role="status" className="px-3 py-4 text-xs text-muted-foreground">
+                <T>No matching files.</T>
+              </div>
+            ) : null
+          ) : (
+            <FileTree
+              model={model}
+              aria-label={gt`${{ projectName }} files`}
+              className="min-h-0 flex-1 overflow-hidden"
+              onClickCapture={(event) => {
+                if (
+                  event.defaultPrevented ||
+                  event.button !== 0 ||
+                  event.ctrlKey ||
+                  event.metaKey ||
+                  event.shiftKey ||
+                  event.altKey ||
+                  dragMention.isDragInProgress()
+                ) {
+                  return;
+                }
+                // Pierre emits no change for its sole selected row; read before the click to avoid double opens.
+                const selected = model.getSelectedPaths();
+                const path = selected.length === 1 ? selected[0] : undefined;
+                if (!path || entryKindsRef.current.get(path) !== "file") return;
+                const clickedSelectedRow = event.nativeEvent
+                  .composedPath()
+                  .some(
+                    (node) =>
+                      node instanceof HTMLElement && node.getAttribute("data-item-path") === path,
+                  );
+                if (!clickedSelectedRow) return;
+                treeSelectionPathRef.current = path;
+                recordNishRecentFile(cwd, path);
+                onOpenFile(panelPath(path), event.detail >= 2 ? "kept" : "preview");
+              }}
+              style={pierreTreeStyle(resolvedTheme)}
+              onPointerOver={titleClippedPierreTreeRow}
+            />
+          )}
+        </>
       )}
     </div>
   );

@@ -28,6 +28,7 @@ export const DiffStatLabel = memo(function DiffStatLabel(props: {
   const decimal = new Intl.NumberFormat(useFormattingLocale(), { maximumFractionDigits: 1 });
   return (
     <span
+      dir="ltr"
       role="group"
       aria-label={gt`${{ additions }} additions, ${{ deletions }} deletions`}
       className={cn(

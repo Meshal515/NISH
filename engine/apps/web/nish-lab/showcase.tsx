@@ -60,6 +60,16 @@ const { initNishPhoneEnv } = await import("../src/components/nish/phoneEnv");
 initNishPhoneEnv();
 const { NishFileArtifactCard } = await import("../src/components/nish/FileArtifactCard");
 const { NishInteractiveBlock } = await import("../src/components/nish/InteractiveBlock");
+const { NishFileRowCard, NishFilesModeBar } = await import("../src/components/nish/NishFilesHub");
+const { NishDiffJumpStrip, NishDiffOptionsButton } = await import(
+  "../src/components/nish/NishDiffChrome"
+);
+const {
+  classifyNishFileKind,
+  matchesNishFileFilter,
+  toggleNishPinnedFile,
+  useNishPinnedFiles,
+} = await import("../src/components/nish/fileLibraryStore");
 const { NishThreadStatusBadge, nishThreadStatusRailClass } = await import(
   "../src/components/nish/ThreadStatusBadge"
 );
@@ -1618,6 +1628,206 @@ function BrowserAndDetailsShowcase() {
   );
 }
 
+function FilesChangesShowcase() {
+  const [surface, setSurface] = useState<"files" | "changes">(
+    params.get("surface") === "changes" ? "changes" : "files",
+  );
+  const [viewMode, setViewMode] = useState<"outputs" | "recent" | "tree">("outputs");
+  const [filter, setFilter] = useState<"all" | "html" | "doc" | "image" | "table" | "pinned">("all");
+  const [wordWrap, setWordWrap] = useState(true);
+  const [ignoreWs, setIgnoreWs] = useState(false);
+  const [hideTests, setHideTests] = useState(false);
+  const [treeOpen, setTreeOpen] = useState(false);
+  const [allCollapsed, setAllCollapsed] = useState(false);
+  const [selectedDiff, setSelectedDiff] = useState("demos/solar-system.html");
+  const labCwd = "/lab/nish-project";
+  const pinnedList = useNishPinnedFiles(labCwd);
+  const pinnedSet = new Set(pinnedList);
+
+  const sampleFiles = [
+    { path: "demos/solar-system.html", badge: "جديد", additions: 342, deletions: 0, meta: "منذ 4 د" },
+    { path: "reports/q4-analytics-dashboard.html", meta: "أمس" },
+    { path: "docs/nish-architecture.pdf", meta: "منذ 3 أيام" },
+    { path: "docs/release-notes-beta52.md", additions: 68, deletions: 12, meta: "منذ 12 د" },
+    { path: "exports/usage-summary.xlsx", meta: "أمس" },
+    { path: "assets/nish-wordmark-dark.svg", meta: "منذ أسبوع" },
+  ];
+
+  const diffFiles = [
+    { path: "demos/solar-system.html", additions: 342, deletions: 0 },
+    { path: "engine/apps/web/src/components/nish/NishFilesHub.tsx", additions: 420, deletions: 0 },
+    { path: "engine/apps/web/src/components/DiffPanel.tsx", additions: 176, deletions: 118 },
+    { path: "docs/release-notes-beta52.md", additions: 68, deletions: 12 },
+  ];
+
+  const filteredFiles = sampleFiles.filter((f) => matchesNishFileFilter(f.path, filter, pinnedSet));
+
+  return (
+    <div
+      data-nish-files-changes-lab=""
+      dir={document.documentElement.dir}
+      className="mx-auto flex min-h-screen max-w-md flex-col bg-background text-foreground"
+    >
+      {/* NISH Right Panel Top Tab Bar */}
+      <div
+        data-right-panel-tabbar=""
+        className="flex min-h-[52px] items-center gap-1.5 border-b border-foreground/[0.07] px-2.5"
+      >
+        <button
+          type="button"
+          aria-label="رجوع إلى المحادثة"
+          className="grid size-10 shrink-0 place-items-center rounded-full"
+        >
+          <NishIcon name="back" className="size-5.5" />
+        </button>
+        <div className="flex flex-1 items-center gap-1.5">
+          <button
+            type="button"
+            data-active-tab={surface === "files" ? "true" : "false"}
+            data-lab-tab="files"
+            onClick={() => setSurface("files")}
+            className={`flex h-8.5 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium ${
+              surface === "files"
+                ? "bg-[var(--nish-surface)] text-foreground"
+                : "text-muted-foreground"
+            }`}
+          >
+            <FolderTreeIcon className="size-3.5" />
+            <span>الملفات</span>
+          </button>
+          <button
+            type="button"
+            data-active-tab={surface === "changes" ? "true" : "false"}
+            data-lab-tab="changes"
+            onClick={() => setSurface("changes")}
+            className={`flex h-8.5 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium ${
+              surface === "changes"
+                ? "bg-[var(--nish-surface)] text-foreground"
+                : "text-muted-foreground"
+            }`}
+          >
+            <GitCompareArrowsIcon className="size-3.5" />
+            <span>التغييرات</span>
+          </button>
+        </div>
+      </div>
+
+      {surface === "files" ? (
+        <div className="flex min-h-0 flex-1 flex-col" data-nish-files-hub="outputs">
+          <div className="px-3 pt-2.5 pb-1">
+            <div className="flex h-10 items-center gap-2 rounded-2xl bg-[var(--nish-surface)] px-3 text-[13.5px] text-muted-foreground">
+              <span>ابحث في كل ملفات المشروع…</span>
+            </div>
+          </div>
+          <NishFilesModeBar
+            mode={viewMode}
+            onModeChange={setViewMode}
+            outputsCount={pinnedList.length}
+            recentCount={4}
+          />
+          <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto px-3 pb-2.5 pt-0.5">
+            {(
+              [
+                ["all", "الكل"],
+                ["html", "HTML"],
+                ["doc", "مستندات"],
+                ["image", "صور"],
+                ["table", "جداول"],
+                ["pinned", "المثبّتة"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                data-nish-files-filter={id}
+                onClick={() => setFilter(id)}
+                className={`flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium ${
+                  filter === id
+                    ? "bg-foreground text-background"
+                    : "bg-[var(--nish-surface)] text-muted-foreground"
+                }`}
+              >
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-col gap-2 px-3 pb-6">
+            {filteredFiles.map((item) => (
+              <NishFileRowCard
+                key={item.path}
+                item={item}
+                pinned={pinnedSet.has(item.path)}
+                onOpen={() => {}}
+                onTogglePin={() => toggleNishPinnedFile(labCwd, item.path)}
+                onDownload={() => {}}
+                onAddToChat={() => {}}
+              />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col" data-nish-changes-view="">
+          <div className="flex min-h-12 items-center justify-between gap-2 border-b border-foreground/[0.06] px-3">
+            <div className="flex items-center gap-2">
+              <span className="text-[14px] font-medium">تغييرات العمل الحالية</span>
+              <span dir="ltr" className="text-[12px] text-muted-foreground">
+                design/nish-canvas
+              </span>
+            </div>
+            <NishDiffOptionsButton
+              fileCount={diffFiles.length}
+              additions={1006}
+              deletions={130}
+              allCollapsed={allCollapsed}
+              onToggleCollapseAll={() => setAllCollapsed((v) => !v)}
+              wordWrap={wordWrap}
+              onWordWrapChange={setWordWrap}
+              ignoreWhitespace={ignoreWs}
+              onIgnoreWhitespaceChange={setIgnoreWs}
+              testFileCount={3}
+              hideTestFiles={hideTests}
+              onHideTestFilesChange={setHideTests}
+              fileTreeOpen={treeOpen}
+              onFileTreeOpenChange={setTreeOpen}
+            />
+          </div>
+          <NishDiffJumpStrip
+            files={diffFiles}
+            selectedPath={selectedDiff}
+            totalAdditions={1006}
+            totalDeletions={130}
+            onRevealFile={setSelectedDiff}
+            onOpenFile={() => {}}
+          />
+          <div className="flex flex-col gap-3 p-3">
+            <div className="overflow-hidden rounded-2xl bg-[var(--nish-surface)]">
+              <div className="flex items-center justify-between border-b border-foreground/[0.06] px-3.5 py-2.5">
+                <span dir="ltr" className="truncate font-mono text-[12.5px] font-medium">
+                  {selectedDiff}
+                </span>
+                <span className="text-[11px] text-emerald-400">
+                  {classifyNishFileKind(selectedDiff).toUpperCase()}
+                </span>
+              </div>
+              <pre dir="ltr" className="overflow-x-auto p-3 font-mono text-[11.5px] leading-relaxed">
+                <span className="block bg-emerald-500/12 px-1 text-emerald-300">
+                  + &lt;canvas id="solar-orbit" class="w-full h-full"&gt;&lt;/canvas&gt;
+                </span>
+                <span className="block bg-emerald-500/12 px-1 text-emerald-300">
+                  + const planets = initOrbitSimulation(60);
+                </span>
+                <span className="block px-1 text-muted-foreground">
+                  {"  "}requestAnimationFrame(renderFrame);
+                </span>
+              </pre>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function App() {
   const [, setTick] = useState(0);
   rerenderRoot = () => setTick((t) => t + 1);
@@ -1629,6 +1839,7 @@ function App() {
   if (mode === "settings") return <SettingsUnifiedShowcase />;
   if (mode === "rendering-lab") return <RenderingLabShowcase />;
   if (mode === "browser-details") return <BrowserAndDetailsShowcase />;
+  if (mode === "files-changes") return <FilesChangesShowcase />;
   // Mirror the real Settings AppRouteModal host (fixed inset-0 z-50 opaque background + ModalOverlayLayerContext)
   return (
     <ModalOverlayLayerContext value={true}>

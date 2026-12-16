@@ -58,7 +58,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { mediaFileReference } from "@t3tools/client-runtime/media-reference";
-import { FolderTree, Globe2, WrapTextIcon } from "lucide-react";
+import { FolderTree, Globe2, StarIcon, WrapTextIcon } from "lucide-react";
 import * as Schema from "effect/Schema";
 import {
   lazy,
@@ -115,6 +115,12 @@ import { BrowserDocumentFrame, isPdfPreviewFile } from "./BrowserDocumentFrame";
 import { DelimitedTablePreview } from "./DelimitedTablePreview";
 import { PreviewImage } from "./PreviewImage";
 import FileBrowserPanel from "./FileBrowserPanel";
+import {
+  recordNishRecentFile,
+  toggleNishPinnedFile,
+  useNishPinnedFiles,
+} from "../nish/fileLibraryStore";
+import { isArabic } from "../nish/text";
 import { FileExplorerPane } from "./FileExplorerPane";
 import { FileBreadcrumbs } from "./FileBreadcrumbs";
 import { breadcrumbPathOf, retainedBreadcrumbTrail, trailChildOf } from "./filePath";
@@ -1739,7 +1745,7 @@ function FilePreviewPanelContent({
     metaKey: boolean;
     shiftKey: boolean;
   }) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (phone || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const row = event.nativeEvent
       .composedPath()
       .find(
@@ -1896,6 +1902,15 @@ function FilePreviewPanelContent({
     );
   }
 
+  const pinnedFiles = useNishPinnedFiles(cwd);
+  const isCurrentFilePinned =
+    relativePath !== null && !isHostFile && pinnedFiles.includes(relativePath);
+  useEffect(() => {
+    if (relativePath && !isFolder && !isHostFile) {
+      recordNishRecentFile(cwd, relativePath);
+    }
+  }, [cwd, isFolder, isHostFile, relativePath]);
+
   const showsHeader = breadcrumbPath !== null && breadcrumbTrail !== null;
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
@@ -1922,7 +1937,8 @@ function FilePreviewPanelContent({
               />
             </div>
           </ScrollArea>
-          {absolutePath &&
+          {!phone &&
+          absolutePath &&
           (environmentId === primaryEnvironmentId ||
             environmentId === hostEnvironmentId ||
             remoteOpenState.mode !== "local-exec") ? (
@@ -1936,6 +1952,27 @@ function FilePreviewPanelContent({
               compact
               fileManagerAction={fileManagerAction}
             />
+          ) : null}
+          {relativePath && !isFolder && !isHostFile ? (
+            <FileSurfaceAction
+              label={
+                isCurrentFilePinned
+                  ? isArabic
+                    ? "إلغاء تثبيت الملف"
+                    : "Unpin file"
+                  : isArabic
+                    ? "تثبيت الملف في المخرجات"
+                    : "Pin file to Outputs"
+              }
+              onPress={() => toggleNishPinnedFile(cwd, relativePath)}
+            >
+              <StarIcon
+                className={cn(
+                  "size-3.5",
+                  isCurrentFilePinned ? "fill-amber-400 text-amber-400" : "",
+                )}
+              />
+            </FileSurfaceAction>
           ) : null}
           {showsRawText ? (
             <FileSurfaceAction
@@ -2264,6 +2301,7 @@ function FilePreviewPanelContent({
                 cwd={hostFolderPath ?? cwd}
                 projectName={hostFolderPath ?? projectName}
                 hostFolder={hostFolderPath !== null}
+                threadRef={threadRef}
                 selectedPath={
                   hostFolderPath === null
                     ? relativePath
