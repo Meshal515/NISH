@@ -11,6 +11,7 @@ import {
   ImagePlus,
   BookMarked,
   UserRound,
+  FolderGit2,
   ArrowLeft,
   ArrowUpLeft,
   CheckSquare,
@@ -38,6 +39,7 @@ import { hasExecutionCycle } from "@t3tools/contracts";
 import { Links, EdgePanel, infer, type Wire } from "./Links";
 import { AgentBody, AgentPicker, VaultBody, VaultPicker } from "./People";
 import { AssetCard, stageFile } from "./Assets";
+import { Repositories } from "./Repositories";
 import { SidebarInset } from "../../ui/sidebar";
 import { nishDir } from "../text";
 import { uid, tr, useCanvas } from "./client";
@@ -120,6 +122,7 @@ export function Board({
     initial.view?.selectedNodeIds.filter((id) => nodes.some((n) => n.nodeId === id)) ?? [],
   );
   const [multi, setMulti] = useState(false);
+  const [repositories, showRepos] = useState(false);
   const [panel, setPanel] = useState<"agent" | "vault_ref" | null>(null);
   const [menu, showMenu] = useState<Point | null>(null);
   const [editing, setEditing] = useState("");
@@ -523,6 +526,17 @@ export function Board({
               save({ type: "metadata", title, pinned: !!project.pinned });
           }}
         />
+        <Tool
+          name={tr("المستودعات", "Repositories")}
+          active={repositories}
+          click={() => {
+            showMenu(null);
+            setPanel(null);
+            showRepos(!repositories);
+          }}
+        >
+          <FolderGit2 />
+        </Tool>
         <Tool name={tr("تراجع", "Undo")} disabled={!past.length} click={() => undo(true)}>
           <Undo2 />
         </Tool>
@@ -534,7 +548,11 @@ export function Board({
           name={tr("إضافة", "Add")}
           active
           disabled={locked}
-          click={() => showMenu(menu ? null : center())}
+          click={() => {
+            showRepos(false);
+            setPanel(null);
+            showMenu(menu ? null : center());
+          }}
         >
           <Plus />
         </Tool>
@@ -702,6 +720,14 @@ export function Board({
             })}
           </div>
         </div>
+        {repositories && (
+          <Repositories
+            project={project}
+            close={() => showRepos(false)}
+            save={(value) => save({ type: "repositories", value })}
+            locked={locked || record.tasks.some((t) => t.lease || t.pendingRecovery)}
+          />
+        )}
         {edge && !menu && (
           <EdgePanel
             locked={locked}

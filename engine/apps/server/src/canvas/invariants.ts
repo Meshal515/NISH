@@ -38,7 +38,12 @@ export function newCanvasProject(projectId: string, title: string): CanvasProjec
 }
 
 export function integrationBranch(project: CanvasProject, repoId: string) {
-  if (!project.repositories.some((r) => r.repoId === repoId && r.access === "Write")) return null;
+  if (
+    !project.repositories.some(
+      (r) => r.repoId === repoId && r.access === "Write" && r.stableBranch !== null,
+    )
+  )
+    return null;
   return { repoId, branch: "canvas/" + project.projectId + "/integration" };
 }
 

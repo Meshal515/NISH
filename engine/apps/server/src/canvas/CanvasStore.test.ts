@@ -1071,3 +1071,38 @@ it.effect("refuses unclaimed files and restores the original attachment referenc
     assert.equal(state?.nodes[0]?.refId, state?.files?.[0]?.refId);
   }).pipe(Effect.provide(memory)),
 );
+it.effect(
+  "keeps multi-repository permissions independent and invalidates environment evidence",
+  () =>
+    Effect.gen(function* () {
+      yield* runMigrations();
+      const store = yield* CanvasStore.CanvasStore;
+      yield* store.commit(create);
+      const value = project.repositories.map((r, i) => (i ? { ...r, access: "Read" as const } : r));
+      yield* store.commit({
+        ...create,
+        version: 1,
+        idempotencyKey: "repos",
+        change: { type: "repositories", value },
+      });
+      const saved = (yield* store.restore(projectId))!.project;
+      assert.equal(integrationBranch(saved, "repo")?.branch, "canvas/canvas-1/integration");
+      assert.equal(integrationBranch(saved, "other"), null);
+      assert.equal(saved.environment.status, "Stale");
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(
+            store.commit({
+              ...create,
+              version: 2,
+              idempotencyKey: "rebind",
+              change: {
+                type: "repositories",
+                value: value.map((v) => ({ ...v, projectId: ProjectId.make("wrong") })),
+              },
+            }),
+          ),
+        ),
+      );
+    }).pipe(Effect.provide(memory)),
+);

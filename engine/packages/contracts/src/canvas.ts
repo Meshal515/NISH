@@ -25,7 +25,7 @@ const repository = Schema.Struct({
   environmentId: EnvironmentId,
   projectId: ProjectId,
   access: Schema.Literals(["Read", "Write"]),
-  stableBranch: Id,
+  stableBranch: Schema.NullOr(Id),
 });
 const limits = { cycles: PositiveInt, messages: PositiveInt, repetitions: PositiveInt };
 
@@ -473,7 +473,12 @@ const register = Schema.Struct({
 });
 const rename = Schema.Struct({ type: Schema.Literal("rename"), agentId: Id, name: Id });
 const vault = Schema.Struct({ type: Schema.Literal("vaultRef"), value: CanvasVaultRef });
+const repositories = Schema.Struct({
+  type: Schema.Literal("repositories"),
+  value: Schema.Array(repository),
+});
 const change = Schema.Union([
+  repositories,
   Schema.Struct({ type: Schema.Literal("asset"), value: asset }),
   register,
   rename,
@@ -566,7 +571,7 @@ export const CanvasRequest = Schema.Union([
     ...location,
     ...revision,
     type: Schema.Literal("edit"),
-    change: Schema.Union([metadata, CanvasDrawing, register, rename, vault, upload]),
+    change: Schema.Union([metadata, CanvasDrawing, register, rename, vault, upload, repositories]),
   }),
   Schema.Struct({
     ...location,

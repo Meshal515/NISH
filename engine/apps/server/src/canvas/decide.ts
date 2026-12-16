@@ -180,6 +180,29 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       state = update;
       break;
     }
+    case "repositories": {
+      if (!user) return yield* denied;
+      if (tasks.some((t) => t.lease || t.pendingRecovery)) return yield* illegal;
+      for (const link of change.value) {
+        const prior = project.repositories.find((r) => r.repoId === link.repoId);
+        if (
+          prior &&
+          (prior.environmentId !== link.environmentId || prior.projectId !== link.projectId)
+        )
+          return yield* denied;
+        if (link.stableBranch === "canvas/" + projectId + "/integration") return yield* illegal;
+      }
+      state = {
+        ...state,
+        project: {
+          ...project,
+          repositories: change.value,
+          environment: { status: "Stale", fingerprint: null, validatedAt: null, buildCommands: [] },
+        },
+      };
+      affectedIds.push(projectId, ...change.value.map((r) => r.repoId));
+      break;
+    }
     case "metadata":
       if (!user) return yield* denied;
       state = { ...state, project: { ...project, title: change.title, pinned: change.pinned } };

@@ -1588,6 +1588,7 @@ export const make = Effect.gen(function* () {
     return {
       isRepo: details.isRepo,
       ...(hostingProvider ? { sourceControlProvider: hostingProvider } : {}),
+      ...(details.headCommit ? { headCommit: details.headCommit } : {}),
       hasPrimaryRemote: details.hasOriginRemote,
       isDefaultRef: details.isDefaultBranch,
       refName: details.branch,
