@@ -1028,3 +1028,46 @@ it.effect(
       assert.equal(saved?.canCoordinate, false);
     }).pipe(Effect.provide(memory)),
 );
+it.effect("refuses unclaimed files and restores the original attachment reference", () =>
+  Effect.gen(function* () {
+    yield* runMigrations();
+    const store = yield* CanvasStore.CanvasStore;
+    yield* store.commit(create);
+    const n = {
+      type: "image",
+      nodeId: "n",
+      refId: "r",
+      x: 0,
+      y: 0,
+      width: 244,
+      height: 156,
+    } as const;
+    const command = {
+      ...create,
+      version: 1,
+      idempotencyKey: "card",
+      change: { type: "drawing", nodes: [n], edges: [], texts: [] },
+    } as const;
+    assert.isTrue(Exit.isFailure(yield* Effect.exit(store.commit(command))));
+    const attachment = {
+      type: "image",
+      id: "asset-id",
+      name: "drawing.png",
+      sizeBytes: 500,
+      mimeType: "image/png",
+    } as const;
+    yield* store.commit({
+      ...create,
+      version: 1,
+      idempotencyKey: "upload",
+      change: {
+        type: "asset",
+        value: { refId: n.refId, receipt: "receipt", digest: "hash", attachment },
+      },
+    });
+    yield* store.commit({ ...command, version: 2 });
+    const state = yield* store.restore(projectId);
+    assert.equal(state?.files?.[0]?.attachment.id, attachment.id);
+    assert.equal(state?.nodes[0]?.refId, state?.files?.[0]?.refId);
+  }).pipe(Effect.provide(memory)),
+);

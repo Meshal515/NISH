@@ -1,3 +1,4 @@
+import { ChatAttachment } from "./chatAttachment.ts";
 import * as Schema from "effect/Schema";
 import {
   ApprovalRequestId,
@@ -425,8 +426,15 @@ export const CanvasDrawing = Schema.Struct({
 });
 export type CanvasDrawing = typeof CanvasDrawing.Type;
 
+const asset = Schema.Struct({ refId: Id, attachment: ChatAttachment, digest: Id, receipt: Id });
+const upload = Schema.Struct({
+  type: Schema.Literal("upload"),
+  refId: Id,
+  attachment: ChatAttachment,
+});
 export const CanvasSnapshot = Schema.Struct({
   schemaVersion: Schema.Literal(2),
+  files: Schema.optionalKey(Schema.Array(asset)),
   texts: Schema.optionalKey(Schema.Array(caption)),
   decisions: DecisionLog,
   evidence: Schema.Array(EvidenceRecord),
@@ -466,6 +474,7 @@ const register = Schema.Struct({
 const rename = Schema.Struct({ type: Schema.Literal("rename"), agentId: Id, name: Id });
 const vault = Schema.Struct({ type: Schema.Literal("vaultRef"), value: CanvasVaultRef });
 const change = Schema.Union([
+  Schema.Struct({ type: Schema.Literal("asset"), value: asset }),
   register,
   rename,
   metadata,
@@ -557,7 +566,7 @@ export const CanvasRequest = Schema.Union([
     ...location,
     ...revision,
     type: Schema.Literal("edit"),
-    change: Schema.Union([metadata, CanvasDrawing, register, rename, vault]),
+    change: Schema.Union([metadata, CanvasDrawing, register, rename, vault, upload]),
   }),
   Schema.Struct({
     ...location,

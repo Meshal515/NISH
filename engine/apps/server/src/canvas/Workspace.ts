@@ -10,8 +10,12 @@ import * as SqlClient from "effect/sql/SqlClient";
 import * as CanvasStore from "./CanvasStore.ts";
 import { CanvasConflict, newCanvasProject } from "./invariants.ts";
 
+import type { Upload } from "./files.ts";
 const summary = Schema.decodeUnknownEffect(CanvasSummary);
-export const makeWorkspace = Effect.fn("Canvas.makeWorkspace")(function* (userId: string) {
+export const makeWorkspace = Effect.fn("Canvas.makeWorkspace")(function* (
+  userId: string,
+  upload?: Upload,
+) {
   const sql = yield* SqlClient.SqlClient;
   const store = yield* CanvasStore.CanvasStore.pipe(Effect.provide(CanvasStore.layer));
   const handle = Effect.fn("Canvas.handle")(function* (input: CanvasRequest) {
@@ -36,16 +40,22 @@ export const makeWorkspace = Effect.fn("Canvas.makeWorkspace")(function* (userId
     if (input.type !== "open") {
       if (input.type === "create" && input.version !== 0)
         return yield* new CanvasConflict({ reason: "version" });
-      yield* store.commit({
-        projectId,
-        version: input.version,
-        idempotencyKey: input.idempotencyKey,
-        actor: { type: "user", userId },
-        change:
-          input.type === "create"
-            ? { type: "project", value: newCanvasProject(projectId, input.title) }
-            : input.change,
-      });
+      const change =
+        input.type === "create"
+          ? { type: "project" as const, value: newCanvasProject(projectId, input.title) }
+          : input.change;
+      if (change.type === "upload") {
+        if (input.type !== "edit") return yield* new CanvasConflict({ reason: "unauthorized" });
+        if (!upload) return yield* new CanvasConflict({ reason: "unauthorized" });
+        yield* upload(store, userId, input, change);
+      } else
+        yield* store.commit({
+          projectId,
+          version: input.version,
+          idempotencyKey: input.idempotencyKey,
+          actor: { type: "user", userId },
+          change,
+        });
     }
     const workspace = yield* store.restore(projectId);
     if (!workspace) return yield* new CanvasConflict({ reason: "missing" });

@@ -79,7 +79,10 @@ export function applyDrawing(
   for (const n of input.nodes) {
     const old = originals.get(n.nodeId);
     if (old && (old.type !== n.type || old.refId !== n.refId)) return invalid;
-    if (!old && !["note", "task", "agent", "vault_ref"].includes(n.type)) return invalid;
+    if (n.type === "image" || n.type === "file") {
+      if (!state.files?.some((f) => f.refId === n.refId && f.attachment.type === n.type))
+        return invalid;
+    } else if (!old && !["note", "task", "agent", "vault_ref"].includes(n.type)) return invalid;
     if (n.type === "vault_ref" && !state.vaultRefs.some((r) => r.refId === n.refId)) return invalid;
     const content = contents.get(n.refId);
     const edited = previous.get(n.refId) !== content;

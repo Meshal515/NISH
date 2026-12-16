@@ -288,6 +288,7 @@ import { mutateProjectWithClone } from "./project/ProjectMutation.ts";
 import * as ProjectCloneTracker from "./project/ProjectCloneTracker.ts";
 import * as RepositoryIdentityResolver from "./project/RepositoryIdentityResolver.ts";
 import * as WorktreeSetupTracker from "./project/WorktreeSetupTracker.ts";
+import { uploadFile } from "./canvas/files.ts";
 import { makeWorkspace } from "./canvas/Workspace.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
@@ -2212,9 +2213,9 @@ export const layerWsRpc = (
         yield* LayoutCommandApprovalWrites.LayoutCommandApprovalWrites;
       const workspaceFileSystem = yield* WorkspaceFileSystem.WorkspaceFileSystem;
       const serverEnvironment = yield* ServerEnvironment.ServerEnvironment;
-      const workspace = yield* makeWorkspace(currentSession.subject).pipe(
-        Effect.provideService(ServerEnvironment.ServerEnvironmentIdentity, serverEnvironment),
-      );
+      const workspace = yield* makeWorkspace(currentSession.subject, (...args) =>
+        uploadFile(...args).pipe(Effect.provide(intakeContext)),
+      ).pipe(Effect.provideService(ServerEnvironment.ServerEnvironmentIdentity, serverEnvironment));
       const backgroundPolicy = yield* BackgroundPolicy.BackgroundPolicy;
       const rpcClientIds = yield* Ref.make(new Set<RpcClientId>());
       yield* Effect.addFinalizer(() =>

@@ -257,6 +257,13 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       affectedIds.push(projectId);
       break;
     }
+    case "asset": {
+      const files = state.files ?? [];
+      if (!user || files.some((f) => f.refId === change.value.refId)) return yield* denied;
+      state = { ...state, files: [...files, change.value] };
+      affectedIds.push(change.value.refId);
+      break;
+    }
     case "register": {
       if (!user || agents.some((a) => a.agentId === change.agentId)) return yield* denied;
       const { type: _, ...binding } = change;

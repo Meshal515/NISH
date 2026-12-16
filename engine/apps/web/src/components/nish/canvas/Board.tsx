@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ImagePlus,
   BookMarked,
   UserRound,
   ArrowLeft,
@@ -36,6 +37,7 @@ import type {
 import { hasExecutionCycle } from "@t3tools/contracts";
 import { Links, EdgePanel, infer, type Wire } from "./Links";
 import { AgentBody, AgentPicker, VaultBody, VaultPicker } from "./People";
+import { AssetCard, stageFile } from "./Assets";
 import { SidebarInset } from "../../ui/sidebar";
 import { nishDir } from "../text";
 import { uid, tr, useCanvas } from "./client";
@@ -262,16 +264,55 @@ export function Board({
     select(ids);
     saveView(camera, ids);
   }
-  function add(type: CanvasNode["type"], refId = uid()) {
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  async function ingest(files: File[]) {
+    if (locked || uploading) return;
+    setUploading(true);
+    showMenu(null);
+    try {
+      for (const file of files) {
+        const staged = await stageFile(environmentId, file);
+        if (!staged) {
+          notify(tr("تعذّر رفع المرفق", "Upload failed"));
+          continue;
+        }
+        const refId = uid();
+        try {
+          save({ type: "upload", attachment: staged.attachment, refId });
+          await pending.current;
+          if (!failed.current) add(staged.type, refId);
+        } finally {
+          staged.release();
+        }
+      }
+    } finally {
+      setUploading(false);
+    }
+  }
+  const paste = useEffectEvent((e: ClipboardEvent) => {
+    if (e.clipboardData?.files.length && !locked) {
+      e.preventDefault();
+      void ingest(Array.from(e.clipboardData.files));
+    }
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- listen only while a project is mounted
+  useEffect(() => {
+    const listener = (e: ClipboardEvent) => paste(e);
+    window.addEventListener("paste", listener);
+    return () => window.removeEventListener("paste", listener);
+  }, []);
+  function add(type: CanvasNode["type"], refId: string = uid()) {
+    const current = latest.current;
     const node = {
       nodeId: uid(),
       refId,
       type,
       width: 244,
       height: 156,
-      ...position(nodes, world(camera, menu ?? center())),
+      ...position(current.nodes, world(camera, menu ?? center())),
     };
-    const next = { ...drawing, nodes: [...nodes, node] };
+    const next = { ...current, nodes: [...current.nodes, node] };
     apply(next);
     showMenu(null);
     choose([node.nodeId]);
@@ -507,7 +548,29 @@ export function Board({
           {tr("تعذّر الحفظ. أعد تحميل النسخة المحفوظة", "Save failed. Reload saved version")}
         </button>
       )}
-      <div className="relative min-h-0 flex-1 overflow-hidden">
+      <input
+        hidden
+        type="file"
+        multiple
+        ref={fileInput}
+        onChange={(e) => {
+          void ingest(Array.from(e.currentTarget.files ?? []));
+          e.currentTarget.value = "";
+        }}
+      />
+      {uploading && (
+        <p role="status" className="p-1 text-center text-xs">
+          {tr("جارٍ حفظ المرفق…", "Saving attachment…")}
+        </p>
+      )}
+      <div
+        className="relative min-h-0 flex-1 overflow-hidden"
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          void ingest(Array.from(e.dataTransfer.files));
+        }}
+      >
         <div
           dir="ltr"
           className="nc-surface absolute inset-0 touch-none select-none overflow-hidden"
@@ -535,6 +598,7 @@ export function Board({
             <Links nodes={preview ?? nodes} edges={drawing.edges} wire={wire} pick={pick} />
             {(preview ?? nodes).map((n) => {
               const content = texts.find((t) => t.refId === n.refId)?.content ?? "";
+              const file = record.files?.find((f) => f.refId === n.refId)?.attachment;
               const agent = record.agents.find((a) => a.agentId === n.refId);
               const isTask = n.type === "task";
               const title = isTask ? task : note;
@@ -548,7 +612,15 @@ export function Board({
                   className="nc-card"
                   style={{ left: n.x, top: n.y, width: n.width, height: n.height }}
                 >
-                  {n.type === "agent" ? (
+                  {file ? (
+                    <AssetCard
+                      file={file}
+                      environmentId={environmentId}
+                      comment={content}
+                      update={(value) => write(n.refId, value)}
+                      locked={locked}
+                    />
+                  ) : n.type === "agent" ? (
                     agent && (
                       <AgentBody
                         agent={agent}
@@ -697,6 +769,17 @@ export function Board({
             <button type="button" onClick={() => add("task")}>
               <CheckSquare />
               {task}
+            </button>
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => {
+                showMenu(null);
+                fileInput.current?.click();
+              }}
+            >
+              <ImagePlus />
+              {tr("صورة أو ملف", "Image or file")}
             </button>
             <button
               type="button"
