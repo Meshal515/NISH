@@ -169,10 +169,21 @@ export const decide = Effect.fn("Canvas.decide")(function* (
   const { project, agents, tasks, nodes, edges } = state;
   if ((project.state === "Archived" || project.state === "Completed") && change.type !== "project")
     return yield* illegal;
+  if (
+    project.pageKind === "note" &&
+    !(["project", "metadata", "document"] as readonly string[]).includes(change.type)
+  )
+    return yield* illegal;
   let message: CanvasMessage | null = null;
   let type: ProjectEvent["type"] = change.type;
   const affectedIds: string[] = [];
   switch (change.type) {
+    case "document": {
+      if (!user || project.pageKind !== "note") return yield* denied;
+      state = { ...state, document: change.text };
+      affectedIds.push(projectId);
+      break;
+    }
     case "drawing": {
       if (!user) return yield* denied;
       const update = applyDrawing(state, change, actor.userId, now, affectedIds);
@@ -251,6 +262,8 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       if (
         engine ||
         p.projectId !== projectId ||
+        p.pageKind !== project.pageKind ||
+        p.parentPageId !== project.parentPageId ||
         canonicalJsonDigest(p.shared.decisionRefs) !==
           canonicalJsonDigest(current?.project.shared.decisionRefs ?? [])
       )

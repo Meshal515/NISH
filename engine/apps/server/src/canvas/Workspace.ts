@@ -21,11 +21,14 @@ export const makeWorkspace = Effect.fn("Canvas.makeWorkspace")(function* (
   const handle = Effect.fn("Canvas.handle")(function* (input: CanvasRequest) {
     if (input.type === "list") {
       const rows = yield* sql<{ pinned: number }>`SELECT p.project_id AS projectId,
+ json_extract(snapshot,'$.project.pageKind') AS pageKind,
+ json_extract(snapshot,'$.project.parentPageId') AS parentPageId,
  json_extract(snapshot,'$.project.title') AS title, json_extract(snapshot,'$.project.state') AS state,
  coalesce(json_extract(snapshot,'$.project.pinned'),0) AS pinned,
  json_array_length(snapshot,'$.nodes') AS count, json_extract(snapshot,'$.version') AS version,
  json_extract(e.payload,'$.occurredAt') AS updated FROM canvas_projects p
  JOIN canvas_events e ON e.project_id=p.project_id AND e.sequence=json_extract(snapshot,'$.version')
+ WHERE (json_extract(snapshot,'$.project.pageKind') IS NOT NULL)=${input.library ? 1 : 0}
  ORDER BY pinned DESC,updated DESC,p.project_id`;
       const projects = yield* Effect.forEach(rows, (row) =>
         summary({ ...row, pinned: row.pinned === 1 }),
@@ -42,7 +45,14 @@ export const makeWorkspace = Effect.fn("Canvas.makeWorkspace")(function* (
         return yield* new CanvasConflict({ reason: "version" });
       const change =
         input.type === "create"
-          ? { type: "project" as const, value: newCanvasProject(projectId, input.title) }
+          ? {
+              type: "project" as const,
+              value: {
+                ...newCanvasProject(projectId, input.title),
+                ...(input.pageKind ? { pageKind: input.pageKind } : {}),
+                ...(input.parentPageId ? { parentPageId: input.parentPageId } : {}),
+              },
+            }
           : input.change;
       if (change.type === "upload") {
         if (input.type !== "edit") return yield* new CanvasConflict({ reason: "unauthorized" });

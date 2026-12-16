@@ -358,12 +358,17 @@ export function Board({
     });
     choose([]);
   }
-  function write(refId: string, content: string) {
+  function write(refId: string, content: string, title?: string) {
     const before = latest.current;
-    if ((before.texts.find((t) => t.refId === refId)?.content ?? "") === content) return;
+    const current = before.texts.find((t) => t.refId === refId);
+    const nextTitle = title === undefined ? current?.title : title || undefined;
+    if ((current?.content ?? "") === content && nextTitle === current?.title) return;
     apply({
       ...before,
-      texts: [...before.texts.filter((t) => t.refId !== refId), { refId, content }],
+      texts: [
+        ...before.texts.filter((t) => t.refId !== refId),
+        { refId, content, ...(nextTitle ? { title: nextTitle } : {}) },
+      ],
     });
   }
   function local(e: { clientX: number; clientY: number }) {
@@ -634,8 +639,9 @@ export function Board({
                     <AssetCard
                       file={file}
                       environmentId={environmentId}
+                      title={texts.find((t) => t.refId === n.refId)?.title}
                       comment={content}
-                      update={(value) => write(n.refId, value)}
+                      update={(value, title) => write(n.refId, value, title)}
                       locked={locked}
                     />
                   ) : n.type === "agent" ? (

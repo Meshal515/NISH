@@ -85,7 +85,10 @@ export function applyDrawing(
     } else if (!old && !["note", "task", "agent", "vault_ref"].includes(n.type)) return invalid;
     if (n.type === "vault_ref" && !state.vaultRefs.some((r) => r.refId === n.refId)) return invalid;
     const content = contents.get(n.refId);
-    const edited = previous.get(n.refId) !== content;
+    const edited =
+      previous.get(n.refId) !== content ||
+      state.texts?.find((t) => t.refId === n.refId)?.title !==
+        input.texts.find((t) => t.refId === n.refId)?.title;
     if (n.type === "task" && (!tasks.has(n.refId) || edited)) {
       const task = tasks.get(n.refId);
       if (task && (task.state !== "Draft" || task.lease || task.pendingRecovery)) return blocked;

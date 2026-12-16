@@ -36,7 +36,13 @@ export const SharedState = Schema.Struct({
 });
 export type SharedState = typeof SharedState.Type;
 
+const pageKind = Schema.Literals(["blueprint", "note"]);
+const pageInfo = {
+  pageKind: Schema.optionalKey(pageKind),
+  parentPageId: Schema.optionalKey(projectId),
+};
 export const CanvasProject = Schema.Struct({
+  ...pageInfo,
   projectId,
   title: Id,
   pinned: Schema.optionalKey(Schema.Boolean),
@@ -415,6 +421,7 @@ export const CanvasMessage = Schema.Struct({
 export type CanvasMessage = typeof CanvasMessage.Type;
 
 const caption = Schema.Struct({
+  title: Schema.optionalKey(Id),
   refId: Id,
   content: Schema.String.check(Schema.isMaxLength(100000)),
 });
@@ -433,6 +440,7 @@ const upload = Schema.Struct({
   attachment: ChatAttachment,
 });
 export const CanvasSnapshot = Schema.Struct({
+  document: Schema.optionalKey(Schema.String),
   schemaVersion: Schema.Literal(2),
   files: Schema.optionalKey(Schema.Array(asset)),
   texts: Schema.optionalKey(Schema.Array(caption)),
@@ -477,7 +485,12 @@ const repositories = Schema.Struct({
   type: Schema.Literal("repositories"),
   value: Schema.Array(repository),
 });
+const documentEdit = Schema.Struct({
+  type: Schema.Literal("document"),
+  text: Schema.String.check(Schema.isMaxLength(500000)),
+});
 const change = Schema.Union([
+  documentEdit,
   repositories,
   Schema.Struct({ type: Schema.Literal("asset"), value: asset }),
   register,
@@ -564,14 +577,29 @@ export type ProjectEvent = typeof ProjectEvent.Type;
 // Expose only user actions. Engine commands and the identity of the writer stay server-side.
 const location = { projectId, deviceId: Id };
 export const CanvasRequest = Schema.Union([
-  Schema.Struct({ type: Schema.Literal("list") }),
+  Schema.Struct({ type: Schema.Literal("list"), library: Schema.optionalKey(Schema.Boolean) }),
   Schema.Struct({ ...location, type: Schema.Literal("open") }),
-  Schema.Struct({ ...location, ...revision, type: Schema.Literal("create"), title: Id }),
+  Schema.Struct({
+    ...location,
+    ...revision,
+    type: Schema.Literal("create"),
+    title: Id,
+    ...pageInfo,
+  }),
   Schema.Struct({
     ...location,
     ...revision,
     type: Schema.Literal("edit"),
-    change: Schema.Union([metadata, CanvasDrawing, register, rename, vault, upload, repositories]),
+    change: Schema.Union([
+      metadata,
+      CanvasDrawing,
+      register,
+      rename,
+      vault,
+      upload,
+      repositories,
+      documentEdit,
+    ]),
   }),
   Schema.Struct({
     ...location,
@@ -583,6 +611,8 @@ export const CanvasRequest = Schema.Union([
 ]);
 export type CanvasRequest = typeof CanvasRequest.Type;
 export const CanvasSummary = Schema.Struct({
+  pageKind: Schema.NullOr(pageKind),
+  parentPageId: Schema.NullOr(projectId),
   projectId,
   title: Id,
   pinned: Schema.Boolean,

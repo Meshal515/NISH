@@ -121,6 +121,24 @@ const make = Effect.gen(function* () {
         }
         const current = yield* snapshotFor(projectId);
         if ((current?.version ?? 0) !== version) return yield* stale;
+        if (change.type === "project" && !current && change.value.parentPageId) {
+          const parent = yield* snapshotFor(change.value.parentPageId);
+          if (
+            !parent?.project.pageKind ||
+            !change.value.pageKind ||
+            ["Archived", "Completed"].includes(parent.project.state)
+          )
+            return yield* new CanvasConflict({ reason: "reference" });
+        }
+        if (change.type === "vaultRef" && change.value.providerId === "nish-pages") {
+          const page = yield* snapshotFor(change.value.sourceId);
+          if (
+            !page ||
+            page.project.projectId === projectId ||
+            page.project.pageKind !== change.value.kind
+          )
+            return yield* new CanvasConflict({ reason: "reference" });
+        }
         const binding =
           change.type === "register" ? change : change.type === "agent" ? change.value : null;
         if (binding && !current?.agents.some((a) => a.agentId === binding.agentId)) {

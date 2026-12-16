@@ -3,7 +3,7 @@ import {
   type ChatAttachment,
   type EnvironmentId,
 } from "@t3tools/contracts";
-import { FileIcon } from "lucide-react";
+import { FileIcon, ImageIcon, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useAssetUrlState } from "../../../assets/assetUrls";
@@ -35,56 +35,60 @@ export async function stageFile(environmentId: EnvironmentId, file: File) {
 export function AssetCard({
   environmentId,
   file,
+  title,
   comment,
   update,
   locked,
 }: {
   environmentId: EnvironmentId;
   file: ChatAttachment;
+  title?: string | undefined;
   comment: string;
-  update: (value: string) => void;
+  update: (value: string, title?: string) => void;
   locked: boolean;
 }) {
   const asset = useAssetUrlState(environmentId, { _tag: "attachment", attachmentId: file.id });
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button
-        className="mt-2 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl bg-muted/50"
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={file.name}
-      >
-        {asset._tag === "Failure" ? (
-          <span className="text-sm text-destructive">
-            {tr("المرفق غير متاح", "Attachment unavailable")}
-          </span>
-        ) : file.type === "image" && asset._tag === "Success" ? (
-          <img
-            className="size-full object-contain"
-            alt={file.name}
-            src={asset.url}
-            draggable={false}
-          />
-        ) : (
-          <span className="flex min-w-0 items-center gap-2 p-2 text-sm">
-            <FileIcon size={20} />
-            <bdi className="truncate">{file.name}</bdi>
-          </span>
-        )}
-      </button>
+      <div className="flex h-10 shrink-0 items-center gap-2 text-xs text-muted-foreground">
+        {file.type === "image" ? <ImageIcon size={16} /> : <FileIcon size={16} />}
+        <button
+          type="button"
+          className="flex h-full min-w-0 flex-1 items-center justify-between gap-2"
+          onClick={() => setOpen(true)}
+          aria-label={tr("فتح", "Open") + " " + file.name}
+        >
+          <bdi className="truncate">{file.name}</bdi>
+          <ArrowUpRight size={15} />
+        </button>
+      </div>
       <input
-        className="mt-2 text-sm outline-none"
+        className="min-w-0 truncate text-base font-semibold outline-none"
         dir="auto"
+        aria-label={tr("عنوان المرفق", "Attachment title")}
         readOnly={locked}
-        aria-label={tr("تعليق", "Caption")}
-        placeholder={file.name}
-        defaultValue={comment}
-        onBlur={(e) => update(e.currentTarget.value)}
+        placeholder={tr("أضف عنوانًا", "Add title")}
+        defaultValue={title ?? ""}
+        onBlur={(e) => update(comment, e.currentTarget.value.trim())}
         onKeyDown={(e) => {
           if (e.key === "Enter") e.currentTarget.blur();
         }}
       />
+      <textarea
+        className="mt-1 min-h-0 flex-1 resize-none touch-auto select-text text-sm leading-relaxed outline-none"
+        dir="auto"
+        readOnly={locked}
+        aria-label={tr("ملاحظة المرفق", "Attachment note")}
+        placeholder={tr("اكتب ملاحظة…", "Add a note…")}
+        defaultValue={comment}
+        onBlur={(e) => update(e.currentTarget.value)}
+      />
+      {asset._tag === "Failure" && (
+        <span className="text-xs text-destructive">
+          {tr("المرفق غير متاح", "Attachment unavailable")}
+        </span>
+      )}
       {open &&
         createPortal(
           <div

@@ -1106,3 +1106,81 @@ it.effect(
       );
     }).pipe(Effect.provide(memory)),
 );
+it.effect(
+  "keeps page types and parents stable and resolves cross-page references by identity",
+  () =>
+    Effect.gen(function* () {
+      yield* runMigrations();
+      const call = yield* makeWorkspace("author");
+      const input = {
+        type: "create",
+        projectId,
+        deviceId: "local",
+        title: "Map",
+        pageKind: "blueprint",
+        version: 0,
+        idempotencyKey: "map",
+      } as const;
+      yield* call(input);
+      const note = {
+        ...input,
+        projectId: "note",
+        parentPageId: projectId,
+        pageKind: "note",
+        idempotencyKey: "note",
+      } as const;
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(call({ ...note, parentPageId: "note" }))));
+      yield* call(note);
+      const edit = {
+        type: "edit",
+        projectId: "note",
+        deviceId: "local",
+        version: 1,
+        idempotencyKey: "write",
+        change: { type: "document", text: "# Draft\nHello" },
+      } as const;
+      yield* call(edit);
+      yield* call(edit);
+      const doc = yield* call({ type: "open", projectId: "note", deviceId: "other" });
+      assert.isTrue(
+        doc.type === "open" &&
+          doc.workspace.document === edit.change.text &&
+          doc.workspace.version === 2,
+      );
+      const main = yield* call({ type: "list" });
+      assert.isTrue(main.type === "list" && main.projects.length === 0);
+      const pages = yield* call({ type: "list", library: true });
+      assert.isTrue(
+        pages.type === "list" &&
+          pages.projects.some((p) => p.pageKind === "note" && p.parentPageId === projectId) &&
+          pages.projects.some((p) => p.pageKind === "blueprint"),
+      );
+      const link = {
+        ...edit,
+        projectId,
+        change: {
+          type: "vaultRef",
+          value: {
+            providerId: "nish-pages",
+            sourceId: "note",
+            refId: "page",
+            versionHash: "2",
+            kind: "note",
+          },
+        },
+      } as const;
+      yield* call(link);
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(
+            call({
+              ...edit,
+              version: 2,
+              idempotencyKey: "wrong",
+              change: { type: "drawing", nodes: [], edges: [], texts: [] },
+            }),
+          ),
+        ),
+      );
+    }).pipe(Effect.provide(memory)),
+);
