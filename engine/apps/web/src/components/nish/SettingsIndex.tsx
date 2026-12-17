@@ -247,11 +247,11 @@ export function NishSettingsIndex() {
       <label className="mt-1 flex h-11 items-center gap-3 rounded-[14px] bg-[var(--nish-surface)] px-3.5 text-muted-foreground focus-within:ring-1 focus-within:ring-foreground/25">
         <NishIcon name="search" className="size-[18px] shrink-0" />
         <input
-          dir="auto"
+          dir={query ? "auto" : nishDir}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={isArabic ? "ابحث في الإعدادات..." : "Search settings..."}
-          className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
+          placeholder={isArabic ? "ابحث في الإعدادات" : "Search settings"}
+          className="min-w-0 flex-1 bg-transparent py-1 text-base leading-7 text-foreground outline-none placeholder:text-muted-foreground"
         />
         {query ? (
           <button

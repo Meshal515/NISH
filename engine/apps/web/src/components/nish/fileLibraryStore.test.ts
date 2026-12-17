@@ -105,7 +105,7 @@ describe("fileLibraryStore", () => {
   it("formats Arabic and English relative timestamps", () => {
     const now = 1_700_000_000_000;
     expect(formatNishRelativeTime(now - 10_000, true, now)).toBe("الآن");
-    expect(formatNishRelativeTime(now - 5 * 60_000, true, now)).toBe("منذ 5 د");
+    expect(formatNishRelativeTime(now - 5 * 60_000, true, now)).toBe("قبل 5 دقائق");
     expect(formatNishRelativeTime(now - 26 * 3600_000, true, now)).toBe("أمس");
     expect(formatNishRelativeTime(now - 10_000, false, now)).toBe("Just now");
   });

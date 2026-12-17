@@ -77,6 +77,7 @@ import { issueFilterProjects, issueListTargets, issueProjectKeys } from "./issue
 import { ISSUE_SAVED_VIEWS } from "./issueSavedViews";
 import { SavedViewsMenu } from "~/components/SavedViewsMenu";
 import { PullRequestCompactFilterMenu } from "../pullRequest/PullRequestCompactFilterMenu";
+import { needsGitHubSignIn, NishGitHubConnect } from "../nish/GitHubRow";
 import { PullRequestsUnavailableState } from "~/components/pullRequest/PullRequestsUnavailableState";
 import { RightPanelTabs, type RightPanelTabsHandle } from "~/components/RightPanelTabs";
 import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "~/components/WorkspaceBreadcrumb";
@@ -639,6 +640,17 @@ export function IssuesPage() {
       ) : null}
       {groups.map((group) => {
         const presentation = issueTrackerPresentation(group.tracker.tracker);
+        const failures = [
+          ...(group.tracker.configured || group.tracker.detail === null
+            ? []
+            : [issueTrackerDetailText(group.tracker.detail, resolve)]),
+          ...group.errors.map((error) => error.message),
+        ];
+        // Nobody signed in yet is one button, not two red lines.
+        const signIn =
+          group.tracker.tracker === "github" && group.rows.length === 0
+            ? (failures.find(needsGitHubSignIn) ?? null)
+            : null;
         const showScope = new Set(group.rows.map((row) => row.scope.toLowerCase())).size > 1;
         return (
           <section key={issueTrackerKey(group.tracker)} className="flex flex-col gap-1">
@@ -659,14 +671,16 @@ export function IssuesPage() {
                 )}`}
               </span>
             </h2>
-            {!group.tracker.configured ? (
+            {signIn !== null ? (
+              <NishGitHubConnect purpose="issues" error={signIn} onRetry={list.retry} />
+            ) : !group.tracker.configured ? (
               <p className="px-3 text-sm text-muted-foreground">
                 {group.tracker.detail === null
                   ? gt`This tracker cannot be read right now.`
                   : issueTrackerDetailText(group.tracker.detail, resolve)}
               </p>
             ) : null}
-            {group.errors.map((error) => (
+            {(signIn === null ? group.errors : []).map((error) => (
               <p
                 key={`${error.environmentId}:${error.projectTitle}`}
                 className="px-3 text-xs text-destructive"
@@ -779,7 +793,7 @@ export function IssuesPage() {
 
           <div className="topbar-scroll-fade scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
             <WorkspacePageContainer width="expanded" className="min-h-full gap-4">
-              <div className="flex flex-wrap items-center gap-2">
+              <div data-nish-list-tools="" className="flex flex-wrap items-center gap-2">
                 <div className="min-w-0 basis-full @lg/issue-list:min-w-48 @lg/issue-list:basis-0 @lg/issue-list:flex-1">
                   <PullRequestSearchInput
                     value={search.q ?? ""}

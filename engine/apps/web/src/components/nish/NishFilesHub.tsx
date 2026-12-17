@@ -70,83 +70,43 @@ export function NishFileKindIcon({
   return <FileIcon className={cn(cls, "text-muted-foreground")} aria-hidden />;
 }
 
+/** Two places, never mixed: what this chat produced, and the project's own folders. */
 export function NishFilesModeBar({
   mode,
   onModeChange,
-  outputsCount,
-  recentCount,
+  chat,
 }: {
   readonly mode: NishFilesViewMode;
   readonly onModeChange: (next: NishFilesViewMode) => void;
-  readonly outputsCount?: number;
-  readonly recentCount?: number;
+  readonly chat: boolean;
 }) {
-  const tabs: ReadonlyArray<{
-    readonly id: NishFilesViewMode;
-    readonly label: string;
-    readonly icon: typeof SparklesIcon;
-    readonly count?: number;
-  }> = [
-    {
-      id: "outputs",
-      label: isArabic ? "المخرجات" : "Outputs",
-      icon: SparklesIcon,
-      ...(outputsCount !== undefined && outputsCount > 0 ? { count: outputsCount } : {}),
-    },
-    {
-      id: "recent",
-      label: isArabic ? "الأخيرة" : "Recent",
-      icon: Clock3Icon,
-      ...(recentCount !== undefined && recentCount > 0 ? { count: recentCount } : {}),
-    },
-    {
-      id: "tree",
-      label: isArabic ? "المشروع" : "Project",
-      icon: FolderTreeIcon,
-    },
+  const tabs: ReadonlyArray<{ readonly id: NishFilesViewMode; readonly label: string }> = [
+    chat
+      ? { id: "chat", label: isArabic ? "ملفات المحادثة" : "This chat" }
+      : { id: "outputs", label: isArabic ? "الجاهزة" : "Ready files" },
+    { id: "tree", label: isArabic ? "مجلدات المشروع" : "Project folders" },
   ];
-
   return (
     <div
       dir={nishDir}
       data-nish-files-tabs=""
       role="tablist"
       aria-label={isArabic ? "عرض الملفات" : "Files view"}
-      className="mx-3 my-2 grid shrink-0 grid-cols-3 gap-1 rounded-2xl bg-[var(--nish-surface)] p-1"
+      className="mx-4 my-2 grid shrink-0 grid-cols-2 gap-1 rounded-2xl bg-[var(--nish-surface)] p-1"
     >
-      {tabs.map((tab) => {
-        const Icon = tab.icon;
-        const active = mode === tab.id;
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            data-nish-files-tab={tab.id}
-            onClick={() => onModeChange(tab.id)}
-            className={cn(
-              "flex min-h-9 touch-manipulation items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-medium transition-colors outline-none",
-              active
-                ? "bg-foreground text-background shadow-xs"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            <Icon className="size-3.5 shrink-0" aria-hidden />
-            <span className="truncate">{tab.label}</span>
-            {tab.count !== undefined ? (
-              <span
-                className={cn(
-                  "text-[11px] tabular-nums",
-                  active ? "text-background/75" : "text-muted-foreground/75",
-                )}
-              >
-                {tab.count > 99 ? "99+" : tab.count}
-              </span>
-            ) : null}
-          </button>
-        );
-      })}
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          role="tab"
+          aria-selected={tab.id === mode || (mode === "outputs" && tab.id === "chat")}
+          data-nish-files-tab={tab.id}
+          onClick={() => onModeChange(tab.id)}
+          className="min-h-10 touch-manipulation truncate rounded-xl px-2 text-[13.5px] font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground/30 aria-selected:bg-background aria-selected:text-foreground"
+        >
+          {tab.label}
+        </button>
+      ))}
     </div>
   );
 }

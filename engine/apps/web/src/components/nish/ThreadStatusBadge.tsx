@@ -61,7 +61,7 @@ const STATUS_SPECS: Record<Exclude<NishThreadVisualState, "idle">, StatusVisualS
     pulses: true,
   },
   done: {
-    ar: "خلص",
+    ar: "اكتمل",
     en: "Done",
     text: "text-[#15803D] dark:text-[#4ADE80]",
     dot: "bg-[#16A34A] dark:bg-[#4ADE80]",

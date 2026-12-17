@@ -457,6 +457,27 @@
   [data-nish-side-chat="sheet"] [data-side-thread-header] {
     display: none;
   }
+  /* A side chat's own actions sit in the sheet's one bar, beside the enlarge button. */
+  [data-nish-side-chat="sheet"] [data-side-chat-actions] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 3.25rem;
+    z-index: 1;
+    height: 3.5rem;
+    padding: 0;
+    border: 0;
+  }
+  [data-nish-side-chat] [data-side-chat-actions] :is(h2, [data-side-chat-close]) {
+    display: none;
+  }
+  [data-nish-side-chat="sheet"] [data-side-chat-actions] button {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+  [data-nish-side-chat="full"] [data-side-chat-actions] {
+    height: 2.75rem;
+    justify-content: flex-end;
+  }
 }
 
 /* The Canvas's card, everywhere a group of things needs an edge: the page's own black, one hairline. */
@@ -660,4 +681,32 @@ nav[aria-label] > ol > li[aria-current="page"] :is(h1) {
 /* NISH's sidebar has its own close button; the floating one is for bringing it back. */
 body:has([data-slot="sidebar"][data-state="expanded"] [data-nish-drawer]) [data-sidebar-control] {
   visibility: hidden;
+}
+
+/* A list's tools on a phone: the search and refresh on one line, the rest on the next, nothing wrapping. */
+@media (width < 48rem) {
+  [data-nish-list-tools] {
+    gap: 0.5rem 0.375rem;
+  }
+  [data-nish-list-tools] > :first-child {
+    flex: 1 1 calc(100% - 3.5rem);
+    order: -2;
+  }
+  [data-nish-list-tools] > button[aria-busy],
+  [data-nish-list-tools] > button:last-child {
+    order: -1;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-color: transparent;
+    background: var(--nish-surface);
+  }
+  [data-nish-list-tools] > button:not(:last-child) {
+    flex: 1 1 auto;
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+  }
+}
+/* Arabic letters that drop below the line stay whole in a one-line field. */
+:lang(ar) :is(input, [data-slot="input-group-control"])::placeholder {
+  line-height: 1.75;
 }

@@ -61,11 +61,10 @@ import { isMacPlatform } from "~/lib/utils";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { type PreviewAction, subscribePreviewAction } from "../preview/previewActionBus";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import { NishChatFiles } from "../nish/ChatFiles";
 import { NishFilesHub, NishFilesModeBar } from "../nish/NishFilesHub";
 import {
   recordNishRecentFile,
-  useNishPinnedFiles,
-  useNishRecentFiles,
   type NishFilesViewMode,
 } from "../nish/fileLibraryStore";
 import { isArabic } from "../nish/text";
@@ -120,6 +119,7 @@ function FileSearchField({
   onClose: () => void;
   onValueChange: (value: string) => void;
   phone?: boolean;
+  placeholder?: string;
   ref: Ref<HTMLInputElement>;
   value: string;
 }) {
@@ -145,7 +145,7 @@ function FileSearchField({
         size={props.phone ? "default" : "sm"}
         value={props.value}
         aria-label={props.ariaLabel}
-        placeholder={isArabic ? "ابحث في كل ملفات المشروع…" : gt`Search files`}
+        placeholder={props.placeholder ?? (isArabic ? "ابحث في كل ملفات المشروع" : gt`Search files`)}
         {...(props.phone ? {} : { "data-workspace-focus-default": true })}
         spellCheck={false}
         onChange={(event) => props.onValueChange(event.target.value)}
@@ -230,10 +230,8 @@ export default function FileBrowserPanel({
   const phone = useMediaQuery("max-sm");
   const { resolvedTheme } = useTheme();
   const [viewMode, setViewMode] = useState<NishFilesViewMode>(() =>
-    phone && !hostFolder ? "outputs" : "tree",
+    hostFolder ? "tree" : threadRef ? "chat" : phone ? "outputs" : "tree",
   );
-  const pinnedFiles = useNishPinnedFiles(cwd);
-  const recentFiles = useNishRecentFiles(cwd);
   const composerRef = useComposerHandleContext();
   const fileContextMenu = useFileContextMenu(environmentId);
   const downloadFile = useFileDownload(environmentId);
@@ -686,6 +684,24 @@ export default function FileBrowserPanel({
     });
   }, [entryKinds, model, selectedPath, selectedPathRevealId]);
 
+  const projectFiles = (words: string) => (
+    <NishFilesHub
+      environmentId={environmentId}
+      cwd={cwd}
+      mode="outputs"
+      query={words}
+      searchEntries={pathSearch.entries}
+      searchPending={pathSearch.isPending}
+      selectedPath={selectedPath}
+      hostFolder={hostFolder}
+      onOpenFile={(relativePath) => onOpenFile(panelPath(relativePath), "preview")}
+      {...(onOpenFilePreview
+        ? { onOpenFilePreview: (relativePath) => onOpenFilePreview(panelPath(relativePath)) }
+        : {})}
+      {...(downloadFile ? { onDownloadFile: (relativePath) => downloadFile(cwd, relativePath) } : {})}
+      onSwitchToTree={() => setViewMode("tree")}
+    />
+  );
   return (
     <div
       className={[
@@ -734,6 +750,9 @@ export default function FileBrowserPanel({
           ref={searchInputRef}
           name="project-files-search"
           ariaLabel={gt`Search ${{ projectName }} files`}
+          {...(viewMode === "chat"
+            ? { placeholder: isArabic ? "ابحث في ملفات المحادثة" : "Search this chat's files" }
+            : {})}
           value={query}
           onValueChange={handleSearchValueChange}
           onClose={closeSearch}
@@ -761,33 +780,23 @@ export default function FileBrowserPanel({
         ) : null}
       </div>
       {!hostFolder ? (
-        <NishFilesModeBar
-          mode={viewMode}
-          onModeChange={setViewMode}
-          outputsCount={pinnedFiles.length}
-          recentCount={recentFiles.length}
-        />
+        <NishFilesModeBar mode={viewMode} onModeChange={setViewMode} chat={threadRef !== null} />
       ) : null}
-      {!hostFolder && viewMode !== "tree" ? (
-        <NishFilesHub
+      {!hostFolder && viewMode === "chat" && threadRef ? (
+        <NishChatFiles
           environmentId={environmentId}
           cwd={cwd}
           threadRef={threadRef}
-          mode={viewMode}
           query={query}
-          searchEntries={pathSearch.entries}
-          searchPending={pathSearch.isPending}
-          selectedPath={selectedPath}
-          hostFolder={hostFolder}
-          onOpenFile={(relativePath) => onOpenFile(panelPath(relativePath), "preview")}
-          {...(onOpenFilePreview
-            ? { onOpenFilePreview: (relativePath) => onOpenFilePreview(panelPath(relativePath)) }
-            : {})}
-          {...(downloadFile
-            ? { onDownloadFile: (relativePath) => downloadFile(cwd, relativePath) }
-            : {})}
-          onSwitchToTree={() => setViewMode("tree")}
+          onOpenFile={(path) => {
+            if (onOpenFilePreview && isMarkdownPreviewFile(path)) onOpenFilePreview(path);
+            else onOpenFile(path, "preview");
+          }}
+          onSearchProject={() => setViewMode("outputs")}
+          found={<div className="-mx-4">{projectFiles("")}</div>}
         />
+      ) : !hostFolder && viewMode !== "tree" ? (
+        projectFiles(query)
       ) : (
         <>
           {error || pathSearch.error ? (

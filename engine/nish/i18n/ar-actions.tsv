@@ -5,7 +5,7 @@ ask to link an environment	طلب ربط جهاز
 cancel a delegated task	إلغاء مهمة مفوّضة
 cancel a queued run	إلغاء تشغيل منتظر
 change an issue's state	تغيير حالة مشكلة
-check linked issues	فحص المشاكل المرتبطة
+check linked issues	فحص المشكلات المرتبطة
 check linked pull requests	فحص طلبات الدمج المرتبطة
 choose an option in the preview browser	اختيار من قائمة في المتصفح
 click in the preview browser	الضغط في المتصفح
@@ -39,7 +39,7 @@ link pull requests	ربط طلبات دمج
 link {changeRequest} #{number}	ربط {changeRequest} #{number}
 list MCP servers	عرض خوادم MCP
 list T3 threads	عرض المحادثات
-list issues	عرض المشاكل
+list issues	عرض المشكلات
 list linked environments	عرض الأجهزة المرتبطة
 list pending questions	عرض الأسئلة المعلّقة
 list preview tabs	عرض تبويبات المعاينة

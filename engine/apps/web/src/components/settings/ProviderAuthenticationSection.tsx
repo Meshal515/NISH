@@ -49,7 +49,7 @@ export function ProviderAuthenticationSection({
   readonly instanceId: ProviderInstanceId;
   readonly provider: ServerProvider;
   readonly readOnly: boolean;
-  /** Connect was tapped: go straight to the sign-in page when there is only one way to sign in. */
+  /** Connect was tapped: start signing in the usual way; other ways stay in the list beside it. */
   readonly autoStart?: boolean;
 }) {
   const gt = useGT();
@@ -206,8 +206,7 @@ export function ProviderAuthenticationSection({
     auth !== null &&
     auth !== undefined &&
     auth.phase !== "failed" &&
-    auth.phase !== "cancelled" &&
-    (auth.methods?.length ?? 0) <= 1;
+    auth.phase !== "cancelled";
   const signInNow = useStableCallback(signIn);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the tap on Connect came before the engine had said how this account signs in
   useEffect(() => {

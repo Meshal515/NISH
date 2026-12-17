@@ -122,6 +122,7 @@ import {
 } from "../nish/fileLibraryStore";
 import { isArabic } from "../nish/text";
 import { FileExplorerPane } from "./FileExplorerPane";
+import { NishOpenFileOrigin } from "../nish/OpenFileOrigin";
 import { FileBreadcrumbs } from "./FileBreadcrumbs";
 import { breadcrumbPathOf, retainedBreadcrumbTrail, trailChildOf } from "./filePath";
 import { ChunkedMarkdown } from "./ChunkedMarkdown";
@@ -2051,6 +2052,9 @@ function FilePreviewPanelContent({
             </FileSurfaceAction>
           ) : null}
         </div>
+      ) : null}
+      {relativePath && !attachment && !isFolder ? (
+        <NishOpenFileOrigin environmentId={environmentId} projectId={projectId ?? null} path={relativePath} />
       ) : null}
       {relativePath && !attachment && !isHostFile && !canWriteFiles && !fileAccess.isPending ? (
         <div className="shrink-0 border-b px-3 py-1.5 text-2xs text-muted-foreground">

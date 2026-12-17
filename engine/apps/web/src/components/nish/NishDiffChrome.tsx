@@ -41,7 +41,7 @@ export function NishDiffOptionsButton({
   readonly fileTreeOpen: boolean;
   readonly onFileTreeOpenChange: (next: boolean) => void;
 }) {
-  const hasActiveFilter = ignoreWhitespace || (testFileCount > 0 && hideTestFiles) || fileTreeOpen;
+  const hasActiveFilter = (testFileCount > 0 && hideTestFiles) || fileTreeOpen;
 
   return (
     <Menu>

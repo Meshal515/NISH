@@ -502,7 +502,7 @@ This action will commit and push changes on "{branch}". You can continue on this
 This action will push local commits on "{branch}". You can continue on this branch or create a feature branch and run the same action there.	سيرفع الحفظ المحلي على "{branch}". أكمل عليه، أو أنشئ فرعًا جديدًا ونفّذ عليه.
 This action will commit and push changes on "{branch}". You can continue on this ref or create a feature ref and run the same action there.	سيحفظ التغييرات ويرفعها على "{branch}". أكمل عليه، أو أنشئ فرعًا جديدًا ونفّذ عليه.
 This action will push local commits on "{branch}". You can continue on this ref or create a feature ref and run the same action there.	سيرفع الحفظ المحلي على "{branch}". أكمل عليه، أو أنشئ فرعًا جديدًا ونفّذ عليه.
-{branch} is now live on {provider}.	{branch} صار على {provider}.
+{branch} is now live on {provider}.	أصبح {branch} منشورًا على {provider}.
 Remote "{remote}" is set up. Make a commit and push it to share your code.	أُعدّ الموقع البعيد "{remote}". احفظ وارفع لمشاركة الكود.
 vs {ref}	مقابل {ref}
 Updated {ref} from {upstream}	حُدّث {ref} من {upstream}

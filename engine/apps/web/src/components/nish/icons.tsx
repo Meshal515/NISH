@@ -12,6 +12,7 @@ const LINE = {
   home: "M4 10l8-7 8 7v8l-2 2h-3v-6H9v6H6l-2-2z",
   folder: "M3 7l2-2h4l2 2h8l2 2v8l-2 2H5l-2-2z",
   vault: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 8l4 4-4 4-4-4z",
+  library: "M4 5h4v15H4zM8 5h4v15H8zM14.2 6.6l3.8-1.1 3.6 13.4-3.8 1.1z",
   user: "M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8M4 20v-1l3-4h10l3 4v1z",
   chev: "M7 10l5 5 5-5",
   fwd: "M10 7l5 5-5 5",

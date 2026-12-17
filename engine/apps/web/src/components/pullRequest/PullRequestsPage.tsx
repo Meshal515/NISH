@@ -63,6 +63,7 @@ import {
   type PullRequestListPreferencePatch,
   writePullRequestListPreferences,
 } from "./pullRequestListPreferences";
+import { needsGitHubSignIn, NishGitHubConnect } from "../nish/GitHubRow";
 import { SavedViewsMenu } from "../SavedViewsMenu";
 import { PULL_REQUEST_SAVED_VIEWS, pullRequestSavedViewPatch } from "./pullRequestSavedViews";
 import { environmentMachineIcon } from "../EnvironmentMachineIcon";
@@ -1369,6 +1370,8 @@ export function PullRequestsPage() {
         />
       ) : firstLoad ? (
         <PullRequestListGhost rows={7} caption={gt`Loading pull requests…`} />
+      ) : listError && shownCount === 0 && needsGitHubSignIn(listError) ? (
+        <NishGitHubConnect purpose="pulls" error={listError} onRetry={listQuery.retry} />
       ) : listError && shownCount === 0 ? (
         <PullRequestsUnavailableState
           error={listError}

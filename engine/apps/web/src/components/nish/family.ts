@@ -15,11 +15,29 @@ export const ACCOUNT_COLOURS = [
 
 /** The colour a person picked for an account, or one that stays the same for it. Picker and replies agree. */
 export function accountColour(entries: ReadonlyArray<ProviderInstanceEntry>, entry: ProviderInstanceEntry) {
-  const index = entries.findIndex((candidate) => candidate.instanceId === entry.instanceId);
-  return entry.accentColor ?? ACCOUNT_COLOURS[Math.max(0, index) % ACCOUNT_COLOURS.length]!;
+  if (entry.accentColor) return entry.accentColor;
+  // The first account of each vendor keeps the vendor's colour; the next ones take the colours left over.
+  const kindOf = (item: ProviderInstanceEntry) =>
+    accountFamily({ driver: item.driverKind, instanceId: item.instanceId, displayName: item.displayName });
+  const own = kindOf(entry);
+  const firstOf = (kind: AccountKind) => entries.find((item) => kindOf(item) === kind)?.instanceId;
+  if (own && firstOf(own) === entry.instanceId) return VENDOR_COLOURS[own];
+  const spare = ACCOUNT_COLOURS.filter((colour) => !Object.values(VENDOR_COLOURS).includes(colour));
+  const others = entries.filter((item) => {
+    const kind = kindOf(item);
+    return kind === null || firstOf(kind) !== item.instanceId;
+  });
+  const index = others.findIndex((item) => item.instanceId === entry.instanceId);
+  return spare[Math.max(0, index) % spare.length]!;
 }
 
 export type AccountKind = "claude" | "codex" | "antigravity";
+
+const VENDOR_COLOURS: Record<AccountKind, string> = {
+  claude: "#e8927c",
+  codex: "#8dc09a",
+  antigravity: "#7fa9dc",
+};
 
 export const FAMILY = {
   claude: { name: "Claude", driver: ProviderDriverKind.make("claudeAgent") },

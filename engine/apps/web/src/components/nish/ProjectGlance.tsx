@@ -32,7 +32,7 @@ export function NishProjectGlance(props: { environmentId: EnvironmentId; cwd: st
     <div className="mb-4">
       <NishFold
         icon={<NishIcon name="branch" className="size-5" />}
-        title={status.refName ?? t("بدون فرع", "No branch")}
+        title={status.refName ?? t("دون فرع", "No branch")}
         status={
           [
             count > 0 ? t(`${count} ملف متغيّر`, `${count} changed`) : t("لا توجد تغييرات", "No changes"),

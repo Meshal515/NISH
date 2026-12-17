@@ -4,6 +4,7 @@ import {
   GitCompareArrowsIcon,
   Globe2Icon,
   LayoutPanelLeftIcon,
+  MessagesSquareIcon,
   SlidersHorizontalIcon,
   TerminalIcon,
 } from "lucide-react";
@@ -25,6 +26,7 @@ export type NishTopBarPanelIcon =
   | "changes"
   | "terminal"
   | "details"
+  | "side"
   | "panels";
 
 export interface NishTopBarPanelItem {
@@ -34,6 +36,8 @@ export interface NishTopBarPanelItem {
   readonly icon?: NishTopBarPanelIcon;
   readonly active?: boolean;
   readonly pulse?: boolean;
+  /** Why it cannot run yet; the item stays in the list and says so. */
+  readonly disabledReason?: string | null;
   readonly run: () => void;
 }
 
@@ -54,6 +58,8 @@ function PanelItemIcon({
       return <GitCompareArrowsIcon className={className} />;
     case "terminal":
       return <TerminalIcon className={className} />;
+    case "side":
+      return <MessagesSquareIcon className={className} />;
     case "details":
       return <SlidersHorizontalIcon className={className} />;
     case "panels":
@@ -95,10 +101,16 @@ export function NishTopBar(props: {
                   key={panel.id ?? panel.label}
                   data-nish-tools-item={panel.id ?? panel.icon ?? "item"}
                   onClick={panel.run}
+                  disabled={Boolean(panel.disabledReason)}
                   className="gap-3"
                 >
                   <PanelItemIcon icon={panel.icon} active={panel.active} />
-                  <span className="min-w-0 flex-1 truncate">{panel.label}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate">{panel.label}</span>
+                    {panel.disabledReason ? (
+                      <span className="block text-xs text-muted-foreground">{panel.disabledReason}</span>
+                    ) : null}
+                  </span>
                   {panel.active ? (
                     <span className="shrink-0 text-xs text-[#15803D] dark:text-[#7ED8A0]">
                       {isArabic ? "نشط" : "Live"}

@@ -4183,6 +4183,17 @@ export default function ChatView(props: ChatViewProps) {
             }
           };
           return [
+            ...(sideChatsOffered
+              ? [
+                  {
+                    id: "side",
+                    icon: "side" as const,
+                    label: nishText.sideChat,
+                    disabledReason: sideChatDisabledReason,
+                    run: openSideChatStable,
+                  },
+                ]
+              : []),
             ...(browserAvailable && canOperatePreview
               ? [
                   {

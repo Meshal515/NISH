@@ -7,7 +7,7 @@ import { useUiStateStore } from "../../uiStateStore";
 import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { threadKey } from "./data";
 import { NishIcon } from "./icons";
-import { isArabic, nishDir } from "./text";
+import { isArabic, nishChatTitle, nishDir } from "./text";
 import {
   NishThreadStatusGlyph,
   nishThreadStatusLabel,
@@ -25,8 +25,8 @@ const ORDER: Partial<Record<NishThreadVisualState, number>> = {
 };
 
 /**
- * Whatever this chat set in motion, in sight above the field: agents it sent, its side chats and its forks,
- * with what each is doing. A tap opens one over the chat, ready to be written to.
+ * Whatever this chat set in motion, in sight above the field: agents it sent and its side chats, with what
+ * each is doing. A tap opens one over the chat, ready to be written to.
  */
 export function NishFamilyStrip(props: { readonly threadRef: ScopedThreadRef | null }) {
   const threads = useThreadShells();
@@ -39,7 +39,9 @@ export function NishFamilyStrip(props: { readonly threadRef: ScopedThreadRef | n
         thread.environmentId === ref.environmentId &&
         thread.archivedAt == null &&
         thread.id !== ref.threadId &&
-        thread.lineage.parentThreadId === ref.threadId,
+        thread.lineage.parentThreadId === ref.threadId &&
+        // A fork is a chat of its own, with its own row in the sidebar.
+        (thread.lineage.sideChat === true || thread.lineage.relationshipToParent === "subagent"),
     )
     .map((thread) => ({
       thread,
@@ -78,7 +80,7 @@ export function NishFamilyStrip(props: { readonly threadRef: ScopedThreadRef | n
               <NishThreadStatusGlyph state={state} className="size-4" />
             )}
             <span className="min-w-0 truncate">
-              <bdi>{thread.title}</bdi>
+              <bdi>{nishChatTitle(thread.title)}</bdi>
             </span>
             {label ? <span className="sr-only">{label}</span> : null}
           </button>

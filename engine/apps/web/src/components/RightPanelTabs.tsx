@@ -1,5 +1,5 @@
 import { NishIcon } from "./nish/icons";
-import { isArabic } from "./nish/text";
+import { isArabic, nishChatTitle } from "./nish/text";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { PanelBackCtx, PanelPeekCtx } from "./RightPanelSheet";
 import { msg, T, useGT, useMessages } from "gt-react";
@@ -857,7 +857,7 @@ function SideChatSheetTitle(props: { environmentId: EnvironmentId | null; thread
   return (
     <span className="min-w-0 flex-1 px-1">
       <span className="block truncate text-[15px] leading-6 font-semibold">
-        <bdi>{shell?.title}</bdi>
+        <bdi>{shell ? nishChatTitle(shell.title) : null}</bdi>
       </span>
     </span>
   );

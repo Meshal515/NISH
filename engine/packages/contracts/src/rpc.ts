@@ -1,5 +1,6 @@
 import { VaultRequest, VaultResult, VaultError } from "./vault.ts";
 import { CanvasRequest, CanvasResult, CanvasRequestError } from "./canvas.ts";
+import { NishLedgerError, NishLedgerRequest, NishLedgerResult } from "./nishLedger.ts";
 import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
@@ -546,6 +547,7 @@ export const WS_METHODS = {
   projectsEnsureScratch: "projects.ensureScratch",
   vaultMemory: "vault.memory",
   canvasWorkspace: "canvas.workspace",
+  nishLedger: "nish.ledger",
   projectsCreateNew: "projects.createNew",
   projectsCreateFromThread: "projects.createFromThread",
   threadsMoveWorkspace: "threads.moveWorkspace",
@@ -1879,6 +1881,12 @@ const WsCanvasWorkspaceRpc = Rpc.make(WS_METHODS.canvasWorkspace, {
   error: Schema.Union([CanvasRequestError, EnvironmentAuthorizationError]),
 });
 
+const WsNishLedgerRpc = Rpc.make(WS_METHODS.nishLedger, {
+  payload: NishLedgerRequest,
+  success: NishLedgerResult,
+  error: Schema.Union([NishLedgerError, EnvironmentAuthorizationError]),
+});
+
 const WsProjectsCreateNewRpc = Rpc.make(WS_METHODS.projectsCreateNew, {
   payload: ProjectCreateNewInput,
   success: ProjectCreateNewResult,
@@ -2954,6 +2962,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsProjectsEnsureScratchRpc,
   WsVaultMemoryRpc,
   WsCanvasWorkspaceRpc,
+  WsNishLedgerRpc,
   WsProjectsCreateNewRpc,
   WsProjectsCreateFromThreadRpc,
   WsThreadsMoveWorkspaceRpc,

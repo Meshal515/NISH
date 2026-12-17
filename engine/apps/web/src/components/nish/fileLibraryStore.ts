@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { arabicCount } from "./text";
+
 export interface NishCheckpointSummaryLike {
   readonly status: string;
   readonly completedAt: string;
@@ -13,7 +15,7 @@ export interface NishCheckpointSummaryLike {
 
 export type NishFileKind = "html" | "doc" | "image" | "table" | "code" | "other";
 export type NishFileFilter = "all" | "html" | "doc" | "image" | "table" | "pinned";
-export type NishFilesViewMode = "outputs" | "recent" | "tree";
+export type NishFilesViewMode = "chat" | "outputs" | "tree";
 
 export interface NishRecentFileEntry {
   readonly path: string;
@@ -125,16 +127,16 @@ export function formatNishRelativeTime(
   const diffSec = Math.max(0, Math.floor((nowMs - timestampMs) / 1000));
   if (diffSec < 60) return arabic ? "الآن" : "Just now";
   const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return arabic ? `منذ ${diffMin} د` : `${diffMin}m ago`;
+  if (diffMin < 60) return arabic ? `قبل ${arabicCount(diffMin, ["دقيقة", "دقيقتين", "دقائق", "دقيقة"])}` : `${diffMin}m ago`;
   const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return arabic ? `منذ ${diffHr} س` : `${diffHr}h ago`;
+  if (diffHr < 24) return arabic ? `قبل ${arabicCount(diffHr, ["ساعة", "ساعتين", "ساعات", "ساعة"])}` : `${diffHr}h ago`;
   const diffDay = Math.floor(diffHr / 24);
   if (diffDay === 1) return arabic ? "أمس" : "Yesterday";
-  if (diffDay < 7) return arabic ? `منذ ${diffDay} أيام` : `${diffDay}d ago`;
+  if (diffDay < 7) return arabic ? `قبل ${arabicCount(diffDay, ["يوم", "يومين", "أيام", "يومًا"])}` : `${diffDay}d ago`;
   const diffWeek = Math.floor(diffDay / 7);
-  if (diffWeek < 5) return arabic ? `منذ ${diffWeek} أسبوع` : `${diffWeek}w ago`;
+  if (diffWeek < 5) return arabic ? `قبل ${arabicCount(diffWeek, ["أسبوع", "أسبوعين", "أسابيع", "أسبوعًا"])}` : `${diffWeek}w ago`;
   const diffMonth = Math.floor(diffDay / 30);
-  return arabic ? `منذ ${diffMonth} شهر` : `${diffMonth}mo ago`;
+  return arabic ? `قبل ${arabicCount(diffMonth, ["شهر", "شهرين", "أشهر", "شهرًا"])}` : `${diffMonth}mo ago`;
 }
 
 export function extractThreadOutputFiles(

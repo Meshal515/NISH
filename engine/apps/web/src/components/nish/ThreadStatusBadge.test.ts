@@ -67,7 +67,7 @@ describe("resolveNishThreadState", () => {
       }),
     );
     expect(doneState).toBe("done");
-    expect(nishThreadStatusLabel(doneState, true)).toBe("خلص");
+    expect(nishThreadStatusLabel(doneState, true)).toBe("اكتمل");
 
     const idleState = resolveNishThreadState(
       makeThread({

@@ -292,6 +292,7 @@ import * as RepositoryIdentityResolver from "./project/RepositoryIdentityResolve
 import * as WorktreeSetupTracker from "./project/WorktreeSetupTracker.ts";
 import { uploadFile } from "./canvas/files.ts";
 import { makeWorkspace } from "./canvas/Workspace.ts";
+import { makeNishLedger } from "./nishLedger/Ledger.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
 import * as RemoteOpenTargets from "./environment/RemoteOpenTargets.ts";
@@ -2219,6 +2220,7 @@ export const layerWsRpc = (
       const workspace = yield* makeWorkspace(currentSession.subject, (...args) =>
         uploadFile(...args).pipe(Effect.provide(intakeContext)),
       ).pipe(Effect.provideService(ServerEnvironment.ServerEnvironmentIdentity, serverEnvironment));
+      const nishLedger = yield* makeNishLedger();
       const backgroundPolicy = yield* BackgroundPolicy.BackgroundPolicy;
       const rpcClientIds = yield* Ref.make(new Set<RpcClientId>());
       yield* Effect.addFinalizer(() =>
@@ -4022,6 +4024,7 @@ export const layerWsRpc = (
           ),
         [WS_METHODS.vaultMemory]: vault,
         [WS_METHODS.canvasWorkspace]: workspace,
+        [WS_METHODS.nishLedger]: nishLedger,
         [WS_METHODS.projectsCreateNew]: (input) =>
           managedFolders
             .createNamedProject(input)

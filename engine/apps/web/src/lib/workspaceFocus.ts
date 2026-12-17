@@ -29,6 +29,9 @@ export interface WorkspaceFocusTarget {
   restore?: boolean;
 }
 
+const touchOnly = (doc: Document) =>
+  doc.defaultView?.matchMedia?.("(hover: none) and (pointer: coarse)").matches === true;
+
 function workspaceArea(element: Element): HTMLElement | null {
   const area = element.closest<HTMLElement>(AREA_SELECTOR);
   if (area) return area;
@@ -162,7 +165,11 @@ export function createWorkspaceFocusController(doc: Document) {
       nested && !standsInFor(element, area) ? usable(element) : belongs(element),
     );
     const fallback = Array.from(area.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).find(
-      (element) => element.tabIndex >= 0 && belongs(element),
+      (element) =>
+        element.tabIndex >= 0 &&
+        belongs(element) &&
+        // On a touch screen a field that takes focus by itself brings the keyboard up over the page.
+        !(element.matches("input, textarea") && touchOnly(doc)),
     );
     // Panel surfaces may unmount when hidden. Recover the same named control when
     // it mounts again, without sharing focus history between different surface tabs.

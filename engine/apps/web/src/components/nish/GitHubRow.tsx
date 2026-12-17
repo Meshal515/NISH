@@ -1,8 +1,9 @@
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { GitHubIcon } from "../Icons";
 import { Spinner } from "../ui/spinner";
-import { NishFold, press } from "./Page";
+import { NishFold, NishRow, press } from "./Page";
 import { isArabic } from "./text";
 
 /** The app around this screen signs GitHub's own tool in, which is what agents push with. */
@@ -52,7 +53,7 @@ export function NishGitHubRow() {
   }, []);
 
   const native = bridge();
-  if (!native || !state) return null;
+  if (!native || !state) return <GitHubSettingsRow />;
 
   const busy = state.step === "INSTALLING" || state.step === "FINISHING";
   const linked = Boolean(state.login) && state.step === "IDLE";
@@ -125,5 +126,73 @@ export function NishGitHubRow() {
         </button>
       ) : null}
     </NishFold>
+  );
+}
+
+/** In a browser there is no app around the page to sign in, so the row leads to where it is set up. */
+function GitHubSettingsRow() {
+  const navigate = useNavigate();
+  return (
+    <NishRow
+      icon="branch"
+      label="GitHub"
+      value={t("الإعدادات", "Settings")}
+      onClick={() => void navigate({ to: "/settings/source-control" })}
+    />
+  );
+}
+
+/** Whether a list failed only because nobody signed in to GitHub yet. */
+export const needsGitHubSignIn = (error: string) =>
+  /gh auth login|authentication is unavailable|no working credential/i.test(error);
+
+/** What a list shows before GitHub is connected: one button, with the engine's own words under «المزيد». */
+export function NishGitHubConnect(props: {
+  readonly purpose: "pulls" | "issues";
+  readonly error: string;
+  readonly onRetry?: (() => void) | undefined;
+}) {
+  const navigate = useNavigate();
+  const native = bridge();
+  return (
+    <section className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
+      <GitHubIcon className="mx-auto size-9" />
+      <h2 className="mt-5 text-center text-[19px] leading-7 font-semibold">
+        {t("اربط GitHub", "Connect GitHub")}
+      </h2>
+      <p className="mt-1 text-center text-[15px] leading-6 text-muted-foreground">
+        {props.purpose === "pulls"
+          ? t("تظهر طلبات الدمج هنا بعد الربط.", "Your pull requests appear here once it is connected.")
+          : t("تظهر المشكلات هنا بعد الربط.", "Your issues appear here once it is connected.")}
+      </p>
+      <div className="mt-6">
+        {native ? (
+          <NishGitHubRow />
+        ) : (
+          <button
+            type="button"
+            onClick={() => void navigate({ to: "/settings/source-control" })}
+            className="nish-cut h-12 w-full rounded-2xl bg-foreground text-[15px] font-medium text-background outline-none transition-[scale] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-foreground/30"
+          >
+            {t("ربط", "Connect")}
+          </button>
+        )}
+        {props.onRetry ? (
+          <button
+            type="button"
+            onClick={props.onRetry}
+            className={`mt-2 h-12 w-full rounded-2xl text-[15px] ${press}`}
+          >
+            {t("أعد المحاولة", "Try again")}
+          </button>
+        ) : null}
+      </div>
+      <details className="mt-4 text-[13px] text-muted-foreground">
+        <summary className="cursor-pointer list-none py-2 text-center">{t("المزيد", "More")}</summary>
+        <p dir="ltr" className="text-start leading-5 select-text">
+          {props.error}
+        </p>
+      </details>
+    </section>
   );
 }

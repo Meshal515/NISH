@@ -34,7 +34,7 @@ export function NishLook() {
   return (
     <section data-nish-look="" className="space-y-6">
       <div aria-hidden className="nish-look-scene">
-        <p className="nish-look-you">{isArabic ? "سوّ لي صفحة مواقيت الصلاة" : "Build me a prayer times page"}</p>
+        <p className="nish-look-you">{isArabic ? "صمّم لي صفحة لمواقيت الصلاة" : "Build me a prayer times page"}</p>
         <p className="nish-look-who">
           <span /> Claude <b>{isArabic ? "الحساب الأول" : "First account"}</b>
         </p>

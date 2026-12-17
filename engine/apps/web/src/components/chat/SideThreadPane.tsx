@@ -57,6 +57,7 @@ import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import { AgentElapsed } from "./AgentElapsed";
 import { BackgroundThreadContext } from "./backgroundThread";
+import { nishChatTitle } from "../nish/text";
 import { ThreadRelationshipIcon, threadRelationshipStatusLabel } from "./ThreadRelationshipIcon";
 import { closeThreadFindIn } from "./threadFindStore";
 import {
@@ -340,7 +341,7 @@ export default function SideThreadPane(props: {
         ? gt`Side chat`
         : gt`Subagent`
       : isSideChat
-        ? thread.title
+        ? nishChatTitle(thread.title)
         : formatSubagentDisplayTitle(thread.title);
 
   return (
@@ -350,7 +351,10 @@ export default function SideThreadPane(props: {
       className="flex h-full min-h-0 flex-col"
     >
       {isSideChat ? (
-        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border pr-1 pl-3">
+        <div
+          data-side-chat-actions=""
+          className="flex h-9 shrink-0 items-center gap-1 border-b border-border pr-1 pl-3"
+        >
           <h2 className="min-w-0 flex-1 truncate text-xs font-medium" dir={textDirection(title)}>
             {title}
           </h2>
@@ -384,6 +388,7 @@ export default function SideThreadPane(props: {
           <Button
             variant="ghost"
             size="icon-xs"
+            data-side-chat-close=""
             aria-label={gt`Close side chat`}
             onClick={props.onClose}
           >

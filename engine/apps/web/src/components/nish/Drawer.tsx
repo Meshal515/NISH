@@ -469,6 +469,7 @@ export function NishDrawer() {
             </Fold>
             <Item icon="canvas" label={t.canvas} onClick={() => go("/nish/canvas")} />
             <Item icon="vault" label={t.vault} onClick={() => go("/nish/vault")} />
+            <Item icon="library" label={t.library} onClick={() => go("/nish/library")} />
             <Item icon="plugins" label={t.plugins} onClick={() => go("/settings/tools")} />
             <Item icon="auto" label={t.automations} onClick={() => go("/settings/scheduled-tasks")} />
             <Item
@@ -598,7 +599,7 @@ export function NishDrawer() {
                   ? [
                       {
                         id: "done" as const,
-                        label: isArabic ? "خلصت" : "Done",
+                        label: isArabic ? "مكتملة" : "Done",
                         count: doneThreads.length,
                       },
                     ]
