@@ -348,9 +348,10 @@ import {
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
 import { useAgentWait } from "./nish/AgentLimit";
 import { saveNishDownload } from "./nish/saveDownload";
+import { CanvasChat } from "./nish/canvas/CanvasChat";
+import { useCanvasOrigin } from "./nish/canvas/route";
 import { NishTopBar } from "./nish/TopBar";
 import { modelSwitchBannerItem, pendingModelSwitch } from "./nish/modelSwitch";
-import { isArabic } from "./nish/text";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
@@ -773,6 +774,7 @@ export default function ChatView(props: ChatViewProps) {
   const clientSettingsHydrated = useClientSettingsHydrated();
   const timestampFormat = settings.timestampFormat;
   const navigate = useNavigate();
+  const canvasOrigin = useCanvasOrigin();
   // Selects a quote link's location only: any other navigation would render the outgoing
   // thread once more before the route's params change.
   const routeCitationHref = useLocation({ select: selectAssistantCitationHref });
@@ -4135,6 +4137,106 @@ export default function ChatView(props: ChatViewProps) {
     run: toggleThreadPanelStable,
   };
 
+  // Both headers use the same actions, including the current browser tab.
+  const chatPanels = isServerThread && (canvasOrigin || (isMobileViewport && !isElectron))
+    ? (() => {
+        const sessions = Object.values(activePreviewState.sessions).filter(
+          (session) => !activePreviewState.closingTabIds.has(session.tabId),
+        );
+        const activeSession =
+          (activePreviewState.activeTabId
+            ? activePreviewState.sessions[activePreviewState.activeTabId]
+            : undefined) ??
+          sessions.at(-1) ??
+          null;
+        const activeTabId =
+          activeSession?.tabId ??
+          (activePreviewMiniPlayer?.source.kind === "browser"
+            ? activePreviewMiniPlayer.source.tabId
+            : null);
+        const activeUrl =
+          activeSession?.navStatus._tag === "Success" ||
+          activeSession?.navStatus._tag === "Loading"
+            ? activeSession.navStatus.url
+            : null;
+        let activeHost: string | null = null;
+        if (activeUrl && activeUrl !== "about:blank") {
+          try {
+            activeHost = new URL(activeUrl).host || activeUrl;
+          } catch {
+            activeHost = activeUrl;
+          }
+        }
+        const openActiveOrNewBrowser = () => {
+          if (!activeThreadRef) return;
+          usePreviewMiniPlayerStore.getState().close(activeThreadRef);
+          if (activeTabId) {
+            useRightPanelStore
+              .getState()
+              .openBrowser(activeThreadRef, activeTabId);
+          } else {
+            createBrowserSurface();
+          }
+        };
+        return [
+          ...(browserAvailable && canOperatePreview
+            ? [
+                {
+                  id: "browser",
+                  icon: "browser" as const,
+                  label: activeTabId
+                    ? isArabic
+                      ? "المتصفح النشط"
+                      : "Active browser"
+                    : isArabic
+                      ? "المتصفح"
+                      : "Browser",
+                  subtitle: activeHost,
+                  active: activeTabId !== null,
+                  pulse: activeTabId !== null,
+                  run: openActiveOrNewBrowser,
+                },
+              ]
+            : []),
+          ...(activeProject === null
+            ? []
+            : [
+                {
+                  id: "files",
+                  icon: "files" as const,
+                  label: isArabic ? "الملفات" : "Files",
+                  run: addFilesSurfaceStable,
+                },
+                ...(isGitRepo
+                  ? [
+                      {
+                        id: "changes",
+                        icon: "changes" as const,
+                        label: isArabic ? "التغييرات" : "Changes",
+                        run: addDiffSurfaceStable,
+                      },
+                    ]
+                  : []),
+                {
+                  id: "terminal",
+                  icon: "terminal" as const,
+                  label: isArabic ? "الطرفية" : "Terminal",
+                  run: toggleTerminalVisibilityStable,
+                },
+              ]),
+          threadDetailsTool,
+          {
+            id: "panels",
+            icon: "panels" as const,
+            label: isArabic ? "جميع اللوحات والأدوات" : "All panels and tools",
+            run: toggleRightPanelStable,
+          },
+        ];
+      })()
+    : activeProject && activeThreadRef
+      ? [threadDetailsTool]
+      : [];
+
   const content = (
     <div
       ref={setWorkspaceLayoutElement}
@@ -4176,109 +4278,41 @@ export default function ChatView(props: ChatViewProps) {
               COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS,
             )}
           >
-            {isMobileViewport && !isElectron ? (
-              <NishTopBar
-                {...(isServerThread
-                  ? {
-                      panels: (() => {
-                        const sessions = Object.values(activePreviewState.sessions).filter(
-                          (session) => !activePreviewState.closingTabIds.has(session.tabId),
-                        );
-                        const activeSession =
-                          (activePreviewState.activeTabId
-                            ? activePreviewState.sessions[activePreviewState.activeTabId]
-                            : undefined) ??
-                          sessions.at(-1) ??
-                          null;
-                        const activeTabId =
-                          activeSession?.tabId ??
-                          (activePreviewMiniPlayer?.source.kind === "browser"
-                            ? activePreviewMiniPlayer.source.tabId
-                            : null);
-                        const activeUrl =
-                          activeSession?.navStatus._tag === "Success" ||
-                          activeSession?.navStatus._tag === "Loading"
-                            ? activeSession.navStatus.url
-                            : null;
-                        let activeHost: string | null = null;
-                        if (activeUrl && activeUrl !== "about:blank") {
-                          try {
-                            activeHost = new URL(activeUrl).host || activeUrl;
-                          } catch {
-                            activeHost = activeUrl;
-                          }
-                        }
-                        const openActiveOrNewBrowser = () => {
-                          if (!activeThreadRef) return;
-                          usePreviewMiniPlayerStore.getState().close(activeThreadRef);
-                          if (activeTabId) {
-                            useRightPanelStore
-                              .getState()
-                              .openBrowser(activeThreadRef, activeTabId);
-                          } else {
-                            createBrowserSurface();
-                          }
-                        };
-                        return [
-                          ...(browserAvailable && canOperatePreview
-                            ? [
-                                {
-                                  id: "browser",
-                                  icon: "browser" as const,
-                                  label: activeTabId
-                                    ? isArabic
-                                      ? "المتصفح النشط"
-                                      : "Active browser"
-                                    : isArabic
-                                      ? "المتصفح"
-                                      : "Browser",
-                                  subtitle: activeHost,
-                                  active: activeTabId !== null,
-                                  pulse: activeTabId !== null,
-                                  run: openActiveOrNewBrowser,
-                                },
-                              ]
-                            : []),
-                          ...(activeProject === null
-                            ? []
-                            : [
-                                {
-                                  id: "files",
-                                  icon: "files" as const,
-                                  label: isArabic ? "الملفات" : "Files",
-                                  run: addFilesSurfaceStable,
-                                },
-                                ...(isGitRepo
-                                  ? [
-                                      {
-                                        id: "changes",
-                                        icon: "changes" as const,
-                                        label: isArabic ? "التغييرات" : "Changes",
-                                        run: addDiffSurfaceStable,
-                                      },
-                                    ]
-                                  : []),
-                                {
-                                  id: "terminal",
-                                  icon: "terminal" as const,
-                                  label: isArabic ? "الطرفية" : "Terminal",
-                                  run: toggleTerminalVisibilityStable,
-                                },
-                              ]),
-                          threadDetailsTool,
-                          {
-                            id: "panels",
-                            icon: "panels" as const,
-                            label: isArabic ? "جميع اللوحات والأدوات" : "All panels and tools",
-                            run: toggleRightPanelStable,
-                          },
-                        ];
-                      })(),
-                    }
-                  : activeProject && activeThreadRef
-                    ? { panels: [threadDetailsTool] }
-                    : {})}
-              >
+            {canvasOrigin &&
+            canvasOrigin.threadId === threadId &&
+            canvasOrigin.environmentId === environmentId ? (
+              <CanvasChat
+                key={canvasOrigin.board + ":" + canvasOrigin.agentId}
+                origin={canvasOrigin}
+                panels={chatPanels}
+                readDraft={() => {
+                  const c = composerRef.current?.getSendContext();
+                  if (
+                    !c ||
+                    !canOperateThread ||
+                    c.answeringPendingUserInput ||
+                    c.shownPendingApprovalIds.length ||
+                    c.images.length ||
+                    c.files.length ||
+                    c.terminalContexts.length ||
+                    c.previewAnnotations.length ||
+                    c.reviewComments.length ||
+                    c.threadContexts.length ||
+                    c.environmentContexts.length
+                  )
+                    return "";
+                  return c.prompt.trim();
+                }}
+                insert={(text) => {
+                  const ok =
+                    composerRef.current?.insertTextAtEnd(text, { ensureLeadingBoundary: true }) ??
+                    false;
+                  if (ok) scheduleComposerFocusStable();
+                  return ok;
+                }}
+              />
+            ) : isMobileViewport && !isElectron ? (
+              <NishTopBar panels={chatPanels}>
                 {/* The model is chosen in the composer, beside +; the bar keeps the chat's title. */}
                 {isServerThread ? (
                   <div

@@ -279,7 +279,17 @@ export const decide = Effect.fn("Canvas.decide")(function* (
     }
     case "metadata":
       if (!user) return yield* denied;
-      state = { ...state, project: { ...project, title: change.title, pinned: change.pinned } };
+      if (change.goal !== undefined && project.pageKind) return yield* denied;
+      state = {
+        ...state,
+        project: {
+          ...project,
+          title: change.title,
+          pinned: change.pinned,
+          shared:
+            change.goal === undefined ? project.shared : { ...project.shared, goal: change.goal },
+        },
+      };
       affectedIds.push(projectId);
       break;
     case "decision": {
@@ -366,18 +376,49 @@ export const decide = Effect.fn("Canvas.decide")(function* (
     }
     case "register": {
       if (!user || agents.some((a) => a.agentId === change.agentId)) return yield* denied;
-      const { type: _, ...binding } = change;
+      const { type: _, lead = false, ...binding } = change;
+      if (lead && (agents.length || project.coordinatorId !== null)) return yield* illegal;
       const agent: AgentRecord = {
         ...binding,
-        canCoordinate: false,
+        canCoordinate: lead,
         providerSessionId: null,
         state: "Created",
         visual: { logoKey: change.driver, colorToken: change.driver },
         handoff: null,
         sessions: [],
       };
-      state = { ...state, agents: [...agents, agent] };
+      state = {
+        ...state,
+        project: lead ? { ...project, coordinatorId: agent.agentId } : project,
+        agents: [...agents, agent],
+      };
       affectedIds.push(agent.agentId);
+      break;
+    }
+    case "briefAccess": {
+      if (!user || !agents.some((a) => a.agentId === change.agentId && a.state !== "Archived"))
+        return yield* denied;
+      state = {
+        ...state,
+        agents: agents.map((a) =>
+          a.agentId === change.agentId ? { ...a, briefAccess: change.enabled } : a,
+        ),
+      };
+      affectedIds.push(change.agentId);
+      break;
+    }
+    case "appoint": {
+      if (!user || !agents.some((a) => a.agentId === change.agentId && a.state !== "Archived"))
+        return yield* denied;
+      if (project.coordinatorId) affectedIds.push(project.coordinatorId);
+      state = {
+        ...state,
+        project: { ...project, coordinatorId: change.agentId },
+        agents: agents.map((a) =>
+          a.agentId === change.agentId ? { ...a, canCoordinate: true } : a,
+        ),
+      };
+      affectedIds.push(change.agentId);
       break;
     }
     case "rename": {
@@ -445,6 +486,13 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       const sessions = old?.sessions ?? [];
       const record: AgentRecord = {
         ...a,
+        ...(old?.briefAccess &&
+        a.state !== "Archived" &&
+        old.instanceId === a.instanceId &&
+        old.driver === a.driver &&
+        old.accountRef === a.accountRef
+          ? { briefAccess: true }
+          : {}),
         sessions:
           bindingChanged && a.providerSessionId !== null
             ? [

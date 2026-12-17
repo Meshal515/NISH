@@ -12,18 +12,28 @@ import {
   type AgentRecord,
   type ProviderInstanceId,
 } from "@t3tools/contracts";
-import { ArrowUpRight, BookMarked, MessagesSquare, X } from "lucide-react";
+import { Activity, type Action } from "./Live";
+import { useAgentChat } from "./route";
+import { Crown, ArrowUpRight, BookMarked, MessagesSquare, X } from "lucide-react";
 import { useScratchProject } from "../../../hooks/useScratchProject";
 import { useEnvironmentSettings } from "../../../hooks/useSettings";
 import { newThreadId } from "../../../lib/utils";
 import { getAppModelOptionsForInstance } from "../../../modelSelection";
 import { providerInstanceEntriesFor } from "../../../providerInstances";
 import { serverEnvironment, EMPTY_SERVER_PROVIDERS } from "../../../state/server";
+import { vcsEnvironment } from "../../../state/vcs";
 import { threadEnvironment } from "../../../state/threads";
 import { useAtomCommand } from "../../../state/use-atom-command";
 import { ProviderInstanceIcon } from "../../chat/ProviderInstanceIcon";
 import { NishModelSheet } from "../ModelSheet";
-import { useNishProjects, useNishThreads, useOpenThread } from "../data";
+import {
+  isRunning,
+  needsYou,
+  threadStatus,
+  useNishProjects,
+  useNishThreads,
+  useOpenThread,
+} from "../data";
 import { PageTree, Sheet, PageMark } from "./Pages";
 import { tr, uid } from "./client";
 type Edit = Extract<CanvasRequest, { type: "edit" }>["change"];
@@ -41,6 +51,18 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
   const models = new Map(
     entries.map((entry) => [entry.instanceId, getAppModelOptionsForInstance(settings, entry)]),
   );
+  const workspaces = useNishProjects()
+    .flatMap((p) => p.memberProjects)
+    .filter(
+      (m) =>
+        m.environmentId === environmentId &&
+        record.project.repositories.some(
+          (r) => r.environmentId === environmentId && r.projectId === m.id && r.access === "Write",
+        ),
+    );
+  const checkout = useAtomCommand(vcsEnvironment.createWorktree, { reportFailure: true });
+  const [worktreeError, setWorktreeError] = useState("");
+  const [workspace, selectWorkspace] = useState<string>();
   const first = entries.find((e) => e.enabled && e.isAvailable && models.get(e.instanceId)?.length);
   const { openScratchProject } = useScratchProject();
   const create = useAtomCommand(threadEnvironment.create, { reportFailure: false });
@@ -65,11 +87,50 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
     const ordinal = record.agents.filter((a) => a.driver === driver).length + 1;
     const name = entry.displayName + " " + String(ordinal).padStart(2, "0");
     const threadId = existing?.id ?? newThreadId();
+    const agentId = uid();
     setBusy(true);
+    setWorktreeError("");
     setError(false);
     show(false);
     if (!existing) {
-      const scratch = await openScratchProject(environmentId);
+      const scratch = workspace
+        ? workspaces.find((m) => m.id === workspace)
+        : await openScratchProject(environmentId);
+      let branch: string | null = null;
+      let worktreePath: string | null = null;
+      if (workspace) {
+        const base = record.project.repositories.find(
+          (r) =>
+            r.environmentId === environmentId && r.projectId === workspace && r.access === "Write",
+        )?.stableBranch;
+        if (!base || !scratch) {
+          setBusy(false);
+          setError(true);
+          return;
+        }
+        const created = await checkout({
+          environmentId,
+          input: {
+            cwd: scratch.workspaceRoot,
+            refName: base,
+            baseRefName: base,
+            newRefName: "canvas/" + record.project.projectId + "/agent-" + agentId,
+            path: null,
+          },
+        });
+        if (created._tag !== "Success") {
+          setBusy(false);
+          setWorktreeError(
+            tr(
+              "تعذّر عزل مجلد العمل. تحقق من الفرع والصلاحيات.",
+              "Worktree unavailable. Check branch and permissions.",
+            ),
+          );
+          return;
+        }
+        branch = created.value.worktree.refName;
+        worktreePath = created.value.worktree.path;
+      }
       const result =
         scratch &&
         (await create({
@@ -81,19 +142,25 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
             modelSelection: { instanceId, model },
             runtimeMode: settings.defaultRuntimeMode,
             interactionMode: "default",
-            branch: null,
-            worktreePath: null,
+            branch,
+            worktreePath,
           },
         }));
       if (result?._tag !== "Success") {
+        if (worktreePath)
+          setWorktreeError(
+            tr("راجع نسخة العمل قبل إعادة المحاولة", "Inspect this checkout before retrying") +
+              " · " +
+              worktreePath,
+          );
         setBusy(false);
         setError(true);
         return;
       }
     }
-    const agentId = uid();
     place(agentId, {
       type: "register",
+      lead: record.agents.length === 0,
       agentId,
       threadId,
       environmentId,
@@ -104,6 +171,50 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
       role: tr("مساعد", "Assistant"),
     });
   };
+  if (picker && workspaces.length && workspace === undefined)
+    return (
+      <Sheet title={tr("مكان عمل الوكيل", "Agent workspace")} close={close}>
+        {workspaces.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            className="flex min-h-12 w-full items-center gap-2 rounded-xl px-2 text-start text-sm hover:bg-muted"
+            disabled={
+              !record.project.repositories.some(
+                (r) =>
+                  r.environmentId === environmentId &&
+                  r.projectId === m.id &&
+                  r.access === "Write" &&
+                  r.stableBranch,
+              )
+            }
+            onClick={() => selectWorkspace(m.id)}
+          >
+            <BookMarked size={16} />
+            {m.title}
+            <small className="ms-auto truncate">
+              {record.project.repositories.find(
+                (r) => r.environmentId === environmentId && r.projectId === m.id,
+              )?.stableBranch ?? tr("حدّد الفرع أولًا", "Choose base first")}
+            </small>
+          </button>
+        ))}
+        <button
+          type="button"
+          className="flex min-h-12 w-full items-center gap-2 px-2 text-sm"
+          onClick={() => selectWorkspace("")}
+        >
+          <MessagesSquare size={16} />
+          {tr("محادثة دون مستودع", "Chat without a repository")}
+        </button>
+        <p className="mt-2 p-2 text-xs leading-relaxed text-muted-foreground">
+          {tr(
+            "يُنشأ للوكيل فرع ومجلد عمل مستقلان من الفرع المحدد. لا تُدمج التغييرات تلقائيًا.",
+            "A dedicated branch and worktree will be created from the selected base. Merging is manual.",
+          )}
+        </p>
+      </Sheet>
+    );
   if (picker && current)
     return (
       <NishModelSheet
@@ -136,6 +247,11 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
         <p className="p-3 text-sm">{tr("إنشاء محادثة…", "Creating chat…")}</p>
       ) : (
         <>
+          {worktreeError && (
+            <p role="alert" className="p-3 text-sm wrap-anywhere text-destructive">
+              {worktreeError}
+            </p>
+          )}
           {error && (
             <p className="p-3 text-sm text-destructive">
               {tr("تعذّر إنشاء المحادثة", "Could not create chat")}
@@ -143,7 +259,10 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
           )}
           {current ? (
             <button type="button" onClick={() => show(true)}>
-              {tr("اختيار النموذج", "Choose model")}
+              {record.agents.length === 0 && <Crown size={16} />}
+              {record.agents.length === 0
+                ? tr("اختيار نموذج الأب", "Choose coordinator model")
+                : tr("اختيار النموذج", "Choose model")}
             </button>
           ) : (
             <p className="p-3 text-sm">{tr("لا يوجد نموذج متاح", "No model available")}</p>
@@ -177,26 +296,44 @@ export function agentStatus(agent: AgentRecord, unverified: boolean) {
       : agent.state;
 }
 export function AgentBody({
+  action,
+  inspect,
   agent,
   record,
   zoom,
   save,
   locked,
 }: {
+  action: Action | undefined;
+  inspect: () => void;
   agent: AgentRecord;
   record: CanvasRestore;
   zoom: number;
   save: (edit: Edit) => void;
   locked: boolean;
 }) {
-  const open = useOpenThread();
+  const open = useAgentChat(record.project.projectId);
+  const lead = record.project.coordinatorId === agent.agentId;
   const thread = useNishThreads().find(
     (t) => t.id === agent.threadId && t.environmentId === agent.environmentId,
   );
   const task = record.tasks.find(
     (t) => t.assigneeId === agent.agentId && t.state !== "Completed" && t.state !== "Cancelled",
   );
-  const state = agentStatus(agent, record.unverifiedAgentIds.includes(agent.agentId));
+  const state =
+    action &&
+    thread &&
+    !needsYou(thread) &&
+    isRunning(thread) &&
+    thread.runtime?.activeRunId === action.runId ? (
+      <Activity kind={action.kind} />
+    ) : !thread ? (
+      tr("غير متاح", "Unavailable")
+    ) : needsYou(thread) || isRunning(thread) ? (
+      threadStatus(thread)
+    ) : (
+      agentStatus(agent, record.unverifiedAgentIds.includes(agent.agentId))
+    );
   const color =
     agent.driver === "claudeAgent" || agent.driver === "claude"
       ? "#db805c"
@@ -206,18 +343,24 @@ export function AgentBody({
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-center gap-2">
       <div className="flex items-center gap-2">
-        <span style={{ color }}>
+        <button
+          type="button"
+          aria-label={tr("إدارة الوكيل", "Agent controls")}
+          onClick={inspect}
+          style={{ color }}
+        >
           <ProviderInstanceIcon
             driverKind={agent.driver}
             displayName={agent.name}
             showBadge={false}
             iconClassName="size-7"
           />
-        </span>
+        </button>
         <input
           className="min-w-0 flex-1 truncate rounded-md font-semibold focus:bg-muted"
           readOnly={locked}
           aria-label={tr("اسم الوكيل", "Agent name")}
+          key={agent.name}
           defaultValue={agent.name}
           onFocus={(e) => e.currentTarget.select()}
           onKeyDown={(e) => {
@@ -233,7 +376,20 @@ export function AgentBody({
       </div>
       {zoom >= 0.55 && (
         <>
-          <span className="truncate text-xs text-muted-foreground">{agent.role}</span>
+          <button
+            type="button"
+            className="flex items-center gap-1.5 truncate text-start text-xs text-muted-foreground"
+            onClick={inspect}
+          >
+            {lead ? (
+              <>
+                <Crown size={14} />
+                {tr("أب المشروع", "Project coordinator")}
+              </>
+            ) : (
+              agent.role
+            )}
+          </button>
           <span className="truncate text-sm">
             {task?.title ?? tr("بانتظار التكليف", "Awaiting assignment")}
           </span>
@@ -244,9 +400,9 @@ export function AgentBody({
           type="button"
           className="flex items-center justify-between gap-2 text-xs text-muted-foreground"
           disabled={!thread}
-          onClick={() => thread && open(thread)}
+          onClick={() => thread && open(agent)}
         >
-          <span className="truncate">{agent.modelId}</span>
+          <span className="truncate">{thread?.modelSelection.model ?? agent.modelId}</span>
           <ArrowUpRight size={16} />
         </button>
       )}

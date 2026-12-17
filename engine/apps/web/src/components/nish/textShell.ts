@@ -51,6 +51,10 @@ const english = {
   back: "Back",
   chats: "Chats",
   files: "Files",
+  changes: "Changes",
+  terminal: "Terminal",
+  browserTools: "Browser and other tools",
+  chatDetails: "Chat details and tasks",
   soon: "Soon",
   comingSoon: "Coming soon",
   vaultLine: "Your knowledge and projects in one place",
@@ -130,6 +134,10 @@ const arabic: typeof english = {
   back: "رجوع",
   chats: "المحادثات",
   files: "الملفات",
+  changes: "التغييرات",
+  terminal: "الطرفية",
+  browserTools: "المتصفح وبقية الأدوات",
+  chatDetails: "تفاصيل المحادثة والمهام",
   soon: "قريباً",
   comingSoon: "قريباً",
   vaultLine: "معرفتك ومشاريعك في مكان واحد",
@@ -138,9 +146,23 @@ const arabic: typeof english = {
   needsYou: "يحتاج ردك",
   done: "انتهى",
   chatCount: (n: number) =>
-    n === 0 ? "لا توجد محادثات" : n === 1 ? "محادثة واحدة" : n === 2 ? "محادثتان" : n <= 10 ? `${n} محادثات` : `${n} محادثة`,
+    n === 0
+      ? "لا توجد محادثات"
+      : n === 1
+        ? "محادثة واحدة"
+        : n === 2
+          ? "محادثتان"
+          : n <= 10
+            ? `${n} محادثات`
+            : `${n} محادثة`,
   agentsWorking: (n: number) =>
-    n === 1 ? "وكيل يعمل" : n === 2 ? "وكيلان يعملان" : n <= 10 ? `${n} وكلاء يعملون` : `${n} وكيلاً يعمل`,
+    n === 1
+      ? "وكيل يعمل"
+      : n === 2
+        ? "وكيلان يعملان"
+        : n <= 10
+          ? `${n} وكلاء يعملون`
+          : `${n} وكيلاً يعمل`,
   account: "الحساب",
   currentAccount: "الحساب الحالي",
   noAccount: "لم تسجّل الدخول بعد",

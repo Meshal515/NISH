@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import type {
+  CommandId,
   EnvironmentId,
   OrchestrationV2ThreadLaunchWorkspaceStrategy,
   ProjectId,
@@ -1396,14 +1397,16 @@ function WebhookDeliveryMode({ environmentId }: { readonly environmentId: Enviro
   );
 }
 
-function ScheduledTaskEditorDialog({
+export function ScheduledTaskEditorDialog({
   initialEnvironmentId,
+  createCommandId,
   task,
   template,
   onClose,
 }: {
   readonly initialEnvironmentId: EnvironmentId;
   readonly task: ScheduledTask | null;
+  readonly createCommandId?: CommandId | undefined;
   readonly template?: Partial<DraftState> | undefined;
   readonly onClose: () => void;
 }) {
@@ -1421,6 +1424,7 @@ function ScheduledTaskEditorDialog({
       <DialogPopup className="max-w-xl">
         <ScheduledTaskEditorForm
           initialEnvironmentId={initialEnvironmentId}
+          createCommandId={createCommandId}
           task={task}
           template={template}
           saving={saving}
@@ -1594,6 +1598,7 @@ function ScheduledTaskDestination({
 
 function ScheduledTaskEditorForm({
   initialEnvironmentId,
+  createCommandId,
   task,
   template,
   saving,
@@ -1602,6 +1607,7 @@ function ScheduledTaskEditorForm({
 }: {
   readonly initialEnvironmentId: EnvironmentId;
   readonly task: ScheduledTask | null;
+  readonly createCommandId?: CommandId | undefined;
   readonly template?: Partial<DraftState> | undefined;
   readonly saving: boolean;
   readonly onSavingChange: (saving: boolean) => void;
@@ -1653,7 +1659,7 @@ function ScheduledTaskEditorForm({
       : {
           ...EMPTY_DRAFT,
           ...template,
-          projectId: defaultScheduledTaskProjectId(scopedProjects, scope),
+          projectId: template?.projectId ?? defaultScheduledTaskProjectId(scopedProjects, scope),
         },
   );
   // Pinned first. The chosen project stays listed after it is archived.
@@ -1805,7 +1811,14 @@ function ScheduledTaskEditorForm({
               startFromOrigin: draft.startFromOrigin,
             };
     const input: ScheduledTaskUpsertInput = {
-      ...(draft.editingId ? { id: draft.editingId as ScheduledTaskId, requireExisting: true } : {}),
+      ...(draft.editingId
+        ? { id: draft.editingId as ScheduledTaskId, requireExisting: true }
+        : createCommandId &&
+            environmentId === initialEnvironmentId &&
+            draft.threadId === template?.threadId &&
+            draft.threadMode !== "new_thread"
+          ? { commandId: createCommandId }
+          : {}),
       title: draft.title.trim(),
       prompt: draft.prompt.trim(),
       enabled: draft.enabled,

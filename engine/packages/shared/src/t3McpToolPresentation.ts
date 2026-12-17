@@ -442,6 +442,7 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
     ["Update", "Updating", "Updated", "environment preferences"],
     "environment-update",
   ),
+  t3_canvas_brief: tool(["Read", "Reading", "Read", "Canvas brief"], "project-read"),
   t3_vault_read: tool(["Consult", "Consulting", "Consulted", "Vault"], "vault-read"),
   t3_vault_write: tool(["Request", "Requesting", "Requested", "a Vault change"], "vault-write"),
   t3_vault_image: tool(["View", "Viewing", "Viewed", "a Vault image"], "vault-read"),

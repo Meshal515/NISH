@@ -130,7 +130,14 @@ export function applyDrawing(
     ids.add(edgeId);
     relations.add(key);
     const prior = state.edges.find((e) => e.edgeId === edgeId);
-    if (prior && prior.source === source && prior.target === target && prior.type === type) {
+    if (
+      prior &&
+      prior.source === source &&
+      prior.target === target &&
+      prior.type === type &&
+      prior.sourcePort === edge.sourcePort &&
+      prior.targetPort === edge.targetPort
+    ) {
       edges.push(prior);
       continue;
     }

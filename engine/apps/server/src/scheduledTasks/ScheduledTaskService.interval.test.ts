@@ -1,6 +1,6 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { expect, it } from "@effect/vitest";
-import { ScheduledTaskUpsertInput } from "@t3tools/contracts";
+import { canvasCheckInCommand, ScheduledTaskUpsertInput } from "@t3tools/contracts";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -341,5 +341,58 @@ it.effect.each([
         yield* TestClock.adjust("66 seconds");
         expect(yield* Queue.take(gateCwds)).toBe(expected);
       }).pipe(Effect.provide(gatedLayer));
+    }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
+);
+
+it.effect(
+  "skips paused Canvas occurrences and resumes on the next interval without replaying them",
+  () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(Date.parse("2026-11-01T08:00:00.000Z"));
+      const sent = yield* Ref.make(0);
+      const checkIns = ScheduledTaskService.layer.pipe(
+        Layer.provide(
+          Layer.mergeAll(
+            dependencies,
+            Layer.mock(ThreadManagementService.ThreadManagementService)({
+              getThreadShell: () =>
+                Effect.succeed({
+                  projectId: input.projectId,
+                  deletedAt: null,
+                  archivedAt: null,
+                } as never),
+              getThreadRecords: () => Effect.succeed({ runs: [], messages: [] } as never),
+              sendToThread: () => Ref.update(sent, (n) => n + 1).pipe(Effect.as({} as never)),
+            }),
+          ),
+        ),
+      );
+      yield* Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient;
+        const board = (state: string) =>
+          JSON.stringify({
+            project: { state },
+            agents: [{ state: "Sleeping", threadId: "agent-thread" }],
+          });
+        yield* sql`INSERT INTO canvas_projects(project_id,snapshot) VALUES ('review',${board("Paused")})`;
+        const service = yield* ScheduledTaskService.ScheduledTaskService;
+        const { task } = yield* service.upsert(
+          yield* decodeInput({
+            ...input,
+            commandId: canvasCheckInCommand("review", "one"),
+            threadId: "agent-thread",
+            schedule: { type: "interval", everyMs: 60000 },
+          }),
+        );
+        yield* TestClock.adjust("66 seconds");
+        expect(yield* Ref.get(sent)).toBe(0);
+        expect((yield* service.list()).tasks[0]?.nextRunAt).not.toBe(task.nextRunAt);
+        yield* sql`UPDATE canvas_projects SET snapshot=${board("Active")}`;
+        yield* TestClock.adjust("66 seconds");
+        expect(yield* Ref.get(sent)).toBe(1);
+        yield* sql`UPDATE canvas_projects SET snapshot=${board("Archived")}`;
+        expect((yield* Effect.exit(service.runNow({ id: task.id })))._tag).toBe("Failure");
+        expect(yield* Ref.get(sent)).toBe(1);
+      }).pipe(Effect.provide(checkIns));
     }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
 );

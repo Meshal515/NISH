@@ -39,3 +39,19 @@ it("limits manual links and distinguishes a person-to-person relationship from a
   expect(purposes(task, agent, false)[0]).toBe("ownership");
   expect(purposes(task, agent, true)).toEqual(["knowledge_ref", "shared_resource", "result"]);
 });
+
+import { route, snap, socket } from "./geometry";
+it("routes a stack vertically and preserves exact sockets while reversing a pinned link", () => {
+  const a = nodes[0]!,
+    b = { ...nodes[1]!, x: a.x, y: 230 };
+  const vertical = route(a, b);
+  expect(vertical).toMatchObject({ from: "bottom", to: "top" });
+  expect(vertical.path).toMatch(/^M90,130 C.* 90,230$/);
+  expect(route(a, b, "right", "right").path).toMatch(/^M180,70 C.* 180,290$/);
+  expect(route(b, a, "right", "right").path).toMatch(/^M180,290 C.* 180,70$/);
+  expect(route(a, nodes[1]!)).toMatchObject({ from: "right", to: "left" });
+  expect(socket(a, "bottom")).toEqual({ x: 90, y: 130 });
+  expect(snap([a, b], a.nodeId, { x: 89, y: 215 }, 1)?.port).toBe("top");
+  expect(snap([a, b], a.nodeId, { x: 89, y: 215 }, 2)).toBeUndefined();
+  expect(snap([a, b], a.nodeId, { x: 80, y: 70 }, 1)).toBeUndefined();
+});
