@@ -1,5 +1,5 @@
 import { expect, it } from "vite-plus/test";
-import { splitBlocks, moveBlock } from "./blocks";
+import { splitBlocks, moveBlock } from "./blocks.logic";
 it("round trips Markdown with multi-line code, task lists and attachments", () => {
   const source =
     "# Ideas\n\n~~~ts\nlet x=1;\n\nx++;\n~~~\n\n- [x] Review\n- [ ] Send\n\n![Title](nish-attachment:file)\nCaption";

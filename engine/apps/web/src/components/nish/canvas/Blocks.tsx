@@ -18,7 +18,7 @@ import type { CanvasRestore, EnvironmentId } from "@t3tools/contracts";
 import ChatMarkdown from "../../ChatMarkdown";
 import { AssetCard } from "./Assets";
 import { tr, uid } from "./client";
-import { moveBlock, splitBlocks } from "./blocks";
+import { moveBlock, splitBlocks } from "./blocks.logic";
 const formats = [
   [Type, tr("فقرة", "Paragraph"), ""],
   [Heading2, tr("عنوان", "Heading"), "## "],
