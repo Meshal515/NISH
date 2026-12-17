@@ -2708,8 +2708,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   };
 
   const blurMobileComposerAfterSend = () => {
-    // The phone's keyboard closes when the user closes it, not after every message.
-    if (forceExpandedOnMobile) return;
     if (!isMobileViewport && !isSoftwareKeyboardOpen) return;
     if (composerBlurFrameRef.current !== null) {
       window.cancelAnimationFrame(composerBlurFrameRef.current);
@@ -4038,11 +4036,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     return () => window.removeEventListener("dragend", onWindowDragEnd);
   }, [isDragOverComposer]);
   const handleInterruptPrimaryAction = () => {
-    if (
-      isMobileViewport &&
-      !forceExpandedOnMobile &&
-      document.activeElement instanceof HTMLElement
-    ) {
+    if (isMobileViewport && document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
     void onInterrupt();
