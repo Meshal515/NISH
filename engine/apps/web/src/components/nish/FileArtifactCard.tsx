@@ -1,8 +1,5 @@
 import {
-  CheckIcon,
-  CopyIcon,
   DownloadIcon,
-  ExternalLinkIcon,
   FileCode2Icon,
   FileSpreadsheetIcon,
   FileTextIcon,
@@ -11,9 +8,7 @@ import {
   TableIcon,
 } from "lucide-react";
 
-import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
 import { isArabic, nishDir } from "./text";
 
 export interface NishFileArtifactCardProps {
@@ -22,8 +17,8 @@ export interface NishFileArtifactCardProps {
   readonly extension?: string;
   readonly sizeLabel?: string;
   readonly status?: "created" | "updated" | "ready" | "missing";
-  readonly onOpen?: () => void;
-  readonly onDownload?: () => void;
+  readonly onOpen?: (() => void) | undefined;
+  readonly onDownload?: (() => void) | undefined;
   readonly className?: string;
 }
 
@@ -53,8 +48,8 @@ function FileKindIcon({ ext }: { readonly ext: string }) {
 }
 
 /**
- * Clean NISH card for a real verified workspace file: direct colored SVG icon (no circular
- * container clutter), LTR path isolation, open preview into FilePreviewPanel, copy path, download.
+ * A file an agent handed over: its name, a tap to open it here, and its download. Made of spans, since it stands
+ * where a link stood, inside a paragraph.
  */
 export function NishFileArtifactCard({
   name,
@@ -67,109 +62,63 @@ export function NishFileArtifactCard({
   className,
 }: NishFileArtifactCardProps) {
   const ext = extensionOf(name, extension);
-  const { copyToClipboard, isCopied } = useCopyToClipboard({ timeout: 1400 });
-  const statusLabel =
-    status === "created"
+  const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
+  const missing = status === "missing";
+  const note = missing
+    ? isArabic
+      ? "الملف غير موجود"
+      : "Missing"
+    : status === "created"
       ? isArabic
         ? "ملف جديد"
         : "Created"
       : status === "updated"
         ? isArabic
-          ? "تم التعديل"
+          ? "عُدّل"
           : "Updated"
-        : status === "missing"
-          ? isArabic
-            ? "الملف غير موجود"
-            : "Missing"
-          : null;
+        : null;
 
   return (
-    <div
+    <span
       dir={nishDir}
       data-nish-file-card={ext.toLowerCase()}
       className={cn(
-        "my-2 flex items-center gap-3 rounded-2xl bg-[var(--nish-surface)] px-3.5 py-2.5 text-start transition-colors",
-        onOpen && status !== "missing" && "hover:bg-[var(--nish-raised)]",
+        "my-2 flex max-w-md items-center rounded-2xl bg-[var(--nish-surface)] text-start",
         className,
       )}
     >
       <button
         type="button"
-        disabled={!onOpen || status === "missing"}
+        disabled={!onOpen || missing}
         onClick={onOpen}
-        className="flex min-w-0 flex-1 items-center gap-3 text-start outline-none disabled:cursor-default disabled:opacity-60"
+        className="flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-2xl px-4 text-start outline-none transition-[background-color,scale] active:scale-[0.99] enabled:hover:bg-[var(--nish-raised)] focus-visible:ring-2 focus-visible:ring-foreground/30 disabled:opacity-60 motion-reduce:transition-none"
       >
         <FileKindIcon ext={ext} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span dir="ltr" className="truncate text-[14px] font-medium text-foreground">
-              {name}
-            </span>
-            <span dir="ltr" className="shrink-0 font-mono text-[10.5px] font-semibold text-muted-foreground">
-              {ext}
-            </span>
-            {statusLabel ? (
-              <span
-                className={cn(
-                  "shrink-0 text-[11px] font-medium",
-                  status === "missing" ? "text-rose-400" : "text-emerald-400",
-                )}
-              >
-                {statusLabel}
-              </span>
+        <span className="min-w-0 flex-1">
+          <bdi className="block truncate text-[15px] leading-6 text-foreground">{name}</bdi>
+          <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            <bdi>{ext}</bdi>
+            {sizeLabel ? <bdi className="tabular-nums">· {sizeLabel}</bdi> : null}
+            {note ? <span>· {note}</span> : null}
+            {folder ? (
+              <>
+                <span aria-hidden>·</span>
+                <bdi className="truncate">{folder}</bdi>
+              </>
             ) : null}
-          </div>
-          <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-muted-foreground">
-            <span dir="ltr" className="truncate font-mono">
-              {path}
-            </span>
-            {sizeLabel ? (
-              <span dir="ltr" className="shrink-0 tabular-nums">
-                · {sizeLabel}
-              </span>
-            ) : null}
-          </div>
-        </div>
+          </span>
+        </span>
       </button>
-      <div className="flex shrink-0 items-center gap-0.5">
-        {onOpen && status !== "missing" ? (
-          <Button
-            type="button"
-            size="icon-xs"
-            variant="ghost"
-            aria-label={isArabic ? "فتح المعاينة" : "Open preview"}
-            className="text-muted-foreground hover:text-foreground"
-            onClick={onOpen}
-          >
-            <ExternalLinkIcon className="size-3.5" />
-          </Button>
-        ) : null}
-        {onDownload && status !== "missing" ? (
-          <Button
-            type="button"
-            size="icon-xs"
-            variant="ghost"
-            aria-label={isArabic ? "تنزيل الملف" : "Download file"}
-            className="text-muted-foreground hover:text-foreground"
-            onClick={onDownload}
-          >
-            <DownloadIcon className="size-3.5" />
-          </Button>
-        ) : null}
-        <Button
+      {onDownload && !missing ? (
+        <button
           type="button"
-          size="icon-xs"
-          variant="ghost"
-          aria-label={isArabic ? "نسخ المسار" : "Copy path"}
-          className={cn(
-            "text-muted-foreground hover:text-foreground",
-            isCopied && "text-emerald-400",
-          )}
-          onClick={() => void copyToClipboard(path)}
+          aria-label={`${isArabic ? "تنزيل" : "Download"} ${name}`}
+          onClick={onDownload}
+          className="me-1.5 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground active:bg-[var(--nish-raised)] focus-visible:ring-2 focus-visible:ring-foreground/30"
         >
-          {isCopied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
-        </Button>
-      </div>
-    </div>
+          <DownloadIcon className="size-[18px]" />
+        </button>
+      ) : null}
+    </span>
   );
 }

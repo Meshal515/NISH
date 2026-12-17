@@ -49,11 +49,20 @@ final class MicServer {
         volatile boolean on = true, recording = true;
         /** A recorder has received everything captured, after the capture stopped. */
         volatile boolean drained;
-        /** Since when a write to the phone's recognizer has been waiting (0: none): it isn't reading Buddy's audio. */
-        volatile long writing;
         /** Its own loudness listener (null: {@link MicServer#levels}). */
         volatile Levels levels;
         int pullChunk, pullOff;
+        /** Bytes held now: a long dictation drops what its recognizer is done with (see {@link #dropBefore}). */
+        long kept;
+
+        /** Forgets the chunks before this one. */
+        void dropBefore(int chunk) {
+            synchronized (chunks) {
+                int n = Math.min(chunk, chunks.size());
+                for (int i = 0; i < n; i++) kept -= chunks.get(i).length;
+                chunks.subList(0, n).clear();
+            }
+        }
 
         /** None (the microphone wasn't available): a recorder records live, as without a capture. */
         static Capture none() {
@@ -175,16 +184,15 @@ final class MicServer {
         cur = k;
         Thread t = new Thread(() -> {
             byte[] buf = new byte[1280]; // 40 ms
-            long kept = 0;
             while (k.recording) {
                 int n = r.read(buf, 0, buf.length);
                 if (n < 0) break;
                 if (n == 0) continue;
-                // all of it is kept (recorders and Redo replay it from the start): at most this much, then it stops
-                if ((kept += n) > MicRules.CAPTURE_MAX_BYTES) break;
                 byte[] chunk = java.util.Arrays.copyOf(buf, n);
                 synchronized (k.chunks) {
                     if (!k.on) break;
+                    // all of it is kept (recorders and Redo replay it from the start): at most this much, then it stops
+                    if ((k.kept += n) > MicRules.CAPTURE_MAX_BYTES) break;
                     k.chunks.add(chunk);
                     k.chunks.notifyAll();
                 }
@@ -242,18 +250,33 @@ final class MicServer {
         if (k != null) k.end();
     }
 
+    /** One recognizer run reading a capture. Runs share the capture, never this. */
+    static final class Feed {
+        final Capture k;
+        /** The next chunk to write: everything before it has reached the recognizer. */
+        volatile int next;
+        /** Since when a write has been waiting (0: none): the recognizer isn't reading Buddy's audio. */
+        volatile long writing;
+        /** The recognizer heard the end of an utterance: this run gets no more, the recording goes on. */
+        volatile boolean closing;
+
+        Feed(Capture k) {
+            this.k = k;
+        }
+    }
+
     /**
      * The phone's recognizer fed from a capture (Android 13+): everything from the tap, then live,
      * and the end of the stream once the capture has stopped and all of it is written (the recognizer then finishes).
      */
-    static void pump(Capture k, OutputStream out) {
-        int i = 0;
+    static void pump(Feed f, OutputStream out) {
+        Capture k = f.k;
         try (OutputStream o = out) {
-            while (k.on) {
+            while (k.on && !f.closing) {
                 byte[] next = null;
                 boolean live;
                 synchronized (k.chunks) {
-                    if (i < k.chunks.size()) next = k.chunks.get(i++);
+                    if (f.next < k.chunks.size()) next = k.chunks.get(f.next);
                     live = k.recording;
                     if (next == null && live) {
                         k.chunks.wait(200);
@@ -261,16 +284,17 @@ final class MicServer {
                     }
                 }
                 if (next == null) break; // (stopped, all written)
-                k.writing = android.os.SystemClock.uptimeMillis();
+                f.writing = android.os.SystemClock.uptimeMillis();
                 o.write(next);
-                k.writing = 0;
+                f.writing = 0;
+                f.next++;
             }
             // a little silence after the last word, at its pace, so the recognizer gets to show it before the end
             byte[] quiet = new byte[1280];
             for (int n = 0; n < 20 && k.on; n++) {
-                k.writing = android.os.SystemClock.uptimeMillis();
+                f.writing = android.os.SystemClock.uptimeMillis();
                 o.write(quiet);
-                k.writing = 0;
+                f.writing = 0;
                 Thread.sleep(40);
             }
         } catch (Exception ignored) {

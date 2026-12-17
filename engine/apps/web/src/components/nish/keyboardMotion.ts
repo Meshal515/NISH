@@ -88,6 +88,11 @@ export function followKeyboard(): () => void {
     }
     const before = composerBottom() - grown;
     root.toggleAttribute(OPEN, open);
+    // Closed by hand, the keyboard leaves the caret behind, and the next tap anywhere would bring it back.
+    const field = document.activeElement;
+    if (!open && !turned && grown >= KEYBOARD_MIN && field instanceof HTMLElement && field.closest(COMPOSER)) {
+      field.blur();
+    }
     if (!turned && grown >= KEYBOARD_MIN) slide(before - composerBottom(), 0, CLOSE_MS);
   };
 
@@ -96,6 +101,35 @@ export function followKeyboard(): () => void {
   };
   // Focus passes through <body> between two fields.
   const onFocusOut = () => queueMicrotask(tellFocus);
+
+  // A tap on one of the composer's own buttons leaves the caret, and so the keyboard, where they are: losing them for a
+  // moment makes the whole screen drop and come back. `mousedown` is where a tap moves the focus.
+  const keepCaret = (event: MouseEvent) => {
+    if (!root.hasAttribute(OPEN)) return;
+    const button = event.target instanceof Element ? event.target.closest("button, [role=button]") : null;
+    const composer = button?.closest(COMPOSER);
+    if (composer && typing() && composer.contains(document.activeElement)) event.preventDefault();
+  };
+  // Only a tap on the writing itself opens the keyboard. A button, a closing menu or a finished reply that hands the
+  // caret back to the composer does not.
+  let wroteAt = -Infinity;
+  const onPointerDown = (event: PointerEvent) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const writing =
+      target?.closest("[data-chat-composer-surface]") && !target.closest("button, [role=button], a");
+    wroteAt = writing ? performance.now() : -Infinity;
+  };
+  const refuseCaret = (event: FocusEvent) => {
+    const field = event.target;
+    if (!(field instanceof HTMLElement) || !field.isContentEditable || !field.closest(COMPOSER)) return;
+    if (root.hasAttribute(OPEN) || performance.now() - wroteAt < 1000) return;
+    field.blur();
+  };
+  if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) {
+    document.addEventListener("mousedown", keepCaret, true);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("focusin", refuseCaret);
+  }
 
   const page = window as KeyboardWindow;
   page.__nishKeyboard = (devicePixels, ms) => {
@@ -118,6 +152,9 @@ export function followKeyboard(): () => void {
     delete page.__nishKeyboard;
     window.removeEventListener("resize", onResize);
     document.removeEventListener("focusin", tellFocus);
+    document.removeEventListener("mousedown", keepCaret, true);
+    document.removeEventListener("pointerdown", onPointerDown, true);
+    document.removeEventListener("focusin", refuseCaret);
     document.removeEventListener("focusout", onFocusOut);
   };
 }

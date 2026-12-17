@@ -50,5 +50,12 @@ public final class DictationSessionTest {
                 "proactive rollover at 45s on brief pause avoids 60s stream drop");
         check(DictationSession.shouldRecycleStalled(1000, 1200, 52800, 52900, 0, 53100),
                 "hard rollover at 52s avoids 60s stream cutoff");
+
+        // One recording across recognizer runs: nothing said between them is lost, nothing is written twice
+        check(DictationSession.resumeChunk(200, 150, 170, false) == 150, "speech after the last words is heard again");
+        check(DictationSession.resumeChunk(200, 150, 170, true) == 170, "a fuller final result reads on from its end");
+        check(DictationSession.resumeChunk(200, -1, -1, false) == 188, "a silent run moves on, half a second back");
+        check(DictationSession.resumeChunk(5, -1, -1, false) == 0, "never before the start");
+        check(DictationSession.resumeChunk(100, 150, -1, false) == 100, "never past what was sent");
     }
 }

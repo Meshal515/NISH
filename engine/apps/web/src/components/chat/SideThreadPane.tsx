@@ -57,7 +57,7 @@ import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import { AgentElapsed } from "./AgentElapsed";
 import { BackgroundThreadContext } from "./backgroundThread";
-import { nishChatTitle } from "../nish/text";
+import { isArabic, nishChatTitle } from "../nish/text";
 import { ThreadRelationshipIcon, threadRelationshipStatusLabel } from "./ThreadRelationshipIcon";
 import { closeThreadFindIn } from "./threadFindStore";
 import {
@@ -366,7 +366,10 @@ export default function SideThreadPane(props: {
                 aria-disabled={!canAddToChat || undefined}
                 onClick={addToChat}
               >
-                <T>Add to chat</T>
+                <span className="max-sm:hidden">
+                  <T>Add to chat</T>
+                </span>
+                <span className="sm:hidden">{isArabic ? "إضافة" : "Add"}</span>
               </Button>
             }
             label={

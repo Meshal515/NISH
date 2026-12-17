@@ -42,6 +42,7 @@ import {
 } from "./linkDevices.logic";
 import { NishHead, NishPage, NishRow, NishTitle, press } from "./Page";
 import { isArabic } from "./text";
+import { NishUnfold } from "./Unfold";
 
 const t = (ar: string, en: string) => (isArabic ? ar : en);
 
@@ -67,7 +68,10 @@ const failure = (error: unknown) =>
     ? (thrownErrorMessage(error, m) ?? errorDisplayMessage(error, m) ?? error.message)
     : t("تعذّر الاتصال. حاول مرة أخرى.", "Could not connect. Try again.");
 
-const STATE: Record<EnvironmentPresentation["connection"]["phase"], readonly [string, string, string]> = {
+const STATE: Record<
+  EnvironmentPresentation["connection"]["phase"],
+  readonly [string, string, string]
+> = {
   connected: ["متصل الآن", "Connected", "bg-success"],
   connecting: ["جارٍ الاتصال", "Connecting", "bg-warning"],
   reconnecting: ["يعيد الاتصال", "Reconnecting", "bg-warning"],
@@ -107,48 +111,64 @@ function LinkedDevice({ device }: { readonly device: EnvironmentPresentation }) 
           className={`size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
         />
       </button>
-      <div id={id} hidden={!open} className="space-y-3 pb-4 ps-[34px]">
-        {device.displayUrl ? (
-          <p dir="ltr" className="truncate text-start font-mono text-xs text-muted-foreground rtl:text-end">
-            {device.displayUrl}
-          </p>
-        ) : null}
-        {asking ? (
-          <div className="space-y-3">
-            <p className="text-[13px] leading-5 text-muted-foreground">
-              {t(
-                "تختفي محادثاته وملفاته من هذا الجهاز، وتبقى كما هي على جهازها.",
-                "Its chats and files leave this device and stay as they are on their own.",
-              )}
+      <NishUnfold id={id} open={open}>
+        <div className="space-y-3 pb-4 ps-[34px]">
+          {device.displayUrl ? (
+            <p
+              dir="ltr"
+              className="truncate text-start font-mono text-xs text-muted-foreground rtl:text-end"
+            >
+              {device.displayUrl}
             </p>
+          ) : null}
+          {asking ? (
+            <div className="space-y-3">
+              <p className="text-[13px] leading-5 text-muted-foreground">
+                {t(
+                  "تختفي محادثاته وملفاته من هذا الجهاز، وتبقى كما هي على جهازها.",
+                  "Its chats and files leave this device and stay as they are on their own.",
+                )}
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className={filled}
+                  onClick={() => void remove(device.environmentId)}
+                >
+                  {t("إلغاء الربط", "Unlink")}
+                </button>
+                <button type="button" className={quiet} onClick={() => setAsking(false)}>
+                  {t("رجوع", "Back")}
+                </button>
+              </div>
+            </div>
+          ) : (
             <div className="flex gap-2">
-              <button type="button" className={filled} onClick={() => void remove(device.environmentId)}>
+              {device.connection.phase === "connected" ? null : (
+                <button
+                  type="button"
+                  className={quiet}
+                  onClick={() => void retry(device.environmentId)}
+                >
+                  {t("إعادة الاتصال", "Reconnect")}
+                </button>
+              )}
+              <button type="button" className={quiet} onClick={() => setAsking(true)}>
                 {t("إلغاء الربط", "Unlink")}
               </button>
-              <button type="button" className={quiet} onClick={() => setAsking(false)}>
-                {t("رجوع", "Back")}
-              </button>
             </div>
-          </div>
-        ) : (
-          <div className="flex gap-2">
-            {device.connection.phase === "connected" ? null : (
-              <button type="button" className={quiet} onClick={() => void retry(device.environmentId)}>
-                {t("إعادة الاتصال", "Reconnect")}
-              </button>
-            )}
-            <button type="button" className={quiet} onClick={() => setAsking(true)}>
-              {t("إلغاء الربط", "Unlink")}
-            </button>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </NishUnfold>
     </section>
   );
 }
 
 /** Address and code as the other device shows them, or its whole link pasted into the first field. */
-function LinkForm(props: { readonly onDone: () => void; readonly cancel?: (() => void) | undefined }) {
+function LinkForm(props: {
+  readonly onDone: () => void;
+  readonly cancel?: (() => void) | undefined;
+}) {
   const connect = useAtomCommand(connectPairing, { reportFailure: false });
   const [where, setWhere] = useState("");
   const [code, setCode] = useState("");
@@ -174,7 +194,10 @@ function LinkForm(props: { readonly onDone: () => void; readonly cancel?: (() =>
               "The device did not answer. Check that NISH is open on it and that both are on the same network or on Tailscale.",
             )
           : why === "code"
-            ? t("الرمز غير صحيح أو انتهى. أنشئ رمزًا جديدًا.", "The code is wrong or has ended. Make a new one.")
+            ? t(
+                "الرمز غير صحيح أو انتهى. أنشئ رمزًا جديدًا.",
+                "The code is wrong or has ended. Make a new one.",
+              )
             : failure(error),
       );
     }
@@ -195,7 +218,9 @@ function LinkForm(props: { readonly onDone: () => void; readonly cancel?: (() =>
         )}
       </p>
       <label className="block space-y-1.5">
-        <span className="text-[13px] text-muted-foreground">{t("العنوان أو الرابط", "Address or link")}</span>
+        <span className="text-[13px] text-muted-foreground">
+          {t("العنوان أو الرابط", "Address or link")}
+        </span>
         <input
           dir="ltr"
           value={where}
@@ -243,7 +268,11 @@ function LinkForm(props: { readonly onDone: () => void; readonly cancel?: (() =>
   );
 }
 
-function CopyLine(props: { readonly label: string; readonly value: string; readonly children: ReactNode }) {
+function CopyLine(props: {
+  readonly label: string;
+  readonly value: string;
+  readonly children: ReactNode;
+}) {
   const { copyToClipboard, isCopied } = useCopyToClipboard({ timeout: 1400 });
   return (
     <button
@@ -258,7 +287,10 @@ function CopyLine(props: { readonly label: string; readonly value: string; reado
           {props.children}
         </span>
       </span>
-      <NishIcon name={isCopied ? "check" : "copy"} className="size-5 shrink-0 text-muted-foreground" />
+      <NishIcon
+        name={isCopied ? "check" : "copy"}
+        className="size-5 shrink-0 text-muted-foreground"
+      />
     </button>
   );
 }

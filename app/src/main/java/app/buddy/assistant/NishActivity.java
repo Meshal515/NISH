@@ -67,6 +67,12 @@ public final class NishActivity extends Activity {
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars()
                     | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+            // Some keyboards grow and shrink by a row of suggestions while typing. Following each change shakes the
+            // whole screen, so the room taken stays until the keyboard closes or becomes a much lower one.
+            int ime = insets.getInsets(WindowInsets.Type.ime()).bottom, lower = v.getPaddingBottom() - i.bottom;
+            if (ime > 0 && insets.isVisible(WindowInsets.Type.ime()) && lower > 0 && lower < dp(80)) {
+                i = android.graphics.Insets.of(i.left, i.top, i.right, v.getPaddingBottom());
+            }
             boolean opening = keyboardMoving && composerFocused && i.bottom > v.getPaddingBottom()
                     && i.left == v.getPaddingLeft() && i.right == v.getPaddingRight();
             settled = i;
@@ -127,6 +133,10 @@ public final class NishActivity extends Activity {
 
     private void buildSplash() {
         splash = new LinearLayout(this);
+        splash.setBackgroundColor(NishTheme.bg(this)); // the page gets ready behind it
+        splash.setClickable(true);
+        splash.setClipChildren(false);
+        splash.setClipToPadding(false);
         splash.setOrientation(LinearLayout.VERTICAL);
         splash.setGravity(Gravity.CENTER);
         splash.setPadding(dp(32), dp(32), dp(32), dp(32));
@@ -160,10 +170,59 @@ public final class NishActivity extends Activity {
         root.addView(splash, new FrameLayout.LayoutParams(-1, -1));
     }
 
+    private boolean handing;
+
+    private View[] splashWords() {
+        return new View[]{brandName, greeting, status, detail, retry, hub};
+    }
+
+    private void showSplash() {
+        handing = false;
+        splash.animate().cancel();
+        mark.animate().cancel();
+        splash.setAlpha(1);
+        mark.setTranslationX(0);
+        mark.setTranslationY(0);
+        mark.setScaleX(1);
+        mark.setScaleY(1);
+        for (View v : splashWords()) {
+            v.animate().cancel();
+            v.setAlpha(1);
+        }
+        splash.setVisibility(View.VISIBLE);
+    }
+
+    /**
+     * From the app's logo to the page without a jump: the words fade, the mark travels to where the page shows its
+     * own, and the page comes up around it. A page with no logo simply fades in.
+     */
+    private void handOver(float x, float y, float height) {
+        if (handing || splash.getVisibility() != View.VISIBLE) return;
+        handing = true;
+        mark.settle(200);
+        for (View v : splashWords()) v.animate().alpha(0).setDuration(160);
+        long arrive = 200;
+        float from = mark.markHeight();
+        if (height > 0 && from > 0) {
+            float scale = height / from;
+            mark.animate().translationX(x - (mark.getLeft() + mark.getWidth() / 2f))
+                    .translationY(y - (mark.getTop() + mark.getHeight() / 2f))
+                    .scaleX(scale).scaleY(scale).setStartDelay(90).setDuration(460)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.3f, 0f, 0f, 1f));
+            arrive = 520;
+        }
+        splash.animate().alpha(0).setStartDelay(arrive).setDuration(260).withEndAction(() -> {
+            if (!handing) return;
+            splash.setVisibility(View.GONE);
+            mark.setLoading(false);
+        });
+    }
+
     /** Re-applies NISH Dark/Light tones to the native chrome and splash screen. */
     private void refreshTheme() {
         NishTheme.applyWindowBars(this);
         if (root != null) root.setBackgroundColor(NishTheme.bg(this));
+        if (splash != null) splash.setBackgroundColor(NishTheme.bg(this));
         if (mark != null) mark.refreshTheme();
         int ink = NishTheme.ink(this), muted = NishTheme.muted(this);
         if (brandName != null) brandName.setTextColor(ink);
@@ -201,7 +260,7 @@ public final class NishActivity extends Activity {
             return;
         }
         working = true;
-        splash.setVisibility(View.VISIBLE);
+        showSplash();
         if (web != null) web.setVisibility(View.INVISIBLE);
         retry.setVisibility(View.GONE);
         mark.setLoading(true);
@@ -288,7 +347,7 @@ public final class NishActivity extends Activity {
      */
     private void held() {
         dropWeb();
-        splash.setVisibility(View.VISIBLE);
+        showSplash();
         hush(false);
         mark.setLoading(false);
         boolean safe = NishSafety.safeMode(this);
@@ -323,7 +382,7 @@ public final class NishActivity extends Activity {
     }
 
     private void failed(String why) {
-        splash.setVisibility(View.VISIBLE);
+        showSplash();
         hush(false);
         mark.setLoading(false);
         greeting.setText("");
@@ -509,6 +568,14 @@ public final class NishActivity extends Activity {
                     runOnUiThread(() -> NishPhone.open(NishActivity.this, what));
                 }
 
+                /** The first screen is drawn, with its logo here (device pixels; no height: it has none). */
+                @JavascriptInterface
+                public void pageReady(float x, float y, float height) {
+                    runOnUiThread(() -> {
+                        if (!working) handOver(x, y, height);
+                    });
+                }
+
                 /** Opening NISH on the user's computers (see NishShare). Changing it restarts the engine. */
                 @JavascriptInterface
                 public String shareState() {
@@ -576,9 +643,10 @@ public final class NishActivity extends Activity {
                 public void onPageFinished(WebView view, String loaded) {
                     if (working || web != view) return;
                     save.attach(view, loaded);
-                    splash.setVisibility(View.GONE);
-                    mark.setLoading(false); // (its animation draws nothing hidden, but it ends here for good)
-                    view.setVisibility(View.VISIBLE);
+                    view.setVisibility(View.VISIBLE); // behind the splash, until the page says its first screen is drawn
+                    splash.postDelayed(() -> {
+                        if (!working && web == view) handOver(0, 0, 0);
+                    }, 5000);
                     calm(view);
                     signedIn(view);
                     checkForUpdate();

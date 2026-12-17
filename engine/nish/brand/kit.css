@@ -431,11 +431,12 @@
 /* A side chat on a phone: a sheet over the chat it came from, and a button that gives it the screen. */
 @media (max-width: 760px) {
   [data-nish-side-chat] {
-    transition-property: opacity, translate, height, border-radius !important;
+    transition-property: opacity, translate, border-radius !important;
   }
   [data-nish-side-chat="sheet"][data-slot="sheet-popup"] {
     align-self: flex-end;
-    height: min(86dvh, calc(100dvh - 4.5rem));
+    /* Its top stays where it is when the keyboard takes the bottom: a share of the height would make it jump. */
+    height: calc(100dvh - 4.5rem);
     border-radius: 1.5rem 1.5rem 0 0;
     border-top: 1px solid var(--nish-pop-edge);
     overflow: hidden;
@@ -468,6 +469,10 @@
     border: 0;
   }
   [data-nish-side-chat] [data-side-chat-actions] :is(h2, [data-side-chat-close]) {
+    display: none;
+  }
+  /* Nothing to add yet: the button comes when there is. */
+  [data-nish-side-chat] [data-side-chat-actions] button[aria-disabled="true"] {
     display: none;
   }
   [data-nish-side-chat="sheet"] [data-side-chat-actions] button {
@@ -709,4 +714,73 @@ body:has([data-slot="sidebar"][data-state="expanded"] [data-nish-drawer]) [data-
 /* Arabic letters that drop below the line stay whole in a one-line field. */
 :lang(ar) :is(input, [data-slot="input-group-control"])::placeholder {
   line-height: 1.75;
+}
+
+/* A page scrolls one way. A box that scrolls down also pans sideways by however little its content sticks out. */
+@media (max-width: 760px) {
+  .overflow-y-auto:not(.overflow-x-auto, .overflow-auto, pre, textarea) {
+    overflow-x: hidden;
+  }
+}
+
+/* Opening in place, and blocks that arrive after the screen: what is below them glides instead of jumping. */
+[data-nish-unfold],
+[data-nish-late] {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+[data-nish-unfold] > *,
+[data-nish-late] > * {
+  min-width: 0;
+  min-height: 0;
+}
+[data-nish-unfold] > * {
+  overflow: hidden;
+}
+[data-nish-unfold="closed"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+[data-nish-waiting] > * {
+  opacity: 0.45;
+}
+.nish-mark-loader path {
+  opacity: 0.16;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-nish-unfold],
+  [data-nish-late] {
+    transition:
+      grid-template-rows 300ms cubic-bezier(0.32, 0.72, 0, 1),
+      opacity 220ms ease;
+  }
+  @starting-style {
+    [data-nish-late] {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+  }
+  [data-nish-usage-book] section {
+    transition: opacity 220ms ease;
+  }
+  .nish-mark-loader path {
+    animation: nish-mark-fill 1500ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  .nish-mark-loader path:nth-child(2) {
+    animation-delay: 160ms;
+  }
+  .nish-mark-loader path:nth-child(3) {
+    animation-delay: 320ms;
+  }
+}
+@keyframes nish-mark-fill {
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* A delivered file in a list: the card is the mark. */
+.chat-markdown li:has(> [data-nish-file-card], > p > [data-nish-file-card]) {
+  list-style: none;
+  margin-inline-start: calc(-1 * var(--list-gutter, 1.25rem));
 }

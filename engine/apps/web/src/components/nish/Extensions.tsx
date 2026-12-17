@@ -571,7 +571,7 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
         </div>
       ) : null}
 
-      <div role="tablist" className="flex shrink-0 gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" className="mx-4 my-3 grid shrink-0 grid-cols-4 rounded-full bg-[var(--nish-surface)] p-1">
         {tabs.map((id) => (
           <button
             key={id}
@@ -579,8 +579,8 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`relative h-9 shrink-0 rounded-full px-4 text-[14px] outline-none transition-[background-color,color] duration-200 focus-visible:ring-2 focus-visible:ring-foreground/30 motion-reduce:transition-none ${
-              tab === id ? "bg-foreground font-medium text-background" : "text-muted-foreground active:bg-[var(--nish-raised)]"
+            className={`relative h-10 min-w-0 truncate rounded-full px-1 text-[14px] outline-none transition-[background-color,color] duration-200 focus-visible:ring-2 focus-visible:ring-foreground/30 motion-reduce:transition-none ${
+              tab === id ? "bg-[var(--nish-raised)] font-medium text-foreground" : "text-muted-foreground active:text-foreground"
             }`}
           >
             {L.tabs[id]}
@@ -613,7 +613,7 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
                       {L.seeAll}
                     </button>
                   </header>
-                  <ul className="flex snap-x gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <ul className="flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {items.map((service) => (
                       <li key={service.id} className="nish-ext-card w-[9.5rem] shrink-0 snap-start rounded-[20px] p-3">
                         <button
@@ -622,7 +622,7 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
                           className="flex w-full flex-col items-start gap-2 text-start outline-none"
                         >
                           <ServiceLogo id={service.id} name={service.label} site={service.site} />
-                          <span dir="ltr" className="w-full truncate text-start text-[14px] font-medium text-foreground">
+                          <span className="w-full truncate text-start text-[14px] font-medium text-foreground">
                             {service.label}
                           </span>
                           <span className="line-clamp-2 min-h-8 text-[12px] leading-4 text-muted-foreground">
@@ -671,6 +671,10 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
             <NishConnectedServices
               environmentId={environmentId}
               signInFirst={pending}
+              onGitHub={() => {
+                const github = byId.get("github");
+                if (github) void connect(github);
+              }}
               onSignInFirstHandled={() => setPending(null)}
               onExplore={() => setTab("explore")}
               onAdvanced={() => setAdvanced(true)}

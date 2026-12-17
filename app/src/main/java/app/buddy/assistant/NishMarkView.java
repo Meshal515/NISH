@@ -28,6 +28,10 @@ final class NishMarkView extends View {
     private final PathInterpolator ease = new PathInterpolator(0.65f, 0f, 0.25f, 1f);
     private long since;
     private boolean loading = true;
+    /** 0..1: how far the moving strips have given way to the whole mark (see settle). */
+    private float whole;
+    /** The mark's height within {@link #HEIGHT}, as the page's own logo is cut. */
+    static final float MARK = 618;
 
     NishMarkView(Context c) {
         super(c);
@@ -53,9 +57,27 @@ final class NishMarkView extends View {
 
     /** Off leaves the mark whole and still, for when there is nothing left to wait for. */
     void setLoading(boolean on) {
+        whole = 0;
         if (on && !loading) since = 0;
         loading = on;
         invalidate();
+    }
+
+    /** The strips fade into the whole mark instead of snapping to it. */
+    void settle(long ms) {
+        ValueAnimator a = ValueAnimator.ofFloat(0, 1);
+        a.setDuration(ms);
+        a.addUpdateListener(v -> {
+            whole = (float) v.getAnimatedValue();
+            if (whole >= 1) loading = false;
+            invalidate();
+        });
+        a.start();
+    }
+
+    /** Pixels the drawn mark is high, before any scaling of the view. */
+    float markHeight() {
+        return MARK * Math.min(getWidth() / WIDTH, getHeight() / HEIGHT);
     }
 
     @Override
@@ -99,6 +121,12 @@ final class NishMarkView extends View {
             canvas.drawRect(127 + x, middle - half, 1127 + x, middle + half, strip);
         }
         canvas.restoreToCount(layer);
+        if (whole > 0) {
+            ghost.setColor(inkColor);
+            ghost.setAlpha(Math.round(255 * whole));
+            canvas.drawPath(mark, ghost);
+            ghost.setColor(ghostColor);
+        }
         postInvalidateOnAnimation();
     }
 }

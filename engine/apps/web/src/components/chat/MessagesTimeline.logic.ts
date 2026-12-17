@@ -724,6 +724,8 @@ type MessagesTimelineRowContent =
       suppressEmptyResponse?: boolean;
       showAssistantCopyButton: boolean;
       assistantCopyStreaming: boolean;
+      /** The whole reply, for its copy button. */
+      assistantCopyText?: string | undefined;
       revertTurnCount?: number | undefined;
       /** Another of your messages follows directly, so the two sit closer together. */
       groupedWithNext?: boolean;
@@ -740,6 +742,8 @@ type MessagesTimelineRowContent =
       message: ChatMessage;
       showAssistantCopyButton: boolean;
       assistantCopyStreaming: boolean;
+      /** The whole reply, for its copy button. */
+      assistantCopyText?: string | undefined;
     }
   | {
       kind: "event";
@@ -829,8 +833,11 @@ export function resolveAssistantMessageCopyState({
   };
 }
 
-function deriveTerminalAssistantMessageIds(timelineEntries: ReadonlyArray<TimelineEntry>) {
-  const lastAssistantMessageIdByResponseKey = new Map<string, string>();
+/** Each reply's last message, with everything the reply said: the texts between its tool calls too. */
+function deriveReplyTexts(
+  timelineEntries: ReadonlyArray<TimelineEntry>,
+): ReadonlyMap<string, string> {
+  const replies = new Map<string, { lastId: string; texts: string[] }>();
   let nullTurnResponseIndex = 0;
 
   for (const timelineEntry of timelineEntries) {
@@ -853,11 +860,17 @@ function deriveTerminalAssistantMessageIds(timelineEntries: ReadonlyArray<Timeli
     const responseKey = message.runId
       ? `turn:${message.runId}`
       : `unkeyed:${nullTurnResponseIndex}`;
-    lastAssistantMessageIdByResponseKey.set(responseKey, message.id);
+    const reply = replies.get(responseKey) ?? { lastId: message.id, texts: [] };
+    reply.lastId = message.id;
+    if (message.text?.trim()) reply.texts.push(message.text.trim());
+    replies.set(responseKey, reply);
   }
 
-  return new Set(lastAssistantMessageIdByResponseKey.values());
+  return new Map([...replies.values()].map((reply) => [reply.lastId, reply.texts.join("\n\n")]));
 }
+
+const deriveTerminalAssistantMessageIds = (timelineEntries: ReadonlyArray<TimelineEntry>) =>
+  new Set(deriveReplyTexts(timelineEntries).keys());
 
 interface TurnFold {
   runId: RunId;
@@ -1700,6 +1713,7 @@ function attachTrailingToolGroupsToAssistant(
       message: row.message,
       showAssistantCopyButton: row.showAssistantCopyButton,
       assistantCopyStreaming: row.assistantCopyStreaming,
+      assistantCopyText: row.assistantCopyText,
     });
   }
 
@@ -1999,7 +2013,8 @@ export function deriveMessagesTimelineRows(
       })
     : new Map<MessageId, number>();
   const nextRows: MessagesTimelineRow[] = [];
-  const terminalAssistantMessageIds = deriveTerminalAssistantMessageIds(timelineEntries);
+  const replyTexts = deriveReplyTexts(timelineEntries);
+  const terminalAssistantMessageIds = new Set(replyTexts.keys());
   const failedRunIds = failedTimelineRunIds(timelineEntries, input.latestRun ?? null);
   const liveSubagentEntryIds = liveSubagentCardEntryIds(timelineEntries);
   const retainedAssistantReplyIds = retainedAssistantReplyEntryIds(timelineEntries);
@@ -2800,6 +2815,9 @@ export function deriveMessagesTimelineRows(
         embeddedResultRunIds.has(timelineEntry.message.runId),
       showAssistantCopyButton: showAssistantMeta,
       assistantCopyStreaming: timelineEntry.message.streaming || assistantResponseStillInProgress,
+      ...(showAssistantMeta
+        ? { assistantCopyText: replyTexts.get(timelineEntry.message.id) }
+        : {}),
       revertTurnCount:
         timelineEntry.message.role === "user"
           ? revertTurnCountByUserMessageId.get(timelineEntry.message.id)
@@ -3309,7 +3327,8 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.projectedItem === bm.projectedItem &&
         a.message === bm.message &&
         a.showAssistantCopyButton === bm.showAssistantCopyButton &&
-        a.assistantCopyStreaming === bm.assistantCopyStreaming
+        a.assistantCopyStreaming === bm.assistantCopyStreaming &&
+        a.assistantCopyText === bm.assistantCopyText
       );
     }
 
@@ -3431,6 +3450,7 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.suppressEmptyResponse === bm.suppressEmptyResponse &&
         a.showAssistantCopyButton === bm.showAssistantCopyButton &&
         a.assistantCopyStreaming === bm.assistantCopyStreaming &&
+        a.assistantCopyText === bm.assistantCopyText &&
         a.revertTurnCount === bm.revertTurnCount &&
         a.groupedWithNext === bm.groupedWithNext &&
         a.groupedWithPrevious === bm.groupedWithPrevious &&

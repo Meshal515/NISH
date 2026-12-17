@@ -14,13 +14,20 @@ import { AppRoot } from "./AppRoot";
 import { whenLocaleReady } from "./i18n/runtime";
 import { chunkLoadState } from "./lib/chunkReloadGuard";
 import { followKeyboard } from "./components/nish/keyboardMotion";
+import { handOverLogo } from "./components/nish/handover";
+import { keepSelectionInMessage } from "./components/nish/messageSelection";
 import { initNishSave } from "./components/nish/saveDownload";
 import { initNishPhoneEnv } from "./components/nish/phoneEnv";
 
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);
 const stopFollowingKeyboard = followKeyboard();
-import.meta.hot?.dispose(stopFollowingKeyboard);
+const stopKeepingSelection = keepSelectionInMessage();
+import.meta.hot?.dispose(() => {
+  stopFollowingKeyboard();
+  stopKeepingSelection();
+});
+handOverLogo();
 const stopSave = initNishSave();
 import.meta.hot?.dispose(stopSave);
 const stopPhoneEnv = initNishPhoneEnv();
