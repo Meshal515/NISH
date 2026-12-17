@@ -1,0 +1,93 @@
+name: NISH for Windows
+
+# Builds the installer and opens it on a real Windows machine. It publishes nothing: the file stays an artifact
+# until someone attaches it to a release.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["design/nish-own"]
+    paths:
+      - ".github/workflows/nish-windows.yml"
+      - "tools/nish/windows-check.ps1"
+      - "engine/nish/engine/brand-desktop.mjs"
+      - "engine/nish/windows-version.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nish-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - name: Keep line endings and long paths as they are in git
+        working-directory: .
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - id: version
+        shell: bash
+        run: echo "version=$(tr -d '[:space:]' < nish/windows-version.txt)" >> "$GITHUB_OUTPUT"
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        env:
+          VP_DOWNLOAD_TIMEOUT: "120"
+        with:
+          node-version-file: engine/package.json
+          cache: false
+          run-install: false
+      - name: Install what the app needs
+        run: vp install --filter=@t3tools/desktop... --filter=t3... --filter=@t3tools/web... --filter=@t3tools/scripts...
+      - name: Put NISH's name and mark on the app
+        run: |
+          node nish/engine/brand.mjs
+          node nish/engine/brand-desktop.mjs
+      - name: Give every part the same version
+        run: node scripts/update-release-package-versions.ts "${{ steps.version.outputs.version }}"
+      - name: Build the process monitor
+        shell: pwsh
+        run: |
+          rustup target add x86_64-pc-windows-msvc
+          cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml --target x86_64-pc-windows-msvc
+      - name: Build the app
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: vp run build:desktop
+      - name: Make the installer
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: node scripts/build-desktop-artifact.ts --platform win --target nsis --arch x64 --skip-build --build-version "${{ steps.version.outputs.version }}" --output-dir release-windows --verbose
+      - name: Name it for people, with its fingerprint
+        shell: pwsh
+        run: |
+          $made = Get-ChildItem release-windows -Filter *.exe | Select-Object -First 1
+          if (-not $made) { throw 'No installer was made' }
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item $made.FullName out/NISH-Windows-Setup.exe
+          $hash = (Get-FileHash out/NISH-Windows-Setup.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  NISH-Windows-Setup.exe" | Set-Content -NoNewline out/NISH-Windows-Setup.exe.sha256
+          Get-ChildItem out | Format-Table Name, Length
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: nish-windows
+          path: engine/out/
+          compression-level: 0
+          retention-days: 14
+      - name: Install it and open it
+        shell: pwsh
+        run: ../tools/nish/windows-check.ps1 -Installer (Resolve-Path out/NISH-Windows-Setup.exe) -Out (Join-Path $env:RUNNER_TEMP check)
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: nish-windows-check
+          path: ${{ runner.temp }}/check/
+          if-no-files-found: ignore
+          retention-days: 14
