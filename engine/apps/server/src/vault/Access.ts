@@ -116,7 +116,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     if (!owner || rows.some((r) => r.owner !== owner)) return null;
     const policies = yield* Effect.forEach(rows, (r) => readPolicy(r.payload));
     const grants = new Map(policies.map((p) => [p.scope, p]));
-    if (board?.owner === owner && input.kind === "memory") {
+    if (board?.owner === owner && (input.kind === "memory" || input.kind === "canvas")) {
       const scope = "canvas:" + board.w.project.projectId;
       if (!grants.has(scope))
         grants.set(scope, { scope, provider, read: true, write: "auto", version: 0 });
@@ -138,6 +138,12 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       }
     }
     const limits = context.flatMap((k) => grants.get(k) ?? []);
+    // A stale scope grant cannot restore a disconnected or mismatched agent.
+    // Retain its restrictions on the thread even when it no longer grants access.
+    if (binding && board?.owner !== owner) {
+      grants.delete("canvas:" + binding.canvas);
+      grants.delete("agent:" + binding.agent);
+    }
     const canRead = (p: VaultPolicy) => p.read && limits.every((g) => g.read);
     return { owner, policies: [...grants.values()], grants, limits, canRead };
   });
@@ -145,7 +151,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     if (!board || !binding) return yield* denied;
     const { w, me, own, adjacent, documents } = board;
     const coordinator = w.project.coordinatorId === me.agentId;
-    const granted = documents.length ? yield* permissions : null;
+    const granted = yield* permissions;
     const sharedFiles = new Map<string, NonNullable<CanvasSnapshot["files"]>[number]>();
     // A wire to a single Vault attachment never grants the surrounding document.
     if (granted?.owner === board.owner && granted.limits.every((l) => l.read)) {
@@ -285,6 +291,9 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       AND json_extract(p.snapshot,'$.project.pageKind') IN ('note','blueprint')
       AND json_extract(p.snapshot,'$.project.state')<>'Archived' ORDER BY p.project_id LIMIT 8`
         : [];
+    const memoryScope = "canvas:" + binding.canvas;
+    const memoryGrant =
+      granted?.owner === board.owner ? granted.grants.get(memoryScope) : undefined;
     const open = w.tasks.filter(
       (t) =>
         (coordinator || t.assigneeId === me.agentId) &&
@@ -297,7 +306,11 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       name: me.name.slice(0, 100),
       role: me.role.slice(0, 100),
       coordinator,
-      memoryScope: "canvas:" + binding.canvas,
+      memoryScope,
+      memoryAccess:
+        granted && memoryGrant
+          ? { read: granted.canRead(memoryGrant), write: mode(memoryGrant, granted.limits) }
+          : { read: false, write: "manual" },
       references,
       ...(coordinator
         ? {
@@ -361,7 +374,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
   const granted = yield* permissions;
   if (!granted) return yield* denied;
   const { owner, policies, grants, limits, canRead } = granted;
-  function mode(p: VaultPolicy) {
+  function mode(p: VaultPolicy, limits: readonly VaultPolicy[]) {
     const all = [p, ...limits].map((g) => g.write);
     return all.includes("manual") ? "manual" : all.includes("suggest") ? "suggest" : "auto";
   }
@@ -370,7 +383,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     if ("op" in input) {
       const grant = scopes.find((p) => p.scope === input.scope);
       if (!grant || (!canRead(grant) && input.version !== 0)) return yield* denied;
-      if (mode(grant) === "manual") return yield* denied;
+      if (mode(grant, limits) === "manual") return yield* denied;
       if (canRead(grant) && input.version === 0 && input.op === "save") {
         const text = normalize(input.text),
           topic = subject(text);
@@ -394,7 +407,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       const result = yield* mutateVault(
         owner,
         { ...input, type: "memory" },
-        { thread, provider, mode: mode(grant) },
+        { thread, provider, mode: mode(grant, limits) },
       );
       return yield* encode({ id: input.id, version: result?.version, review: !!result?.proposal });
     }
@@ -465,7 +478,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
   }
   if ("op" in input) {
     const grant = grants.get("doc:" + input.id);
-    if (!grant || mode(grant) !== "auto" || input.op !== "save" || !input.link)
+    if (!grant || mode(grant, limits) !== "auto" || input.op !== "save" || !input.link)
       return yield* denied;
     const store = yield* CanvasStore.CanvasStore.pipe(
       Effect.provide(CanvasStore.layer),

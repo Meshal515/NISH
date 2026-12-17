@@ -1414,19 +1414,19 @@ it.effect(
       const call = yield* makeWorkspace("person");
       yield* call({
         type: "create",
-        projectId: "manual",
+        projectId: "private-blueprint",
         pageKind: "blueprint",
         title: "Private title",
         deviceId: "local",
         version: 0,
-        idempotencyKey: "manual",
+        idempotencyKey: "private-blueprint",
       });
       yield* send({
         type: "vaultRef",
         value: {
           providerId: "nish-pages",
           kind: "blueprint",
-          sourceId: "manual",
+          sourceId: "private-blueprint",
           versionHash: "1",
           refId: "ref",
         },
@@ -1450,26 +1450,26 @@ it.effect(
         );
       const policy = {
         type: "policy",
-        scope: "doc:manual",
+        scope: "doc:private-blueprint",
         provider: "codex",
         read: true,
         write: "manual",
         version: 0,
         idempotencyKey: "allow",
       } as const;
-      assert.include(yield* read(), '"id":"manual"');
+      assert.include(yield* read(), '"id":"private-blueprint"');
       const document = () =>
         accessVault(
           { thread: "thread-a", project: "repo", provider: "codex", environmentId },
-          { kind: "knowledge", id: "manual" },
+          { kind: "knowledge", id: "private-blueprint" },
         );
       assert.include(yield* document(), "Private title");
       yield* run(policy);
-      assert.include(yield* read(), '"id":"manual"');
+      assert.include(yield* read(), '"id":"private-blueprint"');
       assert.notInclude(yield* read(), "Private title");
-      assert.notInclude(yield* read("thread-b"), "manual");
+      assert.notInclude(yield* read("thread-b"), "private-blueprint");
       yield* run({ ...policy, scope: "thread:thread-a", read: false, idempotencyKey: "disable" });
-      assert.notInclude(yield* read(), "manual");
+      assert.notInclude(yield* read(), "private-blueprint");
       assert.isTrue(Exit.isFailure(yield* Effect.exit(document())));
     }).pipe(Effect.provide(memory)),
 );
@@ -1565,6 +1565,7 @@ it.effect(
         idempotencyKey: "lesson",
         version: 0,
       } as const;
+      assert.include(yield* accessVault(a, { kind: "canvas" }), '"write":"auto"');
       yield* accessVault(a, lesson);
       yield* seedThread("claude");
       yield* send({
@@ -1603,7 +1604,10 @@ it.effect(
         ),
       );
       assert.include(yield* accessVault(b, read), lesson.text);
+      assert.include(yield* accessVault(a, { kind: "canvas" }), '"write":"manual"');
       yield* send({ type: "briefAccess", agentId: "a", enabled: false });
       assert.isTrue(Exit.isFailure(yield* Effect.exit(accessVault(a, { kind: "canvas" }))));
+      assert.notInclude(yield* accessVault(a, read), lesson.text);
+      assert.include(yield* accessVault(b, read), lesson.text);
     }).pipe(Effect.provide(memory)),
 );

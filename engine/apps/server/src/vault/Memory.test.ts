@@ -18,7 +18,7 @@ import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { runMigrations } from "../persistence/Migrations.ts";
-import { handleVault, mutateVault, searchMemory } from "./Memory.ts";
+import { chatMemoryHint, handleVault, mutateVault, searchMemory } from "./Memory.ts";
 
 const encodeCard = S.encodeEffect(S.fromJsonString(S.Unknown));
 const decodeImage = S.decodeEffect(S.Uint8ArrayFromBase64);
@@ -100,10 +100,14 @@ it.effect(
       const codex = { ...origin, thread: "b", project: "q", provider: "codex" };
       const search = { kind: "memory", query: "التصميم" } as const;
       assert.isTrue(Exit.isFailure(yield* Effect.exit(accessVault(codex, search))));
+      assert.equal(yield* chatMemoryHint(codex), "");
       for (const provider of ["claude", "codex"])
         yield* run({ ...policy, provider, idempotencyKey: provider });
       yield* accessVault(origin, { ...draft, kind: "memory" });
       yield* run({ ...draft, scope: "project:p", id: "private", idempotencyKey: "private" });
+      const hint = yield* chatMemoryHint(codex);
+      assert.include(hint, "t3_vault_write");
+      assert.notInclude(hint, draft.text);
       const result = yield* accessVault(codex, search);
       assert.include(result, "هوية التصميم");
       assert.notInclude(result, "private");
@@ -115,10 +119,13 @@ it.effect(
         idempotencyKey: "block",
       };
       yield* run(block);
+      assert.equal(yield* chatMemoryHint(codex), "");
       assert.notInclude(yield* accessVault(codex, search), "التصميم");
       yield* accessVault(codex, { ...draft, id: "new", kind: "memory", idempotencyKey: "blind" });
       assert.lengthOf(yield* searchMemory("owner", "", ["user"]), 2);
       yield* run({ ...block, version: 1, idempotencyKey: "stop", write: "manual", read: true });
+      assert.include(yield* chatMemoryHint(codex), "t3_vault_read");
+      assert.notInclude(yield* chatMemoryHint(codex), "t3_vault_write");
       assert.isTrue(
         Exit.isFailure(
           yield* Effect.exit(
