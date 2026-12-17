@@ -777,6 +777,8 @@ export default function ChatView(props: ChatViewProps) {
   const timestampFormat = settings.timestampFormat;
   const navigate = useNavigate();
   const canvasOrigin = useCanvasOrigin();
+  const canvasAction = useRef<((action: "assign" | "project" | "chat") => void) | null>(null);
+  const [canvasWelcome, setCanvasWelcome] = useState<HTMLDivElement | null>(null);
   // Selects a quote link's location only: any other navigation would render the outgoing
   // thread once more before the route's params change.
   const routeCitationHref = useLocation({ select: selectAssistantCitationHref });
@@ -4293,6 +4295,53 @@ export default function ChatView(props: ChatViewProps) {
               <CanvasChat
                 key={canvasOrigin.board + ":" + canvasOrigin.agentId}
                 origin={canvasOrigin}
+                welcome={canvasWelcome}
+                actionRef={canvasAction}
+                sendAssignment={(text, expected) => {
+                  const composer = composerRef.current;
+                  const ctx = composer?.getSendContext();
+                  if (
+                    !ctx ||
+                    !composer ||
+                    currentRouteThreadKeyRef.current !== routeThreadKey ||
+                    !canOperateThread ||
+                    ctx.answeringPendingUserInput ||
+                    ctx.shownPendingApprovalIds.length ||
+                    ctx.prompt.trim() !== expected ||
+                    ctx.prompt.trimStart().startsWith("/") ||
+                    !composer.insertTextAtEnd((expected ? "\n" : "") + text, {
+                      ensureLeadingBoundary: true,
+                    })
+                  )
+                    return false;
+                  const key = composer.getAttachmentTargetKey();
+                  window.requestAnimationFrame(() => {
+                    if (
+                      composerRef.current !== composer ||
+                      currentRouteThreadKeyRef.current !== routeThreadKey ||
+                      key !== composer.getAttachmentTargetKey()
+                    )
+                      return;
+                    const now = composer.getSendContext();
+                    if (
+                      now &&
+                      !now.answeringPendingUserInput &&
+                      !now.shownPendingApprovalIds.length &&
+                      now.prompt.trim() === (expected + "\n" + text).trim()
+                    )
+                      void onComposerSendStable();
+                  });
+                  return true;
+                }}
+                attach={async (files) => {
+                  if (currentRouteThreadKeyRef.current !== routeThreadKey || !canOperateThread)
+                    return false;
+                  return (
+                    (await composerRef.current?.attachFilesToThread(routeThreadRef, files, {
+                      focus: false,
+                    })) ?? false
+                  );
+                }}
                 panels={chatPanels}
                 readDraft={() => {
                   const c = composerRef.current?.getSendContext();
@@ -4313,6 +4362,8 @@ export default function ChatView(props: ChatViewProps) {
                   return c.prompt.trim();
                 }}
                 insert={(text) => {
+                  if (currentRouteThreadKeyRef.current !== routeThreadKey || !canOperateThread)
+                    return false;
                   const ok =
                     composerRef.current?.insertTextAtEnd(text, { ensureLeadingBoundary: true }) ??
                     false;
@@ -4404,6 +4455,11 @@ export default function ChatView(props: ChatViewProps) {
             >
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
+                  emptyContent={
+                    !embedded && canvasOrigin ? (
+                      <div className="min-w-0 w-full max-w-md" ref={setCanvasWelcome} />
+                    ) : undefined
+                  }
                   pendingApprovals={pendingApprovals}
                   heldApprovalRequestIds={heldApprovalRequestIds}
                   respondingRequestIds={respondingRequestIds}
@@ -4633,6 +4689,11 @@ export default function ChatView(props: ChatViewProps) {
                                 environmentId={environmentId}
                                 attachmentUploadsCapabilityKnown={attachmentUploadsCapabilityKnown}
                                 supportsAttachmentUploads={supportsAttachmentUploads}
+                                onCanvasAction={
+                                  canvasOrigin && !embedded
+                                    ? (action) => canvasAction.current?.(action)
+                                    : undefined
+                                }
                                 supportsQuestionAttachments={supportsQuestionAttachments}
                                 maxFileAttachmentBytes={maxFileAttachmentBytes}
                                 routeKind={routeKind}

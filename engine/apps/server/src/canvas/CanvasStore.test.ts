@@ -1082,64 +1082,66 @@ it.effect(
       );
     }).pipe(Effect.provide(memory)),
 );
-it.effect("scopes Canvas briefs to an opted-in caller and checks authority on each read", () =>
-  Effect.gen(function* () {
-    const { send } = yield* setup();
-    const origin = { thread: "thread-a", project: "repo", provider: "codex", environmentId };
-    const read = (caller = origin) => accessVault(caller, { kind: "canvas" });
-    const grant = { type: "briefAccess", agentId: "a", enabled: true } as const;
-    assert.isTrue(Exit.isFailure(yield* Effect.exit(read())));
-    yield* send(grant);
-    const own = yield* read();
-    assert.include(own, '"title":"one"');
-    assert.notInclude(own, '"title":"two"');
-    assert.notInclude(own, "thread-a");
-    for (const other of [
-      { thread: "thread-b" },
-      { provider: "other" },
-      { environmentId: EnvironmentId.make("elsewhere") },
-    ]) {
-      assert.isTrue(Exit.isFailure(yield* Effect.exit(read({ ...origin, ...other }))));
-    }
-    yield* send({ type: "appoint", agentId: "a" });
-    assert.include(yield* read(), '"title":"two"');
-    assert.isTrue(
-      Exit.isFailure(
-        yield* Effect.exit(send({ ...grant, agentId: "b" }, { type: "coordinator", agentId: "a" })),
-      ),
-    );
-    yield* send({ type: "metadata", title: "Canvas", pinned: false, goal: "Test scope" });
-    assert.include(yield* read(), "Test scope");
-    const nodes = ["a", "b"].map((refId, i) => ({
-      nodeId: refId,
-      refId,
-      type: "agent" as const,
-      x: i * 300,
-      y: 0,
-      width: 240,
-      height: 156,
-    }));
-    const link = {
-      source: "a",
-      target: "b",
-      type: "communication",
-      edgeId: "peer",
-      sourcePort: "right",
-      targetPort: "left",
-    } as const;
-    yield* send({ type: "drawing", nodes, edges: [link], texts: [] });
-    assert.notInclude(yield* read(), "thread-b");
-    yield* send({ ...grant, agentId: "b" });
-    assert.include(yield* read(), "thread-b");
-    const store = yield* CanvasStore.CanvasStore;
-    assert.equal((yield* store.restore(projectId))?.edges[0]?.sourcePort, "right");
-    yield* send({ ...grant, agentId: "b", enabled: false });
-    assert.notInclude(yield* read(), "thread-b");
-    yield* send({ type: "appoint", agentId: "b" });
-    assert.notInclude(yield* read(), '"title":"two"');
-    yield* send({ ...grant, enabled: false });
-    assert.isTrue(Exit.isFailure(yield* Effect.exit(read())));
-  }).pipe(Effect.provide(memory)),
+it.effect(
+  "scopes automatic Canvas briefs to a bound caller and checks authority on each read",
+  () =>
+    Effect.gen(function* () {
+      const { send } = yield* setup();
+      const origin = { thread: "thread-a", project: "repo", provider: "codex", environmentId };
+      const read = (caller = origin) => accessVault(caller, { kind: "canvas" });
+      const grant = { type: "briefAccess", agentId: "a", enabled: true } as const;
+
+      const own = yield* read();
+      assert.include(own, '"title":"one"');
+      assert.notInclude(own, '"title":"two"');
+      assert.notInclude(own, "thread-a");
+      for (const other of [
+        { thread: "unbound" },
+        { provider: "other" },
+        { environmentId: EnvironmentId.make("elsewhere") },
+      ]) {
+        assert.isTrue(Exit.isFailure(yield* Effect.exit(read({ ...origin, ...other }))));
+      }
+      yield* send({ type: "appoint", agentId: "a" });
+      assert.include(yield* read(), '"title":"two"');
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(
+            send({ ...grant, agentId: "b" }, { type: "coordinator", agentId: "a" }),
+          ),
+        ),
+      );
+      yield* send({ type: "metadata", title: "Canvas", pinned: false, goal: "Test scope" });
+      assert.include(yield* read(), "Test scope");
+      const nodes = ["a", "b"].map((refId, i) => ({
+        nodeId: refId,
+        refId,
+        type: "agent" as const,
+        x: i * 300,
+        y: 0,
+        width: 240,
+        height: 156,
+      }));
+      const link = {
+        source: "a",
+        target: "b",
+        type: "communication",
+        edgeId: "peer",
+        sourcePort: "right",
+        targetPort: "left",
+      } as const;
+      yield* send({ type: "drawing", nodes, edges: [link], texts: [] });
+      assert.include(yield* read(), "thread-b");
+      assert.include(yield* read(), "thread-b");
+      const store = yield* CanvasStore.CanvasStore;
+      assert.equal((yield* store.restore(projectId))?.edges[0]?.sourcePort, "right");
+      yield* send({ ...grant, agentId: "b", enabled: false });
+      assert.notInclude(yield* read(), "thread-b");
+      yield* send({ type: "appoint", agentId: "b" });
+      assert.notInclude(yield* read(), '"title":"two"');
+      yield* send({ ...grant, enabled: false });
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(read())));
+    }).pipe(Effect.provide(memory)),
 );
 it.effect("refuses unclaimed files and restores the original attachment reference", () =>
   Effect.gen(function* () {
@@ -1375,6 +1377,7 @@ it.effect("only projects live tools and committed messages between members of th
     yield* setup();
     const call = yield* makeWorkspace("person");
     const sql = yield* SqlClient.SqlClient;
+    const version = (yield* (yield* CanvasStore.CanvasStore).restore(projectId))!.version;
     const live = () => call({ type: "live", projectId, deviceId: "phone" });
     const insert = Effect.fn("test.record")(function* (id: string, sender: string, author: string) {
       const data = JSON.stringify({ senderThreadId: sender, createdBy: author, text: id });
@@ -1390,6 +1393,7 @@ it.effect("only projects live tools and committed messages between members of th
     VALUES('i','thread-a','r',1,'command_execution','running','0','{"input":"cat secret.md"}')`;
     assert.deepEqual(yield* live(), {
       type: "live",
+      version,
       activity: [{ agentId: "a", runId: "r", kind: "reading" }],
       signals: [
         { senderId: "a", recipientId: "b", messageId: "hello", body: "hello", source: "thread" },
@@ -1397,65 +1401,209 @@ it.effect("only projects live tools and committed messages between members of th
     });
     yield* sql`UPDATE orchestration_v2_projection_runs SET status='completed'`;
     yield* TestClock.adjust("13 seconds");
-    assert.deepEqual(yield* live(), { type: "live", activity: [], signals: [] });
+    assert.deepEqual(yield* live(), { type: "live", version, activity: [], signals: [] });
   }).pipe(Effect.provide(memory)),
 );
 
-it.effect("discovers only directly linked Vault documents with a current read grant", () =>
-  Effect.gen(function* () {
-    const { send } = yield* setup();
-    const run = yield* handleVault("person");
-    const call = yield* makeWorkspace("person");
-    yield* call({
-      type: "create",
-      projectId: "manual",
-      pageKind: "blueprint",
-      title: "Private title",
-      deviceId: "local",
-      version: 0,
-      idempotencyKey: "manual",
-    });
-    yield* send({
-      type: "vaultRef",
-      value: {
-        providerId: "nish-pages",
-        kind: "blueprint",
-        sourceId: "manual",
-        versionHash: "1",
-        refId: "ref",
-      },
-    });
-    const box = { x: 0, y: 0, width: 240, height: 156 };
-    yield* send({
-      type: "drawing",
-      nodes: [
-        { ...box, type: "agent", nodeId: "lead", refId: "a" },
-        { ...box, type: "vault_ref", nodeId: "doc", refId: "ref" },
-      ],
-      texts: [],
-      edges: [{ type: "knowledge_ref", edgeId: "read", source: "doc", target: "lead" }],
-    });
-    for (const agentId of ["a", "b"]) yield* send({ type: "briefAccess", agentId, enabled: true });
-    const read = (thread = "thread-a") =>
-      accessVault(
-        { thread, project: "repo", provider: "codex", environmentId },
-        { kind: "canvas" },
+it.effect(
+  "shares directly linked Vault documents on connection and respects explicit restrictions",
+  () =>
+    Effect.gen(function* () {
+      const { send } = yield* setup();
+      const run = yield* handleVault("person");
+      const call = yield* makeWorkspace("person");
+      yield* call({
+        type: "create",
+        projectId: "manual",
+        pageKind: "blueprint",
+        title: "Private title",
+        deviceId: "local",
+        version: 0,
+        idempotencyKey: "manual",
+      });
+      yield* send({
+        type: "vaultRef",
+        value: {
+          providerId: "nish-pages",
+          kind: "blueprint",
+          sourceId: "manual",
+          versionHash: "1",
+          refId: "ref",
+        },
+      });
+      const box = { x: 0, y: 0, width: 240, height: 156 };
+      yield* send({
+        type: "drawing",
+        nodes: [
+          { ...box, type: "agent", nodeId: "lead", refId: "a" },
+          { ...box, type: "vault_ref", nodeId: "doc", refId: "ref" },
+        ],
+        texts: [],
+        edges: [{ type: "knowledge_ref", edgeId: "read", source: "doc", target: "lead" }],
+      });
+      for (const agentId of ["a", "b"])
+        yield* send({ type: "briefAccess", agentId, enabled: true });
+      const read = (thread = "thread-a") =>
+        accessVault(
+          { thread, project: "repo", provider: "codex", environmentId },
+          { kind: "canvas" },
+        );
+      const policy = {
+        type: "policy",
+        scope: "doc:manual",
+        provider: "codex",
+        read: true,
+        write: "manual",
+        version: 0,
+        idempotencyKey: "allow",
+      } as const;
+      assert.include(yield* read(), '"id":"manual"');
+      const document = () =>
+        accessVault(
+          { thread: "thread-a", project: "repo", provider: "codex", environmentId },
+          { kind: "knowledge", id: "manual" },
+        );
+      assert.include(yield* document(), "Private title");
+      yield* run(policy);
+      assert.include(yield* read(), '"id":"manual"');
+      assert.notInclude(yield* read(), "Private title");
+      assert.notInclude(yield* read("thread-b"), "manual");
+      yield* run({ ...policy, scope: "thread:thread-a", read: false, idempotencyKey: "disable" });
+      assert.notInclude(yield* read(), "manual");
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(document())));
+    }).pipe(Effect.provide(memory)),
+);
+
+it.effect(
+  "applies a coordinator plan once, respects graph boundaries and revokes disconnected reads",
+  () =>
+    Effect.gen(function* () {
+      const { send } = yield* setup();
+      const origin = { thread: "thread-a", provider: "codex", environmentId, project: "repo" };
+      const brief = () => accessVault(origin, { kind: "canvas" });
+      yield* send({ type: "appoint", agentId: "a" });
+      const box = { x: 0, y: 0, width: 244, height: 156 };
+      const nodes = [
+        { ...box, nodeId: "a", refId: "a", type: "agent" },
+        { ...box, nodeId: "secret", refId: "hidden", type: "note" },
+      ] as const;
+      const texts = [{ refId: "hidden", content: "private-note" }];
+      yield* send({ type: "drawing", nodes, texts, edges: [] });
+      const store = yield* CanvasStore.CanvasStore;
+      const version = (yield* store.restore(projectId))!.version;
+      const plan = {
+        kind: "plan",
+        version,
+        idempotencyKey: "once",
+        edits: [
+          { op: "move", nodeId: "a", x: 340, y: 56 },
+          { op: "note", nodeId: "new", text: "read-me", x: 22, y: 12 },
+          { op: "task", nodeId: "work", text: "Review code", x: 22, y: 240 },
+          { op: "connect", source: "work", target: "a", relation: "ownership" },
+          { op: "connect", source: "new", target: "a", relation: "knowledge_ref" },
+        ],
+      } as const;
+      assert.isTrue(
+        Exit.isFailure(yield* Effect.exit(accessVault({ ...origin, thread: "thread-b" }, plan))),
       );
-    const policy = {
-      type: "policy",
-      scope: "doc:manual",
-      provider: "codex",
-      read: true,
-      write: "manual",
-      version: 0,
-      idempotencyKey: "allow",
-    } as const;
-    assert.notInclude(yield* read(), "manual");
-    yield* run(policy);
-    assert.include(yield* read(), '"id":"manual"');
-    assert.notInclude(yield* read(), "Private title");
-    assert.notInclude(yield* read("thread-b"), "manual");
-    yield* run({ ...policy, scope: "thread:thread-a", read: false, idempotencyKey: "disable" });
-    assert.notInclude(yield* read(), "manual");
-  }).pipe(Effect.provide(memory)),
+      const first = yield* accessVault(origin, plan);
+      assert.equal(yield* accessVault(origin, plan), first);
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(accessVault(origin, { ...plan, idempotencyKey: "stale" })),
+        ),
+      );
+      const state = (yield* store.restore(projectId))!;
+      assert.equal(state.version, version + 1);
+      assert.equal(state.nodes[0]?.x, 340);
+      assert.equal(state.tasks.find((t) => t.title === "Review code")?.assigneeId, "a");
+      assert.notInclude(yield* brief(), "private-note");
+      const read = (nodeId: string) => accessVault(origin, { kind: "canvas", nodeId });
+      assert.include(yield* read("new"), "read-me");
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(read("secret"))));
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(
+            accessVault(origin, {
+              ...plan,
+              version: state.version,
+              idempotencyKey: "bad",
+              edits: [{ op: "connect", source: "secret", target: "a", relation: "knowledge_ref" }],
+            }),
+          ),
+        ),
+      );
+      yield* store.commit({
+        version: state.version,
+        actor: user,
+        idempotencyKey: "disconnect",
+        projectId,
+        change: {
+          type: "drawing",
+          nodes: state.nodes,
+          texts: state.texts ?? [],
+          edges: state.edges.filter((e) => e.source !== "new"),
+        },
+      });
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(read("new"))));
+    }).pipe(Effect.provide(memory)),
+);
+
+it.effect(
+  "shares verified lessons only within the board and respects later provider restrictions",
+  () =>
+    Effect.gen(function* () {
+      const { send } = yield* setup();
+      const a = { thread: "thread-a", provider: "codex", project: "repo", environmentId };
+      const b = { ...a, thread: "thread-b" };
+      const lesson = {
+        kind: "memory",
+        op: "save",
+        text: "Verify generated icons at device scale",
+        id: "lesson",
+        scope: "canvas:" + projectId,
+        idempotencyKey: "lesson",
+        version: 0,
+      } as const;
+      yield* accessVault(a, lesson);
+      yield* seedThread("claude");
+      yield* send({
+        type: "agent",
+        value: {
+          ...agent("claude"),
+          driver: ProviderDriverKind.make("claudeAgent"),
+          instanceId: ProviderInstanceId.make("claudeAgent"),
+        },
+      });
+      const read = { kind: "memory", id: "lesson" } as const;
+      assert.include(
+        yield* accessVault({ ...a, thread: "thread-claude", provider: "claudeAgent" }, read),
+        lesson.text,
+      );
+      assert.include(yield* accessVault(b, read), lesson.text);
+      assert.isTrue(
+        Exit.isFailure(yield* Effect.exit(accessVault({ ...b, provider: "other" }, read))),
+      );
+      assert.isTrue(
+        Exit.isFailure(yield* Effect.exit(accessVault({ ...a, thread: "outside" }, read))),
+      );
+      const run = yield* handleVault("person");
+      yield* run({
+        type: "policy",
+        provider: "codex",
+        scope: lesson.scope,
+        read: true,
+        write: "manual",
+        idempotencyKey: "block",
+        version: 0,
+      });
+      assert.isTrue(
+        Exit.isFailure(
+          yield* Effect.exit(accessVault(a, { ...lesson, id: "later", idempotencyKey: "later" })),
+        ),
+      );
+      assert.include(yield* accessVault(b, read), lesson.text);
+      yield* send({ type: "briefAccess", agentId: "a", enabled: false });
+      assert.isTrue(Exit.isFailure(yield* Effect.exit(accessVault(a, { kind: "canvas" }))));
+    }).pipe(Effect.provide(memory)),
 );

@@ -6,7 +6,7 @@ import { Sheet, SheetPopup, SheetTitle } from "../ui/sheet";
 import { useComposerDraftStore, type ComposerThreadTarget } from "../../composerDraftStore";
 import { useComposerMenuProps } from "../chat/composerEventScope";
 import { NishIcon, type NishIconName } from "./icons";
-import { nishDir } from "./text";
+import { isArabic, nishDir } from "./text";
 import { shellText as t } from "./textShell";
 
 export type AttachSource = "photos" | "camera" | "files";
@@ -25,6 +25,7 @@ const TILE =
 
 /** The phone's + : what to attach, and the few things worth reaching while writing. */
 export function NishPlusButton(props: {
+  readonly onCanvasAction?: ((action: "assign" | "project" | "chat") => void) | undefined;
   readonly onAttach: ((source: AttachSource) => void) | null;
   readonly planTarget: ComposerThreadTarget | null;
   readonly threadMode: ProviderInteractionMode | undefined;
@@ -85,6 +86,13 @@ export function NishPlusButton(props: {
                   ))}
                 </div>}
                 <div className="mt-2">
+                  {props.onCanvasAction && <>
+                    <Row icon="flow" label={isArabic ? "كلّفني" : "Assign work"} onClick={run(() => props.onCanvasAction?.("assign"))} />
+                    {props.onAttach && <>
+                      <Row icon="folder" label={isArabic ? "ملفات المشروع" : "Project files"} onClick={run(() => props.onCanvasAction?.("project"))} />
+                      <Row icon="archive" label={isArabic ? "مرفقات الفريق" : "Team attachments"} onClick={run(() => props.onCanvasAction?.("chat"))} />
+                    </>}
+                  </>}
                   {props.planTarget ? (
                     <PlanRow target={props.planTarget} threadMode={props.threadMode} />
                   ) : null}

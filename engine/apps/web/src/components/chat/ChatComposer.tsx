@@ -465,6 +465,7 @@ export interface ChatComposerHandle {
 }
 
 export interface ChatComposerProps {
+  onCanvasAction?: ((action: "assign" | "project" | "chat") => void) | undefined;
   composerDraftTarget: ScopedThreadRef | DraftId;
   environmentId: EnvironmentId;
   canOperateThread: boolean;
@@ -4496,6 +4497,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const phone = isMobileViewport && !isElectron && forceExpandedOnMobile;
   const composerAttachButton = (phone && !activePendingProgress) || (showComposerAttachAction && isMobileViewport && !isElectron) ? (
     <NishPlusButton
+      onCanvasAction={questionAttachmentTarget ? undefined : props.onCanvasAction}
       onAttach={showComposerAttachAction ? (source) => openAttachSource(composerAttachInputRef.current, source) : null}
       planTarget={
         selectedProviderEntry?.snapshot.showInteractionModeToggle === false

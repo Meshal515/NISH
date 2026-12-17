@@ -511,7 +511,35 @@ const documentEdit = Schema.Struct({
   type: Schema.Literal("document"),
   text: Schema.String.check(Schema.isMaxLength(500000)),
 });
+export const CanvasPlan = Schema.Struct({
+  ...revision,
+  edits: Schema.Array(
+    Schema.Union([
+      Schema.Struct({ op: Schema.Literal("move"), nodeId: Id, ...position }),
+      Schema.Struct({
+        op: Schema.Literals(["task", "note"]),
+        nodeId: Id,
+        ...position,
+        text: Id.check(Schema.isMaxLength(12000)),
+      }),
+      Schema.Struct({
+        op: Schema.Literal("connect"),
+        source: Id,
+        target: Id,
+        relation: Schema.Literals([
+          "ownership",
+          "dependency",
+          "communication",
+          "delegation",
+          "knowledge_ref",
+        ]),
+      }),
+    ]),
+  ).check(Schema.isMinLength(1), Schema.isMaxLength(64)),
+});
+export type CanvasPlan = typeof CanvasPlan.Type;
 const change = Schema.Union([
+  Schema.Struct({ type: Schema.Literal("plan"), edits: CanvasPlan.fields.edits }),
   Schema.Struct({
     type: Schema.Literal("passage"),
     before: Id.check(Schema.isMaxLength(3200)),
@@ -681,6 +709,7 @@ export type CanvasSummary = typeof CanvasSummary.Type;
 export const CanvasResult = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("live"),
+    version: Schema.optionalKey(NonNegativeInt),
     activity: Schema.Array(Schema.Struct({ agentId: Id, runId: Id, kind: CanvasActivity })),
     signals: Schema.Array(CanvasSignal),
   }),

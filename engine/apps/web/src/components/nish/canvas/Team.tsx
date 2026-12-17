@@ -242,7 +242,7 @@ export function AgentActions({
   agent,
   close,
   focus,
-  allowBrief,
+  restoreBrief,
   appoint,
   rename,
   locked,
@@ -251,7 +251,7 @@ export function AgentActions({
   agent: AgentRecord;
   close: () => void;
   focus: (ref: string) => void;
-  allowBrief: (enabled: boolean) => void;
+  restoreBrief: () => void;
   appoint: () => void;
   rename: (name: string) => void;
   locked: boolean;
@@ -360,28 +360,23 @@ export function AgentActions({
         </button>
       )}
       {!locked && agent.state !== "Archived" && (
-        <label className="my-2 flex cursor-pointer items-start gap-3 rounded-xl bg-muted/50 p-3 text-sm">
-          <input
-            className="mt-1"
-            type="checkbox"
-            checked={!!agent.briefAccess}
-            disabled={
-              !agent.briefAccess && (!thread || thread.providerInstanceId !== agent.instanceId)
-            }
-            onChange={(e) => allowBrief(e.target.checked)}
-          />
-          <span>
-            {tr("السماح بقراءة موجز المشروع", "Allow project brief access")}
-            <small className="mt-1 block leading-relaxed text-muted-foreground">
-              {thread?.providerInstanceId !== agent.instanceId
-                ? tr("المزوّد المرتبط غير متاح.", "Linked provider unavailable.")
-                : tr(
-                    "يستطيع الوكيل طلب الهدف ودوره ومهامه. يطّلع الأب على الفريق وكل المهام المفتوحة. تظهر وجهات المحادثات بين الوكلاء المصرّح لهم عبر روابط التواصل والتفويض. تبقى صلاحيات الخزنة مستقلة.",
-                    "The agent can retrieve its role, goal and tasks. The coordinator can see the team and all open tasks. Opted-in linked agents can discover chat destinations. Vault permissions stay separate.",
-                  )}
-            </small>
-          </span>
-        </label>
+        <div className="my-2 rounded-xl bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
+          {thread?.providerInstanceId !== agent.instanceId ? (
+            tr("المزوّد المرتبط غير متاح.", "Linked provider unavailable.")
+          ) : agent.briefAccess === false ? (
+            <button type="button" onClick={restoreBrief}>
+              {tr(
+                "أوقفت وصول هذا الوكيل سابقًا. استعادة الوصول",
+                "Access was disabled earlier. Restore access",
+              )}
+            </button>
+          ) : (
+            tr(
+              "يعرف دوره ومهامه تلقائيًا. وصّل به بطاقة ليقرأها عند الطلب، وافصلها لإيقاف مشاركتها.",
+              "Automatically knows its role and tasks. Connect a card to share it on demand. Disconnect to stop sharing.",
+            )
+          )}
+        </div>
       )}
       {record.tasks
         .filter((t) => t.assigneeId === agent.agentId)

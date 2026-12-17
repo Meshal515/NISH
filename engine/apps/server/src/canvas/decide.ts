@@ -247,6 +247,67 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       affectedIds.push(projectId);
       break;
     }
+    case "plan": {
+      if (actor.type !== "coordinator" || !["Created", "Active", "Waiting"].includes(project.state))
+        return yield* denied;
+      const owner = "agent:" + actor.agentId;
+      const cards = new Map(nodes.map((n) => [n.nodeId, n]));
+      const wires = [...edges],
+        texts = [...(state.texts ?? [])];
+      const fresh = new Set<string>();
+      for (const edit of change.edits) {
+        if (edit.op === "connect") continue;
+        const { nodeId, x, y } = edit;
+        if (Math.abs(x) > 1e6 || Math.abs(y) > 1e6) return yield* illegal;
+        const prior = cards.get(nodeId);
+        if (edit.op === "move") {
+          if (!prior) return yield* illegal;
+          cards.set(nodeId, { ...prior, x, y });
+        } else {
+          if (prior || nodeId.length > 120) return yield* illegal;
+          const refId = canonicalJsonDigest([projectId, idempotencyKey, nodeId]);
+          cards.set(nodeId, { nodeId, refId, x, y, type: edit.op, width: 244, height: 156 });
+          texts.push({ refId, content: edit.text });
+          fresh.add(nodeId);
+        }
+      }
+      for (const edit of change.edits) {
+        if (edit.op !== "connect") continue;
+        const { source, target, relation: type } = edit;
+        const a = cards.get(source),
+          b = cards.get(target);
+        if (!a || !b) return yield* illegal;
+        // Only the person placing an existing private reference can share it.
+        if (
+          type === "knowledge_ref"
+            ? a.type !== "note" ||
+              (!fresh.has(source) && a.history?.ownerId !== owner) ||
+              b.type !== "agent"
+            : type === "ownership"
+              ? a.type !== "task" || b.type !== "agent"
+              : type === "dependency"
+                ? a.type !== "task" || b.type !== "task"
+                : a.type !== "agent" || b.type !== "agent"
+        )
+          return yield* denied;
+        wires.push({
+          edgeId: canonicalJsonDigest([projectId, source, target, type]),
+          source,
+          target,
+          type,
+        });
+      }
+      const update = applyDrawing(
+        state,
+        { type: "drawing", nodes: [...cards.values()], edges: wires, texts },
+        owner,
+        now,
+        affectedIds,
+      );
+      if ("_tag" in update) return yield* update;
+      state = update;
+      break;
+    }
     case "drawing": {
       if (!user) return yield* denied;
       const update = applyDrawing(state, change, actor.userId, now, affectedIds);
@@ -486,13 +547,7 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       const sessions = old?.sessions ?? [];
       const record: AgentRecord = {
         ...a,
-        ...(old?.briefAccess &&
-        a.state !== "Archived" &&
-        old.instanceId === a.instanceId &&
-        old.driver === a.driver &&
-        old.accountRef === a.accountRef
-          ? { briefAccess: true }
-          : {}),
+        ...(old?.briefAccess === false ? { briefAccess: false } : {}),
         sessions:
           bindingChanged && a.providerSessionId !== null
             ? [

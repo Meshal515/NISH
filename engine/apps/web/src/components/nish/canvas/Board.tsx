@@ -43,6 +43,7 @@ import type {
 } from "@t3tools/contracts";
 import { hasExecutionCycle } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
+import { MediaPicker } from "./MediaPicker";
 import { Sheet } from "./Pages";
 import { ports, route, snap, type Port } from "./geometry";
 import { Links, EdgePanel, relations, type Wire } from "./Links";
@@ -150,6 +151,7 @@ export function Board({
     environmentId,
     projectId,
     blueprint || ["Archived", "Completed"].includes(project.state) ? [] : record.agents,
+    syncBoard,
   );
   const [agentId, inspect] = useState("");
   const inspected = record.agents.find((a) => a.agentId === agentId);
@@ -177,7 +179,7 @@ export function Board({
   );
   const [multi, setMulti] = useState(false);
   const [repositories, showRepos] = useState(false);
-  const [panel, setPanel] = useState<"agent" | "vault_ref" | null>(null);
+  const [panel, setPanel] = useState<"agent" | "media" | "vault_ref" | null>(null);
   const [menu, showMenu] = useState<Point | null>(null);
   const [editing, setEditing] = useState("");
   const [wire, setWire] = useState<Wire | null>(null);
@@ -339,7 +341,53 @@ export function Board({
     select(ids);
     saveView(camera, ids);
   }
-  const fileInput = useRef<HTMLInputElement>(null);
+  const [retry, missed] = useState<File[]>([]);
+  const [progress, report] = useState("");
+  const syncing = useRef(false);
+  function syncBoard(v: number) {
+    if (
+      v <= version.current ||
+      syncing.current ||
+      failed.current ||
+      editing ||
+      uploading ||
+      drag.current ||
+      document.activeElement?.matches("input,textarea,[contenteditable=true]")
+    )
+      return;
+    syncing.current = true;
+    const writes = pending.current;
+    void writes
+      .then(async () => {
+        if (writes !== pending.current || v <= version.current || failed.current) return;
+        const result = await call({ type: "open", projectId, deviceId });
+        if (
+          result?.type !== "open" ||
+          result.workspace.version <= version.current ||
+          writes !== pending.current ||
+          drag.current ||
+          document.activeElement?.matches("input,textarea,[contenteditable=true]")
+        )
+          return;
+        const w = result.workspace;
+        const next = {
+          type: "drawing" as const,
+          nodes: w.nodes,
+          edges: w.edges,
+          texts: w.texts ?? [],
+        };
+        latest.current = next;
+        version.current = w.version;
+        setRecord(w);
+        setDrawing(next);
+        history([]);
+        redo([]);
+        select((old) => old.filter((id) => w.nodes.some((n) => n.nodeId === id)));
+      })
+      .finally(() => {
+        syncing.current = false;
+      });
+  }
   const [uploading, setUploading] = useState(false);
   function add(type: CanvasNode["type"], refId: string = uid()) {
     const current = latest.current;
@@ -371,19 +419,36 @@ export function Board({
     if (locked || uploading) return;
     setUploading(true);
     showMenu(null);
-    for (const file of files) {
+    const failures: File[] = [];
+    const first = latest.current.nodes.length;
+    for (const [index, file] of files.entries()) {
+      report(index + 1 + " / " + files.length + " · " + file.name);
+      if (failed.current) {
+        failures.push(file);
+        continue;
+      }
       const uploaded = await withStagedFile(environmentId, file, async (staged) => {
         const refId = uid();
         save({ type: "upload", attachment: staged.attachment, refId });
         await pending.current;
-        if (!failed.current) add(staged.type, refId);
+        if (!failed.current) {
+          add(staged.type, refId);
+          await pending.current;
+        }
       }).catch(() => false);
-      if (!uploaded) notify(tr("تعذّر رفع المرفق", "Upload failed"));
+      if (!uploaded || failed.current) failures.push(file);
     }
+    missed(failures);
+    const added = latest.current.nodes.slice(first);
+    if (added.length > 1)
+      focus(
+        added,
+        added.map((n) => n.nodeId),
+      );
     setUploading(false);
   }
   const paste = useEffectEvent((e: ClipboardEvent) => {
-    if (e.clipboardData?.files.length && !locked) {
+    if (e.clipboardData?.files.length && !locked && !panel && !uploading) {
       e.preventDefault();
       void ingest(Array.from(e.clipboardData.files));
     }
@@ -700,19 +765,27 @@ export function Board({
           {tr("تعذّر الحفظ. أعد تحميل النسخة المحفوظة", "Save failed. Reload saved version")}
         </button>
       )}
-      <input
-        hidden
-        type="file"
-        multiple
-        ref={fileInput}
-        onChange={(e) => {
-          void ingest(Array.from(e.currentTarget.files ?? []));
-          e.currentTarget.value = "";
-        }}
-      />
+      {panel === "media" && (
+        <MediaPicker
+          environmentId={environmentId}
+          workspace={record}
+          close={() => setPanel(null)}
+          vault={() => setPanel("vault_ref")}
+          add={(files) => {
+            setPanel(null);
+            void ingest(files);
+          }}
+        />
+      )}
+      {!uploading && retry.length > 0 && !problem && (
+        <button type="button" className="px-3 py-2 text-sm" onClick={() => void ingest(retry)}>
+          {tr("إعادة محاولة رفع الملفات المتعذّرة", "Retry failed uploads")} · {retry.length}{" "}
+          <bdi>{retry[0]?.name}</bdi>
+        </button>
+      )}
       {uploading && (
-        <p role="status" className="p-1 text-center text-xs">
-          {tr("جارٍ حفظ المرفق…", "Saving attachment…")}
+        <p role="status" className="truncate p-1 text-center text-xs">
+          {tr("جارٍ حفظ المرفق…", "Saving attachment…")} <bdi>{progress}</bdi>
         </p>
       )}
       <div
@@ -910,7 +983,7 @@ export function Board({
             close={() => inspect("")}
             focus={locate}
             locked={locked}
-            allowBrief={(enabled) => save({ type: "briefAccess", agentId, enabled })}
+            restoreBrief={() => save({ type: "briefAccess", agentId, enabled: true })}
             rename={(name) => save({ type: "rename", agentId, name })}
             appoint={() => {
               save({ type: "appoint", agentId });
@@ -1078,7 +1151,7 @@ export function Board({
               disabled={uploading}
               onClick={() => {
                 showMenu(null);
-                fileInput.current?.click();
+                setPanel("media");
               }}
             >
               <ImagePlus />

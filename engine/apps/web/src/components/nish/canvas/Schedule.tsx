@@ -35,12 +35,13 @@ export default function Schedule({
           threadId: thread.id,
           threadMode: "continue",
           title: board + " · " + agent.name,
-          prompt: agent.briefAccess
-            ? tr(
-                "اقرأ t3_canvas_brief أولًا. إذا تعذّر ذلك فتوقّف. ",
-                "Check t3_canvas_brief first. Stop if unavailable. ",
-              ) + prompt
-            : prompt,
+          prompt:
+            agent.briefAccess !== false
+              ? tr(
+                  "اقرأ t3_canvas_brief أولًا. إذا تعذّر ذلك فتوقّف. ",
+                  "Check t3_canvas_brief first. Stop if unavailable. ",
+                ) + prompt
+              : prompt,
           modelSelection: thread.modelSelection,
           runtimeMode: thread.runtimeMode,
           interactionMode: thread.interactionMode,

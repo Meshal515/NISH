@@ -1,5 +1,6 @@
 import {
   CanvasSnapshot,
+  type CanvasPlan,
   canonicalJsonDigest,
   VaultError,
   type EnvironmentId,
@@ -33,9 +34,10 @@ function subject(value: string) {
 export const accessVault = Effect.fn("Vault.tools")(function* (
   origin: Origin,
   input:
+    | (CanvasPlan & { kind: "plan" })
     | Read
     | Write
-    | { kind: "canvas"; offset?: number }
+    | { kind: "canvas"; offset?: number; nodeId?: string }
     | { kind: "image"; id: string; refId: string },
 ) {
   const sql = yield* SqlClient.SqlClient;
@@ -49,44 +51,199 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
  AND json_extract(a.value,'$.state')<>'Archived' AND json_extract(p.snapshot,'$.project.state')<>'Archived'`;
   if (bindings.length > 1) return yield* denied;
   for (const b of bindings) context.push("canvas:" + b.canvas, "agent:" + b.agent);
-  const permissions = Effect.gen(function* () {
-    const rows = yield* sql<{
-      owner: string;
-      payload: string;
-    }>`SELECT owner,payload FROM vault_latest WHERE provider=${provider} AND (scope IN ${sql.in([...context, "user"])} OR scope LIKE 'doc:%')`;
-    const owner = rows[0]?.owner;
-    if (!owner || rows.some((r) => r.owner !== owner)) return null;
-    const policies = yield* Effect.forEach(rows, (r) => readPolicy(r.payload));
-    const grants = new Map(policies.map((p) => [p.scope, p]));
-    const limits = context.flatMap((k) => grants.get(k) ?? []);
-    const canRead = (p: VaultPolicy) => p.read && limits.every((g) => g.read);
-    return { owner, policies, grants, limits, canRead };
-  });
-  // This separate opt-in grants a bounded project brief, never memory or document access.
-  if (input.kind === "canvas") {
-    const binding = bindings[0];
-    if (!binding) return yield* denied;
+  const binding = bindings[0];
+  const resolveBoard = Effect.gen(function* () {
+    if (!binding) return null;
     const [row] = yield* sql<{
       snapshot: string;
-    }>`SELECT snapshot FROM canvas_projects WHERE project_id=${binding.canvas}`;
-    if (!row) return yield* denied;
+      owner: string;
+    }>`SELECT p.snapshot,json_extract(e.payload,'$.actor.userId') AS owner
+      FROM canvas_projects p JOIN canvas_events e ON e.project_id=p.project_id AND e.sequence=1
+      WHERE p.project_id=${binding.canvas}`;
+    if (!row?.owner) return null;
     const w = yield* decode(row.snapshot);
     const me = w.agents.find(
       (a) =>
         a.agentId === binding.agent && a.threadId === thread && a.environmentId === environmentId,
     );
     if (
-      !me?.briefAccess ||
+      !me ||
+      me.briefAccess === false ||
       me.instanceId !== provider ||
       me.state === "Archived" ||
       w.project.pageKind ||
       !["Created", "Active", "Waiting"].includes(w.project.state)
     )
-      return yield* denied;
-    const coordinator = w.project.coordinatorId === me.agentId;
+      return null;
     const own = new Set(
       w.nodes.filter((n) => n.type === "agent" && n.refId === me.agentId).map((n) => n.nodeId),
     );
+    const adjacent = new Map<string, { relation: string; direction: string }>();
+    for (const e of w.edges) {
+      if (own.has(e.source)) adjacent.set(e.target, { relation: e.type, direction: "out" });
+      else if (own.has(e.target)) adjacent.set(e.source, { relation: e.type, direction: "in" });
+    }
+    const refs = new Set(
+      w.nodes.filter((n) => n.type === "vault_ref" && adjacent.has(n.nodeId)).map((n) => n.refId),
+    );
+    const documents = w.vaultRefs.filter((r) => r.providerId === "nish-pages" && refs.has(r.refId));
+    return { w, me, own, adjacent, documents, owner: row.owner };
+  });
+  const board = yield* resolveBoard;
+  if (input.kind === "plan") {
+    if (!board || board.w.project.coordinatorId !== board.me.agentId) return yield* denied;
+    const store = yield* CanvasStore.CanvasStore.pipe(
+      Effect.provide(CanvasStore.layer),
+      Effect.provideService(ServerEnvironmentIdentity, {
+        getEnvironmentId: Effect.succeed(environmentId),
+      }),
+    );
+    const event = yield* store.commit({
+      projectId: board.w.project.projectId,
+      actor: { type: "coordinator", agentId: board.me.agentId },
+      idempotencyKey: "plan:" + canonicalJsonDigest([thread, provider, input.idempotencyKey]),
+      version: input.version,
+      change: { type: "plan", edits: input.edits },
+    });
+    return yield* encode({ version: event.sequence, affected: event.affectedIds });
+  }
+  const permissions = Effect.gen(function* () {
+    const rows = yield* sql<{
+      owner: string;
+      payload: string;
+    }>`SELECT owner,payload FROM vault_latest WHERE provider=${provider} AND (scope IN ${sql.in([...context, "user"])} OR scope LIKE 'doc:%')`;
+    const owner = rows[0]?.owner ?? board?.owner;
+    if (!owner || rows.some((r) => r.owner !== owner)) return null;
+    const policies = yield* Effect.forEach(rows, (r) => readPolicy(r.payload));
+    const grants = new Map(policies.map((p) => [p.scope, p]));
+    if (board?.owner === owner && input.kind === "memory") {
+      const scope = "canvas:" + board.w.project.projectId;
+      if (!grants.has(scope))
+        grants.set(scope, { scope, provider, read: true, write: "auto", version: 0 });
+    }
+    // A direct wire is a revocable read share. Never persist it or turn it into a write grant.
+    if (board?.owner === owner && input.kind !== "memory" && !("op" in input)) {
+      for (const doc of board.documents) {
+        if (doc.fileRefId) continue;
+        const scope = "doc:" + doc.sourceId;
+        if (!grants.has(scope))
+          grants.set(scope, {
+            scope,
+            provider,
+            read: true,
+            write: "manual",
+            images: true,
+            version: 0,
+          });
+      }
+    }
+    const limits = context.flatMap((k) => grants.get(k) ?? []);
+    const canRead = (p: VaultPolicy) => p.read && limits.every((g) => g.read);
+    return { owner, policies: [...grants.values()], grants, limits, canRead };
+  });
+  if (input.kind === "canvas" || (input.kind === "image" && input.id === binding?.canvas)) {
+    if (!board || !binding) return yield* denied;
+    const { w, me, own, adjacent, documents } = board;
+    const coordinator = w.project.coordinatorId === me.agentId;
+    const granted = documents.length ? yield* permissions : null;
+    const sharedFiles = new Map<string, NonNullable<CanvasSnapshot["files"]>[number]>();
+    // A wire to a single Vault attachment never grants the surrounding document.
+    if (granted?.owner === board.owner && granted.limits.every((l) => l.read)) {
+      const singles = documents.filter((d) => d.fileRefId);
+      const selected = singles.filter((d) =>
+        input.kind === "image"
+          ? d.refId === input.refId
+          : input.nodeId
+            ? w.nodes.some((n) => n.nodeId === input.nodeId && n.refId === d.refId)
+            : true,
+      );
+      for (const ref of selected.slice(0, 16)) {
+        const grant = granted.grants.get("doc:" + ref.sourceId);
+        if (grant && !granted.canRead(grant)) continue;
+        const [row] = yield* sql<{
+          snapshot: string;
+        }>`SELECT p.snapshot FROM canvas_projects p JOIN canvas_events e ON e.project_id=p.project_id AND e.sequence=1
+        WHERE p.project_id=${ref.sourceId} AND json_extract(e.payload,'$.actor.userId')=${board.owner}`;
+        if (!row) continue;
+        const page = yield* decode(row.snapshot);
+        if (page.project.state === "Archived" || !page.project.pageKind) continue;
+        const file = page.files?.find((f) => f.refId === ref.fileRefId);
+        if (!file || (file.attachment.type === "image" && grant && !grant.images)) continue;
+        if (
+          page.project.pageKind === "note"
+            ? page.document?.includes("](nish-attachment:" + file.refId + ")")
+            : page.nodes.some((n) => n.refId === file.refId)
+        )
+          sharedFiles.set(ref.refId, file);
+      }
+    }
+    const cards = w.nodes.filter(
+      (n) =>
+        adjacent.has(n.nodeId) &&
+        (["note", "image", "file"].includes(n.type) || sharedFiles.has(n.refId)),
+    );
+    const findFile = (id: string) => sharedFiles.get(id) ?? w.files?.find((f) => f.refId === id);
+    if (input.kind === "image") {
+      const file = findFile(input.refId);
+      if (
+        file?.attachment.type !== "image" ||
+        !cards.some(
+          (n) => (n.type === "image" || sharedFiles.has(n.refId)) && n.refId === input.refId,
+        )
+      )
+        return yield* denied;
+      return yield* encode({
+        attachmentId: file.attachment.id,
+        mimeType: file.attachment.mimeType,
+        digest: file.digest,
+      });
+    }
+    const offset = input.offset ?? 0;
+    if (input.nodeId !== undefined) {
+      const task = w.tasks.find(
+        (t) =>
+          t.taskId === input.nodeId &&
+          (coordinator || t.assigneeId === me.agentId) &&
+          !["Completed", "Cancelled"].includes(t.state),
+      );
+      if (task) {
+        const content = task.contract?.objective ?? task.title;
+        return yield* encode({
+          content: content.slice(offset, offset + 4000),
+          nextOffset: offset + 4000 < content.length ? offset + 4000 : null,
+        });
+      }
+      const card = cards.find((n) => n.nodeId === input.nodeId);
+      if (!card) return yield* denied;
+      const text = w.texts?.find((t) => t.refId === card.refId);
+      const file = findFile(card.refId);
+      if ((card.type === "file" || sharedFiles.has(card.refId)) && file?.attachment.type === "file")
+        return yield* encode({ attachmentId: file.attachment.id, digest: file.digest });
+      const content = text?.content ?? "";
+      return yield* encode({
+        content: content.slice(offset, offset + 4000),
+        nextOffset: offset + 4000 < content.length ? offset + 4000 : null,
+      });
+    }
+    const captions = new Map(w.texts?.map((t) => [t.refId, t]));
+
+    const references = cards.slice(offset, offset + 8).map(({ nodeId, refId, type }) => {
+      const caption = captions.get(refId),
+        file = findFile(refId)?.attachment;
+      return {
+        nodeId,
+        type,
+        ...adjacent.get(nodeId),
+        title: caption?.title?.slice(0, 120),
+        note: caption?.content.slice(0, 240),
+        name: file?.name.slice(0, 180),
+        sizeBytes: file?.sizeBytes,
+        ...(file?.type === "image"
+          ? { imageTool: "t3_vault_image", id: binding.canvas, refId }
+          : {}),
+      };
+    });
+
     const links = new Set(
       w.edges.flatMap((e) =>
         (e.type === "communication" || e.type === "delegation") && own.has(e.source)
@@ -103,26 +260,17 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       .filter(
         (a) =>
           peers.has(a.agentId) &&
-          a.briefAccess &&
+          a.briefAccess !== false &&
           a.agentId !== me.agentId &&
           a.environmentId === environmentId &&
           a.state !== "Archived",
       )
       .slice(0, 12)
       .map((a) => ({ name: a.name.slice(0, 100), threadId: a.threadId, provider: a.driver }));
-    // A wire suggests a document to this specific agent. It cannot grant access.
-    const adjacent = new Set(
-      w.edges.flatMap((e) =>
-        own.has(e.source) ? [e.target] : own.has(e.target) ? [e.source] : [],
-      ),
-    );
-    const refs = new Set(
-      w.nodes.filter((n) => n.type === "vault_ref" && adjacent.has(n.nodeId)).map((n) => n.refId),
-    );
-    const documents = w.vaultRefs.filter((r) => r.providerId === "nish-pages" && refs.has(r.refId));
-    const granted = documents.length ? yield* permissions : null;
+
     const allowed = granted
       ? documents.filter((r) => {
+          if (r.fileRefId) return false;
           const grant = granted.grants.get("doc:" + r.sourceId);
           return grant && granted.canRead(grant);
         })
@@ -137,7 +285,6 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       AND json_extract(p.snapshot,'$.project.pageKind') IN ('note','blueprint')
       AND json_extract(p.snapshot,'$.project.state')<>'Archived' ORDER BY p.project_id LIMIT 8`
         : [];
-    const offset = input.offset ?? 0;
     const open = w.tasks.filter(
       (t) =>
         (coordinator || t.assigneeId === me.agentId) &&
@@ -150,6 +297,46 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       name: me.name.slice(0, 100),
       role: me.role.slice(0, 100),
       coordinator,
+      memoryScope: "canvas:" + binding.canvas,
+      references,
+      ...(coordinator
+        ? {
+            board: {
+              nodes: w.nodes
+                .slice(offset, offset + 24)
+                .map(({ nodeId, type, x, y, width, height, refId, groupId }) => ({
+                  nodeId,
+                  type,
+                  x,
+                  y,
+                  width,
+                  height,
+                  groupId,
+                  label:
+                    type === "agent"
+                      ? w.agents.find((a) => a.agentId === refId)?.name.slice(0, 80)
+                      : type === "task"
+                        ? w.tasks.find((t) => t.taskId === refId)?.title.slice(0, 80)
+                        : undefined,
+                })),
+              edges: w.edges
+                .slice(offset, offset + 24)
+                .map(({ source, target, type }) => ({ source, target, type })),
+              nextOffset:
+                offset + 24 < Math.max(w.nodes.length, w.edges.length) ? offset + 24 : null,
+              editTool: "t3_canvas_edit",
+            },
+          }
+        : {}),
+      linkedAgents: w.nodes
+        .filter((n) => n.type === "agent" && adjacent.has(n.nodeId))
+        .flatMap((n) => {
+          const agent = w.agents.find(
+            (a) => a.agentId === n.refId && a.state !== "Archived" && a.briefAccess !== false,
+          );
+          return agent ? [{ name: agent.name.slice(0, 100), ...adjacent.get(n.nodeId) }] : [];
+        })
+        .slice(0, 12),
       ...(sources.length ? { sources, readTool: "t3_vault_read", kind: "knowledge" } : {}),
       ...(contacts.length
         ? { contacts, sendTool: "t3_thread_send", waitTool: "t3_thread_wait" }
@@ -163,11 +350,12 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
           }
         : {}),
       tasks: open.slice(offset, offset + 8).map((t) => ({
+        taskId: t.taskId,
         title: t.title.slice(0, 180),
         state: t.state,
         assignee: w.agents.find((a) => a.agentId === t.assigneeId)?.name.slice(0, 100),
       })),
-      nextOffset: offset + 8 < open.length ? offset + 8 : null,
+      nextOffset: offset + 8 < Math.max(open.length, cards.length) ? offset + 8 : null,
     });
   }
   const granted = yield* permissions;

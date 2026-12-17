@@ -60,7 +60,9 @@ export function useLive(
   environmentId: EnvironmentId,
   projectId: string,
   members: CanvasRestore["agents"],
+  changed: (v: number) => void,
 ) {
+  const refreshBoard = useEffectEvent(changed);
   const enabled = members.length > 0;
   const ids = new Set(members.map((a) => a.threadId));
   const shells = useThreadShells(enabled).filter(
@@ -84,6 +86,7 @@ export function useLive(
       loading = false;
       if (disposed || document.hidden) return;
       const live = result?.type === "live" ? result : null;
+      if (live?.version !== undefined) refreshBoard(live.version);
       const next = live?.activity ?? [];
       set((old) =>
         old.length === next.length &&

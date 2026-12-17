@@ -7,7 +7,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import { createAttachmentId } from "../attachmentStore.ts";
 import * as Config from "../config.ts";
-import { imageBytes } from "../mcp/VaultTools.ts";
+import { imageBytes, readCard } from "../mcp/VaultTools.ts";
 import * as Store from "../canvas/CanvasStore.ts";
 import { EnvironmentId } from "@t3tools/contracts";
 import { ServerEnvironmentIdentity } from "../environment/ServerEnvironment.ts";
@@ -20,6 +20,7 @@ import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { runMigrations } from "../persistence/Migrations.ts";
 import { handleVault, mutateVault, searchMemory } from "./Memory.ts";
 
+const encodeCard = S.encodeEffect(S.fromJsonString(S.Unknown));
 const decodeImage = S.decodeEffect(S.Uint8ArrayFromBase64);
 const memory = NodeSqliteClient.layer({ filename: ":memory:" });
 const draft = {
@@ -326,4 +327,35 @@ it.effect(
       yield* run({ ...draft, op: "reject", version: 2, idempotencyKey: "dismiss" });
       assert.equal((yield* searchMemory("owner", "", ["user"]))[0]?.proposal, undefined);
     }).pipe(Effect.provide(memory)),
+);
+
+it.effect("pages a linked HTML file as data and refuses changed bytes", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const { attachmentsDir } = yield* Config.ServerConfig;
+    const id = createAttachmentId("canvas-ref", "html")!;
+    const path = attachmentsDir + "/" + id + ".html";
+    const body = "<html>" + "x".repeat(3994) + "نهاية</html>";
+    yield* fs.makeDirectory(attachmentsDir, { recursive: true });
+    yield* fs.writeFileString(path, body);
+    const digest = Hex.encode(
+      yield* (yield* Digest.Digest).digest(Digest.sha256, new TextEncoder().encode(body)),
+    );
+    const descriptor = yield* encodeCard({
+      digest,
+      attachmentId: id,
+    });
+    const page = yield* readCard(descriptor, 0);
+    assert.include(page, '"nextOffset":4000');
+    assert.notInclude(page, "نهاية");
+    assert.include(yield* readCard(descriptor, 4000), "نهاية</html>");
+    yield* fs.writeFileString(path, "edited");
+    assert.isTrue(Exit.isFailure(yield* Effect.exit(readCard(descriptor, 0))));
+  }).pipe(
+    Effect.provide(
+      Config.layerTest(process.cwd(), { prefix: "canvas-ref-" }).pipe(
+        Layer.provideMerge(Layer.merge(NodeServices.layer, NodeCrypto.layer)),
+      ),
+    ),
+  ),
 );

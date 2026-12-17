@@ -122,5 +122,8 @@ export const readLive = Effect.fn("Canvas.live")(function* (
           signals.push({ ...m, source: "canvas" });
     }
   }
-  return { type: "live" as const, activity, signals };
+  const [latest] = yield* sql<{
+    version: number;
+  }>`SELECT sequence AS version FROM canvas_events WHERE project_id=${projectId} ORDER BY sequence DESC LIMIT 1`;
+  return { type: "live" as const, activity, signals, ...latest };
 });

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { CanvasRestore, EnvironmentId } from "@t3tools/contracts";
 import ChatMarkdown from "../../ChatMarkdown";
+import { MediaPicker } from "./MediaPicker";
 import { AssetCard } from "./Assets";
 import { tr, uid } from "./client";
 import { moveBlock, splitBlocks } from "./blocks.logic";
@@ -52,7 +53,8 @@ export function Blocks({
   const [active, focus] = useState(0);
   const [menu, toggle] = useState(false);
   const [busy, wait] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const [picker, showPicker] = useState(false);
+  const [failed, retry] = useState<File[]>([]);
   const pending = useRef("");
   const latest = useRef(blocks);
   function commit(next: Block[]) {
@@ -70,10 +72,28 @@ export function Blocks({
     commit(next);
     toggle(false);
   }
-  async function upload(file: File) {
+  async function upload(batch: File[]) {
     wait(true);
-    const ref = await attach(file).finally(() => wait(false));
-    if (ref) add("![" + file.name.replace(/[\]\n]/g, "") + "](nish-attachment:" + ref + ")");
+    const added: Block[] = [],
+      missed: File[] = [];
+    for (const file of batch) {
+      const ref = await attach(file).catch(() => undefined);
+      if (ref)
+        added.push({
+          id: uid(),
+          value: "![" + file.name.replace(/[\]\n]/g, "") + "](nish-attachment:" + ref + ")",
+        });
+      else missed.push(file);
+    }
+    if (added.length) {
+      const rows = latest.current;
+      const index = Math.min(active + (!rows[active]?.value ? 0 : 1), rows.length);
+      commit(rows.toSpliced(index, rows[index]?.value === "" ? 1 : 0, ...added));
+      focus(index + added.length - 1);
+      toggle(false);
+    }
+    retry(missed);
+    wait(false);
   }
   return (
     <div
@@ -82,7 +102,7 @@ export function Blocks({
         const f = e.clipboardData.files[0];
         if (f && !busy && !reading) {
           e.preventDefault();
-          void upload(f);
+          void upload(Array.from(e.clipboardData.files));
         }
       }}
     >
@@ -103,20 +123,25 @@ export function Blocks({
             className={icon}
             disabled={busy}
             aria-label={tr("صورة أو ملف", "Image or file")}
-            onClick={() => input.current?.click()}
+            onClick={() => showPicker(true)}
           >
             <Paperclip size={17} />
           </button>
-          <input
-            type="file"
-            hidden
-            ref={input}
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void upload(f);
-              e.target.value = "";
-            }}
-          />
+          {picker && (
+            <MediaPicker
+              environmentId={environmentId}
+              close={() => showPicker(false)}
+              add={(files) => {
+                showPicker(false);
+                void upload(files);
+              }}
+            />
+          )}
+          {failed.length > 0 && (
+            <button type="button" disabled={busy} onClick={() => void upload(failed)}>
+              {tr("إعادة المحاولة", "Retry")} · {failed.length}
+            </button>
+          )}
           {([-1, 1] as const).map((d) => (
             <button
               type="button"

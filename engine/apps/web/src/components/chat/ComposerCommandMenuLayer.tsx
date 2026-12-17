@@ -49,26 +49,31 @@ export function ComposerCommandMenuLayer(props: {
       const mainSurface = form?.querySelector<HTMLElement>(
         '[data-chat-composer-main-surface="true"]',
       );
-      const rect = (mainSurface ?? form ?? anchor).getBoundingClientRect();
+      const tracked = mainSurface ?? form ?? anchor;
+      const rect = tracked.getBoundingClientRect();
+
       const rootFontSizePx =
         Number.parseFloat(view.getComputedStyle(view.document.documentElement).fontSize) || 16;
       const drawerInsetRem = Number.parseFloat(
         view.getComputedStyle(form ?? anchor).getPropertyValue("--chat-composer-drawer-inset"),
       );
-      const drawerInset = drawerInsetRem * rootFontSizePx;
+      const drawerInset = (drawerInsetRem || 0) * rootFontSizePx;
       const width = rect.width - drawerInset * 2;
       if (width <= 0) {
         setPosition(null);
         return;
       }
       const composerOverlap = rootFontSizePx + 1;
-      const spaceAbove = rect.top + composerOverlap;
+      const viewport = view.visualViewport;
+      const top = viewport?.offsetTop ?? 0;
+      const height = viewport?.height ?? view.innerHeight;
+      const spaceAbove = Math.min(rect.top + composerOverlap, top + height);
       const bottom = view.innerHeight - spaceAbove;
-      const floorHeight = Math.max(96, spaceAbove - 24);
-      const maxHeight = canOverflowTop ? floorHeight : Math.min(floorHeight, view.innerHeight);
+      const floorHeight = Math.max(96, spaceAbove - top - 24);
+      const maxHeight = canOverflowTop ? floorHeight : Math.min(floorHeight, height);
       const next = {
         // With too little room above, the menu slides down over the composer instead of past the window top.
-        bottom: canOverflowTop ? bottom : Math.min(bottom, view.innerHeight - maxHeight),
+        bottom: canOverflowTop ? bottom : Math.min(bottom, view.innerHeight - top - maxHeight),
         left: rect.left + drawerInset,
         maxHeight,
         width,
@@ -78,19 +83,38 @@ export function ComposerCommandMenuLayer(props: {
       );
     };
 
-    updatePosition();
-    view.addEventListener("resize", updatePosition);
+    // WebView can translate the composer after the last keyboard resize without resizing any ancestor.
+    let frame = 0,
+      until = 0;
+    const track = () => {
+      updatePosition();
+      frame = view.performance.now() < until ? view.requestAnimationFrame(track) : 0;
+    };
+    const settle = () => {
+      updatePosition();
+      until = view.performance.now() + 800;
+      if (!frame) frame = view.requestAnimationFrame(track);
+    };
+    view.visualViewport?.addEventListener("scroll", settle);
+    view.visualViewport?.addEventListener("resize", settle);
+    view.document.addEventListener("transitionend", updatePosition, true);
+    settle();
+    view.addEventListener("resize", settle);
     view.addEventListener("scroll", updatePosition, true);
 
     const observed: Element[] = [anchor];
     for (let element = anchor.parentElement; element; element = element.parentElement) {
       observed.push(element);
     }
-    const stopObserving = observeResize(observed, updatePosition);
+    const stopObserving = observeResize(observed, settle);
 
     return () => {
       stopObserving();
-      view.removeEventListener("resize", updatePosition);
+      view.cancelAnimationFrame(frame);
+      view.visualViewport?.removeEventListener("scroll", settle);
+      view.visualViewport?.removeEventListener("resize", settle);
+      view.document.removeEventListener("transitionend", updatePosition, true);
+      view.removeEventListener("resize", settle);
       view.removeEventListener("scroll", updatePosition, true);
     };
   }, [anchor, canOverflowTop]);
