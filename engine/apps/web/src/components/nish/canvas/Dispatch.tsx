@@ -89,9 +89,8 @@ export function Dispatch({
           ]),
         ),
       );
-    } finally {
-      setBusy(false);
     }
+    setBusy(false);
   }
   return (
     <Sheet

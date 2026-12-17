@@ -36,10 +36,29 @@ last_ui="not-read"
 last_output=""
 token=""
 op=""
+def window_owner(lines):
+    # Android can report an unfocused virtual display ahead of the real one.
+    # Reject conflicting windows. Never log other activities or window titles.
+    windows=[l.split('mCurrentFocus=',1)[1].strip() for l in lines.splitlines() if 'mCurrentFocus=' in l]
+    live=[l for l in windows if l and l!='null']
+    if len(live)!=1:return None
+    return next((p for p in [package,*docs] if re.search(r'(?:^|[ \t/:])'+re.escape(p)+r'/',live[0])),None)
 def focus():
-    # Only current window, no full device dump in CI.
-    s=run('shell',"dumpsys window | grep -m 1 'mCurrentFocus='")
-    return next((p for p in [package,*docs] if re.search(r'(?:\s|[/:])'+re.escape(p)+r'/',s)),None)
+    # Drain the dump: grep -m 1 was closing dumpsys early (broken pipe).
+    lines=run('shell',"dumpsys window displays | grep 'mCurrentFocus=' || true")
+    owner=window_owner(lines)
+    if owner:return owner
+    # Some builds show a window label instead of a package/component.
+    # Verify the foreground accessibility root independently before input.
+    try:
+        dest='/data/local/tmp/nish-save-foreground.xml'
+        if dest not in run('shell','uiautomator','dump',dest):return None
+        root=ET.fromstring(run('exec-out','cat',dest))
+        foreground={n.get('package') for n in root.findall('node')}
+        if len(foreground)==1 and foreground<=({package}|docs):return foreground.pop()
+    except (ET.ParseError,subprocess.CalledProcessError,subprocess.TimeoutExpired):
+        return None
+    return None
 def launch():
     global pid,last
     result=run('shell','am','start','-W','-n',activity)
@@ -160,6 +179,8 @@ def picker(_):
 def stable_start():
     # The brand new AVD applies asset overlays (CONFIG_ASSETS_PATHS) and
     # can lock while Gradle builds. Stabilize *before* any picker transaction.
+    # Same emulator-only launcher dialog handling as test-emulator.sh.
+    run('shell','settings','put','global','hide_error_dialogs','1')
     run('shell','svc','power','stayon','true')
     run('shell','input','keyevent','KEYCODE_WAKEUP')
     run('shell','wm','dismiss-keyguard')
@@ -169,7 +190,7 @@ def stable_start():
     def stable(data):
         nonlocal since,current
         state=dom(data).get('status','')
-        if not state.startswith('READY ') or not control(data,'cancel') or focus()!=package:
+        if not state.startswith('READY ') or not control(data,'cancel'):
             since=None
             return False
         if state!=current or since is None:
@@ -177,6 +198,7 @@ def stable_start():
             since=time.monotonic()
         return time.monotonic()-since>=15
     wait(stable,'stable, focused test activity before the first tap',90)
+    if focus()!=package:raise RuntimeError('Fixture is not the foreground window')
     return handshake()
 
 def exercise():

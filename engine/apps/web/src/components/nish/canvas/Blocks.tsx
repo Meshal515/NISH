@@ -72,12 +72,8 @@ export function Blocks({
   }
   async function upload(file: File) {
     wait(true);
-    try {
-      const ref = await attach(file);
-      if (ref) add("![" + file.name.replace(/[\]\n]/g, "") + "](nish-attachment:" + ref + ")");
-    } finally {
-      wait(false);
-    }
+    const ref = await attach(file).finally(() => wait(false));
+    if (ref) add("![" + file.name.replace(/[\]\n]/g, "") + "](nish-attachment:" + ref + ")");
   }
   return (
     <div

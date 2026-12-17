@@ -381,11 +381,8 @@ export function NotePage({
       setFiles(r.workspace.files);
       return true;
     });
-    try {
-      if (await writes.current) return refId;
-    } finally {
-      staged.release();
-    }
+    const attached = await writes.current.finally(() => staged.release());
+    if (attached) return refId;
   }
   function change(value: { title?: string; text?: string }) {
     buffer.current = { ...buffer.current, ...value };
