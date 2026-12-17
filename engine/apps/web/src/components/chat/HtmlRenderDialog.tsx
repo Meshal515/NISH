@@ -13,6 +13,7 @@ import { useRef, useState } from "react";
 import { observeResize } from "~/lib/observeResize";
 
 import { HtmlRenderDocument } from "../files/BrowserDocumentFrame";
+import { saveNishDownload } from "../nish/saveDownload";
 import { isArabic, nishDir } from "../nish/text";
 import { Button } from "../ui/button";
 import { Dialog, DialogPopup, DialogTitle } from "../ui/dialog";
@@ -33,6 +34,7 @@ function cleanDownloadUrl(src: string): string {
 
 export function HtmlRenderDialog(props: {
   readonly src: string;
+  readonly resolveFreshUrl?: () => Promise<string | null>;
   readonly htmlRender: HtmlRenderReference;
   readonly threadRef?: ScopedThreadRef | undefined;
   readonly onClose: () => void;
@@ -61,19 +63,14 @@ export function HtmlRenderDialog(props: {
     if (downloading) return;
     setDownloading(true);
     try {
-      const response = await fetch(cleanDownloadUrl(props.src));
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const html = await response.text();
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const blobUrl = URL.createObjectURL(blob);
-      try {
-        const anchor = document.createElement("a");
-        anchor.href = blobUrl;
-        anchor.download = fileName;
-        anchor.click();
-      } finally {
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 30_000);
-      }
+      await saveNishDownload({
+        name: fileName,
+        mimeType: "text/html",
+        source: async () => {
+          const url = props.resolveFreshUrl ? await props.resolveFreshUrl() : props.src;
+          return url ? cleanDownloadUrl(url) : null;
+        },
+      });
     } catch {
       toastManager.add({
         type: "error",

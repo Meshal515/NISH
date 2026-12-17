@@ -42,6 +42,12 @@ public final class NishActivity extends Activity {
     private Button retry, hub;
     private boolean quiet;
     private WebView web;
+    private final NishSave save = new NishSave(this);
+
+    boolean isSaveView(WebView view) {
+        return web == view && !isDestroyed() && !isFinishing();
+    }
+
     private ValueCallback<Uri[]> picking;
     private android.webkit.PermissionRequest micRequest;
     private volatile boolean working;
@@ -309,6 +315,7 @@ public final class NishActivity extends Activity {
 
     private void dropWeb() {
         if (web == null) return;
+        save.detach();
         web.removeCallbacks(repair);
         root.removeView(web);
         web.destroy();
@@ -546,8 +553,14 @@ public final class NishActivity extends Activity {
                 }
 
                 @Override
+                public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                    if (web == view) save.detach();
+                }
+
+                @Override
                 public void onPageFinished(WebView view, String loaded) {
                     if (working || web != view) return;
+                    save.attach(view, loaded);
                     splash.setVisibility(View.GONE);
                     mark.setLoading(false); // (its animation draws nothing hidden, but it ends here for good)
                     view.setVisibility(View.VISIBLE);
@@ -565,11 +578,15 @@ public final class NishActivity extends Activity {
 
                 @Override
                 public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                    if (request.isForMainFrame()) failed(String.valueOf(error.getDescription()));
+                    if (request.isForMainFrame() && web == view) {
+                        save.detach();
+                        failed(String.valueOf(error.getDescription()));
+                    }
                 }
 
                 @Override
                 public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail gone) {
+                    if (web == view) save.detach();
                     root.removeView(view); // the screen's renderer crashed, or Android reclaimed its memory
                     view.destroy();
                     if (web == view) web = null;
@@ -616,6 +633,7 @@ public final class NishActivity extends Activity {
             });
             root.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
         }
+        save.detach();
         web.loadUrl(url);
     }
 
@@ -695,6 +713,7 @@ public final class NishActivity extends Activity {
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
+        if (save.result(request, result, data)) return;
         if (request != PICK_FILES || picking == null) return;
         answer(NishPicker.picked(this, captured, result, data));
     }
@@ -882,6 +901,7 @@ public final class NishActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        save.destroy();
         dropWeb(); // the renderer and the page's memory go with the screen, not with the app
         super.onDestroy();
     }

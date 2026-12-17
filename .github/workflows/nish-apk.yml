@@ -28,10 +28,10 @@ jobs:
           if [[ "$GITHUB_REPOSITORY" != "Meshal515/NISH" ||
                 "$GITHUB_EVENT_NAME" != "workflow_dispatch" ||
                 "$GITHUB_REF" != "refs/heads/renaissance/beta54-candidate" ||
-                "$GITHUB_RUN_NUMBER" != "54" ||
+                ! "$GITHUB_RUN_NUMBER" =~ ^[0-9]+$ || "$GITHUB_RUN_NUMBER" -le 54 ||
                 ! "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ||
                 "$GITHUB_SHA" != "$EXPECTED_SHA" ]]; then
-            echo "::error::Beta 54 requires the isolated candidate branch, run 53 and the exact reviewed SHA."
+            echo "::error::Beta 54 retry requires the isolated candidate branch, a new Actions run and the exact reviewed SHA."
             exit 1
           fi
           printf 'Build only: Beta 1.0.54 (app.nish.hub.beta), %s\n' "$GITHUB_SHA"
@@ -149,7 +149,7 @@ jobs:
       - name: Pack the engine and skills
         run: tools/nish/pack.sh "$RUNNER_TEMP/engine/nish-engine.tar.gz" "${{ needs.engine.outputs.version }}"
       # One versionCode for the whole run, from the build time (see app/build.gradle.kts): it only ever grows,
-      # whatever branch or workflow builds. The name stays 1.0.<run>, what the user reads.
+      # whatever branch or workflow builds. The retry keeps the unpublished user-visible version 1.0.54.
       - name: Version
         id: version
         run: |
@@ -157,7 +157,7 @@ jobs:
           prefix=NISH-Beta package=app.nish.hub.beta
           echo "NISH_VERSION_CODE=$code" >> "$GITHUB_ENV"
           { echo "code=$code"; echo "prefix=$prefix"; echo "package=$package"; } >> "$GITHUB_OUTPUT"
-          echo "versionCode $code, $prefix-1.0.${{ github.run_number }} ($package)"
+          echo "versionCode $code, $prefix-1.0.54 ($package)"
       - name: Signing key
         id: key
         env:
@@ -184,7 +184,7 @@ jobs:
           echo "permanent=true" >> "$GITHUB_OUTPUT"
       - name: Build the APK
         env:
-          NISH_BUILD: ${{ github.run_number }}
+          NISH_BUILD: "54"
         run: |
           ./gradlew --no-daemon assembleFdroidRelease
           mkdir -p out
@@ -240,6 +240,37 @@ jobs:
         with:
           name: emulator-test
           path: shots/
+
+  # Separately exercise the real x86_64 Android WebView + system document picker.
+  # This small qa-only APK is never uploaded and has a different application ID.
+  android-save:
+    needs: beta54-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805da76410c181273ba90b1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb
+        with:
+          node-version-file: engine/package.json
+          cache: false
+          run-install: false
+      - name: Enable KVM and Android build tools
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: ANDROID_SERIAL=emulator-5554 NISH_ISOLATED_EMULATOR=1 bash tools/nish/android-save-gate/check.sh beta
 
   # the update a user makes: the last published NISH, with data, then this build over it (adb install -r)
   upgrade:
@@ -324,4 +355,3 @@ jobs:
         with:
           name: upgrade-test
           path: upgrade/
-

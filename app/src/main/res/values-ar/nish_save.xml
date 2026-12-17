@@ -1,0 +1,5 @@
+<resources>
+    <string name="nish_saving_file">جارٍ حفظ الملف…</string>
+    <string name="nish_saved_file">تم حفظ الملف</string>
+    <string name="nish_save_expired">انتهت مهلة الحفظ. قد يبقى ملف فارغ في المكان الذي اخترته.</string>
+</resources>

@@ -24,6 +24,7 @@ import { cn } from "~/lib/utils";
 
 import { HtmlRenderDocument } from "../files/BrowserDocumentFrame";
 import { NishWorkingMark } from "../nish/ActivityIcon";
+import { saveNishDownload } from "../nish/saveDownload";
 import { isArabic, nishDir } from "../nish/text";
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
@@ -136,17 +137,11 @@ export function HtmlRenderFrame(props: {
     if (src === null || downloadingHtml) return;
     setDownloadingHtml(true);
     try {
-      const html = await readHtmlSource();
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const blobUrl = URL.createObjectURL(blob);
-      try {
-        const anchor = document.createElement("a");
-        anchor.href = blobUrl;
-        anchor.download = fileName;
-        anchor.click();
-      } finally {
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 30_000);
-      }
+      await saveNishDownload({
+        name: fileName,
+        mimeType: "text/html",
+        source: async () => (await resolveFreshUrl())?.split("#", 1)[0] ?? null,
+      });
     } catch {
       toastManager.add({
         type: "error",
@@ -359,6 +354,7 @@ export function HtmlRenderFrame(props: {
             {expandedSrc !== null ? (
               <HtmlRenderDialog
                 src={expandedSrc}
+                resolveFreshUrl={resolveFreshUrl}
                 htmlRender={props.htmlRender}
                 threadRef={props.threadRef}
                 onClose={() => setExpandedSrc(null)}

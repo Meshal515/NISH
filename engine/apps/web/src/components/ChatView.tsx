@@ -347,6 +347,7 @@ import {
 } from "./chat/composerPromptHistory";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
 import { useAgentWait } from "./nish/AgentLimit";
+import { saveNishDownload } from "./nish/saveDownload";
 import { NishTopBar } from "./nish/TopBar";
 import { modelSwitchBannerItem, pendingModelSwitch } from "./nish/modelSwitch";
 import { isArabic } from "./nish/text";
@@ -1873,16 +1874,18 @@ export default function ChatView(props: ChatViewProps) {
     }
 
     try {
-      const url = await resolveFileAttachmentUrl({
-        attachment,
-        environmentId,
-        httpBaseUrl: connection.httpBaseUrl,
-        createAssetUrl: createAttachmentAssetUrl,
+      await saveNishDownload({
+        name: attachment.name,
+        mimeType: attachment.mimeType,
+        sizeBytes: attachment.sizeBytes,
+        direct: true,
+        source: () => resolveFileAttachmentUrl({
+          attachment,
+          environmentId,
+          httpBaseUrl: connection.httpBaseUrl,
+          createAssetUrl: createAttachmentAssetUrl,
+        }),
       });
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = attachment.name;
-      anchor.click();
     } catch (error) {
       toastManager.add({
         type: "error",

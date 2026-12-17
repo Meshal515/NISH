@@ -1,0 +1,5 @@
+<resources>
+    <string name="nish_saving_file">Saving file…</string>
+    <string name="nish_saved_file">File saved</string>
+    <string name="nish_save_expired">Save request expired. The selected file may be empty.</string>
+</resources>
