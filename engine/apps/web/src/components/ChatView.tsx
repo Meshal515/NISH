@@ -351,7 +351,7 @@ import { saveNishDownload } from "./nish/saveDownload";
 import { CanvasChat } from "./nish/canvas/CanvasChat";
 import { useCanvasOrigin } from "./nish/canvas/route";
 import { NishTopBar } from "./nish/TopBar";
-import { isArabic } from "./nish/text";
+import { nishText } from "./nish/text";
 import { modelSwitchBannerItem, pendingModelSwitch } from "./nish/modelSwitch";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
@@ -1882,12 +1882,13 @@ export default function ChatView(props: ChatViewProps) {
         mimeType: attachment.mimeType,
         sizeBytes: attachment.sizeBytes,
         direct: true,
-        source: () => resolveFileAttachmentUrl({
-          attachment,
-          environmentId,
-          httpBaseUrl: connection.httpBaseUrl,
-          createAssetUrl: createAttachmentAssetUrl,
-        }),
+        source: () =>
+          resolveFileAttachmentUrl({
+            attachment,
+            environmentId,
+            httpBaseUrl: connection.httpBaseUrl,
+            createAssetUrl: createAttachmentAssetUrl,
+          }),
       });
     } catch (error) {
       toastManager.add({
@@ -2182,13 +2183,14 @@ export default function ChatView(props: ChatViewProps) {
   const phoneComposer = isMobileViewport && !isElectron && !embedded && composerMounted;
   const showComposerContextStrip =
     !embedded &&
-    ((phoneComposer && activeProject !== null) || shouldShowComposerContextStrip({
-      isDraftHeroState,
-      persistInActiveThreads: settings.persistComposerContextStrip,
-      hasActiveProject: activeProject !== null && !showProviderSubagentBar,
-      isGitRepo,
-      showEnvironmentIndicator: showComposerEnvironmentIndicator,
-    }));
+    ((phoneComposer && activeProject !== null) ||
+      shouldShowComposerContextStrip({
+        isDraftHeroState,
+        persistInActiveThreads: settings.persistComposerContextStrip,
+        hasActiveProject: activeProject !== null && !showProviderSubagentBar,
+        isGitRepo,
+        showEnvironmentIndicator: showComposerEnvironmentIndicator,
+      }));
   const terminalShortcutLabelOptions = {
     context: {
       terminalFocus: true,
@@ -2370,7 +2372,10 @@ export default function ChatView(props: ChatViewProps) {
   const rightPanelDetailsKey = rightPanelOpen
     ? (activeRightPanelSurface?.id ?? "panel-launcher")
     : null;
-  const threadDetails = useChatDetailsIntent(embedded ? null : activeThreadKey, rightPanelDetailsKey);
+  const threadDetails = useChatDetailsIntent(
+    embedded ? null : activeThreadKey,
+    rightPanelDetailsKey,
+  );
   const threadPanelOpen = threadDetails.open;
   const threadPanelInlineOpen = threadPanelOpen && !phoneDetails;
   // Selects only the mode, so canvas resizes rerender the chat view only when the
@@ -3175,7 +3180,8 @@ export default function ChatView(props: ChatViewProps) {
               toName: selectionName(modelSwitch.to),
               canStop: canInterruptRunningThread,
               onStop: () => void onInterruptStable(),
-              onKeep: () => onProviderModelSelectStable(modelSwitch.from.instanceId, modelSwitch.from.model),
+              onKeep: () =>
+                onProviderModelSelectStable(modelSwitch.from.instanceId, modelSwitch.from.model),
             }),
           ];
     const heldSendItems = composerSendHeld
@@ -4043,8 +4049,7 @@ export default function ChatView(props: ChatViewProps) {
               {...(canOverrideServerThreadEnvMode
                 ? {
                     activeThreadBranchOverride: activeThreadBranch,
-                    onActiveThreadBranchOverrideChange:
-                      setPendingServerThreadBranch,
+                    onActiveThreadBranchOverrideChange: setPendingServerThreadBranch,
                   }
                 : {})}
               envLocked={envLocked}
@@ -4052,9 +4057,7 @@ export default function ChatView(props: ChatViewProps) {
               {...(canCheckoutPullRequestIntoThread
                 ? { onCheckoutPullRequestRequest: openPullRequestDialogStable }
                 : {})}
-              {...(canChangeEnvironment
-                ? { onEnvironmentChange: onEnvironmentChangeStable }
-                : {})}
+              {...(canChangeEnvironment ? { onEnvironmentChange: onEnvironmentChangeStable } : {})}
               autoEnvironmentLabel={autoEnvironmentLabel}
               onAutoEnvironment={
                 draftId &&
@@ -4134,109 +4137,102 @@ export default function ChatView(props: ChatViewProps) {
   const threadDetailsTool = {
     id: "details",
     icon: "details" as const,
-    label: isArabic ? "تفاصيل المحادثة والمهام" : "Chat details and tasks",
+    label: nishText.chatDetailsAndTasks,
     run: toggleThreadPanelStable,
   };
 
   // Both headers use the same actions, including the current browser tab.
-  const chatPanels = isServerThread && (canvasOrigin || (isMobileViewport && !isElectron))
-    ? (() => {
-        const sessions = Object.values(activePreviewState.sessions).filter(
-          (session) => !activePreviewState.closingTabIds.has(session.tabId),
-        );
-        const activeSession =
-          (activePreviewState.activeTabId
-            ? activePreviewState.sessions[activePreviewState.activeTabId]
-            : undefined) ??
-          sessions.at(-1) ??
-          null;
-        const activeTabId =
-          activeSession?.tabId ??
-          (activePreviewMiniPlayer?.source.kind === "browser"
-            ? activePreviewMiniPlayer.source.tabId
-            : null);
-        const activeUrl =
-          activeSession?.navStatus._tag === "Success" ||
-          activeSession?.navStatus._tag === "Loading"
-            ? activeSession.navStatus.url
-            : null;
-        let activeHost: string | null = null;
-        if (activeUrl && activeUrl !== "about:blank") {
-          try {
-            activeHost = new URL(activeUrl).host || activeUrl;
-          } catch {
-            activeHost = activeUrl;
+  const chatPanels =
+    isServerThread && (canvasOrigin || (isMobileViewport && !isElectron))
+      ? (() => {
+          const sessions = Object.values(activePreviewState.sessions).filter(
+            (session) => !activePreviewState.closingTabIds.has(session.tabId),
+          );
+          const activeSession =
+            (activePreviewState.activeTabId
+              ? activePreviewState.sessions[activePreviewState.activeTabId]
+              : undefined) ??
+            sessions.at(-1) ??
+            null;
+          const activeTabId =
+            activeSession?.tabId ??
+            (activePreviewMiniPlayer?.source.kind === "browser"
+              ? activePreviewMiniPlayer.source.tabId
+              : null);
+          const activeUrl =
+            activeSession?.navStatus._tag === "Success" ||
+            activeSession?.navStatus._tag === "Loading"
+              ? activeSession.navStatus.url
+              : null;
+          let activeHost: string | null = null;
+          if (activeUrl && activeUrl !== "about:blank") {
+            try {
+              activeHost = new URL(activeUrl).host || activeUrl;
+            } catch {
+              activeHost = activeUrl;
+            }
           }
-        }
-        const openActiveOrNewBrowser = () => {
-          if (!activeThreadRef) return;
-          usePreviewMiniPlayerStore.getState().close(activeThreadRef);
-          if (activeTabId) {
-            useRightPanelStore
-              .getState()
-              .openBrowser(activeThreadRef, activeTabId);
-          } else {
-            createBrowserSurface();
-          }
-        };
-        return [
-          ...(browserAvailable && canOperatePreview
-            ? [
-                {
-                  id: "browser",
-                  icon: "browser" as const,
-                  label: activeTabId
-                    ? isArabic
-                      ? "المتصفح النشط"
-                      : "Active browser"
-                    : isArabic
-                      ? "المتصفح"
-                      : "Browser",
-                  subtitle: activeHost,
-                  active: activeTabId !== null,
-                  pulse: activeTabId !== null,
-                  run: openActiveOrNewBrowser,
-                },
-              ]
-            : []),
-          ...(activeProject === null
-            ? []
-            : [
-                {
-                  id: "files",
-                  icon: "files" as const,
-                  label: isArabic ? "الملفات" : "Files",
-                  run: addFilesSurfaceStable,
-                },
-                ...(isGitRepo
-                  ? [
-                      {
-                        id: "changes",
-                        icon: "changes" as const,
-                        label: isArabic ? "التغييرات" : "Changes",
-                        run: addDiffSurfaceStable,
-                      },
-                    ]
-                  : []),
-                {
-                  id: "terminal",
-                  icon: "terminal" as const,
-                  label: isArabic ? "الطرفية" : "Terminal",
-                  run: toggleTerminalVisibilityStable,
-                },
-              ]),
-          threadDetailsTool,
-          {
-            id: "panels",
-            icon: "panels" as const,
-            label: isArabic ? "جميع اللوحات والأدوات" : "All panels and tools",
-            run: toggleRightPanelStable,
-          },
-        ];
-      })()
-    : activeProject && activeThreadRef
-      ? [threadDetailsTool]
-      : [];
+          const openActiveOrNewBrowser = () => {
+            if (!activeThreadRef) return;
+            usePreviewMiniPlayerStore.getState().close(activeThreadRef);
+            if (activeTabId) {
+              useRightPanelStore.getState().openBrowser(activeThreadRef, activeTabId);
+            } else {
+              createBrowserSurface();
+            }
+          };
+          return [
+            ...(browserAvailable && canOperatePreview
+              ? [
+                  {
+                    id: "browser",
+                    icon: "browser" as const,
+                    label: activeTabId ? nishText.activeBrowser : nishText.browser,
+                    subtitle: activeHost,
+                    active: activeTabId !== null,
+                    pulse: activeTabId !== null,
+                    run: openActiveOrNewBrowser,
+                  },
+                ]
+              : []),
+            ...(activeProject === null
+              ? []
+              : [
+                  {
+                    id: "files",
+                    icon: "files" as const,
+                    label: nishText.files,
+                    run: addFilesSurfaceStable,
+                  },
+                  ...(isGitRepo
+                    ? [
+                        {
+                          id: "changes",
+                          icon: "changes" as const,
+                          label: nishText.changes,
+                          run: addDiffSurfaceStable,
+                        },
+                      ]
+                    : []),
+                  {
+                    id: "terminal",
+                    icon: "terminal" as const,
+                    label: nishText.terminal,
+                    run: toggleTerminalVisibilityStable,
+                  },
+                ]),
+            threadDetailsTool,
+            {
+              id: "panels",
+              icon: "panels" as const,
+              label: nishText.allPanels,
+              run: toggleRightPanelStable,
+            },
+          ];
+        })()
+      : activeProject && activeThreadRef
+        ? [threadDetailsTool]
+        : [];
 
   const content = (
     <div
@@ -4326,15 +4322,17 @@ export default function ChatView(props: ChatViewProps) {
               </NishTopBar>
             ) : (
               <>
-            {isElectron && rightPanelControlsAtRoot ? (
-              <span
-                aria-hidden
-                className="pointer-events-none fixed top-[var(--workspace-controls-top)] right-[var(--workspace-controls-right)] h-[var(--workspace-topbar-height)] w-28 [-webkit-app-region:no-drag]"
-              />
-            ) : null}
-            {!rightPanelControlsAtRoot && !rightPanelControlsInPanel ? panelLayoutControls : null}
-            {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
-            {nishChatHeader}
+                {isElectron && rightPanelControlsAtRoot ? (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none fixed top-[var(--workspace-controls-top)] right-[var(--workspace-controls-right)] h-[var(--workspace-topbar-height)] w-28 [-webkit-app-region:no-drag]"
+                  />
+                ) : null}
+                {!rightPanelControlsAtRoot && !rightPanelControlsInPanel
+                  ? panelLayoutControls
+                  : null}
+                {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
+                {nishChatHeader}
               </>
             )}
           </header>
@@ -4363,7 +4361,11 @@ export default function ChatView(props: ChatViewProps) {
             onDragLeave={workspaceFileDropHandlers.onDragLeave}
             onDrop={workspaceFileDropHandlers.onDrop}
           >
-            <ThreadFind onClose={isCoarsePointer || isMobileViewport ? ignoreComposerFocus : focusComposerStable} />
+            <ThreadFind
+              onClose={
+                isCoarsePointer || isMobileViewport ? ignoreComposerFocus : focusComposerStable
+              }
+            />
             {isWorkspaceFileDragActive ? <WorkspaceFileDropOverlay /> : null}
             <ChatBannerLane
               environmentId={activeThread.environmentId}
@@ -4625,8 +4627,14 @@ export default function ChatView(props: ChatViewProps) {
                                 activeThread={activeThread}
                                 activeThreadRuns={serverProjection?.runs ?? EMPTY_RUNS}
                                 readPromptHistory={readPromptHistory}
-                                phoneWorkspace={phoneComposer && showComposerContextStrip ? composerWorkspace : null}
-                                forceExpandedOnMobile={phoneComposer || (forceExpandedMobileComposer && isDraftHeroState)}
+                                phoneWorkspace={
+                                  phoneComposer && showComposerContextStrip
+                                    ? composerWorkspace
+                                    : null
+                                }
+                                forceExpandedOnMobile={
+                                  phoneComposer || (forceExpandedMobileComposer && isDraftHeroState)
+                                }
                                 projectSelectionRequired={
                                   isLocalDraftThread && activeProject === null
                                 }
