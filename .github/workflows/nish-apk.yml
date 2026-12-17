@@ -1,36 +1,44 @@
 name: NISH app
 
 on:
-  push:
-    branches: [main]
-    # Only what goes into the app publishes a new one: notes and repository files don't.
-    # (Skills and the agents' instructions are .md files too, but they ship inside the APK.)
-    paths:
-      - "**"
-      - "!*.md"
-      - "!**/README.md"
-      - "!docs/**"
-      - "!LICENSE*"
-      - "!.github/**"
-      - "!.gitignore"
-      - "!engine/*.md"
-      - "!tools/**/*.md"
-      - "!engine/**/README.md"
-      - "!engine/docs/**"
-      - "!engine/.github/**"
   workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: "Exact reviewed combined Beta 53 commit (full SHA-1)"
+        required: true
+        type: string
 
-# Read only; the release job alone may write.
+# This isolated copy has no release job or write permission.
 permissions:
   contents: read
 
 concurrency:
-  group: nish-apk-${{ github.ref }}
-  cancel-in-progress: true
+  group: nish-beta53-build-only
+  cancel-in-progress: false
 
 jobs:
+  beta53-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the authorized Beta source and original numbering
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REPOSITORY" != "Meshal515/NISH" ||
+                "$GITHUB_EVENT_NAME" != "workflow_dispatch" ||
+                "$GITHUB_REF" != "refs/heads/renaissance/beta53-candidate" ||
+                "$GITHUB_RUN_NUMBER" != "53" ||
+                ! "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ||
+                "$GITHUB_SHA" != "$EXPECTED_SHA" ]]; then
+            echo "::error::Beta 53 requires the isolated candidate branch, run 53 and the exact reviewed SHA."
+            exit 1
+          fi
+          printf 'Build only: Beta 1.0.53 (app.nish.hub.beta), %s\n' "$GITHUB_SHA"
+
   # NISH's engine, from engine/ (T3 Code plus NISH's changes), built for the phone's Alpine Linux
   engine:
+    needs: beta53-guard
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     outputs:
@@ -136,9 +144,7 @@ jobs:
         with:
           name: engine
           path: ${{ runner.temp }}/engine
-      # on the redesign branch the APK is "NISH Beta": it installs beside NISH and leaves its data alone
       - name: Make this build NISH Beta
-        if: github.ref == 'refs/heads/redesign'
         run: python3 tools/nish/make-beta.py
       - name: Pack the engine and skills
         run: tools/nish/pack.sh "$RUNNER_TEMP/engine/nish-engine.tar.gz" "${{ needs.engine.outputs.version }}"
@@ -148,8 +154,7 @@ jobs:
         id: version
         run: |
           code=$(( 1000000 + ($(date -u +%s) - 1767225600) / 10 ))
-          prefix=NISH package=app.nish.hub
-          if [ "$GITHUB_REF" = refs/heads/redesign ]; then prefix=NISH-Beta package=app.nish.hub.beta; fi
+          prefix=NISH-Beta package=app.nish.hub.beta
           echo "NISH_VERSION_CODE=$code" >> "$GITHUB_ENV"
           { echo "code=$code"; echo "prefix=$prefix"; echo "package=$package"; } >> "$GITHUB_OUTPUT"
           echo "versionCode $code, $prefix-1.0.${{ github.run_number }} ($package)"
@@ -159,11 +164,11 @@ jobs:
           KEY: ${{ secrets.NISH_KEYSTORE_BASE64 }}
           PASS: ${{ secrets.NISH_KEYSTORE_PASSWORD }}
         run: |
+          set +x
+          umask 077
           if [ -z "$KEY" ] || [ -z "$PASS" ]; then
-            # a test build only: its name says it can't update NISH, and it is never published
-            echo "::warning::No signing secrets: built with a throwaway key, so nothing is published."
-            echo "NISH_ALLOW_TEST_KEY=1" >> "$GITHUB_ENV"
-            exit 0
+            echo "::error::Beta upgrade verification requires the existing signing configuration."
+            exit 1
           fi
           # (a paste on a phone can bring spaces and line ends along)
           pass=$(printf '%s' "$PASS" | tr -d ' \r\n')
@@ -191,9 +196,16 @@ jobs:
       # will it install, and over NISH? (signature, NISH's key, package, arm64, versionCode; see check-apk.sh)
       - name: Check the APK
         run: |
-          test_key=--test-key
-          [ "${{ steps.key.outputs.permanent }}" = true ] && test_key=
-          tools/nish/check-apk.sh out/*.apk --package "${{ steps.version.outputs.package }}" $test_key
+          set -euo pipefail
+          shopt -s nullglob
+          files=(out/*.apk)
+          [[ "${{ steps.key.outputs.permanent }}" == "true" ]]
+          [[ "${#files[@]}" == 1 && "${files[0]}" == "out/NISH-Beta-1.0.53.apk" ]]
+          tools/nish/check-apk.sh "${files[0]}" --package app.nish.hub.beta
+          bt=$(ls -d "${ANDROID_HOME:?ANDROID_HOME}"/build-tools/*/ | sort -V | tail -1)
+          "$bt/aapt2" dump badging "${files[0]}" > "$RUNNER_TEMP/nish-beta53-badging.txt"
+          grep -Eq "^package: name='app[.]nish[.]hub[.]beta' versionCode='[0-9]+' versionName='1[.]0[.]53'( |$)" "$RUNNER_TEMP/nish-beta53-badging.txt"
+          (cd out && sha256sum -c NISH-Beta-1.0.53.apk.sha256)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: apk
@@ -263,11 +275,12 @@ jobs:
           tag=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq "[.[] | select(.draft == false)
             | select(any(.assets[]; .name | test(\"^${prefix}-1[.]0[.][0-9]+[.]apk$\")))]
             | sort_by(.created_at) | last | .tag_name // empty")
-          if [ -n "$tag" ]; then
-            gh release download "$tag" -p "${prefix}-1.0.*.apk" -D "prev/release"
-          else
-            echo "No earlier $prefix release."
+          if [ "$tag" != beta-52 ]; then
+            echo "::error::Beta 52 must be the last prior published Beta."
+            exit 1
           fi
+          gh release download beta-52 -p "NISH-Beta-1.0.52.apk" -D "prev/release"
+          test -s prev/release/NISH-Beta-1.0.52.apk
           run=$(gh api "repos/$GH_REPO/actions/workflows/nish-apk.yml/runs?branch=$GITHUB_REF_NAME&status=success&per_page=30" \
             --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)] | sort_by(.created_at) | last | .id // empty")
           if [ -n "$run" ] && gh run download "$run" -n apk -D "prev/build-$run" 2>/dev/null; then
@@ -284,7 +297,7 @@ jobs:
           done
           ls -l pick
           if [ -n "$(ls pick)" ]; then echo "found=true" >> "$GITHUB_OUTPUT"
-          else echo "::warning::Nothing earlier to update over: the update test did not run."; fi
+          else echo "::error::No verified previous Beta candidate; cannot skip upgrade testing."; exit 1; fi
       - name: Same key, same package, higher versionCode than each
         if: steps.prev.outputs.found == 'true'
         run: |
@@ -311,38 +324,3 @@ jobs:
           name: upgrade-test
           path: upgrade/
 
-  release:
-    needs: [engine, apk, linux, emulator, upgrade]
-    # only an APK signed with the lasting key: the next one can then install over it
-    # main publishes NISH; redesign publishes NISH Beta as a prerelease (a direct download with its checksum, not a
-    # zipped CI artifact, which did not always arrive whole on the phone; and never GitHub's "latest")
-    if: needs.apk.outputs.permanent == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/redesign')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          sparse-checkout: tools/nish
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: apk
-          path: out
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          # the file that is published is the file that was checked: its checksum still matches
-          (cd out && sha256sum -c ./*.sha256)
-          case "$(ls out/*.apk)" in *TEST-KEY*) echo "::error::a test-key APK is never published"; exit 1 ;; esac
-          if [ "$GITHUB_REF" = refs/heads/redesign ]; then
-            gh release create "beta-${{ github.run_number }}" out/*.apk out/*.sha256 -R "$GITHUB_REPOSITORY" \
-              --target "$GITHUB_SHA" --prerelease --title "NISH Beta 1.0.${{ github.run_number }}" \
-              --notes-file tools/nish/whats-new-beta.md
-          else
-            gh release create "app-${{ github.run_number }}" out/*.apk out/*.sha256 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --title "NISH 1.0.${{ github.run_number }}" \
-              --notes-file tools/nish/whats-new.md
-          fi
