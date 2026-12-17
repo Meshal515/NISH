@@ -1,0 +1,40 @@
+name: Attach verified Beta 54 files to draft
+on:
+  push:
+    branches: [renaissance/attach-beta54]
+permissions:
+  contents: read
+jobs:
+  attach:
+    if: github.repository == 'Meshal515/NISH' && github.ref == 'refs/heads/renaissance/attach-beta54'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Meshal515/NISH
+      SHA: 9a6e0df8c0dee8d7f728f98b138b94f13abe0445
+      RUN: "50034706763"
+      DRAFT: "486220919"
+      FILE: NISH-Beta-1.0.54.apk
+      HASH: 466d79c17832011a2933eb21708125571308109b7640b238d81179de8df43d48
+    steps:
+      - name: Confirm exact build, tests, APK digest and draft before uploading
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$RUN" | jq -e --arg sha "$SHA" '.head_sha==$sha and .head_branch=="renaissance/beta54-candidate" and .path==".github/workflows/nish-apk.yml" and .conclusion=="success"'
+          gh api "repos/$GH_REPO/actions/runs/$RUN/jobs" | jq -e '([.jobs[]|select(.conclusion=="success")|.name] | sort)==(["apk","linux","engine","upgrade","emulator","beta54-guard","android-save"]|sort) and (.jobs|length)==7'
+          gh run download "$RUN" -R "$GH_REPO" -n apk -D out
+          cd out
+          test -f "$FILE" && test ! -L "$FILE" && test -f "$FILE.sha256" && test ! -L "$FILE.sha256"
+          printf '%s  %s\n' "$HASH" "$FILE" | cmp - "$FILE.sha256"
+          sha256sum -c "$FILE.sha256"
+          unzip -tq "$FILE"
+          gh api "repos/$GH_REPO/releases/$DRAFT" | jq -e --arg sha "$SHA" '.draft and .prerelease and .target_commitish==$sha and .tag_name=="beta-54" and (.assets|length)==0'
+          for asset in "$FILE" "$FILE.sha256"; do
+            digest="sha256:$(sha256sum "$asset" | cut -d ' ' -f1)"
+            curl --fail-with-body -sS -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" --data-binary "@$asset" "https://uploads.github.com/repos/$GH_REPO/releases/$DRAFT/assets?name=$asset" | jq -e --arg digest "$digest" '.state=="uploaded" and .digest==$digest'
+          done
