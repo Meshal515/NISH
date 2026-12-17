@@ -24,6 +24,7 @@ import {
 import { observeResize } from "../../lib/observeResize";
 import { requestWorkspaceFocus } from "../../lib/workspaceFocus";
 import { useOwnerWindow } from "../../lib/ownerWindow";
+import "./nish-thread-details.css";
 
 export function ThreadDetailsCard({
   threadRef,
@@ -136,6 +137,7 @@ export function ThreadDetailsCard({
       style={placement ? { maxHeight: height } : undefined}
       onContextMenu={onContextMenu}
       data-thread-details-card
+      data-nish-details-rows=""
     >
       <ScrollArea scrollFade className="min-h-0">
         <div ref={setContentElement}>{children(density)}</div>
@@ -159,10 +161,11 @@ export function ThreadDetailsCard({
           data-nish="sheet"
           data-nish-thread-details-sheet=""
           data-thread-details-card
+          data-nish-details-rows=""
           className="flex max-h-[86dvh] flex-col overflow-hidden rounded-t-[28px] border-t border-border/60 bg-background px-4 pt-2.5 pb-[max(env(safe-area-inset-bottom),1rem)] text-foreground"
         >
           <div className="mx-auto mb-2.5 h-1 w-9 shrink-0 rounded-full bg-foreground/20" aria-hidden />
-          <div className="mb-3 flex shrink-0 items-center justify-between gap-2 px-0.5">
+          <div data-nish-details-header="" className="mb-3 flex shrink-0 items-center justify-between gap-2 px-0.5">
             <div className="min-w-0">
               <SheetTitle className="text-[16px] font-semibold tracking-tight text-foreground">
                 {isArabic ? "تفاصيل المحادثة" : "Thread details"}

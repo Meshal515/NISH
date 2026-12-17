@@ -418,6 +418,16 @@ button[data-nish~="you-avatar"]::after {
   }
 }
 
+/* Android's phone shell also runs at wide window sizes. Reserve room only for the
+   project detail's existing New Chat footer while the bottom bar is visible. */
+@media (width >= 48rem) {
+  html[data-nish-phone-app]:not([data-nish-keyboard])
+    body:has([data-nish-bottom-nav]:not([hidden]))
+    [data-slot="sidebar-inset"][data-nish-page]:has([data-nish-project-new-chat]) {
+    padding-bottom: calc(3.25rem + max(env(safe-area-inset-bottom), 0.75rem));
+  }
+}
+
 /* ...which the keyboard takes, in the same frame: waiting for React would show a step */
 @media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   html[data-nish-keyboard] [data-nish-bottom-nav] {

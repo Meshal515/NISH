@@ -2,8 +2,8 @@ import { useAtomValue } from "@effect/atom-react";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts";
 import { fileDisplayName, foldSearchText } from "@t3tools/shared/path";
 import { CheckIcon, ChevronDownIcon, FolderIcon, LayersIcon } from "lucide-react";
-import { Fragment, useState, type ReactNode } from "react";
-import { T, useGT, useMessages, Var } from "gt-react";
+import { Fragment, useId, useState, type ReactNode } from "react";
+import { T, useGT, useLocale, useMessages, Var } from "gt-react";
 
 import {
   handleHighlightedPinKeyDown,
@@ -80,6 +80,7 @@ interface SettingsScopeMenuProps {
   readonly groups: readonly SidebarProjectSnapshot[];
   readonly environments: readonly EnvironmentPresentation[];
   readonly singleEnvironment: boolean;
+  readonly presentation?: "provider-field";
   readonly onChange: (next: SettingsScopeSearch) => void;
 }
 
@@ -93,6 +94,7 @@ export function SettingsScopeSentence() {
     singleEnvironment: scope.singleEnvironment,
     groups: scope.groups,
     environments,
+    ...(pathname === "/settings/providers" ? { presentation: "provider-field" as const } : {}),
     onChange: scope.selectScope,
   };
   const group = scope.groups.find((candidate) => candidate.projectKey === scope.search.project);
@@ -100,6 +102,16 @@ export function SettingsScopeSentence() {
   const project = <ProjectScopeMenu {...props} />;
   const environment = <EnvironmentScopeMenu {...props} />;
   const checkout = <CheckoutScopeMenu {...props} />;
+  if (props.presentation === "provider-field") {
+    return (
+      <ProviderScopeFields
+        project={project}
+        environment={environment}
+        checkout={hasCheckouts ? checkout : null}
+        hiddenOnPhone={!scope.search.project && !scope.search.machine}
+      />
+    );
+  }
   const onEnvironment = scope.search.machine || scope.scope.kind === "checkout";
   return (
     // A phone has one machine and mostly no override: the sentence only shows once something is narrowed.
@@ -164,6 +176,61 @@ export function SettingsScopeSentence() {
         </T>
       )}
     </p>
+  );
+}
+
+/** Keeps these existing axis controls in a single readable hierarchy, only on Providers. */
+function ProviderScopeFields({
+  project,
+  environment,
+  checkout,
+  hiddenOnPhone,
+}: {
+  readonly project: ReactNode;
+  readonly environment: ReactNode;
+  readonly checkout: ReactNode;
+  readonly hiddenOnPhone: boolean;
+}) {
+  const heading = useId();
+  const gt = useGT();
+  const arabic = useLocale().startsWith("ar");
+  const fields = [
+    { key: "project", label: gt`Project`, trigger: project },
+    { key: "environment", label: arabic ? "بيئة التشغيل" : gt`Runtime environment`, trigger: environment },
+    ...(checkout
+      ? [{ key: "checkout", label: arabic ? "نسخة العمل" : gt`Checkout scope`, trigger: checkout }]
+      : []),
+  ];
+  return (
+    <section
+      aria-labelledby={heading}
+      data-settings-scope-sentence
+      className={cn("min-w-0 px-3 sm:px-4", hiddenOnPhone && "max-md:hidden")}
+    >
+      <h2 id={heading} className="pb-2 text-sm font-semibold text-foreground">
+        {arabic ? "نطاق الإعدادات" : gt`Settings scope`}
+      </h2>
+      <div
+        className={cn(
+          "grid min-w-0 border-y border-border/60",
+          fields.length === 2 && "@min-[37rem]/providers:grid-cols-2",
+        )}
+      >
+        {fields.map(({ key, label, trigger }) => (
+          <div
+            key={key}
+            className={cn(
+              "grid min-w-0 grid-cols-[minmax(5.5rem,auto)_minmax(0,1fr)] items-center gap-2 border-b border-border/60 last:border-b-0",
+              fields.length === 2 &&
+                "@min-[37rem]/providers:border-b-0 @min-[37rem]/providers:first:border-e @min-[37rem]/providers:ps-2 @min-[37rem]/providers:first:ps-0",
+            )}
+          >
+            <span className="text-xs leading-snug text-muted-foreground">{label}</span>
+            {trigger}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -233,6 +300,7 @@ function ScopeOptionLabel({
 
 function ScopeMenu({
   ariaLabel,
+  presentation,
   icon,
   label,
   value,
@@ -243,6 +311,7 @@ function ScopeMenu({
   onChange,
 }: {
   ariaLabel: string;
+  presentation?: "provider-field";
   icon: ReactNode;
   label: string;
   value: string;
@@ -268,15 +337,30 @@ function ScopeMenu({
   const trigger = (
     <Trigger
       aria-label={`${ariaLabel}: ${label}`}
-      render={<Button variant="outline" size="sm" />}
-      // A percentage max-width is ignored when sizing the wrapping group, so the group would
-      // reserve the full label width. A fixed cap plus shrink keeps narrow rows inside the page.
-      className="min-w-0 max-w-72 shrink"
+      render={
+        presentation === "provider-field" ? (
+          <Button
+            variant="ghost"
+            size="multiline"
+            className="min-h-11 w-full min-w-0 justify-start py-2 text-start text-sm leading-snug"
+          />
+        ) : (
+          <Button variant="outline" size="sm" />
+        )
+      }
+      // The inherited inline sentence keeps its cap. A full-width Providers field uses a grid cell.
+      className={presentation === "provider-field" ? "min-w-0" : "min-w-0 max-w-72 shrink"}
     >
       {icon}
-      <span className="min-w-0 truncate" dir={textDirection(label)}>
-        {label}
-      </span>
+      {presentation === "provider-field" ? (
+        <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">
+          <bdi>{label}</bdi>
+        </span>
+      ) : (
+        <span className="min-w-0 truncate" dir={textDirection(label)}>
+          {label}
+        </span>
+      )}
       <ChevronDownIcon
         aria-hidden
         strokeWidth={1.75}
@@ -498,6 +582,7 @@ function EnvironmentScopeMenu({
   environments,
   onChange,
   singleEnvironment,
+  presentation,
 }: SettingsScopeMenuProps) {
   const messages = useMessages();
   const gt = useGT();
@@ -520,6 +605,7 @@ function EnvironmentScopeMenu({
   return (
     <ScopeMenu
       ariaLabel={gt`Environment scope`}
+      {...(presentation ? { presentation } : {})}
       icon={
         selected ? (
           <EnvironmentMachineIcon
@@ -581,7 +667,7 @@ function EnvironmentScopeMenu({
   );
 }
 
-function CheckoutScopeMenu({ value, groups, onChange }: SettingsScopeMenuProps) {
+function CheckoutScopeMenu({ value, groups, onChange, presentation }: SettingsScopeMenuProps) {
   const gt = useGT();
   const group = groups.find((candidate) => candidate.projectKey === value.project);
   const checkouts = group ? settingsScopeCheckoutChoices(group, value) : [];
@@ -590,6 +676,7 @@ function CheckoutScopeMenu({ value, groups, onChange }: SettingsScopeMenuProps) 
   return (
     <ScopeMenu
       ariaLabel={gt`Checkout scope`}
+      {...(presentation ? { presentation } : {})}
       icon={<FolderIcon aria-hidden className="size-3.5 shrink-0" />}
       label={
         selected
@@ -621,13 +708,14 @@ function CheckoutScopeMenu({ value, groups, onChange }: SettingsScopeMenuProps) 
   );
 }
 
-function ProjectScopeMenu({ value, groups, environments, onChange }: SettingsScopeMenuProps) {
+function ProjectScopeMenu({ value, groups, environments, onChange, presentation }: SettingsScopeMenuProps) {
   const gt = useGT();
   const selected = groups.find((group) => group.projectKey === value.project);
   const filteredGroups = projectScopeMenuGroups(groups, value);
   return (
     <ScopeMenu
       ariaLabel={gt`Project scope`}
+      {...(presentation ? { presentation } : {})}
       icon={selected ? <ProjectFavicon project={selected} className="size-3.5 shrink-0" /> : null}
       label={selected?.displayName ?? (value.project ? gt`Unavailable project` : gt`All projects`)}
       value={projectAxisValue(value)}

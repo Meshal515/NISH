@@ -229,6 +229,7 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
       footer={
         <button
           type="button"
+          data-nish-project-new-chat=""
           onClick={() => newChat(project)}
           className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-foreground text-[15px] font-medium text-background transition-[scale] active:scale-[0.98]"
         >

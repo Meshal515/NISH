@@ -1,0 +1,34 @@
+/* Scoped to the existing Chat Details surface. The route, controls and their states are untouched. */
+[data-nish-details-rows][data-thread-details-card] {
+  --nish-details-divider: color-mix(in srgb, var(--foreground) 13%, transparent);
+}
+
+/* The mobile branding paints every block as a card. Keep semantic group boundaries, not stacked tiles. */
+[data-nish-details-rows][data-thread-details-card] [data-thread-details-block] {
+  margin-block: 0;
+  border-radius: 0;
+  background-color: transparent;
+  padding: 0;
+}
+
+[data-nish-details-rows][data-thread-details-card] [data-thread-details-unit],
+[data-nish-details-rows][data-thread-details-card] :is([data-thread-relationships-panel], [data-thread-side-chats-panel]) {
+  border-color: var(--nish-details-divider);
+}
+
+[data-nish-details-rows][data-nish-thread-details-sheet] [data-thread-details-unit] > section,
+[data-nish-details-rows][data-nish-thread-details-sheet] :is([data-thread-relationships-panel], [data-thread-side-chats-panel]) {
+  padding-inline: 0.25rem;
+}
+
+/* Strengthen ordinary row labels, not secondary metadata, disabled affordances, or destructive tones. */
+[data-nish-details-rows] [data-thread-details-block]
+  [class~="text-foreground/80"]:not(:is(:disabled, [aria-disabled="true"], [class~="text-destructive"])) {
+  color: var(--foreground);
+}
+
+/* Bring back the existing header actions' focus indication without altering row and menu focus. */
+[data-nish-details-rows][data-nish-thread-details-sheet] [data-nish-details-header] button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
