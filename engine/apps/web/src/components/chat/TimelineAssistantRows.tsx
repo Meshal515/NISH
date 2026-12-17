@@ -57,7 +57,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
   );
   const text = liveText ?? row.message.text;
   const readAloudId = `${ctx.routeThreadKey}:${row.message.id}`;
-  const pdfReceipts = readOwnedPdfReceipts(row, ctx);
+  const fileReceipts = readOwnedFileReceipts(row, ctx);
   const showEmptyResponse =
     !row.message.streaming && !row.suppressEmptyResponse && text.trim().length === 0;
   const messageText = showEmptyResponse ? gt`(empty response)` : text;
@@ -107,16 +107,16 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
             request={ctx.citationRequest}
             listRef={ctx.listRef}
           >
-            {showEmptyResponse && pdfReceipts ? (
-              <PdfReceiptEmptyFallback environmentId={pdfReceipts.environmentId}>
+            {showEmptyResponse && fileReceipts ? (
+              <FileReceiptEmptyFallback environmentId={fileReceipts.environmentId}>
                 {messageBody}
-              </PdfReceiptEmptyFallback>
+              </FileReceiptEmptyFallback>
             ) : (
               messageBody
             )}
           </AssistantCitationSource>
         </div>
-        {pdfReceipts ? <OwnedPdfReceipts {...pdfReceipts} /> : null}
+        {fileReceipts ? <OwnedFileReceipts {...fileReceipts} /> : null}
         {!row.showAssistantMeta &&
         !row.assistantMetaBelow &&
         row.projectedItem?.item.status === "interrupted" ? (
@@ -138,18 +138,21 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
   );
 }
 
-type PdfReceipts = {
+type FileReceipt = { readonly file: ChatFileAttachment; readonly kind: "pdf" | "md" };
+
+type FileReceipts = {
   readonly environmentId: EnvironmentId;
-  readonly files: ReadonlyArray<ChatFileAttachment>;
+  readonly files: ReadonlyArray<FileReceipt>;
   readonly onPreview: (file: ChatFileAttachment) => void;
   readonly onDownload: (file: ChatFileAttachment) => void;
 };
 
 // AssetAccess assigns inline MIME from the canonical stored ID suffix, not the
-// reported MIME or display name. Match only its finalized same-thread PDF ID
-// subset. This is a UI eligibility check, not an authorization or byte check.
-const STORED_PDF_ID =
-  /^([a-z0-9_]+(?:-[a-z0-9_]+)*)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-pdf$/i;
+// reported MIME or display name. Match only supported finalized same-thread IDs.
+// Markdown remains a download-only HTTP asset; its existing viewer fetches and parses
+// bounded text. This is a UI eligibility check, not an authorization or byte check.
+const STORED_FILE_RECEIPT_ID =
+  /^([a-z0-9_]+(?:-[a-z0-9_]+)*)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-(pdf|md)$/i;
 
 function storedThreadSegment(threadId: string) {
   // Mirrors the storage name transform in server attachmentStore, without a
@@ -166,10 +169,10 @@ function storedThreadSegment(threadId: string) {
 }
 
 /** The owning thread is the authority, not a filename in Markdown or a preview override. */
-function readOwnedPdfReceipts(
+function readOwnedFileReceipts(
   row: Extract<TimelineRow, { kind: "message" }>,
   ctx: TimelineRowSharedState,
-): PdfReceipts | null {
+): FileReceipts | null {
   const thread = ctx.threadRef;
   const projected = row.projectedItem;
   if (
@@ -190,19 +193,25 @@ function readOwnedPdfReceipts(
   }
   const segment = storedThreadSegment(thread.threadId);
   if (!segment) return null;
-  const files = new Map<string, ChatFileAttachment>();
+  const files = new Map<string, FileReceipt>();
   for (const file of projected.item.attachments) {
     if (
-      isFileAttachment(file) &&
-      file.id === file.id.trim() &&
-      STORED_PDF_ID.exec(file.id)?.[1]?.toLowerCase() === segment &&
-      file.mimeType.split(";", 1)[0]?.trim().toLowerCase() === "application/pdf" &&
-      Number.isSafeInteger(file.sizeBytes) &&
-      file.sizeBytes > 0 &&
-      filePreviewKind(file) === "pdf" &&
-      !files.has(file.id)
+      !isFileAttachment(file) ||
+      file.id !== file.id.trim() ||
+      !Number.isSafeInteger(file.sizeBytes) ||
+      file.sizeBytes <= 0 ||
+      files.has(file.id)
+    ) continue;
+    const stored = STORED_FILE_RECEIPT_ID.exec(file.id);
+    if (stored?.[1]?.toLowerCase() !== segment) continue;
+    const mimeType = file.mimeType.split(";", 1)[0]?.trim().toLowerCase();
+    const kind = stored[2]?.toLowerCase();
+    if (kind === "pdf" && mimeType === "application/pdf" && filePreviewKind(file) === "pdf") {
+      files.set(file.id, { file, kind });
+    } else if (
+      kind === "md" && mimeType === "text/markdown" && filePreviewKind(file) === "markdown"
     ) {
-      files.set(file.id, file);
+      files.set(file.id, { file, kind });
     }
   }
   if (files.size === 0) return null;
@@ -214,7 +223,7 @@ function readOwnedPdfReceipts(
   };
 }
 
-function PdfReceiptEmptyFallback({
+function FileReceiptEmptyFallback({
   environmentId,
   children,
 }: {
@@ -226,7 +235,7 @@ function PdfReceiptEmptyFallback({
   return useEnvironmentScope(environmentId, AuthOrchestrationReadScope) ? null : children;
 }
 
-function OwnedPdfReceipts({ environmentId, files, onPreview, onDownload }: PdfReceipts) {
+function OwnedFileReceipts({ environmentId, files, onPreview, onDownload }: FileReceipts) {
   const canReadAttachments = useEnvironmentScope(environmentId, AuthOrchestrationReadScope);
   const gt = useGT();
   const messages = useMessages();
@@ -234,10 +243,11 @@ function OwnedPdfReceipts({ environmentId, files, onPreview, onDownload }: PdfRe
   if (!canReadAttachments) return null;
   return (
     <ul aria-label={gt`Files`} className="my-2 grid max-w-sm list-none gap-1.5 p-0">
-      {files.map((file) => (
+      {files.map(({ file, kind }) => (
         <li
           key={file.id}
-          data-nish-assistant-pdf=""
+          data-nish-assistant-pdf={kind === "pdf" ? "" : undefined}
+          data-nish-assistant-markdown={kind === "md" ? "" : undefined}
           className="flex min-w-0 items-center gap-1 rounded-xl border border-border/60 bg-[var(--nish-surface)] px-1.5 py-0.5"
         >
           <button
@@ -246,11 +256,17 @@ function OwnedPdfReceipts({ environmentId, files, onPreview, onDownload }: PdfRe
             onClick={() => onPreview(file)}
             className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-start focus-visible:outline-2 focus-visible:outline-ring"
           >
-            <FileTextIcon aria-hidden="true" className="size-[18px] shrink-0 text-rose-700 dark:text-rose-300" />
+            <FileTextIcon
+              aria-hidden="true"
+              className={cn(
+                "size-[18px] shrink-0",
+                kind === "pdf" ? "text-rose-700 dark:text-rose-300" : "text-blue-700 dark:text-blue-300",
+              )}
+            />
             <span className="min-w-0">
               <bdi className="block truncate text-sm font-medium text-foreground">{file.name}</bdi>
               <span className="block text-xs text-muted-foreground tabular-nums">
-                <bdi dir="ltr">PDF</bdi> ·{" "}
+                <bdi dir="ltr">{kind === "pdf" ? "PDF" : "MD"}</bdi> ·{" "}
                 <bdi dir="auto">{formatAttachmentSize(file.sizeBytes, messages, locale)}</bdi>
               </span>
             </span>
