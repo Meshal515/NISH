@@ -23,6 +23,7 @@ import java.util.Map;
 public final class NishActivity extends Activity {
     private final NishSave save = new NishSave(this);
     private WebView web;
+    private FixtureProbe probe;
     private volatile Uri selected;
     private volatile boolean cancelled;
     private volatile int reads, denials;
@@ -35,6 +36,7 @@ public final class NishActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
+        probe = new FixtureProbe(this, web);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setAllowContentAccess(false);
         web.getSettings().setAllowFileAccess(false);
@@ -43,12 +45,16 @@ public final class NishActivity extends Activity {
                 return !r.getUrl().toString().equals(Nish.URL);
             }
             @Override public void onPageStarted(WebView v, String url, Bitmap favicon) {
-                if (web == v) save.detach();
+                if (web == v) { save.detach(); probe.started(); }
             }
             @Override public void onPageFinished(WebView v, String url) {
-                if (web == v) save.attach(v, url);
+                if (web == v) { save.attach(v, url); probe.finished(url); }
+            }
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
+                probe.failedResource(error.getErrorCode());
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                probe.requested(r.getUrl().getPath());
                 return reply(r.getUrl());
             }
         });
@@ -58,12 +64,14 @@ public final class NishActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         if (save.result(request, result, data)) {
+            probe.pickerResult();
             cancelled = result == RESULT_CANCELED;
             selected = result == RESULT_OK && data != null ? data.getData() : null;
         }
     }
 
     @Override protected void onDestroy() {
+        if (probe != null) probe.stop();
         save.destroy();
         if (web != null) web.destroy();
         web = null;

@@ -62,6 +62,8 @@ if variant=='beta' and port!=3873:
 assert port=={'beta':3873,'stable':3773}[variant]
 (java/'Nish.java').write_text('package app.buddy.assistant;\nfinal class Nish {static final int PORT='+str(port)+'; static final String URL="http://127.0.0.1:"+PORT+"/";}\n')
 shutil.copyfile(here/'NishActivity.java',java/'NishActivity.java')
+shutil.copyfile(here/'FixtureProbe.java',java/'FixtureProbe.java')
+shutil.copyfile(here/'probe.js',assets/'probe.js')
 shutil.copyfile(appjava/'NishSave.java',java/'NishSave.java')
 for lang in ['values','values-ar']:
     src=root/'app/src/main/res'/lang/'nish_save.xml'
