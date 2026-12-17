@@ -160,7 +160,10 @@ public final class NishEngineService extends Service {
         network = new ConnectivityManager.NetworkCallback() {
             @Override
             public void onLinkPropertiesChanged(Network n, LinkProperties p) {
-                new Thread(() -> Mirrors.apply(getApplicationContext()), "nish-dns").start();
+                new Thread(() -> {
+                    Mirrors.apply(getApplicationContext());
+                    NishShare.write(getApplicationContext());
+                }, "nish-dns").start();
             }
         };
         try {

@@ -472,4 +472,20 @@ final class NishPolicy {
         java.util.regex.Matcher m = DANGER.matcher(cmd);
         return m.find() ? m.group().trim() : null;
     }
+
+    /**
+     * What kind of way in an address of the phone is for the user's own computers: "lan" (Wi-Fi, the phone's hotspot,
+     * a cable), "tailnet" (Tailscale), "vpn", or null when the engine must not be reached through it. Mobile data is
+     * never one: on a carrier's network strangers share the same private range.
+     */
+    static String shareKind(String name, byte[] a) {
+        if (name == null || a == null || a.length != 4) return null;
+        int b0 = a[0] & 255, b1 = a[1] & 255;
+        boolean home = b0 == 10 || (b0 == 172 && b1 >= 16 && b1 < 32) || (b0 == 192 && b1 == 168);
+        boolean shared = b0 == 100 && b1 >= 64 && b1 < 128; // Tailscale's range, and carriers'
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        if (n.matches("(tun|tailscale|wg|ppp|ipsec).*")) return shared ? "tailnet" : home ? "vpn" : null;
+        if (n.matches("(wlan|swlan|softap|ap|wifi|eth|rndis|usb|ncm|bt-pan).*")) return home ? "lan" : null;
+        return null;
+    }
 }

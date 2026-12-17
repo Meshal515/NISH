@@ -131,6 +131,7 @@ final class Nish {
         copyAsset(c, "nish/agent.md", new File(dir(c), "agent.md"));
         Linux.write(new File(dir(c), "phone.token"), Prefs.token(c));
         Linux.write(new File(dir(c), "ready.key"), readySecret(c));
+        NishShare.write(c);
     }
 
     /** The secret only this app and the engine it starts know, kept in the app's private storage. */

@@ -26,4 +26,12 @@ echo $$ > /root/.nish/engine.pid
 # engine, which the app restarts a few times with pauses, instead of growing until Android runs out of memory.
 # Only the engine gets it: the agents it starts are not limited by it.
 HEAP=$(awk '/MemTotal/ { m = int($2 / 1024 / 8); if (m < 512) m = 512; if (m > 2048) m = 2048; print m }' /proc/meminfo 2>/dev/null)
-exec node ${HEAP:+--max-old-space-size=$HEAP} /root/nish-engine/dist/bin.mjs serve --host 127.0.0.1 --port 3773 --base-dir /root/.nish/data
+# This phone only, unless the user opened NISH to their own computers: the app then keeps the addresses that may be
+# reached in this file (NishShare). --lan also refuses anything from outside a private network.
+if [ -f /root/.nish/share ]; then
+  export NISH_SHARE_FILE=/root/.nish/share
+  set -- --lan
+else
+  set -- --host 127.0.0.1
+fi
+exec node ${HEAP:+--max-old-space-size=$HEAP} /root/nish-engine/dist/bin.mjs serve "$@" --port 3773 --base-dir /root/.nish/data

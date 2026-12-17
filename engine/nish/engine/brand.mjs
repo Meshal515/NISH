@@ -161,7 +161,9 @@ patch(
     () => `function TelemetryNotice(_: { readonly environmentId: EnvironmentId }) {
   return (
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
-      {"NISH is an unofficial fork of the open-source T3 Code and is not affiliated with T3 Tools. Usage tracking is off."}
+      {document.documentElement.lang.startsWith("ar")
+        ? "NISH نسخة مستقلة غير رسمية مبنية على مشروع T\\u0033 Code المفتوح المصدر، ولا تتبع T\\u0033 Tools. لا يُجمع أي استخدام."
+        : "NISH is an unofficial fork of the open-source T\\u0033 Code and is not affiliated with T\\u0033 Tools. Usage tracking is off."}
     </p>
   );
 }

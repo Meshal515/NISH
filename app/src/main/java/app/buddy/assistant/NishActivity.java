@@ -509,6 +509,21 @@ public final class NishActivity extends Activity {
                     runOnUiThread(() -> NishPhone.open(NishActivity.this, what));
                 }
 
+                /** Opening NISH on the user's computers (see NishShare). Changing it restarts the engine. */
+                @JavascriptInterface
+                public String shareState() {
+                    return NishShare.state(NishActivity.this);
+                }
+
+                @JavascriptInterface
+                public void shareSet(boolean on) {
+                    runOnUiThread(() -> {
+                        if (working || on == NishShare.on(NishActivity.this)) return;
+                        NishShare.set(NishActivity.this, on);
+                        engineRestart();
+                    });
+                }
+
                 /** Stops the engine and starts it again; this screen reloads with it. */
                 @JavascriptInterface
                 public void engineRestart() {

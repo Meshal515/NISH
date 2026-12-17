@@ -57,6 +57,7 @@ import { Route as ChatNishVaultRouteImport } from './routes/_chat.nish.vault'
 import { Route as ChatNishProjectsRouteImport } from './routes/_chat.nish.projects'
 import { Route as ChatNishProjectRouteImport } from './routes/_chat.nish.project'
 import { Route as ChatNishLibraryRouteImport } from './routes/_chat.nish.library'
+import { Route as ChatNishDevicesRouteImport } from './routes/_chat.nish.devices'
 import { Route as ChatNishCanvasRouteImport } from './routes/_chat.nish.canvas'
 import { Route as ChatNishAccountRouteImport } from './routes/_chat.nish.account'
 import { Route as ChatDraftDraftIdRouteImport } from './routes/_chat.draft.$draftId'
@@ -307,6 +308,11 @@ const ChatNishLibraryRoute = ChatNishLibraryRouteImport.update({
   path: '/nish/library',
   getParentRoute: () => ChatRoute,
 } as any)
+const ChatNishDevicesRoute = ChatNishDevicesRouteImport.update({
+  id: '/nish/devices',
+  path: '/nish/devices',
+  getParentRoute: () => ChatRoute,
+} as any)
 const ChatNishCanvasRoute = ChatNishCanvasRouteImport.update({
   id: '/nish/canvas',
   path: '/nish/canvas',
@@ -356,6 +362,7 @@ export interface FileRoutesByFullPath {
   '/draft/$draftId': typeof ChatDraftDraftIdRoute
   '/nish/account': typeof ChatNishAccountRoute
   '/nish/canvas': typeof ChatNishCanvasRoute
+  '/nish/devices': typeof ChatNishDevicesRoute
   '/nish/library': typeof ChatNishLibraryRoute
   '/nish/project': typeof ChatNishProjectRoute
   '/nish/projects': typeof ChatNishProjectsRoute
@@ -410,6 +417,7 @@ export interface FileRoutesByTo {
   '/draft/$draftId': typeof ChatDraftDraftIdRoute
   '/nish/account': typeof ChatNishAccountRoute
   '/nish/canvas': typeof ChatNishCanvasRoute
+  '/nish/devices': typeof ChatNishDevicesRoute
   '/nish/library': typeof ChatNishLibraryRoute
   '/nish/project': typeof ChatNishProjectRoute
   '/nish/projects': typeof ChatNishProjectsRoute
@@ -466,6 +474,7 @@ export interface FileRoutesById {
   '/_chat/draft/$draftId': typeof ChatDraftDraftIdRoute
   '/_chat/nish/account': typeof ChatNishAccountRoute
   '/_chat/nish/canvas': typeof ChatNishCanvasRoute
+  '/_chat/nish/devices': typeof ChatNishDevicesRoute
   '/_chat/nish/library': typeof ChatNishLibraryRoute
   '/_chat/nish/project': typeof ChatNishProjectRoute
   '/_chat/nish/projects': typeof ChatNishProjectsRoute
@@ -522,6 +531,7 @@ export interface FileRouteTypes {
     | '/draft/$draftId'
     | '/nish/account'
     | '/nish/canvas'
+    | '/nish/devices'
     | '/nish/library'
     | '/nish/project'
     | '/nish/projects'
@@ -576,6 +586,7 @@ export interface FileRouteTypes {
     | '/draft/$draftId'
     | '/nish/account'
     | '/nish/canvas'
+    | '/nish/devices'
     | '/nish/library'
     | '/nish/project'
     | '/nish/projects'
@@ -631,6 +642,7 @@ export interface FileRouteTypes {
     | '/_chat/draft/$draftId'
     | '/_chat/nish/account'
     | '/_chat/nish/canvas'
+    | '/_chat/nish/devices'
     | '/_chat/nish/library'
     | '/_chat/nish/project'
     | '/_chat/nish/projects'
@@ -1017,6 +1029,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChatNishLibraryRouteImport
       parentRoute: typeof ChatRoute
     }
+    '/_chat/nish/devices': {
+      id: '/_chat/nish/devices'
+      path: '/nish/devices'
+      fullPath: '/nish/devices'
+      preLoaderRoute: typeof ChatNishDevicesRouteImport
+      parentRoute: typeof ChatRoute
+    }
     '/_chat/nish/canvas': {
       id: '/_chat/nish/canvas'
       path: '/nish/canvas'
@@ -1133,6 +1152,7 @@ interface ChatRouteChildren {
   ChatDraftDraftIdRoute: typeof ChatDraftDraftIdRoute
   ChatNishAccountRoute: typeof ChatNishAccountRoute
   ChatNishCanvasRoute: typeof ChatNishCanvasRoute
+  ChatNishDevicesRoute: typeof ChatNishDevicesRoute
   ChatNishLibraryRoute: typeof ChatNishLibraryRoute
   ChatNishProjectRoute: typeof ChatNishProjectRoute
   ChatNishProjectsRoute: typeof ChatNishProjectsRoute
@@ -1152,6 +1172,7 @@ const ChatRouteChildren: ChatRouteChildren = {
   ChatDraftDraftIdRoute: ChatDraftDraftIdRoute,
   ChatNishAccountRoute: ChatNishAccountRoute,
   ChatNishCanvasRoute: ChatNishCanvasRoute,
+  ChatNishDevicesRoute: ChatNishDevicesRoute,
   ChatNishLibraryRoute: ChatNishLibraryRoute,
   ChatNishProjectRoute: ChatNishProjectRoute,
   ChatNishProjectsRoute: ChatNishProjectsRoute,

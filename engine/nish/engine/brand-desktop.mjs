@@ -43,6 +43,10 @@ patch("apps/server/src/os-jank.ts", [
 ]);
 patch("apps/server/src/cli/browser.ts", [['path.join(home, ".t3")', 'path.join(home, ".nish")']]);
 
+patch("apps/desktop/src/app/DesktopEnvironment.ts", [
+  ["displayName: `${APP_BASE_NAME} (${stageLabel})`", "displayName: APP_BASE_NAME"],
+]);
+
 // Usage tracking stays off, as on the phone.
 {
   const boot = inRoot("apps/desktop/src/boot.ts");
@@ -55,6 +59,8 @@ patch("apps/server/src/cli/browser.ts", [['path.join(home, ".t3")', 'path.join(h
 patch("scripts/build-desktop-artifact.ts", [
   ['const DESKTOP_APP_ID = "com.t3tools.t3code";', 'const DESKTOP_APP_ID = "app.nish.desktop";'],
   ['artifactName: "T3-Code-${version}-${arch}.${ext}"', 'artifactName: "NISH-${version}-${arch}.${ext}"'],
+  // The installer names its folder after this: "t3code" would install over T3 Code itself.
+  ['    name: "t3code",', '    name: "nish-desktop",'],
   ['"T3 Code (Nightly)"', '"NISH"'],
   ['(desktopPackageJson.productName ?? "T3 Code")', '"NISH"'],
 ]);

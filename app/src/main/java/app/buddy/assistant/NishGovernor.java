@@ -214,7 +214,8 @@ final class NishGovernor {
         level = now;
         if (now != was) changed(was, now, s);
         act(now, s, procs);
-        NishEngineService.keepCpu(app, busy());
+        boolean visited = NishShare.look(app); // one of the user's computers is connected
+        NishEngineService.keepCpu(app, busy() || visited);
         long el = SystemClock.elapsedRealtime();
         if (el - lastBeat > 60_000) {
             lastBeat = el;

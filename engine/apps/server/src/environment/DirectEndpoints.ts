@@ -25,6 +25,7 @@ import {
 } from "@t3tools/shared/hostClassification";
 
 import * as ServerConfig from "../config.ts";
+import { networkInterfaces } from "../nishShare.ts";
 import * as ServerEnvironment from "./ServerEnvironment.ts";
 import {
   isLoopbackHost,
@@ -195,7 +196,7 @@ export const make = Effect.gen(function* () {
   const resolveAvailable = Effect.fn("DirectEndpoints.resolveAvailable")(function* () {
     const isCloudVm = yield* onCloudVm;
     const captureSeq = ++boundCaptureSeq;
-    const interfaces = NodeOS.networkInterfaces();
+    const interfaces = networkInterfaces();
     const isolatedBridges =
       platform === "linux" && isWildcardHost(config.host)
         ? yield* readIsolatedLinuxBridges(Object.keys(interfaces)).pipe(

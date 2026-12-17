@@ -65,7 +65,7 @@ export function NishAccountPage() {
       />
 
       <NishHead>{isArabic ? "الاتصال والأمان" : "Connections and safety"}</NishHead>
-      <NishRow icon="globe" label={t.devices} onClick={go("/settings/connections")} />
+      <NishRow icon="link" label={isArabic ? "أجهزتي" : "My devices"} onClick={go("/nish/devices")} />
       <NishRow icon="shield" label={t.security} onClick={go("/settings/access")} />
       <NishRow icon="plugins" label={t.extensions} onClick={go("/settings/tools")} />
 

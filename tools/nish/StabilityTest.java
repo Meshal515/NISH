@@ -46,6 +46,7 @@ public class StabilityTest {
         orphans();
         childLimit();
         commands();
+        sharing();
         System.out.println(passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }
@@ -373,5 +374,21 @@ public class StabilityTest {
                 "ls /sdcard/Download", "getprop ro.build.version.sdk", "monkey_not_a_command --help"};
         for (String c : allowed) check(NishPolicy.dangerousCommand(c) == null, "allowed: " + c + " → "
                 + NishPolicy.dangerousCommand(c));
+    }
+
+    private static byte[] ip(int a, int b, int c, int d) {
+        return new byte[]{(byte) a, (byte) b, (byte) c, (byte) d};
+    }
+
+    private static void sharing() {
+        check("lan".equals(NishPolicy.shareKind("wlan0", ip(192, 168, 1, 20))), "home Wi-Fi is a way in");
+        check("lan".equals(NishPolicy.shareKind("swlan0", ip(192, 168, 43, 1))), "the phone's hotspot is a way in");
+        check("tailnet".equals(NishPolicy.shareKind("tun0", ip(100, 101, 2, 3))), "Tailscale is a way in");
+        check("vpn".equals(NishPolicy.shareKind("tun0", ip(10, 8, 0, 2))), "another VPN is named as one");
+        check(NishPolicy.shareKind("rmnet_data0", ip(10, 44, 3, 9)) == null, "mobile data is never a way in");
+        check(NishPolicy.shareKind("rmnet_data0", ip(100, 80, 3, 9)) == null, "nor its shared range");
+        check(NishPolicy.shareKind("wlan0", ip(100, 80, 3, 9)) == null, "nor that range on Wi-Fi");
+        check(NishPolicy.shareKind("wlan0", ip(8, 8, 8, 8)) == null, "a public address is not a way in");
+        check(NishPolicy.shareKind("dummy0", ip(192, 168, 1, 1)) == null, "an unknown interface is not a way in");
     }
 }

@@ -21,6 +21,7 @@ import * as NetAddress from "effect/net/NetAddress";
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
+import { networkInterfaces, reachedThroughSharedAddress, reportOtherDevices } from "./nishShare.ts";
 
 export interface HeadlessServeAccessInfo {
   readonly connectionString: string;
@@ -103,7 +104,11 @@ export const closeNonPrivateNetworkConnections = Effect.fnUntraced(function* (
   let nextLogAt: bigint | undefined;
   let closedSinceLastLog = 0;
   server.on("connection", (socket) => {
-    if (acceptsPrivateNetworkConnection(socket)) return;
+    if (
+      acceptsPrivateNetworkConnection(socket) &&
+      reachedThroughSharedAddress(socket.localAddress)
+    )
+      return;
     // Read before destroy: Node forgets localAddress once the handle closes.
     const addresses = { localAddress: socket.localAddress, remoteAddress: socket.remoteAddress };
     socket.destroy();
@@ -124,6 +129,7 @@ export const closeNonPrivateNetworkConnections = Effect.fnUntraced(function* (
       }),
     );
   });
+  reportOtherDevices(server);
 });
 
 export const loopbackUrlHostForAddress = (address: NetAddress.InetAddress): string =>
@@ -206,7 +212,7 @@ export const resolveHeadlessConnectionString = (
 ): string => {
   const connectionHost = resolveHeadlessConnectionHost(
     host,
-    options.interfaces ?? NodeOS.networkInterfaces(),
+    options.interfaces ?? networkInterfaces(),
     options.privateNetworkOnly === true,
     options.platform,
   );

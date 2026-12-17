@@ -43,6 +43,7 @@ import {
 import { msg, T, useGT, useLocale, useMessages, Var, plural, part } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
+import { LinkPhoneHint } from "../nish/LinkPhoneHint";
 import { TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "../../appearanceFonts";
 import { MOBILE_APP_URL } from "../../branding";
 import { isElectron } from "../../env";
@@ -370,6 +371,7 @@ export function WelcomePage({
                 </Button>
               </div>
             </div>
+            <LinkPhoneHint />
             <TelemetryNotice environmentId={environmentId} />
           </div>
         </div>

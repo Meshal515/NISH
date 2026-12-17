@@ -4,6 +4,7 @@ import { isArabic } from "../nish/text";
 import type { DraftId } from "~/composerDraftStore";
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { NishHomeCards } from "../nish/HomeCards";
+import { LinkPhoneHint } from "../nish/LinkPhoneHint";
 import { NishHomeNow } from "../nish/HomeNow";
 import {
   resolveEnvironmentMachineKind,
@@ -283,6 +284,7 @@ export function DraftHeroHeadline({
       )}
       <NishHomeNow />
       <NishHomeCards draftId={draftId} />
+      <LinkPhoneHint />
     </div>
   );
 }
