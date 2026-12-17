@@ -4,6 +4,7 @@ import { isArabic } from "../nish/text";
 import type { DraftId } from "~/composerDraftStore";
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { NishHomeCards } from "../nish/HomeCards";
+import { NishHomeNow } from "../nish/HomeNow";
 import {
   resolveEnvironmentMachineKind,
   type EnvironmentId,
@@ -280,6 +281,7 @@ export function DraftHeroHeadline({
           <span className="min-w-0 truncate">{gt`In group ${{ name: groupName }}`}</span>
         </p>
       )}
+      <NishHomeNow />
       <NishHomeCards draftId={draftId} />
     </div>
   );

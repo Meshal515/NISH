@@ -15,12 +15,12 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react";
-import { type ReactNode, type TouchEvent, useDeferredValue, useEffect, useRef, useState } from "react";
+import { type ReactNode, useDeferredValue, useEffect, useRef, useState } from "react";
 
 import { formatEnvironmentQueryError } from "../../state/query";
 import { EMPTY_SERVER_PROVIDERS, primaryServerProvidersAtom, serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Sheet as UiSheet, SheetPopup, SheetTitle } from "../ui/sheet";
+import { NishFullPage } from "./FullPage";
 import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import {
@@ -287,66 +287,10 @@ function SkillSheet(props: {
   readonly onClose: () => void;
   readonly children: ReactNode;
 }) {
-  const [dragY, setDragY] = useState(0);
-  const startY = useRef<number | null>(null);
-
-  const onHandleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    const touch = event.touches[0];
-    if (!touch) return;
-    startY.current = touch.clientY;
-    setDragY(0);
-  };
-  const onHandleTouchMove = (event: TouchEvent<HTMLDivElement>) => {
-    if (startY.current === null) return;
-    const touch = event.touches[0];
-    if (!touch) return;
-    const delta = Math.max(0, touch.clientY - startY.current);
-    setDragY(delta);
-  };
-  const onHandleTouchEnd = () => {
-    const shouldClose = dragY > 64;
-    startY.current = null;
-    setDragY(0);
-    if (shouldClose) props.onClose();
-  };
-
   return (
-    <UiSheet
-      open
-      onOpenChange={(next) => {
-        if (!next) props.onClose();
-      }}
-    >
-      <SheetPopup
-        side="bottom"
-        dir={nishDir}
-        showCloseButton={false}
-        {...(dragY > 0 ? { style: { transform: `translateY(${dragY}px)`, transition: "none" } } : {})}
-        className="flex max-h-[82dvh] flex-col overflow-hidden rounded-t-[28px] border-t border-border bg-background text-foreground"
-      >
-        <SheetTitle className="sr-only">{props.label}</SheetTitle>
-        <div
-          onTouchStart={onHandleTouchStart}
-          onTouchMove={onHandleTouchMove}
-          onTouchEnd={onHandleTouchEnd}
-          onTouchCancel={onHandleTouchEnd}
-          className="relative flex shrink-0 touch-none items-center justify-center px-5 pt-3 pb-2"
-        >
-          <div aria-hidden className="h-1 w-10 rounded-full bg-border" />
-          <button
-            type="button"
-            aria-label={L.close}
-            onClick={props.onClose}
-            className="absolute end-3 top-1.5 grid size-9 place-items-center rounded-full bg-[var(--nish-surface)] text-muted-foreground outline-none transition-colors active:bg-[var(--nish-raised)] focus-visible:ring-2 focus-visible:ring-foreground/30"
-          >
-            <XIcon className="size-4" />
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 pb-[max(env(safe-area-inset-bottom),1.25rem)]">
-          {props.children}
-        </div>
-      </SheetPopup>
-    </UiSheet>
+    <NishFullPage title={props.label} onClose={props.onClose}>
+      {props.children}
+    </NishFullPage>
   );
 }
 

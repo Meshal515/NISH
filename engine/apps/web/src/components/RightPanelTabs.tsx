@@ -1,7 +1,7 @@
 import { NishIcon } from "./nish/icons";
 import { isArabic } from "./nish/text";
 import { useMediaQuery } from "../hooks/useMediaQuery";
-import { PanelBackCtx } from "./RightPanelSheet";
+import { PanelBackCtx, PanelPeekCtx } from "./RightPanelSheet";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import {
@@ -69,6 +69,8 @@ import {
   Volume2Icon,
   VolumeOffIcon,
   WorkflowIcon,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
@@ -1306,6 +1308,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   const phone = useMediaQuery("max-sm");
   const leave = use(PanelBackCtx);
   const goBack = phone ? leave : null;
+  const peek = use(PanelPeekCtx);
   const gt = useGT();
   const messages = useMessages();
   const focusedSurface = props.surfaces.find((surface) => surface.id === props.activeSurfaceId);
@@ -1778,7 +1781,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             onClick={goBack}
             className="grid size-11 shrink-0 place-items-center rounded-full outline-none active:bg-accent focus-visible:ring-2 focus-visible:ring-foreground/30"
           >
-            <NishIcon name="back" className="size-6" />
+            <NishIcon name={peek && !peek.full ? "close" : "back"} className={peek && !peek.full ? "size-[22px]" : "size-6"} />
           </button>
         ) : null}
         <div ref={attachTabStrip} className="flex h-full min-w-0 flex-1 items-center gap-1">
@@ -1996,6 +1999,21 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             </div>
           ) : null}
         </div>
+        {goBack && peek ? (
+          <button
+            type="button"
+            aria-label={
+              peek.full
+                ? isArabic ? "صغّر المحادثة الجانبية" : "Shrink the side chat"
+                : isArabic ? "كبّر المحادثة الجانبية" : "Enlarge the side chat"
+            }
+            aria-pressed={peek.full}
+            onClick={peek.toggle}
+            className="grid size-11 shrink-0 place-items-center rounded-full outline-none active:bg-accent focus-visible:ring-2 focus-visible:ring-foreground/30"
+          >
+            {peek.full ? <Minimize2 className="size-[18px]" /> : <Maximize2 className="size-[18px]" />}
+          </button>
+        ) : null}
         {goBack ? null : props.layoutControls}
         {ownsDesktopTitleBar && !props.layoutControls ? (
           <span aria-hidden className="hidden w-24 shrink-0 wco:block" />

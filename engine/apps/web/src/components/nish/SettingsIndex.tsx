@@ -266,7 +266,7 @@ export function NishSettingsIndex() {
       </label>
 
       {query.trim() ? (
-        <div className="mt-3 divide-y divide-[var(--nish-line)]/70 overflow-hidden rounded-[20px] bg-[var(--nish-surface)] px-4">
+        <div className="mt-3 divide-y divide-[var(--nish-line)]/70 overflow-hidden nish-card px-4">
           {results.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">
               {isArabic ? "لا توجد نتائج مطابقة" : "No matching settings"}
@@ -292,7 +292,7 @@ export function NishSettingsIndex() {
           {GROUPS.filter(([en]) => !FOLDED.has(en)).map(([en, ar, , entries]) => (
             <section key={en}>
               <NishHead>{isArabic ? ar : en}</NishHead>
-              <div className="divide-y divide-[var(--nish-line)]/70 overflow-hidden rounded-[20px] bg-[var(--nish-surface)] px-4">
+              <div className="divide-y divide-[var(--nish-line)]/70 overflow-hidden nish-card px-4">
                 {rows(entries)}
               </div>
             </section>
@@ -300,7 +300,7 @@ export function NishSettingsIndex() {
 
           <section>
             <NishHead>{isArabic ? "المزيد" : "More"}</NishHead>
-            <div className="overflow-hidden rounded-[20px] bg-[var(--nish-surface)] px-4">
+            <div className="overflow-hidden nish-card px-4">
               {GROUPS.filter(([en]) => FOLDED.has(en)).map(([en, ar, icon, entries]) =>
                 fold(en, isArabic ? ar : en, icon, entries),
               )}

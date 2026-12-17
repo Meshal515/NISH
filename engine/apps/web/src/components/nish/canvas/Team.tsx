@@ -356,7 +356,7 @@ export function AgentActions({
       {record.nodes.some((n) => n.refId === agent.agentId) && (
         <button type="button" className={row} onClick={() => focus(agent.agentId)}>
           <Focus size={18} />
-          {tr("تحديد على اللوحة", "Locate on canvas")}
+          {tr("تحديد على الكانفاس", "Locate on canvas")}
         </button>
       )}
       {!locked && agent.state !== "Archived" && (

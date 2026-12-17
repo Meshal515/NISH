@@ -35,7 +35,7 @@ const PREVIEW_ROWS: ReadonlyArray<{
  * and Appearance settings with a live interactive preview.
  */
 export function NishSidebarSettings() {
-  const { sidebarStatusStyle, sidebarStatusPulse, sidebarCompact, sidebarActiveDock } =
+  const { sidebarStatusStyle, sidebarStatusPulse, sidebarCompact, sidebarActiveDock, detailedSidebar } =
     useNishPreferences();
 
   return (
@@ -187,6 +187,23 @@ export function NishSidebarSettings() {
           />
         }
       />
+      <div className="max-md:hidden">
+        <SettingsRow
+          title={isArabic ? "القائمة المفصّلة على الكمبيوتر" : "Detailed sidebar on a computer"}
+          description={
+            isArabic
+              ? "تعيد القائمة الطويلة: السحب والترتيب، التحديد المتعدد، المجموعات والمؤجّلة."
+              : "Brings back the long list with dragging, multiple selection, groups and snoozed chats."
+          }
+          control={
+            <Switch
+              checked={detailedSidebar}
+              onCheckedChange={(checked) => setNishPreferences({ detailedSidebar: Boolean(checked) })}
+              aria-label={isArabic ? "القائمة المفصّلة على الكمبيوتر" : "Detailed sidebar on a computer"}
+            />
+          }
+        />
+      </div>
     </SettingsSection>
   );
 }

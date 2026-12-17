@@ -4,7 +4,6 @@ import * as DateTime from "effect/DateTime";
 import { useQuietThreadProjection } from "../../state/entities";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
-import { Sheet, SheetPopup, SheetTitle } from "../ui/sheet";
 import { ReplySummary } from "./Surfaces";
 import { useNishText } from "./text";
 import { sumTurnUsage } from "./turnUsage";
@@ -30,7 +29,6 @@ export function TurnDetails(props: {
   account: string;
   modelName: string;
   modelSlug: string;
-  onClose: () => void;
 }) {
   const { t: nishText, isArabic, dir } = useNishText();
   const clock = new Intl.DateTimeFormat(isArabic ? "ar-SA-u-nu-latn-ca-gregory" : "en-US", {
@@ -83,10 +81,7 @@ export function TurnDetails(props: {
   ];
 
   return (
-    <Sheet open onOpenChange={(open) => (open ? undefined : props.onClose())}>
-      <SheetPopup side="bottom" data-nish="sheet" dir={dir}>
-        <div data-nish="receipt">
-          <SheetTitle className="mb-3 pe-10">{nishText.details}</SheetTitle>
+    <section data-nish="receipt" dir={dir} aria-label={nishText.details}>
           <ReplySummary
             t={nishText}
             cost={costUsd != null && Number.isFinite(costUsd) ? money(costUsd) : null}
@@ -96,8 +91,6 @@ export function TurnDetails(props: {
             partial={usage?.partial ?? false}
             subagents={usage?.hasSubagents ?? false}
           />
-        </div>
-      </SheetPopup>
-    </Sheet>
+    </section>
   );
 }

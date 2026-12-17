@@ -199,10 +199,10 @@ function SettingsContentLayout() {
               <NishIcon name="back" className="size-6" />
             </DialogPrimitive.Close>
             {onList ? (
-              <h1 className="flex-1 text-2xl font-semibold">{isArabic ? "الإعدادات" : "Settings"}</h1>
+              <h1 className="flex-1 text-[19px] font-semibold">{isArabic ? "الإعدادات" : "Settings"}</h1>
             ) : pathname === "/settings/tools" ? (
               <>
-                <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">
+                <h1 className="min-w-0 flex-1 truncate text-[19px] font-semibold">
                   {isArabic ? "الإضافات" : "Extensions"}
                 </h1>
                 <NishExtensionsActions />

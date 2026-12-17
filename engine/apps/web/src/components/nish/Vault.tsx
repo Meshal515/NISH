@@ -22,6 +22,7 @@ import type {
 import { primaryEnvironmentIdAtom } from "../../state/primaryEnvironment";
 import { SidebarInset } from "../ui/sidebar";
 import { AttachmentFilePreview } from "../files/AttachmentFilePreview";
+import { NishIcon } from "./icons";
 import { NishPage, NishTitle } from "./Page";
 import { SavedItems } from "./VaultPage";
 import { nishDir } from "./text";
@@ -293,10 +294,10 @@ function Connected({
         />
       ) : (
         <SidebarInset data-nish-page dir={nishDir} className="h-dvh min-h-0 overflow-hidden">
-          <header className="nc-home flex items-center gap-2 border-b border-border px-3 pb-1">
+          <header data-nish-head="" className="nc-home flex items-center gap-1 px-2.5 pb-1">
             {mode && (
               <Tool name={tr("رجوع", "Back")} click={back}>
-                <ArrowLeft className="rtl:rotate-180" />
+                <NishIcon name="back" />
               </Tool>
             )}
             {mode !== "memory" && (
@@ -304,7 +305,7 @@ function Connected({
                 <PanelRight />
               </Tool>
             )}
-            <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{vault}</h1>
+            <h1 className="min-w-0 flex-1 truncate text-[19px] font-semibold">{vault}</h1>
             {!side && mode !== "memory" && mode !== "new" && (
               <Tool name={newDoc} click={() => go({ ...home, mode: "new" })}>
                 <Plus />

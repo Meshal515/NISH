@@ -919,7 +919,7 @@ export function Board({
           />
         )}
         {projects && (
-          <Sheet side="project" title={tr("كانفاس", "Canvas")} close={() => list(undefined)}>
+          <Sheet side="project" title={tr("الكانفاس", "Canvas")} close={() => list(undefined)}>
             <Team
               saveGoal={(goal) =>
                 save({ type: "metadata", title: project.title, pinned: !!project.pinned, goal })

@@ -1,5 +1,6 @@
 import { useCanvasOrigin } from "./nish/canvas/route";
 import { NishDrawer } from "./nish/Drawer";
+import { useNishPreferences } from "./nish/preferences";
 import { isArabic } from "./nish/text";
 import { NishBottomNav } from "./nish/BottomNav";
 import { useAtomValue } from "@effect/atom-react";
@@ -74,13 +75,14 @@ import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
 
-/** Canvas and Vault keep NISH navigation at every viewport width. */
+/** NISH's sidebar at every width. A wide screen can bring back the detailed list from Settings. */
 function NishSidebarContent({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   const { isMobile } = useSidebar();
   const workspace = useLocation({
     select: ({ pathname }) => pathname === "/nish/canvas" || pathname === "/nish/vault",
   });
-  return isMobile || workspace ? <NishDrawer /> : <ThreadSidebar routeReveal={routeReveal} />;
+  const { detailedSidebar } = useNishPreferences();
+  return isMobile || workspace || !detailedSidebar ? <NishDrawer /> : <ThreadSidebar routeReveal={routeReveal} />;
 }
 
 function subscribeToViewportWidth(onChange: () => void): () => void {

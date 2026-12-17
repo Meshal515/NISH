@@ -25,10 +25,7 @@
 }
 
 @media (width < 48rem) {
-  /* Buttons: round ends, heights a thumb can hit. */
-  :is([data-slot="button"], [data-slot="dialog-action"]) {
-    --control-radius: 1.5rem;
-  }
+  /* Heights a thumb can hit. */
   :is([data-slot="button"], [data-slot="dialog-action"])[class~="h-9"] {
     min-height: 2.75rem;
     padding-inline: 1.125rem;
@@ -44,9 +41,6 @@
   :is([data-slot="button"], [data-slot="dialog-action"])[class~="h-7"] {
     min-height: 2rem;
     padding-inline: 0.75rem;
-  }
-  :is([data-slot="button"], [data-slot="dialog-action"]):is([class~="size-9"], [class~="size-8"]) {
-    --control-radius: 50%;
   }
 
   /* Fields: a quiet fill instead of a frame; the frame appears while typing or when something is wrong. */
@@ -114,36 +108,16 @@
     --radius-sm: 1rem;
   }
 
-  /* A row of choices is one capsule; the chosen one is lit. */
-  [data-slot="toggle-group"] {
-    padding: 0.1875rem;
-    border-radius: 1.375rem;
-    background: var(--nish-fill);
-  }
-  [data-slot="toggle-group"] > [data-slot="separator"] {
-    display: none;
-  }
   [data-slot="toggle-group"] > [data-slot="toggle"][data-slot] {
     flex: 1 1 auto;
-    min-height: 2.25rem;
-    border-width: 0;
-    border-radius: 1.1875rem;
-    background: transparent;
-    color: var(--muted-foreground);
-  }
-  [data-slot="toggle-group"] > [data-slot="toggle"][data-pressed] {
-    background: var(--foreground);
-    color: var(--background);
-  }
-  [data-slot="toggle-group"] > [data-slot="toggle"][data-pressed] svg {
-    color: inherit;
+    min-height: 2.375rem;
   }
 
   /* Menus */
   :is([data-slot="menu-item"], [data-slot="menu-radio-item"], [data-slot="menu-checkbox-item"],
     [data-slot="menu-sub-trigger"], [data-slot="select-item"], [data-slot="combobox-item"]) {
     min-height: 2.75rem;
-    border-radius: 0.75rem;
+    font-size: 0.9375rem;
   }
 
   /* Dialogs: content breathes, the actions are wide and end the sheet. */
@@ -166,9 +140,6 @@
   :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) > :is([data-slot="button"], [data-slot="dialog-action"], [data-slot="dialog-close"], [data-slot="alert-dialog-close"]):not([class*="size-"]) {
     min-height: 3rem;
   }
-  [data-slot="alert-dialog-popup"] {
-    border-radius: 1.5rem;
-  }
   [data-slot="alert"] {
     --radius-xl: 1rem;
     padding: 0.875rem 1rem;
@@ -185,69 +156,6 @@
   [data-slot="empty-title"] {
     font-size: 1.125rem;
     line-height: 1.5;
-  }
-}
-
-/* The menu of a chat or a project (contextMenuFallback.ts): a sheet from the bottom on a phone, where the
-   thumb is. It places itself with inline styles, hence the weight. */
-[dir="rtl"] [data-context-menu] button {
-  text-align: start !important;
-}
-[dir="rtl"] [data-context-menu-chevron] {
-  transform: scaleX(-1);
-}
-@keyframes nish-sheet-in {
-  from {
-    translate: 0 100%;
-  }
-}
-@media (width < 48rem) {
-  [data-context-menu][data-context-menu] {
-    inset: auto 0 0 !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    border-width: 1px 0 0;
-    border-radius: 1.5rem 1.5rem 0 0 !important;
-    background: var(--popover);
-    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 55%);
-    padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
-  }
-  [data-context-menu] > div {
-    max-width: none !important;
-    max-height: min(78dvh, 40rem) !important;
-    padding: 0 0.75rem 0.25rem !important;
-    overscroll-behavior: contain;
-  }
-  [data-context-menu] > div::before {
-    content: "";
-    position: sticky;
-    top: 0;
-    display: block;
-    width: 2.25rem;
-    height: 0.25rem;
-    margin: 0.625rem auto 0.5rem;
-    border-radius: 1rem;
-    background: var(--nish-fill-strong);
-  }
-  [data-context-menu] button {
-    min-height: 2.875rem !important;
-    gap: 0.875rem !important;
-    padding: 0.25rem 0.75rem !important;
-    border-radius: 0.875rem !important;
-    font-size: 0.9375rem !important;
-  }
-  [data-context-menu] button svg {
-    width: 1.25rem;
-    height: 1.25rem;
-    stroke-width: 1.7;
-  }
-  [data-context-menu] [data-shortcut] {
-    display: none;
-  }
-}
-@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
-  [data-context-menu] {
-    animation: nish-sheet-in 260ms cubic-bezier(0.32, 0.72, 0, 1);
   }
 }
 
@@ -309,4 +217,442 @@
   [data-slot="toast-popup"] div:has(> [data-slot="toast-close"]) + div {
     padding-inline-end: 2.75rem;
   }
+}
+
+/* ------------------------------------------------------------------------------------------------------
+   The cut. NISH's mark is cut at 30 degrees. Two things carry that cut, once each: the one main action of a
+   screen, and the person's own message. Everything else has plain, quiet corners, so the cut keeps its
+   meaning. It stays at the bottom right in both languages, as the mark does. A WebView without
+   corner-shape shows a plain corner there.
+   ------------------------------------------------------------------------------------------------------ */
+:root {
+  --nish-corner: 0.75rem;
+  --nish-pop-edge: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --nish-pop-shadow: 0 1.25rem 3rem -0.75rem rgb(0 0 0 / 45%);
+}
+:root.dark {
+  --nish-pop-shadow: 0 1.25rem 3.25rem -0.5rem rgb(0 0 0 / 85%);
+}
+
+:is([data-slot="button"], [data-slot="dialog-action"]) {
+  --control-radius: 0.625rem;
+}
+:is([data-slot="button"], [data-slot="dialog-action"])::before {
+  border-radius: inherit;
+}
+:is([data-slot="button"], [data-slot="dialog-action"])[data-variant="default"]:not([data-nish-send], [class*="size-"], [class~="h-7"], [class~="h-6"], [class~="h-5"]),
+.nish-cut {
+  border-radius: var(--nish-corner);
+  border-bottom-right-radius: 1.0625rem 0.6125rem;
+  corner-bottom-right-shape: bevel;
+}
+[data-slot="button"][data-variant="outline"] {
+  background: transparent;
+  border-color: var(--input);
+}
+:is([data-slot="button"], [data-slot="dialog-action"])[data-variant="secondary"] {
+  background: var(--nish-fill-strong);
+}
+
+/* On and off: one colour for on, the account's where there is one. */
+[data-slot="switch"] [data-slot="switch-thumb"] {
+  box-shadow: none;
+}
+
+/* One of several: the chosen one is lit, the others are words. */
+[data-slot="toggle-group"] {
+  padding: 0.1875rem;
+  border-width: 0;
+  border-radius: var(--nish-corner);
+  background: var(--nish-fill);
+}
+[data-slot="toggle-group"] > [data-slot="separator"] {
+  display: none;
+}
+[data-slot="toggle-group"] > [data-slot="toggle"][data-slot] {
+  border-width: 0;
+  border-radius: 0.5625rem;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+[data-slot="toggle-group"] > [data-slot="toggle"][data-pressed] {
+  background: var(--foreground);
+  color: var(--background);
+}
+[data-slot="toggle-group"] > [data-slot="toggle"][data-pressed] svg {
+  color: inherit;
+}
+
+/* Whatever opens over the page: one colour, one edge, one shape, beside the control that opened it. */
+[data-slot="menu-popup"],
+[data-slot="menu-sub-content"],
+[data-slot="popover-popup"]:not([data-tooltip-style], .bg-transparent),
+[data-slot="select-popup"],
+[data-slot="combobox-positioner"] > span,
+[data-slot="dialog-popup"]:not([data-app-modal]),
+[data-slot="alert-dialog-popup"],
+[data-slot="sheet-popup"]:not([data-nish-full]),
+[data-context-menu] {
+  background: var(--popover) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--popover-foreground);
+}
+[data-slot="menu-popup"],
+[data-slot="menu-sub-content"],
+[data-slot="popover-popup"]:not([data-tooltip-style], .bg-transparent),
+[data-slot="select-popup"],
+[data-slot="combobox-positioner"] > span,
+[data-context-menu] {
+  border: 1px solid var(--nish-pop-edge);
+  border-radius: 0.875rem !important;
+  box-shadow: var(--nish-pop-shadow) !important;
+}
+[data-slot="select-popup"] > div,
+[data-slot="popover-popup"]::before {
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none !important;
+}
+:is([data-slot="dialog-popup"]:not([data-app-modal]), [data-slot="alert-dialog-popup"]) {
+  border: 1px solid var(--nish-pop-edge);
+  border-radius: 1rem;
+  box-shadow: var(--nish-pop-shadow);
+}
+:is([data-slot="menu-item"], [data-slot="menu-radio-item"], [data-slot="menu-checkbox-item"],
+  [data-slot="menu-sub-trigger"], [data-slot="select-item"], [data-slot="combobox-item"], [data-context-menu] button) {
+  border-radius: 0.5625rem !important;
+}
+:is([data-slot="menu-popup"], [data-slot="menu-sub-content"], [data-slot="select-popup"]) {
+  --accent: var(--nish-fill-strong);
+}
+[data-slot="select-item"][data-selected] {
+  background: transparent;
+  font-weight: 600;
+}
+[data-slot="select-item"][data-selected]::after {
+  content: "";
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--nish-account, var(--foreground));
+}
+[data-slot="select-item"][data-highlighted] {
+  background: var(--nish-fill-strong);
+}
+
+/* The menu of a chat or a project (contextMenuFallback.ts) sets its rows inline, hence the weight. */
+[dir="rtl"] [data-context-menu] button {
+  text-align: start !important;
+}
+[dir="rtl"] [data-context-menu-chevron] {
+  transform: scaleX(-1);
+}
+[data-context-menu] > div {
+  padding: 0.375rem !important;
+}
+[data-context-menu] button {
+  gap: 0.75rem !important;
+  padding-inline: 0.625rem !important;
+}
+/* Upstream slides this thumb to the right in both directions. */
+[dir="rtl"] [data-slot="menu-checkbox-item"][data-checked] > :last-child > span {
+  translate: calc((var(--thumb-size) - 4px) * -1) 0 !important;
+}
+@keyframes nish-open {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-context-menu] {
+    animation: nish-open 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@media (width < 48rem) {
+  [data-context-menu] {
+    min-width: 14rem !important;
+    max-width: calc(100vw - 1.5rem) !important;
+  }
+  [data-context-menu] > div {
+    max-height: min(72dvh, 34rem) !important;
+    overscroll-behavior: contain;
+  }
+  [data-context-menu] button {
+    min-height: 2.75rem !important;
+    font-size: 0.9375rem !important;
+  }
+  [data-context-menu] button svg {
+    width: 1.1875rem;
+    height: 1.1875rem;
+    stroke-width: 1.7;
+  }
+  [data-context-menu] [data-shortcut] {
+    display: none;
+  }
+  [data-slot="menu-popup"],
+  [data-slot="select-popup"] {
+    min-width: 13rem;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------------
+   The account's colour. Each account has its own; the chat wears the one that will answer, so two accounts
+   of one provider are told apart before a word is read. Outside a chat, ink and ivory stay alone.
+   ------------------------------------------------------------------------------------------------------ */
+:root:not(.dark) [data-chat-column] {
+  --nish-account-ink: color-mix(in srgb, var(--nish-account, var(--foreground)) 62%, #12110e);
+}
+:root.dark [data-chat-column] {
+  --nish-account-ink: var(--nish-account, var(--foreground));
+}
+:root:not([data-theme-id]) [data-nish-send]:enabled,
+:root [data-nish-phone] [data-nish-send]:enabled {
+  background: var(--nish-account, var(--foreground));
+  color: #0b0a08;
+}
+:root.dark:not([data-theme-id]) [data-chat-column]:not([style*="--nish-account"]) [data-nish-send]:enabled {
+  color: var(--background);
+}
+:root:not(.dark):not([data-theme-id]) [data-chat-column]:not([style*="--nish-account"]) [data-nish-send]:enabled {
+  color: var(--background);
+}
+[data-chat-column] [data-chat-composer-surface],
+[data-chat-column] [contenteditable] {
+  caret-color: var(--nish-account-ink);
+}
+[data-chat-column] [data-nish-working-mark] {
+  color: var(--nish-account-ink);
+}
+
+/* A side chat on a phone: a sheet over the chat it came from, and a button that gives it the screen. */
+@media (max-width: 760px) {
+  [data-nish-side-chat] {
+    transition-property: opacity, translate, height, border-radius !important;
+  }
+  [data-nish-side-chat="sheet"][data-slot="sheet-popup"] {
+    align-self: flex-end;
+    height: min(86dvh, calc(100dvh - 4.5rem));
+    border-radius: 1.5rem 1.5rem 0 0;
+    border-top: 1px solid var(--nish-pop-edge);
+    overflow: hidden;
+    background: var(--background) !important;
+  }
+  [data-nish-side-chat="full"] {
+    align-self: flex-end;
+    height: 100dvh;
+  }
+  [data-nish-side-chat="sheet"]:is([data-starting-style], [data-ending-style]) {
+    translate: 0 100% !important;
+    opacity: 1 !important;
+  }
+  [data-nish-side-chat="sheet"] [data-right-panel-tabbar] {
+    padding-top: 0.25rem;
+  }
+}
+
+/* The Canvas's card, everywhere a group of things needs an edge: the page's own black, one hairline. */
+.nish-card,
+[data-slot="settings-group"][data-variant="grouped"] {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: transparent;
+  box-shadow: none;
+}
+/* The sidebar keeps the surfaces it was approved with. */
+:root.dark [data-nish-drawer] {
+  --nish-surface: #151515;
+  --nish-raised: #202020;
+  --nish-line: #222222;
+  --nish-edge: #2e2e2e;
+}
+.n-readings > div:first-child {
+  border-top: 0 !important;
+}
+
+/* ------------------------------------------------------------------------------------------------------
+   Shades. Ink is the mark's own black and ivory. The others tint the same surfaces by a few degrees of one
+   hue and bring one accent, for what is on or chosen outside a chat. A theme from the library wins.
+   ------------------------------------------------------------------------------------------------------ */
+[data-nish-tone="night"], [data-nish-tone-dot="night"] { --th: 262; --ta: 0.1; }
+[data-nish-tone="forest"], [data-nish-tone-dot="forest"] { --th: 152; --ta: 0.09; }
+[data-nish-tone="clay"], [data-nish-tone-dot="clay"] { --th: 42; --ta: 0.11; }
+[data-nish-tone="lilac"], [data-nish-tone-dot="lilac"] { --th: 302; --ta: 0.09; }
+[data-nish-tone="sand"], [data-nish-tone-dot="sand"] { --th: 88; --ta: 0.095; }
+
+:root:not([data-theme-id])[data-nish-tone]:not([data-nish-tone="ink"], .dark) {
+  --background: oklch(0.982 0.007 var(--th));
+  --card: oklch(0.965 0.011 var(--th));
+  --popover: oklch(0.993 0.004 var(--th));
+  --sidebar: oklch(0.968 0.01 var(--th));
+  --foreground: oklch(0.2 0.018 var(--th));
+  --card-foreground: oklch(0.2 0.018 var(--th));
+  --popover-foreground: oklch(0.2 0.018 var(--th));
+  --muted-foreground: oklch(0.5 0.022 var(--th));
+  --primary: oklch(0.24 0.03 var(--th));
+  --primary-foreground: oklch(0.985 0.006 var(--th));
+  --message-surface: oklch(0.945 0.018 var(--th));
+  --nish-surface: oklch(0.955 0.013 var(--th));
+  --nish-raised: oklch(0.925 0.017 var(--th));
+  --nish-line: oklch(0.905 0.014 var(--th));
+  --nish-edge: oklch(0.87 0.018 var(--th));
+  --nish-drawer: oklch(0.972 0.01 var(--th));
+  --nish-accent: oklch(0.52 calc(var(--ta) * 1.15) var(--th));
+}
+:root.dark:not([data-theme-id])[data-nish-tone]:not([data-nish-tone="ink"]) {
+  --background: oklch(0.138 var(--tc, 0.012) var(--th));
+  --surface-raised: oklch(0.185 0.015 var(--th));
+  --card: oklch(0.158 0.014 var(--th));
+  --popover: oklch(0.166 0.015 var(--th));
+  --sidebar: oklch(0.138 0.012 var(--th));
+  --foreground: oklch(0.958 0.008 var(--th));
+  --card-foreground: oklch(0.958 0.008 var(--th));
+  --popover-foreground: oklch(0.958 0.008 var(--th));
+  --muted-foreground: oklch(0.69 0.016 var(--th));
+  --primary: oklch(0.958 0.012 var(--th));
+  --primary-foreground: oklch(0.15 0.014 var(--th));
+  --message-surface: oklch(0.205 0.02 var(--th));
+  --nish-surface: oklch(0.187 0.016 var(--th));
+  --nish-raised: oklch(0.245 0.02 var(--th));
+  --nish-line: oklch(0.245 0.016 var(--th));
+  --nish-edge: oklch(0.3 0.02 var(--th));
+  --nish-drawer: oklch(0.155 0.014 var(--th));
+  --nish-accent: oklch(0.8 var(--ta) var(--th));
+}
+:root.dark:not([data-theme-id])[data-nish-tone]:not([data-nish-tone="ink"]) [data-app-sidebar] {
+  --background: oklch(0.138 var(--tc, 0.012) var(--th));
+  --card: oklch(0.138 0.012 var(--th));
+  --sidebar: oklch(0.138 0.012 var(--th));
+}
+[data-slot="switch"][data-checked] {
+  background: var(--nish-account, var(--nish-accent, var(--primary)));
+}
+
+/* Appearance: six shades as small lit spheres, and a piece of a chat that wears the chosen one. */
+[data-nish-tone="sand"] {
+  --tc: 0.007;
+}
+.nish-tone-dot {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, oklch(0.84 var(--ta) var(--th)), transparent 58%),
+    oklch(0.22 0.03 var(--th));
+  box-shadow: inset 0 0 0 1px rgb(250 248 242 / 14%);
+  transition: scale 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nish-tone-dot[data-nish-tone-dot="ink"] {
+  background: radial-gradient(circle at 32% 28%, #faf8f2, transparent 58%), #161614;
+}
+.nish-tone-chosen {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+[role="radio"]:active > .nish-tone-dot {
+  scale: 0.93;
+}
+.nish-look-scene {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--foreground) 9%, transparent) 1px, transparent 1px) 0 0 / 20px 20px,
+    var(--background);
+  font-size: 0.875rem;
+}
+.nish-look-you {
+  justify-self: start;
+  max-width: 82%;
+  padding: 0.625rem 0.9375rem;
+  border-radius: 1.125rem;
+  border-bottom-right-radius: 1.375rem 0.79rem;
+  corner-bottom-right-shape: bevel;
+  background: var(--message-surface);
+}
+.nish-look-who {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.nish-look-who > span {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, #e8927c 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #e8927c 55%, transparent);
+}
+.nish-look-who b {
+  color: #e8927c;
+  font-weight: 400;
+}
+:root:not(.dark) .nish-look-who b {
+  color: #9c4f3b;
+}
+.nish-look-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+  padding: 0.3125rem;
+  padding-inline-start: 1rem;
+  border: 1px solid var(--nish-edge);
+  border-radius: 1.5rem;
+  background: var(--nish-surface);
+  color: var(--muted-foreground);
+}
+.nish-look-field i {
+  display: grid;
+  width: 2.125rem;
+  height: 2.125rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8927c;
+  color: #0b0a08;
+}
+[data-nish-more]:not(:first-child) {
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+}
+
+/* Home: with little height left, the list gives way to the question and the field, then comes back. */
+[data-nish-hero] .nish-hero {
+  height: 3.5rem;
+  margin-bottom: 1rem;
+}
+@media (height < 44rem) {
+  [data-nish-home-now] {
+    display: none;
+  }
+}
+
+/* A wide screen: the question, the list and the field sit together a little below the middle. */
+@media (width >= 48rem) {
+  [data-nish-hero]::before {
+    flex-basis: max(0px, calc(50% + 5.5rem)) !important;
+  }
+}
+@media (width >= 48rem) and (height < 54rem) {
+  [data-nish-home-now] li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* Every page's name is one size at one place. */
+nav[aria-label] > ol > li[aria-current="page"] :is(h1) {
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
+/* NISH's sidebar has its own close button; the floating one is for bringing it back. */
+body:has([data-slot="sidebar"][data-state="expanded"] [data-nish-drawer]) [data-sidebar-control] {
+  visibility: hidden;
 }

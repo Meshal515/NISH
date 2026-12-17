@@ -151,7 +151,7 @@ import {
   type TurnDiffSection,
 } from "@t3tools/client-runtime/state/thread-repositories";
 import { useOpenLink } from "../browser/useOpenLink";
-import { NishDiffJumpStrip, NishDiffOptionsButton } from "./nish/NishDiffChrome";
+import { NishDiffOptionsButton } from "./nish/NishDiffChrome";
 
 type DiffThemeType = "light" | "dark";
 const AUTOMATIC_BASE_REF = "__automatic_base_ref__";
@@ -1764,8 +1764,6 @@ export default function DiffPanel({
         {phone ? (
           <NishDiffOptionsButton
             fileCount={codeViewFiles.length}
-            additions={diffLineStat.additions}
-            deletions={diffLineStat.deletions}
             allCollapsed={allDiffFilesCollapsed}
             onToggleCollapseAll={toggleDiffFileCollapse}
             wordWrap={wordWrap}
@@ -2012,25 +2010,6 @@ export default function DiffPanel({
               <DiffPanelLoadingState label={selectedPatchLoadingLabel} />
             ) : lazySource || renderablePatch?.kind === "files" ? (
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                {phone && codeViewFiles.length > 0 ? (
-                  <NishDiffJumpStrip
-                    files={codeViewFiles.map((entry) => {
-                      const path = entry.filePath;
-                      const stat = fileStats.get(path);
-                      return {
-                        path,
-                        ...(stat
-                          ? { additions: stat.additions, deletions: stat.deletions }
-                          : {}),
-                      };
-                    })}
-                    selectedPath={selectedFilePath}
-                    totalAdditions={diffLineStat.additions}
-                    totalDeletions={diffLineStat.deletions}
-                    onRevealFile={revealDiffFile}
-                    onOpenFile={openDiffFile}
-                  />
-                ) : null}
                 <div className="flex min-h-0 flex-1 overflow-hidden">
                 <div
                   className="min-h-0 min-w-0 flex-1"

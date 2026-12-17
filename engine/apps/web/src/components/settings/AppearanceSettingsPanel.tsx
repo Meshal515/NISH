@@ -27,7 +27,9 @@ import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings"
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
 import { ThemeLibrary } from "./ThemeSettings";
-import { NishAppearanceSettings } from "../nish/AppearanceSettings";
+import { NishAppearanceSettings, NishLook } from "../nish/AppearanceSettings";
+import { NishMore } from "../nish/Page";
+import { isArabic } from "../nish/text";
 import {
   SettingResetButton,
   SettingsPageContainer,
@@ -158,6 +160,9 @@ export function AppearanceSettingsPanel() {
 
   return (
     <SettingsPageContainer>
+      <NishLook />
+      <NishAppearanceSettings />
+      <NishMore label={isArabic ? "المزيد: الثيمات والواجهة" : "More: themes and interface"}>
       <SettingsSection id="appearance" title={gt`Colors & themes`} variant="plain" hideTitle>
         <div id={searchableSetting("theme").id}>
           <ThemeLibrary
@@ -175,8 +180,6 @@ export function AppearanceSettingsPanel() {
           />
         </div>
       </SettingsSection>
-
-      <NishAppearanceSettings />
 
       <SettingsSection id="appearance-interface" title={gt`Interface`}>
         <SettingsRow
@@ -536,6 +539,7 @@ export function AppearanceSettingsPanel() {
       </SettingsSection>
 
       <TypographySection />
+      </NishMore>
     </SettingsPageContainer>
   );
 }

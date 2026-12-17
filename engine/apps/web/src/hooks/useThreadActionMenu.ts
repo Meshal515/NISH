@@ -24,6 +24,7 @@ import {
 import { useRouter } from "@tanstack/react-router";
 import { msg } from "gt-react";
 
+import { foldThreadMenu } from "../components/nish/threadMenu";
 import { pickSnoozePreset, resolveSnoozePresets } from "../components/Sidebar.snooze";
 import {
   buildThreadActionMenuItems,
@@ -447,7 +448,7 @@ export function useThreadActionMenu(input: {
         );
         return;
       }
-      const clicked = await settlePromise(() => api.contextMenu.show(menu.items, position, source));
+      const clicked = await settlePromise(() => api.contextMenu.show(foldThreadMenu(menu.items), position, source));
       if (clicked._tag === "Failure" || clicked.value === null) return;
       await menu.run(clicked.value);
     })();

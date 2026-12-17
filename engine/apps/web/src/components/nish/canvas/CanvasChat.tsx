@@ -141,7 +141,7 @@ export function CanvasChat({
         onClick={() => void navigate({ to: "/nish/canvas", search: { board: origin.board } })}
       >
         <ArrowLeft size={18} className="rtl:rotate-180" />
-        {tr("اللوحة", "Canvas")}
+        {tr("الكانفاس", "Canvas")}
       </button>
       <button type="button" className="min-w-0 flex-1 text-center" onClick={() => show("team")}>
         <span className="flex items-center justify-center gap-1 text-sm font-semibold">

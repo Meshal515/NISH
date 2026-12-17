@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { SidebarInset, SidebarTrigger } from "../ui/sidebar";
 import { NishIcon, type NishIconName } from "./icons";
@@ -16,7 +16,7 @@ const ar = (copy: string) => copy;
 export function NishPage(props: { children: ReactNode; footer?: ReactNode }) {
   return (
     <SidebarInset dir={nishDir} data-nish-page className="h-dvh min-h-0 overflow-hidden bg-background text-foreground">
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-5 pt-[max(env(safe-area-inset-top),1.25rem)] pb-6 duration-300 ease-out animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-5 pt-[max(env(safe-area-inset-top),0.5rem)] pb-6 duration-300 ease-out animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none">
         <div className="mx-auto w-full max-w-md">{props.children}</div>
       </div>
       {props.footer ? (
@@ -37,7 +37,7 @@ export function NishTitle(props: {
   const navigate = useNavigate();
   const showMenu = props.showMenu ?? !props.back;
   return (
-    <header className="mb-4 flex min-h-11 items-center gap-2">
+    <header data-nish-head="" className="mb-4 flex min-h-11 items-center gap-1">
       {props.back ? (
         <button
           type="button"
@@ -56,11 +56,7 @@ export function NishTitle(props: {
       ) : null}
       <h1
         dir="auto"
-        className={
-          props.back
-            ? "min-w-0 flex-1 truncate text-xl font-semibold"
-            : "min-w-0 flex-1 truncate text-[28px] font-semibold"
-        }
+        className="min-w-0 flex-1 truncate text-[19px] font-semibold"
       >
         {props.title}
       </h1>
@@ -79,7 +75,7 @@ export function NishRow(props: {
     <button
       type="button"
       onClick={props.onClick}
-      className={`flex h-12 w-full items-center gap-3.5 rounded-xl text-start text-[15px] ${press}`}
+      className={`flex h-12 w-full items-center gap-3.5 text-start text-[15px] ${press}`}
     >
       <NishIcon name={props.icon} className="size-5 shrink-0" />
       <span className="min-w-0 flex-1 truncate">{props.label}</span>
@@ -92,6 +88,33 @@ export function NishRow(props: {
 export const NishHead = ({ children }: { children: ReactNode }) => (
   <h2 className="mt-5 mb-1 text-xs text-muted-foreground">{children}</h2>
 );
+
+/** What is needed now and then, one tap away. Opens by itself when a search leads to something inside. */
+export function NishMore(props: { readonly label?: string; readonly children: ReactNode }) {
+  const id = useId();
+  const [open, setOpen] = useState(() => typeof window !== "undefined" && window.location.hash !== "");
+  return (
+    <section data-nish-more="" data-open={open ? "" : undefined}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-start text-[15px] sm:px-4 ${press}`}
+      >
+        <NishIcon name="more" className="size-5 text-muted-foreground" />
+        <span className="flex-1">{props.label ?? (isArabic ? "المزيد" : "More")}</span>
+        <NishIcon
+          name="chev"
+          className={`size-4 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      <div id={id} hidden={!open} className="space-y-8 pt-4">
+        {open ? props.children : null}
+      </div>
+    </section>
+  );
+}
 
 /** One thing and its state on one line; whatever takes more than a line waits under the arrow. */
 export function NishFold(props: {

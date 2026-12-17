@@ -1,4 +1,5 @@
 /* oxlint-disable eslint/no-restricted-imports -- This is the single styled adapter around Pierre's raw viewer. */
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import {
   CodeView,
   type CodeViewHandle,
@@ -215,6 +216,21 @@ export const DIFF_VIEW_UNSAFE_CSS = `${DIFF_SURFACE_THEME_UNSAFE_CSS}
 }
 `;
 
+/* On a phone each changed file is a row a thumb can hit; its name reads before its folder's path does. */
+const PHONE_HEADER_HEIGHT = 52;
+const PHONE_HEADER_CSS = `
+[data-diffs-header] {
+  height: ${PHONE_HEADER_HEIGHT}px !important;
+  min-height: ${PHONE_HEADER_HEIGHT}px !important;
+  padding-inline: 12px 16px !important;
+  font-size: 15px !important;
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--code-foreground) 8%, transparent) !important;
+}
+[data-diffs-header] [data-header-content] { gap: 10px !important; }
+[data-diffs-header] :is([data-title], [data-prev-name]) { line-height: 22px !important; font-weight: 500; }
+[data-diffs-header] :is([data-additions-count], [data-deletions-count]) { font-size: 13px !important; }
+`;
+
 export type StyledDiffCodeViewOptions<LAnnotation> = Omit<
   NonNullable<CodeViewProps<LAnnotation, undefined>["options"]>,
   "unsafeCSS" | "itemMetrics" | "layout"
@@ -237,6 +253,7 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
   ...props
 }: StyledDiffCodeViewProps<LAnnotation>) {
   const gt = useGT();
+  const phone = useMediaQuery("(width < 48rem)");
   // The change bars are colour alone; this names each changed line for screen readers.
   const lineKindCss = `[data-indicators="bars"] [data-line][data-line-type="change-deletion"]::before {
   content: "" / ${JSON.stringify(gt({ context: "diff line, read by screen readers" })`Removed`)};
@@ -256,11 +273,14 @@ export function StyledDiffCodeView<LAnnotation = undefined>({
         }
         options={{
           ...options,
-          unsafeCSS: unsafeCSSExtra
-            ? `${DIFF_VIEW_UNSAFE_CSS}\n${lineKindCss}\n${unsafeCSSExtra}`
-            : `${DIFF_VIEW_UNSAFE_CSS}\n${lineKindCss}`,
+          unsafeCSS: [
+            DIFF_VIEW_UNSAFE_CSS,
+            lineKindCss,
+            ...(phone ? [PHONE_HEADER_CSS] : []),
+            ...(unsafeCSSExtra ? [unsafeCSSExtra] : []),
+          ].join("\n"),
           itemMetrics: {
-            diffHeaderHeight: 32,
+            diffHeaderHeight: phone ? PHONE_HEADER_HEIGHT : 32,
             hunkSeparatorHeight: 24,
             // Zero both spacing and paddingTop; Pierre's expanded-file fallback otherwise adds an 8px header
             // gap.

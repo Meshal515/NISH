@@ -10,6 +10,7 @@ import { EMPTY_SERVER_PROVIDERS, serverEnvironment } from "../../state/server";
 import type { ChatMessage } from "../../types";
 import { getTriggerDisplayModelName } from "../chat/providerIconUtils";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
+import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { TimelineRowCtx } from "../chat/timelineRowContext";
 import { accountColour } from "./family";
 import { useNishPreferences } from "./preferences";
@@ -38,14 +39,10 @@ export function TurnHeader({ message }: { message: ChatMessage }) {
     ? getTriggerDisplayModelName(model, provider?.driver)
     : run.modelSelection.model;
   return (
-    <>
-      <button
-        type="button"
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
         data-nish="turn-header"
-        aria-haspopup="dialog"
-        aria-expanded={open}
         aria-label={`${nishText.details}: ${account}, ${modelName}`}
-        onClick={() => setOpen(true)}
       >
         {showAvatars && entry ? (
           <span data-nish="avatar model-avatar">
@@ -65,8 +62,8 @@ export function TurnHeader({ message }: { message: ChatMessage }) {
           {account}
         </bdi>
         <ChevronDownIcon aria-hidden data-nish="turn-more" />
-      </button>
-      {open ? (
+      </PopoverTrigger>
+      <PopoverPopup align="start" className="w-[min(21rem,calc(100vw-1.5rem))]">
         <TurnDetails
           environmentId={ctx.activeThreadEnvironmentId}
           threadRef={ctx.threadRef}
@@ -74,9 +71,8 @@ export function TurnHeader({ message }: { message: ChatMessage }) {
           account={account}
           modelName={modelName}
           modelSlug={run.modelSelection.model}
-          onClose={() => setOpen(false)}
         />
-      ) : null}
-    </>
+      </PopoverPopup>
+    </Popover>
   );
 }

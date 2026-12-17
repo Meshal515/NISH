@@ -147,7 +147,7 @@ function Details({
             disabled={locked}
             onClick={() => update(null)}
           >
-            {tr("فصل عن اللوحة", "Unlink from canvas")}
+            {tr("فصل عن الكانفاس", "Unlink from canvas")}
           </button>
         </>
       ) : (

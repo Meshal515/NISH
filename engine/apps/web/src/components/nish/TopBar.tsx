@@ -7,10 +7,10 @@ import {
   SlidersHorizontalIcon,
   TerminalIcon,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { cn } from "../../lib/utils";
-import { Sheet, SheetPopup, SheetTitle } from "../ui/sheet";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { SidebarTrigger } from "../ui/sidebar";
 import { NishIcon } from "./icons";
 import { isArabic, nishDir } from "./text";
@@ -44,29 +44,26 @@ function PanelItemIcon({
   readonly icon?: NishTopBarPanelIcon | undefined;
   readonly active?: boolean | undefined;
 }) {
+  const className = cn("size-[19px] shrink-0", active ? "text-foreground" : "text-muted-foreground");
   switch (icon) {
     case "browser":
-      return (
-        <Globe2Icon
-          className={cn("size-[19px] shrink-0", active ? "text-emerald-400" : "text-sky-400")}
-        />
-      );
+      return <Globe2Icon className={className} />;
     case "files":
-      return <FolderTreeIcon className="size-[19px] shrink-0 text-amber-400" />;
+      return <FolderTreeIcon className={className} />;
     case "changes":
-      return <GitCompareArrowsIcon className="size-[19px] shrink-0 text-violet-400" />;
+      return <GitCompareArrowsIcon className={className} />;
     case "terminal":
-      return <TerminalIcon className="size-[19px] shrink-0 text-emerald-400" />;
+      return <TerminalIcon className={className} />;
     case "details":
-      return <SlidersHorizontalIcon className="size-[19px] shrink-0 text-foreground/80" />;
+      return <SlidersHorizontalIcon className={className} />;
     case "panels":
     default:
-      return <LayoutPanelLeftIcon className="size-[19px] shrink-0 text-muted-foreground" />;
+      return <LayoutPanelLeftIcon className={className} />;
   }
 }
 
 /**
- * The phone's top bar: drawer trigger, the chat's title, workspace tools sheet, and usage bars.
+ * The phone's top bar: drawer trigger, the chat's title, workspace tools menu, and usage bars.
  * The usage bars button keeps its original icon and placement.
  */
 export function NishTopBar(props: {
@@ -74,7 +71,6 @@ export function NishTopBar(props: {
   readonly panels?: ReadonlyArray<NishTopBarPanelItem>;
 }) {
   const navigate = useNavigate();
-  const [toolsOpen, setToolsOpen] = useState(false);
   const hasActivePanel = Boolean(props.panels?.some((panel) => panel.active));
 
   return (
@@ -83,81 +79,39 @@ export function NishTopBar(props: {
       <div className="flex min-w-0 flex-1 items-center justify-center px-1">{props.children}</div>
       {props.panels && props.panels.length > 0 ? (
         <>
-          <button
-            type="button"
-            className={BUTTON}
-            aria-label={t.more}
-            aria-expanded={toolsOpen}
-            data-nish-topbar-more=""
-            onClick={() => setToolsOpen(true)}
-          >
-            <NishIcon name="more" className="size-5" />
-            {hasActivePanel ? (
-              <span
-                aria-hidden
-                className="pointer-events-none absolute top-2.5 end-2.5 size-2 rounded-full bg-emerald-400 ring-2 ring-background motion-safe:animate-status-pulse"
-              />
-            ) : null}
-          </button>
-          <Sheet open={toolsOpen} onOpenChange={setToolsOpen}>
-            <SheetPopup
-              side="bottom"
-              showCloseButton={false}
-              data-nish="sheet"
-              data-nish-tools-sheet=""
-              dir={nishDir}
-              className="rounded-t-[28px] border-t border-border/60 bg-background px-4 pt-2.5 pb-[max(env(safe-area-inset-bottom),1.125rem)]"
-            >
-              <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-foreground/20" aria-hidden />
-              <SheetTitle className="px-1 pb-2.5 text-[13px] font-medium text-muted-foreground">
-                {isArabic ? "أدوات المحادثة" : "Workspace tools"}
-              </SheetTitle>
-              <div className="flex flex-col gap-1">
-                {props.panels.map((panel) => (
-                  <button
-                    key={panel.id ?? panel.label}
-                    type="button"
-                    data-nish-tools-item={panel.id ?? panel.icon ?? "item"}
-                    onClick={() => {
-                      setToolsOpen(false);
-                      panel.run();
-                    }}
-                    className={cn(
-                      "flex min-h-12 w-full touch-manipulation items-center gap-3.5 rounded-2xl px-3.5 py-2.5 text-start outline-none transition-[background-color,scale] duration-150 active:scale-[0.985] active:bg-[var(--nish-raised)] focus-visible:ring-2 focus-visible:ring-foreground/30",
-                      panel.active ? "bg-[var(--nish-surface)]" : "hover:bg-[var(--nish-surface)]",
-                    )}
-                  >
-                    <PanelItemIcon icon={panel.icon} active={panel.active} />
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-[15px] font-medium text-foreground">
-                        {panel.label}
-                      </span>
-                      {panel.subtitle ? (
-                        <span
-                          dir="ltr"
-                          className="truncate text-start text-[12px] text-muted-foreground"
-                        >
-                          {panel.subtitle}
-                        </span>
-                      ) : null}
+          <Menu>
+            <MenuTrigger className={BUTTON} aria-label={t.more} data-nish-topbar-more="">
+              <NishIcon name="more" className="size-5" />
+              {hasActivePanel ? (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute top-2.5 end-2.5 size-2 rounded-full bg-[#7ED8A0] ring-2 ring-background"
+                />
+              ) : null}
+            </MenuTrigger>
+            <MenuPopup align="end" side="bottom" dir={nishDir} data-nish-tools-menu="" className="min-w-60">
+              {props.panels.map((panel) => (
+                <MenuItem
+                  key={panel.id ?? panel.label}
+                  data-nish-tools-item={panel.id ?? panel.icon ?? "item"}
+                  onClick={panel.run}
+                  className="gap-3"
+                >
+                  <PanelItemIcon icon={panel.icon} active={panel.active} />
+                  <span className="min-w-0 flex-1 truncate">{panel.label}</span>
+                  {panel.active ? (
+                    <span className="shrink-0 text-xs text-[#15803D] dark:text-[#7ED8A0]">
+                      {isArabic ? "نشط" : "Live"}
                     </span>
-                    {panel.active ? (
-                      <span className="inline-flex shrink-0 items-center gap-1.5 text-[11.5px] font-medium text-emerald-400">
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "size-2 rounded-full bg-emerald-400",
-                            panel.pulse && "motion-safe:animate-status-pulse",
-                          )}
-                        />
-                        <span>{isArabic ? "نشط" : "Live"}</span>
-                      </span>
-                    ) : null}
-                  </button>
-                ))}
-              </div>
-            </SheetPopup>
-          </Sheet>
+                  ) : panel.subtitle ? (
+                    <span dir="ltr" className="max-w-28 shrink-0 truncate text-xs text-muted-foreground">
+                      {panel.subtitle}
+                    </span>
+                  ) : null}
+                </MenuItem>
+              ))}
+            </MenuPopup>
+          </Menu>
         </>
       ) : null}
       <button

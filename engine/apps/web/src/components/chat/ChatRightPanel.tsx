@@ -38,6 +38,11 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
     <RightPanelSheet
       animationDurationMs={sheetAnimationDurationMs}
       open={tabs.open === true}
+      sideChatId={
+        tabs.surfaces.find(
+          (surface) => surface.id === tabs.activeSurfaceId && surface.kind === "thread",
+        )?.id ?? null
+      }
       onClose={onCloseSheet}
     >
       <RightPanelTabs

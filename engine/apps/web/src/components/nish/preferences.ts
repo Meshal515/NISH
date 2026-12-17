@@ -5,6 +5,10 @@ const STORAGE_KEY = "nish:preferences:v1";
 export type SidebarStatusStyle = "svg-label" | "svg-pulse" | "label";
 export type ThinkingLanguageMode = "app" | "device" | "en";
 
+/** The shade of NISH's own look. Ink is the mark's black and ivory; the others tint the same surfaces. */
+export const NISH_TONES = ["ink", "night", "forest", "clay", "lilac", "sand"] as const;
+export type NishTone = (typeof NISH_TONES)[number];
+
 export interface ThinkingLanguageInfo {
   readonly code: string;
   readonly englishName: string;
@@ -72,6 +76,9 @@ export interface NishPreferences {
   readonly sidebarActiveDock: boolean;
   /** Automatic background language mode for model reasoning ("app" | "device" | "en"). */
   readonly thinkingLanguage: ThinkingLanguageMode;
+  readonly tone: NishTone;
+  /** On a wide screen: the long list with dragging, groups and multiple selection, in place of NISH's. */
+  readonly detailedSidebar: boolean;
 }
 
 const VALID_SIDEBAR_STYLES = new Set<SidebarStatusStyle>(["svg-label", "svg-pulse", "label"]);
@@ -85,6 +92,8 @@ const DEFAULTS: NishPreferences = {
   sidebarCompact: false,
   sidebarActiveDock: true,
   thinkingLanguage: "app",
+  tone: "ink",
+  detailedSidebar: false,
 };
 
 function migrateThinkingMode(raw: unknown): ThinkingLanguageMode {
@@ -116,6 +125,8 @@ function read(): NishPreferences {
       sidebarCompact: saved?.sidebarCompact === true,
       sidebarActiveDock: saved?.sidebarActiveDock !== false,
       thinkingLanguage: migrateThinkingMode(saved?.thinkingLanguage),
+      tone: NISH_TONES.find((tone) => tone === saved?.tone) ?? DEFAULTS.tone,
+      detailedSidebar: saved?.detailedSidebar === true,
     };
   } catch {
     return DEFAULTS;
@@ -123,6 +134,12 @@ function read(): NishPreferences {
 }
 
 const snapshot = () => (current ??= read());
+
+/** On the page before anything is drawn; the stylesheet does the rest. */
+function paintTone() {
+  if (typeof document !== "undefined") document.documentElement.dataset.nishTone = snapshot().tone;
+}
+paintTone();
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -136,6 +153,7 @@ export function setNishPreferences(patch: Partial<NishPreferences>) {
   } catch {
     // Storage blocked or full: the choice lasts until the app closes.
   }
+  paintTone();
   for (const listener of listeners) listener();
 }
 

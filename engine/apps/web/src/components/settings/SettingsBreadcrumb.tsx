@@ -26,7 +26,7 @@ export function SettingsSectionTitle({ pathname }: { pathname: string }) {
   const m = useMessages();
   const localized = nishSettingsRouteTitle(pathname);
   return (
-    <h1 className="truncate text-xl font-semibold">
+    <h1 className="truncate text-[19px] font-semibold">
       {localized ?? m(settingsBreadcrumbLabel(pathname) ?? SETTINGS_LABEL)}
     </h1>
   );

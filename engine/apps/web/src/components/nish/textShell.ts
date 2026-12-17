@@ -108,7 +108,7 @@ const arabic: typeof english = {
   permissions: "الصلاحيات",
   newChat: "محادثة جديدة",
   running: "المهام الجارية",
-  canvas: "اللوحة",
+  canvas: "الكانفاس",
   vault: "الخزنة",
   plugins: "الإضافات والمهارات",
   automations: "الأتمتة",

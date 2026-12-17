@@ -24,7 +24,7 @@ const labels: Record<CanvasSummary["state"], string> = {
   Completed: tr("مكتمل", "Completed"),
   Archived: tr("مؤرشف", "Archived"),
 };
-const untitled = tr("مشروع بلا عنوان", "Untitled canvas");
+const untitled = tr("كانفاس بلا عنوان", "Untitled canvas");
 const problem = tr(
   "تعذّر الحفظ أو تغيّرت النسخة. أعد التحميل للتحقق.",
   "Couldn’t save or the project changed. Reload to verify.",
@@ -34,7 +34,7 @@ export function CanvasPage({ board }: { board: string | undefined }) {
   if (!environmentId)
     return (
       <NishPage>
-        <NishTitle title="Canvas" back />
+        <NishTitle title={tr("الكانفاس", "Canvas")} back />
         {tr("بانتظار الاتصال", "Waiting for connection")}
       </NishPage>
     );
@@ -135,12 +135,12 @@ function Connected({
         )
       : [];
   const searching = Boolean(search.trim() || filter);
-  const add = tr("مشروع جديد", "New canvas");
+  const add = tr("كانفاس جديد", "New canvas");
   return (
     <NishPage>
       <div className="nc-heading">
         <NishTitle
-          title="Canvas"
+          title={tr("الكانفاس", "Canvas")}
           back
           end={
             <div className="flex items-center gap-1">
@@ -172,7 +172,7 @@ function Connected({
           <input
             className="min-w-0 flex-1 text-sm text-foreground outline-none"
             type="search"
-            placeholder={tr("بحث في المشاريع", "Search projects")}
+            placeholder={tr("ابحث في الكانفاس", "Search canvases")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

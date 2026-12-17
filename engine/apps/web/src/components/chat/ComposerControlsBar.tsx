@@ -1,5 +1,6 @@
 import { isElectron } from "../../env";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { NishAccountTint } from "../nish/AccountTint";
 import { NishModelChip } from "../nish/ModelChip";
 import { NishModelSheet } from "../nish/ModelSheet";
 import type { ChatComposerProps } from "./ChatComposer";
@@ -310,6 +311,7 @@ export function ComposerControlsBar(props: {
     </ComposerControl>
   ) : (
     <>
+      <NishAccountTint entries={providerInstanceEntries} instanceId={selectedInstanceId} />
       {composerModelPicker}
 
       <>

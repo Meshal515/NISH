@@ -560,7 +560,7 @@ export function UsagePage() {
             className="shrink-0 border-b border-border px-4 pt-2 pb-2"
           >
             <div className="mb-2 flex min-h-11 items-center gap-2">
-              <h1 className="min-w-0 flex-1 text-xl font-semibold">{shellText.usage}</h1>
+              <h1 className="min-w-0 flex-1 text-[19px] font-semibold">{shellText.usage}</h1>
               <Button
                 variant="ghost"
                 size="icon"

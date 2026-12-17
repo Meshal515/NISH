@@ -8,10 +8,10 @@ import {
   type RefObject,
 } from "react";
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { SlidersHorizontalIcon, XIcon } from "lucide-react";
+import { SlidersHorizontalIcon } from "lucide-react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { isArabic, nishDir } from "../nish/text";
-import { Sheet, SheetPopup, SheetTitle } from "../ui/sheet";
+import { NishFullPage } from "../nish/FullPage";
 import { ScrollArea } from "../ui/scroll-area";
 import { cn } from "../../lib/utils";
 import { Popover, PopoverPopup, PopoverCreateHandle } from "../ui/popover";
@@ -157,65 +157,39 @@ export function ThreadDetailsCard({
       if (!open) panels.setThreadPanelOpen(threadRef, "inline", false);
     };
     return (
-      <Sheet open={phoneOpen} onOpenChange={setPhoneOpen}>
-        <SheetPopup
-          side="bottom"
-          showCloseButton={false}
-          dir={nishDir}
-          data-nish="sheet"
-          data-nish-thread-details-sheet=""
-          data-thread-details-card
-          data-nish-details-rows=""
-          className="flex max-h-[86dvh] flex-col overflow-hidden rounded-t-[28px] border-t border-border/60 bg-background px-4 pt-2.5 pb-[max(env(safe-area-inset-bottom),1rem)] text-foreground"
-        >
-          <div className="mx-auto mb-2.5 h-1 w-9 shrink-0 rounded-full bg-foreground/20" aria-hidden />
-          <div data-nish-details-header="" className="mb-3 flex shrink-0 items-center justify-between gap-2 px-0.5">
-            <div className="min-w-0">
-              <SheetTitle className="text-[16px] font-semibold tracking-tight text-foreground">
-                {isArabic ? "تفاصيل المحادثة" : "Thread details"}
-              </SheetTitle>
-              <p className="text-[12px] text-muted-foreground">
-                {isArabic
-                  ? "الفرع، التغييرات، المهام، الحصة وموارد الجهاز"
-                  : "Branch, changes, tasks, usage limits and device load"}
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-1">
-              {onOpenCustomize ? (
-                <button
-                  type="button"
-                  aria-label={isArabic ? "تخصيص الأقسام" : "Customize sections"}
-                  onClick={(event) => {
-                    const rect = event.currentTarget.getBoundingClientRect();
-                    onOpenCustomize({ x: rect.left, y: rect.bottom + 6 });
-                  }}
-                  className="grid size-9 place-items-center rounded-full text-muted-foreground outline-none transition-colors active:bg-[var(--nish-raised)] hover:text-foreground"
-                >
-                  <SlidersHorizontalIcon className="size-[17px]" />
-                </button>
-              ) : null}
-              <button
-                type="button"
-                aria-label={isArabic ? "إغلاق" : "Close"}
-                onClick={() => setPhoneOpen(false)}
-                className="grid size-9 place-items-center rounded-full text-muted-foreground outline-none transition-colors active:bg-[var(--nish-raised)] hover:text-foreground"
-              >
-                <XIcon className="size-[18px]" />
-              </button>
-            </div>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2">
-            <div
-              ref={setContentElement}
-              data-density="full"
-              data-thread-details-panel="sheet"
-              onContextMenu={onContextMenu}
+      <NishFullPage
+        open={phoneOpen}
+        title={isArabic ? "تفاصيل المحادثة" : "Thread details"}
+        onClose={() => setPhoneOpen(false)}
+        end={
+          onOpenCustomize ? (
+            <button
+              type="button"
+              aria-label={isArabic ? "تخصيص الأقسام" : "Customize sections"}
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                onOpenCustomize({ x: rect.left, y: rect.bottom + 6 });
+              }}
+              className="grid size-11 place-items-center rounded-full outline-none active:bg-[var(--nish-surface)] focus-visible:ring-2 focus-visible:ring-foreground/30"
             >
-              {children("full")}
-            </div>
-          </div>
-        </SheetPopup>
-      </Sheet>
+              <SlidersHorizontalIcon className="size-[19px]" />
+            </button>
+          ) : null
+        }
+      >
+        <div
+          ref={setContentElement}
+          dir={nishDir}
+          data-density="full"
+          data-nish-details-rows=""
+          data-thread-details-card
+          data-nish-thread-details-sheet=""
+          data-thread-details-panel="sheet"
+          onContextMenu={onContextMenu}
+        >
+          {children("full")}
+        </div>
+      </NishFullPage>
     );
   }
   return (

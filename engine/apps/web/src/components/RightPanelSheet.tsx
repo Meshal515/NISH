@@ -1,17 +1,29 @@
 import { T } from "gt-react";
-import { createContext, type ReactNode } from "react";
+import { createContext, useState, type ReactNode } from "react";
 
 import { Sheet, SheetHeader, SheetPopup, SheetTitle } from "./ui/sheet";
 
 /** Closes the panel from inside it: on a phone it covers the chat, so it carries its own way back. */
 export const PanelBackCtx = createContext<(() => void) | null>(null);
 
+/** A side chat rises over the chat it belongs to and can take the whole screen. Null for other panels. */
+export const PanelPeekCtx = createContext<{
+  readonly full: boolean;
+  readonly toggle: () => void;
+} | null>(null);
+
 export function RightPanelSheet(props: {
   animationDurationMs: number;
   children: ReactNode;
   open: boolean;
   onClose: () => void;
+  /** The side chat on show, if the panel shows one. Each starts as a sheet. */
+  sideChatId?: string | null;
 }) {
+  const sideChatId = props.open ? (props.sideChatId ?? null) : null;
+  const [fullId, setFullId] = useState<string | null>(null);
+  const full = fullId !== null && fullId === sideChatId;
+  const peek = sideChatId !== null && !full;
   return (
     <Sheet
       open={props.open}
@@ -29,6 +41,8 @@ export function RightPanelSheet(props: {
         side="right"
         showCloseButton={false}
         keepMounted
+        data-nish-full={peek ? undefined : ""}
+        data-nish-side-chat={sideChatId === null ? undefined : full ? "full" : "sheet"}
         className="w-[min(42vw,28rem)] min-w-80 max-w-[28rem] max-[760px]:w-full max-[760px]:min-w-0 max-[760px]:max-w-none max-[760px]:border-0 [[data-nish-phone-app]_&]:w-full [[data-nish-phone-app]_&]:min-w-0 [[data-nish-phone-app]_&]:max-w-none [[data-nish-phone-app]_&]:border-0 wco:mt-(--workspace-topbar-height) wco:h-[calc(100%-var(--workspace-topbar-height))] wco:max-h-[calc(100%-var(--workspace-topbar-height))]"
       >
         <SheetHeader className="sr-only">
@@ -36,7 +50,17 @@ export function RightPanelSheet(props: {
             <T>Workspace panel</T>
           </SheetTitle>
         </SheetHeader>
-        <PanelBackCtx value={props.onClose}>{props.children}</PanelBackCtx>
+        <PanelBackCtx value={props.onClose}>
+          <PanelPeekCtx
+            value={
+              sideChatId === null
+                ? null
+                : { full, toggle: () => setFullId(full ? null : sideChatId) }
+            }
+          >
+            {props.children}
+          </PanelPeekCtx>
+        </PanelBackCtx>
       </SheetPopup>
     </Sheet>
   );
