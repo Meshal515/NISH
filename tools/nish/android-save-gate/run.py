@@ -157,10 +157,31 @@ def picker(_):
     nodes=[n for n in snapshot() if n.get('package') in docs]
     if not any(re.fullmatch(r'NISH-QA-'+token+'-'+op+r'(?:\.[A-Za-z0-9]+)?',label(n)) for n in nodes):return None
     return next((n for n in nodes if n.get('enabled')=='true' and n.get('clickable')=='true' and label(n).lower() in ('save','حفظ')),None)
+def stable_start():
+    # The brand new AVD applies asset overlays (CONFIG_ASSETS_PATHS) and
+    # can lock while Gradle builds. Stabilize *before* any picker transaction.
+    run('shell','svc','power','stayon','true')
+    run('shell','input','keyevent','KEYCODE_WAKEUP')
+    run('shell','wm','dismiss-keyguard')
+    launch()
+    since=None
+    current=None
+    def stable(data):
+        nonlocal since,current
+        state=dom(data).get('status','')
+        if not state.startswith('READY ') or not control(data,'cancel') or focus()!=package:
+            since=None
+            return False
+        if state!=current or since is None:
+            current=state
+            since=time.monotonic()
+        return time.monotonic()-since>=15
+    wait(stable,'stable, focused test activity before the first tap',90)
+    return handshake()
+
 def exercise():
     global op,token
-    launch()
-    token=handshake()
+    token=stable_start()
     print('PASS trusted main-frame event, exact origin and single offered port (transport must still pass)',flush=True)
     for op in ['cancel','pdf','html','bin','empty','denied']:
         tx,ty,clicks,returned=wait(lambda d:control(d,op),'unobscured fixture button '+op)
