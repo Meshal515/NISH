@@ -24,7 +24,7 @@ import { accountFamily, addAccountNatively, FAMILY, type AccountKind } from "./f
 import { NishGitHubRow } from "./GitHubRow";
 import { NishIcon } from "./icons";
 import { NishFold, NishPage, NishRow } from "./Page";
-import { isArabic } from "./text";
+import { isArabic, nishDir } from "./text";
 
 const t = (ar: string, en: string) => (isArabic ? ar : en);
 
@@ -33,6 +33,10 @@ export function NishSetupPage(props: {
   environmentId: EnvironmentId;
   openInstanceId?: ProviderInstanceId | undefined;
   onDone: () => void | Promise<void>;
+  /** Only the accounts, for the top of the Providers page. */
+  embedded?: boolean;
+  /** Where an account is added by hand when the phone cannot do it itself. */
+  onAddByHand?: () => void;
 }) {
   const { environmentId } = props;
   const navigate = useNavigate();
@@ -42,6 +46,8 @@ export function NishSetupPage(props: {
   const [open, setOpen] = useState<ProviderInstanceId | null>(props.openInstanceId ?? null);
   const [openKind, setOpenKind] = useState<AccountKind | null | undefined>(undefined);
   const [leaving, setLeaving] = useState(false);
+  /** The account whose Connect was tapped: its sign-in starts by itself. */
+  const [connecting, setConnecting] = useState<ProviderInstanceId | null>(null);
   const persist = usePersistEnvironmentProviderInstanceMutation(environmentId);
   const turnOn = async (provider: ServerProvider) => {
     if (!config) return;
@@ -84,7 +90,9 @@ export function NishSetupPage(props: {
   const isBuiltIn = (provider: ServerProvider, kind: AccountKind) =>
     String(provider.instanceId) === String(FAMILY[kind].driver);
   const addAccount = (kind: AccountKind) => {
-    if (!addAccountNatively(kind)) void navigate({ to: "/settings/providers" });
+    if (addAccountNatively(kind)) return;
+    if (props.onAddByHand) props.onAddByHand();
+    else void navigate({ to: "/settings/providers" });
   };
 
   const row = (provider: ServerProvider, kind: AccountKind | null) => {
@@ -135,7 +143,10 @@ export function NishSetupPage(props: {
               ? t("ربط", "Connect")
               : undefined
         }
-        onAction={state === "disabled" ? () => void turnOn(provider) : undefined}
+        onAction={() => {
+          setConnecting(provider.instanceId);
+          if (state === "disabled") void turnOn(provider);
+        }}
       >
         {isOpen ? (
           canSignIn ? (
@@ -145,6 +156,7 @@ export function NishSetupPage(props: {
               instanceId={provider.instanceId}
               provider={provider}
               readOnly={false}
+              autoStart={connecting === provider.instanceId}
             />
           ) : (
             <NishRow
@@ -180,31 +192,8 @@ export function NishSetupPage(props: {
       .finally(() => setLeaving(false));
   };
 
-  return (
-    <NishPage
-      footer={
-        <button
-          type="button"
-          disabled={leaving}
-          onClick={finish}
-          className={`h-12 w-full rounded-full text-[15px] font-medium outline-none transition-[scale] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-foreground/30 ${
-            readyCount > 0 ? "bg-foreground text-background" : "bg-[var(--nish-surface)] text-foreground"
-          }`}
-        >
-          {readyCount > 0 ? t("ابدأ", "Start") : t("الربط لاحقاً", "Connect later")}
-        </button>
-      }
-    >
-      <header className="mb-6 pt-4">
-        <h1 className="text-[28px] font-semibold">{t("حساباتك", "Your accounts")}</h1>
-        <p role="status" className="mt-1 text-[15px] text-muted-foreground">
-          {checking
-            ? t("جارٍ التحقق من الوكلاء…", "Checking agents…")
-            : readyNames.length > 0
-              ? t(`\u200f${readyNames.join(" و")} ${readyNames.length > 1 ? "جاهزة" : "جاهز"}. أضف غيره متى شئت.`, `${readyNames.join(" and ")} ready. Add more any time.`)
-              : t("اربط وكيلًا واحدًا لتبدأ.", "Connect one agent to start.")}
-        </p>
-      </header>
+  const agents = (
+    <>
       <h2 className="mb-1 text-[13px] font-medium text-muted-foreground">{t("الوكلاء", "Agents")}</h2>
       {(["claude", "codex", "antigravity"] as const).map((kind) => {
         const all = shown.filter((provider) => accountFamily(provider) === kind);
@@ -250,6 +239,7 @@ export function NishSetupPage(props: {
                 return;
               }
               setOpen(first.instanceId);
+              setConnecting(first.instanceId);
               if (stateOf(first) === "disabled") void turnOn(first);
             }}
           >
@@ -280,6 +270,36 @@ export function NishSetupPage(props: {
         {t("لرفع الكود (اختياري)", "To push code (optional)")}
       </h2>
       <NishGitHubRow />
+    </>
+  );
+  if (props.embedded) return <div dir={nishDir}>{agents}</div>;
+
+  return (
+    <NishPage
+      footer={
+        <button
+          type="button"
+          disabled={leaving}
+          onClick={finish}
+          className={`h-12 w-full rounded-full text-[15px] font-medium outline-none transition-[scale] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-foreground/30 ${
+            readyCount > 0 ? "bg-foreground text-background" : "bg-[var(--nish-surface)] text-foreground"
+          }`}
+        >
+          {readyCount > 0 ? t("ابدأ", "Start") : t("الربط لاحقاً", "Connect later")}
+        </button>
+      }
+    >
+      <header className="mb-6 pt-4">
+        <h1 className="text-[28px] font-semibold">{t("حساباتك", "Your accounts")}</h1>
+        <p role="status" className="mt-1 text-[15px] text-muted-foreground">
+          {checking
+            ? t("جارٍ التحقق من الوكلاء…", "Checking agents…")
+            : readyNames.length > 0
+              ? t(`\u200f${readyNames.join(" و")} ${readyNames.length > 1 ? "جاهزة" : "جاهز"}. أضف غيره متى شئت.`, `${readyNames.join(" and ")} ready. Add more any time.`)
+              : t("اربط وكيلًا واحدًا لتبدأ.", "Connect one agent to start.")}
+        </p>
+      </header>
+      {agents}
       <div className="mt-4">
         <NishRow
           icon="plugins"

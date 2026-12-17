@@ -14,10 +14,11 @@ import type {
   ServerProvider,
 } from "@t3tools/contracts";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
-import { lazy, Suspense, useRef, useState } from "react";
+import { useEffect, lazy, Suspense, useRef, useState } from "react";
 import { CopyIcon } from "lucide-react";
 
 import { ProblemDetails } from "../nish/Surfaces";
+import { useStableCallback } from "../../hooks/useStableCallback";
 import { useNishText } from "../nish/text";
 import { writeTextToClipboard } from "../../hooks/useCopyToClipboard";
 import { isWebUrl } from "../../browser/webUrl";
@@ -41,12 +42,15 @@ export function ProviderAuthenticationSection({
   instanceId,
   provider,
   readOnly,
+  autoStart = false,
 }: {
   readonly environmentId: EnvironmentId;
   readonly environmentLabel: string;
   readonly instanceId: ProviderInstanceId;
   readonly provider: ServerProvider;
   readonly readOnly: boolean;
+  /** Connect was tapped: go straight to the sign-in page when there is only one way to sign in. */
+  readonly autoStart?: boolean;
 }) {
   const gt = useGT();
   const { t } = useNishText();
@@ -151,6 +155,20 @@ export function ProviderAuthenticationSection({
     );
   }
 
+  const signIn = () =>
+    run(() =>
+      start({
+        environmentId,
+        input: {
+          instanceId,
+          callbackMode: readProviderAuthCallbackMode(environmentId),
+          ...(methodId && auth?.methods?.some((method) => method.id === methodId)
+            ? { methodId }
+            : {}),
+        },
+      }),
+    );
+
   async function openBrowser() {
     if (!url || readOnly) return;
     if (!isWebUrl(url)) {
@@ -174,6 +192,44 @@ export function ProviderAuthenticationSection({
       setError(gt`Could not open the sign-in page. Copy the link and open it in your browser.`);
     }
   }
+
+  const started = useRef(false);
+  const opened = useRef(false);
+  const startNow =
+    autoStart &&
+    !active &&
+    !signedIn &&
+    !readOnly &&
+    !needsExternalSetup &&
+    provider.enabled &&
+    provider.installed &&
+    auth !== null &&
+    auth !== undefined &&
+    auth.phase !== "failed" &&
+    auth.phase !== "cancelled" &&
+    (auth.methods?.length ?? 0) <= 1;
+  const signInNow = useStableCallback(signIn);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the tap on Connect came before the engine had said how this account signs in
+  useEffect(() => {
+    if (!startNow || started.current) return;
+    started.current = true;
+    void signInNow();
+  }, [startNow, signInNow]);
+  // The app itself may open a page without a second tap; a browser would block it.
+  const openNow =
+    autoStart &&
+    started.current &&
+    interaction?.type === "browser" &&
+    !interaction.requiresConsent &&
+    Boolean(url) &&
+    "NishNative" in window;
+  const openBrowserNow = useStableCallback(openBrowser);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the sign-in address arrives from the engine after the tap
+  useEffect(() => {
+    if (!openNow || opened.current) return;
+    opened.current = true;
+    void openBrowserNow();
+  }, [openNow, openBrowserNow]);
 
   function updateDraft(name: string, value: string) {
     setDraft({ id: draftId, values: { ...values, [name]: value } });
@@ -312,20 +368,7 @@ export function ProviderAuthenticationSection({
                 size="sm"
                 variant="outline"
                 disabled={disabled || !provider.enabled || !provider.installed || !auth}
-                onClick={() =>
-                  void run(() =>
-                    start({
-                      environmentId,
-                      input: {
-                        instanceId,
-                        callbackMode: readProviderAuthCallbackMode(environmentId),
-                        ...(methodId && auth?.methods?.some((method) => method.id === methodId)
-                          ? { methodId }
-                          : {}),
-                      },
-                    }),
-                  )
-                }
+                onClick={() => void signIn()}
               >
                 {signedIn
                   ? gt`Change account`

@@ -90,9 +90,15 @@ export const NishHead = ({ children }: { children: ReactNode }) => (
 );
 
 /** What is needed now and then, one tap away. Opens by itself when a search leads to something inside. */
-export function NishMore(props: { readonly label?: string; readonly children: ReactNode }) {
+export function NishMore(props: {
+  readonly label?: string;
+  readonly defaultOpen?: boolean;
+  readonly children: ReactNode;
+}) {
   const id = useId();
-  const [open, setOpen] = useState(() => typeof window !== "undefined" && window.location.hash !== "");
+  const [open, setOpen] = useState(
+    () => props.defaultOpen ?? (typeof window !== "undefined" && window.location.hash !== ""),
+  );
   return (
     <section data-nish-more="" data-open={open ? "" : undefined}>
       <button

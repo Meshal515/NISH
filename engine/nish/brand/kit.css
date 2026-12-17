@@ -450,7 +450,12 @@
     opacity: 1 !important;
   }
   [data-nish-side-chat="sheet"] [data-right-panel-tabbar] {
-    padding-top: 0.25rem;
+    height: 3.5rem;
+    min-height: 3.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  [data-nish-side-chat="sheet"] [data-side-thread-header] {
+    display: none;
   }
 }
 

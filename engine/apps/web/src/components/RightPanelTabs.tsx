@@ -847,6 +847,22 @@ function sideChatTabState(shell: EnvironmentThreadShell | null) {
   return threadRuntimeIsActive(shell.runtime) ? "running" : null;
 }
 
+/** The sheet names the chat it shows; its tabs and controls come back with the whole screen. */
+function SideChatSheetTitle(props: { environmentId: EnvironmentId | null; threadId: ThreadId | null }) {
+  const shell = useQuietThreadShell(
+    props.environmentId !== null && props.threadId !== null
+      ? scopeThreadRef(props.environmentId, props.threadId)
+      : null,
+  );
+  return (
+    <span className="min-w-0 flex-1 px-1">
+      <span className="block truncate text-[15px] leading-6 font-semibold">
+        <bdi>{shell?.title}</bdi>
+      </span>
+    </span>
+  );
+}
+
 // Static dots: a side chat or subagent tab can stay open for a whole run.
 function SideChatTabIcon(props: { environmentId: EnvironmentId | null; threadId: ThreadId }) {
   const shell = useQuietThreadShell(
@@ -1784,7 +1800,19 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             <NishIcon name={peek && !peek.full ? "close" : "back"} className={peek && !peek.full ? "size-[22px]" : "size-6"} />
           </button>
         ) : null}
-        <div ref={attachTabStrip} className="flex h-full min-w-0 flex-1 items-center gap-1">
+        {peek && !peek.full ? (
+          <SideChatSheetTitle
+            environmentId={props.environmentId}
+            threadId={focusedSurface?.kind === "thread" ? focusedSurface.threadId : null}
+          />
+        ) : null}
+        <div
+          ref={attachTabStrip}
+          className={cn(
+            "flex h-full min-w-0 flex-1 items-center gap-1",
+            peek && !peek.full && "hidden",
+          )}
+        >
           <ScrollArea
             radius="none"
             hideScrollbars
