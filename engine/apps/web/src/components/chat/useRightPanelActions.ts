@@ -27,7 +27,6 @@ import { useDiffPanelStore } from "../../diffPanelStore";
 import { type ThreadPanelPresentation } from "../../rightPanelLayout";
 import {
   selectSelectedRightPanelSurface,
-  selectThreadPanelOpen,
   selectThreadRightPanelState,
   type FileTabMode,
   type RightPanelSurface,
@@ -55,6 +54,7 @@ import { openDeviceSetupDialog } from "./ChatOverlayHosts";
 import { previewEnvironment } from "../../state/preview";
 import { useAtomCommand } from "../../state/use-atom-command";
 import type { ChatShortcutCommands } from "./useChatShortcuts";
+import type { ChatDetailsIntent } from "./useChatDetailsIntent";
 interface RightPanelActionsInput {
   readonly activeThreadRef: ScopedThreadRef | null;
   readonly activeProject: EnvironmentProject | null;
@@ -63,6 +63,7 @@ interface RightPanelActionsInput {
   readonly serverSettings: ServerSettings | null;
   readonly pullRequestPanelTarget: ReturnType<typeof threadPullRequestPanelTarget> | null;
   readonly threadPanelPresentation: ThreadPanelPresentation;
+  readonly threadDetails: ChatDetailsIntent;
   readonly isServerThread: boolean;
   /** A side chat pane; the main view already answers preview bus actions. */
   readonly embedded: boolean;
@@ -105,6 +106,7 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     serverSettings,
     pullRequestPanelTarget,
     threadPanelPresentation,
+    threadDetails,
     isServerThread,
     embedded,
     diffAvailable,
@@ -294,19 +296,13 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
   };
   const toggleRightPanelStable = useStableCallback(toggleRightPanel);
   const toggleThreadPanel = () => {
-    if (!activeThreadRef) return;
-    const store = useRightPanelStore.getState();
+    if (!activeThreadRef || embedded) return;
     if (threadPanelPresentation === "inline") {
-      const open = selectThreadPanelOpen(
-        store.threadPanelVisibilityByThreadKey,
-        activeThreadRef,
-        "inline",
-      );
-      if (!open) requestWorkspaceFocus({ area: "details" }, view.document);
+      if (!threadDetails.open) requestWorkspaceFocus({ area: "details" }, view.document);
       else if (view.document.activeElement?.closest('[data-workspace-area="details"]'))
         requestWorkspaceContentFocus(view.document);
     }
-    store.toggleThreadPanel(activeThreadRef, threadPanelPresentation);
+    threadDetails.setOpen(!threadDetails.open, threadPanelPresentation);
   };
   const toggleThreadPanelStable = useStableCallback(toggleThreadPanel);
   const toggleRightPanelMaximized = () => {

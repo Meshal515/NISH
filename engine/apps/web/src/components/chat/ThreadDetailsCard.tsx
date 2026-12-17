@@ -24,6 +24,7 @@ import {
 import { observeResize } from "../../lib/observeResize";
 import { requestWorkspaceFocus } from "../../lib/workspaceFocus";
 import { useOwnerWindow } from "../../lib/ownerWindow";
+import type { ChatDetailsIntent } from "./useChatDetailsIntent";
 import "./nish-thread-details.css";
 
 export function ThreadDetailsCard({
@@ -31,6 +32,7 @@ export function ThreadDetailsCard({
   anchor,
   handle,
   contentKey,
+  visibility,
   onContextMenu,
   onOpenCustomize,
   children,
@@ -40,6 +42,7 @@ export function ThreadDetailsCard({
   handle: ReturnType<typeof PopoverCreateHandle>;
   /** Changes when the set of rendered items changes, so cached heights are measured again. */
   contentKey: string;
+  visibility?: ChatDetailsIntent;
   onContextMenu?: MouseEventHandler<HTMLDivElement>;
   onOpenCustomize?: (position: { x: number; y: number }) => void;
   children: (density: "full" | "compact" | "essential") => ReactNode;
@@ -54,10 +57,10 @@ export function ThreadDetailsCard({
   const mode = placement ? "inline" : "popover";
   const topInset = canvas?.detailsCardTopInset ?? 0;
   const inlineOpen = useRightPanelStore((state) =>
-    selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, threadRef, "inline"),
+    visibility?.open ?? selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, threadRef, "inline"),
   );
   const popoverOpen = useRightPanelStore((state) =>
-    selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, threadRef, "popover"),
+    visibility?.open ?? selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, threadRef, "popover"),
   );
   const measurementKey = `${threadRef.environmentId}:${threadRef.threadId}:${preferredPlacement?.width ?? "popup"}:${contentKey}`;
   const [measurements, setMeasurements] = useState({
@@ -77,11 +80,11 @@ export function ThreadDetailsCard({
   // opened as a popover before it measured can turn out to fit beside a preview.
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- moves the open flag in the right panel store from popover to inline when the derived mode turns inline
   useLayoutEffect(() => {
-    if (mode !== "inline" || !popoverOpen) return;
+    if (visibility || mode !== "inline" || !popoverOpen) return;
     const panels = useRightPanelStore.getState();
     panels.setThreadPanelOpen(threadRef, "popover", false);
     panels.setThreadPanelOpen(threadRef, "inline", true);
-  }, [mode, popoverOpen, threadRef]);
+  }, [mode, popoverOpen, threadRef, visibility]);
   const [contentElement, setContentElement] = useState<HTMLDivElement | null>(null);
   const { environmentId, threadId } = threadRef;
   // Re-measures when the density or measurement key changes, so each density's
@@ -148,6 +151,7 @@ export function ThreadDetailsCard({
   if (isPhone) {
     const phoneOpen = popoverOpen || inlineOpen;
     const setPhoneOpen = (open: boolean) => {
+      if (visibility) return visibility.setOpen(open, "popover");
       const panels = useRightPanelStore.getState();
       panels.setThreadPanelOpen(threadRef, "popover", open);
       if (!open) panels.setThreadPanelOpen(threadRef, "inline", false);
@@ -240,7 +244,8 @@ export function ThreadDetailsCard({
           details.cancel();
           return;
         }
-        useRightPanelStore.getState().setThreadPanelOpen(threadRef, "popover", open);
+        if (visibility) visibility.setOpen(open, "popover");
+        else useRightPanelStore.getState().setThreadPanelOpen(threadRef, "popover", open);
       }}
     >
       {placement && inlineOpen ? (

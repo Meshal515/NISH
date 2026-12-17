@@ -215,7 +215,6 @@ import { FileMetadataThreadProvider } from "../hooks/FileMetadataThreadProvider"
 import { useRightPanelSheetLayout } from "../hooks/useRightPanelSheetLayout";
 import { PopoverCreateHandle } from "./ui/popover";
 import {
-  selectThreadPanelOpen,
   selectThreadRightPanelState,
   withoutConversationSurfaces,
   useRightPanelStore,
@@ -384,6 +383,7 @@ import {
 } from "./chat/PanelLayoutControls";
 import type { ExpandedImagePreview } from "./chat/ExpandedImagePreview";
 import { ThreadDetailsPanel } from "./chat/ThreadDetailsPanel";
+import { useChatDetailsIntent } from "./chat/useChatDetailsIntent";
 import { NoActiveThreadState } from "./NoActiveThreadState";
 import {
   offersWorkspaceModes,
@@ -2360,12 +2360,16 @@ export default function ChatView(props: ChatViewProps) {
       : null;
   const canvasPreview = useThreadPreviewCanvasSource(activeThreadRef, shownPreviewMiniPlayer);
   const detailsCardThread = embedded ? null : activeThreadRef;
-  const threadPanelInlineOpen = useRightPanelStore((state) =>
-    selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, detailsCardThread, "inline"),
-  );
+  const phoneDetails = useMediaQuery("(width < 48rem)");
+  const rightPanelDetailsKey = rightPanelOpen
+    ? (activeRightPanelSurface?.id ?? "panel-launcher")
+    : null;
+  const threadDetails = useChatDetailsIntent(embedded ? null : activeThreadKey, rightPanelDetailsKey);
+  const threadPanelOpen = threadDetails.open;
+  const threadPanelInlineOpen = threadPanelOpen && !phoneDetails;
   // Selects only the mode, so canvas resizes rerender the chat view only when the
   // card switches presentation.
-  const threadPanelPresentation = useStore(
+  const canvasDetailsPresentation = useStore(
     chatCanvasStore,
     (state) =>
       resolveChatCanvasModel({
@@ -2376,13 +2380,8 @@ export default function ChatView(props: ChatViewProps) {
         detailsCardInlineOpen: threadPanelInlineOpen,
       }).detailsCardMode,
   );
-  const threadPanelOpen = useRightPanelStore((state) =>
-    selectThreadPanelOpen(
-      state.threadPanelVisibilityByThreadKey,
-      activeThreadRef,
-      threadPanelPresentation,
-    ),
-  );
+  const threadPanelPresentation = phoneDetails ? "popover" : canvasDetailsPresentation;
+  threadDetails.observePresentation(threadPanelPresentation);
   const supportsThreadPullRequests = serverConfig !== null;
   const visiblePullRequests = visibleThreadPullRequests(
     (activeThreadShell ?? activeThread)?.pullRequests ?? [],
@@ -2878,6 +2877,7 @@ export default function ChatView(props: ChatViewProps) {
     serverSettings: serverConfig?.settings ?? null,
     pullRequestPanelTarget,
     threadPanelPresentation,
+    threadDetails,
     isServerThread,
     embedded,
     diffAvailable,
@@ -3977,7 +3977,8 @@ export default function ChatView(props: ChatViewProps) {
     terminalOpen: terminalUiState.terminalOpen,
     terminalShortcutLabel: shortcutLabelForCommand(keybindings, "terminal.toggle"),
     threadPanelOpen,
-    threadPanelPresentation,
+    // A Sheet has no PopoverTrigger handle. Narrow desktop headers still use the regular toggle.
+    threadPanelPresentation: phoneDetails ? "inline" : threadPanelPresentation,
     threadPanelPopoverHandle,
     threadPanelShortcutLabel: shortcutLabelForCommand(keybindings, "threadPanel.toggle"),
     rightPanelAvailable: activeProject !== null,
@@ -4124,6 +4125,13 @@ export default function ChatView(props: ChatViewProps) {
   } = activeThread;
   const detailsTaskList = embedded ? null : findLatestTaskList(serverProjection);
 
+  const threadDetailsTool = {
+    id: "details",
+    icon: "details" as const,
+    label: isArabic ? "تفاصيل المحادثة والمهام" : "Chat details and tasks",
+    run: toggleThreadPanelStable,
+  };
+
   const content = (
     <div
       ref={setWorkspaceLayoutElement}
@@ -4254,12 +4262,7 @@ export default function ChatView(props: ChatViewProps) {
                                   run: toggleTerminalVisibilityStable,
                                 },
                               ]),
-                          {
-                            id: "details",
-                            icon: "details" as const,
-                            label: isArabic ? "تفاصيل المحادثة والمهام" : "Chat details and tasks",
-                            run: toggleThreadPanelStable,
-                          },
+                          threadDetailsTool,
                           {
                             id: "panels",
                             icon: "panels" as const,
@@ -4269,7 +4272,9 @@ export default function ChatView(props: ChatViewProps) {
                         ];
                       })(),
                     }
-                  : {})}
+                  : activeProject && activeThreadRef
+                    ? { panels: [threadDetailsTool] }
+                    : {})}
               >
                 {/* The model is chosen in the composer, beside +; the bar keeps the chat's title. */}
                 {isServerThread ? (
@@ -4310,6 +4315,7 @@ export default function ChatView(props: ChatViewProps) {
             store={chatCanvasStore}
             rightPanelOpen={rightPanelOpen}
             threadRef={detailsCardThread}
+            detailsCardInlineOpen={threadPanelInlineOpen}
             preview={canvasPreview}
             detailsCardTopInset={isThreadFindActive ? THREAD_FIND_BAR_RESERVED_HEIGHT : 0}
             composerOverlayElement={isDraftHeroState ? null : composerOverlayElement}
@@ -4772,6 +4778,7 @@ export default function ChatView(props: ChatViewProps) {
                 />
 
                 <ThreadDetailsPanel
+                  visibility={threadDetails}
                   anchor={threadPanelPopoverAnchorRef}
                   handle={threadPanelPopoverHandle}
                   forceNewWorktree={multipleModelSelections !== null}
