@@ -4,7 +4,7 @@ import type { EnvironmentId, McpGatewayServer, McpServerConfig } from "@t3tools/
 import type * as Cause from "effect/Cause";
 import { useMessages } from "gt-react";
 import { ChevronDownIcon, SlidersHorizontalIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { formatEnvironmentQueryError, useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
@@ -111,6 +111,8 @@ function serviceOf(server: McpGatewayServer, config: McpServerConfig | undefined
 export function NishConnectedServices(props: {
   readonly environmentId: EnvironmentId;
   readonly signInFirst: string | null;
+  /** GitHub takes no client it does not know, so its sign-in is the app's own, not MCP's. */
+  readonly onGitHub: () => void;
   readonly onSignInFirstHandled: () => void;
   readonly onExplore: () => void;
   readonly onAdvanced: () => void;
@@ -197,14 +199,23 @@ export function NishConnectedServices(props: {
     } else query.refresh();
   };
 
-  const order: Record<State, number> = { signIn: 0, unreachable: 1, insecure: 2, ready: 3, local: 3, off: 4 };
+  const order: Record<State, number> = {
+    signIn: 0,
+    unreachable: 1,
+    insecure: 2,
+    ready: 3,
+    local: 3,
+    off: 4,
+  };
   const sorted = [...servers].sort((a, b) => order[stateOf(a)] - order[stateOf(b)]);
 
   return (
     <div className="flex flex-col pt-1">
       {query.data.enabled ? null : (
         <div className="mx-4 mb-2 flex items-center gap-3 rounded-[18px] bg-[var(--nish-surface)] p-3">
-          <p className="min-w-0 flex-1 text-[13px] leading-5 text-muted-foreground">{L.gatewayOff}</p>
+          <p className="min-w-0 flex-1 text-[13px] leading-5 text-muted-foreground">
+            {L.gatewayOff}
+          </p>
           <button
             type="button"
             disabled={!canManage || turningOn}
@@ -225,6 +236,7 @@ export function NishConnectedServices(props: {
             canManage={canManage}
             gatewayOn={query.data?.enabled ?? false}
             signInNow={props.signInFirst === server.name}
+            onGitHub={props.onGitHub}
             onSignInHandled={props.onSignInFirstHandled}
             onRecheck={() => query.refresh()}
             refreshing={query.isPending}
@@ -243,6 +255,7 @@ function ServiceRow(props: {
   readonly canManage: boolean;
   readonly gatewayOn: boolean;
   readonly signInNow: boolean;
+  readonly onGitHub: () => void;
   readonly onSignInHandled: () => void;
   readonly onRecheck: () => void;
   readonly refreshing: boolean;
@@ -250,14 +263,16 @@ function ServiceRow(props: {
   const m = useMessages();
   const { server, config, environmentId } = props;
   const start = useAtomCommand(serverEnvironment.mcpGatewaySignInStart, { reportFailure: false });
-  const complete = useAtomCommand(serverEnvironment.mcpGatewaySignInComplete, { reportFailure: false });
+  const complete = useAtomCommand(serverEnvironment.mcpGatewaySignInComplete, {
+    reportFailure: false,
+  });
   const signOut = useAtomCommand(serverEnvironment.mcpGatewaySignOut, { reportFailure: false });
   const save = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const input = { server: server.name };
-  const { begin, dialog } = useMcpSignInDialog({
+  const { begin: beginMcp, dialog } = useMcpSignInDialog({
     server: server.name,
     start: async () => {
       const result = await start({ environmentId, input });
@@ -273,19 +288,29 @@ function ServiceRow(props: {
     },
   });
   const state = stateOf(server);
+  const isGitHub =
+    config?.transport.type === "http" &&
+    /^https:\/\/api\.githubcopilot\.com\//.test(config.transport.url);
+  const onGitHub = props.onGitHub;
+  const begin = useCallback(
+    () => (isGitHub ? onGitHub() : void beginMcp()),
+    [beginMcp, isGitHub, onGitHub],
+  );
   const canSignIn = state === "signIn" && props.gatewayOn && props.canManage;
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a service just added from the store starts its sign-in once the environment reports it
   useEffect(() => {
     if (!props.signInNow) return;
     props.onSignInHandled();
-    if (canSignIn) void begin();
+    if (canSignIn) begin();
   }, [props.signInNow, canSignIn, begin, props]);
 
   const service = serviceOf(server, config);
   const name = service?.label ?? server.name;
 
-  type Outcome = { readonly _tag: "Success" } | { readonly _tag: "Failure"; readonly cause: Cause.Cause<unknown> };
+  type Outcome =
+    | { readonly _tag: "Success" }
+    | { readonly _tag: "Failure"; readonly cause: Cause.Cause<unknown> };
   const run = async (work: () => Promise<Outcome>, done?: string) => {
     setBusy(true);
     const result = await work();
@@ -308,38 +333,42 @@ function ServiceRow(props: {
       ? run(() =>
           save({
             environmentId,
-            input: { patch: { mcpServers: { [server.name]: { ...config, enabled: !config.enabled } } } },
+            input: {
+              patch: { mcpServers: { [server.name]: { ...config, enabled: !config.enabled } } },
+            },
           }),
         )
       : Promise.resolve();
   const remove = () =>
     run(async () => {
       if (config?.transport.type === "http") {
-        const out = await signOut({ environmentId, input: { server: server.name, removingFrom: null } });
+        const out = await signOut({
+          environmentId,
+          input: { server: server.name, removingFrom: null },
+        });
         if (out._tag === "Failure") return out;
       }
       return save({ environmentId, input: { patch: { mcpServers: { [server.name]: null } } } });
     }, L.removed(name));
 
-  const primary =
-    canSignIn ? (
-      <button
-        type="button"
-        onClick={() => void begin()}
-        className="nish-store-connect grid h-9 shrink-0 place-items-center rounded-full px-4 text-[13px] font-medium outline-none transition-[scale] duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-foreground/30"
-      >
-        {L.signIn}
-      </button>
-    ) : state === "unreachable" ? (
-      <button
-        type="button"
-        disabled={props.refreshing}
-        onClick={props.onRecheck}
-        className="grid h-9 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)] px-4 text-[13px] font-medium outline-none disabled:opacity-50"
-      >
-        {props.refreshing ? <Spinner className="size-4" /> : L.recheck}
-      </button>
-    ) : null;
+  const primary = canSignIn ? (
+    <button
+      type="button"
+      onClick={() => begin()}
+      className="nish-store-connect grid h-9 shrink-0 place-items-center rounded-full px-4 text-[13px] font-medium outline-none transition-[scale] duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-foreground/30"
+    >
+      {L.signIn}
+    </button>
+  ) : state === "unreachable" ? (
+    <button
+      type="button"
+      disabled={props.refreshing}
+      onClick={props.onRecheck}
+      className="grid h-9 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)] px-4 text-[13px] font-medium outline-none disabled:opacity-50"
+    >
+      {props.refreshing ? <Spinner className="size-4" /> : L.recheck}
+    </button>
+  ) : null;
 
   const quiet =
     "h-9 rounded-full bg-[var(--nish-raised)] px-4 text-[13px] font-medium outline-none transition-[scale,opacity] duration-150 active:scale-95 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-foreground/30";
@@ -354,7 +383,10 @@ function ServiceRow(props: {
           className="flex min-w-0 flex-1 items-center gap-3 text-start outline-none"
         >
           {server.icon && !service ? (
-            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--nish-raised)]">
+            <span
+              aria-hidden
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--nish-raised)]"
+            >
               <img src={server.icon} alt="" className="size-6 rounded-md" />
             </span>
           ) : (
@@ -380,28 +412,55 @@ function ServiceRow(props: {
         <div data-nish-enter className="flex flex-wrap gap-2 pb-3 ps-[3.25rem]">
           {asking ? (
             <>
-              <span className="flex h-9 items-center text-[13px] text-muted-foreground">{L.removeAsk}</span>
-              <button type="button" disabled={busy} onClick={() => void remove()} className={`${quiet} text-destructive`}>
+              <span className="flex h-9 items-center text-[13px] text-muted-foreground">
+                {L.removeAsk}
+              </span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void remove()}
+                className={`${quiet} text-destructive`}
+              >
                 {busy ? <Spinner className="size-4" /> : L.yes}
               </button>
-              <button type="button" disabled={busy} onClick={() => setAsking(false)} className={quiet}>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setAsking(false)}
+                className={quiet}
+              >
                 {L.cancel}
               </button>
             </>
           ) : (
             <>
               {server.signIn === "signed-in" ? (
-                <button type="button" disabled={busy} onClick={() => void leave()} className={quiet}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void leave()}
+                  className={quiet}
+                >
                   {L.signOut}
                 </button>
               ) : null}
               {config ? (
-                <button type="button" disabled={busy} onClick={() => void toggle()} className={quiet}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void toggle()}
+                  className={quiet}
+                >
                   {config.enabled ? L.stop : L.start}
                 </button>
               ) : null}
               {config ? (
-                <button type="button" disabled={busy} onClick={() => setAsking(true)} className={`${quiet} text-destructive`}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setAsking(true)}
+                  className={`${quiet} text-destructive`}
+                >
                   {L.remove}
                 </button>
               ) : null}

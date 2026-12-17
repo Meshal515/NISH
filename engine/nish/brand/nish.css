@@ -631,6 +631,11 @@ button[data-nish~="you-avatar"]::after {
 }
 
 /* With the keyboard up there is room for the question only: mark and ideas fold away, never vanish. */
+/* Under the app's logo the first screen is simply there: it must not move while the logo lands on it. */
+html[data-nish-handover] [data-nish-hero],
+html[data-nish-handover] [data-nish-enter] {
+  animation: none !important;
+}
 [data-nish-hero] {
   interpolate-size: allow-keywords;
 }

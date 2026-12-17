@@ -94,4 +94,20 @@ final class DictationSession {
         }
         return false;
     }
+
+    /** About half a second of audio chunks (40 ms each). */
+    private static final int LEAD = 12;
+
+    /**
+     * Which chunk the next recognizer run reads on from. sent: how far the last run got; partial: where it was when
+     * the last new words came; end: where it heard the end of an utterance (-1: neither happened). Audio after the
+     * last words was never written down, so it is heard again, except when the final result said more than they did.
+     */
+    static int resumeChunk(int sent, int partial, int end, boolean whole) {
+        int reached = end >= 0 ? Math.min(end, sent) : sent;
+        if (whole) return reached;
+        // nothing heard at all: only the last moment again, or a noisy room would be read forever
+        if (partial < 0) return Math.max(0, reached - LEAD);
+        return Math.min(partial, reached);
+    }
 }

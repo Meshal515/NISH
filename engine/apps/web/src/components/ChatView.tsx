@@ -4257,7 +4257,7 @@ export default function ChatView(props: ChatViewProps) {
       {rightPanelControlsAtRoot && !embedded ? panelLayoutControls : null}
       <div
         className={cn(
-          "flex min-h-0 min-w-0 flex-col overflow-x-hidden",
+          "flex min-h-0 min-w-0 flex-col overflow-clip",
           rightPanelMaximized ? "w-0 flex-none" : "flex-1",
         )}
         data-chat-column-maximized-away={rightPanelMaximized ? "true" : "false"}
@@ -4648,7 +4648,11 @@ export default function ChatView(props: ChatViewProps) {
                                     : null
                                 }
                                 forceExpandedOnMobile={
-                                  phoneComposer || (forceExpandedMobileComposer && isDraftHeroState)
+                                  // A side chat too: T3's folded composer is a button that swaps itself for the
+                                  // editor on a tap, and on a phone that drops the keyboard and the screen with it.
+                                  phoneComposer ||
+                                  (embedded && isMobileViewport && !isElectron) ||
+                                  (forceExpandedMobileComposer && isDraftHeroState)
                                 }
                                 projectSelectionRequired={
                                   isLocalDraftThread && activeProject === null

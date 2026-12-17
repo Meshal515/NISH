@@ -1,3 +1,11 @@
+/**
+ * Arabic speech as NISH's owner dictates it: a dialect, with product and code names in English. Without this the model
+ * turns the dialect into formal Arabic and leaves the names as the recognizer spelled them.
+ */
+const ARABIC_INSTRUCTIONS = `
+
+The speaker uses Arabic. Keep their dialect exactly as spoken: never turn it into formal Arabic, and never replace a dialect word with a formal one. The recognizer writes English product, programming and file names in Arabic letters or as a similar-sounding Arabic word; write such a name as it is properly written (for example جيت هاب as GitHub, بي دي اف as PDF, كلاود as Claude) when the context makes it clear, and otherwise leave it. Fix a misheard word only when the sentence makes no sense with it and one similar-sounding word clearly fits. Recordings are joined from pieces: when the same words appear twice in a row only because of that, keep them once. Use Arabic punctuation (، ؛ ؟).`;
+
 const quoteCue = (cue: string) => JSON.stringify(cue);
 
 /** Builds the cleanup prompt: instructions, the transcript, and the draft around the insertion point. */
@@ -23,7 +31,7 @@ export function buildTranscriptionPostProcessingPrompt(
   const selectionBlock = replacesSelection
     ? `\n<composer_selection>\n${draft.text.slice(cursor, selectionEnd)}\n</composer_selection>`
     : "";
-  return `${instructions}${cueInstructions}
+  return `${instructions}${/[\u0600-\u06ff]/.test(transcript) ? ARABIC_INSTRUCTIONS : ""}${cueInstructions}
 
 <transcript>
 ${transcript}

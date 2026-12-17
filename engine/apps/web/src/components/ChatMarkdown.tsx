@@ -244,6 +244,8 @@ import {
 } from "./chat/ChatMarkdownMedia";
 import { MarkdownExternalLinkContent } from "./chat/MarkdownExternalLink";
 import { MarkdownFileLink } from "./chat/MarkdownFileLink";
+import { standsAlone } from "./nish/deliveredFile.logic";
+import { NishFileArtifactCard } from "./nish/FileArtifactCard";
 import { canUseMarkdownFileShellActions } from "./chat/MarkdownFileLink.logic";
 import { handleMarkdownFragmentClick } from "./chat/markdownFragments";
 import { hastHasText, hastPlainTextDeep, plainHastText } from "./chat/markdownHast.logic";
@@ -1088,6 +1090,8 @@ function useChatMarkdownState(
     mediaSource?: string,
     // A link's own descriptive label, which then renders as the link instead of a chip.
     linkLabel?: ReactNode,
+    // Alone on its line: a delivered file, shown as NISH's card.
+    delivered = false,
   ) => {
     const resolveHostPath = () =>
       resolveMarkdownFileHostPath({
@@ -1110,6 +1114,31 @@ function useChatMarkdownState(
     const panelPath =
       fileLinkMeta.workspaceRelativePath ??
       (!canPreviewMedia && isHostPath(fileLinkMeta.filePath) ? fileLinkMeta.filePath : null);
+
+    if (delivered && !isAppBundle && threadRef) {
+      return (
+        <NishFileArtifactCard
+          name={fileLinkMeta.basename}
+          path={fileLinkMeta.workspaceRelativePath ?? fileLinkMeta.filePath}
+          onOpen={
+            canPreviewMedia
+              ? () => openMarkdownMedia(mediaPath, fileLinkMeta.filePath)
+              : panelPath !== null
+                ? () => openFileInPanel(fileLinkMeta, panelPath)
+                : undefined
+          }
+          onDownload={
+            downloadFile && cwd
+              ? () =>
+                  void downloadFile(
+                    cwd,
+                    resolveHostPath().then(({ absolutePath }) => absolutePath),
+                  )
+              : undefined
+          }
+        />
+      );
+    }
 
     return (
       <MarkdownFileLink
@@ -1454,6 +1483,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       updateThreadPullRequestLink,
       fileLinkChip,
       renderContextReference,
+      isStreaming,
     } = use(ChatMarkdownRendererContext);
     const text = use(ChatMarkdownTextContext);
     const citation = href ? parseAssistantCitationHref(href) : null;
@@ -1817,6 +1847,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       labelledWithFile,
       parseMarkdownSandboxFileLink(normalizedHref) ? undefined : normalizedHref,
       labelledWithFile ? undefined : children,
+      !isStreaming && end !== undefined && standsAlone(text, start ?? 0, end),
     );
   },
   code: MarkdownCode,

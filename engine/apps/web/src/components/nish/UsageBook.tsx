@@ -23,6 +23,7 @@ import { NishIcon } from "./icons";
 import { type ModelRate, type PlacedTurn, useLedgerTurns, useModelRates } from "./ledger";
 import { arabicCount, isArabic, nishDir } from "./text";
 import { grouped, paceOf, slots, span, type Tally, tally, tokensOf } from "./usageBook.logic";
+import { NishMarkLoader, NishUnfold } from "./Unfold";
 
 const t = (ar: string, en: string) => (isArabic ? ar : en);
 const DAY = 86_400_000;
@@ -34,11 +35,27 @@ const PERIODS = [
 ] as const;
 
 const PARTS = [
-  { id: "cached", label: t("قراءة من الذاكرة", "Read from cache"), tone: "bg-[#6f8fb8] dark:bg-[#7fa9dc]" },
+  {
+    id: "cached",
+    label: t("قراءة من الذاكرة", "Read from cache"),
+    tone: "bg-[#6f8fb8] dark:bg-[#7fa9dc]",
+  },
   { id: "input", label: t("قراءة جديدة", "Read fresh"), tone: "bg-[#b9912f] dark:bg-[#d9b968]" },
-  { id: "written", label: t("حفظ في الذاكرة", "Saved to cache"), tone: "bg-[#8579bd] dark:bg-[#a99cd8]" },
-  { id: "output", label: t("كتابة الوكيل", "Written by the agent"), tone: "bg-[#c8674f] dark:bg-[#e8927c]" },
-  { id: "helpers", label: t("وكلاء مساعدين", "Helper agents"), tone: "bg-[#5d9a6c] dark:bg-[#8dc09a]" },
+  {
+    id: "written",
+    label: t("حفظ في الذاكرة", "Saved to cache"),
+    tone: "bg-[#8579bd] dark:bg-[#a99cd8]",
+  },
+  {
+    id: "output",
+    label: t("كتابة الوكيل", "Written by the agent"),
+    tone: "bg-[#c8674f] dark:bg-[#e8927c]",
+  },
+  {
+    id: "helpers",
+    label: t("وكلاء مساعدين", "Helper agents"),
+    tone: "bg-[#5d9a6c] dark:bg-[#8dc09a]",
+  },
 ] as const;
 
 type Split = "account" | "project" | "chat" | "model" | "device";
@@ -49,7 +66,9 @@ const round = (ms: number) => new Date(Math.ceil(ms / 600_000) * 600_000).toISOS
 export function UsageBook({ onFullReport }: { readonly onFullReport: () => void }) {
   const primary = usePrimaryEnvironmentId();
   const { environments } = useEnvironments();
-  const connected = environments.filter((environment) => environment.connection.phase === "connected");
+  const connected = environments.filter(
+    (environment) => environment.connection.phase === "connected",
+  );
   const entries = deriveProviderInstanceEntries(useAtomValue(primaryServerProvidersAtom));
   const threads = useThreadShells();
   const projects = useProjects();
@@ -65,14 +84,28 @@ export function UsageBook({ onFullReport }: { readonly onFullReport: () => void 
   const since = new Date(
     days === 1 ? Date.parse(until) - DAY : new Date(now - (days - 1) * DAY).setHours(0, 0, 0, 0),
   ).toISOString();
-  const ledger = useLedgerTurns(
+  const latest = useLedgerTurns(
     connected.map((environment) => environment.environmentId),
     { since, until },
   );
+  // Another period's numbers take a moment: the ones on the screen stay, dimmed, until they are here.
+  const [kept, setKept] = useState<{
+    turns: typeof latest.turns;
+    days: number;
+    since: string;
+    until: string;
+  } | null>(null);
+  if (latest.ready && kept?.turns !== latest.turns)
+    setKept({ turns: latest.turns, days, since, until });
+  const waiting = !latest.ready && !latest.failed && kept !== null;
+  const ledger = waiting ? { ...latest, ready: true, turns: kept.turns } : latest;
+  const shown = waiting ? kept : { days, since, until };
   const rates = useModelRates(primary, [
     ...new Set(ledger.turns.flatMap((turn) => (turn.model === null ? [] : [turn.model]))),
   ]);
-  const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, { reportFailure: false });
+  const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, {
+    reportFailure: false,
+  });
   const readLimits = useEffectEvent(async (automatic: boolean) => {
     await Promise.allSettled(
       connected.map(({ environmentId }) =>
@@ -92,9 +125,17 @@ export function UsageBook({ onFullReport }: { readonly onFullReport: () => void 
   }, [devices]);
 
   const sum = tally(ledger.turns, rates);
-  const chat = (turn: PlacedTurn) => scopedThreadKey(scopeThreadRef(turn.environmentId, turn.threadId));
-  const chats = new Map(threads.map((thread) => [scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)), thread]));
-  const projectNames = new Map(projects.map((project) => [`${project.environmentId}:${project.id}`, project.title]));
+  const chat = (turn: PlacedTurn) =>
+    scopedThreadKey(scopeThreadRef(turn.environmentId, turn.threadId));
+  const chats = new Map(
+    threads.map((thread) => [
+      scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
+      thread,
+    ]),
+  );
+  const projectNames = new Map(
+    projects.map((project) => [`${project.environmentId}:${project.id}`, project.title]),
+  );
   const account = (id: string) => entries.find((entry) => entry.instanceId === id);
   const splits: ReadonlyArray<{ readonly id: Split; readonly label: string }> = [
     { id: "account", label: t("الحساب", "Account") },
@@ -115,7 +156,8 @@ export function UsageBook({ onFullReport }: { readonly onFullReport: () => void 
     project: (key) => projectNames.get(key) ?? t("دون مشروع", "No project"),
     chat: (key) => chats.get(key)?.title ?? t("محادثة محذوفة", "Deleted chat"),
     model: (key) => key || t("غير معروف", "Unknown"),
-    device: (key) => environments.find((environment) => environment.environmentId === key)?.label ?? key,
+    device: (key) =>
+      environments.find((environment) => environment.environmentId === key)?.label ?? key,
   };
   const groups = grouped(ledger.turns, keyOf[split], rates);
   const heaviest = [...ledger.turns].toSorted((a, b) => tokensOf(b) - tokensOf(a)).slice(0, 5);
@@ -142,27 +184,29 @@ export function UsageBook({ onFullReport }: { readonly onFullReport: () => void 
             >
               <NishIcon name="back" className="size-6" />
             </button>
-            <h1 className="min-w-0 flex-1 truncate text-[19px] font-semibold">{t("الاستهلاك", "Usage")}</h1>
-              <button
-                type="button"
-                disabled={busy}
-                aria-busy={busy}
-                aria-label={t("تحديث الأرقام", "Refresh the numbers")}
-                onClick={() => {
-                  setBusy(true);
-                  ledger.refresh();
-                  void readLimits(false).finally(() => setBusy(false));
-                }}
-                className="grid size-11 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground/30"
-              >
-                <RefreshIcon size="md" refreshing={busy} />
-              </button>
+            <h1 className="min-w-0 flex-1 truncate text-[19px] font-semibold">
+              {t("الاستهلاك", "Usage")}
+            </h1>
+            <button
+              type="button"
+              disabled={busy}
+              aria-busy={busy}
+              aria-label={t("تحديث الأرقام", "Refresh the numbers")}
+              onClick={() => {
+                setBusy(true);
+                ledger.refresh();
+                void readLimits(false).finally(() => setBusy(false));
+              }}
+              className="grid size-11 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground/30"
+            >
+              <RefreshIcon size="md" refreshing={busy} />
+            </button>
           </header>
           <div className="grid items-start gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            <div className="grid gap-8">
+            <div className="grid grid-cols-1 gap-8">
               <Limits entries={entries} now={now} />
             </div>
-            <div className="grid gap-8">
+            <div className="grid grid-cols-1 gap-8" data-nish-waiting={waiting || undefined}>
               <section>
                 <div
                   role="radiogroup"
@@ -183,28 +227,33 @@ export function UsageBook({ onFullReport }: { readonly onFullReport: () => void 
                   ))}
                 </div>
                 {!ledger.ready ? (
-                  <div className="h-56 animate-pulse rounded-[1.25rem] bg-[var(--nish-surface)] motion-reduce:animate-none" />
+                  <NishMarkLoader className="h-80" />
                 ) : ledger.turns.length === 0 ? (
                   <p className="py-12 text-center text-[15px] leading-7 text-muted-foreground">
                     {ledger.failed
-                      ? t("تعذّرت قراءة الاستهلاك. اضغط زر التحديث في الأعلى.", "The usage could not be read. Refresh to try again.")
+                      ? t(
+                          "تعذّرت قراءة الاستهلاك. اضغط زر التحديث في الأعلى.",
+                          "The usage could not be read. Refresh to try again.",
+                        )
                       : t("لم يعمل أي وكيل في هذه المدة.", "No agent worked in this period.")}
                   </p>
                 ) : (
                   <Total
                     sum={sum}
                     bars={slots(ledger.turns, {
-                      since: Date.parse(since),
-                      until: Date.parse(until),
-                      by: days === 1 ? "hour" : "day",
+                      since: Date.parse(shown.since),
+                      until: Date.parse(shown.until),
+                      by: shown.days === 1 ? "hour" : "day",
                     })}
-                    hourly={days === 1}
+                    hourly={shown.days === 1}
                   />
                 )}
               </section>
               {ledger.turns.length > 0 ? (
                 <section>
-                  <h2 className="mb-3 px-1 text-[16px] font-semibold">{t("توزيع الاستهلاك", "Where it went")}</h2>
+                  <h2 className="mb-3 px-1 text-[16px] font-semibold">
+                    {t("توزيع الاستهلاك", "Where it went")}
+                  </h2>
                   <div
                     role="tablist"
                     aria-label={t("قسّمه حسب", "Split by")}
@@ -240,7 +289,11 @@ export function UsageBook({ onFullReport }: { readonly onFullReport: () => void 
                           onToggle={() => setOpened(opened === group.key ? null : group.key)}
                         >
                           {split === "chat" ? (
-                            <button type="button" onClick={() => openChat(group.turns[0]!)} className={LINK}>
+                            <button
+                              type="button"
+                              onClick={() => openChat(group.turns[0]!)}
+                              className={LINK}
+                            >
                               {t("افتح المحادثة", "Open the chat")}
                             </button>
                           ) : (
@@ -259,7 +312,9 @@ export function UsageBook({ onFullReport }: { readonly onFullReport: () => void 
               ) : null}
               {heaviest.length > 0 && sum.total > 0 ? (
                 <section>
-                  <h2 className="mb-3 px-1 text-[16px] font-semibold">{t("أكثر الردود استهلاكًا", "Heaviest replies")}</h2>
+                  <h2 className="mb-3 px-1 text-[16px] font-semibold">
+                    {t("أكثر الردود استهلاكًا", "Heaviest replies")}
+                  </h2>
                   <ul className="nish-card divide-y divide-border">
                     {heaviest.map((turn) => (
                       <li key={`${turn.runId}${turn.at}`}>
@@ -273,8 +328,8 @@ export function UsageBook({ onFullReport }: { readonly onFullReport: () => void 
                               <bdi>{nameOf.chat(chat(turn))}</bdi>
                             </span>
                             <span className="block truncate text-[12.5px] leading-5 text-muted-foreground">
-                              {dayLabel(turn.at, isArabic)} {clock(turn.at, isArabic)} · {span(turn.durationMs, isArabic)} ·{" "}
-                              <bdi>{turn.model}</bdi>
+                              {dayLabel(turn.at, isArabic)} {clock(turn.at, isArabic)} ·{" "}
+                              {span(turn.durationMs, isArabic)} · <bdi>{turn.model}</bdi>
                             </span>
                           </span>
                           <Tokens value={tokensOf(turn)} />
@@ -284,7 +339,11 @@ export function UsageBook({ onFullReport }: { readonly onFullReport: () => void 
                   </ul>
                 </section>
               ) : null}
-              <button type="button" onClick={onFullReport} className={cn(LINK, "min-h-12 border-t border-border pt-2")}>
+              <button
+                type="button"
+                onClick={onFullReport}
+                className={cn(LINK, "min-h-12 border-t border-border pt-2")}
+              >
                 <NishIcon name="more" className="size-5 text-muted-foreground" />
                 <span className="flex-1 text-start">
                   {t("المزيد: التقرير الكامل والأسعار", "More: full report and prices")}
@@ -300,7 +359,10 @@ export function UsageBook({ onFullReport }: { readonly onFullReport: () => void 
 }
 
 const replies = (count: number) =>
-  t(arabicCount(count, ["رد واحد", "ردّان", "ردود", "ردًّا"]), count === 1 ? "1 reply" : `${count} replies`);
+  t(
+    arabicCount(count, ["رد واحد", "ردّان", "ردود", "ردًّا"]),
+    count === 1 ? "1 reply" : `${count} replies`,
+  );
 
 const SEGMENT =
   "min-h-10 touch-manipulation rounded-xl px-1 text-[13.5px] font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground/30 aria-checked:bg-background aria-checked:text-foreground";
@@ -316,17 +378,30 @@ function Tokens({ value, className }: { readonly value: number; readonly classNa
 }
 
 /** Each account's own limits: what is left, when it renews, and whether it lasts until then. */
-function Limits({ entries, now }: { readonly entries: ReadonlyArray<ProviderInstanceEntry>; readonly now: number }) {
-  const reporting = entries.filter((entry) => (entry.snapshot.usageLimits?.windows.length ?? 0) > 0);
+function Limits({
+  entries,
+  now,
+}: {
+  readonly entries: ReadonlyArray<ProviderInstanceEntry>;
+  readonly now: number;
+}) {
+  const reporting = entries.filter(
+    (entry) => (entry.snapshot.usageLimits?.windows.length ?? 0) > 0,
+  );
   const silent = entries.filter(
     (entry) => entry.snapshot.auth.status === "authenticated" && !reporting.includes(entry),
   );
   return (
     <section>
-      <h2 className="mb-3 px-1 text-[16px] font-semibold">{t("المتبقي من حساباتك", "Left on your accounts")}</h2>
+      <h2 className="mb-3 px-1 text-[16px] font-semibold">
+        {t("المتبقي من حساباتك", "Left on your accounts")}
+      </h2>
       {reporting.length + silent.length === 0 ? (
         <p className="nish-card px-4 py-5 text-[14.5px] leading-7 text-muted-foreground">
-          {t("اربط حسابًا لترى هنا ما تبقّى منه وموعد تجدّده.", "Connect an account to see what is left on it and when it renews.")}
+          {t(
+            "اربط حسابًا لترى هنا ما تبقّى منه وموعد تجدّده.",
+            "Connect an account to see what is left on it and when it renews.",
+          )}
         </p>
       ) : null}
       <div className="grid gap-3">
@@ -334,10 +409,21 @@ function Limits({ entries, now }: { readonly entries: ReadonlyArray<ProviderInst
           const colour = accountColour(entries, entry);
           const limits = entry.snapshot.usageLimits!;
           return (
-            <article key={entry.instanceId} className="nish-card px-4 py-4" data-nish-account-limits={entry.instanceId}>
+            <article
+              key={entry.instanceId}
+              className="nish-card px-4 py-4"
+              data-nish-account-limits={entry.instanceId}
+            >
               <header className="mb-4 flex items-center gap-3">
-                <ProviderInstanceIcon driverKind={entry.driverKind} displayName={entry.displayName} iconClassName="size-5" />
-                <h3 className="me-auto min-w-0 truncate text-[15px] font-semibold" style={{ color: colour }}>
+                <ProviderInstanceIcon
+                  driverKind={entry.driverKind}
+                  displayName={entry.displayName}
+                  iconClassName="size-5"
+                />
+                <h3
+                  className="me-auto min-w-0 truncate text-[15px] font-semibold"
+                  style={{ color: colour }}
+                >
                   <bdi>{entry.displayName}</bdi>
                 </h3>
                 <span className="shrink-0 text-[12px] text-[var(--nish-faint)] tabular-nums">
@@ -353,9 +439,15 @@ function Limits({ entries, now }: { readonly entries: ReadonlyArray<ProviderInst
           );
         })}
         {silent.map((entry) => (
-          <p key={entry.instanceId} className="nish-card px-4 py-4 text-[14px] text-muted-foreground">
+          <p
+            key={entry.instanceId}
+            className="nish-card px-4 py-4 text-[14px] text-muted-foreground"
+          >
             <bdi className="text-foreground">{entry.displayName}</bdi>{" "}
-            {t("لا يرسل حدوده. استهلاكه محسوب في الأقسام الأخرى.", "does not report limits. What it used is counted in the other sections.")}
+            {t(
+              "لا يرسل حدوده. استهلاكه محسوب في الأقسام الأخرى.",
+              "does not report limits. What it used is counted in the other sections.",
+            )}
           </p>
         ))}
       </div>
@@ -364,7 +456,9 @@ function Limits({ entries, now }: { readonly entries: ReadonlyArray<ProviderInst
 }
 
 function limitName(window: ServerProviderUsageWindow): string {
-  const family = window.label.replace(/(?:\s*·)?\s*\b(session|weekly|monthly|5-hour|5 hours|5h)$/i, "").trim();
+  const family = window.label
+    .replace(/(?:\s*·)?\s*\b(session|weekly|monthly|5-hour|5 hours|5h)$/i, "")
+    .trim();
   const period =
     window.windowDurationMins === 300
       ? t("كل 5 ساعات", "Every 5 hours")
@@ -376,7 +470,15 @@ function limitName(window: ServerProviderUsageWindow): string {
   return [family, period].filter(Boolean).join(" · ") || window.label;
 }
 
-function Limit({ window, colour, now }: { readonly window: ServerProviderUsageWindow; readonly colour: string; readonly now: number }) {
+function Limit({
+  window,
+  colour,
+  now,
+}: {
+  readonly window: ServerProviderUsageWindow;
+  readonly colour: string;
+  readonly now: number;
+}) {
   const pace = paceOf(window, now);
   const low = pace.left < 10;
   return (
@@ -400,7 +502,10 @@ function Limit({ window, colour, now }: { readonly window: ServerProviderUsageWi
       </p>
       {pace.emptyIn !== null ? (
         <p className="mt-0.5 text-[12.5px] leading-5 text-[#B45309] dark:text-[#F5B759]">
-          {t(`بهذه الوتيرة ينفد بعد ${span(pace.emptyIn, true)}، قبل موعد تجدّده`, `At this pace it runs out in ${span(pace.emptyIn, false)}, before it renews`)}
+          {t(
+            `بهذه الوتيرة ينفد بعد ${span(pace.emptyIn, true)}، قبل موعد تجدّده`,
+            `At this pace it runs out in ${span(pace.emptyIn, false)}, before it renews`,
+          )}
         </p>
       ) : null}
     </div>
@@ -427,7 +532,10 @@ function Total(props: {
   return (
     <div className="nish-card px-4 py-5">
       <p className="flex items-baseline gap-2">
-        <span dir="ltr" className="text-[34px] leading-10 font-semibold tracking-tight tabular-nums">
+        <span
+          dir="ltr"
+          className="text-[34px] leading-10 font-semibold tracking-tight tabular-nums"
+        >
           {formatTokens(sum.total, "en")}
         </span>
         <span className="text-[14px] text-muted-foreground">{t("توكن", "tokens")}</span>
@@ -458,7 +566,10 @@ function Total(props: {
           </button>
         ))}
       </div>
-      <div dir="ltr" className="mt-2 flex justify-between text-[12px] text-[var(--nish-faint)] tabular-nums">
+      <div
+        dir="ltr"
+        className="mt-2 flex justify-between text-[12px] text-[var(--nish-faint)] tabular-nums"
+      >
         {shown ? (
           <span className="mx-auto text-foreground">
             <bdi>{at(shown.at)}</bdi> · {formatTokens(shown.tokens, "en")}
@@ -473,7 +584,10 @@ function Total(props: {
       <Parts sum={sum} className="mt-5" />
       {sum.silent > 0 ? (
         <p className="mt-3 text-[12.5px] leading-5 text-[var(--nish-faint)]">
-          {t(`لم يُرسل المزوّد أرقام ${arabicCount(sum.silent, ["رد واحد", "ردّين", "ردود", "ردًّا"])}، فلم تُحسب هنا.`, `${sum.silent} replies came without numbers from their provider and are not counted.`)}
+          {t(
+            `لم يُرسل المزوّد أرقام ${arabicCount(sum.silent, ["رد واحد", "ردّين", "ردود", "ردًّا"])}، فلم تُحسب هنا.`,
+            `${sum.silent} replies came without numbers from their provider and are not counted.`,
+          )}
         </p>
       ) : null}
     </div>
@@ -487,7 +601,11 @@ function Parts({ sum, className }: { readonly sum: Tally; readonly className?: s
     <div className={className}>
       <div aria-hidden className="flex h-2 gap-0.5 overflow-hidden rounded-full">
         {parts.map((part) => (
-          <span key={part.id} className={part.tone} style={{ width: `max(3px, ${(sum[part.id] / sum.total) * 100}%)` }} />
+          <span
+            key={part.id}
+            className={part.tone}
+            style={{ width: `max(3px, ${(sum[part.id] / sum.total) * 100}%)` }}
+          />
         ))}
       </div>
       <dl className="mt-3 grid gap-2">
@@ -499,7 +617,8 @@ function Parts({ sum, className }: { readonly sum: Tally; readonly className?: s
               {part.id === "output" && sum.reasoning > 0 ? (
                 <span className="text-[var(--nish-faint)]">
                   {" "}
-                  · {t("منها للتفكير", "thinking")} <bdi dir="ltr">{formatTokens(sum.reasoning, "en")}</bdi>
+                  · {t("منها للتفكير", "thinking")}{" "}
+                  <bdi dir="ltr">{formatTokens(sum.reasoning, "en")}</bdi>
                 </span>
               ) : null}
             </dt>
@@ -542,48 +661,62 @@ function Share(props: {
         className="block w-full touch-manipulation px-4 py-3 text-start outline-none transition-colors hover:bg-[var(--nish-surface)] focus-visible:bg-[var(--nish-surface)]"
       >
         <span className="flex items-baseline gap-3">
-          <span className="min-w-0 flex-1 truncate text-[15px] leading-6 font-medium" style={props.colour ? { color: props.colour } : undefined}>
+          <span
+            className="min-w-0 flex-1 truncate text-[15px] leading-6 font-medium"
+            style={props.colour ? { color: props.colour } : undefined}
+          >
             <bdi>{props.name}</bdi>
           </span>
           {counted ? (
             <Tokens value={sum.total} />
           ) : (
-            <span className="shrink-0 text-[13px] text-[var(--nish-faint)]">{t("دون أرقام", "No numbers")}</span>
+            <span className="shrink-0 text-[13px] text-[var(--nish-faint)]">
+              {t("دون أرقام", "No numbers")}
+            </span>
           )}
         </span>
-        <span aria-hidden hidden={!counted} className="my-2 block h-1.5 overflow-hidden rounded-full bg-[var(--nish-raised)]">
+        <span
+          aria-hidden
+          hidden={!counted}
+          className="my-2 block h-1.5 overflow-hidden rounded-full bg-[var(--nish-raised)]"
+        >
           <span
             className="block h-full rounded-full bg-foreground/55"
-            style={{ width: `max(4px, ${props.share * 100}%)`, ...(props.colour ? { background: props.colour } : {}) }}
+            style={{
+              width: `max(4px, ${props.share * 100}%)`,
+              ...(props.colour ? { background: props.colour } : {}),
+            }}
           />
         </span>
         <span className="flex gap-3 text-[12.5px] leading-5 text-muted-foreground">
           <span className="min-w-0 flex-1 truncate">
             {counted ? (
               <>
-                <bdi dir="ltr">{props.share < 0.01 ? "<1" : Math.round(props.share * 100)}%</bdi> ·{" "}
+                <bdi dir="ltr">{props.share < 0.01 ? "<1" : Math.round(props.share * 100)}%</bdi>{" "}
+                ·{" "}
               </>
             ) : null}
-            {replies(sum.replies)} ·{" "}
-            {span(sum.workMs, isArabic)}
+            {replies(sum.replies)} · {span(sum.workMs, isArabic)}
           </span>
           {sum.usd === null ? null : <bdi dir="ltr">{formatUsd(sum.usd, "en")}</bdi>}
         </span>
       </button>
-      {props.open ? (
-        <div id={id} className="px-4 pt-1 pb-4">
+      <NishUnfold id={id} open={props.open}>
+        <div className="px-4 pt-1 pb-4">
           {counted ? <Parts sum={sum} className="mb-3" /> : null}
           <p className="text-[13px] leading-6 text-muted-foreground">
             {[
               ...(counted
-                ? [`${t("متوسط الرد", "Average reply")} \u2066${formatTokens(sum.total / Math.max(1, sum.replies), "en")}\u2069`]
+                ? [
+                    `${t("متوسط الرد", "Average reply")} \u2066${formatTokens(sum.total / Math.max(1, sum.replies), "en")}\u2069`,
+                  ]
                 : []),
               ...work.filter(([count]) => count > 0).map(([count, label]) => `${label} ${count}`),
             ].join(" · ")}
           </p>
           <div className="mt-2 border-t border-border pt-2">{props.children}</div>
         </div>
-      ) : null}
+      </NishUnfold>
     </li>
   );
 }

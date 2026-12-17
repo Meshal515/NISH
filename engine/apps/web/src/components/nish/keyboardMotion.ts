@@ -97,6 +97,17 @@ export function followKeyboard(): () => void {
   // Focus passes through <body> between two fields.
   const onFocusOut = () => queueMicrotask(tellFocus);
 
+  // A tap on one of the composer's own buttons leaves the caret, and so the keyboard, where they are: losing them for a
+  // moment makes the whole screen drop and come back. `mousedown` is where a tap moves the focus.
+  const keepCaret = (event: MouseEvent) => {
+    const button = event.target instanceof Element ? event.target.closest("button, [role=button]") : null;
+    const composer = button?.closest(COMPOSER);
+    if (composer && typing() && composer.contains(document.activeElement)) event.preventDefault();
+  };
+  if (window.matchMedia("(pointer: coarse)").matches) {
+    document.addEventListener("mousedown", keepCaret, true);
+  }
+
   const page = window as KeyboardWindow;
   page.__nishKeyboard = (devicePixels, ms) => {
     stop();
@@ -118,6 +129,7 @@ export function followKeyboard(): () => void {
     delete page.__nishKeyboard;
     window.removeEventListener("resize", onResize);
     document.removeEventListener("focusin", tellFocus);
+    document.removeEventListener("mousedown", keepCaret, true);
     document.removeEventListener("focusout", onFocusOut);
   };
 }

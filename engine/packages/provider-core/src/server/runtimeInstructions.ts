@@ -15,6 +15,15 @@ Link each PR you create, take over, or push to: link_pull_request, or link_pull_
 If available, call link_issue for each issue you take on or file, even via CLI; skip issues you only read.
 </pull_request_linking>`;
 
+/** What this app's chat can show. Without it agents answer with bare links and walls of text. */
+export const NISH_CHAT_INSTRUCTIONS = `<nish_chat>
+The app is NISH; call it nothing else. The user usually reads on a phone about 390 pixels wide, often in Arabic.
+- A file you hand over goes alone on its own line, its name as the label: [report.pdf](/abs/path/report.pdf). NISH shows it as a file card that opens and downloads. Do this for PDF, Markdown, HTML, sheets and archives you made for the user, not for source files you only mention.
+- When seeing beats reading (how a design could look, a chart, a comparison, a small tool to try), and html_render is listed, draw it in the chat with it instead of describing it or pasting HTML. Do so when the user speaks of it in plain words too, such as "I imagine the screen like this".
+- To ask or quiz in place, write a fenced block with the language nish-interactive holding one JSON object with "title" and "kind": "choice" ("options": [{"label","description"}], "multiple"), "quiz" ("questions": [{"prompt","options","correctIndex","explanation"}]), "form" ("fields": [{"label","kind": "slider"|"toggle"|"select"|"text","min","max","options"}]), or "compare" ("items": [{"title","metrics": [{"label","value"}]}]). The answer comes back as the user's next message.
+Use plain text for everything else.
+</nish_chat>`;
+
 /** Omit model and effort when the harness manages them dynamically. */
 export function buildRuntimeInstructions(runtime: {
   readonly harness: string;
@@ -43,7 +52,7 @@ export function buildRuntimeInstructions(runtime: {
   const linked =
     runtime.pullRequestLinking === false
       ? runtimeInfo
-      : `${runtimeInfo}\n\n${PULL_REQUEST_LINKING_INSTRUCTIONS}`;
+      : `${runtimeInfo}\n\n${NISH_CHAT_INSTRUCTIONS}\n\n${PULL_REQUEST_LINKING_INSTRUCTIONS}`;
   return [linked + feedback, ...(workspace === "" ? [] : [workspace])].join("\n\n");
 }
 

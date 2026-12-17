@@ -42,7 +42,24 @@ final class Voice {
     static void setHeld(boolean on) {
         if (held == on) return;
         held = on;
+        if (!on) dropTape();
         screenHold();
+    }
+
+    /**
+     * Between two recognizer runs of one dictation the recording goes on: the recognizer ends at every pause and at
+     * its own time limit, and what was said until the next one listened used to be lost. The next run reads on from
+     * the chunk the last one left off at. Null: no dictation between runs.
+     */
+    private static MicServer.Capture tape;
+    private static int tapeFrom;
+    private static MicServer.Feed phoneFeed;
+    /** The chunk reached when the last words came, and when the recognizer heard the end of an utterance (-1: not). */
+    private static int partialChunk, endChunk;
+
+    private static void dropTape() {
+        if (tape != null) tape.end();
+        tape = null;
     }
 
     private static SpeechRecognizer recognizer;
@@ -175,12 +192,21 @@ final class Voice {
         phoneRun = run;
         // Recording starts now, in Buddy; the recognizer gets it all once it's up (no first words lost)
         if (own) {
-            phoneCap = MicServer.capture(c.getApplicationContext(), v -> ends.post(() -> {
+            MicServer.Levels lv = v -> ends.post(() -> {
                 if (phoneRun == run && current == l) {
                     if (v >= 0.14f) phoneSpeechAt = android.os.SystemClock.uptimeMillis();
                     l.onLevel(v);
                 }
-            }));
+            });
+            if (tape != null && tape.on && tape.recording) {
+                phoneCap = tape;
+                phoneCap.levels = lv;
+                phoneCap.dropBefore(tapeFrom);
+            } else {
+                dropTape();
+                phoneCap = MicServer.capture(c.getApplicationContext(), lv);
+            }
+            tape = null;
             if (phoneCap != null) {
                 try {
                     android.os.ParcelFileDescriptor[] p = android.os.ParcelFileDescriptor.createPipe();
@@ -190,9 +216,10 @@ final class Voice {
                     } catch (Exception ignored) {
                     }
                     final MicServer.Capture k = phoneCap;
+                    final MicServer.Feed feed = phoneFeed = new MicServer.Feed(k);
                     final java.io.OutputStream out = new android.os.ParcelFileDescriptor.AutoCloseOutputStream(p[1]);
                     new Thread(() -> {
-                        MicServer.pump(k, out);
+                        MicServer.pump(feed, out);
                         final long in = android.os.SystemClock.uptimeMillis();
                         ends.post(new Runnable() { // all of it in (after Pause or Send): once its words settle, it finishes
                             @Override
@@ -207,7 +234,7 @@ final class Voice {
                             }
                         });
                     }, "phone-pump").start();
-                    watchPipe(c, l, lang, run, k);
+                    watchPipe(c, l, lang, run, feed);
                 } catch (java.io.IOException e) {
                     phoneCap.end();
                     phoneCap = null;
@@ -215,6 +242,7 @@ final class Voice {
             }
         }
         phonePartial = "";
+        partialChunk = endChunk = -1;
         phonePartialAt = 0;
         phoneSpeechAt = 0;
         phoneEndOfSpeechAt = 0;
@@ -227,7 +255,10 @@ final class Voice {
                 if (phoneRun != run) return; // (abandoned: started again on its own microphone)
                 String t = best(b);
                 if (t != null && !t.trim().isEmpty() && current == l) {
-                    if (!t.equals(phonePartial)) phonePartialAt = android.os.SystemClock.uptimeMillis();
+                    if (!t.equals(phonePartial)) {
+                        phonePartialAt = android.os.SystemClock.uptimeMillis();
+                        partialChunk = phoneFeed == null ? -1 : phoneFeed.next;
+                    }
                     phonePartial = t;
                 }
                 if (t != null && current == l) l.onPartial(t);
@@ -237,8 +268,10 @@ final class Voice {
             public void onResults(Bundle b) {
                 if (phoneRun != run) return; // (abandoned: started again on its own microphone)
                 String t = best(b);
+                // a final result that says more than the words shown heard the utterance to its end
+                boolean whole = t != null && t.trim().length() > phonePartial.trim().length();
                 if ((t == null || t.trim().isEmpty()) && keepHeard && !phonePartial.trim().isEmpty()) t = phonePartial;
-                finish();
+                finish(whole);
                 if (t != null && !t.trim().isEmpty()) l.onFinal(t.trim());
                 else l.onEnd(c.getString(R.string.voice_didnt_catch));
             }
@@ -284,7 +317,10 @@ final class Voice {
                 phoneEndOfSpeechAt = android.os.SystemClock.uptimeMillis();
                 // If fed through Buddy's continuous capture pipe, stop feeding new audio so the
                 // recognizer sees EOF and flushes its final words instead of hanging indefinitely.
-                if (phoneCap != null && keepHeard) phoneCap.stop();
+                if (phoneFeed != null && keepHeard) {
+                    endChunk = phoneFeed.next;
+                    phoneFeed.closing = true; // this run only: the recording goes on for the next one
+                }
                 if (current == l) l.onStatus(c.getString(R.string.voice_finishing));
             }
             @Override public void onEvent(int type, Bundle b) {}
@@ -354,12 +390,13 @@ final class Voice {
      * opened its own microphone: this run goes on there at once; twice (two runs) and this recognizer always does.
      * If the recognizer already produced words before stalling, it simply finished its utterance: settle cleanly.
      */
-    private static void watchPipe(final Context c, final Listener l, final String lang, final Object run, final MicServer.Capture k) {
+    private static void watchPipe(final Context c, final Listener l, final String lang, final Object run, final MicServer.Feed feed) {
+        final MicServer.Capture k = feed.k;
         ends.postDelayed(new Runnable() {
             @Override
             public void run() {
                 if (phoneRun != run || current != l || phoneCap != k || !k.on) return;
-                long w = k.writing, now = android.os.SystemClock.uptimeMillis();
+                long w = feed.writing, now = android.os.SystemClock.uptimeMillis();
                 if (w != 0 && phoneReadyAt != 0 && now - Math.max(w, phoneReadyAt) > 2000) {
                     if (phonePartialAt != 0 || !phonePartial.trim().isEmpty()) {
                         settleStalledPhone(l, run);
@@ -395,7 +432,7 @@ final class Voice {
     }
 
     private static android.content.SharedPreferences ownPrefs(Context c) {
-        return c.getApplicationContext().getSharedPreferences("voice_own_audio", Context.MODE_PRIVATE);
+        return c.getApplicationContext().getSharedPreferences("voice_own_audio_2", Context.MODE_PRIVATE);
     }
 
     /** Buddy's audio for the phone's recognizer: Android 13+, unless it was found twice not to read it. */
@@ -621,16 +658,29 @@ final class Voice {
         phoneRun = null; // cancel may synchronously invoke onError
         if (recognizer != null) recognizer.cancel();
         finish();
+        dropTape();
         if (l != null) l.onEnd(null);
     }
 
     private static void finish() {
+        finish(false);
+    }
+
+    private static void finish(boolean whole) {
         phoneRun = null; // ignore a second terminal callback from the same recognizer
         current = null;
         if (phoneCap != null) {
-            phoneCap.end();
+            if (held && phoneFeed != null && phoneCap.on && phoneCap.recording) {
+                phoneFeed.closing = true;
+                tape = phoneCap;
+                tape.levels = null;
+                tapeFrom = DictationSession.resumeChunk(phoneFeed.next, partialChunk, endChunk, whole);
+            } else {
+                phoneCap.end();
+            }
             phoneCap = null;
         }
+        phoneFeed = null;
         if (phoneIn != null) {
             try {
                 phoneIn.close();
