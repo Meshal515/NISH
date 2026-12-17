@@ -1,4 +1,5 @@
 from pathlib import Path
+import xml.etree.ElementTree as ET
 import subprocess,shutil,ast,re,sys,hashlib
 from fixtures import FILES,HASHES
 here=Path(__file__).resolve().parent
@@ -41,11 +42,18 @@ android {
     }
 }
 ''')
-(out/'app/src/main/AndroidManifest.xml').write_text('''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+# DocumentsUI may change keyboard/locale configuration while it owns the window.
+# Mirror the real host's lifecycle settings so its pending save keeps the same owner.
+android = '{http://schemas.android.com/apk/res/android}'
+manifest = ET.parse(root/'app/src/main/AndroidManifest.xml')
+host = next(a for a in manifest.findall('application/activity') if a.get(android+'name') == '.NishActivity')
+lifecycle = ' '.join(f'android:{key}="{host.attrib[android+key]}"'
+                     for key in ('configChanges','windowSoftInputMode','launchMode'))
+(out/'app/src/main/AndroidManifest.xml').write_text(f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET"/>
   <application android:label="NISH save QA" android:allowBackup="false" android:usesCleartextTraffic="true"
       android:theme="@android:style/Theme.Material.Light.NoActionBar">
-    <activity android:name="app.buddy.assistant.NishActivity" android:exported="true">
+    <activity android:name="app.buddy.assistant.NishActivity" android:exported="true" {lifecycle}>
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
   </application>

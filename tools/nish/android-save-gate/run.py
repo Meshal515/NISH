@@ -104,7 +104,7 @@ def inspect_failure():
         if pid:
             lines=run('logcat','-d','-v','raw','--pid='+str(pid),'-s','NishGate:I','*:S')
             for line in lines.splitlines()[-24:]:
-                if re.fullmatch(r'(?:created version=[0-9.]+ enginePort=[0-9]+|document-start|document-finished exact=(?:true|false)|script-error kind=\d+ line=\d+|resource-error code=-?\d+|native-finish-observer hook=-?\d+|observer-error)',line.strip()):
+                if re.fullmatch(r'(?:destroyed config=(?:true|false) flags=-?\d+|created version=[0-9.]+ enginePort=[0-9]+|document-start|document-finished exact=(?:true|false)|script-error kind=\d+ line=\d+|resource-error code=-?\d+|native-finish-observer hook=-?\d+|observer-error)',line.strip()):
                     print('NATIVE '+line.strip(),flush=True)
         nodes=snapshot()
         app=[n for n in nodes if n.get('package')==package]
@@ -175,7 +175,13 @@ def exercise():
             x,y,X,Y=map(int,re.findall(r'\d+',button['bounds']))
             if X<=x or Y<=y:raise ValueError("Save target has no bounds")
             run('shell','input','tap',str((x+X)//2),str((y+Y)//2))
-        data=status('DENIED' if op=='denied' else 'PASS '+op)
+        result = 'DENIED' if op=='denied' else 'PASS '+op
+        def verify_page(data):
+            state = dom(data).get('status','')
+            if state.startswith('READY ') and state != 'READY '+token:
+                raise RuntimeError('WebView document replaced during save '+op)
+            return data if state.startswith(result) else None
+        data = wait(verify_page,result)
         f=dom(data)
         if f['clicked']!=clicks+1 or not f['trustedClick'] or f['stage']!=5 or data['pickerReturns']!=returned+1:
             raise RuntimeError('Missing trusted click or picker result '+op)

@@ -351,6 +351,7 @@ import { saveNishDownload } from "./nish/saveDownload";
 import { CanvasChat } from "./nish/canvas/CanvasChat";
 import { useCanvasOrigin } from "./nish/canvas/route";
 import { NishTopBar } from "./nish/TopBar";
+import { isArabic } from "./nish/text";
 import { modelSwitchBannerItem, pendingModelSwitch } from "./nish/modelSwitch";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";

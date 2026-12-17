@@ -71,6 +71,8 @@ public final class NishActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        android.util.Log.i("NishGate", "destroyed config=" + isChangingConfigurations()
+                + " flags=" + getChangingConfigurations());
         if (probe != null) probe.stop();
         save.destroy();
         if (web != null) web.destroy();
