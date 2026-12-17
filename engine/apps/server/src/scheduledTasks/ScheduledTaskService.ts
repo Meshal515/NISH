@@ -1,4 +1,5 @@
 import {
+  canvasCheckInProject,
   CommandId,
   MessageId,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
@@ -1232,6 +1233,33 @@ export const layer = Layer.effect(
         ) {
           return { task: active, threadId: null, dispatchFailed: false };
         }
+        const board = canvasCheckInProject(active.id);
+        // Re-read the binding on every occurrence. A paused project must not
+        // wake a provider, queue another turn or run its gate script.
+        const canCheckIn = () =>
+          sql`SELECT 1 FROM canvas_projects p, json_each(p.snapshot,'$.agents') a
+            WHERE p.project_id=${board ?? null} AND json_extract(p.snapshot,'$.project.pageKind') IS NULL
+            AND json_extract(p.snapshot,'$.project.state') IN ('Created','Active','Waiting')
+            AND json_extract(a.value,'$.threadId')=${active.threadId}
+            AND json_extract(a.value,'$.state') IN ('Created','Ready','Sleeping','Completed','Waiting')
+            AND NOT EXISTS (SELECT 1 FROM orchestration_v2_projection_runs
+              WHERE thread_id=${active.threadId} AND status IN ('queued','preparing','starting','running','waiting'))
+            LIMIT 1`.pipe(
+            NodeSqliteClient.readOnly,
+            Effect.map((rows) => rows.length > 0),
+            Effect.mapError((cause) =>
+              taskError("Could not check the Canvas project.", { taskId: active.id, cause }),
+            ),
+          );
+        const skipCheckIn = Effect.gen(function* () {
+          const reason =
+            "Canvas check-in unavailable. Check the project state and agent destination.";
+          if (webhook !== undefined) return yield* new WebhookDeliverySkipped({ reason });
+          if (trigger !== "scheduled") return yield* taskError(reason, { taskId: active.id });
+          yield* rescheduleMissedRun(active, startedAt, reason);
+          return { task: active, threadId: null, dispatchFailed: false };
+        });
+        if (board && !(yield* canCheckIn())) return yield* skipCheckIn;
         // A thread that stays busy would otherwise collect one copy of the
         // prompt per interval. A failed read falls through to the normal send.
         const checksQueuedRun =
@@ -1289,6 +1317,13 @@ export const layer = Layer.effect(
           if (reason !== null) return yield* new WebhookDeliverySkipped({ reason });
         }
 
+        if (
+          board &&
+          trigger === "scheduled" &&
+          active.gateScript !== undefined &&
+          !(yield* canCheckIn())
+        )
+          return yield* skipCheckIn;
         if (webhook === undefined) yield* markRunning(active.id, startedAtIso);
         else
           yield* sql

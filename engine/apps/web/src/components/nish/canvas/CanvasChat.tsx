@@ -129,7 +129,12 @@ export function CanvasChat({
     );
   }
   return (
-    <div data-nish-topbar dir={nishDir} className="flex w-full min-w-0 items-center gap-2 px-2">
+    <div
+      data-nish-topbar
+      data-canvas-chat
+      dir={nishDir}
+      className="flex w-full min-w-0 items-center gap-2 px-2 [-webkit-app-region:no-drag]"
+    >
       <button
         type="button"
         className="flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-medium hover:bg-muted"

@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from "react";
 import type { AgentRecord, CanvasRestore } from "@t3tools/contracts";
 import {
   ArrowUpRight,
@@ -8,27 +9,79 @@ import {
   ChartNoAxesColumn,
   MessagesSquare,
   Focus,
+  GitFork,
   Brain,
   Clock3,
 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { ProviderInstanceIcon } from "../../chat/ProviderInstanceIcon";
-import { useThreadShells } from "../../../state/entities";
+import { useDescendantSubagentShells, useVisibleThreadShells } from "../../../state/entities";
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { useRightPanelStore } from "../../../rightPanelStore";
 import { useNishProjects, useNishThreads, needsYou, isRunning, threadStatus } from "../data";
 import { Sheet } from "./Pages";
 import { tr } from "./client";
 import { agentStatus } from "./People";
 import { useAgentChat } from "./route";
 
+const Schedule = lazy(() => import("./Schedule"));
 const row =
   "flex min-h-11 w-full min-w-0 items-center gap-3 rounded-xl px-2 text-start text-sm hover:bg-muted";
 const heading = "mb-1 mt-5 px-2 text-xs font-medium text-muted-foreground";
+function Subagents({ agent, open }: { agent: AgentRecord; open: () => void }) {
+  const ref = scopeThreadRef(agent.environmentId, agent.threadId);
+  const descendants = useDescendantSubagentShells(ref);
+  const shells = useVisibleThreadShells(descendants.length > 0);
+  if (!descendants.length) return null;
+  const byId = new Map(
+    shells
+      .filter((t) => t.environmentId === agent.environmentId && !t.archivedAt)
+      .map((t) => [t.id, t]),
+  );
+  // The native family selector returns parents before children and filters side chats.
+  const depths = new Map([[agent.threadId, 0]]);
+  const branches = descendants.flatMap(({ id, lineage }) => {
+    const thread = byId.get(id);
+    const parent = lineage.parentThreadId;
+    const depth = parent ? depths.get(parent) : undefined;
+    if (!thread || depth === undefined) return [];
+    depths.set(id, depth + 1);
+    return [{ thread, depth }];
+  });
+  if (!branches.length) return null;
+  return (
+    <button
+      type="button"
+      className="w-full rounded-xl text-start hover:bg-muted"
+      onClick={() => {
+        useRightPanelStore.getState().open(ref, "subagents");
+        open();
+      }}
+    >
+      <span className="sr-only">{tr("نشاط الوكلاء الفرعيين", "Subagent activity")}</span>
+      {branches.map(({ thread, depth }) => (
+        <span
+          key={thread.id}
+          data-nc-child=""
+          className="flex min-h-11 items-center gap-2 border-s border-border px-3 py-2 text-xs text-muted-foreground"
+          style={{ marginInlineStart: 16 + Math.min(depth, 4) * 12 }}
+        >
+          <bdi className="min-w-0 flex-1 truncate">{thread.title}</bdi>
+          <span>{threadStatus(thread)}</span>
+          <ArrowUpRight size={13} />
+        </span>
+      ))}
+    </button>
+  );
+}
 export function Team({
+  saveGoal,
   record,
   select,
   focus,
   repos,
 }: {
+  saveGoal: (goal: string) => void;
   record: CanvasRestore;
   select: (agent: AgentRecord) => void;
   focus: (ref: string) => void;
@@ -37,7 +90,7 @@ export function Team({
   const navigate = useNavigate();
   const threads = useNishThreads();
   const members = useNishProjects().flatMap((p) => p.memberProjects);
-  const shells = useThreadShells();
+
   const chat = useAgentChat(record.project.projectId);
   const { project, agents, tasks } = record;
   const leader = agents.find((a) => a.agentId === project.coordinatorId);
@@ -51,6 +104,20 @@ export function Team({
     <>
       <div className="mb-3 rounded-2xl bg-muted/60 p-4">
         <h2 className="truncate font-semibold">{project.title}</h2>
+        <textarea
+          aria-label={tr("هدف المشروع", "Project goal")}
+          placeholder={tr("اكتب هدف المشروع…", "Add the project goal…")}
+          dir="auto"
+          rows={2}
+          maxLength={600}
+          className="mt-2 w-full resize-y rounded-lg bg-background/70 p-2 text-sm leading-relaxed outline-none focus:ring-1 focus:ring-inset focus:ring-ring"
+          defaultValue={project.shared.goal}
+          readOnly={["Archived", "Completed"].includes(project.state)}
+          onBlur={(e) => {
+            const value = e.currentTarget.value.trim();
+            if (value !== project.shared.goal) saveGoal(value);
+          }}
+        />
         <div className="my-3 flex gap-4 text-xs text-muted-foreground">
           <span>
             {tr("يعمل الآن", "Working")}{" "}
@@ -105,24 +172,7 @@ export function Team({
                   : agentStatus(agent, record.unverifiedAgentIds.includes(agent.agentId))}
             </small>
           </button>
-          {shells
-            .filter(
-              (child) =>
-                child.environmentId === agent.environmentId &&
-                child.lineage.relationshipToParent === "subagent" &&
-                child.lineage.parentThreadId === agent.threadId &&
-                !child.archivedAt,
-            )
-            .map((child) => (
-              <div
-                key={child.id}
-                data-nc-child=""
-                className="ms-4 flex items-center gap-2 border-s border-border px-3 py-2 text-xs text-muted-foreground"
-              >
-                <bdi className="min-w-0 flex-1 truncate">{child.title}</bdi>
-                <span>{threadStatus(child)}</span>
-              </div>
-            ))}
+          {thread && <Subagents agent={agent} open={() => chat(agent)} />}
         </div>
       ))}
       {open.length > 0 && <h3 className={heading}>{tr("المهام الحالية", "Current tasks")}</h3>}
@@ -211,6 +261,25 @@ export function AgentActions({
     (t) => t.id === agent.threadId && t.environmentId === agent.environmentId,
   );
   const lead = agent.agentId === record.project.coordinatorId;
+  const [schedule, setup] = useState(false);
+  if (schedule && thread)
+    return (
+      <Suspense
+        fallback={
+          <Sheet close={() => setup(false)} title={tr("الجدولة", "Schedule")}>
+            …
+          </Sheet>
+        }
+      >
+        <Schedule
+          thread={thread}
+          agent={agent}
+          projectId={record.project.projectId}
+          board={record.project.title}
+          close={() => setup(false)}
+        />
+      </Suspense>
+    );
   return (
     <Sheet
       title={lead ? tr("أب المشروع", "Project coordinator") : tr("إدارة الوكيل", "Agent controls")}
@@ -251,6 +320,33 @@ export function AgentActions({
         {thread ? tr("فتح المحادثة", "Open chat") : tr("المحادثة غير متاحة", "Chat unavailable")}
         <AtSign className="ms-auto" size={16} />
       </button>
+      {thread && (
+        <button
+          type="button"
+          className={row}
+          onClick={() => {
+            useRightPanelStore
+              .getState()
+              .open(scopeThreadRef(agent.environmentId, agent.threadId), "subagents");
+            chat(agent);
+          }}
+        >
+          <GitFork size={18} />
+          {tr("نشاط الوكلاء الفرعيين", "Subagent activity")}
+        </button>
+      )}
+      {thread?.worktreePath && (
+        <div className="px-2 py-1 text-xs text-muted-foreground">
+          <span>{tr("نسخة عمل مستقلة", "Worktree")}</span> ·{" "}
+          <bdi className="break-all">{thread.branch ?? thread.worktreePath}</bdi>
+        </div>
+      )}
+      {thread && !locked && record.project.state !== "Paused" && agent.state !== "Archived" && (
+        <button type="button" className={row} onClick={() => setup(true)}>
+          <Clock3 size={18} />
+          {tr("جدولة متابعة دورية", "Schedule recurring check-in")}
+        </button>
+      )}
       {!lead && !locked && agent.state !== "Archived" && (
         <button type="button" className={row} onClick={appoint}>
           <Crown size={18} />
@@ -280,8 +376,8 @@ export function AgentActions({
               {thread?.providerInstanceId !== agent.instanceId
                 ? tr("المزوّد المرتبط غير متاح.", "Linked provider unavailable.")
                 : tr(
-                    "يستطيع الوكيل طلب الهدف ودوره ومهامه. يطّلع الأب على الفريق وكل المهام المفتوحة. تبقى صلاحيات الخزنة مستقلة.",
-                    "The agent can retrieve its role, goal and tasks. The coordinator can see the team and all open tasks. Vault permissions stay separate.",
+                    "يستطيع الوكيل طلب الهدف ودوره ومهامه. يطّلع الأب على الفريق وكل المهام المفتوحة. تظهر وجهات المحادثات بين الوكلاء المصرّح لهم عبر روابط التواصل والتفويض. تبقى صلاحيات الخزنة مستقلة.",
+                    "The agent can retrieve its role, goal and tasks. The coordinator can see the team and all open tasks. Opted-in linked agents can discover chat destinations. Vault permissions stay separate.",
                   )}
             </small>
           </span>

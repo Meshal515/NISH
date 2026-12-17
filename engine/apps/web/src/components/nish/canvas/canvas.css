@@ -140,32 +140,73 @@
   pointer-events: stroke;
   cursor: pointer;
 }
-.nc-lines [data-edge]:hover {
-  stroke: color-mix(in srgb, currentColor 12%, transparent);
+.nc-lines g {
+  color: color-mix(in srgb, var(--foreground) 62%, var(--background));
+}
+.nc-lines g:is(:hover, :focus-within, [data-chosen="true"]) {
+  color: var(--foreground);
+}
+.nc-lines g:is(:hover, :focus-within, [data-chosen="true"]) .nc-thread {
+  stroke-width: 2.6;
 }
 .nc-port {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 32px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   cursor: crosshair;
   touch-action: none;
+  z-index: 2;
+}
+.nc-port[data-port="left"] {
+  left: -19px;
+  top: calc(50% - 18px);
+}
+.nc-port[data-port="right"] {
+  right: -19px;
+  top: calc(50% - 18px);
+}
+.nc-port[data-port="top"] {
+  top: -19px;
+  left: calc(50% - 18px);
+}
+.nc-port[data-port="bottom"] {
+  bottom: -19px;
+  left: calc(50% - 18px);
 }
 .nc-port::after {
   content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--background);
+  border: 1.6px solid var(--muted-foreground);
+  transition:
+    box-shadow 150ms,
+    transform 150ms;
+}
+.nc-port[data-connected="true"]::after {
   width: 12px;
   height: 12px;
-  border-radius: 100%;
-  background: var(--background);
-  border: 2px solid var(--muted-foreground);
+  background: var(--foreground);
+  border: 2px solid var(--background);
+  box-shadow: 0 0 0 1.5px var(--foreground);
 }
-.nc-port:hover::after,
-.nc-port:active::after {
-  background: currentColor;
-  border-color: currentColor;
+.nc-port:is(:hover, :focus-visible, [data-active="true"])::after {
+  transform: scale(1.25);
+  background: var(--foreground);
+  border-color: var(--background);
+  box-shadow:
+    0 0 0 1.5px var(--foreground),
+    0 0 0 6px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+.nc-card[data-snap="true"] {
+  outline: 1.5px solid var(--foreground);
+  outline-offset: 3px;
+}
+.nc-port:disabled {
+  pointer-events: none;
 }
 .nc-layer {
   position: fixed;
@@ -331,7 +372,7 @@
 .nc-grip {
   position: absolute;
   top: -13px;
-  left: 50%;
+  left: 24%;
   transform: translateX(-50%);
   display: grid;
   place-items: center;
@@ -394,4 +435,92 @@
 .nc-drawer[data-project-drawer] {
   inset-inline-start: auto;
   inset-inline-end: 0;
+}
+.nc-flight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 4;
+  animation: nc-glide 4.3s both;
+}
+.nc-flight svg {
+  color: var(--foreground);
+}
+.nc-flight button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--background),
+    0 3px 14px #0002;
+  animation: nc-travel 3.35s cubic-bezier(0.35, 0, 0.65, 1) both;
+}
+.nc-flight button svg {
+  color: inherit;
+}
+.nc-flight button:after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.nc-flight:has(button:hover),
+.nc-flight:has(button:focus-visible),
+.nc-flight button:is(:hover, :focus-visible) {
+  animation-play-state: paused;
+}
+@keyframes nc-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes nc-glide {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nc-flight button {
+    animation: none;
+    offset-distance: 50%;
+  }
+  .nc-flight {
+    animation: none;
+  }
+  .nc-port::after {
+    transition: none;
+  }
+}
+
+/* The native panel controls stay fixed on the physical right, including in RTL. */
+.fixed:has([data-panel-layout-controls]) ~ [data-chat-column] [data-canvas-chat] {
+  padding-right: calc(3 * var(--workspace-titlebar-control-size) + 1.5rem);
 }

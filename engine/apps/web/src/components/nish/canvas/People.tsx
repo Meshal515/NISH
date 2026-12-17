@@ -12,6 +12,7 @@ import {
   type AgentRecord,
   type ProviderInstanceId,
 } from "@t3tools/contracts";
+import { Activity, type Action } from "./Live";
 import { useAgentChat } from "./route";
 import { Crown, ArrowUpRight, BookMarked, MessagesSquare, X } from "lucide-react";
 import { useScratchProject } from "../../../hooks/useScratchProject";
@@ -20,6 +21,7 @@ import { newThreadId } from "../../../lib/utils";
 import { getAppModelOptionsForInstance } from "../../../modelSelection";
 import { providerInstanceEntriesFor } from "../../../providerInstances";
 import { serverEnvironment, EMPTY_SERVER_PROVIDERS } from "../../../state/server";
+import { vcsEnvironment } from "../../../state/vcs";
 import { threadEnvironment } from "../../../state/threads";
 import { useAtomCommand } from "../../../state/use-atom-command";
 import { ProviderInstanceIcon } from "../../chat/ProviderInstanceIcon";
@@ -58,6 +60,8 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
           (r) => r.environmentId === environmentId && r.projectId === m.id && r.access === "Write",
         ),
     );
+  const checkout = useAtomCommand(vcsEnvironment.createWorktree, { reportFailure: true });
+  const [worktreeError, setWorktreeError] = useState("");
   const [workspace, selectWorkspace] = useState<string>();
   const first = entries.find((e) => e.enabled && e.isAvailable && models.get(e.instanceId)?.length);
   const { openScratchProject } = useScratchProject();
@@ -83,13 +87,50 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
     const ordinal = record.agents.filter((a) => a.driver === driver).length + 1;
     const name = entry.displayName + " " + String(ordinal).padStart(2, "0");
     const threadId = existing?.id ?? newThreadId();
+    const agentId = uid();
     setBusy(true);
+    setWorktreeError("");
     setError(false);
     show(false);
     if (!existing) {
       const scratch = workspace
         ? workspaces.find((m) => m.id === workspace)
         : await openScratchProject(environmentId);
+      let branch: string | null = null;
+      let worktreePath: string | null = null;
+      if (workspace) {
+        const base = record.project.repositories.find(
+          (r) =>
+            r.environmentId === environmentId && r.projectId === workspace && r.access === "Write",
+        )?.stableBranch;
+        if (!base || !scratch) {
+          setBusy(false);
+          setError(true);
+          return;
+        }
+        const created = await checkout({
+          environmentId,
+          input: {
+            cwd: scratch.workspaceRoot,
+            refName: base,
+            baseRefName: base,
+            newRefName: "canvas/" + record.project.projectId + "/agent-" + agentId,
+            path: null,
+          },
+        });
+        if (created._tag !== "Success") {
+          setBusy(false);
+          setWorktreeError(
+            tr(
+              "تعذّر عزل مجلد العمل. تحقق من الفرع والصلاحيات.",
+              "Worktree unavailable. Check branch and permissions.",
+            ),
+          );
+          return;
+        }
+        branch = created.value.worktree.refName;
+        worktreePath = created.value.worktree.path;
+      }
       const result =
         scratch &&
         (await create({
@@ -101,17 +142,22 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
             modelSelection: { instanceId, model },
             runtimeMode: settings.defaultRuntimeMode,
             interactionMode: "default",
-            branch: null,
-            worktreePath: null,
+            branch,
+            worktreePath,
           },
         }));
       if (result?._tag !== "Success") {
+        if (worktreePath)
+          setWorktreeError(
+            tr("راجع نسخة العمل قبل إعادة المحاولة", "Inspect this checkout before retrying") +
+              " · " +
+              worktreePath,
+          );
         setBusy(false);
         setError(true);
         return;
       }
     }
-    const agentId = uid();
     place(agentId, {
       type: "register",
       lead: record.agents.length === 0,
@@ -133,10 +179,24 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
             key={m.id}
             type="button"
             className="flex min-h-12 w-full items-center gap-2 rounded-xl px-2 text-start text-sm hover:bg-muted"
+            disabled={
+              !record.project.repositories.some(
+                (r) =>
+                  r.environmentId === environmentId &&
+                  r.projectId === m.id &&
+                  r.access === "Write" &&
+                  r.stableBranch,
+              )
+            }
             onClick={() => selectWorkspace(m.id)}
           >
             <BookMarked size={16} />
             {m.title}
+            <small className="ms-auto truncate">
+              {record.project.repositories.find(
+                (r) => r.environmentId === environmentId && r.projectId === m.id,
+              )?.stableBranch ?? tr("حدّد الفرع أولًا", "Choose base first")}
+            </small>
           </button>
         ))}
         <button
@@ -149,8 +209,8 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
         </button>
         <p className="mt-2 p-2 text-xs leading-relaxed text-muted-foreground">
           {tr(
-            "يفتح الوكيل مجلد المشروع الحالي. لا يُنشئ هذا الخيار نسخة عمل معزولة.",
-            "This opens the existing project directory. It does not create an isolated worktree.",
+            "يُنشأ للوكيل فرع ومجلد عمل مستقلان من الفرع المحدد. لا تُدمج التغييرات تلقائيًا.",
+            "A dedicated branch and worktree will be created from the selected base. Merging is manual.",
           )}
         </p>
       </Sheet>
@@ -187,6 +247,11 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
         <p className="p-3 text-sm">{tr("إنشاء محادثة…", "Creating chat…")}</p>
       ) : (
         <>
+          {worktreeError && (
+            <p role="alert" className="p-3 text-sm wrap-anywhere text-destructive">
+              {worktreeError}
+            </p>
+          )}
           {error && (
             <p className="p-3 text-sm text-destructive">
               {tr("تعذّر إنشاء المحادثة", "Could not create chat")}
@@ -231,6 +296,7 @@ export function agentStatus(agent: AgentRecord, unverified: boolean) {
       : agent.state;
 }
 export function AgentBody({
+  action,
   inspect,
   agent,
   record,
@@ -238,6 +304,7 @@ export function AgentBody({
   save,
   locked,
 }: {
+  action: Action | undefined;
   inspect: () => void;
   agent: AgentRecord;
   record: CanvasRestore;
@@ -253,11 +320,20 @@ export function AgentBody({
   const task = record.tasks.find(
     (t) => t.assigneeId === agent.agentId && t.state !== "Completed" && t.state !== "Cancelled",
   );
-  const state = !thread
-    ? tr("غير متاح", "Unavailable")
-    : needsYou(thread) || isRunning(thread)
-      ? threadStatus(thread)
-      : agentStatus(agent, record.unverifiedAgentIds.includes(agent.agentId));
+  const state =
+    action &&
+    thread &&
+    !needsYou(thread) &&
+    isRunning(thread) &&
+    thread.runtime?.activeRunId === action.runId ? (
+      <Activity kind={action.kind} />
+    ) : !thread ? (
+      tr("غير متاح", "Unavailable")
+    ) : needsYou(thread) || isRunning(thread) ? (
+      threadStatus(thread)
+    ) : (
+      agentStatus(agent, record.unverifiedAgentIds.includes(agent.agentId))
+    );
   const color =
     agent.driver === "claudeAgent" || agent.driver === "claude"
       ? "#db805c"

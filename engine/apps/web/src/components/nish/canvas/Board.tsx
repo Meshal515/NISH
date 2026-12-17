@@ -44,7 +44,9 @@ import type {
 import { hasExecutionCycle } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { Sheet } from "./Pages";
+import { ports, route, snap, type Port } from "./geometry";
 import { Links, EdgePanel, relations, type Wire } from "./Links";
+import { Signals, useLive } from "./Live";
 import { Team, AgentActions } from "./Team";
 import { useAgentChat } from "./route";
 import { AgentBody, AgentPicker, VaultBody, VaultPicker } from "./People";
@@ -110,6 +112,20 @@ export function Tool({
 }
 const note = tr("ملاحظة", "Note"),
   task = tr("مهمة", "Task");
+async function withStagedFile(
+  environmentId: EnvironmentId,
+  file: File,
+  commit: (staged: NonNullable<Awaited<ReturnType<typeof stageFile>>>) => Promise<void>,
+) {
+  const staged = await stageFile(environmentId, file);
+  if (!staged) return false;
+  try {
+    await commit(staged);
+    return true;
+  } finally {
+    staged.release();
+  }
+}
 export function Board({
   initial,
   environmentId,
@@ -130,6 +146,11 @@ export function Board({
   const [projects, list] = useState<readonly CanvasSummary[]>();
   const blueprint = project.pageKind === "blueprint";
   const projectId = project.projectId;
+  const { actions, flights } = useLive(
+    environmentId,
+    projectId,
+    blueprint || ["Archived", "Completed"].includes(project.state) ? [] : record.agents,
+  );
   const [agentId, inspect] = useState("");
   const inspected = record.agents.find((a) => a.agentId === agentId);
   const leader = record.agents.find((a) => a.agentId === project.coordinatorId);
@@ -160,7 +181,7 @@ export function Board({
   const [menu, showMenu] = useState<Point | null>(null);
   const [editing, setEditing] = useState("");
   const [wire, setWire] = useState<Wire | null>(null);
-  const [candidate, propose] = useState<{ a: CanvasNode; b: CanvasNode }>();
+  const [candidate, propose] = useState<{ a: CanvasNode; b: CanvasNode; from: Port; to: Port }>();
   const [pages, library] = useState<readonly CanvasSummary[]>([]);
   const needsIndex =
     panel === "vault_ref" || record.vaultRefs.some((r) => r.providerId === "nish-pages");
@@ -320,42 +341,6 @@ export function Board({
   }
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-  async function ingest(files: File[]) {
-    if (locked || uploading) return;
-    setUploading(true);
-    showMenu(null);
-    try {
-      for (const file of files) {
-        const staged = await stageFile(environmentId, file);
-        if (!staged) {
-          notify(tr("تعذّر رفع المرفق", "Upload failed"));
-          continue;
-        }
-        const refId = uid();
-        try {
-          save({ type: "upload", attachment: staged.attachment, refId });
-          await pending.current;
-          if (!failed.current) add(staged.type, refId);
-        } finally {
-          staged.release();
-        }
-      }
-    } finally {
-      setUploading(false);
-    }
-  }
-  const paste = useEffectEvent((e: ClipboardEvent) => {
-    if (e.clipboardData?.files.length && !locked) {
-      e.preventDefault();
-      void ingest(Array.from(e.clipboardData.files));
-    }
-  });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- listen only while a project is mounted
-  useEffect(() => {
-    const listener = (e: ClipboardEvent) => paste(e);
-    window.addEventListener("paste", listener);
-    return () => window.removeEventListener("paste", listener);
-  }, []);
   function add(type: CanvasNode["type"], refId: string = uid()) {
     const current = latest.current;
     const node = {
@@ -382,6 +367,33 @@ export function Board({
     )
       focus([node], [node.nodeId]);
   }
+  async function ingest(files: File[]) {
+    if (locked || uploading) return;
+    setUploading(true);
+    showMenu(null);
+    for (const file of files) {
+      const uploaded = await withStagedFile(environmentId, file, async (staged) => {
+        const refId = uid();
+        save({ type: "upload", attachment: staged.attachment, refId });
+        await pending.current;
+        if (!failed.current) add(staged.type, refId);
+      }).catch(() => false);
+      if (!uploaded) notify(tr("تعذّر رفع المرفق", "Upload failed"));
+    }
+    setUploading(false);
+  }
+  const paste = useEffectEvent((e: ClipboardEvent) => {
+    if (e.clipboardData?.files.length && !locked) {
+      e.preventDefault();
+      void ingest(Array.from(e.clipboardData.files));
+    }
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- listen only while a project is mounted
+  useEffect(() => {
+    const listener = (e: ClipboardEvent) => paste(e);
+    window.addEventListener("paste", listener);
+    return () => window.removeEventListener("paste", listener);
+  }, []);
   function remove() {
     if (
       group.some((n) =>
@@ -427,6 +439,7 @@ export function Board({
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
   function down(e: Pointer<HTMLDivElement>) {
+    if (wire) return;
     moved.current = false;
     const target = e.target as HTMLElement;
     if (target.closest("[data-edge]")) return;
@@ -486,7 +499,9 @@ export function Board({
   }
   function move(e: Pointer<HTMLDivElement>) {
     if (wire) {
-      setWire({ ...wire, point: world(camera, local(e)) });
+      if (e.pointerId !== wire.pointer) return;
+      const point = world(camera, local(e));
+      setWire({ ...wire, point, snap: snap(nodes, wire.source, point, camera.zoom) });
       return;
     }
     const d = drag.current;
@@ -527,15 +542,13 @@ export function Board({
   }
   function up(e: Pointer<HTMLDivElement>) {
     if (wire) {
+      if (e.pointerId !== wire.pointer) return;
       setWire(null);
       if (e.type === "pointercancel") return;
-      const id = document
-        .elementFromPoint(e.clientX, e.clientY)
-        ?.closest<HTMLElement>("[data-node]")?.dataset.node;
-      const a = nodes.find((n) => n.nodeId === wire.source),
-        b = nodes.find((n) => n.nodeId === id);
-      if (!a || !b || a === b) return;
-      propose({ a, b });
+      const a = nodes.find((n) => n.nodeId === wire.source);
+      const target = snap(nodes, wire.source, world(camera, local(e)), camera.zoom);
+      if (!a || !target) return;
+      propose({ a, b: target.node, from: wire.side, to: target.port });
       return;
     }
     if (!points.current.delete(e.pointerId)) return;
@@ -547,6 +560,23 @@ export function Board({
     if (preview && e.type !== "pointercancel") apply({ ...latest.current, nodes: preview });
     else if (!d.ids.length && distance(local(e), d.start) < 3) choose([]);
     setPreview(undefined);
+  }
+  const shownNodes = preview ?? nodes;
+  const sockets = new Map<string, Set<Port>>();
+  const markSocket = (id: string, port: Port) => {
+    const set = sockets.get(id) ?? new Set<Port>();
+    set.add(port);
+    sockets.set(id, set);
+  };
+  const byId = new Map(shownNodes.map((n) => [n.nodeId, n]));
+  for (const edge of drawing.edges) {
+    const a = byId.get(edge.source),
+      b = byId.get(edge.target);
+    if (a && b) {
+      const { from, to } = route(a, b, edge.sourcePort, edge.targetPort);
+      markSocket(a.nodeId, from);
+      markSocket(b.nodeId, to);
+    }
   }
   const group = nodes.filter((n) => selected.includes(n.nodeId));
   function label(n: CanvasNode) {
@@ -725,7 +755,20 @@ export function Board({
                 "translate(" + camera.x + "px," + camera.y + "px) scale(" + camera.zoom + ")",
             }}
           >
-            <Links nodes={preview ?? nodes} edges={drawing.edges} wire={wire} pick={pick} />
+            <Links
+              nodes={shownNodes}
+              edges={drawing.edges}
+              wire={wire}
+              pick={pick}
+              selected={edgeId}
+            />
+            <Signals
+              record={record}
+              nodes={shownNodes}
+              edges={drawing.edges}
+              flights={flights}
+              zoom={camera.zoom}
+            />
             {(preview ?? nodes).map((n) => {
               const content = texts.find((t) => t.refId === n.refId)?.content ?? "";
               const file = record.files?.find((f) => f.refId === n.refId)?.attachment;
@@ -739,6 +782,7 @@ export function Board({
                   key={n.nodeId}
                   data-node={n.nodeId}
                   data-selected={chosen}
+                  data-snap={wire?.snap?.node.nodeId === n.nodeId}
                   data-group={n.groupId}
                   className="nc-card"
                   style={{ left: n.x, top: n.y, width: n.width, height: n.height }}
@@ -761,6 +805,7 @@ export function Board({
                     agent && (
                       <AgentBody
                         agent={agent}
+                        action={actions.find((a) => a.agentId === agent.agentId)}
                         inspect={() => inspect(agent.agentId)}
                         zoom={camera.zoom}
                         record={record}
@@ -818,23 +863,41 @@ export function Board({
                     </>
                   )}
                   {chosen && !locked && <span data-resize="" className="nc-resize" />}
-                  {!locked &&
-                    [-1, 1].map((side) => (
+                  {ports.map((side) => {
+                    const connected = sockets.get(n.nodeId)?.has(side);
+                    if (locked && !connected) return null;
+                    const active =
+                      (wire?.source === n.nodeId && wire.side === side) ||
+                      (wire?.snap?.node.nodeId === n.nodeId && wire.snap.port === side);
+                    return (
                       <button
                         type="button"
                         key={side}
                         data-port={side}
+                        data-connected={!!connected}
+                        data-active={active}
+                        disabled={locked}
                         className="nc-port"
                         aria-label={tr("ربط", "Connect")}
-                        style={side === 1 ? { right: -16 } : { left: -16 }}
                         onPointerDown={(e) => {
                           e.stopPropagation();
+                          if (wire || e.button !== 0 || points.current.size) return;
+                          moved.current = false;
                           e.currentTarget.setPointerCapture(e.pointerId);
-                          setWire({ source: n.nodeId, point: world(camera, local(e)), side });
+                          setWire({
+                            source: n.nodeId,
+                            point: world(camera, local(e)),
+                            side,
+                            pointer: e.pointerId,
+                          });
                           pick("");
                         }}
+                        onLostPointerCapture={(e) => {
+                          if (wire?.pointer === e.pointerId) setWire(null);
+                        }}
                       />
-                    ))}
+                    );
+                  })}
                 </article>
               );
             })}
@@ -858,6 +921,9 @@ export function Board({
         {projects && (
           <Sheet side="project" title={tr("كانفاس", "Canvas")} close={() => list(undefined)}>
             <Team
+              saveGoal={(goal) =>
+                save({ type: "metadata", title: project.title, pinned: !!project.pinned, goal })
+              }
               record={record}
               focus={locate}
               repos={() => {
@@ -903,7 +969,7 @@ export function Board({
           >
             <div className="mb-3 flex items-center justify-center gap-3 rounded-xl bg-muted px-3 py-4 text-sm">
               <bdi className="truncate">{label(candidate.a)}</bdi>
-              <span>→</span>
+              <span className="rtl:rotate-180">→</span>
               <bdi className="truncate">{label(candidate.b)}</bdi>
             </div>
             {purposes(candidate.a, candidate.b, blueprint).map((type) => (
@@ -914,6 +980,8 @@ export function Board({
                 onClick={() => {
                   const link = {
                     source: candidate.a.nodeId,
+                    sourcePort: candidate.from,
+                    targetPort: candidate.to,
                     target: candidate.b.nodeId,
                     edgeId: uid(),
                     type,

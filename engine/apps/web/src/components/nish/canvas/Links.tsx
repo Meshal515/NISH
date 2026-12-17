@@ -1,7 +1,7 @@
 /* oxlint-disable shadcn/no-unknown-classes -- Scoped workspace styles live in canvas.css. */
 import type { CanvasNode, CanvasEdge } from "@t3tools/contracts";
 import { ArrowLeftRight, Unlink, X } from "lucide-react";
-import type { Point } from "./geometry";
+import { lead, route, type Port, type Point } from "./geometry";
 import { tr } from "./client";
 
 export const relations: Record<CanvasEdge["type"], string> = {
@@ -15,70 +15,54 @@ export const relations: Record<CanvasEdge["type"], string> = {
   ownership: tr("إسناد", "Assignment"),
 };
 type Relation = CanvasEdge["type"];
-export type Wire = { source: string; point: Point; side: number };
-function curve(a: CanvasNode, b: Point, side: number, sameSide = false) {
-  const x = a.x + (side === 1 ? a.width : 0),
-    y = a.y + a.height / 2;
-  const dx = side * Math.max(52, Math.abs(x - b.x) * 0.48);
-  return (
-    "M" +
-    x +
-    "," +
-    y +
-    " C" +
-    (x + dx) +
-    "," +
-    y +
-    " " +
-    (b.x + (sameSide ? dx : -dx)) +
-    "," +
-    b.y +
-    " " +
-    b.x +
-    "," +
-    b.y
-  );
-}
+export type Wire = {
+  source: string;
+  point: Point;
+  side: Port;
+  pointer: number;
+  snap?: { node: CanvasNode; port: Port } | undefined;
+};
 export function Links({
   nodes,
   edges,
   wire,
   pick,
+  selected,
 }: {
   nodes: readonly CanvasNode[];
   edges: readonly CanvasEdge[];
   wire: Wire | null;
   pick: (id: string) => void;
+  selected: string;
 }) {
   const index = new Map(nodes.map((n) => [n.nodeId, n]));
   const start = wire && index.get(wire.source);
   return (
     <svg className="nc-lines" width="1" height="1">
-      <defs>
-        <marker id="nc-end" markerWidth="7" markerHeight="7" refX="9" refY="3" orient="auto">
-          <path d="M0 0 L6 3 L0 6" fill="currentColor" />
-        </marker>
-      </defs>
       {edges.map((e) => {
         const a = index.get(e.source),
           b = index.get(e.target);
         if (!a || !b) return null;
-        const side = a.x + a.width / 2 <= b.x + b.width / 2 ? 1 : -1;
-        const stacked = Math.min(a.x + a.width, b.x + b.width) > Math.max(a.x, b.x);
-        const path = curve(
-          a,
-          { x: b.x + ((stacked ? side === 1 : side === -1) ? b.width : 0), y: b.y + b.height / 2 },
-          side,
-          stacked,
-        );
+        const { path } = route(a, b, e.sourcePort, e.targetPort);
         return (
-          <g key={e.edgeId} fill="none">
+          <g key={e.edgeId} fill="none" data-chosen={selected === e.edgeId}>
             <path
+              className="nc-thread"
               d={path}
-              markerEnd="url(#nc-end)"
               stroke="currentColor"
-              strokeWidth={2}
-              strokeDasharray={e.type === "knowledge_ref" ? "5 5" : undefined}
+              strokeWidth={1.9}
+              strokeDasharray={e.type === "knowledge_ref" ? "4 5" : undefined}
+            />
+            <path
+              d="M-3.5 -3.5 L0 0 L-3.5 3.5"
+              style={{
+                offsetPath: 'path("' + path + '")',
+                offsetDistance: "54%",
+                offsetRotate: "auto",
+                offsetAnchor: "0px 0px",
+              }}
+              strokeWidth={1.8}
+              stroke="currentColor"
             />
             <path
               d={path}
@@ -90,7 +74,10 @@ export function Links({
               aria-label={relations[e.type]}
               onClick={() => pick(e.edgeId)}
               onKeyDown={(event) => {
-                if (event.key === "Enter") pick(e.edgeId);
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  pick(e.edgeId);
+                }
               }}
             />
           </g>
@@ -98,10 +85,14 @@ export function Links({
       })}
       {start && wire && (
         <path
-          d={curve(start, wire.point, wire.side)}
-          stroke="currentColor"
+          d={
+            wire.snap
+              ? route(start, wire.snap.node, wire.side, wire.snap.port).path
+              : lead(start, wire.side, wire.point)
+          }
+          stroke="var(--foreground)"
           fill="none"
-          strokeWidth={2}
+          strokeWidth={2.3}
         />
       )}
     </svg>
@@ -154,7 +145,16 @@ export function EdgePanel({
         <>
           <button
             type="button"
-            onClick={() => edit({ ...edge, source: edge.target, target: edge.source })}
+            onClick={() => {
+              const { sourcePort, targetPort, ...rest } = edge;
+              edit({
+                ...rest,
+                source: edge.target,
+                target: edge.source,
+                ...(targetPort ? { sourcePort: targetPort } : {}),
+                ...(sourcePort ? { targetPort: sourcePort } : {}),
+              });
+            }}
           >
             <ArrowLeftRight />
             {tr("عكس الاتجاه", "Reverse")}

@@ -3,6 +3,8 @@ import * as Schema from "effect/Schema";
 import {
   ApprovalRequestId,
   CheckpointRef,
+  CommandId,
+  type ScheduledTaskId,
   EnvironmentId,
   NonNegativeInt,
   PositiveInt,
@@ -18,6 +20,12 @@ import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
 const refs = Schema.Array(Id);
 const positive = Schema.Finite.check(Schema.isGreaterThan(0));
 const projectId = Id.check(Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9_-]*$/));
+// Keep check-ins on the native scheduler. The command survives retries and its
+// project scope survives a rename or a prompt edit.
+export const canvasCheckInCommand = (board: string, nonce: string) =>
+  CommandId.make("canvas-check-in:" + board + ":" + nonce);
+export const canvasCheckInProject = (taskId: ScheduledTaskId) =>
+  /^scheduled-task:canvas-check-in:([A-Za-z0-9_-]+):/u.exec(taskId)?.[1];
 const position = { x: Schema.Finite, y: Schema.Finite };
 const revision = { version: NonNegativeInt, idempotencyKey: Id };
 const repository = Schema.Struct({
@@ -109,7 +117,10 @@ export const CanvasNode = Schema.Struct({
 });
 export type CanvasNode = typeof CanvasNode.Type;
 
+const port = Schema.Literals(["left", "right", "top", "bottom"]);
 export const CanvasEdge = Schema.Struct({
+  sourcePort: Schema.optionalKey(port),
+  targetPort: Schema.optionalKey(port),
   history: Schema.optionalKey(objectHistory),
   edgeId: Id,
   source: Id,
@@ -470,6 +481,7 @@ const actor = Schema.Union([
 const owned = { taskId: Id, leaseId: Id };
 const metadata = Schema.Struct({
   type: Schema.Literal("metadata"),
+  goal: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(600))),
   title: Id,
   pinned: Schema.Boolean,
 });
@@ -593,7 +605,31 @@ export type ProjectEvent = typeof ProjectEvent.Type;
 
 // Expose only user actions. Engine commands and the identity of the writer stay server-side.
 const location = { projectId, deviceId: Id };
+export const CanvasActivity = Schema.Literals([
+  "reading",
+  "searching",
+  "thinking",
+  "writing",
+  "editing",
+  "testing",
+  "running",
+  "delegating",
+  "waiting",
+  "planning",
+  "summarizing",
+  "handoff",
+]);
+export type CanvasActivity = typeof CanvasActivity.Type;
+export const CanvasSignal = Schema.Struct({
+  messageId: Id,
+  senderId: Id,
+  recipientId: Id,
+  body: Schema.String,
+  source: Schema.Literals(["thread", "canvas"]),
+});
+export type CanvasSignal = typeof CanvasSignal.Type;
 export const CanvasRequest = Schema.Union([
+  Schema.Struct({ ...location, type: Schema.Literal("live") }),
   Schema.Struct({ type: Schema.Literal("list"), library: Schema.optionalKey(Schema.Boolean) }),
   Schema.Struct({ ...location, type: Schema.Literal("open") }),
   Schema.Struct({
@@ -643,6 +679,11 @@ export const CanvasSummary = Schema.Struct({
 });
 export type CanvasSummary = typeof CanvasSummary.Type;
 export const CanvasResult = Schema.Union([
+  Schema.Struct({
+    type: Schema.Literal("live"),
+    activity: Schema.Array(Schema.Struct({ agentId: Id, runId: Id, kind: CanvasActivity })),
+    signals: Schema.Array(CanvasSignal),
+  }),
   Schema.Struct({ type: Schema.Literal("list"), projects: Schema.Array(CanvasSummary) }),
   Schema.Struct({
     type: Schema.Literal("open"),

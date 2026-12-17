@@ -279,7 +279,17 @@ export const decide = Effect.fn("Canvas.decide")(function* (
     }
     case "metadata":
       if (!user) return yield* denied;
-      state = { ...state, project: { ...project, title: change.title, pinned: change.pinned } };
+      if (change.goal !== undefined && project.pageKind) return yield* denied;
+      state = {
+        ...state,
+        project: {
+          ...project,
+          title: change.title,
+          pinned: change.pinned,
+          shared:
+            change.goal === undefined ? project.shared : { ...project.shared, goal: change.goal },
+        },
+      };
       affectedIds.push(projectId);
       break;
     case "decision": {

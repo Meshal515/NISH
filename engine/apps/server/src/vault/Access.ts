@@ -48,6 +48,20 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
  WHERE json_extract(a.value,'$.threadId')=${thread} AND json_extract(a.value,'$.environmentId')=${environmentId}
  AND json_extract(a.value,'$.state')<>'Archived' AND json_extract(p.snapshot,'$.project.state')<>'Archived'`;
   if (bindings.length > 1) return yield* denied;
+  for (const b of bindings) context.push("canvas:" + b.canvas, "agent:" + b.agent);
+  const permissions = Effect.gen(function* () {
+    const rows = yield* sql<{
+      owner: string;
+      payload: string;
+    }>`SELECT owner,payload FROM vault_latest WHERE provider=${provider} AND (scope IN ${sql.in([...context, "user"])} OR scope LIKE 'doc:%')`;
+    const owner = rows[0]?.owner;
+    if (!owner || rows.some((r) => r.owner !== owner)) return null;
+    const policies = yield* Effect.forEach(rows, (r) => readPolicy(r.payload));
+    const grants = new Map(policies.map((p) => [p.scope, p]));
+    const limits = context.flatMap((k) => grants.get(k) ?? []);
+    const canRead = (p: VaultPolicy) => p.read && limits.every((g) => g.read);
+    return { owner, policies, grants, limits, canRead };
+  });
   // This separate opt-in grants a bounded project brief, never memory or document access.
   if (input.kind === "canvas") {
     const binding = bindings[0];
@@ -70,6 +84,59 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     )
       return yield* denied;
     const coordinator = w.project.coordinatorId === me.agentId;
+    const own = new Set(
+      w.nodes.filter((n) => n.type === "agent" && n.refId === me.agentId).map((n) => n.nodeId),
+    );
+    const links = new Set(
+      w.edges.flatMap((e) =>
+        (e.type === "communication" || e.type === "delegation") && own.has(e.source)
+          ? [e.target]
+          : e.type === "communication" && own.has(e.target)
+            ? [e.source]
+            : [],
+      ),
+    );
+    const peers = new Set(
+      w.nodes.filter((n) => links.has(n.nodeId) && n.type === "agent").map((n) => n.refId),
+    );
+    const contacts = w.agents
+      .filter(
+        (a) =>
+          peers.has(a.agentId) &&
+          a.briefAccess &&
+          a.agentId !== me.agentId &&
+          a.environmentId === environmentId &&
+          a.state !== "Archived",
+      )
+      .slice(0, 12)
+      .map((a) => ({ name: a.name.slice(0, 100), threadId: a.threadId, provider: a.driver }));
+    // A wire suggests a document to this specific agent. It cannot grant access.
+    const adjacent = new Set(
+      w.edges.flatMap((e) =>
+        own.has(e.source) ? [e.target] : own.has(e.target) ? [e.source] : [],
+      ),
+    );
+    const refs = new Set(
+      w.nodes.filter((n) => n.type === "vault_ref" && adjacent.has(n.nodeId)).map((n) => n.refId),
+    );
+    const documents = w.vaultRefs.filter((r) => r.providerId === "nish-pages" && refs.has(r.refId));
+    const granted = documents.length ? yield* permissions : null;
+    const allowed = granted
+      ? documents.filter((r) => {
+          const grant = granted.grants.get("doc:" + r.sourceId);
+          return grant && granted.canRead(grant);
+        })
+      : [];
+    const sources =
+      allowed.length && granted
+        ? yield* sql<{ id: string; kind: string }>`
+      SELECT p.project_id AS id,json_extract(p.snapshot,'$.project.pageKind') AS kind
+      FROM canvas_projects p JOIN canvas_events e ON e.project_id=p.project_id AND e.sequence=1
+      WHERE p.project_id IN ${sql.in(allowed.map((r) => r.sourceId))}
+      AND json_extract(e.payload,'$.actor.userId')=${granted.owner}
+      AND json_extract(p.snapshot,'$.project.pageKind') IN ('note','blueprint')
+      AND json_extract(p.snapshot,'$.project.state')<>'Archived' ORDER BY p.project_id LIMIT 8`
+        : [];
     const offset = input.offset ?? 0;
     const open = w.tasks.filter(
       (t) =>
@@ -83,6 +150,10 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       name: me.name.slice(0, 100),
       role: me.role.slice(0, 100),
       coordinator,
+      ...(sources.length ? { sources, readTool: "t3_vault_read", kind: "knowledge" } : {}),
+      ...(contacts.length
+        ? { contacts, sendTool: "t3_thread_send", waitTool: "t3_thread_wait" }
+        : {}),
       ...(coordinator
         ? {
             team: w.agents
@@ -99,17 +170,9 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       nextOffset: offset + 8 < open.length ? offset + 8 : null,
     });
   }
-  for (const b of bindings) context.push("canvas:" + b.canvas, "agent:" + b.agent);
-  const rows = yield* sql<{
-    owner: string;
-    payload: string;
-  }>`SELECT owner,payload FROM vault_latest WHERE provider=${provider} AND (scope IN ${sql.in([...context, "user"])} OR scope LIKE 'doc:%')`;
-  const owner = rows[0]?.owner;
-  if (!owner || rows.some((r) => r.owner !== owner)) return yield* denied;
-  const policies = yield* Effect.forEach(rows, (r) => readPolicy(r.payload));
-  const grants = new Map(policies.map((p) => [p.scope, p]));
-  const limits = context.flatMap((k) => grants.get(k) ?? []);
-  const canRead = (p: VaultPolicy) => p.read && limits.every((g) => g.read);
+  const granted = yield* permissions;
+  if (!granted) return yield* denied;
+  const { owner, policies, grants, limits, canRead } = granted;
   function mode(p: VaultPolicy) {
     const all = [p, ...limits].map((g) => g.write);
     return all.includes("manual") ? "manual" : all.includes("suggest") ? "suggest" : "auto";

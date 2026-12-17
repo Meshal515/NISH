@@ -24,6 +24,7 @@ import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as TestClock from "effect/testing/TestClock";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
+import { handleVault } from "../vault/Memory.ts";
 import { accessVault } from "../vault/Access.ts";
 import { runMigrations } from "../persistence/Migrations.ts";
 import * as CanvasStore from "./CanvasStore.ts";
@@ -1107,6 +1108,33 @@ it.effect("scopes Canvas briefs to an opted-in caller and checks authority on ea
         yield* Effect.exit(send({ ...grant, agentId: "b" }, { type: "coordinator", agentId: "a" })),
       ),
     );
+    yield* send({ type: "metadata", title: "Canvas", pinned: false, goal: "Test scope" });
+    assert.include(yield* read(), "Test scope");
+    const nodes = ["a", "b"].map((refId, i) => ({
+      nodeId: refId,
+      refId,
+      type: "agent" as const,
+      x: i * 300,
+      y: 0,
+      width: 240,
+      height: 156,
+    }));
+    const link = {
+      source: "a",
+      target: "b",
+      type: "communication",
+      edgeId: "peer",
+      sourcePort: "right",
+      targetPort: "left",
+    } as const;
+    yield* send({ type: "drawing", nodes, edges: [link], texts: [] });
+    assert.notInclude(yield* read(), "thread-b");
+    yield* send({ ...grant, agentId: "b" });
+    assert.include(yield* read(), "thread-b");
+    const store = yield* CanvasStore.CanvasStore;
+    assert.equal((yield* store.restore(projectId))?.edges[0]?.sourcePort, "right");
+    yield* send({ ...grant, agentId: "b", enabled: false });
+    assert.notInclude(yield* read(), "thread-b");
     yield* send({ type: "appoint", agentId: "b" });
     assert.notInclude(yield* read(), '"title":"two"');
     yield* send({ ...grant, enabled: false });
@@ -1341,4 +1369,93 @@ it.effect(
           saved.workspace.agents.length === 0,
       );
     }).pipe(Effect.provide(memory)),
+);
+it.effect("only projects live tools and committed messages between members of this board", () =>
+  Effect.gen(function* () {
+    yield* setup();
+    const call = yield* makeWorkspace("person");
+    const sql = yield* SqlClient.SqlClient;
+    const live = () => call({ type: "live", projectId, deviceId: "phone" });
+    const insert = Effect.fn("test.record")(function* (id: string, sender: string, author: string) {
+      const data = JSON.stringify({ senderThreadId: sender, createdBy: author, text: id });
+      yield* sql`INSERT INTO orchestration_v2_projection_messages(message_id,thread_id,role,streaming,created_at,updated_at,payload_json)
+    VALUES(${id},'thread-b','user',0,'1970-01-01T00:00:00.000Z','0',${data})`;
+    });
+    yield* insert("hello", "thread-a", "agent");
+    yield* insert("outside", "another", "agent");
+    yield* insert("human", "thread-a", "user");
+    yield* sql`INSERT INTO orchestration_v2_projection_runs(run_id,thread_id,ordinal,provider,status,requested_at,payload_json)
+    VALUES('r','thread-a',1,'codex','running','0','{}')`;
+    yield* sql`INSERT INTO orchestration_v2_projection_turn_items(turn_item_id,thread_id,run_id,ordinal,type,status,updated_at,payload_json)
+    VALUES('i','thread-a','r',1,'command_execution','running','0','{"input":"cat secret.md"}')`;
+    assert.deepEqual(yield* live(), {
+      type: "live",
+      activity: [{ agentId: "a", runId: "r", kind: "reading" }],
+      signals: [
+        { senderId: "a", recipientId: "b", messageId: "hello", body: "hello", source: "thread" },
+      ],
+    });
+    yield* sql`UPDATE orchestration_v2_projection_runs SET status='completed'`;
+    yield* TestClock.adjust("13 seconds");
+    assert.deepEqual(yield* live(), { type: "live", activity: [], signals: [] });
+  }).pipe(Effect.provide(memory)),
+);
+
+it.effect("discovers only directly linked Vault documents with a current read grant", () =>
+  Effect.gen(function* () {
+    const { send } = yield* setup();
+    const run = yield* handleVault("person");
+    const call = yield* makeWorkspace("person");
+    yield* call({
+      type: "create",
+      projectId: "manual",
+      pageKind: "blueprint",
+      title: "Private title",
+      deviceId: "local",
+      version: 0,
+      idempotencyKey: "manual",
+    });
+    yield* send({
+      type: "vaultRef",
+      value: {
+        providerId: "nish-pages",
+        kind: "blueprint",
+        sourceId: "manual",
+        versionHash: "1",
+        refId: "ref",
+      },
+    });
+    const box = { x: 0, y: 0, width: 240, height: 156 };
+    yield* send({
+      type: "drawing",
+      nodes: [
+        { ...box, type: "agent", nodeId: "lead", refId: "a" },
+        { ...box, type: "vault_ref", nodeId: "doc", refId: "ref" },
+      ],
+      texts: [],
+      edges: [{ type: "knowledge_ref", edgeId: "read", source: "doc", target: "lead" }],
+    });
+    for (const agentId of ["a", "b"]) yield* send({ type: "briefAccess", agentId, enabled: true });
+    const read = (thread = "thread-a") =>
+      accessVault(
+        { thread, project: "repo", provider: "codex", environmentId },
+        { kind: "canvas" },
+      );
+    const policy = {
+      type: "policy",
+      scope: "doc:manual",
+      provider: "codex",
+      read: true,
+      write: "manual",
+      version: 0,
+      idempotencyKey: "allow",
+    } as const;
+    assert.notInclude(yield* read(), "manual");
+    yield* run(policy);
+    assert.include(yield* read(), '"id":"manual"');
+    assert.notInclude(yield* read(), "Private title");
+    assert.notInclude(yield* read("thread-b"), "manual");
+    yield* run({ ...policy, scope: "thread:thread-a", read: false, idempotencyKey: "disable" });
+    assert.notInclude(yield* read(), "manual");
+  }).pipe(Effect.provide(memory)),
 );
