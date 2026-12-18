@@ -29,6 +29,7 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 - `apps/web/src/components/chat/ProviderInstanceIcon.tsx`: a data attribute on the badge NISH hides.
 - `apps/web/src/components/chat/ProviderModelPicker.tsx`: the model name takes the account's colour.
 - `apps/web/src/components/ui/standalone-page.tsx`: a data attribute so the pairing and approval pages take NISH's look.
+- `apps/web/src/components/ProjectMonogram.tsx` and `ProjectFavicon.tsx`: a `derived` flag on the letters T3 makes up when a project has no icon, so NISH draws its folder there; a monogram the person chose stays as it is.
 
 ## Shared files touched
 

@@ -51,3 +51,5 @@ by this order, before the feature reaches a phone:
    screenshot of each goes with the change.
 
 Until a feature has passed these, it stays hidden on the phone (status **hidden** in the table).
+
+The full count of what T3 still draws, component by component on phone and PC, and the order to replace it: `T3-COMPONENTS.md`.
