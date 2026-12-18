@@ -87,4 +87,14 @@ describe("buildRuntimeInstructions", () => {
     assert.include(block, `\n- Not listed: ${128 - shown} more\n</workspace_folders>`);
     assert.isBelow(new TextEncoder().encode(block).length, 4000);
   });
+
+  it("NISH's chat block keeps what makes visuals and cards work", () => {
+    // A deferred html_render is never "listed": a condition on that is why models pasted HTML or sent links.
+    assert.notInclude(NISH_CHAT_INSTRUCTIONS, "is listed");
+    assert.include(NISH_CHAT_INSTRUCTIONS, "tool search");
+    assert.include(NISH_CHAT_INSTRUCTIONS, "Never paste the HTML");
+    assert.include(NISH_CHAT_INSTRUCTIONS, "nish-interactive");
+    assert.include(NISH_CHAT_INSTRUCTIONS, "t3_thread_read");
+    assert.include(buildRuntimeInstructions({ harness: "Claude" }), NISH_CHAT_INSTRUCTIONS);
+  });
 });
