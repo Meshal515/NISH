@@ -85,7 +85,8 @@ jobs:
             --out "out/$SOURCE" --run-url "$RUN_URL" || { echo "::error::the robot stopped"; exit 1; }
           if [ -f "out/$SOURCE/candidate.txt" ]; then
             c=$(cat "out/$SOURCE/candidate.txt")
-            git -C nish bundle create "$PWD/out/$SOURCE/candidate.bundle" "$c" "^$ours"
+            git -C nish update-ref refs/heads/candidate "$c"
+            git -C nish bundle create "$PWD/out/$SOURCE/candidate.bundle" refs/heads/candidate "^$ours"
           fi
           rm -rf "out/$SOURCE/$SOURCE.git"
           cat "out/$SOURCE/report.md" >> "$GITHUB_STEP_SUMMARY"
@@ -124,8 +125,9 @@ jobs:
           git clone -q --depth 1 --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" nish
           cd nish
           git fetch -q --depth 1 origin "$(cat ../prepared/ours.txt)"
-          git fetch -q ../prepared/candidate.bundle "$(cat ../prepared/candidate.txt)"
-          git checkout -q --detach "$(cat ../prepared/candidate.txt)"
+          git fetch -q ../prepared/candidate.bundle refs/heads/candidate
+          [ "$(git rev-parse FETCH_HEAD)" = "$(cat ../prepared/candidate.txt)" ] || { echo "::error::bundle holds another commit"; exit 1; }
+          git checkout -q --detach FETCH_HEAD
           echo "candidate=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
         if: steps.checkout.outputs.candidate != ''
@@ -230,7 +232,8 @@ jobs:
           ours=$(cat prepared/ours.txt); cand=$(cat prepared/candidate.txt)
           git clone -q --bare --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" nish
           git -C nish fetch -q --depth 1 origin "$ours"
-          git -C nish fetch -q "$PWD/prepared/candidate.bundle" "$cand"
+          git -C nish fetch -q "$PWD/prepared/candidate.bundle" refs/heads/candidate
+          [ "$(git -C nish rev-parse FETCH_HEAD)" = "$cand" ] || { echo "::error::bundle holds another commit"; exit 1; }
           node robot/upstream/bin/guard.mjs --repo nish --base "$ours" --candidate "$cand" --plan prepared/plan.json \
             --upstream "$SOURCE=up.git" --evidence evidence.json --source "$SOURCE" --out judged || true
           cp prepared/report.md judged/prepared-report.md
@@ -271,6 +274,8 @@ jobs:
           case "$ref" in refs/heads/upstream/[a-z0-9]*) ;; *) echo "::error::refusing $ref"; exit 1 ;; esac
           printf '%s' "$ref" | grep -Eq '^refs/heads/upstream/(t3|buddy)-[0-9]{8}-[0-9a-f]{8}$' || { echo "::error::refusing $ref"; exit 1; }
           git init -q c && cd c
-          git fetch -q ../prepared/candidate.bundle "$cand"
+          git fetch -q --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$(cat ../prepared/ours.txt)"
+          git fetch -q ../prepared/candidate.bundle refs/heads/candidate
+          [ "$(git rev-parse FETCH_HEAD)" = "$cand" ] || { echo "::error::bundle holds another commit"; exit 1; }
           git push --quiet "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$cand:$ref"
           echo "Candidate on $ref" >> "$GITHUB_STEP_SUMMARY"
