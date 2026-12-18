@@ -433,7 +433,7 @@ function Counts({ added, removed }: { readonly added: number; readonly removed: 
 
 export function Nothing({ text, children }: { readonly text: string; readonly children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-4 px-6 py-14 text-center">
+    <div className="flex flex-col items-center gap-4 px-6 py-14 text-center md:items-start md:px-1 md:text-start">
       <p className="text-[15px] leading-7 text-muted-foreground">{text}</p>
       {children}
     </div>
