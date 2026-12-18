@@ -1,0 +1,70 @@
+name: Attach verified NISH 55 assets to drafts
+on:
+  push:
+    branches: [release/attach-55]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'Meshal515/NISH' && github.ref == 'refs/heads/release/attach-55'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tag: beta-55
+            draft: "488549672"
+            commit: 526aef369aaaceca550714def5aa2e2e40754b0b
+            apk: NISH-Beta-1.0.55.apk
+            android: "50401590944"
+            windows: "50401591459"
+          - tag: app-55
+            draft: "488549679"
+            commit: 0c0e1c246eee5f7607ae0fb1f3f98f435bf3a2a0
+            apk: NISH-1.0.55.apk
+            android: "50401698076"
+            windows: "50401702630"
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Meshal515/NISH
+      SHA: ${{ matrix.commit }}
+      TAG: ${{ matrix.tag }}
+      DRAFT: ${{ matrix.draft }}
+      APK: ${{ matrix.apk }}
+      ANDROID: ${{ matrix.android }}
+      WINDOWS: ${{ matrix.windows }}
+    steps:
+      - name: Verify runs and exact source before uploading signed Android and Windows files
+        shell: bash
+        run: |
+          set -euo pipefail
+          check_run() {
+            gh api "repos/$GH_REPO/actions/runs/$1" | jq -e --arg sha "$2" --arg path ".github/workflows/$3.yml" \
+              '.head_sha==$sha and .path==$path and .conclusion=="success"'
+            gh api "repos/$GH_REPO/actions/runs/$1/jobs" | jq -e --arg names "$4" \
+              'all(.jobs[]; .conclusion=="success") and (($names|split(" ")) - [.jobs[].name] | length == 0)'
+          }
+          check_run 50401644361 526aef369aaaceca550714def5aa2e2e40754b0b nish-engine-check "check freedom"
+          check_run "$ANDROID" "$SHA" nish-apk "android-save engine linux apk emulator upgrade"
+          check_run "$WINDOWS" "$SHA" nish-windows windows
+          gh api "repos/$GH_REPO/releases/$DRAFT" | jq -e --arg sha "$SHA" --arg tag "$TAG" \
+            '.draft and .target_commitish==$sha and .tag_name==$tag and .prerelease==($tag=="beta-55")'
+          gh run download "$ANDROID" -n apk -D android
+          gh run download "$WINDOWS" -n nish-windows -D windows
+          for file in "android/$APK" windows/NISH-Windows-Setup.exe; do
+            test -f "$file" && test ! -L "$file" || exit 1
+            test -f "$file.sha256" && test ! -L "$file.sha256" || exit 1
+            test "$(sha256sum "$file"|cut -d' ' -f1)  ${file##*/}" = "$(cat "$file.sha256")"
+          done
+          unzip -tq "android/$APK"
+          test "$(head -c2 windows/NISH-Windows-Setup.exe)" = MZ
+          for file in "android/$APK" "android/$APK.sha256" windows/NISH-Windows-Setup.exe{,.sha256}; do
+            digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            existing=$(gh api "repos/$GH_REPO/releases/$DRAFT/assets" | jq -r --arg n "${file##*/}" '.[]|select(.name==$n)|.digest')
+            if [[ -n "$existing" ]]; then test "$existing" = "$digest"; continue; fi
+            curl --fail-with-body -sS -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
+              --data-binary "@$file" "https://uploads.github.com/repos/$GH_REPO/releases/$DRAFT/assets?name=${file##*/}" |
+              jq -e --arg digest "$digest" '.state=="uploaded" and .digest==$digest'
+          done
