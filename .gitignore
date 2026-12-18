@@ -24,3 +24,6 @@ design/
 app/src/main/assets/nish-engine.bin
 app/src/main/assets/nish-skills.bin
 app/src/main/assets/nish/engine.version
+
+# Reference copies for coding agents: fetched on demand with `vp run sync:repos` in engine/, never committed.
+engine/.repos/
