@@ -129,9 +129,12 @@ const dependencies = (dir) =>
 if (dependencies(stage) !== dependencies(official)) {
   for (const dir of [work, stage]) FS.rmSync(dir, { recursive: true, force: true });
   fail(
-    "This change adds or changes runtime packages: it needs a full build (GitHub Actions or the computer).",
+    "This change adds or changes runtime packages, which the device cannot build: ask sync to push it to your repository, where GitHub builds it (NISH Freedom build), then bring it in with node nish/engine/freedom-fetch.mjs --id <id> --commit <commit>.",
   );
 }
+// As the official engine ships (alpine-build.sh): source maps only help debugging, and are half the build.
+for (const file of FS.readdirSync(Path.join(stage, "dist"), { recursive: true }))
+  if (String(file).endsWith(".map")) FS.rmSync(Path.join(stage, "dist", String(file)));
 FS.symlinkSync(Path.join(official, "node_modules"), Path.join(stage, "node_modules"), "dir");
 FS.renameSync(stage, final);
 FS.rmSync(work, { recursive: true, force: true });

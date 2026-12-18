@@ -74,6 +74,8 @@ const built = await step("3. built on the device", () =>
   ),
 );
 assert.equal(built.ok, true);
+const maps = FS.readdirSync(`${built.built}/dist`, { recursive: true }).filter((f) => String(f).endsWith(".map"));
+assert.deepEqual(maps, [], "a build ships without source maps, as the official engine does");
 
 const apply = f.ask({ action: "apply", summary: "Run my build", args: { built: built.built, id: "mine-1" } });
 await step("4. apply approved", () => f.approve(apply.id));

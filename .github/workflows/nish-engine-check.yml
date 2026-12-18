@@ -17,6 +17,8 @@ on:
       - "tools/simulator/**"
       - "engine/apps/server/src/nishFreedom/**"
       - "engine/nish/engine/freedom-build.mjs"
+      - "engine/nish/engine/freedom-fetch.mjs"
+      - ".github/workflows/nish-freedom-build.yml"
       - "engine/nish/engine/stage.mjs"
       - "app/src/main/assets/nish/freedom.sh"
       - "tools/nish/test/freedom-*.test.mjs"
