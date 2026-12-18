@@ -1430,3 +1430,9 @@ input::placeholder {
   100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(360deg); }
 }
 @keyframes nish-intro-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* ---------- The phone's "working now" pill: a slow breath, never a repaint loop on the page ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-nish-live-work] .nish-live-dot { animation: nish-live-breathe 2.4s ease-in-out infinite; }
+}
+@keyframes nish-live-breathe { 50% { opacity: .35; } }

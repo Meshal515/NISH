@@ -1157,7 +1157,7 @@ function EffortTrack(props: {
       {more(-1)}
       {shown < all ? (
         <span className="text-xs text-muted-foreground tabular-nums">
-          {props.state.index + 1} / {all}
+          {isArabic ? `${props.state.index + 1} من ${all}` : `${props.state.index + 1} of ${all}`}
         </span>
       ) : null}
     </div>

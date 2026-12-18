@@ -362,8 +362,12 @@
 .nc-home {
   padding-left: var(--workspace-titlebar-content-left);
 }
-.nc-card[data-group] {
-  border-inline-start: 4px solid color-mix(in srgb, var(--foreground) 46%, var(--background));
+.nc-frame {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
 }
 .nc-drawer:focus,
 .nc-sheet:focus {

@@ -42,6 +42,8 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 | Thinking levels: at most 7 show at once in the track and the list; a longer scale scrolls (arrows, wheel), the chosen level stays in view, the sky follows the real level | `lv/` (local scratch), tested with a cap of 3 |
 | Model picker: a refresh button at the end of the «المزوّد» row (left in Arabic, right in English) uses `useRefreshProviderModels` from the first agent's branch; it spins and locks while running | `rf/` (local scratch) |
 | Canvas and blueprint boards: the ways to add (note, task, agent, file, vault reference) sit in a labelled rail at the board's edge instead of behind an unlabelled «+»; an empty board says what to do first. The blueprint is called «مخطط» everywhere (no transliteration) | `bp/` (local scratch), phone and PC |
+| Phone chat header: a «يعمل الآن» pill with a count appears whenever agents, background commands or the browser run; its list opens the sub-agents panel (where each agent's chat can be opened and written to), the running commands (with T3's stop) or the live browser. «الوكلاء» is also in the chat's tools menu | `live/` (local scratch), simulated work |
+| Blueprint groups read as one frame around their cards; the thinking counter reads «10 من 12» | `bp/`, `seven/` (local scratch) |
 
 ## T3 files touched (keep this list short)
 
@@ -51,6 +53,7 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 - `components/settings/SettingsPanels.tsx`: shows NISH's effort-style choice.
 - `components/settings/ProviderInstanceCard.tsx`: the account name takes its colour.
 - `components/chat/ChatComposer.tsx`: on phones, programmatic focus never raises the keyboard.
+- `components/ChatView.tsx`: the phone header gets the live-work pill and an «الوكلاء» tool.
 
 - `apps/web/src/lib/softwareKeyboard.ts`: reads the shell's keyboard layer.
 - `apps/web/src/components/chat/ProviderInstanceIcon.tsx`: a data attribute on the badge NISH hides.

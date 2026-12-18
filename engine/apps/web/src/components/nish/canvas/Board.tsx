@@ -111,6 +111,29 @@ export function Tool({
     />
   );
 }
+/** A group reads as one frame around its cards, as on a whiteboard. */
+function frames(nodes: ReadonlyArray<CanvasNode>) {
+  const boxes = new Map<string, { x: number; y: number; right: number; bottom: number }>();
+  for (const n of nodes) {
+    if (!n.groupId) continue;
+    const box = boxes.get(n.groupId);
+    boxes.set(n.groupId, {
+      x: Math.min(box?.x ?? n.x, n.x),
+      y: Math.min(box?.y ?? n.y, n.y),
+      right: Math.max(box?.right ?? n.x + n.width, n.x + n.width),
+      bottom: Math.max(box?.bottom ?? n.y + n.height, n.y + n.height),
+    });
+  }
+  const pad = 20;
+  return Array.from(boxes, ([id, box]) => ({
+    id,
+    x: box.x - pad,
+    y: box.y - pad,
+    width: box.right - box.x + pad * 2,
+    height: box.bottom - box.y + pad * 2,
+  }));
+}
+
 const note = tr("ملاحظة", "Note"),
   task = tr("مهمة", "Task");
 async function withStagedFile(
@@ -881,6 +904,14 @@ export function Board({
               flights={flights}
               zoom={camera.zoom}
             />
+            {frames(preview ?? nodes).map((frame) => (
+              <div
+                key={frame.id}
+                aria-hidden
+                className="nc-frame"
+                style={{ left: frame.x, top: frame.y, width: frame.width, height: frame.height }}
+              />
+            ))}
             {(preview ?? nodes).map((n) => {
               const content = texts.find((t) => t.refId === n.refId)?.content ?? "";
               const file = record.files?.find((f) => f.refId === n.refId)?.attachment;

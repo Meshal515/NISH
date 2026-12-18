@@ -350,7 +350,7 @@ import { useAgentWait } from "./nish/AgentLimit";
 import { saveNishDownload } from "./nish/saveDownload";
 import { CanvasChat } from "./nish/canvas/CanvasChat";
 import { useCanvasOrigin } from "./nish/canvas/route";
-import { NishTopBar } from "./nish/TopBar";
+import { NishTopBar, type NishTopBarPanelItem } from "./nish/TopBar";
 import { nishText } from "./nish/text";
 import { modelSwitchBannerItem, pendingModelSwitch } from "./nish/modelSwitch";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
@@ -4185,6 +4185,18 @@ export default function ChatView(props: ChatViewProps) {
             }
           };
           return [
+            ...(subagentsSurfaceAvailable
+              ? [
+                  {
+                    id: "agents",
+                    icon: "agents" as const,
+                    label: nishText.agents,
+                    active: hasActiveSubagents,
+                    pulse: hasActiveSubagents,
+                    run: addSubagentsSurfaceStable,
+                  },
+                ]
+              : []),
             ...(sideChatsOffered
               ? [
                   {
@@ -4247,6 +4259,59 @@ export default function ChatView(props: ChatViewProps) {
       : activeProject && activeThreadRef
         ? [threadDetailsTool]
         : [];
+
+  // What runs on its own right now, one tap away on the phone: agents, background commands, the browser.
+  const backgroundCommandCount = pendingBackgroundTasks.filter(
+    (task) => task.kind !== "subagent",
+  ).length;
+  const liveBrowser = (chatPanels as ReadonlyArray<NishTopBarPanelItem>).find(
+    (panel) => panel.id === "browser" && panel.active,
+  );
+  const nishLiveWork = [
+    ...(subagentsSurfaceAvailable && (hasActiveSubagents || subagentsTabStatus !== null)
+      ? [
+          {
+            id: "agents",
+            label: nishText.agents,
+            count: Math.max(
+              activeThreadShell?.runningSubagentCount ?? 0,
+              pendingSubagentTasks.length,
+              1,
+            ),
+            attention: subagentsTabStatus === "approval" || subagentsTabStatus === "user_input",
+            run: addSubagentsSurfaceStable,
+          },
+        ]
+      : []),
+    ...(backgroundCommandCount > 0
+      ? [
+          {
+            id: "commands",
+            label: nishText.backgroundWork,
+            count: backgroundCommandCount,
+            attention: false,
+            run: () => {
+              const line = document.querySelector<HTMLElement>("[data-thread-now-line]");
+              line?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+              line?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+            },
+          },
+        ]
+      : []),
+    ...(liveBrowser
+      ? [
+          {
+            id: "browser",
+            label: liveBrowser.subtitle
+              ? `${nishText.activeBrowser} · ${liveBrowser.subtitle}`
+              : nishText.activeBrowser,
+            count: 0,
+            attention: false,
+            run: liveBrowser.run,
+          },
+        ]
+      : []),
+  ];
 
   const content = (
     <div
@@ -4372,7 +4437,7 @@ export default function ChatView(props: ChatViewProps) {
                 }}
               />
             ) : isMobileViewport && !isElectron ? (
-              <NishTopBar panels={chatPanels}>
+              <NishTopBar panels={chatPanels} live={nishLiveWork}>
                 {/* The model is chosen in the composer, beside +; the bar keeps the chat's title. */}
                 {isServerThread ? (
                   <div
