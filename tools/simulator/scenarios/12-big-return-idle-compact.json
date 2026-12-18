@@ -1,0 +1,352 @@
+{
+ "id": "12-big-return-idle-compact",
+ "title": "محادثة كبيرة: ضغط قبل انتهاء الذاكرة المؤقتة (طريقة T3)، ثم العودة",
+ "fixture": "app",
+ "steps": [
+  {
+   "prompt": "Pass 1: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-1",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 1 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 2: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-2",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 2 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 3: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-3",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 3 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 4: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-4",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 4 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 5: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-5",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 5 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 6: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-6",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 6 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 7: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-7",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 7 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 8: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-8",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 8 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 9: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-9",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 9 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 10: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-10",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 10 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 11: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-11",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 11 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 12: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-12",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 12 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 13: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-13",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 13 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 14: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-14",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 14 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 15: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-15",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 15 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 16: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-16",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 16 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 17: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-17",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 17 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 18: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-18",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 18 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 19: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-19",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 19 checked."
+    }
+   ]
+  },
+  {
+   "prompt": "Pass 20: print the report module and check it.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "cat src/report.js; echo pass-20",
+      "description": "Print the report module"
+     }
+    },
+    {
+     "text": "Pass 20 checked."
+    }
+   ]
+  },
+  {
+   "wait": "58m"
+  },
+  {
+   "prompt": "/compact",
+   "replies": [
+    {
+     "text": {
+      "lorem": 12000
+     }
+    }
+   ]
+  },
+  {
+   "wait": "62m"
+  },
+  {
+   "prompt": "Continue: fix the failing test.",
+   "replies": [
+    {
+     "tool": "Read",
+     "input": {
+      "file_path": "{work}/src/math.js"
+     }
+    },
+    {
+     "tool": "Edit",
+     "input": {
+      "file_path": "{work}/src/math.js",
+      "old_string": "return a - b;",
+      "new_string": "return a + b;"
+     }
+    },
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "npm test 2>&1 | tail -5",
+      "description": "Run the tests"
+     }
+    },
+    {
+     "text": "Fixed add; tests pass."
+    }
+   ]
+  }
+ ]
+}

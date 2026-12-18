@@ -9,7 +9,7 @@ import { parseArgs } from "node:util";
 import { runScenario, loadScenarios } from "../lib/run.mjs";
 import { renderSimulation } from "../lib/report.mjs";
 
-const { values: a } = parseArgs({ options: { context: { type: "string" }, only: { type: "string" }, out: { type: "string", default: "sim-out" }, claude: { type: "string", default: "claude" }, root: { type: "string" } } });
+const { values: a } = parseArgs({ options: { context: { type: "string" }, only: { type: "string" }, out: { type: "string", default: "sim-out" }, claude: { type: "string", default: "claude" }, root: { type: "string" }, "cache-ttl": { type: "string" } } });
 const context = a.context ? JSON.parse(readFileSync(a.context, "utf8")) : null;
 const only = a.only ? a.only.split(",") : null;
 const out = resolve(a.out);
@@ -19,12 +19,12 @@ const results = [];
 for (const s of loadScenarios()) {
   if (only && !only.some((p) => s.id.startsWith(p))) continue;
   const t0 = Date.now();
-  const r = await runScenario(s, { claude: a.claude, context, root: join(root, "run") });
+  const r = await runScenario(s, { claude: a.claude, context, root: join(root, "run"), cacheTtl: a["cache-ttl"] });
   r.seconds = Math.round((Date.now() - t0) / 1000);
   results.push(r);
   console.log(`${r.ok ? "ok  " : "FAIL"} ${r.id}: ${r.total.units} units, ${r.total.requests} requests, ${r.seconds}s`);
 }
-const report = { simulated: true, withNishContext: Boolean(context), claudeVersion: null, results };
+const report = { simulated: true, withNishContext: Boolean(context), cacheTtl: a["cache-ttl"] ?? "as requested", claudeVersion: null, results };
 const version = (await import("node:child_process")).spawnSync(a.claude, ["--version"], { encoding: "utf8" }).stdout?.trim() ?? null;
 report.claudeVersion = version;
 writeFileSync(join(out, "simulation.json"), JSON.stringify(report, null, 2));

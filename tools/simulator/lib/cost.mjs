@@ -35,6 +35,9 @@ export function promptBlocks(body) {
 /** A cache with a clock: prefix hash -> when it expires. One per account, as on Anthropic's side. */
 export class PromptCache {
   #entries = new Map();
+  #ttl;
+  /** @param ttl "1h" to price every marker as a subscription does, else each marker's own TTL. */
+  constructor({ ttl } = {}) { this.#ttl = ttl; }
   price(body, now, outputTokens = 0) {
     const blocks = promptBlocks(body);
     let h = createHash("sha256").update(String(body.model ?? "")).digest("hex");
@@ -48,7 +51,7 @@ export class PromptCache {
       byPart[b.part] += t;
       h = createHash("sha256").update(h).update(b.text).digest("hex");
       prefixes.push({ tokens: cum, hash: h });
-      if (b.mark) points.push({ index: i, tokens: cum, hash: h, ttl: b.mark.ttl === "1h" ? "1h" : "5m" });
+      if (b.mark) points.push({ index: i, tokens: cum, hash: h, ttl: this.#ttl ?? (b.mark.ttl === "1h" ? "1h" : "5m") });
     }
     const total = cum;
     const min = MIN_CACHEABLE(body.model);

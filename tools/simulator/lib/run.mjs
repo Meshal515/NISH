@@ -7,7 +7,8 @@
 //   { "wait": "2h" }                      the clock moves; caches expire as they would
 //   { "newSession": true }                the next prompt starts a fresh conversation
 //   { "account": "b" }                    later prompts resume on another account: same conversation, cold cache
-// In replies, {work} stands for the project's folder.
+// In replies, {work} stands for the project's folder. A prompt or a reply's text may be { "lorem": bytes }:
+// deterministic filler of that size, for a summary or a long message whose size matters and words do not.
 import { spawn, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -28,11 +29,11 @@ export function validateScenario(s) {
   const errors = [];
   if (!/^[a-z0-9-]+$/.test(s.id ?? "")) errors.push("id: حروف صغيرة وأرقام وشرطات");
   if (!s.title) errors.push("title مطلوب");
-  if (!Array.isArray(s.steps) || !s.steps.some((x) => x.prompt)) errors.push("steps: خطوة prompt واحدة على الأقل");
+  if (!Array.isArray(s.steps) || !s.steps.some((x) => "prompt" in x)) errors.push("steps: خطوة prompt واحدة على الأقل");
   for (const [i, st] of (s.steps ?? []).entries()) {
     const kinds = ["prompt", "wait", "newSession", "account"].filter((k) => k in st);
     if (kinds.length !== 1) errors.push(`الخطوة ${i}: نوع واحد بالضبط`);
-    if (st.prompt && !Array.isArray(st.replies)) errors.push(`الخطوة ${i}: replies مطلوبة`);
+    if ("prompt" in st && !Array.isArray(st.replies)) errors.push(`الخطوة ${i}: replies مطلوبة`);
     if (st.wait) try { parseDuration(st.wait); } catch (e) { errors.push(`الخطوة ${i}: ${e.message}`); }
     for (const r of st.replies ?? []) if (!r.tool === !("text" in r)) errors.push(`الخطوة ${i}: كل رد إما tool أو text`);
   }
@@ -44,7 +45,7 @@ export function validateScenario(s) {
  * @param o.context  NISH's agent context ({ claudeSystemAppend, mcpTools, model? }) or null for Claude Code alone
  * @param o.root     a folder of its own for this run (the project and HOME go under it, always the same paths)
  */
-export async function runScenario(scenario, { claude = "claude", context = null, root, model } = {}) {
+export async function runScenario(scenario, { claude = "claude", context = null, root, model, cacheTtl } = {}) {
   const errors = validateScenario(scenario);
   if (errors.length) throw new Error(`سيناريو غير صالح ${scenario.id}: ${errors.join("؛ ")}`);
   rmSync(root, { recursive: true, force: true });
@@ -79,8 +80,8 @@ export async function runScenario(scenario, { claude = "claude", context = null,
       if (st.wait) { mock.advance(parseDuration(st.wait)); continue; }
       if (st.newSession) { session = null; continue; }
       if (st.account) { account = st.account; continue; }
-      mock.play(i, JSON.parse(JSON.stringify(st.replies).replaceAll("{work}", work)));
-      const args = ["-p", st.prompt, "--output-format", "json", "--model", useModel, "--dangerously-skip-permissions"];
+      mock.play(i, expand(JSON.parse(JSON.stringify(st.replies).replaceAll("{work}", work))));
+      const args = ["-p", expandText(st.prompt), "--output-format", "json", "--model", useModel, "--dangerously-skip-permissions"];
       if (session) args.push("--resume", session);
       if (context) args.push("--append-system-prompt", context.claudeSystemAppend ?? "", "--mcp-config", mcpConfig, "--strict-mcp-config");
       const before = mock.requests.length;
@@ -98,7 +99,7 @@ export async function runScenario(scenario, { claude = "claude", context = null,
   const caches = new Map();
   const priced = [];
   for (const st of steps) for (const q of st.requests) {
-    if (!caches.has(q.account)) caches.set(q.account, new PromptCache());
+    if (!caches.has(q.account)) caches.set(q.account, new PromptCache({ ttl: cacheTtl }));
     priced.push({ step: st.step, kind: q.kind, model: q.body.model, thinking: q.body.thinking ?? null, ...caches.get(q.account).price(q.body, q.at, replyTokens(q.reply)) });
   }
   const agent = priced.filter((p) => p.kind === "agent");
@@ -107,6 +108,7 @@ export async function runScenario(scenario, { claude = "claude", context = null,
     id: scenario.id,
     title: scenario.title,
     simulated: true,
+    cacheTtl: cacheTtl ?? "as requested",
     model: useModel,
     models: [...new Set(priced.map((p) => p.model))],
     thinking: [...new Set(agent.map((p) => JSON.stringify(p.thinking)))].map((t) => JSON.parse(t)),
@@ -137,3 +139,10 @@ function runAsync(cmd, args, { cwd, env, timeoutMs }) {
     child.on("error", (e) => { clearTimeout(timer); resolve({ status: 127, stdout, stderr: String(e) }); });
   });
 }
+
+const FILLER = "The session read the report module, ran the tests, fixed add in src/math.js and agreed to keep the sidebar untouched. ";
+export function expandText(t) {
+  if (t && typeof t === "object" && "lorem" in t) return FILLER.repeat(Math.ceil(t.lorem / FILLER.length)).slice(0, t.lorem);
+  return t;
+}
+const expand = (replies) => replies.map((r) => ("text" in r ? { ...r, text: expandText(r.text) } : r));
