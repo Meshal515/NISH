@@ -2006,22 +2006,24 @@ export default function ThreadTerminalDrawer({
     };
   }, [isPanel, visible, view]);
 
-  const resizeHandle = isPanel || phone ? null : (
-    <div
-      className="absolute inset-x-0 top-0 z-20 h-1.5 cursor-row-resize touch-none any-pointer-coarse:h-4"
-      onPointerDown={handleResizePointerDown}
-      onPointerMove={handleResizePointerMove}
-      onPointerUp={handleResizePointerEnd}
-      onPointerCancel={handleResizePointerEnd}
-      onLostPointerCapture={handleResizePointerEnd}
-    />
-  );
+  const resizeHandle =
+    isPanel || phone ? null : (
+      <div
+        className="absolute inset-x-0 top-0 z-20 h-1.5 cursor-row-resize touch-none any-pointer-coarse:h-4"
+        onPointerDown={handleResizePointerDown}
+        onPointerMove={handleResizePointerMove}
+        onPointerUp={handleResizePointerEnd}
+        onPointerCancel={handleResizePointerEnd}
+        onLostPointerCapture={handleResizePointerEnd}
+      />
+    );
 
   const drawerClassName = isPanel
     ? "h-full flex-1"
     : phone && visible
-      ? // Below the status bar and over the composer; the height follows the keyboard.
-        "fixed inset-0 z-60 h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+      ? // Below the status bar and over the composer and sheets (--z-sheet 46), but under dialogs (z-50):
+        // at z-60 it hid its own close confirmation, so End this terminal looked dead.
+        "fixed inset-0 z-[48] h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
       : "z-45 shrink-0 border-t border-border/80";
   const drawerStyle =
     isPanel || (phone && visible)

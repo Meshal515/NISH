@@ -21,7 +21,11 @@ import { useTerminalUiStateStore } from "../terminalUiStateStore";
 import { extractTerminalLinks } from "../terminal-links";
 import { expect, it, vi } from "vite-plus/test";
 import { act, fakeTimers, render } from "../../test/render";
+import "~/index.css";
+import { coveredControls, settled } from "../../test/hittable";
+import { page } from "vite-plus/test/browser";
 import ThreadTerminalDrawer from "./ThreadTerminalDrawer";
+import { ConfirmDialogHost } from "./ConfirmDialogHost";
 
 const fixture = vi.hoisted(() => ({
   statusByThreadId: new Map<string, "starting" | "running" | "exited">(),
@@ -344,6 +348,7 @@ function Drawer(props: {
   terminalIds?: string[];
   activeTerminalId?: string;
   onActiveTerminalChange?: (terminalId: string) => void;
+  onBack?: () => void;
 }) {
   const terminalIds = props.terminalIds ?? ["term-1"];
   const activeTerminalId = props.activeTerminalId ?? "term-1";
@@ -366,6 +371,7 @@ function Drawer(props: {
       onAddTerminalContext={() => {}}
       keybindings={props.keybindings ?? []}
       {...(props.visible === undefined ? {} : { visible: props.visible })}
+      {...(props.onBack === undefined ? {} : { onBack: props.onBack })}
     />
   );
 }
@@ -854,4 +860,43 @@ it("drops stale queued chunks on session reattach and terminal remount without s
     { data: "after-remount", expectedPid: undefined },
   ]);
   expect(fixture.messages).toEqual([]);
+});
+
+it("on a phone, every button of the terminal bar can be tapped: nothing is painted over it", async () => {
+  const { other: threadRef } = setup("running");
+  await page.viewport(390, 844);
+  await using screen = await render(
+    <Drawer
+      threadRef={threadRef}
+      onCloseTerminal={() => {}}
+      terminalIds={["term-1", "term-2"]}
+      onBack={() => {}}
+    />,
+  );
+  await act(async () => {
+    while (fixture.pendingSurfaces.length) fixture.pendingSurfaces.shift()?.();
+  });
+  const bar = document.querySelector("[data-nish-terminal-bar]");
+  expect(bar).not.toBeNull();
+  await expect.element(screen.getByRole("button", { name: "End this terminal" })).toBeVisible();
+  expect(coveredControls(bar!)).toEqual([]);
+});
+
+it("on a phone, closing a terminal asks in a sheet drawn over the terminal, not hidden behind it", async () => {
+  const { other: threadRef } = setup("running");
+  await page.viewport(390, 844);
+  await using screen = await render(
+    <>
+      <Drawer threadRef={threadRef} onCloseTerminal={() => {}} onBack={() => {}} />
+      <ConfirmDialogHost />
+    </>,
+  );
+  await act(async () => {
+    while (fixture.pendingSurfaces.length) fixture.pendingSurfaces.shift()?.();
+  });
+  await screen.getByRole("button", { name: "End this terminal" }).click();
+  const dialog = screen.getByRole("alertdialog");
+  await expect.element(dialog).toBeVisible();
+  await settled();
+  expect(coveredControls(dialog.element())).toEqual([]);
 });
