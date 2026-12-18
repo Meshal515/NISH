@@ -20,6 +20,7 @@ on:
       - "engine/nish/engine/stage.mjs"
       - "app/src/main/assets/nish/freedom.sh"
       - "tools/nish/test/freedom-*.test.mjs"
+      - "tools/nish/freedom-trial.*"
       - ".github/workflows/nish-engine-check.yml"
   workflow_dispatch:
 
@@ -106,6 +107,9 @@ jobs:
       - name: The launcher and the build's refusals
         working-directory: .
         run: node --test tools/nish/test/freedom-*.test.mjs
+      - name: The whole flow on the phone's Linux, from enable to the person's engine starting
+        working-directory: .
+        run: tools/nish/freedom-trial.sh "$GITHUB_SHA"
       - name: The official engine, as the app builds it
         run: |
           node nish/engine/brand.mjs
