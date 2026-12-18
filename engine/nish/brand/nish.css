@@ -1561,3 +1561,13 @@ html[data-nish-handover] [data-nish-enter] {
     height: clamp(132px, 42dvh, 184px) !important;
   }
 }
+
+/* NISH shows a provider by its logo alone: no badge over it. The account is told by the colour of the model's name,
+   which stands first (ProviderModelPicker.tsx). */
+[data-provider-instance-badge] {
+  display: none !important;
+}
+:dir(rtl) [data-chat-provider-model-picker-icon]:not(.contents),
+:dir(rtl) [data-chat-provider-model-picker-icon].contents > * {
+  order: 1;
+}

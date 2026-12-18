@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
+
 import type { AppModelOption } from "../../modelSelection";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
@@ -21,6 +23,7 @@ export function NishModelChip(props: {
 }) {
   const option = props.models?.find((candidate) => candidate.slug === props.model);
   const name = option?.shortName ?? option?.name ?? props.model ?? props.entry?.displayName;
+  const accent = normalizeProviderAccentColor(props.entry?.accentColor);
   const part =
     "flex h-full min-w-0 items-center gap-1.5 outline-none transition-[background-color] duration-150 active:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 disabled:opacity-50";
   return (
@@ -38,6 +41,10 @@ export function NishModelChip(props: {
         onClick={() => props.onOpen("model")}
         className={`${part} ps-2.5 font-medium text-foreground ${props.effort ? "pe-1.5" : "pe-3"}`}
       >
+        {/* The name first, in its account's colour when it has one; the logo after it, alone. */}
+        <span dir="auto" className="min-w-0 truncate" style={{ color: accent }}>
+          {name}
+        </span>
         {props.entry ? (
           <ProviderInstanceIcon
             driverKind={props.entry.driverKind}
@@ -47,9 +54,6 @@ export function NishModelChip(props: {
             showBadge={false}
           />
         ) : null}
-        <span dir="auto" className="min-w-0 truncate">
-          {name}
-        </span>
       </button>
       {props.effort ? (
         <button

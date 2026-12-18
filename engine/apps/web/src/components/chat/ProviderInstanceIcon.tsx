@@ -191,6 +191,7 @@ export const ProviderInstanceIcon = memo(function ProviderInstanceIcon(props: {
             props.badgeClassName,
           )}
           style={{ borderColor: indicatorBackground }}
+          data-provider-instance-badge=""
           aria-hidden
         >
           {badgeContent === "initials" ? providerInstanceInitials(props.displayName) : null}

@@ -327,12 +327,6 @@
 :is([data-slot="menu-popup"], [data-slot="menu-sub-content"], [data-slot="select-popup"]) {
   --accent: var(--nish-fill-strong);
 }
-/* Small menus over a black page: a raised surface and a visible edge, so the chat under them never reads through. */
-:root.dark :is([data-slot="menu-popup"], [data-slot="menu-sub-content"], [data-slot="select-popup"], [data-context-menu]) {
-  --popover: #1b1b1b;
-  --nish-pop-edge: #2e2e2e;
-  --accent: #2a2a2a;
-}
 [data-slot="select-item"][data-selected] {
   background: transparent;
   font-weight: 600;
