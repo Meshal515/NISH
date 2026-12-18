@@ -1,0 +1,60 @@
+{
+  "id": "10-new-conversation-same-project",
+  "title": "محادثة جديدة في المشروع نفسه",
+  "fixture": "app",
+  "steps": [
+    {
+      "prompt": "Read the report module.",
+      "replies": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/src/report.js"
+          }
+        },
+        {
+          "text": "Read it."
+        }
+      ]
+    },
+    {
+      "newSession": true
+    },
+    {
+      "prompt": "Fix the failing test.",
+      "replies": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test 2>&1 | tail -20",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/src/math.js"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "{work}/src/math.js",
+            "old_string": "return a - b;",
+            "new_string": "return a + b;"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test 2>&1 | tail -5",
+            "description": "Run the tests again"
+          }
+        },
+        {
+          "text": "Fixed add: it subtracted. Both tests pass."
+        }
+      ]
+    }
+  ]
+}

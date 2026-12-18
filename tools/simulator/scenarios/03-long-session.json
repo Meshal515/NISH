@@ -1,0 +1,116 @@
+{
+  "id": "03-long-session",
+  "title": "محادثة طويلة في جلسة واحدة",
+  "fixture": "app",
+  "steps": [
+    {
+      "prompt": "Look around this project and tell me what it does.",
+      "replies": [
+        {
+          "tool": "Glob",
+          "input": {
+            "pattern": "**/*.js",
+            "path": "{work}"
+          }
+        },
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/README.md"
+          }
+        },
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/src/math.js"
+          }
+        },
+        {
+          "text": "A small math and report library."
+        }
+      ]
+    },
+    {
+      "prompt": "Read the report module.",
+      "replies": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/src/report.js"
+          }
+        },
+        {
+          "text": "It has 120 row formatters."
+        }
+      ]
+    },
+    {
+      "prompt": "Which files mention mean?",
+      "replies": [
+        {
+          "tool": "Grep",
+          "input": {
+            "pattern": "mean",
+            "path": "{work}",
+            "output_mode": "files_with_matches"
+          }
+        },
+        {
+          "text": "src/math.js and the test."
+        }
+      ]
+    },
+    {
+      "prompt": "Run the tests.",
+      "replies": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test 2>&1 | tail -20",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "text": "add fails."
+        }
+      ]
+    },
+    {
+      "prompt": "Fix it.",
+      "replies": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/src/math.js"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "{work}/src/math.js",
+            "old_string": "return a - b;",
+            "new_string": "return a + b;"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test 2>&1 | tail -5",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "text": "Fixed."
+        }
+      ]
+    },
+    {
+      "prompt": "Summarise what we did.",
+      "replies": [
+        {
+          "text": "We explored the project, found the add bug and fixed it; tests pass."
+        }
+      ]
+    }
+  ]
+}

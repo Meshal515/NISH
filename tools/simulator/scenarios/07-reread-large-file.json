@@ -1,0 +1,27 @@
+{
+  "id": "07-reread-large-file",
+  "title": "قراءة ملف كبير أكثر من مرة",
+  "fixture": "app",
+  "steps": [
+    {
+      "prompt": "Check formatRow7 and formatRow99 in the report module.",
+      "replies": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/src/report.js"
+          }
+        },
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/src/report.js"
+          }
+        },
+        {
+          "text": "Both pad the name to 24 characters."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "08-search-many-tools",
+  "title": "بحث بأدوات كثيرة",
+  "fixture": "app",
+  "steps": [
+    {
+      "prompt": "Where is padStart used, and how many formatters are there?",
+      "replies": [
+        {
+          "tool": "Grep",
+          "input": {
+            "pattern": "padStart",
+            "path": "{work}",
+            "output_mode": "files_with_matches"
+          }
+        },
+        {
+          "tool": "Glob",
+          "input": {
+            "pattern": "src/*.js",
+            "path": "{work}"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "grep -c '^export function' src/report.js",
+            "description": "Count formatters"
+          }
+        },
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/src/math.js"
+          }
+        },
+        {
+          "text": "padStart is in report.js; there are 120 formatters."
+        }
+      ]
+    }
+  ]
+}

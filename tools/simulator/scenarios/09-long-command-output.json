@@ -1,0 +1,29 @@
+{
+  "id": "09-long-command-output",
+  "title": "مخرجات أمر طويلة",
+  "fixture": "app",
+  "steps": [
+    {
+      "prompt": "Show me the whole report module through cat and tell me how long it is.",
+      "replies": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "cat src/report.js",
+            "description": "Print the file"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "wc -l src/report.js",
+            "description": "Count lines"
+          }
+        },
+        {
+          "text": "About 840 lines."
+        }
+      ]
+    }
+  ]
+}

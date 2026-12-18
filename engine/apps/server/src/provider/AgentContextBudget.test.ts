@@ -7,6 +7,7 @@ import * as ThreadViewers from "../orchestration-v2/ThreadViewers.ts";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as HandoffTestkit from "../peer/handoff/ThreadHandoff.testkit.ts";
 import { McpSchema, McpServer } from "effect/ai";
@@ -197,5 +198,28 @@ it.effect("agent context matches the committed budget", () =>
       measured,
       "Set agentContextBudget.json to the measured values. Before you cut text to fit, run the evals that cover it (evals/README.md).",
     ).toEqual(budget);
+  }).pipe(Effect.provide(layerAdvertisedTools)),
+);
+
+// NISH: tools/simulator replays these exact instructions and tools against a local stand-in to measure cost.
+it.effect("writes the agent context for NISH's consumption simulator when asked", () =>
+  Effect.gen(function* () {
+    const out = process.env.NISH_AGENT_CONTEXT_OUT;
+    if (!out) return;
+    const mcp = yield* McpServer.McpServer;
+    const fs = yield* FileSystem.FileSystem;
+    const mcpTools = mcp.tools
+      .filter(({ annotations }) => {
+        const enabledWhen = Context.getOrUndefined(annotations, McpSchema.EnabledWhen);
+        return (
+          enabledWhen !== McpInvocationContext.hiddenFromThreads &&
+          enabledWhen !== McpInvocationContext.linkedCallersOnly
+        );
+      })
+      .map(({ tool }) => tool);
+    yield* fs.writeFileString(
+      out,
+      JSON.stringify({ claudeSystemAppend: claudeSystemAppend(), serverName: "t3-code", model: "claude-opus-5-5", mcpTools }),
+    );
   }).pipe(Effect.provide(layerAdvertisedTools)),
 );

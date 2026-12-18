@@ -1,0 +1,29 @@
+{
+  "id": "02-edit-docs",
+  "title": "تعديل ملف وتوضيح التغيير",
+  "fixture": "app",
+  "steps": [
+    {
+      "prompt": "Add a Usage section to the README.",
+      "replies": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/README.md"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "{work}/README.md",
+            "old_string": "their tests.",
+            "new_string": "their tests.\n\n## Usage\n\n`npm test` runs the tests."
+          }
+        },
+        {
+          "text": "Added a Usage section."
+        }
+      ]
+    }
+  ]
+}

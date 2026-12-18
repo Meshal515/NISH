@@ -1,0 +1,66 @@
+{
+  "id": "05-return-after-3m",
+  "title": "العودة بعد ثلاث دقائق والذاكرة المؤقتة حية",
+  "fixture": "app",
+  "steps": [
+    {
+      "prompt": "Read the report module and the tests.",
+      "replies": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/src/report.js"
+          }
+        },
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/test/math.test.js"
+          }
+        },
+        {
+          "text": "Read both."
+        }
+      ]
+    },
+    {
+      "wait": "3m"
+    },
+    {
+      "prompt": "Now fix the failing test.",
+      "replies": [
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test 2>&1 | tail -20",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/src/math.js"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "{work}/src/math.js",
+            "old_string": "return a - b;",
+            "new_string": "return a + b;"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test 2>&1 | tail -5",
+            "description": "Run the tests again"
+          }
+        },
+        {
+          "text": "Fixed add: it subtracted. Both tests pass."
+        }
+      ]
+    }
+  ]
+}

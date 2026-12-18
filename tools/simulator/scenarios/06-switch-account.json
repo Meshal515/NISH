@@ -1,0 +1,60 @@
+{
+  "id": "06-switch-account",
+  "title": "انتهى الحد فأكمل بحساب آخر",
+  "fixture": "app",
+  "steps": [
+    {
+      "prompt": "Read the report module and run the tests.",
+      "replies": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/src/report.js"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test 2>&1 | tail -20",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "text": "add fails."
+        }
+      ]
+    },
+    {
+      "account": "b"
+    },
+    {
+      "prompt": "Continue: fix the failing test.",
+      "replies": [
+        {
+          "tool": "Read",
+          "input": {
+            "file_path": "{work}/src/math.js"
+          }
+        },
+        {
+          "tool": "Edit",
+          "input": {
+            "file_path": "{work}/src/math.js",
+            "old_string": "return a - b;",
+            "new_string": "return a + b;"
+          }
+        },
+        {
+          "tool": "Bash",
+          "input": {
+            "command": "npm test 2>&1 | tail -5",
+            "description": "Run the tests"
+          }
+        },
+        {
+          "text": "Fixed on the second account."
+        }
+      ]
+    }
+  ]
+}
