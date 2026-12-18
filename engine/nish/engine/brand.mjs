@@ -2,6 +2,7 @@
 // distributed fork to replace the T3 Code name, wordmark and icons. CI runs this on a throwaway
 // checkout, so the sources in git stay close to upstream and syncing stays easy.
 import * as NodeFS from "node:fs";
+import { createRequire } from "node:module";
 import * as NodePath from "node:path";
 
 const root = NodePath.resolve(import.meta.dirname, "../..");
@@ -32,6 +33,10 @@ function* textFiles(dir) {
   }
 }
 
+// The catalog as upstream wrote it, before the names change under its keys (see the end of the Arabic).
+const sourceEnglish = JSON.parse(
+  NodeFS.readFileSync(inRoot("apps/web/src/i18n/translations/en.json"), "utf8"),
+);
 let renamed = 0;
 for (const dir of ["apps/web/src", "packages/client-runtime/src"]) {
   for (const file of textFiles(inRoot(dir))) if (replaceIn(file, names)) renamed += 1;
@@ -264,19 +269,31 @@ patch(
 const translations = "apps/web/src/i18n/translations";
 const english = JSON.parse(NodeFS.readFileSync(inRoot(translations, "en.json"), "utf8"));
 const arabic = JSON.parse(NodeFS.readFileSync(inRoot(translations, "ar.json"), "utf8"));
+const upstreamName = (text) => text.replace(/\b(T3 Code|NISH|T3)\b/g, "T3");
+// ar.tsv's Arabic quotes upstream's names too, and it is read after the swap.
+const inNishWords = (text) =>
+  [
+    ...names,
+    ["فريق T3", "فريق المحرّك"],
+    ["اتصال T3", "اتصال NISH"],
+    ["عملية T3", "عملية NISH"],
+    ["عمليات T3", "عمليات NISH"],
+  ].reduce((out, [from, to]) => out.replaceAll(from, to), text);
 const wanted = new Map(
   NodeFS.readFileSync(inRoot("nish/i18n/ar.tsv"), "utf8")
     .split("\n")
     .filter((line) => line && !line.startsWith("#"))
-    .map((line) => line.split("\t")),
+    .map((line) => line.split("\t"))
+    // The names were swapped above, so en.json already says NISH where ar.tsv quotes upstream's T3 Code.
+    .map(([from, to]) => [upstreamName(from.trim()), inNishWords(to)]),
 );
 // A sentence that opens with a Latin name or a variable would otherwise be laid out left to right.
 const rightToLeft = (text) =>
   /[\u0600-\u06ff]/.test(text) && /^[^\u0600-\u06ff]*[A-Za-z{]/.test(text) ? `\u200f${text}` : text;
 let translated = 0;
 for (const [key, value] of Object.entries(english)) {
-  if (typeof value !== "string" || !wanted.has(value.trim())) continue;
-  arabic[key] = rightToLeft(wanted.get(value.trim()));
+  if (typeof value !== "string" || !wanted.has(upstreamName(value.trim()))) continue;
+  arabic[key] = rightToLeft(wanted.get(upstreamName(value.trim())));
   translated += 1;
 }
 
@@ -290,7 +307,6 @@ const list = (file) =>
       .map((line) => line.split("\t"))
       .map(([from, to]) => [upstreamName(from), to]),
   );
-const upstreamName = (text) => text.replace(/\b(T3 Code|NISH|T3)\b/g, "T3");
 const patterns = list("nish/i18n/ar-patterns.tsv");
 const actions = list("nish/i18n/ar-actions.tsv");
 const fragments = list("nish/i18n/ar-fragments.tsv");
@@ -318,7 +334,7 @@ const countOf = (node) =>
     : undefined;
 function inArabic(node) {
   const text = flatten(node);
-  const found = text === null ? undefined : patterns.get(upstreamName(text.trim())) ?? wanted.get(text.trim());
+  const found = text === null ? undefined : patterns.get(upstreamName(text.trim())) ?? wanted.get(upstreamName(text.trim()));
   if (found !== undefined) {
     const forms = found.split(" | ");
     const count = countOf(node);
@@ -420,8 +436,35 @@ for (const [key, value] of Object.entries(english)) {
   arabic[key] = result;
   composed += 1;
 }
+// A catalog key is a hash of the English. Every sentence that names T3 Code now names NISH, so the app looks it up
+// under another key and showed it in English. Give its Arabic that key too. A key that also hashes a context the
+// catalog does not keep cannot be recomputed, and stays as it was.
+const fromWeb = createRequire(inRoot("apps/web/package.json"));
+const { hashSource } = createRequire(createRequire(fromWeb.resolve("gt-react")).resolve("gt-i18n"))(
+  "generaltranslation/id",
+);
+const swapNames = (node) =>
+  typeof node === "string"
+    ? names.reduce((out, [from, to]) => out.replaceAll(from, to), node)
+    : Array.isArray(node)
+      ? node.map(swapNames)
+      : node !== null && typeof node === "object"
+        ? Object.fromEntries(Object.entries(node).map(([key, value]) => [key, swapNames(value)]))
+        : node;
+let rekeyed = 0;
+for (const [key, value] of Object.entries(sourceEnglish)) {
+  if (!(key in arabic)) continue;
+  const swapped = swapNames(value);
+  if (JSON.stringify(swapped) === JSON.stringify(value)) continue;
+  const dataFormat = ["MESSAGE_TREE", "JSX"].find((format) => hashSource({ source: value, dataFormat: format }) === key);
+  if (dataFormat === undefined) continue;
+  arabic[hashSource({ source: swapped, dataFormat })] = arabic[key];
+  rekeyed += 1;
+}
 NodeFS.writeFileSync(inRoot(translations, "ar.json"), JSON.stringify(arabic));
-console.log(`brand: ${translated} strings and ${composed} sentences with variables in Arabic`);
+console.log(
+  `brand: ${translated} strings and ${composed} sentences with variables in Arabic, ${rekeyed} that name NISH`,
+);
 
 // Upstream lays screens out with left/right utilities. Their start/end twins are identical in English and
 // mirror in Arabic. Side-specific variants and lines that translate sideways keep their own sides.

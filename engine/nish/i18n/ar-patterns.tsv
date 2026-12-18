@@ -1327,3 +1327,10 @@ This machine's agent can't read "{title}". Remove it, or switch back to {owner} 
 {names}: stashed files are kept for 24 hours and this upload expired. Attach the file again.	{names}: تُحفظ الملفات 24 ساعة وانتهت المدة. أرفقها من جديد.
 The stash holds {max} prompts. Restore or delete one to make room; the composer was left as-is.	الحد {max} نصوص محفوظة. استرجع واحدًا أو احذفه. نصك لم يتغير.
 Alerts enabled for {alerts}.	التنبيهات تعمل لـ{alerts}.
+Queue follow-ups while the agent runs or steer the current run. Press {modifier} + Enter for single-line prompts or {modifier} + Shift + Enter for multiline prompts to do the opposite for one message.	أضف رسائل المتابعة إلى قائمة الانتظار أثناء عمل الوكيل، أو وجّه التشغيل الحالي. اضغط {modifier} + Enter للطلبات ذات السطر الواحد، أو {modifier} + Shift + Enter للطلبات متعددة الأسطر، لتفعل العكس في رسالة واحدة.
+Queue follow-ups while the agent runs or steer the current run. Press {modifier} + Shift + Enter to do the opposite for one message.	أضف رسائل المتابعة إلى قائمة الانتظار أثناء عمل الوكيل، أو وجّه التشغيل الحالي. اضغط {modifier} + Shift + Enter لتفعل العكس في رسالة واحدة.
+Queue follow-ups while the agent runs or steer the current run. Press {modifier} + Enter to do the opposite for one message.	أضف رسائل المتابعة إلى قائمة الانتظار أثناء عمل الوكيل، أو وجّه التشغيل الحالي. اضغط {modifier} + Enter لتفعل العكس في رسالة واحدة.
+Where a click opens a subagent, a side chat, or a thread on a linked environment. {modifier}-click or middle-click opens it in the main view instead.	أين يفتح النقر وكيلًا فرعيًا أو محادثة جانبية أو محادثة في بيئة مرتبطة. النقر مع {modifier} أو بالزر الأوسط يفتحه في العرض الرئيسي بدلًا من ذلك.
+Where a click opens a subagent, a side chat, or a thread on a linked environment. {modifier}-click or middle-click opens it in the side panel instead.	أين يفتح النقر وكيلًا فرعيًا أو محادثة جانبية أو محادثة في بيئة مرتبطة. النقر مع {modifier} أو بالزر الأوسط يفتحه في اللوحة الجانبية بدلًا من ذلك.
+New thread ({shortcut})	محادثة جديدة ({shortcut})
+New thread in current project: Shift+click ({shortcut})	محادثة جديدة في المشروع الحالي: Shift+نقر ({shortcut})

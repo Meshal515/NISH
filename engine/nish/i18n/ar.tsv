@@ -6949,3 +6949,6 @@ The Android SDK is available.	Android SDK متاح.
 Available when this page runs inside the desktop app.	متاح داخل تطبيق الكمبيوتر.
 SSH environments are only available in the desktop app.	أجهزة SSH متاحة في تطبيق الكمبيوتر فقط.
 Use T3 desktop for automatic return	استخدم تطبيق الكمبيوتر للرجوع التلقائي
+Agents send no feedback to the engine team.	لا يرسل الوكلاء أي ملاحظات إلى فريق المحرّك.
+Delete saved browser captures after this many days. Older capture links will no longer open.	احذف لقطات المتصفح المحفوظة بعد هذا العدد من الأيام. روابط اللقطات الأقدم لن تُفتح بعدها.
+Simlock device hosts (alpha)	مضيفو أجهزة Simlock (تجريبي)
