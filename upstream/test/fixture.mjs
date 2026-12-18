@@ -93,5 +93,5 @@ export function tamper(w, candidate, files, { parent = w.nishBase } = {}) {
   return c;
 }
 
-export const ALL_EVIDENCE = ["i18n", "screens-rtl", "budget-test", "typecheck", "server-tests", "web-tests", "quality-evals", "replay-tokens", "perf-bundle", "perf-device", "upgrade-check"];
+export const ALL_EVIDENCE = ["brand", "i18n", "screens-rtl", "budget-test", "typecheck", "server-tests", "web-tests", "quality-evals", "replay-tokens", "perf-bundle", "perf-device", "upgrade-check"];
 export const fullEvidence = (candidate, override = {}) => ({ candidate, results: { ...Object.fromEntries(ALL_EVIDENCE.map((e) => [e, "success"])), ...override } });

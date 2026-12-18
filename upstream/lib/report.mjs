@@ -78,7 +78,7 @@ export function renderReport({ source, plan, guard, evidence, runUrl }) {
     }
   }
   if (evidence?.details) {
-    const NAMES = { typecheck: "الأنواع", "server-tests": "اختبارات الخادم", "web-tests": "اختبارات الواجهة", i18n: "الترجمة", "replay-tokens": "الاستهلاك (محاكاة)" };
+    const NAMES = { typecheck: "الأنواع", "server-tests": "اختبارات الخادم", "web-tests": "اختبارات الواجهة", i18n: "الترجمة", "replay-tokens": "الاستهلاك (محاكاة)", brand: "تسمية NISH" };
     const rows = Object.entries(NAMES).map(([k, name]) => [name, evidence.results?.[k], (evidence.details[k] ?? []).slice(0, 15)]);
     L.push("## الاختبارات: NISH قبل التحديث وبعده", "", "| الفحص | النتيجة |", "| --- | --- |");
     for (const [name, res] of rows) L.push(`| ${name} | ${res === "success" ? "✅ لا شيء أسوأ مما كان" : res === "failure" ? "⛔ أسوأ مما كان" : "⏳ لم يُقس"} |`);

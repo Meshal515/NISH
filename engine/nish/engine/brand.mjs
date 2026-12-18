@@ -89,6 +89,18 @@ function patch(file, anchor, replacement) {
 }
 const importMark = (file, from) =>
   patch(file, "import ", `import { T3Wordmark } from "${from}";\nimport `);
+// The engine's own outward addresses. In-app triage reads NISH's source, which holds the engine and its NISH
+// changes, not T3's; commits the engine makes for the user carry no T3 address.
+patch(
+  "apps/server/src/triage/TriageService.ts",
+  'const T3CODE_REPOSITORY_URL = "https://github.com/pingdotgg/t3code";',
+  'const T3CODE_REPOSITORY_URL = "https://github.com/Meshal515/NISH";',
+);
+patch(
+  "packages/source-control-github/src/server/githubStackRebase.ts",
+  'GIT_CONFIG_VALUE_2: "noreply@t3.codes",',
+  'GIT_CONFIG_VALUE_2: "noreply@nish.invalid",',
+);
 const web = "apps/web/src/components";
 
 const welcome = `${web}/onboarding/WelcomePage.tsx`;

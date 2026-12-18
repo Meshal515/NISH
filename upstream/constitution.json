@@ -198,7 +198,8 @@
       "id": 2,
       "title": "لا أسماء أو روابط T3 وBuddy أمام المستخدم",
       "checks": [
-        "forbidden-added"
+        "forbidden-added",
+        "evidence:brand"
       ]
     },
     {

@@ -14,6 +14,8 @@ echo "web tests: exit $?"
 (cd "$engine" && node scripts/i18n-check.ts) > "$out/i18n.log" 2>&1; code=$?
 json "$out/i18n.json" "$code" "$out/i18n.log"
 echo "i18n: exit $code"
+# Last, because it rewrites the checkout: NISH's naming must still apply to this engine, or the build would fail.
+brand_step() { (cd "$engine" && node nish/engine/brand.mjs) > "$out/brand.log" 2>&1; code=$?; json "$out/brand.json" "$code" "$out/brand.log"; echo "brand: exit $code"; }
 if [ -n "$sim" ]; then
   (cd "$engine/apps/server" && NISH_AGENT_CONTEXT_OUT="$out/agent-context.json" \
     vp test run src/provider/AgentContextBudget.test.ts -t "consumption simulator") > "$out/context.log" 2>&1
@@ -23,4 +25,5 @@ if [ -n "$sim" ]; then
     echo "simulation: exit $?"
   fi
 fi
+brand_step
 ls -la "$out"
