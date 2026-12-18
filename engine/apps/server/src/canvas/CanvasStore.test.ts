@@ -26,7 +26,7 @@ import * as TestClock from "effect/testing/TestClock";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import { handleVault } from "../vault/Memory.ts";
 import { accessVault } from "../vault/Access.ts";
-import { runMigrations } from "../persistence/Migrations.ts";
+import { runMigrationsWithNish } from "../persistence/NishMigrations.ts";
 import * as CanvasStore from "./CanvasStore.ts";
 import { makeWorkspace } from "./Workspace.ts";
 import { CanvasConflict, integrationBranch, newCanvasProject } from "./invariants.ts";
@@ -129,7 +129,7 @@ const seedThread = Effect.fn("test.seedThread")(function* (id: string) {
 });
 const setup = Effect.fn("test.canvas")(function* () {
   const store = yield* CanvasStore.CanvasStore;
-  yield* runMigrations();
+  yield* runMigrationsWithNish();
   yield* store.commit(create);
   const send = Effect.fn("test.send")(function* (
     change: CanvasCommand["change"],
@@ -175,7 +175,7 @@ describe("Canvas persistence", () => {
   it.effect("upgrades revision 137 without losing a project or changing its stream version", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 137 });
+      yield* runMigrationsWithNish({ nishThrough: 1 });
       const legacy = yield* encodeLegacy({
         schemaVersion: 1,
         version: 3,
@@ -186,7 +186,7 @@ describe("Canvas persistence", () => {
         nodes: [],
       });
       yield* sql`INSERT INTO canvas_projects(project_id,snapshot) VALUES(${projectId},${legacy})`;
-      yield* runMigrations();
+      yield* runMigrationsWithNish();
       const loaded = yield* (yield* CanvasStore.CanvasStore).restore(projectId);
       assert.strictEqual(loaded?.version, 3);
       assert.strictEqual(loaded?.schemaVersion, 2);
@@ -272,7 +272,7 @@ describe("Canvas persistence", () => {
         };
         const desktop = { ...phone, deviceId: "desktop", camera: { x: 0, y: 0, zoom: 1 } };
         const before = yield* Effect.gen(function* () {
-          yield* runMigrations({ toMigrationInclusive: 136 });
+          yield* runMigrationsWithNish({ nishThrough: 0 });
           yield* seedThread("preexisting");
           const { store, send } = yield* setup();
           yield* send({
@@ -303,7 +303,7 @@ describe("Canvas persistence", () => {
         }).pipe(Effect.provide(disk));
         yield* Effect.gen(function* () {
           const sql = yield* SqlClient.SqlClient;
-          assert.deepStrictEqual(yield* runMigrations(), []);
+          assert.deepStrictEqual(yield* runMigrationsWithNish(), []);
           const store = yield* CanvasStore.CanvasStore;
           assert.deepStrictEqual(yield* store.restore(projectId), before);
           const [thread] = yield* sql<{
@@ -868,7 +868,7 @@ describe("Canvas persistence", () => {
 });
 it.effect("lists, pins and reopens user projects without provisioning an agent", () =>
   Effect.gen(function* () {
-    yield* runMigrations();
+    yield* runMigrationsWithNish();
     const call = yield* makeWorkspace("user");
     const location = { projectId, deviceId: "desktop" };
     const input = {
@@ -905,7 +905,7 @@ it.effect(
   "commits a whole drawing atomically with its draft and rejects stale or cyclic edits",
   () =>
     Effect.gen(function* () {
-      yield* runMigrations();
+      yield* runMigrationsWithNish();
       yield* (yield* CanvasStore.CanvasStore).commit(create);
       const call = yield* makeWorkspace("person");
       const nodes = ["a", "b"].map((nodeId) => ({
@@ -998,7 +998,7 @@ it.effect(
   "requires a local T3 thread and registers a sleeping logical identity without a turn",
   () =>
     Effect.gen(function* () {
-      yield* runMigrations();
+      yield* runMigrationsWithNish();
       const store = yield* CanvasStore.CanvasStore;
       yield* store.commit(create);
       const a = agent("local");
@@ -1034,7 +1034,7 @@ it.effect(
   "appoints the first agent, transfers authority only by user command and preserves bindings",
   () =>
     Effect.gen(function* () {
-      yield* runMigrations();
+      yield* runMigrationsWithNish();
       const store = yield* CanvasStore.CanvasStore;
       yield* store.commit(create);
       for (const [index, id] of ["alpha", "beta"].entries()) {
@@ -1145,7 +1145,7 @@ it.effect(
 );
 it.effect("refuses unclaimed files and restores the original attachment reference", () =>
   Effect.gen(function* () {
-    yield* runMigrations();
+    yield* runMigrationsWithNish();
     const store = yield* CanvasStore.CanvasStore;
     yield* store.commit(create);
     const n = {
@@ -1190,7 +1190,7 @@ it.effect(
   "keeps multi-repository permissions independent and invalidates environment evidence",
   () =>
     Effect.gen(function* () {
-      yield* runMigrations();
+      yield* runMigrationsWithNish();
       const store = yield* CanvasStore.CanvasStore;
       yield* store.commit(create);
       const value = project.repositories.map((r, i) => (i ? { ...r, access: "Read" as const } : r));
@@ -1225,7 +1225,7 @@ it.effect(
   "keeps page types and parents stable and resolves cross-page references by identity",
   () =>
     Effect.gen(function* () {
-      yield* runMigrations();
+      yield* runMigrationsWithNish();
       const call = yield* makeWorkspace("author");
       const input = {
         type: "create",
@@ -1304,7 +1304,7 @@ it.effect(
   "isolates nested Knowledge from other subjects and rejects execution on a Blueprint",
   () =>
     Effect.gen(function* () {
-      yield* runMigrations();
+      yield* runMigrationsWithNish();
       const call = yield* makeWorkspace("one");
       const other = yield* makeWorkspace("two");
       const create = {

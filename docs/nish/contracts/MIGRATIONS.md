@@ -19,13 +19,17 @@ git checkout origin/claude/inspiring-fermi-q99evb -- \
   engine/apps/server/src/persistence/NishMigrations.test.ts \
   engine/apps/server/src/persistence/NishMigrations \
   engine/apps/server/src/persistence/Sqlite.ts \
-  engine/apps/server/src/persistence/Migrations.ts
+  engine/apps/server/src/persistence/Migrations.ts \
+  engine/apps/server/src/canvas/CanvasStore.test.ts \
+  engine/apps/server/src/vault/Memory.test.ts
 git rm -q engine/apps/server/src/persistence/Migrations/137_Canvas.ts \
   engine/apps/server/src/persistence/Migrations/138_CanvasRecords.ts \
   engine/apps/server/src/persistence/Migrations/139_Vault.ts
 ```
 
-الالتزامات الأصلية للمراجعة: `98ad2aea` و`120032c4`.
+الالتزامات الأصلية للمراجعة: `98ad2aea` و`120032c4`، وتصحيح اختبارات Canvas وVault بعدهما.
+
+**تنبيه: اختبارا Canvas وVault في ملفاتك.** كانا يبنيان القاعدة بـ`runMigrations()` وحده، ويختبران الترحيلين 136 و137 بأرقامهما. بعد النقل صارا يستخدمان `runMigrationsWithNish()`، والأرقام صارت أرقام NISH (`nishThrough: 0` قبل Canvas، و`nishThrough: 1` بعده). التغيير في سطور الإعداد فقط، والاختبارات نفسها كما هي. أي اختبار جديد يحتاج جداول NISH يستخدم `runMigrationsWithNish()`.
 
 ## كيف تضيف ترحيلًا لـCanvas أو Vault
 

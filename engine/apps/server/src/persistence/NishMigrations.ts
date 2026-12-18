@@ -6,6 +6,8 @@ import * as Effect from "effect/Effect";
 import * as Migrator from "effect/sql/Migrator";
 import * as SqlClient from "effect/sql/SqlClient";
 
+import { runMigrations } from "./Migrations.ts";
+
 import Canvas from "./NishMigrations/001_Canvas.ts";
 import CanvasRecords from "./NishMigrations/002_CanvasRecords.ts";
 import Vault from "./NishMigrations/003_Vault.ts";
@@ -96,10 +98,14 @@ export const nishMigrationsPending = Effect.fn("nishMigrationsPending")(function
 const run = Migrator.make({});
 
 /** NISH's migrations, after T3's: NISH's tables may build on T3's, never the other way round. */
-export const runNishMigrations = Effect.fn("runNishMigrations")(function* () {
+export const runNishMigrations = Effect.fn("runNishMigrations")(function* (throughId?: number) {
   const executed = yield* run({
     loader: Migrator.fromRecord(
-      Object.fromEntries(nishMigrationEntries.map(([id, name, migration]) => [`${id}_${name}`, migration])),
+      Object.fromEntries(
+        nishMigrationEntries
+          .filter(([id]) => throughId === undefined || id <= throughId)
+          .map(([id, name, migration]) => [`${id}_${name}`, migration]),
+      ),
     ),
     table: NISH_MIGRATIONS_TABLE,
   });
@@ -109,6 +115,15 @@ export const runNishMigrations = Effect.fn("runNishMigrations")(function* () {
     );
   }
   return executed;
+});
+
+/** For tests: T3's migrations, then NISH's up to `nishThrough` (all by default; 0 for none). */
+export const runMigrationsWithNish = Effect.fn("runMigrationsWithNish")(function* ({
+  nishThrough,
+}: { readonly nishThrough?: number } = {}) {
+  const t3 = yield* runMigrations();
+  const nish = nishThrough === 0 ? [] : yield* runNishMigrations(nishThrough);
+  return [...t3, ...nish];
 });
 
 /**

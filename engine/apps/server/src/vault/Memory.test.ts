@@ -17,7 +17,7 @@ import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
-import { runMigrations } from "../persistence/Migrations.ts";
+import { runMigrationsWithNish } from "../persistence/NishMigrations.ts";
 import { chatMemoryHint, handleVault, mutateVault, searchMemory } from "./Memory.ts";
 
 const encodeCard = S.encodeEffect(S.fromJsonString(S.Unknown));
@@ -34,7 +34,7 @@ const draft = {
 } as const;
 it.effect("indexes only authorized current revisions, supports retry, tombstone and undo", () =>
   Effect.gen(function* () {
-    yield* runMigrations();
+    yield* runMigrationsWithNish();
     const run = yield* handleVault("a");
     yield* run(draft);
     yield* run(draft);
@@ -54,7 +54,7 @@ it.effect(
   "protects explicit instructions from automatic edits, tracks review and blocks credential patterns",
   () =>
     Effect.gen(function* () {
-      yield* runMigrations();
+      yield* runMigrationsWithNish();
       const run = yield* handleVault("a");
       yield* run(draft);
       const agent = { provider: "claude", thread: "chat", mode: "auto" } as const;
@@ -95,7 +95,7 @@ it.effect(
   "shares opted-in user memory across two chats and providers, isolates projects and applies immediate denial",
   () =>
     Effect.gen(function* () {
-      yield* runMigrations();
+      yield* runMigrationsWithNish();
       const run = yield* handleVault("owner");
       const codex = { ...origin, thread: "b", project: "q", provider: "codex" };
       const search = { kind: "memory", query: "التصميم" } as const;
@@ -138,7 +138,7 @@ it.effect(
 
 it.effect("edits the exact original note with a document grant and rejects stale revisions", () =>
   Effect.gen(function* () {
-    yield* runMigrations();
+    yield* runMigrationsWithNish();
     const run = yield* handleVault("owner");
     const call = yield* makeWorkspace("owner");
     const location = { projectId: "spec", deviceId: "local" };
@@ -185,7 +185,7 @@ it.effect(
   "reads only active, granted image bytes and updates Blueprint captions without replacing the graph",
   () =>
     Effect.gen(function* () {
-      yield* runMigrations();
+      yield* runMigrationsWithNish();
       const owner = "owner";
       const run = yield* handleVault(owner);
       const call = yield* makeWorkspace(owner);
@@ -308,7 +308,7 @@ it.effect(
   "detects duplicates and conflicting key-value facts within the permitted scope before writing",
   () =>
     Effect.gen(function* () {
-      yield* runMigrations();
+      yield* runMigrationsWithNish();
       const run = yield* handleVault("owner");
       yield* run({ ...policy, provider: origin.provider, idempotencyKey: "rules" });
       yield* run({ ...draft, text: "اللون: أزرق" });
