@@ -73,6 +73,7 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { buildThreadRouteParams } from "~/threadRoutes";
 
 import { NishAgentBrowserButton } from "../nish/AgentBrowserButton";
+import { NishSubagentResume } from "../nish/SubagentResume";
 import { nishText } from "../nish/text";
 
 import { ThreadHoverCardPopup } from "../ThreadHoverCard";
@@ -770,9 +771,22 @@ function SubagentRowItem(props: {
                   {ctx.stoppingId === stopKey ? (
                     <Spinner size="xs" />
                   ) : (
-                    <SquareIcon aria-hidden className="size-3 fill-current text-destructive" />
+                    <SquareIcon
+                      aria-hidden
+                      data-nish-swap=""
+                      className="size-3 fill-current text-destructive"
+                    />
                   )}
                 </RowActionButton>
+              ) : childThreadId !== null &&
+                !active &&
+                subagent?.origin !== "provider_native" &&
+                (status === "interrupted" || status === "cancelled" || status === "failed") ? (
+                <NishSubagentResume
+                  environmentId={ctx.threadRef.environmentId}
+                  threadId={childThreadId}
+                  title={title}
+                />
               ) : null}
               {childThreadId !== null ? (
                 <RowActionButton
