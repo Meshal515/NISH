@@ -1477,6 +1477,7 @@ export class GhosttyTerminalSurface {
     // must not double. An empty native paste leaves the read as the only path.
     this.pasteShortcutToken += 1;
     this.options.onData(this.core.encodePaste(data));
+    this.suppressInputEcho(data);
   };
 
   private readonly onCompositionStart = () => {
@@ -1514,12 +1515,22 @@ export class GhosttyTerminalSurface {
     const data = this.input.value || event.data;
     if (data.length > 0) this.options.onData(data);
     this.input.value = "";
+    this.suppressInputEcho(data);
+  };
+
+  /**
+   * Text just sent may arrive once more as an input event: a composition commit on desktop IMEs, and on Android
+   * keyboards (Gboard) the committed or pasted text again as insertText. Text of one character is let through then,
+   * since typing it again is likely.
+   */
+  private suppressInputEcho(data: string): void {
+    this.clearCompositionInputSuppression();
     this.compositionInputToSuppress = data;
     this.compositionSuppressionTimer = window.setTimeout(() => {
       this.compositionInputToSuppress = null;
       this.compositionSuppressionTimer = null;
-    }, 100);
-  };
+    }, 500);
+  }
 
   private readonly onInput = (event: Event) => {
     const inputEvent = event as InputEvent;
@@ -1529,7 +1540,10 @@ export class GhosttyTerminalSurface {
     }
     if (inputEvent.isComposing) return;
     const data = this.input.value || inputEvent.data || "";
-    if (data === this.compositionInputToSuppress && isTerminalCompositionCommitInput(inputEvent)) {
+    if (
+      data === this.compositionInputToSuppress &&
+      (isTerminalCompositionCommitInput(inputEvent) || [...data].length > 1)
+    ) {
       this.clearCompositionInputSuppression();
       this.input.value = "";
       return;
