@@ -6952,3 +6952,6 @@ Use T3 desktop for automatic return	استخدم تطبيق الكمبيوتر �
 Agents send no feedback to the engine team.	لا يرسل الوكلاء أي ملاحظات إلى فريق المحرّك.
 Delete saved browser captures after this many days. Older capture links will no longer open.	احذف لقطات المتصفح المحفوظة بعد هذا العدد من الأيام. روابط اللقطات الأقدم لن تُفتح بعدها.
 Simlock device hosts (alpha)	مضيفو أجهزة Simlock (تجريبي)
+SnapShots	لقطات الشاشة
+Enable T3 Code SnapShots to start capturing windows.	فعّل لقطات الشاشة في NISH لتبدأ التقاط النوافذ.
+Check T3 Code SnapShots in GNOME Extensions, then try again.	تحقّق من لقطات الشاشة لـ NISH في إضافات GNOME، ثم حاول مرة أخرى.
