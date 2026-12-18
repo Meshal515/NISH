@@ -1369,6 +1369,16 @@ input::placeholder {
 [data-nish-intro] .nish-intro-swatch[data-swatch="dark"] { background: #080808; box-shadow: inset 0 0 0 1px #2a2a2a; }
 [data-nish-intro] .nish-intro-swatch[data-swatch="light"] { background: #faf8f2; box-shadow: inset 0 0 0 1px #d9d4c7; }
 [data-nish-intro] .nish-intro-swatch[data-swatch="system"] { background: linear-gradient(135deg, #080808 50%, #faf8f2 50%); box-shadow: inset 0 0 0 1px var(--border); }
+[data-nish-intro] .nish-intro-input { background: var(--nish-fill); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 150ms ease; }
+[data-nish-intro] .nish-intro-input:focus-visible { box-shadow: inset 0 0 0 1.5px var(--foreground); }
+[data-nish-intro] .nish-intro-face { display: grid; place-items: center; overflow: hidden; background: var(--nish-fill); color: var(--muted-foreground); }
+[data-nish-intro] button.nish-intro-face { box-shadow: inset 0 0 0 1px var(--border); transition: background 150ms ease; }
+@media (hover: hover) { [data-nish-intro] button.nish-intro-face:hover { background: var(--nish-fill-strong); } }
+[data-nish-intro] .nish-intro-face img { width: 100%; height: 100%; object-fit: cover; }
+[data-nish-intro] .nish-intro-root { display: flex; flex-direction: column; align-items: center; color: var(--foreground); }
+[data-nish-intro] .nish-intro-root-line { width: 1px; height: 3.5rem; background: color-mix(in srgb, currentColor 28%, transparent); }
+[data-nish-intro] .nish-intro-root .nish-intro-face { background: var(--background); color: var(--foreground); box-shadow: 0 0 0 1px var(--border); }
+[data-nish-intro] .nish-intro-root-name { margin-top: 1.25rem; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 2rem; font-weight: 600; }
 [data-nish-intro] .nish-intro-stage { place-items: center; background: var(--nish-fill); border-inline-start: 1px solid var(--border); padding: 4rem; overflow: hidden; }
 [data-nish-intro] .nish-intro-preview { width: 100%; display: grid; place-items: center; }
 [data-nish-intro] .nish-intro-glyph { font-size: 18rem; font-weight: 600; line-height: 1; color: color-mix(in srgb, var(--foreground) 14%, transparent); }

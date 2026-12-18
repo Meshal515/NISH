@@ -45,12 +45,13 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 | Phone chat header: a «يعمل الآن» pill with a count appears whenever agents, background commands or the browser run; its list opens the sub-agents panel (where each agent's chat can be opened and written to), the running commands (with T3's stop) or the live browser. «الوكلاء» is also in the chat's tools menu | `live/` (local scratch), simulated work |
 | Blueprint groups read as one frame around their cards; the thinking counter reads «10 من 12» | `bp/`, `seven/` (local scratch) |
 | «الفريق» (the team) panel: this chat's own agent with its browser, the agents it sent at every depth (T3's tree, now right-to-left, green working, amber waiting on you, grey done, a browser button on each agent that has one, provider helpers marked «داخلي»), the commands left running under the agent that started them with a log icon and a Stop icon (Stop only once its agent rests, since stopping a live agent stops the run first), and the side chats. Every action is a bare icon with its name on hover, no outlined buttons. On the phone each agent is one line, its name and state, with Stop beside it while it works: the preview line, the second time, the summary and Open in main view (the opened agent carries it) are left to the PC. It opens from the «يعمل الآن» pill and the tools menu on the phone (a sheet), and from a button beside the panel controls on the PC (the side panel). Rerunning a finished command is not offered: the engine has no service for it | `team/` (local scratch), simulated three-level tree, phone and PC, dark and light |
+| Welcome asks «بماذا تريد أن نناديك؟» after the language, with an optional photo (Appearance can hide it). The name is kept on the device and saved as a pinned account memory under the fixed id `nish-name`, so every device finds it and a second pass does not duplicate it. The PC preview shows the root of the person's tree: the NISH mark, then their face and name. Whether agents see it without asking needs the first agent's memory core | `intro/` (local scratch), phone and PC; vault rows checked in the dev database |
 
 ## T3 files touched (keep this list short)
 
 - `components/chat/TraitsPicker.tsx`: option labels pass through `nish/optionWords.ts`.
 - `components/chat/ComposerControlsBar.tsx`: PC uses NISH's model sheet.
-- `routes/welcome.tsx`: NISH intro before setup on first run.
+- `routes/welcome.tsx`: NISH intro before setup on first run; it hands the intro the computer to save the name to.
 - `components/settings/SettingsPanels.tsx`: shows NISH's effort-style choice.
 - `components/settings/ProviderInstanceCard.tsx`: the account name takes its colour.
 - `components/chat/ChatComposer.tsx`: on phones, programmatic focus never raises the keyboard.

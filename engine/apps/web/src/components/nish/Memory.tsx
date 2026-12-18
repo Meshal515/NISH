@@ -1,8 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useEffect, useEffectEvent, useState } from "react";
-import { createEnvironmentRpcCommand } from "@t3tools/client-runtime/state/runtime";
 import {
-  WS_METHODS,
   type EnvironmentId,
   type VaultPolicy,
   type VaultResult,
@@ -12,7 +10,6 @@ import {
   type CanvasSummary,
 } from "@t3tools/contracts";
 import { History, PenLine, Pin, Plus, Search, Settings2, Trash2, Undo2 } from "lucide-react";
-import { connectionAtomRuntime } from "../../connection/runtime";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { serverEnvironment, EMPTY_SERVER_PROVIDERS } from "../../state/server";
@@ -22,11 +19,7 @@ import { useNishProjects, useNishThreads, useOpenThread } from "./data";
 import { Sheet } from "./canvas/Pages";
 import { Tool } from "./canvas/Board";
 import { tr, uid, useCanvas } from "./canvas/client";
-const command = createEnvironmentRpcCommand(connectionAtomRuntime, {
-  label: "nish:vault",
-  tag: WS_METHODS.vaultMemory,
-  concurrency: { mode: "serial", key: ({ environmentId }) => environmentId },
-});
+import { vaultCommand as command } from "./vault";
 const permissions = tr("صلاحيات الذاكرة والمعرفة", "Memory and knowledge access"),
   add = tr("ذاكرة جديدة", "New memory"),
   edit = tr("تحرير", "Edit"),

@@ -64,7 +64,7 @@ function WelcomeRouteView() {
   if (waitingForCatalog) return null;
   if (environmentId === null || !isWelcomeRoute || dismissed) return <NoProjectsHero />;
   if (!introDone && !reviewProjects && !resumeAgents && setupInstanceId === undefined) {
-    return <NishIntro onDone={() => setIntroDone(true)} />;
+    return <NishIntro environmentId={environmentId} onDone={() => setIntroDone(true)} />;
   }
   // A phone connects accounts on one screen; importing projects keeps the full page.
   if (phone && !reviewProjects) {

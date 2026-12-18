@@ -1,11 +1,15 @@
 // NISH's first-run welcome. Its copy is NISH's own, in both languages.
 /* oxlint-disable t3code/no-untranslated-copy, shadcn/no-unknown-classes -- NISH copy in both languages; kit.css styles the welcome by these names. */
-import { useState } from "react";
+import type { EnvironmentId } from "@t3tools/contracts";
+import { useRef, useState } from "react";
 
 import { updateClientSettings } from "../../hooks/useSettings";
 import { setAppearanceMode } from "../../hooks/useTheme";
+import { useAtomCommand } from "../../state/use-atom-command";
 import { NishIcon } from "./icons";
+import { choosePhoto, setNishPreferences, useNishPreferences } from "./preferences";
 import { isArabic, nishDir } from "./text";
+import { rememberName, vaultCommand } from "./vault";
 
 const SEEN = "nish.intro.v1";
 const AT = "nish.intro.step";
@@ -28,6 +32,16 @@ const copy = isArabic
       back: "رجوع",
       of: (n: number, all: number) => `الخطوة ${n} من ${all}`,
       langTitle: "بأي لغة تريد NISH؟",
+      nameTitle: "بماذا تريد أن نناديك؟",
+      nameBody: "نحفظه أولَ سجلّ في ذاكرتك، وتعدّله متى شئت من الخزنة.",
+      nameLabel: "الاسم",
+      addPhoto: "أضف صورة",
+      changePhoto: "غيّر الصورة",
+      photoHint: "الصورة اختيارية، وتظهر بجانب رسائلك. تستطيع إخفاءها من الإعدادات.",
+      you: "أنت",
+      skip: "تخطَّ",
+      name: "الاسم",
+      nameMemory: (name: string) => `اسمي ${name}، فنادِني به.`,
       langBody: "تتغير الواجهة كلها واتجاهها. تستطيع تغييرها لاحقًا من الإعدادات.",
       lookTitle: "اختر المظهر",
       lookBody: "الداكن مريح في الليل، والفاتح أوضح في النهار، أو اترك الجهاز يقرر.",
@@ -49,6 +63,17 @@ const copy = isArabic
       back: "Back",
       of: (n: number, all: number) => `Step ${n} of ${all}`,
       langTitle: "Which language should NISH use?",
+      nameTitle: "What should we call you?",
+      nameBody: "It becomes the first entry in your memory. Change it anytime in the Vault.",
+      nameLabel: "Name",
+      addPhoto: "Add a photo",
+      changePhoto: "Change photo",
+      photoHint:
+        "The photo is optional and shows beside your messages. You can hide it in Settings.",
+      you: "You",
+      skip: "Skip",
+      name: "Name",
+      nameMemory: (name: string) => `My name is ${name}. Call me that.`,
       langBody:
         "The whole interface and its direction change. You can change it later in Settings.",
       lookTitle: "Choose an appearance",
@@ -79,10 +104,13 @@ const LETTERS = [
   "M1764 420V850M1764 635H1958M1958 420V850",
 ] as const;
 
-const STEPS = 3;
+const STEPS = 4;
 
-/** The first-run welcome: the mark opens, then language, appearance and the way into agent setup. */
-export function NishIntro(props: { readonly onDone: () => void }) {
+/** The first-run welcome: the mark opens, then language, a name, appearance and the way into agent setup. */
+export function NishIntro(props: {
+  readonly environmentId: EnvironmentId;
+  readonly onDone: () => void;
+}) {
   const [step, setStep] = useState(() => {
     try {
       return Number(sessionStorage.getItem(AT) ?? 0) || 0;
@@ -92,6 +120,11 @@ export function NishIntro(props: { readonly onDone: () => void }) {
   });
   const [mode, setMode] = useState<Mode>("system");
   const [reloading, setReloading] = useState(false);
+  const preferences = useNishPreferences();
+  const [name, setName] = useState(preferences.name ?? "");
+  const photoInput = useRef<HTMLInputElement>(null);
+  const runVault = useAtomCommand(vaultCommand, { reportFailure: false });
+  const trimmed = name.trim();
 
   const go = (next: number) => {
     try {
@@ -120,6 +153,16 @@ export function NishIntro(props: { readonly onDone: () => void }) {
     }
     setReloading(true);
     void updateClientSettings({ language }).finally(() => window.location.reload());
+  };
+  // The name lives on this device for NISH's own screens, and in memory for the agents.
+  const keepName = () => {
+    setNishPreferences({ name: trimmed || null });
+    if (trimmed) void rememberName(runVault, props.environmentId, copy.nameMemory(trimmed));
+  };
+  const advance = () => {
+    if (step === 2) keepName();
+    if (step === STEPS) finish();
+    else go(step + 1);
   };
   const pick = (next: Mode) => {
     setMode(next);
@@ -173,7 +216,9 @@ export function NishIntro(props: { readonly onDone: () => void }) {
           </svg>
           <div className="nish-intro-rise flex flex-col items-center gap-4">
             <h1 className="sr-only">NISH</h1>
-            <p className="max-w-lg text-lg text-balance text-muted-foreground md:text-xl">{copy.tagline}</p>
+            <p className="max-w-lg text-lg text-balance text-muted-foreground md:text-xl">
+              {copy.tagline}
+            </p>
           </div>
           <button
             type="button"
@@ -263,6 +308,54 @@ export function NishIntro(props: { readonly onDone: () => void }) {
             ) : step === 2 ? (
               <>
                 <div className="flex flex-col gap-3">
+                  <h2 className="text-3xl font-semibold md:text-5xl">{copy.nameTitle}</h2>
+                  <p className="max-w-md text-muted-foreground md:text-lg">{copy.nameBody}</p>
+                </div>
+                <div className="flex items-end gap-4">
+                  <button
+                    type="button"
+                    aria-label={preferences.photo ? copy.changePhoto : copy.addPhoto}
+                    onClick={() => photoInput.current?.click()}
+                    className="nish-intro-face size-16 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground md:size-20"
+                  >
+                    {preferences.photo ? (
+                      <img src={preferences.photo} alt="" />
+                    ) : (
+                      <NishIcon name="camera" className="size-6" />
+                    )}
+                  </button>
+                  <label className="flex min-w-0 flex-1 flex-col gap-2">
+                    <span className="text-sm text-muted-foreground">{copy.nameLabel}</span>
+                    <input
+                      value={name}
+                      maxLength={40}
+                      autoComplete="nickname"
+                      enterKeyHint="next"
+                      dir="auto"
+                      onChange={(event) => setName(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" && !event.nativeEvent.isComposing) advance();
+                      }}
+                      className="nish-intro-input h-14 w-full min-w-0 rounded-2xl px-4 text-lg outline-none"
+                    />
+                  </label>
+                </div>
+                <p className="max-w-md text-sm text-muted-foreground">{copy.photoHint}</p>
+                <input
+                  ref={photoInput}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) void choosePhoto(file).catch(() => undefined);
+                  }}
+                />
+              </>
+            ) : step === 3 ? (
+              <>
+                <div className="flex flex-col gap-3">
                   <h2 className="text-3xl font-semibold md:text-5xl">{copy.lookTitle}</h2>
                   <p className="max-w-md text-muted-foreground md:text-lg">{copy.lookBody}</p>
                 </div>
@@ -290,6 +383,14 @@ export function NishIntro(props: { readonly onDone: () => void }) {
                 <h2 className="text-3xl font-semibold md:text-5xl">{copy.readyTitle}</h2>
                 <p className="max-w-md text-muted-foreground md:text-lg">{copy.readyBody}</p>
                 <dl className="flex flex-col divide-y divide-foreground/8 rounded-2xl bg-(--nish-fill) px-4">
+                  {trimmed ? (
+                    <div className="flex items-center justify-between gap-4 py-3">
+                      <dt className="text-muted-foreground">{copy.name}</dt>
+                      <dd className="min-w-0 truncate font-medium">
+                        <bdi>{trimmed}</bdi>
+                      </dd>
+                    </div>
+                  ) : null}
                   <div className="flex items-center justify-between py-3">
                     <dt className="text-muted-foreground">{copy.lang}</dt>
                     <dd className="font-medium">{isArabic ? "العربية" : "English"}</dd>
@@ -314,10 +415,10 @@ export function NishIntro(props: { readonly onDone: () => void }) {
             <button
               type="button"
               disabled={reloading}
-              onClick={() => (step === STEPS ? finish() : go(step + 1))}
+              onClick={advance}
               className="nish-intro-primary h-12 min-w-44 rounded-2xl px-6 text-base font-semibold"
             >
-              {step === STEPS ? copy.connect : copy.next}
+              {step === STEPS ? copy.connect : step === 2 && !trimmed ? copy.skip : copy.next}
             </button>
           </footer>
         </section>
@@ -326,10 +427,30 @@ export function NishIntro(props: { readonly onDone: () => void }) {
           <div
             key={`${step}-${mode}`}
             className="nish-intro-preview"
-            data-look={step === 2 ? mode : undefined}
+            data-look={step === 3 ? mode : undefined}
           >
             {step === 1 ? (
               <span className="nish-intro-glyph">{isArabic ? "ع" : "A"}</span>
+            ) : step === 2 ? (
+              // The root of the person's own tree: NISH, then them.
+              <div className="nish-intro-root">
+                <svg viewBox="362 327 530 618" className="h-12 w-auto" fill="currentColor">
+                  {MARK.map(([part, d]) => (
+                    <path key={part} d={d} />
+                  ))}
+                </svg>
+                <span className="nish-intro-root-line" />
+                <span className="nish-intro-face size-32 rounded-full text-5xl font-semibold">
+                  {preferences.photo ? (
+                    <img src={preferences.photo} alt="" />
+                  ) : (
+                    (Array.from(trimmed)[0] ?? <NishIcon name="user" className="size-12" />)
+                  )}
+                </span>
+                <span className="nish-intro-root-name">
+                  <bdi>{trimmed || copy.you}</bdi>
+                </span>
+              </div>
             ) : (
               <div className="nish-intro-screen">
                 <div className="nish-intro-screen-side">

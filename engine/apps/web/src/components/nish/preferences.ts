@@ -61,6 +61,8 @@ export interface NishPreferences {
   readonly showAvatars: boolean;
   /** The person's own picture as a small data URL, kept on this device only. */
   readonly photo: string | null;
+  /** What the person asked to be called; their memory holds it for the agents. */
+  readonly name: string | null;
   /** How sidebar thread states (working, done, approval, question) appear. */
   readonly sidebarStatusStyle: SidebarStatusStyle;
   /** Soft pulsing halo on live/waiting sidebar statuses. */
@@ -84,6 +86,7 @@ const VALID_THINKING_MODES = new Set<ThinkingLanguageMode>(["app", "device", "en
 const DEFAULTS: NishPreferences = {
   showAvatars: true,
   photo: null,
+  name: null,
   sidebarStatusStyle: "svg-label",
   sidebarStatusPulse: true,
   sidebarCompact: false,
@@ -115,6 +118,7 @@ function read(): NishPreferences {
     return {
       showAvatars: saved?.showAvatars !== false,
       photo: typeof saved?.photo === "string" ? saved.photo : null,
+      name: typeof saved?.name === "string" && saved.name.trim() ? saved.name.trim() : null,
       sidebarStatusStyle:
         typeof style === "string" && VALID_SIDEBAR_STYLES.has(style as SidebarStatusStyle)
           ? (style as SidebarStatusStyle)
