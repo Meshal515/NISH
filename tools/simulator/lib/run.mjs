@@ -84,6 +84,8 @@ export async function runScenario(scenario, { claude = "claude", context = null,
       const args = ["-p", expandText(st.prompt), "--output-format", "json", "--model", useModel, "--dangerously-skip-permissions"];
       if (session) args.push("--resume", session);
       if (context) args.push("--append-system-prompt", context.claudeSystemAppend ?? "", "--mcp-config", mcpConfig, "--strict-mcp-config");
+      // Built-in tools NISH turns off through the official option: their definitions leave every request.
+      if (context?.disallowedTools?.length) args.push("--disallowedTools", context.disallowedTools.join(","));
       const before = mock.requests.length;
       const r = await runAsync(claude, args, { cwd: work, env, timeoutMs: 180_000 });
       let out = {};
