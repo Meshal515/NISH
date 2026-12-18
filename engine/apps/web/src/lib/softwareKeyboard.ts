@@ -1,3 +1,5 @@
+import { KEYBOARD_LAYER, KEYBOARD_LAYER_EVENT } from "../components/nish/keyboardMotion";
+
 type VirtualKeyboard = EventTarget & {
   readonly boundingRect: Pick<DOMRectReadOnly, "height">;
   readonly overlaysContent: boolean;
@@ -25,6 +27,9 @@ export function createSoftwareKeyboardStore(win: KeyboardWindow | undefined, isD
   let previous = viewport ? viewportSnapshot(viewport) : undefined;
 
   const getSnapshot = () => {
+    // NISH's Android shell lays its keyboard over the page, which never resizes for it.
+    if (!isDesktop && globalThis.document?.documentElement.hasAttribute(KEYBOARD_LAYER))
+      return true;
     // Chromium can expose the API while withholding geometry outside overlay mode.
     // Keep the browser's automatic viewport resizing instead of enabling overlays.
     if (keyboard && (keyboard.overlaysContent || keyboard.boundingRect.height > 0)) {
@@ -68,6 +73,7 @@ export function createSoftwareKeyboardStore(win: KeyboardWindow | undefined, isD
         viewport.addEventListener("resize", onViewportResize);
       }
       keyboard?.addEventListener("geometrychange", notify);
+      globalThis.addEventListener?.(KEYBOARD_LAYER_EVENT, notify);
     }
     listeners.add(listener);
     return () => {
@@ -75,6 +81,7 @@ export function createSoftwareKeyboardStore(win: KeyboardWindow | undefined, isD
       if (listeners.size === 0) {
         viewport?.removeEventListener("resize", onViewportResize);
         keyboard?.removeEventListener("geometrychange", notify);
+        globalThis.removeEventListener?.(KEYBOARD_LAYER_EVENT, notify);
       }
     };
   };

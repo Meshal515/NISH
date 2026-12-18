@@ -423,7 +423,24 @@ button[data-nish~="you-avatar"]::after {
   }
 }
 
-/* ...which the keyboard takes, in the same frame: waiting for React would show a step */
+/* The phone shell's keyboard is a layer over the page (keyboardMotion.ts): only what is written in rides above it.
+   The chat's "scroll to end" stands on its composer and goes with it; the chat's bar stays over the chat. */
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
+  .chat-scroll-to-bottom {
+    translate: 0 calc(-1 * var(--nish-lift, 0px));
+    transition: translate 250ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  [data-chat-header]:has([data-nish-topbar]) {
+    z-index: 21;
+  }
+  /* A composer lifted over the chat or the home covers what it passes, fading in at its top. */
+  [data-nish-riding]:not([data-nish-side-chat]) {
+    background: var(--background);
+    box-shadow: 0 -1rem 1.25rem 0.25rem var(--background);
+  }
+}
+
+/* ...which a browser's keyboard takes, in the same frame: waiting for React would show a step */
 @media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   html[data-nish-keyboard] [data-nish-bottom-nav] {
     display: none;
@@ -1145,7 +1162,8 @@ html[data-nish-handover] [data-nish-enter] {
     z-index: -1;
     inset: -1.25rem -1rem -2rem;
     pointer-events: none;
-    background: linear-gradient(to bottom, transparent, var(--background) 1.25rem);
+    background: var(--background);
+    box-shadow: 0 -1rem 1.25rem 0.25rem var(--background);
   }
   /* A keyboard's shortcuts say nothing on a phone. */
   [data-slot="menu-shortcut"],

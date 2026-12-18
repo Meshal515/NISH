@@ -440,11 +440,10 @@
     transition-property: opacity, translate, border-radius !important;
   }
   [data-nish-side-chat="sheet"][data-slot="sheet-popup"] {
-    /* Its top is held, its bottom follows the page: a height in dvh lags the page when the keyboard goes and the
-       whole sheet drops for a frame, showing the chat above it. */
+    /* Half the screen, the chat it came from above it. The keyboard lifts it whole (keyboardMotion.ts). */
     align-self: stretch;
     height: auto;
-    margin-block-start: 4.5rem;
+    margin-block-start: calc(var(--nish-screen, 100dvh) / 2);
     border-radius: 1.5rem 1.5rem 0 0;
     border-top: 1px solid var(--nish-pop-edge);
     overflow: hidden;

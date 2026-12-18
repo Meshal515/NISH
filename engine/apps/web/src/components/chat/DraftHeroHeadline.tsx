@@ -319,7 +319,7 @@ function DraftHeroProjectPicker({
   const gt = useGT();
   const triggerLabel = isScratchDraft
     ? isArabic
-      ? "NISH"
+      ? "بدون مشروع"
       : gt`No project`
     : (resolvedProjectTitle ?? (isArabic ? "اختر مشروعاً" : gt`Choose a project`));
   const [pickerOpen, setPickerOpen] = useState(false);
