@@ -2221,7 +2221,9 @@ export const layerWsRpc = (
       const workspace = yield* Effect.cached(
         makeWorkspace(currentSession.subject, (...args) =>
           uploadFile(...args).pipe(Effect.provide(intakeContext)),
-        ).pipe(Effect.provideService(ServerEnvironment.ServerEnvironmentIdentity, serverEnvironment)),
+        ).pipe(
+          Effect.provideService(ServerEnvironment.ServerEnvironmentIdentity, serverEnvironment),
+        ),
       );
       const nishLedger = yield* makeNishLedger();
       const backgroundPolicy = yield* BackgroundPolicy.BackgroundPolicy;
@@ -3490,7 +3492,7 @@ export const layerWsRpc = (
                   )
                 )
                   continue;
-                yield* instance.refreshModels().pipe(
+                const refreshed = instance.refreshModels().pipe(
                   Effect.mapError(
                     (error) =>
                       new ProviderSetupError({
@@ -3500,6 +3502,11 @@ export const layerWsRpc = (
                       }),
                   ),
                 );
+                // NISH: refreshing every provider (the model picker's button) must not stop at the first
+                // account that is signed out or offline; a refresh of one instance still reports its error.
+                yield* input.instanceId === undefined
+                  ? refreshed.pipe(Effect.ignore({ log: true }))
+                  : refreshed;
                 providers = yield* providerRegistry.refreshInstance(instance.instanceId);
               }
             }
