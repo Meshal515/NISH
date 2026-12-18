@@ -81,6 +81,7 @@ import {
   type SDKResultMessage,
   type SDKUserMessage,
 } from "@anthropic-ai/claude-agent-sdk";
+import { NISH_COMMAND_LOG_DIR, nishBashDigestHook } from "../nishBashDigest.ts";
 import type {
   AskUserQuestionInput,
   WebSearchOutput,
@@ -3077,31 +3078,29 @@ export function makeClaudeQueryOptions(input: {
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
     },
-    ...(deviceInstructions || browserInstructions || input.onStop !== undefined
-      ? {
-          hooks: {
-            ...(deviceInstructions || browserInstructions
-              ? {
-                  SubagentStart: [
-                    {
-                      hooks: [
-                        subagentInstructions(
-                          [
-                            ...(browserInstructions ? [CLAUDE_BROWSER_INSTRUCTIONS] : []),
-                            ...(deviceInstructions
-                              ? [T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH]
-                              : []),
-                          ].join("\n\n"),
-                        ),
-                      ],
-                    },
-                  ],
-                }
-              : {}),
-            ...(input.onStop === undefined ? {} : { Stop: [{ hooks: [input.onStop] }] }),
-          },
-        }
-      : {}),
+    hooks: {
+      ...(deviceInstructions || browserInstructions
+        ? {
+            SubagentStart: [
+              {
+                hooks: [
+                  subagentInstructions(
+                    [
+                      ...(browserInstructions ? [CLAUDE_BROWSER_INSTRUCTIONS] : []),
+                      ...(deviceInstructions
+                        ? [T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH]
+                        : []),
+                    ].join("\n\n"),
+                  ),
+                ],
+              },
+            ],
+          }
+        : {}),
+      ...(input.onStop === undefined ? {} : { Stop: [{ hooks: [input.onStop] }] }),
+      // NISH: long test and build logs reach the model as their failures, with the full log on disk.
+      PostToolUse: [{ matcher: "Bash", hooks: [nishBashDigestHook(NISH_COMMAND_LOG_DIR)] }],
+    },
     ...(pluginDirectories.length === 0
       ? {}
       : { plugins: pluginDirectories.map((path) => ({ type: "local" as const, path })) }),
