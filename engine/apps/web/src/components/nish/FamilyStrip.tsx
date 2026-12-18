@@ -41,7 +41,9 @@ export function NishFamilyStrip(props: { readonly threadRef: ScopedThreadRef | n
         thread.id !== ref.threadId &&
         thread.lineage.parentThreadId === ref.threadId &&
         // A fork is a chat of its own, with its own row in the sidebar.
-        (thread.lineage.sideChat === true || thread.lineage.relationshipToParent === "subagent"),
+        (thread.lineage.relationshipToParent === "subagent" ||
+          // A side chat nobody wrote in holds nothing to go back to: the panel opens a new one anyway.
+          (thread.lineage.sideChat === true && thread.latestUserMessageAt != null)),
     )
     .map((thread) => ({
       thread,
@@ -71,7 +73,9 @@ export function NishFamilyStrip(props: { readonly threadRef: ScopedThreadRef | n
             onClick={() => useRightPanelStore.getState().openThread(ref, thread.id)}
             className={cn(
               "flex h-9 max-w-[15rem] shrink-0 touch-manipulation items-center gap-2 rounded-full border bg-background px-3 text-[13px] outline-none transition-colors active:bg-[var(--nish-surface)] focus-visible:ring-2 focus-visible:ring-foreground/30",
-              state === "idle" ? "border-border text-muted-foreground" : "border-[var(--nish-edge)] text-foreground",
+              state === "idle"
+                ? "border-border text-muted-foreground"
+                : "border-[var(--nish-edge)] text-foreground",
             )}
           >
             {state === "idle" ? (

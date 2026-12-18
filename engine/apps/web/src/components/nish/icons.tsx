@@ -2,6 +2,7 @@
 const LINE = {
   menu: "M4 9h16M4 15h10",
   close: "M6 6l12 12M18 6L6 18",
+  panel: "M7 4h10l3 3v10l-3 3H7l-3-3V7zM15 4v16",
   search: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M15.5 15.5L20 20",
   newchat: "M12 4H7L4 7v10l3 3h10l3-3v-5M9 15l1-4 8-8 3 3-8 8z",
   tasks: "M7 4h10l3 3v10l-3 3H7l-3-3V7zM7 13l3 0 2-5 2 8 1-3h2",
@@ -45,7 +46,8 @@ const LINE = {
   lang: "M4 6h10M9 4v2c0 5-2 8-5 10M6 10c2 3 4 5 7 6M13 20l4-9 4 9M14.5 17h5",
   phone: "M8 3h8l1 1v16l-1 1H8l-1-1V4zM11 18h2",
   install: "M12 4v10M8 10l4 4 4-4M4 15v3l2 2h12l2-2v-3",
-  hidden: "M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M4 4l16 16",
+  hidden:
+    "M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M4 4l16 16",
   battery: "M4 8h14l1 1v6l-1 1H4l-1-1V9zM21 11v2M7 11v2M10 11v2",
   ask: "M4 7l3-3h10l3 3v6l-3 3H7l-3-3zM10 8.5a2 2 0 1 1 2.5 2c-.5.2-.5.5-.5 1M12 13.5h.01",
   bell: "M6 16v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4",
@@ -94,7 +96,13 @@ export function NishIcon({
 
 export function NishLogo({ className = "h-20" }: { readonly className?: string }) {
   return (
-    <svg aria-label="NISH" role="img" viewBox="362 327 530 618" className={className} fill="currentColor">
+    <svg
+      aria-label="NISH"
+      role="img"
+      viewBox="362 327 530 618"
+      className={className}
+      fill="currentColor"
+    >
       <path d="M362,401L486,327L765,508V602L486,411L435,443V812L549,885L484,928L362,852Z" />
       <path d="M704,371L771,327L892,401V851L739,945L490,784V700L739,862L817,812V443Z" />
       <path d="M490,571L537,540L765,695V744L730,766L490,609Z" />

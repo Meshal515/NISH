@@ -14,6 +14,9 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 | Caret leaves the box when the keyboard closes by any means | `__nishKeyboardGone` from `NishActivity.java` |
 | The sidebar says NISH for chats without a project; the home keeps «بدون مشروع» | `Drawer.tsx` |
 | A model shows by its logo alone, the name first and in the account's colour | screenshots of settings and the phone composer |
+| The Android app in a wide window (tablet, open foldable, DeX) gets the PC layout: sidebar, no bottom bar. The phone stays as it is | `phoneEnv.test.ts`; screenshots at 1440×900 with and without the bridge, and 411×834 |
+| PC: the sidebar's button hides it (panel icon, «إخفاء القائمة»); the home's chats sit as two-to-a-row tiles as wide as the field | screenshots at 1440×900, sidebar hidden and shown |
+| A side chat nobody wrote in no longer piles up above the field | `FamilyStrip.tsx` |
 
 ## T3 files touched (keep this list short)
 
