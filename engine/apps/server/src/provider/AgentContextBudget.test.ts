@@ -221,5 +221,5 @@ it.effect("writes the agent context for NISH's consumption simulator when asked"
       out,
       JSON.stringify({ claudeSystemAppend: claudeSystemAppend(), serverName: "t3-code", model: "claude-opus-5-5", mcpTools }),
     );
-  }).pipe(Effect.provide(layerAdvertisedTools)),
+  }).pipe(Effect.provide(layerAdvertisedTools), Effect.provide(NodeServices.layer)),
 );
