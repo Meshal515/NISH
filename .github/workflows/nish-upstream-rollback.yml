@@ -1,0 +1,50 @@
+# Undoes an upstream update that was merged: opens a pull request that reverts it. By hand only; never pushes to
+# NISH's branch itself. For a full return to a restore point, see docs/nish/CONSTITUTION.md.
+name: NISH upstream rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "The merged update commit (or the merge commit) to undo"
+        required: true
+      confirm:
+        description: "Type: أوافق"
+        required: true
+
+permissions: {}
+
+jobs:
+  revert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      COMMIT: ${{ inputs.commit }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Revert on a branch of its own
+        run: |
+          set -eu
+          [ "$CONFIRM" = "أوافق" ] || { echo "::error::no confirmation"; exit 1; }
+          printf '%s' "$COMMIT" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::give the full commit id"; exit 1; }
+          into=$(node -p 'require("./upstream/constitution.json").intoBranch')
+          git fetch -q origin "$into"
+          git merge-base --is-ancestor "$COMMIT" "origin/$into" || { echo "::error::$COMMIT is not on $into"; exit 1; }
+          git log -1 --format=%B "$COMMIT" | grep -q '^Upstream-Source: ' || git log -1 --format=%s "$COMMIT" | grep -q 'upstream/' \
+            || { echo "::error::$COMMIT is not an upstream update"; exit 1; }
+          branch="upstream/rollback-${COMMIT:0:8}-$(date -u +%Y%m%d%H%M%S)"
+          git checkout -q -b "$branch" "origin/$into"
+          git config user.name "NISH upstream robot"; git config user.email robot@nish.invalid
+          if [ "$(git rev-list --parents -n1 "$COMMIT" | wc -w)" -gt 2 ]; then git revert --no-edit -m 1 "$COMMIT"; else git revert --no-edit "$COMMIT"; fi
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git" "HEAD:refs/heads/$branch"
+          gh pr create --base "$into" --head "$branch" --title "تراجع عن تحديث ${COMMIT:0:8}" \
+            --body "يتراجع عن \`$COMMIT\` كاملًا. لا يُدمج إلا بموافقتك."

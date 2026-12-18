@@ -1,0 +1,4 @@
+# The robot, its rules and every workflow change only with the owner's review (once branch protection asks for it).
+/upstream/ @Meshal515
+/.github/ @Meshal515
+/docs/nish/CONSTITUTION.md @Meshal515

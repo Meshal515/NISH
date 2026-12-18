@@ -1,0 +1,36 @@
+{
+  "t3": {
+    "name": "T3 Code",
+    "url": "https://github.com/pingdotgg/t3code",
+    "branch": "main",
+    "license": "MIT",
+    "licenseFile": "LICENSE",
+    "prefix": "engine/",
+    "include": [
+      "**"
+    ],
+    "exclude": [
+      ".repos/**"
+    ]
+  },
+  "buddy": {
+    "name": "Buddy",
+    "url": "https://github.com/ghorbelhamdi/buddy-android",
+    "branch": "main",
+    "license": "Apache-2.0",
+    "licenseFile": "LICENSE",
+    "prefix": "",
+    "include": [
+      "app/**",
+      "linux/**",
+      "native/**",
+      "mcp-bridge/**",
+      "third_party/**"
+    ],
+    "exclude": [
+      "app/src/main/java/app/buddy/assistant/Updates.java",
+      "**/fastlane/**",
+      "app/src/main/res/**"
+    ]
+  }
+}

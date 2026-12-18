@@ -1,0 +1,72 @@
+# Proposes a judged candidate to NISH's branch: by hand, only for a candidate the robot found ready, and only as a
+# pull request. Before it does, it tags the branch's current tip as a restore point. It never merges: the owner does.
+name: NISH upstream propose
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "The quarantine branch (upstream/t3-YYYYMMDD-xxxxxxxx)"
+        required: true
+      run_id:
+        description: "The robot run that judged it"
+        required: true
+      confirm:
+        description: "Type: أوافق"
+        required: true
+
+permissions: {}
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ inputs.branch }}
+      RUN_ID: ${{ inputs.run_id }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: upstream
+          persist-credentials: false
+      - name: The request is what it says
+        run: |
+          set -eu
+          [ "$CONFIRM" = "أوافق" ] || { echo "::error::no confirmation"; exit 1; }
+          printf '%s' "$BRANCH" | grep -Eq '^upstream/(t3|buddy)-[0-9]{8}-[0-9a-f]{8}$' || { echo "::error::not a quarantine branch"; exit 1; }
+          printf '%s' "$RUN_ID" | grep -Eq '^[0-9]+$' || { echo "::error::bad run id"; exit 1; }
+          echo "SOURCE=$(printf '%s' "$BRANCH" | sed -E 's#^upstream/([a-z0-9]+)-.*#\1#')" >> "$GITHUB_ENV"
+          echo "INTO=$(node -p 'require("./upstream/constitution.json").intoBranch')" >> "$GITHUB_ENV"
+      - name: The robot judged this exact commit ready
+        run: |
+          set -eu
+          wf=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '.path + " " + .conclusion')
+          case "$wf" in ".github/workflows/nish-upstream.yml "*) ;; *) echo "::error::run $RUN_ID is not the robot's ($wf)"; exit 1 ;; esac
+          gh run download "$RUN_ID" -n "judged-$SOURCE" -D judged
+          tip=$(gh api "repos/$GH_REPO/git/ref/heads/$BRANCH" --jq .object.sha)
+          node -e '
+            const g = require("./judged/guard.json");
+            if (g.verdict !== "ready-for-approval") { console.error("::error::verdict is " + g.verdict); process.exit(1); }
+            if (g.candidate !== process.argv[1]) { console.error("::error::the branch moved since it was judged"); process.exit(1); }
+          ' "$tip"
+          into_tip=$(gh api "repos/$GH_REPO/git/ref/heads/$INTO" --jq .object.sha)
+          node -e 'const g=require("./judged/guard.json"); if (g.base !== process.argv[1]) { console.error("::error::" + process.env.INTO + " moved since the candidate was built: run the robot again"); process.exit(1); }' "$into_tip"
+          echo "INTO_TIP=$into_tip" >> "$GITHUB_ENV"
+      - name: Restore point, then the pull request
+        run: |
+          set -eu
+          tag="nish-restore/$(echo "$INTO" | tr '/' '-')-$(date -u +%Y%m%d-%H%M%S)"
+          gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$INTO_TIP" > /dev/null
+          {
+            echo "نقطة الاستعادة: \`$tag\` عند \`$INTO_TIP\`. للتراجع بعد الدمج: شغّل «NISH upstream rollback» بمعرّف الدمج."
+            echo
+            cat judged/report.md
+          } > body.md
+          gh pr create --base "$INTO" --head "$BRANCH" --title "تحديث $SOURCE من الروبوت: $BRANCH" --body-file body.md

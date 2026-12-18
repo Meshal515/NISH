@@ -1,0 +1,363 @@
+{
+  "version": 1,
+  "doc": "docs/nish/CONSTITUTION.md",
+  "intoBranch": "design/canvas-aware",
+  "candidateBranchPrefix": "upstream/",
+  "robotOwned": [
+    "upstream/**",
+    ".github/**",
+    ".gitmodules",
+    "tools/nish/release-cert.sha256"
+  ],
+  "stateFiles": [
+    "upstream/state/*.json"
+  ],
+  "protected": [
+    "engine/nish/**",
+    "engine/apps/web/src/components/nish/**",
+    "engine/apps/web/src/index.css",
+    "engine/apps/web/src/nishDigits.ts",
+    "engine/apps/web/src/i18n/**",
+    "engine/apps/web/nish-lab/**",
+    "engine/apps/web/src/components/Sidebar*",
+    "engine/apps/web/src/components/AppSidebarLayout*",
+    "engine/apps/server/src/canvas/**",
+    "engine/apps/server/src/vault/**",
+    "engine/apps/server/src/nishLedger/**",
+    "engine/apps/server/src/nishShare*",
+    "engine/apps/server/src/persistence/Migrations/137_Canvas.ts",
+    "engine/apps/server/src/persistence/Migrations/138_CanvasRecords.ts",
+    "engine/apps/server/src/persistence/Migrations/139_Vault.ts",
+    "app/src/main/res/**",
+    "app/src/main/assets/nish/**",
+    "app/src/main/assets/web/**",
+    "app/src/main/java/app/buddy/assistant/Updates.java",
+    "docs/**",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE",
+    "skills/**"
+  ],
+  "designPaths": [
+    "engine/apps/web/src/**/*.{tsx,css}",
+    "engine/apps/mobile/src/**/*.tsx"
+  ],
+  "userFacingPaths": [
+    "engine/apps/web/src/**",
+    "engine/apps/mobile/src/**",
+    "engine/apps/desktop/src/**",
+    "app/src/main/res/**",
+    "app/src/main/assets/**",
+    "app/src/main/java/**"
+  ],
+  "testPaths": [
+    "**/*.test.{ts,tsx,mjs,js}",
+    "**/*.spec.{ts,tsx}",
+    "**/__tests__/**",
+    "**/src/test/**",
+    "tools/*Test.java",
+    "evals/**",
+    "engine/evals/**"
+  ],
+  "testInfraPaths": [
+    "**/vitest.config*",
+    "**/vitest.workspace*",
+    "**/vite.config*",
+    "engine/package.json",
+    "**/apps/*/package.json",
+    "**/packages/*/package.json",
+    "engine/scripts/test-*"
+  ],
+  "forbiddenAdded": [
+    {
+      "id": "t3-link",
+      "pattern": "https?://(?:[a-z0-9-]+\\.)*t3\\.(?:codes|chat|gg)\\b",
+      "scope": "userFacing"
+    },
+    {
+      "id": "buddy-link",
+      "pattern": "https?://(?:[a-z0-9-]+\\.)*(?:buddy-android|ghorbelhamdi)",
+      "scope": "userFacing"
+    },
+    {
+      "id": "t3-agent-line",
+      "pattern": "running in T3 Code",
+      "scope": "any"
+    },
+    {
+      "id": "buddy-name-ui",
+      "pattern": ">[^<]*\\bBuddy\\b[^<]*<",
+      "scope": "androidRes"
+    }
+  ],
+  "skipMarkers": [
+    "\\b(?:it|test|describe)\\.(?:skip|only|todo)\\b",
+    "\\bx(?:it|describe|test)\\(",
+    "@(?:Ignore|Disabled)\\b",
+    "\\.skipIf\\(\\s*true",
+    "\\bdescribe\\.runIf\\(\\s*false"
+  ],
+  "telemetry": {
+    "configFile": "engine/apps/server/src/telemetry/AnalyticsService.ts",
+    "envKey": "T3CODE_TELEMETRY_ENABLED",
+    "launchers": {
+      "app/src/main/assets/nish/engine.sh": "T3CODE_TELEMETRY_ENABLED=false",
+      "engine/nish/engine/brand-desktop.mjs": "T3CODE_TELEMETRY_ENABLED = \"false\""
+    },
+    "analyticsHosts": [
+      "posthog",
+      "sentry.io",
+      "segment.io",
+      "segment.com",
+      "amplitude.com",
+      "mixpanel.com",
+      "datadoghq",
+      "bugsnag",
+      "logrocket",
+      "honeycomb.io",
+      "google-analytics",
+      "googletagmanager"
+    ]
+  },
+  "agentContextBudget": "engine/apps/server/src/provider/agentContextBudget.json",
+  "credentialPaths": [
+    "**/auth/**",
+    "**/*Credential*",
+    "**/*credential*",
+    "**/*Keychain*",
+    "**/*keychain*",
+    "**/*SecretStore*",
+    "**/*OAuth*",
+    "**/*oauth*",
+    "**/*Login*",
+    "**/*login*"
+  ],
+  "modelDefaultPaths": [
+    "engine/packages/contracts/src/model*.ts",
+    "engine/packages/contracts/src/**/model*.ts",
+    "engine/apps/server/src/provider/**/*Effort*",
+    "engine/apps/server/src/provider/**/*Reasoning*",
+    "engine/packages/shared/src/model*.ts"
+  ],
+  "modelDefaultPattern": "\\b(?:DEFAULT_[A-Z_]*(?:MODEL|EFFORT|REASONING|THINKING)[A-Z_]*|defaultModel|defaultEffort|reasoningEffort|thinkingBudget|budget_tokens|maxThinkingTokens)\\b",
+  "promptPaths": [
+    "engine/apps/server/src/provider/**",
+    "engine/apps/server/src/orchestration-v2/Adapters/**",
+    "engine/apps/server/src/mcp/**"
+  ],
+  "migrations": {
+    "dir": "engine/apps/server/src/persistence/Migrations",
+    "registry": "engine/apps/server/src/persistence/Migrations.ts"
+  },
+  "androidManifest": "app/src/main/AndroidManifest.xml",
+  "licenseFiles": [
+    "LICENSE",
+    "engine/LICENSE",
+    "third_party/t3code-LICENSE.txt",
+    "THIRD_PARTY_NOTICES.md",
+    "engine/third-party-licenses/**",
+    "**/LICENSE*",
+    "**/NOTICE*",
+    "**/*-OFL.txt"
+  ],
+  "hostAllowlist": [
+    "github.com",
+    "api.github.com",
+    "raw.githubusercontent.com",
+    "anthropic.com",
+    "api.anthropic.com",
+    "claude.ai",
+    "claude.com",
+    "openai.com",
+    "api.openai.com",
+    "chatgpt.com",
+    "localhost",
+    "127.0.0.1",
+    "example.com",
+    "registry.npmjs.org",
+    "npmjs.com",
+    "nodejs.org",
+    "developer.mozilla.org",
+    "www.w3.org",
+    "w3.org",
+    "schema.org",
+    "json-schema.org",
+    "modelcontextprotocol.io"
+  ],
+  "maxDiffBytesPerFile": 4000000,
+  "rules": [
+    {
+      "id": 1,
+      "title": "لا تغيير في شكل NISH: الألوان والتصميم والقائمة الجانبية",
+      "checks": [
+        "protected-paths",
+        "design-touch"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "لا أسماء أو روابط T3 وBuddy أمام المستخدم",
+      "checks": [
+        "forbidden-added"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "لا نص غير عربي فصيح في الواجهة ولا كسر لاتجاه العربية",
+      "checks": [
+        "evidence:i18n",
+        "evidence:screens-rtl"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "لا إرسال بيانات أو إحصائيات بدون إذن",
+      "checks": [
+        "telemetry-off",
+        "analytics-hosts"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "لا زيادة في التوكن الذي يصل للنموذج من أول رسالة",
+      "checks": [
+        "agent-context-budget",
+        "evidence:budget-test"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "لا تعديل على Claude Code أو طريقة تسجيل الدخول",
+      "checks": [
+        "credentials-untouched"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "لا حذف أو إخفاء لميزة يستخدمها NISH",
+      "checks": [
+        "tests-not-removed",
+        "evidence:typecheck",
+        "evidence:server-tests",
+        "evidence:web-tests"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "لا تحديث ذاتي خاص بـBuddy",
+      "checks": [
+        "buddy-self-update"
+      ]
+    },
+    {
+      "id": 9,
+      "title": "لا تغيير للرخصة إلى رخصة لا تسمح بالنسخ",
+      "checks": [
+        "license-intact"
+      ]
+    },
+    {
+      "id": 10,
+      "title": "لا تحديث لا يجتاز كل الاختبارات",
+      "checks": [
+        "evidence:typecheck",
+        "evidence:server-tests",
+        "evidence:web-tests"
+      ]
+    },
+    {
+      "id": 11,
+      "title": "لا تراجع في جودة إجابات النماذج أو قدراتها أو درجات التفكير",
+      "checks": [
+        "model-defaults",
+        "evidence:quality-evals"
+      ]
+    },
+    {
+      "id": 12,
+      "title": "لا تراجع في كفاءة الاستهلاك طوال المهمة",
+      "checks": [
+        "agent-context-budget",
+        "prompt-touch",
+        "evidence:replay-tokens"
+      ]
+    },
+    {
+      "id": 13,
+      "title": "حماية Canvas وVault وBlueprint والذاكرة ومحرك التوفير والوكلاء والمحادثة",
+      "checks": [
+        "protected-paths",
+        "evidence:server-tests",
+        "evidence:web-tests"
+      ]
+    },
+    {
+      "id": 14,
+      "title": "لا كسر لتوافق المحادثات والمشاريع والإعدادات والحسابات القديمة",
+      "checks": [
+        "migrations-safe"
+      ]
+    },
+    {
+      "id": 15,
+      "title": "لا تراجع ملموس في الأداء والسلاسة والذاكرة والبطارية",
+      "checks": [
+        "new-dependencies",
+        "evidence:perf-bundle",
+        "evidence:perf-device"
+      ]
+    },
+    {
+      "id": 16,
+      "title": "لا توسيع للصلاحيات أو اتصالات خارجية جديدة دون موافقة",
+      "checks": [
+        "android-permissions",
+        "external-hosts",
+        "no-symlinks",
+        "new-dependencies"
+      ]
+    },
+    {
+      "id": 17,
+      "title": "لا زيادة في التداخل مع ملفات T3 وBuddy دون مبرر وموافقة",
+      "checks": [
+        "overlap"
+      ]
+    },
+    {
+      "id": 18,
+      "title": "الروبوت لا يعدّل قواعد الحماية ولا يعطّل الاختبارات",
+      "checks": [
+        "robot-owned",
+        "state-schema",
+        "no-test-skips",
+        "test-infra",
+        "tests-not-removed",
+        "no-symlinks",
+        "provenance"
+      ]
+    },
+    {
+      "id": 19,
+      "title": "نقطة استعادة ونسخة احتياطية قبل كل دمج، وتراجع كامل",
+      "checks": [
+        "restore-point",
+        "migrations-safe"
+      ]
+    },
+    {
+      "id": 20,
+      "title": "لا نشر تلقائي للنسخة المستقرة دون موافقة",
+      "checks": [
+        "robot-owned"
+      ]
+    },
+    {
+      "id": 21,
+      "title": "حفظ حقوق الملكية ومتطلبات الرخص الأصلية",
+      "checks": [
+        "license-intact"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+# NISH's upstream robot: brings T3 Code and Buddy updates to a quarantine branch, tests them, and judges them by
+# NISH's constitution (docs/nish/CONSTITUTION.md). It never merges and never publishes. A candidate the guard finds
+# ready waits on an upstream/* branch for the owner; anything else stays there with its report.
+#
+# Trust: the robot and its rules run from this workflow's own commit. Upstream code runs only in `verify`, which
+# has read-only access and no secrets, and whose results reach the judge only as step outcomes GitHub records.
+name: NISH upstream robot
+
+on:
+  schedule:
+    - cron: "41 1 * * *" # daily, 04:41 in Riyadh
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Which upstream"
+        type: choice
+        options: [t3, buddy]
+        default: t3
+      target:
+        description: "Upstream branch, tag or commit (empty: its main branch)"
+        required: false
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "upstream/**"
+      - ".github/workflows/nish-upstream*.yml"
+
+permissions: {}
+
+concurrency:
+  group: nish-upstream-${{ github.ref }}-${{ inputs.source || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  # The robot's own tests, including the attempts to get past its guard. A robot that fails them does not run.
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: |
+            upstream
+            .github/workflows
+          persist-credentials: false
+      - name: The robot's tests
+        run: node --test upstream/test/*.test.mjs
+
+  prepare:
+    needs: selftest
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        source: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.source) || '["t3","buddy"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: robot
+          persist-credentials: false
+      - name: NISH, at the branch updates go into
+        run: |
+          set -eu
+          # A trial run (a push to a claude/ branch) builds on that branch; a real one on the constitution's branch.
+          if [ "$GITHUB_EVENT_NAME" = push ]; then into=$GITHUB_REF_NAME
+          else into=$(node -p 'require("./robot/upstream/constitution.json").intoBranch'); fi
+          git clone --quiet --depth 1 --no-checkout --single-branch --branch "$into" \
+            "https://github.com/${GITHUB_REPOSITORY}.git" nish
+          echo "INTO=$into" >> "$GITHUB_ENV"
+      - id: sync
+        name: Prepare the candidate
+        env:
+          SOURCE: ${{ matrix.source }}
+          TARGET: ${{ inputs.target }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -eu
+          ours=$(git -C nish rev-parse HEAD)
+          node robot/upstream/bin/sync.mjs --repo nish --ours "$ours" --source "$SOURCE" ${TARGET:+--target "$TARGET"} \
+            --out "out/$SOURCE" --run-url "$RUN_URL" || { echo "::error::the robot stopped"; exit 1; }
+          if [ -f "out/$SOURCE/candidate.txt" ]; then
+            c=$(cat "out/$SOURCE/candidate.txt")
+            git -C nish bundle create "$PWD/out/$SOURCE/candidate.bundle" "$c" "^$ours"
+          fi
+          rm -rf "out/$SOURCE/$SOURCE.git"
+          cat "out/$SOURCE/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: prepared-${{ matrix.source }}
+          path: out/${{ matrix.source }}
+
+  # Runs upstream code: read-only, no secrets, no cache. What it reports is only which steps succeeded.
+  verify:
+    needs: prepare
+    if: always() && needs.prepare.result == 'success' && (github.event_name != 'workflow_dispatch' || inputs.source == 't3')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      install: ${{ steps.install.outcome }}
+      typecheck-server: ${{ steps.typecheck-server.outcome }}
+      typecheck-web: ${{ steps.typecheck-web.outcome }}
+      server-tests: ${{ steps.server-tests.outcome }}
+      web-tests: ${{ steps.web-tests.outcome }}
+      budget-test: ${{ steps.budget-test.outcome }}
+      i18n: ${{ steps.i18n.outcome }}
+      candidate: ${{ steps.checkout.outputs.candidate }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: prepared-t3
+          path: prepared
+      - id: checkout
+        name: The candidate
+        run: |
+          set -eu
+          if [ ! -f prepared/candidate.txt ]; then echo "no T3 candidate"; exit 0; fi
+          git clone -q --depth 1 --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" nish
+          cd nish
+          git fetch -q --depth 1 origin "$(cat ../prepared/ours.txt)"
+          git fetch -q ../prepared/candidate.bundle "$(cat ../prepared/candidate.txt)"
+          git checkout -q --detach "$(cat ../prepared/candidate.txt)"
+          echo "candidate=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        if: steps.checkout.outputs.candidate != ''
+        env:
+          VP_DOWNLOAD_TIMEOUT: "120"
+        with:
+          node-version-file: nish/engine/package.json
+          cache: false
+          run-install: false
+      - id: install
+        if: steps.checkout.outputs.candidate != ''
+        continue-on-error: true
+        working-directory: nish/engine
+        run: vp install --filter=t3... --filter=@t3tools/web... --filter=@t3tools/scripts...
+      - id: typecheck-server
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        working-directory: nish/engine/apps/server
+        run: ../../node_modules/.bin/effect-tsgo tsc --noEmit -p tsconfig.json
+      - id: typecheck-web
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        working-directory: nish/engine/apps/web
+        run: ../../node_modules/.bin/effect-tsgo tsc --noEmit -p tsconfig.json
+      - id: budget-test
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        working-directory: nish/engine/apps/server
+        run: vp test run src/provider/AgentContextBudget.test.ts
+      - id: server-tests
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        working-directory: nish/engine/apps/server
+        run: vp test run
+      - id: web-tests
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        working-directory: nish/engine/apps/web
+        run: vp test run --passWithNoTests --project unit
+      - id: i18n
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        working-directory: nish/engine
+        run: node scripts/i18n-check.ts
+
+  judge:
+    needs: [prepare, verify]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        source: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.source) || '["t3","buddy"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: robot
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: prepared-${{ matrix.source }}
+          path: prepared
+      - name: Evidence, from the outcomes GitHub recorded for this exact commit
+        if: hashFiles('prepared/candidate.txt') != ''
+        env:
+          SOURCE: ${{ matrix.source }}
+          VERIFIED: ${{ needs.verify.outputs.candidate }}
+          INSTALL: ${{ needs.verify.outputs.install }}
+          TC_SERVER: ${{ needs.verify.outputs.typecheck-server }}
+          TC_WEB: ${{ needs.verify.outputs.typecheck-web }}
+          SERVER: ${{ needs.verify.outputs.server-tests }}
+          WEB: ${{ needs.verify.outputs.web-tests }}
+          BUDGET: ${{ needs.verify.outputs.budget-test }}
+          I18N: ${{ needs.verify.outputs.i18n }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const candidate = fs.readFileSync("prepared/candidate.txt", "utf8").trim();
+            const e = process.env;
+            // The engine tests speak for T3 only; Buddy candidates get no engine evidence from them.
+            const mine = e.SOURCE === "t3" && e.VERIFIED === candidate;
+            const both = (a, b) => (a === "success" && b === "success" ? "success" : a === "failure" || b === "failure" ? "failure" : a || b || "missing");
+            const results = mine ? {
+              install: e.INSTALL, typecheck: both(e.TC_SERVER, e.TC_WEB), "server-tests": e.SERVER,
+              "web-tests": e.WEB, "budget-test": e.BUDGET, i18n: e.I18N,
+            } : {};
+            fs.writeFileSync("evidence.json", JSON.stringify({ candidate, results }, null, 2));
+            console.log(JSON.stringify(results));
+          '
+      - name: Judge
+        if: hashFiles('prepared/candidate.txt') != ''
+        env:
+          SOURCE: ${{ matrix.source }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -eu
+          url=$(node -p "require('./robot/upstream/sources.json')['$SOURCE'].url")
+          git clone --quiet --bare --filter=blob:none "$url" up.git
+          ours=$(cat prepared/ours.txt); cand=$(cat prepared/candidate.txt)
+          git clone -q --bare --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" nish
+          git -C nish fetch -q --depth 1 origin "$ours"
+          git -C nish fetch -q "$PWD/prepared/candidate.bundle" "$cand"
+          node robot/upstream/bin/guard.mjs --repo nish --base "$ours" --candidate "$cand" --plan prepared/plan.json \
+            --upstream "$SOURCE=up.git" --evidence evidence.json --source "$SOURCE" --out judged || true
+          cp prepared/report.md judged/prepared-report.md
+          cat judged/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: hashFiles('judged/guard.json') != ''
+        with:
+          name: judged-${{ matrix.source }}
+          path: judged
+
+  # The only job that writes: one branch under upstream/, for the owner to look at. Never main, never a tag.
+  quarantine-branch:
+    needs: judge
+    if: always() && needs.judge.result == 'success' && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        source: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.source) || '["t3","buddy"]') }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: prepared-${{ matrix.source }}
+          path: prepared
+        continue-on-error: true
+      - name: Push the candidate to its quarantine branch
+        if: hashFiles('prepared/candidate.txt') != ''
+        env:
+          SOURCE: ${{ matrix.source }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cand=$(cat prepared/candidate.txt)
+          ref="refs/heads/upstream/${SOURCE}-$(date -u +%Y%m%d)-${cand:0:8}"
+          case "$ref" in refs/heads/upstream/[a-z0-9]*) ;; *) echo "::error::refusing $ref"; exit 1 ;; esac
+          printf '%s' "$ref" | grep -Eq '^refs/heads/upstream/(t3|buddy)-[0-9]{8}-[0-9a-f]{8}$' || { echo "::error::refusing $ref"; exit 1; }
+          git init -q c && cd c
+          git fetch -q ../prepared/candidate.bundle "$cand"
+          git push --quiet "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$cand:$ref"
+          echo "Candidate on $ref" >> "$GITHUB_STEP_SUMMARY"
