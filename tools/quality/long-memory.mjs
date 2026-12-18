@@ -5,6 +5,8 @@
 //   idealLog         a fresh session from a log written FROM THE ANSWER KEY: an upper bound of what a perfect
 //                    conversation log gives, not a measure of NISH (NISH does not build this log yet)
 //   compactIdealLog  Claude Code after /compact, with that ideal log given back
+//   nishLog          a fresh session from NISH's log built from the transcript itself (the user's words, verbatim)
+//   compactNishLog   Claude Code after /compact, with that log given back
 // Version 2 (after the first real run's audit): the conversation stays under Claude Code's auto-compaction,
 // and the build verifies it, because in version 1 auto-compaction during the build erased early facts.
 // The long conversation is built against the local stand-in, at no cost. Only the ten questions at the end
@@ -20,6 +22,7 @@ import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startMock } from "../simulator/lib/mock.mjs";
+import { userMessages, buildLog } from "./lib/user-voice.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = process.env.NISH_QUALITY_ROOT ?? join(homedir(), ".nish-quality");
@@ -155,6 +158,8 @@ const ARMS = {
   compact: { label: "Claude Code: بعد تلخيصه", compact: true, log: false },
   idealLog: { label: "سقف أعلى: سجل مثالي من مفتاح الإجابة (ليس NISH بعد)", compact: false, log: true },
   compactIdealLog: { label: "سقف أعلى: تلخيص Claude Code ومعه السجل المثالي", compact: true, log: true },
+  nishLog: { label: "NISH: سجل كلمات المستخدم، مبني من المحادثة نفسها", compact: false, log: "nish" },
+  compactNishLog: { label: "NISH: تلخيص Claude Code ومعه سجل كلمات المستخدم", compact: true, log: "nish" },
 };
 
 async function ask() {
@@ -174,6 +179,9 @@ async function ask() {
     claudeVersion, nishCommit: commit, session: meta, transcript: existsSync(sessionPath(meta)) ? inspectTranscript(sessionPath(meta)) : null,
     weights: WEIGHT, arms: {},
   };
+  // Built from the conversation the model sees, never from FACTS.
+  const nishLog = existsSync(sessionPath(meta)) ? buildLog(userMessages(sessionPath(meta))) : { text: "", kept: 0, omitted: 0 };
+  results.nishLog = { kept: nishLog.kept, omitted: nishLog.omitted, tokens: Math.ceil(Buffer.byteLength(nishLog.text) / 4) };
   for (const arm of pick) {
     const cfg = ARMS[arm];
     if (!cfg) throw new Error(`unknown arm ${arm}: ${Object.keys(ARMS).join(", ")}`);
@@ -185,7 +193,7 @@ async function ask() {
     if (cfg.log && !cfg.compact) base = null;
     const rows = [];
     for (const fact of FACTS) {
-      const prompt = cfg.log ? `${IDEAL_LOG}\n\n${fact.ask}` : fact.ask;
+      const prompt = cfg.log ? `${cfg.log === "nish" ? nishLog.text : IDEAL_LOG}\n\n${fact.ask}` : fact.ask;
       const args = ["-p", prompt, "--output-format", "json", "--model", MODEL];
       if (base) args.push("--resume", base, "--fork-session"); // each question alone: no answer helps the next
       const r = await runClaude(args, env, WORK);
