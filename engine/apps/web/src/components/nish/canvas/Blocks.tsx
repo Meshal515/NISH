@@ -1,14 +1,16 @@
-import { useRef, useState } from "react";
+import { type MouseEvent, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
   ChevronDown,
+  Circle,
   Heading2,
   List,
   ListChecks,
   Paperclip,
   Plus,
   Quote,
+  Square,
   Code2,
   Link2,
   Trash2,
@@ -20,7 +22,15 @@ import ChatMarkdown from "../../ChatMarkdown";
 import { MediaPicker } from "./MediaPicker";
 import { AssetCard } from "./Assets";
 import { tr, uid } from "./client";
-import { enterAt, moveBlock, splitBlocks } from "./blocks.logic";
+import {
+  enterAt,
+  linkPages,
+  moveBlock,
+  pageQueryAt,
+  sourceTaskOffset,
+  splitBlocks,
+  type LinkablePage,
+} from "./blocks.logic";
 const formats = [
   [Type, tr("فقرة", "Paragraph"), ""],
   [Heading2, tr("عنوان", "Heading"), "## "],
@@ -41,6 +51,8 @@ export function Blocks({
   update,
   blur,
   attach,
+  pages = [],
+  openPage,
 }: {
   text: string;
   files: CanvasRestore["files"];
@@ -49,6 +61,9 @@ export function Blocks({
   update: (value: string) => void;
   blur: () => void;
   attach: (file: File) => Promise<string | undefined>;
+  /** The vault's pages, for `[[links]]`. */
+  pages?: readonly LinkablePage[] | undefined;
+  openPage?: (projectId: string) => void;
 }) {
   const [blocks, set] = useState(() => splitBlocks(text).map((value) => ({ value, id: uid() })));
   const [active, focus] = useState(0);
@@ -58,6 +73,43 @@ export function Blocks({
   const [busy, wait] = useState(false);
   const [picker, showPicker] = useState(false);
   const [failed, retry] = useState<File[]>([]);
+  const [suggest, propose] = useState<{
+    id: string;
+    start: number;
+    end: number;
+    query: string;
+    pick: number;
+  } | null>(null);
+  const linkable = pages.filter((p) => p.pageKind === "note" || p.pageKind === "blueprint");
+  const options = suggest
+    ? linkable
+        .filter((p) =>
+          p.title.toLocaleLowerCase().includes(suggest.query.trim().toLocaleLowerCase()),
+        )
+        .slice(0, 6)
+    : [];
+  function look(id: string, value: string, caret: number) {
+    const found = linkable.length ? pageQueryAt(value, caret) : null;
+    propose((was) =>
+      found
+        ? {
+            id,
+            start: found.start,
+            end: caret,
+            query: found.query,
+            pick: was?.id === id && was.query === found.query ? was.pick : 0,
+          }
+        : null,
+    );
+  }
+  // A link inside formatted text opens its page instead of leaving the app.
+  function follow(e: MouseEvent) {
+    const link = (e.target as Element).closest('a[href^="#nish-page="]');
+    if (!link || !openPage) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openPage(link.getAttribute("href")?.slice("#nish-page=".length) ?? "");
+  }
   const pending = useRef<{ id: string; caret: number | "end" }>({ id: "", caret: "end" });
   const latest = useRef(blocks);
   function commit(next: Block[]) {
@@ -111,6 +163,7 @@ export function Blocks({
   }
   return (
     <div
+      data-nish-note=""
       className="flex flex-1 flex-col gap-3"
       onPaste={(e) => {
         const f = e.clipboardData.files[0];
@@ -235,12 +288,13 @@ export function Blocks({
           );
         if (reading)
           return (
-            <ChatMarkdown
-              key={block.id}
-              text={block.value}
-              cwd={undefined}
-              environmentId={environmentId}
-            />
+            <div key={block.id} onClickCapture={follow}>
+              <ChatMarkdown
+                text={linkPages(block.value, pages)}
+                cwd={undefined}
+                environmentId={environmentId}
+              />
+            </div>
           );
         if (editing !== block.id && block.value.trim())
           return (
@@ -254,111 +308,192 @@ export function Blocks({
               onFocus={(e) => {
                 if (e.target === e.currentTarget) open(index, "end");
               }}
+              onClickCapture={follow}
             >
               <ChatMarkdown
-                text={block.value}
+                text={linkPages(block.value, pages)}
                 cwd={undefined}
                 environmentId={environmentId}
-                onTaskListChange={({ markerOffset, checked }) =>
-                  change(setMarkdownTaskChecked(block.value, markerOffset, checked))
-                }
+                onTaskListChange={({ markerOffset, checked }) => {
+                  const shown = linkPages(block.value, pages);
+                  const at = sourceTaskOffset(block.value, shown, markerOffset);
+                  if (at !== null) change(setMarkdownTaskChecked(block.value, at, checked));
+                }}
               />
             </div>
           );
+        const listing = suggest?.id === block.id && editing === block.id && options.length > 0;
+        const listId = "nish-pages-" + block.id;
+        const choose = (page: LinkablePage) => {
+          if (!suggest) return;
+          const rest = block.value.slice(suggest.end).replace(/^\]\]/, "");
+          const value = block.value.slice(0, suggest.start) + "[[" + page.title + "]]" + rest;
+          pending.current = { id: block.id, caret: suggest.start + page.title.length + 4 };
+          propose(null);
+          change(value);
+        };
         return (
-          <textarea
-            key={block.id}
-            dir="auto"
-            rows={1}
-            aria-label={
-              index ? tr("بلوك", "Block") + " " + (index + 1) : tr("نص الملاحظة", "Note body")
-            }
-            ref={(el) => {
-              if (el && pending.current.id === block.id) {
-                const { caret } = pending.current;
-                pending.current = { id: "", caret: "end" };
-                el.focus();
-                const point = caret === "end" ? block.value.length : caret;
-                el.setSelectionRange(point, point);
+          <div key={block.id} className="relative">
+            <textarea
+              dir="auto"
+              rows={1}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={listing}
+              aria-controls={listing ? listId : undefined}
+              aria-activedescendant={listing ? listId + "-" + (suggest?.pick ?? 0) : undefined}
+              aria-label={
+                index ? tr("بلوك", "Block") + " " + (index + 1) : tr("نص الملاحظة", "Note body")
               }
-            }}
-            className={
-              "min-h-11 w-full resize-none border-s-2 bg-transparent px-3 py-2 leading-7 outline-none [field-sizing:content] " +
-              (index === active ? "border-foreground/30 " : "border-transparent ") +
-              (/^#{1,3} /.test(block.value) ? "text-xl font-semibold" : "text-base")
-            }
-            placeholder={blocks.length === 1 ? tr("ابدأ الكتابة…", "Start writing…") : undefined}
-            value={block.value}
-            onFocus={() => {
-              focus(index);
-              edit(block.id);
-            }}
-            onChange={(e) => change(e.target.value)}
-            onBlur={() => {
-              edit((current) => (current === block.id ? null : current));
-              blur();
-            }}
-            onKeyDown={(e) => {
-              const el = e.currentTarget;
-              const at = el.selectionStart;
-              const collapsed = at === el.selectionEnd;
-              const rows = latest.current;
-              const prev = rows[index - 1];
-              const textBlock = (b: Block | undefined) =>
-                b !== undefined && !b.value.startsWith("![");
-              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-                e.preventDefault();
-                add("");
-                return;
+              ref={(el) => {
+                if (el && pending.current.id === block.id) {
+                  const { caret } = pending.current;
+                  pending.current = { id: "", caret: "end" };
+                  el.focus();
+                  const point = caret === "end" ? block.value.length : caret;
+                  el.setSelectionRange(point, point);
+                }
+              }}
+              className={
+                "min-h-11 w-full resize-none border-s-2 bg-transparent px-3 py-2 leading-7 outline-none [field-sizing:content] " +
+                (index === active ? "border-foreground/30 " : "border-transparent ") +
+                (/^#{1,3} /.test(block.value) ? "text-xl font-semibold" : "text-base")
               }
-              if (e.nativeEvent.isComposing || !collapsed) return;
-              if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
-                const step = enterAt(block.value, at);
-                if (!step) return;
-                e.preventDefault();
-                if (step.kind === "insert") {
-                  pending.current = { id: block.id, caret: step.caret };
-                  commit(rows.with(index, { ...block, value: step.value }));
+              placeholder={blocks.length === 1 ? tr("ابدأ الكتابة…", "Start writing…") : undefined}
+              value={block.value}
+              onFocus={() => {
+                focus(index);
+                edit(block.id);
+              }}
+              onChange={(e) => {
+                change(e.target.value);
+                look(block.id, e.target.value, e.target.selectionStart);
+              }}
+              onSelect={(e) => {
+                const el = e.currentTarget;
+                if (el.selectionStart === el.selectionEnd)
+                  look(block.id, el.value, el.selectionStart);
+                else propose(null);
+              }}
+              onBlur={() => {
+                edit((current) => (current === block.id ? null : current));
+                propose(null);
+                blur();
+              }}
+              onKeyDown={(e) => {
+                const el = e.currentTarget;
+                if (listing && suggest) {
+                  const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+                  if (step) {
+                    e.preventDefault();
+                    const pick = (suggest.pick + step + options.length) % options.length;
+                    propose({ ...suggest, pick });
+                    return;
+                  }
+                  const page = options[suggest.pick];
+                  if ((e.key === "Enter" || e.key === "Tab") && page) {
+                    e.preventDefault();
+                    choose(page);
+                    return;
+                  }
+                  if (e.key === "Escape") {
+                    e.preventDefault();
+                    propose(null);
+                    return;
+                  }
+                }
+                const at = el.selectionStart;
+                const collapsed = at === el.selectionEnd;
+                const rows = latest.current;
+                const prev = rows[index - 1];
+                const textBlock = (b: Block | undefined) =>
+                  b !== undefined && !b.value.startsWith("![");
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                  e.preventDefault();
+                  add("");
                   return;
                 }
-                const id = uid();
-                commit(
-                  rows.toSpliced(
-                    index,
-                    1,
-                    { ...block, value: step.before },
-                    { id, value: step.after },
-                  ),
-                );
-                pending.current = { id, caret: 0 };
-                edit(id);
-                focus(index + 1);
-              } else if (
-                e.key === "Backspace" &&
-                at === 0 &&
-                index > 0 &&
-                textBlock(prev) &&
-                prev
-              ) {
-                e.preventDefault();
-                const joined = block.value ? prev.value + "\n" + block.value : prev.value;
-                commit(rows.toSpliced(index - 1, 2, { ...prev, value: joined }));
-                pending.current = { id: prev.id, caret: prev.value.length };
-                edit(prev.id);
-                focus(index - 1);
-              } else if (e.key === "ArrowUp" && at === 0 && textBlock(prev)) {
-                e.preventDefault();
-                open(index - 1, "end");
-              } else if (
-                e.key === "ArrowDown" &&
-                at === block.value.length &&
-                textBlock(rows[index + 1])
-              ) {
-                e.preventDefault();
-                open(index + 1, 0);
-              }
-            }}
-          />
+                if (e.nativeEvent.isComposing || !collapsed) return;
+                if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
+                  const step = enterAt(block.value, at);
+                  if (!step) return;
+                  e.preventDefault();
+                  if (step.kind === "insert") {
+                    pending.current = { id: block.id, caret: step.caret };
+                    commit(rows.with(index, { ...block, value: step.value }));
+                    return;
+                  }
+                  const id = uid();
+                  commit(
+                    rows.toSpliced(
+                      index,
+                      1,
+                      { ...block, value: step.before },
+                      { id, value: step.after },
+                    ),
+                  );
+                  pending.current = { id, caret: 0 };
+                  edit(id);
+                  focus(index + 1);
+                } else if (
+                  e.key === "Backspace" &&
+                  at === 0 &&
+                  index > 0 &&
+                  textBlock(prev) &&
+                  prev
+                ) {
+                  e.preventDefault();
+                  const joined = block.value ? prev.value + "\n" + block.value : prev.value;
+                  commit(rows.toSpliced(index - 1, 2, { ...prev, value: joined }));
+                  pending.current = { id: prev.id, caret: prev.value.length };
+                  edit(prev.id);
+                  focus(index - 1);
+                } else if (e.key === "ArrowUp" && at === 0 && textBlock(prev)) {
+                  e.preventDefault();
+                  open(index - 1, "end");
+                } else if (
+                  e.key === "ArrowDown" &&
+                  at === block.value.length &&
+                  textBlock(rows[index + 1])
+                ) {
+                  e.preventDefault();
+                  open(index + 1, 0);
+                }
+              }}
+            />
+            {listing ? (
+              <div
+                id={listId}
+                role="listbox"
+                aria-label={tr("الصفحات", "Pages")}
+                data-nish-page-links=""
+                className="absolute inset-x-3 top-full z-20 mt-1 flex flex-col rounded-xl p-1"
+              >
+                {options.map((page, i) => (
+                  <div
+                    key={page.projectId}
+                    id={listId + "-" + i}
+                    role="option"
+                    aria-selected={i === suggest?.pick}
+                    className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      choose(page);
+                    }}
+                  >
+                    {page.pageKind === "note" ? (
+                      <Circle size={15} strokeWidth={1.8} className="shrink-0" />
+                    ) : (
+                      <Square size={15} strokeWidth={1.8} className="shrink-0" />
+                    )}
+                    <span className="min-w-0 flex-1 truncate">
+                      <bdi>{page.title}</bdi>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
         );
       })}
     </div>

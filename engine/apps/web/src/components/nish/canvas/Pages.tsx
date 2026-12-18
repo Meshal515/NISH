@@ -302,6 +302,8 @@ export function NotePage({
   exit,
   browse,
   pane,
+  pages,
+  openPage,
 }: {
   initial: Extract<CanvasResult, { type: "open" }>;
   environmentId: EnvironmentId;
@@ -310,6 +312,9 @@ export function NotePage({
   browse: () => void;
   /** On the PC, the vault's file pane stays beside the note. */
   pane?: ReactNode;
+  /** The vault's pages, which `[[links]]` in the note can name and open. */
+  pages?: readonly CanvasSummary[];
+  openPage?: (projectId: string) => void;
 }) {
   const { project, document = "" } = initial.workspace;
   const locked = project.state === "Completed" || project.state === "Archived";
@@ -479,6 +484,12 @@ export function NotePage({
                 change({ text: value });
               }}
               blur={() => void flush()}
+              pages={pages}
+              openPage={(id) =>
+                void flush().then((ok) => {
+                  if (ok) openPage?.(id);
+                })
+              }
             />
           </div>
         </div>

@@ -388,6 +388,11 @@ function Connected({
           exit={back}
           browse={() => void browse()}
           pane={pane}
+          pages={items}
+          openPage={(id) => {
+            const target = byId.get(id);
+            if (target) pick(target);
+          }}
         />
       ) : entry === "blueprint" && current ? (
         <Board

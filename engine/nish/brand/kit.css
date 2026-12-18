@@ -1407,6 +1407,14 @@ input::placeholder {
 @keyframes nish-intro-rise { from { opacity: 0; translate: 0 1rem; } }
 @keyframes nish-intro-pop { from { opacity: 0; scale: .96; } }
 
+/* Links in a note are ink, underlined, never blue. */
+[data-nish-note] .chat-markdown a { color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: .25em; }
+@media (hover: hover) { [data-nish-note] .chat-markdown a:hover { text-decoration-color: currentColor; } }
+/* A note's [[ list: the pages it can link to, over the text as a small popover. */
+[data-nish-page-links] { background: var(--popover); color: var(--popover-foreground); box-shadow: 0 0 0 1px var(--nish-pop-edge), var(--nish-pop-shadow); }
+[data-nish-page-links] [aria-selected="true"] { background: var(--nish-fill-strong); }
+@media (hover: hover) { [data-nish-page-links] [role="option"]:hover { background: var(--nish-fill); } }
+
 /* ---------- The Vault on the PC: a file pane beside the note, rows at a file list's density ---------- */
 @media (width >= 48rem) {
   [data-nish-explorer] { background: color-mix(in srgb, var(--foreground) 2.5%, var(--background)); }
