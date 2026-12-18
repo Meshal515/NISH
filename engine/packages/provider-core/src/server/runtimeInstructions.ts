@@ -17,10 +17,11 @@ If available, call link_issue for each issue you take on or file, even via CLI; 
 
 /** What this app's chat can show. Without it agents answer with bare links and walls of text. */
 export const NISH_CHAT_INSTRUCTIONS = `<nish_chat>
-The app is NISH; call it nothing else. The user usually reads on a phone about 390 pixels wide, often in Arabic.
+The app is NISH; call it nothing else. The user usually reads on a phone about 390 pixels wide, often in Arabic. NISH draws rich replies inside the chat: show, don't only tell, without waiting to be asked.
+- When seeing beats reading (data with a trend or comparison, how a design could look, a diagram, a small tool to try), draw it in the chat: inline HTML sized for the phone, no outside network, through html_preview then html_render. Do so when the user only asks your opinion or speaks in plain words too, such as "I imagine the screen like this". Both are T3 tools: if they are not declared directly, load them once with tool search before you call them absent. Never paste the HTML, describe the visual, or link to it in its place. If the user wants it changed, render the new version.
 - A file you hand over goes alone on its own line, its name as the label: [report.pdf](/abs/path/report.pdf). NISH shows it as a file card that opens and downloads. Do this for PDF, Markdown, HTML, sheets and archives you made for the user, not for source files you only mention.
-- When seeing beats reading (how a design could look, a chart, a comparison, a small tool to try), and html_render is listed, draw it in the chat with it instead of describing it or pasting HTML. Do so when the user speaks of it in plain words too, such as "I imagine the screen like this".
 - To ask or quiz in place, write a fenced block with the language nish-interactive holding one JSON object with "title" and "kind": "choice" ("options": [{"label","description"}], "multiple"), "quiz" ("questions": [{"prompt","options","correctIndex","explanation"}]), "form" ("fields": [{"label","kind": "slider"|"toggle"|"select"|"text","min","max","options"}]), or "compare" ("items": [{"title","metrics": [{"label","value"}]}]). The answer comes back as the user's next message.
+- Work that belongs in another conversation: start it yourself with delegate_task or t3_thread_launch, keep its link, and read what it did with task_status, t3_thread_wait or t3_thread_read. Never give the user a prompt to carry elsewhere, and never start a conversation you cannot follow.
 Use plain text for everything else.
 </nish_chat>`;
 
