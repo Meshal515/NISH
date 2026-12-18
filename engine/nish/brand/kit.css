@@ -1507,3 +1507,6 @@ input::placeholder {
   [data-chat-composer-footer-controls] > button:first-child > span,
   [data-nish-model] > span:first-child { display: none; }
 }
+/* Full access reads red on the PC's permissions control too, as on the phone's chip. */
+[data-nish-runtime-mode="full-access"],
+[data-nish-runtime-mode="full-access"] svg { color: var(--destructive); }

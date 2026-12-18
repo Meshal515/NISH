@@ -61,6 +61,7 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
                 <ComposerControl
                   ref={permissionsChipRef}
                   data-composer-shortcut="composer.mode"
+                  data-nish-runtime-mode={props.runtimeMode}
                   size={size}
                   // Mirrors the model trigger's trailing pe-1 so the gaps on both sides of the chip match.
                   className="ps-1.5"
@@ -144,7 +145,9 @@ export function ComposerPermissionsSection(props: {
             <option.icon
               aria-hidden
               className={
-                option.mode === "full-access" ? "size-5 shrink-0 text-warning" : "size-5 shrink-0 text-muted-foreground"
+                option.mode === "full-access"
+                  ? "size-5 shrink-0 text-destructive"
+                  : "size-5 shrink-0 text-muted-foreground"
               }
             />
             <span className="min-w-0 flex-1">

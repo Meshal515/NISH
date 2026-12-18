@@ -981,7 +981,7 @@ html[data-nish-handover] [data-nish-enter] {
   border-radius: .75rem;
 }
 [data-nish-access] button svg { width: 1.05rem; height: 1.05rem; }
-[data-nish-access][data-full-access] button { color: var(--warning, #cf932a); }
+[data-nish-access][data-full-access] button { color: var(--destructive); }
 [data-nish-context-strip] > :last-child:not([data-nish-access]) { min-width: 0; }
 [data-nish-context-strip] [data-slot="composer-context-strip"] {
   padding: 0;
