@@ -6,7 +6,9 @@ export function compareSimulations(base, cand, { tolerance = 0.01 } = {}) {
   const rows = [];
   if (!cand?.results?.length) return { result: "missing", detail: ["لا محاكاة للمرشح"], rows };
   if (!base?.results?.length) return { result: "missing", detail: ["لا محاكاة لـNISH كما هي للمقارنة"], rows };
-  if (base.withNishContext !== cand.withNishContext) return { result: "missing", detail: ["المحاكاتان ليستا بالإعداد نفسه"], rows };
+  if (base.withNishContext !== cand.withNishContext || (base.cacheTtl ?? "as requested") !== (cand.cacheTtl ?? "as requested")) {
+    return { result: "missing", detail: ["المحاكاتان ليستا بالإعداد نفسه"], rows };
+  }
   let worse = false;
   const byId = new Map(base.results.map((r) => [r.id, r]));
   for (const c of cand.results) {

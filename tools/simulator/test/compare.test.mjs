@@ -37,4 +37,5 @@ test("missing or mismatched runs are no evidence", () => {
   assert.equal(compareSimulations(run({ a: 1 }), null).result, "missing");
   assert.equal(compareSimulations(null, run({ a: 1 })).result, "missing");
   assert.equal(compareSimulations({ ...run({ a: 1 }), withNishContext: false }, run({ a: 1 })).result, "missing");
+  assert.equal(compareSimulations({ ...run({ a: 1 }), cacheTtl: "1h" }, run({ a: 1 })).result, "missing");
 });
