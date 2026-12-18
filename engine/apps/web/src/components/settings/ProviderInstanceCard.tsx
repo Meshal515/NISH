@@ -1108,11 +1108,18 @@ export function ProviderInstanceCard({
       : compatibility?.status === "unsupported"
         ? gt`Unsupported`
         : gt`Limited support`
-    : needsAttention ? null : summary.detail;
+    : needsAttention
+      ? null
+      : summary.detail;
   const editorStatusNode =
     isAuthenticated && authEmail ? (
       <>
-        {needsAttention ? <>{statusDotNode}<span>{summary.headline}</span></> : null}
+        {needsAttention ? (
+          <>
+            {statusDotNode}
+            <span>{summary.headline}</span>
+          </>
+        ) : null}
         <span className="min-w-0 max-w-full">
           <T>
             Authenticated as{" "}
@@ -1255,7 +1262,11 @@ export function ProviderInstanceCard({
           {titleIconNode}
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 items-center gap-2">
-              <span dir="auto" className="truncate text-sm font-medium text-foreground">
+              <span
+                dir="auto"
+                className="truncate text-sm font-medium text-foreground"
+                style={accentColor ? { color: accentColor } : undefined}
+              >
                 {displayName}
               </span>
               {versionLabel ? (
@@ -1439,10 +1450,19 @@ export function ProviderInstanceCard({
 
   return (
     <>
-      <SettingsSection title={displayName} icon={titleIconNode} headerAction={editorHeaderAction}>
+      <SettingsSection
+        title={<span style={accentColor ? { color: accentColor } : undefined}>{displayName}</span>}
+        icon={titleIconNode}
+        headerAction={editorHeaderAction}
+      >
         <SettingsRow title={gt`Status`} status={statusContent} />
         {statusDiagnostic && (
-          <ProblemDetails key={statusDiagnostic} t={t} message={statusDiagnostic} copy={writeTextToClipboard} />
+          <ProblemDetails
+            key={statusDiagnostic}
+            t={t}
+            message={statusDiagnostic}
+            copy={writeTextToClipboard}
+          />
         )}
         <SettingsRow
           title={gt`Display name`}

@@ -34,12 +34,19 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 
 | PC top bar: panel controls at 36px with 20px glyphs and NISH's tint. PC menus at 36px rows. Model options (Reasoning, Low…Max) in Arabic. The PC opens NISH's own model picker, as a panel above the composer (T3's multi-model picker is no longer reached on PC, by the owner's ask) | `nish5/`, `nish6/` (local scratch); 58 picker and timeline tests pass |
 | First-run intro on phone and PC: the mark opens, words speak in its gap, then look (dark/light/device), a tour (chat, canvas, vault, library, phone and computer), ready, then provider setup | `intro/sheet.png` (local scratch) |
+| Model picker: the owner's night-sky effort track is back, upright on the right on PC only; a plain list is an option in Settings («مستوى التفكير»). A star beside «المزوّد» shows every favourite model across providers, to pick or unstar | `fav/` (local scratch) |
+| An account is told by its name in its own colour; the initials stamped on provider logos («ME», «CO») are hidden everywhere | `fav/` (local scratch) |
+| Phone keyboard: nothing but the person's own tap on the composer raises it (no focus after picking a model, closing a sheet, attachments, a restore, a reply) | phone probe: editor focused only after the tap |
+| Vault on PC in Obsidian's form: a file pane beside the open note, compact rows, memory and project files at its foot, a quiet empty state | `vault/` (local scratch) |
 
 ## T3 files touched (keep this list short)
 
 - `components/chat/TraitsPicker.tsx`: option labels pass through `nish/optionWords.ts`.
 - `components/chat/ComposerControlsBar.tsx`: PC uses NISH's model sheet.
 - `routes/welcome.tsx`: NISH intro before setup on first run.
+- `components/settings/SettingsPanels.tsx`: shows NISH's effort-style choice.
+- `components/settings/ProviderInstanceCard.tsx`: the account name takes its colour.
+- `components/chat/ChatComposer.tsx`: on phones, programmatic focus never raises the keyboard.
 
 - `apps/web/src/lib/softwareKeyboard.ts`: reads the shell's keyboard layer.
 - `apps/web/src/components/chat/ProviderInstanceIcon.tsx`: a data attribute on the badge NISH hides.

@@ -141,6 +141,7 @@ export function NishModelSheet(props: Props) {
   const layer = composerFloatingLayerProps;
   const [all, setAll] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [onlyFavourites, setOnlyFavourites] = useState(false);
   const rail = useRef<HTMLDivElement>(null);
 
   const allAvailableAccounts = props.entries.filter(
@@ -169,6 +170,11 @@ export function NishModelSheet(props: Props) {
       .filter((item) => item.provider === props.activeInstanceId)
       .map((item) => item.model),
   );
+  const starredEverywhere = preferences.favorites.flatMap((item) => {
+    const entry = accounts.find((account) => account.instanceId === item.provider);
+    const option = props.modelsByInstance.get(item.provider)?.find((m) => m.slug === item.model);
+    return entry && option ? [{ entry, option }] : [];
+  });
   const models = [...(props.modelsByInstance.get(props.activeInstanceId) ?? [])].sort(
     (a, b) => Number(favourite.has(b.slug)) - Number(favourite.has(a.slug)),
   );
@@ -262,13 +268,33 @@ export function NishModelSheet(props: Props) {
               </aside>
             ) : null}
             <div className="min-w-0 flex-1">
-              <Section title={isArabic ? "المزوّد" : "Provider"}>
+              <Section
+                title={isArabic ? "المزوّد" : "Provider"}
+                beside={
+                  <button
+                    type="button"
+                    aria-pressed={onlyFavourites}
+                    aria-label={isArabic ? "النماذج المفضلة" : "Favourite models"}
+                    onClick={() => setOnlyFavourites(!onlyFavourites)}
+                    className="nish-favourites flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium tracking-normal text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30"
+                  >
+                    <StarIcon
+                      aria-hidden
+                      className={onlyFavourites ? "size-3.5 fill-current" : "size-3.5"}
+                    />
+                    <span>{isArabic ? "المفضلة" : "Favourites"}</span>
+                    {starredEverywhere.length > 0 ? (
+                      <span className="tabular-nums opacity-70">{starredEverywhere.length}</span>
+                    ) : null}
+                  </button>
+                }
+              >
                 <div
                   ref={rail}
                   className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
                 >
                   {groups.map((group) => {
-                    const on = group.key === activeKey;
+                    const on = !onlyFavourites && group.key === activeKey;
                     const lead =
                       group.entries.find((entry) => entry.instanceId === props.activeInstanceId) ??
                       group.entries[0]!;
@@ -278,7 +304,8 @@ export function NishModelSheet(props: Props) {
                         type="button"
                         aria-pressed={on}
                         onClick={() => {
-                          if (!on) pickAccount(lead);
+                          setOnlyFavourites(false);
+                          if (group.key !== activeKey) pickAccount(lead);
                         }}
                         className="nish-provider flex h-11 shrink-0 items-center gap-2 rounded-xl px-3.5 text-[14px] font-medium text-muted-foreground outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 aria-pressed:text-foreground"
                       >
@@ -315,7 +342,81 @@ export function NishModelSheet(props: Props) {
                 ) : null}
               </Section>
 
-              {sameProvider.length > 1 ? (
+              {onlyFavourites ? (
+                <Section title={isArabic ? "النماذج المفضلة" : "Favourite models"}>
+                  {starredEverywhere.length === 0 ? (
+                    <p className="rounded-2xl bg-foreground/[0.04] px-4 py-5 text-sm text-muted-foreground">
+                      {isArabic
+                        ? "اضغط النجمة بجانب أي نموذج ليظهر هنا."
+                        : "Tap the star beside any model to keep it here."}
+                    </p>
+                  ) : (
+                    <div className="nish-sheet-group overflow-hidden rounded-2xl">
+                      {starredEverywhere.map(({ entry, option }) => {
+                        const on =
+                          entry.instanceId === props.activeInstanceId &&
+                          option.slug === props.model;
+                        return (
+                          <div
+                            key={`${entry.instanceId}:${option.slug}`}
+                            className="flex items-center [&:not(:last-child)]:border-b [&:not(:last-child)]:border-foreground/[0.06]"
+                          >
+                            <button
+                              type="button"
+                              aria-pressed={on}
+                              onClick={() => {
+                                if (on) return;
+                                buzz(8);
+                                props.onPick(entry.instanceId, option.slug);
+                              }}
+                              className="flex h-12 min-w-0 flex-1 items-center gap-3 ps-4 text-start text-[15px] text-foreground/75 outline-none focus-visible:bg-foreground/5 aria-pressed:font-medium aria-pressed:text-foreground"
+                            >
+                              <ProviderInstanceIcon
+                                driverKind={entry.driverKind}
+                                displayName={entry.displayName}
+                                acpRegistryAgentId={entry.acpRegistryAgentId}
+                                acpRegistryIconUrl={entry.acpRegistryIconUrl}
+                                showBadge={false}
+                                iconClassName="size-4"
+                              />
+                              <span dir="ltr" className="truncate">
+                                {option.name}
+                              </span>
+                              <span
+                                dir="auto"
+                                className="truncate text-xs"
+                                style={{ color: colour(entry) }}
+                              >
+                                {entry.displayName}
+                              </span>
+                              {on ? (
+                                <CheckIcon
+                                  aria-hidden
+                                  className="ms-auto size-4 shrink-0 text-foreground"
+                                />
+                              ) : null}
+                            </button>
+                            <button
+                              type="button"
+                              aria-pressed
+                              aria-label={
+                                isArabic
+                                  ? `أزل ${option.name} من المفضلة`
+                                  : `Remove ${option.name} from favourites`
+                              }
+                              onClick={() => void toggleFavourite(entry.instanceId, option.slug)}
+                              className="grid size-12 shrink-0 place-items-center text-foreground outline-none"
+                            >
+                              <StarIcon aria-hidden className="size-4 fill-current" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </Section>
+              ) : null}
+              {!onlyFavourites && sameProvider.length > 1 ? (
                 <Section title={isArabic ? "الحساب" : "Account"}>
                   <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
                     {sameProvider.map((entry) => {
@@ -333,13 +434,9 @@ export function NishModelSheet(props: Props) {
                           className="nish-account flex h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30"
                         >
                           <span
-                            aria-hidden
-                            className="size-2 shrink-0 rounded-full"
-                            style={{ background: colour(entry) }}
-                          />
-                          <span
                             dir="auto"
-                            className="truncate text-[14px] font-medium text-foreground"
+                            className="truncate text-[14px] font-medium"
+                            style={{ color: colour(entry) }}
                           >
                             {entry.displayName}
                           </span>
@@ -354,7 +451,7 @@ export function NishModelSheet(props: Props) {
                   </div>
                 </Section>
               ) : null}
-              {active ? (
+              {active && !onlyFavourites ? (
                 <AccountLine
                   environmentId={props.environmentId}
                   entry={active}
@@ -365,74 +462,76 @@ export function NishModelSheet(props: Props) {
                 />
               ) : null}
 
-              <Section title={t.modelTitle}>
-                <div className="nish-sheet-group overflow-hidden rounded-2xl">
-                  {listed.map((item) => {
-                    const on = item.slug === props.model;
-                    const starred = favourite.has(item.slug);
-                    const reason =
-                      props.disabledReason?.(props.activeInstanceId, item.slug) ?? null;
-                    return (
-                      <div
-                        key={item.slug}
-                        className="flex items-center [&:not(:last-child)]:border-b [&:not(:last-child)]:border-foreground/[0.06]"
-                      >
-                        <button
-                          type="button"
-                          aria-pressed={on}
-                          disabled={reason !== null}
-                          title={reason ?? undefined}
-                          onClick={() => {
-                            if (on) return;
-                            buzz(8);
-                            props.onPick(props.activeInstanceId, item.slug);
-                          }}
-                          className="flex h-12 min-w-0 flex-1 items-center gap-3 ps-4 text-[15px] text-foreground/75 outline-none transition-colors duration-150 focus-visible:bg-foreground/5 disabled:opacity-40 aria-pressed:font-medium aria-pressed:text-foreground"
+              {onlyFavourites ? null : (
+                <Section title={t.modelTitle}>
+                  <div className="nish-sheet-group overflow-hidden rounded-2xl">
+                    {listed.map((item) => {
+                      const on = item.slug === props.model;
+                      const starred = favourite.has(item.slug);
+                      const reason =
+                        props.disabledReason?.(props.activeInstanceId, item.slug) ?? null;
+                      return (
+                        <div
+                          key={item.slug}
+                          className="flex items-center [&:not(:last-child)]:border-b [&:not(:last-child)]:border-foreground/[0.06]"
                         >
-                          <span dir="ltr" className="truncate">
-                            {item.name}
-                          </span>
-                          {on ? (
-                            <CheckIcon aria-hidden className="size-4 shrink-0 text-foreground" />
-                          ) : null}
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={starred}
-                          aria-label={
-                            starred
-                              ? isArabic
-                                ? `أزل ${item.name} من المفضلة`
-                                : `Remove ${item.name} from favourites`
-                              : isArabic
-                                ? `أضف ${item.name} إلى المفضلة`
-                                : `Add ${item.name} to favourites`
-                          }
-                          onClick={() => {
-                            buzz(6);
-                            void toggleFavourite(props.activeInstanceId, item.slug);
-                          }}
-                          className="grid size-12 shrink-0 place-items-center text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:text-foreground aria-pressed:text-foreground"
-                        >
-                          <StarIcon
-                            aria-hidden
-                            className={starred ? "size-4 fill-current" : "size-4"}
-                          />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-                {models.length > listed.length || all ? (
-                  <button
-                    type="button"
-                    onClick={() => setAll(!all)}
-                    className="mt-1 h-9 px-1 text-[13px] text-muted-foreground"
-                  >
-                    {all ? t.fewerModels : `${t.allModels} (${models.length})`}
-                  </button>
-                ) : null}
-              </Section>
+                          <button
+                            type="button"
+                            aria-pressed={on}
+                            disabled={reason !== null}
+                            title={reason ?? undefined}
+                            onClick={() => {
+                              if (on) return;
+                              buzz(8);
+                              props.onPick(props.activeInstanceId, item.slug);
+                            }}
+                            className="flex h-12 min-w-0 flex-1 items-center gap-3 ps-4 text-[15px] text-foreground/75 outline-none transition-colors duration-150 focus-visible:bg-foreground/5 disabled:opacity-40 aria-pressed:font-medium aria-pressed:text-foreground"
+                          >
+                            <span dir="ltr" className="truncate">
+                              {item.name}
+                            </span>
+                            {on ? (
+                              <CheckIcon aria-hidden className="size-4 shrink-0 text-foreground" />
+                            ) : null}
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={starred}
+                            aria-label={
+                              starred
+                                ? isArabic
+                                  ? `أزل ${item.name} من المفضلة`
+                                  : `Remove ${item.name} from favourites`
+                                : isArabic
+                                  ? `أضف ${item.name} إلى المفضلة`
+                                  : `Add ${item.name} to favourites`
+                            }
+                            onClick={() => {
+                              buzz(6);
+                              void toggleFavourite(props.activeInstanceId, item.slug);
+                            }}
+                            className="grid size-12 shrink-0 place-items-center text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:text-foreground aria-pressed:text-foreground"
+                          >
+                            <StarIcon
+                              aria-hidden
+                              className={starred ? "size-4 fill-current" : "size-4"}
+                            />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {models.length > listed.length || all ? (
+                    <button
+                      type="button"
+                      onClick={() => setAll(!all)}
+                      className="mt-1 h-9 px-1 text-[13px] text-muted-foreground"
+                    >
+                      {all ? t.fewerModels : `${t.allModels} (${models.length})`}
+                    </button>
+                  ) : null}
+                </Section>
+              )}
             </div>
           </div>
         )}
@@ -453,13 +552,17 @@ function providerName(entry: ProviderInstanceEntry): string {
 
 function Section(props: {
   readonly title: string;
+  readonly beside?: ReactNode;
   readonly end?: ReactNode;
   readonly children: ReactNode;
 }) {
   return (
     <section className="pt-3">
       <h3 className="mb-2 flex items-center justify-between px-1 text-[12px] font-medium tracking-wide text-muted-foreground">
-        <span>{props.title}</span>
+        <span className="flex items-center gap-2">
+          <span>{props.title}</span>
+          {props.beside}
+        </span>
         {props.end}
       </h3>
       {props.children}

@@ -1396,3 +1396,19 @@ input::placeholder {
 @keyframes nish-intro-word { 0% { opacity: 0; filter: blur(8px); translate: 0 .35em; } 22%, 78% { opacity: 1; filter: none; translate: 0 0; } 100% { opacity: 0; filter: blur(8px); translate: 0 -.35em; } }
 @keyframes nish-intro-rise { from { opacity: 0; translate: 0 1rem; } }
 @keyframes nish-intro-pop { from { opacity: 0; scale: .96; } }
+
+/* ---------- The Vault on the PC: a file pane beside the note, rows at a file list's density ---------- */
+@media (width >= 48rem) {
+  [data-nish-explorer] { background: color-mix(in srgb, var(--foreground) 2.5%, var(--background)); }
+  [data-nish-explorer] [data-nish-tree-row] { min-height: 2rem; border-radius: .5rem; }
+  [data-nish-explorer] [data-nish-tree-row] > button { min-height: 2rem; gap: .5rem; font-size: .875rem; }
+  [data-nish-explorer] [data-nish-tree-row] > button:first-child:not(:last-child) { width: 1.5rem; height: 1.5rem; }
+  [data-nish-explorer] [data-nish-tree-row] + button { min-height: 1.75rem; }
+  [data-nish-explorer] label:has(> input[type="search"]) { height: 2.25rem; margin-bottom: .5rem; border-radius: .5rem; }
+  [data-nish-explorer] [data-nish-tree-row][aria-current="page"] { background: var(--nish-fill-strong); }
+}
+.nish-favourites { background: color-mix(in srgb, var(--foreground) 5%, transparent); }
+.nish-favourites[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+
+/* ---------- An account is told by its name in its own colour, never by initials stamped on the logo ---------- */
+[data-provider-instance-badge] { display: none !important; }

@@ -133,30 +133,28 @@ export function CreatePage({
     }
   }
   return (
-    <section className="mx-auto my-auto w-full max-w-lg px-5 py-10">
-      <h2 className="mb-6 text-center text-xl font-semibold">{tr("مستند جديد", "New document")}</h2>
-      <div className="grid grid-cols-2 gap-3">
-        {(["blueprint", "note"] as const).map((kind) => (
+    <section data-nish-create className="mx-auto my-auto w-full max-w-md px-5 py-12">
+      <h2 className="mb-1 text-xl font-semibold">{tr("لا يوجد ملف مفتوح", "No file is open")}</h2>
+      <p className="mb-6 text-sm text-muted-foreground">
+        {tr(
+          "أنشئ ملاحظة أو لوحة، أو افتح ملفًا من القائمة.",
+          "Create a note or a board, or open a file from the list.",
+        )}
+      </p>
+      <div className="flex flex-col">
+        {(["note", "blueprint"] as const).map((kind) => (
           <button
             type="button"
             key={kind}
-            className="nc-kind"
             disabled={busy}
             onClick={() => void create(kind)}
+            className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-start transition-colors hover:bg-(--nish-fill) disabled:opacity-50"
           >
-            <span className={kind === "blueprint" ? "nc-surface" : "nc-paper"}>
-              <span aria-hidden className="nc-mini">
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
+            <PageMark kind={kind} />
+            <span className="flex-1 font-medium">
+              {kind === "note" ? tr("ملاحظة جديدة", "New note") : tr("لوحة جديدة", "New board")}
             </span>
-            <strong className="flex items-center gap-2">
-              <PageMark kind={kind} />
-              {kind === "note" ? note : blueprint}
-            </strong>
-            <small>
+            <small className="text-muted-foreground">
               {kind === "note"
                 ? tr("كتابة وقراءة", "Write and read")
                 : tr("رسم وربط", "Arrange and connect")}
@@ -220,6 +218,7 @@ export function PageTree({
       return (
         <div key={id} className={depth && depth < 5 ? "ms-4 border-s border-border ps-1" : ""}>
           <div
+            data-nish-tree-row
             className="flex min-h-11 items-center rounded-xl px-1 hover:bg-muted/50 aria-[current=page]:bg-muted"
             aria-current={current === id ? "page" : undefined}
           >
@@ -302,12 +301,15 @@ export function NotePage({
   deviceId,
   exit,
   browse,
+  pane,
 }: {
   initial: Extract<CanvasResult, { type: "open" }>;
   environmentId: EnvironmentId;
   deviceId: string;
   exit: () => void;
   browse: () => void;
+  /** On the PC, the vault's file pane stays beside the note. */
+  pane?: ReactNode;
 }) {
   const { project, document = "" } = initial.workspace;
   const locked = project.state === "Completed" || project.state === "Archived";
@@ -391,91 +393,94 @@ export function NotePage({
     timer.current = window.setTimeout(flush, 420);
   }
   return (
-    <SidebarInset dir={nishDir} data-nish-page className="h-dvh min-h-0 overflow-hidden">
-      <header className="nc-top flex items-center gap-1 border-b border-border px-2 pb-1">
-        <button
-          className="nc-action"
-          type="button"
-          aria-label={tr("الصفحات", "Pages")}
-          onClick={() =>
-            void flush().then((ok) => {
-              if (ok) exit();
-            })
-          }
-        >
-          <ArrowLeft className="rtl:rotate-180" />
-        </button>
-        <button
-          className="nc-action"
-          type="button"
-          aria-label={tr("مستكشف الملاحظات", "Note explorer")}
-          onClick={() =>
-            void flush().then((ok) => {
-              if (ok) browse();
-            })
-          }
-        >
-          <PanelRight />
-        </button>
-        <div className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
-          <Circle size={13} />
-          {note}
-        </div>
-        {status === "dirty" && (
-          <small className="text-muted-foreground">{tr("حفظ…", "Saving…")}</small>
-        )}
-        {!locked && (
-          <>
-            <button
-              className="nc-action"
-              type="button"
-              aria-label={reading ? tr("تحرير", "Edit") : tr("قراءة", "Read")}
-              onClick={() => read(!reading)}
-            >
-              {reading ? <PenLine /> : <BookOpen />}
-            </button>
-          </>
-        )}
-      </header>
-      {status === "error" && (
-        <p role="alert" className="p-3 text-sm text-destructive">
-          {tr(
-            "تعذّر الحفظ. احتفظ بنصك قبل إعادة الفتح.",
-            "Could not save. Copy your text before reopening.",
+    <SidebarInset dir={nishDir} data-nish-page className="h-dvh min-h-0 flex-row overflow-hidden">
+      {pane}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="nc-top flex items-center gap-1 border-b border-border px-2 pb-1">
+          <button
+            className="nc-action"
+            type="button"
+            aria-label={tr("الصفحات", "Pages")}
+            onClick={() =>
+              void flush().then((ok) => {
+                if (ok) exit();
+              })
+            }
+          >
+            <ArrowLeft className="rtl:rotate-180" />
+          </button>
+          <button
+            className={pane ? "nc-action md:hidden" : "nc-action"}
+            type="button"
+            aria-label={tr("مستكشف الملاحظات", "Note explorer")}
+            onClick={() =>
+              void flush().then((ok) => {
+                if (ok) browse();
+              })
+            }
+          >
+            <PanelRight />
+          </button>
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
+            <Circle size={13} />
+            {note}
+          </div>
+          {status === "dirty" && (
+            <small className="text-muted-foreground">{tr("حفظ…", "Saving…")}</small>
           )}
-        </p>
-      )}
-      <div className="min-h-0 flex-1 overflow-auto px-6 py-10 scrollbar-gutter-both">
-        <div className="mx-auto flex min-h-full max-w-2xl flex-col gap-6">
-          <input
-            dir="auto"
-            className="w-full bg-transparent text-3xl font-semibold tracking-tight outline-none"
-            aria-label={tr("عنوان الملاحظة", "Note title")}
-            value={title}
-            readOnly={reading}
-            onFocus={(e) => e.currentTarget.select()}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              change({ title: e.target.value.trim() || project.title });
-            }}
-            onBlur={() => {
-              setTitle(buffer.current.title);
-              void flush();
-            }}
-          />
-          {uploadError && <p role="alert">{tr("فشل رفع المرفق", "Upload failed")}</p>}
-          <Blocks
-            text={text}
-            files={files}
-            environmentId={environmentId}
-            reading={reading}
-            attach={attach}
-            update={(value) => {
-              setText(value);
-              change({ text: value });
-            }}
-            blur={() => void flush()}
-          />
+          {!locked && (
+            <>
+              <button
+                className="nc-action"
+                type="button"
+                aria-label={reading ? tr("تحرير", "Edit") : tr("قراءة", "Read")}
+                onClick={() => read(!reading)}
+              >
+                {reading ? <PenLine /> : <BookOpen />}
+              </button>
+            </>
+          )}
+        </header>
+        {status === "error" && (
+          <p role="alert" className="p-3 text-sm text-destructive">
+            {tr(
+              "تعذّر الحفظ. احتفظ بنصك قبل إعادة الفتح.",
+              "Could not save. Copy your text before reopening.",
+            )}
+          </p>
+        )}
+        <div className="min-h-0 flex-1 overflow-auto px-6 py-10 scrollbar-gutter-both">
+          <div className="mx-auto flex min-h-full max-w-2xl flex-col gap-6">
+            <input
+              dir="auto"
+              className="w-full bg-transparent text-3xl font-semibold tracking-tight outline-none"
+              aria-label={tr("عنوان الملاحظة", "Note title")}
+              value={title}
+              readOnly={reading}
+              onFocus={(e) => e.currentTarget.select()}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                change({ title: e.target.value.trim() || project.title });
+              }}
+              onBlur={() => {
+                setTitle(buffer.current.title);
+                void flush();
+              }}
+            />
+            {uploadError && <p role="alert">{tr("فشل رفع المرفق", "Upload failed")}</p>}
+            <Blocks
+              text={text}
+              files={files}
+              environmentId={environmentId}
+              reading={reading}
+              attach={attach}
+              update={(value) => {
+                setText(value);
+                change({ text: value });
+              }}
+              blur={() => void flush()}
+            />
+          </div>
         </div>
       </div>
     </SidebarInset>
