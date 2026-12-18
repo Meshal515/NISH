@@ -858,3 +858,8 @@ body:has([data-slot="sidebar"][data-state="expanded"] [data-nish-drawer]) [data-
   border-color: var(--border);
   background: var(--nish-surface);
 }
+
+/* Arabic reads from the right: back points right and forward left, unless the arrow is already turned. */
+:dir(rtl) :is(.lucide-arrow-left, .lucide-arrow-right):not([class*="rotate-180"], [class*="scale-x"]) {
+  scale: -1 1;
+}
