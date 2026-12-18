@@ -1,0 +1,45 @@
+# Product engineering: where the work stands
+
+Kept by the product engineering agent (web, `app/`, Canvas and Vault). The next session starts here: what is
+done, what is next, and what waits for the owner. Rewrite a line when it changes; do not append history.
+
+Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at `f28923ca`.
+
+## Done, with evidence
+
+| What | Evidence |
+| --- | --- |
+| The keyboard is a layer over the page on Android: only the composer (or a side chat's sheet, whole) rides above it | `evidence-beta55/layer-*.mp4` (local), measurement: 0 page resizes, header, messages and home stay put |
+| The side chat's sheet is half the screen; enlarge and shrink keep the caret with the keyboard open or closed | `expand.cjs` run, composer 16 px above the keyboard in every state |
+| Caret leaves the box when the keyboard closes by any means | `__nishKeyboardGone` from `NishActivity.java` |
+| The sidebar says NISH for chats without a project; the home keeps «بدون مشروع» | `Drawer.tsx` |
+| A model shows by its logo alone, the name first and in the account's colour | screenshots of settings and the phone composer |
+
+## T3 files touched (keep this list short)
+
+- `apps/web/src/lib/softwareKeyboard.ts`: reads the shell's keyboard layer.
+- `apps/web/src/components/chat/ProviderInstanceIcon.tsx`: a data attribute on the badge NISH hides.
+- `apps/web/src/components/chat/ProviderModelPicker.tsx`: the model name takes the account's colour.
+
+## Next
+
+1. T3-looking surfaces on phone and PC (inventory from the branded build, then NISH screens).
+2. Beta 55: saving images, files and outputs; their viewer and library; the thinking line in Arabic; HTML,
+   PDF, Markdown and table cards; account email and logos.
+3. Phase 2 onwards per the plan, inside the split with the other agent.
+
+## Waiting for the owner
+
+- **Publishing.** `nish-apk.yml` builds only from `design/nish-own` at a reviewed SHA, and
+  `nish-publish-tested.yml` publishes only runs from `redesign`. Both belong to the other agent. Publishing this
+  work means merging this branch into one of them and starting the run there: that merge needs the owner's
+  go-ahead and the other agent's agreement on order.
+- **Android shell not built here.** No Android SDK in this environment; `NishActivity.java` changes are untested
+  until a build runs.
+
+## How to see the app as it ships
+
+The release build renames and translates with `engine/nish/engine/brand.mjs` on a throwaway checkout, so the dev
+server alone shows English and T3 names that phones never see. Test on a branded copy: copy `engine/` without
+`node_modules`, hard-link each `node_modules` into it, run `node nish/engine/brand.mjs` there and start the dev
+server from the copy.
