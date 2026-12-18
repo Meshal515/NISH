@@ -1,0 +1,45 @@
+{
+ "id": "15-long-passing-test-log",
+ "title": "سجل اختبارات طويل ناجح",
+ "fixture": "app",
+ "steps": [
+  {
+   "prompt": "Run the verbose test suite and confirm it passes.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "npm run test:verbose",
+      "description": "Run the verbose suite"
+     }
+    },
+    {
+     "text": "All 1300 pass."
+    }
+   ]
+  },
+  {
+   "prompt": "Run it once more.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "npm run test:verbose",
+      "description": "Run the verbose suite"
+     }
+    },
+    {
+     "text": "Still all passing."
+    }
+   ]
+  },
+  {
+   "prompt": "Good. Summarise.",
+   "replies": [
+    {
+     "text": "The suite passes twice in a row."
+    }
+   ]
+  }
+ ]
+}

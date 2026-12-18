@@ -1,0 +1,51 @@
+{
+ "id": "14-long-failing-test-log",
+ "title": "سجل اختبارات طويل فيه أعطال",
+ "fixture": "app",
+ "steps": [
+  {
+   "prompt": "Run the full test suite and tell me what fails.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "npm run test:all 2>&1",
+      "description": "Run the full test suite"
+     }
+    },
+    {
+     "text": "Four report formatter cases fail on padding."
+    }
+   ]
+  },
+  {
+   "prompt": "Look at the formatter and explain the padding.",
+   "replies": [
+    {
+     "tool": "Read",
+     "input": {
+      "file_path": "{work}/src/report.js"
+     }
+    },
+    {
+     "text": "Totals are padded to 12 characters."
+    }
+   ]
+  },
+  {
+   "prompt": "Run the suite again.",
+   "replies": [
+    {
+     "tool": "Bash",
+     "input": {
+      "command": "npm run test:all 2>&1",
+      "description": "Run the full test suite"
+     }
+    },
+    {
+     "text": "Still four failures."
+    }
+   ]
+  }
+ ]
+}

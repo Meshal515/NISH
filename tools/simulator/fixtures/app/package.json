@@ -1,1 +1,10 @@
-{ "name": "sim-app", "private": true, "type": "module", "scripts": { "test": "node --test test/" } }
+{
+ "name": "sim-app",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "test": "node --test test/",
+  "test:all": "node scripts-long-tests.mjs",
+  "test:verbose": "node scripts-long-tests.mjs --pass"
+ }
+}
