@@ -27,6 +27,7 @@ const english = {
   details: "Reply details",
   chatDetailsAndTasks: "Chat details and tasks",
   sideChat: "Side chat",
+  untitledChat: "New chat",
   activeBrowser: "Active browser",
   browser: "Browser",
   files: "Files",
@@ -69,6 +70,7 @@ const arabic: typeof english = {
   details: "تفاصيل الرد",
   chatDetailsAndTasks: "تفاصيل المحادثة والمهام",
   sideChat: "محادثة جانبية",
+  untitledChat: "محادثة جديدة",
   activeBrowser: "المتصفح النشط",
   browser: "المتصفح",
   files: "الملفات",
@@ -117,8 +119,13 @@ export const nishDir = isArabic ? "rtl" : "ltr";
 /** NISH's own words, in the phone's language. */
 export const nishText = isArabic ? arabic : english;
 
-/** A side chat nobody named yet carries the engine's English placeholder. */
-export const nishChatTitle = (title: string) => (title === "Side chat" ? nishText.sideChat : title);
+/** A chat nobody named yet carries the engine's English placeholder. */
+export const nishChatTitle = (title: string) =>
+  title === "Side chat"
+    ? nishText.sideChat
+    : title === "New thread"
+      ? nishText.untitledChat
+      : title;
 
 /** An Arabic count with its noun as grammar asks: one, two, three to ten, then the rest. */
 export function arabicCount(

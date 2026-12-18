@@ -26,7 +26,7 @@ import {
 } from "./data";
 import { NishIcon, NishLogo, type NishIconName } from "./icons";
 import { useNishPreferences } from "./preferences";
-import { isArabic, nishDir } from "./text";
+import { isArabic, nishChatTitle, nishDir } from "./text";
 import { shellText as t } from "./textShell";
 import {
   NishThreadStatusBadge,
@@ -118,7 +118,7 @@ function ThreadRow({
       data-nish-drawer-thread={state}
       aria-current={active ? "page" : undefined}
       onClick={onOpen}
-      aria-label={[thread.title, statusLabel].filter(Boolean).join(" · ")}
+      aria-label={[nishChatTitle(thread.title), statusLabel].filter(Boolean).join(" · ")}
       // A long press on the phone.
       onContextMenu={(event) => {
         event.preventDefault();
@@ -148,7 +148,7 @@ function ThreadRow({
             : null,
         )}
       >
-        <bdi>{thread.title}</bdi>
+        <bdi>{nishChatTitle(thread.title)}</bdi>
       </span>
       {state !== "idle" ? (
         <NishThreadStatusBadge
@@ -373,7 +373,6 @@ export function NishDrawer() {
         <button
           type="button"
           aria-label={isMobile ? t.close : t.hideSidebar}
-          title={isMobile ? undefined : t.hideSidebar}
           onClick={isMobile ? close : toggleSidebar}
           className={cn(
             "-me-2 grid size-10 place-items-center rounded-full text-muted-foreground hover:text-foreground",
