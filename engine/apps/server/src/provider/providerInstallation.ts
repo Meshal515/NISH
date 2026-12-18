@@ -43,8 +43,8 @@ const decodeClaudeSettings = Schema.decodeUnknownEffect(ClaudeSettings);
 const isTerminal = (state: ProviderInstallState) =>
   state.phase === "succeeded" || state.phase === "failed" || state.phase === "cancelled";
 
-/** How often Antigravity instances re-read their model list (see refreshAntigravityCatalogs). */
-export const ANTIGRAVITY_CATALOG_REFRESH = Duration.hours(6);
+/** How often every provider re-reads its model list (see refreshAllModelLists). */
+export const MODEL_LIST_REFRESH = Duration.hours(6);
 
 export class ProviderInstallation extends Context.Service<
   ProviderInstallation,
@@ -283,19 +283,18 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
     }
   });
 
-  // NISH: Antigravity adds models on its servers without a CLI update (Gemini Helium, Dec 2026), and its list was
-  // read only at sign-in, after an install, or on a manual refresh, so new models stayed hidden for days. Every
-  // enabled instance re-reads it on a slow cadence; a failure (signed out, offline) waits for the next round.
-  const refreshAntigravityCatalogs = Effect.fn("ProviderInstallation.refreshAntigravityCatalogs")(
-    function* () {
-      for (const instance of yield* instances.listInstances) {
-        if (instance.driverKind !== ANTIGRAVITY || !instance.enabled || !instance.refreshModels)
-          continue;
-        yield* instance.refreshModels().pipe(Effect.ignore({ log: true }));
-        yield* providers.refreshInstance(instance.instanceId);
-      }
-    },
-  );
+  // NISH: providers add models on their own servers without a CLI update (Gemini Helium in Antigravity, Dec 2026),
+  // and lists were read again only at sign-in, after an install, or on a manual refresh, so a new model stayed out
+  // of the picker for days. Every provider gets the same refresh as Settings' button, on a slow cadence; a failure
+  // (signed out, offline) waits for the next round and never stops the others.
+  const refreshAllModelLists = Effect.fn("ProviderInstallation.refreshAllModelLists")(function* () {
+    yield* providers.invalidateModelCaches({ fresh: true });
+    for (const instance of yield* instances.listInstances) {
+      if (!instance.enabled || !instance.refreshModels) continue;
+      yield* instance.refreshModels().pipe(Effect.ignore({ log: true }));
+    }
+    yield* providers.refresh();
+  });
 
   const refreshDriverInstances = Effect.fn("ProviderInstallation.refreshDriverInstances")(
     function* (driver: ProviderDriverKind) {
@@ -329,8 +328,8 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
     Stream.runForEach(() => checkManagedRuntimeInstances().pipe(Effect.ignore({ log: true }))),
     Effect.forkIn(scope),
   );
-  yield* Effect.sleep(ANTIGRAVITY_CATALOG_REFRESH).pipe(
-    Effect.andThen(refreshAntigravityCatalogs().pipe(Effect.ignore({ log: true }))),
+  yield* Effect.sleep(MODEL_LIST_REFRESH).pipe(
+    Effect.andThen(refreshAllModelLists().pipe(Effect.ignore({ log: true }))),
     Effect.forever,
     Effect.forkIn(scope),
   );

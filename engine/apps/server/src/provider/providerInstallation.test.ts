@@ -88,6 +88,8 @@ const makeHarness = Effect.fn("providerInstallation.test.makeHarness")(function*
       listInstances: Effect.succeed(all),
     }),
     Layer.mock(ProviderRegistry.ProviderRegistry)({
+      invalidateModelCaches: () => Effect.sync(() => void calls.push("invalidate")),
+      refresh: () => Effect.sync(() => (calls.push("refresh-all"), [])),
       refreshInstance: (id) =>
         Effect.sync(() => {
           calls.push("refresh");
@@ -351,7 +353,7 @@ describe("provider installation routing", () => {
   );
 
   it.effect(
-    "re-reads Antigravity's model list every six hours, also for a CLI on PATH, and survives a failure",
+    "every provider's model list is re-read every six hours, and one failing does not stop the rest",
     () =>
       Effect.gen(function* () {
         let reads = 0;
@@ -375,13 +377,15 @@ describe("provider installation routing", () => {
               ),
           }),
         });
-        yield* TestClock.adjust(ProviderInstallation.ANTIGRAVITY_CATALOG_REFRESH);
+        yield* TestClock.adjust(ProviderInstallation.MODEL_LIST_REFRESH);
         yield* Effect.yieldNow;
         assert.strictEqual(reads, 1);
-        yield* TestClock.adjust(ProviderInstallation.ANTIGRAVITY_CATALOG_REFRESH);
+        // The failed read did not stop the refresh of every other provider.
+        assert.deepEqual(harness.calls, ["invalidate", "refresh-all"]);
+        yield* TestClock.adjust(ProviderInstallation.MODEL_LIST_REFRESH);
         yield* Effect.yieldNow;
         assert.strictEqual(reads, 2);
-        assert.deepEqual(harness.calls, ["refresh", "refresh"]);
+        assert.deepEqual(harness.calls, ["invalidate", "refresh-all", "invalidate", "refresh-all"]);
       }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 });
