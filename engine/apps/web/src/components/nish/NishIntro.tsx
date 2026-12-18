@@ -1,6 +1,6 @@
 // NISH's first-run welcome. Its copy is NISH's own, in both languages.
 /* oxlint-disable t3code/no-untranslated-copy, shadcn/no-unknown-classes -- NISH copy in both languages; kit.css styles the welcome by these names. */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { updateClientSettings } from "../../hooks/useSettings";
 import { setAppearanceMode } from "../../hooks/useTheme";
@@ -19,10 +19,6 @@ export function nishIntroSeen(): boolean {
 }
 
 type Mode = "dark" | "light" | "system";
-
-const words = isArabic
-  ? ["فكرتك", "وكلاؤك", "مشروعك", "بين يديك"]
-  : ["Your idea", "Your agents", "Your project", "In your hands"];
 
 const copy = isArabic
   ? {
@@ -75,6 +71,14 @@ const MARK = [
   ["nish-intro-mid", "M490 571L537 540L765 695V744L730 766L490 609Z"],
 ] as const;
 
+// NISH in the mark's own bar width (72), cap height 430, centred on it, each gap 38.
+const LETTERS = [
+  "M1000 850V420L1230 850V420",
+  "M1340 420V850",
+  "M1654 456H1450V635H1618V814H1414",
+  "M1764 420V850M1764 635H1958M1958 420V850",
+] as const;
+
 const STEPS = 3;
 
 /** The first-run welcome: the mark opens, then language, appearance and the way into agent setup. */
@@ -86,16 +90,8 @@ export function NishIntro(props: { readonly onDone: () => void }) {
       return 0;
     }
   });
-  const [word, setWord] = useState(0);
   const [mode, setMode] = useState<Mode>("system");
   const [reloading, setReloading] = useState(false);
-
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a timer cycles the words in the mark's gap.
-  useEffect(() => {
-    if (step !== 0) return;
-    const id = window.setInterval(() => setWord((w) => (w + 1) % words.length), 1600);
-    return () => window.clearInterval(id);
-  }, [step]);
 
   const go = (next: number) => {
     try {
@@ -139,28 +135,45 @@ export function NishIntro(props: { readonly onDone: () => void }) {
         className="scrollbar-gutter-both fixed inset-0 z-[90] overflow-y-auto bg-background text-foreground"
       >
         <section className="flex min-h-dvh flex-col items-center justify-center gap-12 px-6 py-12 text-center">
-          <div className="nish-intro-mark relative">
-            <svg
-              aria-hidden
-              viewBox="362 327 530 618"
-              className="h-60 w-auto md:h-96"
-              fill="currentColor"
-            >
+          {/* The mark grows, turns and settles, then NISH is drawn beside it in the same strokes. */}
+          <svg
+            role="img"
+            aria-label="NISH"
+            viewBox="362 327 1632 618"
+            className="nish-intro-wordmark h-auto w-full max-w-xl"
+          >
+            <g className="nish-intro-turn" fill="currentColor">
               {MARK.map(([name, d]) => (
-                <path key={name} className={name} d={d} />
+                <path key={name} d={d} />
               ))}
-            </svg>
-            <p
-              key={word}
-              aria-live="polite"
-              className="nish-intro-word absolute inset-0 grid place-items-center text-3xl font-semibold md:text-5xl"
+            </g>
+            <clipPath id="nish-intro-cap">
+              <rect x="960" y="420" width="1040" height="430" />
+            </clipPath>
+            {/* Mitred joins, cut flat at the cap and base lines, keep the letters' corners square. */}
+            <g
+              clipPath="url(#nish-intro-cap)"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={72}
+              strokeLinejoin="miter"
+              strokeMiterlimit={12}
+              strokeLinecap="butt"
             >
-              {words[word]}
-            </p>
-          </div>
+              {LETTERS.map((d, index) => (
+                <path
+                  key={d}
+                  d={d}
+                  pathLength={1}
+                  className="nish-intro-letter"
+                  style={{ animationDelay: `${1.9 + index * 0.12}s` }}
+                />
+              ))}
+            </g>
+          </svg>
           <div className="nish-intro-rise flex flex-col items-center gap-4">
-            <h1 className="text-5xl font-semibold tracking-tight md:text-7xl">NISH</h1>
-            <p className="max-w-md text-lg text-muted-foreground md:text-xl">{copy.tagline}</p>
+            <h1 className="sr-only">NISH</h1>
+            <p className="max-w-lg text-lg text-balance text-muted-foreground md:text-xl">{copy.tagline}</p>
           </div>
           <button
             type="button"

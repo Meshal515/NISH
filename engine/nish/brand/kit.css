@@ -1412,3 +1412,21 @@ input::placeholder {
 
 /* ---------- An account is told by its name in its own colour, never by initials stamped on the logo ---------- */
 [data-provider-instance-badge] { display: none !important; }
+
+/* ---------- Welcome: the mark grows, turns once and settles; NISH is drawn beside it ---------- */
+[data-nish-intro] .nish-intro-wordmark { overflow: visible; }
+[data-nish-intro] .nish-intro-turn { transform-box: fill-box; transform-origin: center; }
+[data-nish-intro] .nish-intro-letter { stroke-dasharray: 1 1; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-nish-intro] .nish-intro-turn { animation: nish-intro-turn 2.2s cubic-bezier(0.65, 0, 0.35, 1) .2s both; }
+  [data-nish-intro] .nish-intro-letter { animation: nish-intro-draw .8s cubic-bezier(0.23, 1, 0.32, 1) both; }
+  [data-nish-intro] [data-step="0"] .nish-intro-rise, [data-nish-intro][data-step="0"] .nish-intro-rise { animation-delay: 2.7s; }
+}
+@keyframes nish-intro-turn {
+  0% { opacity: 0; transform: translate(551px, 0) scale(.55) rotate(0deg); }
+  14% { opacity: 1; transform: translate(551px, 0) scale(.6) rotate(0deg); }
+  52% { transform: translate(551px, 0) scale(1.3) rotate(360deg); }
+  70% { transform: translate(551px, 0) scale(1) rotate(360deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(360deg); }
+}
+@keyframes nish-intro-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

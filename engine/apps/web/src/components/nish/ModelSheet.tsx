@@ -13,8 +13,15 @@ import type {
   ServerProviderUsageLimits,
 } from "@t3tools/contracts";
 import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts";
-import { CheckIcon, PlusIcon, StarIcon, ZapIcon } from "lucide-react";
-import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
+import { CheckIcon, ChevronUpIcon, PlusIcon, RefreshCwIcon, StarIcon, ZapIcon } from "lucide-react";
+import {
+  type ReactNode,
+  type WheelEvent,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 
 import {
@@ -24,6 +31,7 @@ import {
 } from "../../hooks/useSettings";
 import type { AppModelOption } from "../../modelSelection";
 import type { ProviderInstanceEntry } from "../../providerInstances";
+import { useRefreshProviderModels } from "../../hooks/useRefreshProviderModels";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { composerFloatingLayerProps } from "../chat/composerEventScope";
@@ -31,7 +39,7 @@ import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { useTraitsSelection, type TraitsSelectionInput } from "../chat/TraitsPicker";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import { effortName } from "./effortNames";
-import { paintTrack, type TrackState } from "./spaceTrack";
+import { paintTrack, skyLevel, type TrackState } from "./spaceTrack";
 import { useNishPreferences } from "./preferences";
 import { ACCOUNT_COLOURS, accountColour, accountFamily, FAMILY } from "./family";
 import { isArabic, nishDir } from "./text";
@@ -165,6 +173,7 @@ export function NishModelSheet(props: Props) {
   const colour = (entry: ProviderInstanceEntry) => accountColour(props.entries, entry);
   const preferences = useEnvironmentModelPreferences(props.environmentId);
   const toggleFavourite = useToggleEnvironmentModelFavorite(props.environmentId);
+  const { refresh, refreshing } = useRefreshProviderModels(props.environmentId);
   const favourite = new Set(
     preferences.favorites
       .filter((item) => item.provider === props.activeInstanceId)
@@ -270,6 +279,23 @@ export function NishModelSheet(props: Props) {
             <div className="min-w-0 flex-1">
               <Section
                 title={isArabic ? "المزوّد" : "Provider"}
+                end={
+                  <button
+                    type="button"
+                    disabled={refreshing}
+                    aria-label={isArabic ? "حدّث قائمة النماذج" : "Refresh models"}
+                    title={isArabic ? "حدّث قائمة النماذج" : "Refresh models"}
+                    onClick={() =>
+                      void refresh(onlyFavourites ? undefined : props.activeInstanceId)
+                    }
+                    className="grid size-8 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 disabled:text-foreground"
+                  >
+                    <RefreshCwIcon
+                      aria-hidden
+                      className={refreshing ? "size-4 animate-spin" : "size-4"}
+                    />
+                  </button>
+                }
                 beside={
                   <button
                     type="button"
@@ -737,6 +763,10 @@ function accountName(entry: ProviderInstanceEntry): string {
   return family ? FAMILY[family].name : entry.displayName;
 }
 
+/** At most this many levels show at once; a longer scale scrolls, so the sheet never grows with it. */
+const SHOWN_LEVELS = 10;
+const BARS = [0, 1, 2, 3, 4] as const;
+
 function Thinking(props: { traits: TraitsSelectionInput; vertical?: boolean }) {
   const traits = useTraitsSelection(props.traits);
   const { effortStyle } = useNishPreferences();
@@ -871,7 +901,13 @@ function Thinking(props: { traits: TraitsSelectionInput; vertical?: boolean }) {
               vertical={props.vertical === true}
             />
           ) : (
-            <div role="radiogroup" aria-label={t.thinking} className="flex flex-col gap-0.5">
+            <div
+              role="radiogroup"
+              aria-label={t.thinking}
+              data-nish-effort-list
+              className="flex flex-col-reverse gap-0.5 overflow-y-auto overscroll-contain"
+              style={{ maxHeight: `${SHOWN_LEVELS * 2.875}rem` }}
+            >
               {levels.map((option, i) => {
                 const checked = !ultrathink && !red && i === index;
                 return (
@@ -880,16 +916,17 @@ function Thinking(props: { traits: TraitsSelectionInput; vertical?: boolean }) {
                     type="button"
                     role="radio"
                     aria-checked={checked}
+                    ref={checked ? (row) => row?.scrollIntoView({ block: "nearest" }) : undefined}
                     onClick={() => set(i)}
                     className="flex h-11 items-center justify-between gap-3 rounded-xl px-3 text-[15px] text-foreground/70 outline-none transition-colors duration-150 hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 aria-checked:bg-foreground/[0.07] aria-checked:font-medium aria-checked:text-foreground"
                   >
                     <span dir="auto">{levelName(option)}</span>
                     <span aria-hidden className="flex items-end gap-0.5">
-                      {levels.map((level, bar) => (
+                      {BARS.map((bar) => (
                         <span
-                          key={level.id}
-                          className={`w-1 rounded-full ${bar <= i ? "bg-current" : "bg-foreground/15"}`}
-                          style={{ height: `${6 + bar * 2}px` }}
+                          key={bar}
+                          className={`w-1 rounded-full ${bar <= Math.round(((i + 1) / levels.length) * BARS.length) - 1 ? "bg-current" : "bg-foreground/15"}`}
+                          style={{ height: `${6 + bar * 3}px` }}
                         />
                       ))}
                     </span>
@@ -1001,23 +1038,38 @@ function EffortTrack(props: {
   const state = useRef(props.state);
   const still =
     typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const { count, index, fast, red } = props.state;
+  const all = props.state.count;
+  const shown = Math.min(all, SHOWN_LEVELS);
+  // A long scale shows ten bars at a time; the arrows or the wheel move along it, and the chosen bar stays in view.
+  const [wanted, setWanted] = useState(0);
+  const start = Math.min(
+    Math.max(wanted, props.state.index - shown + 1, 0),
+    props.state.index,
+    all - shown,
+  );
+  const count = shown;
+  const index = props.state.index - start;
+  const { fast, red } = props.state;
+  const sky = skyLevel(props.state.index, all);
   useEffect(() => {
-    state.current = { count, index, fast, red };
-  }, [count, index, fast, red]);
+    state.current = { count, index, fast, red, sky };
+  }, [count, index, fast, red, sky]);
+  const slide = (by: number) => setWanted(Math.min(Math.max(start + by, 0), all - shown));
   useEffect(() => {
     if (!canvas.current) return;
     return paintTrack(canvas.current, () => state.current, still);
     // A still picture has to be painted again after every change.
-  }, [still, still ? `${count}.${index}.${fast}.${red}` : ""]);
+  }, [still, still ? `${count}.${index}.${fast}.${red}.${sky}` : ""]);
   const pick = (clientX: number, clientY: number) => {
     const box = canvas.current?.getBoundingClientRect();
     if (!box) return;
     props.onSet(
-      Math.floor(
-        (props.vertical ? (box.bottom - clientY) / box.height : (box.right - clientX) / box.width) *
-          count,
-      ),
+      start +
+        Math.floor(
+          (props.vertical
+            ? (box.bottom - clientY) / box.height
+            : (box.right - clientX) / box.width) * count,
+        ),
     );
   };
   const track = (
@@ -1027,8 +1079,8 @@ function EffortTrack(props: {
       role="slider"
       aria-label={props.label}
       aria-valuemin={0}
-      aria-valuemax={count - 1}
-      aria-valuenow={index}
+      aria-valuemax={all - 1}
+      aria-valuenow={props.state.index}
       aria-valuetext={props.text}
       className="block h-14 w-full cursor-pointer touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-white/40"
       // A finger that lands here on its way up or down the sheet only scrolls. A tap picks on release,
@@ -1064,14 +1116,56 @@ function EffortTrack(props: {
         const step = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[event.key];
         if (step) {
           event.preventDefault();
-          props.onSet(index + step);
+          props.onSet(props.state.index + step);
         }
       }}
     />
   );
+  const more = (by: 1 | -1) =>
+    shown < all ? (
+      <button
+        type="button"
+        disabled={by > 0 ? start + shown >= all : start <= 0}
+        aria-label={
+          by > 0
+            ? isArabic
+              ? "مستويات أعلى"
+              : "Higher levels"
+            : isArabic
+              ? "مستويات أدنى"
+              : "Lower levels"
+        }
+        onClick={() => slide(by * shown)}
+        className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground outline-none transition-opacity hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 disabled:opacity-25"
+      >
+        <ChevronUpIcon
+          aria-hidden
+          className={`size-4 ${props.vertical ? (by > 0 ? "" : "rotate-180") : by > 0 ? "-rotate-90" : "rotate-90"}`}
+        />
+      </button>
+    ) : null;
+  const onWheel = (event: WheelEvent) => {
+    if (shown >= all || event.deltaY === 0) return;
+    slide(event.deltaY < 0 ? 1 : -1);
+  };
   return props.vertical ? (
-    <div data-nish-track-upright className="relative mx-auto h-64 w-14">
-      {track}
+    <div className="flex flex-col items-center gap-1" onWheel={onWheel}>
+      {more(1)}
+      <div data-nish-track-upright className="relative mx-auto h-64 w-14">
+        {track}
+      </div>
+      {more(-1)}
+      {shown < all ? (
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {props.state.index + 1} / {all}
+        </span>
+      ) : null}
+    </div>
+  ) : shown < all ? (
+    <div dir="ltr" className="flex items-center gap-1" onWheel={onWheel}>
+      {more(1)}
+      <div className="min-w-0 flex-1">{track}</div>
+      {more(-1)}
     </div>
   ) : (
     track
