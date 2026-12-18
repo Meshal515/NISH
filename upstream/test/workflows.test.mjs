@@ -50,22 +50,24 @@ test("nish-upstream.yml: only the quarantine job writes, and only to upstream/ b
   assert.match(pushes[0], /"\$cand:\$ref"$/);
 });
 
-test("nish-upstream.yml: the job that runs upstream code has no secrets and cannot write", () => {
-  const v = jobs(read("nish-upstream.yml")).verify;
-  assert.doesNotMatch(v, /secrets\./);
-  assert.match(v, /permissions:\n\s+contents: read\n/);
-  assert.doesNotMatch(v, /GITHUB_TOKEN|github\.token/);
-  assert.doesNotMatch(v, /persist-credentials: true/);
+test("nish-upstream.yml: the jobs that run upstream code have no secrets, no token and cannot write", () => {
+  const j = jobs(read("nish-upstream.yml"));
+  for (const name of ["refine", "tests-candidate", "tests-base"]) {
+    const v = j[name];
+    assert.ok(v, `${name} exists`);
+    assert.doesNotMatch(v, /secrets\./, name);
+    assert.match(v, /permissions:\n\s+contents: read\n\s+steps:/, `${name} is read-only`);
+    assert.doesNotMatch(v, /GITHUB_TOKEN|github\.token/, name);
+    assert.doesNotMatch(v, /persist-credentials: true/, name);
+  }
 });
 
-test("nish-upstream.yml: evidence comes from recorded step outcomes, not files upstream code could write", () => {
-  const j = jobs(read("nish-upstream.yml"));
-  for (const m of j.verify.matchAll(/^      ([a-z0-9-]+): \$\{\{ (.+) \}\}$/gm)) {
-    if (m[1] === "candidate") assert.equal(m[2], "steps.checkout.outputs.candidate");
-    else assert.match(m[2], /^steps\.[a-z0-9-]+\.outcome$/, `${m[1]} must be a step outcome`);
-  }
-  assert.match(j.judge, /needs\.verify\.outputs/);
-  assert.doesNotMatch(j.judge, /download-artifact[\s\S]*name: verify/);
+test("nish-upstream.yml: the judge never runs upstream code; it judges with the robot's own copy", () => {
+  const judge = jobs(read("nish-upstream.yml")).judge;
+  assert.doesNotMatch(judge, /ENGINE_INSTALL|vp (install|test|run)|setup-vp|run-tests\.sh/);
+  assert.match(judge, /node robot\/upstream\/bin\/evidence\.mjs/);
+  assert.match(judge, /node robot\/upstream\/bin\/guard\.mjs/);
+  for (const m of judge.matchAll(/node (\S+)/g)) assert.match(m[1], /^(robot\/upstream\/bin\/|-[pe]$)/, `judge runs ${m[1]}`);
 });
 
 test("promote and rollback: by hand only, with a confirmation, and they open pull requests instead of merging", () => {

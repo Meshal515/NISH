@@ -7,7 +7,7 @@ const VERDICT = {
   "no-update": "لا جديد في المصدر.",
 };
 
-export function renderReport({ source, plan, guard, runUrl }) {
+export function renderReport({ source, plan, guard, evidence, runUrl }) {
   const L = [];
   L.push(`# تقرير تحديث ${source.name}`, "");
   L.push(VERDICT[guard?.verdict ?? "blocked"], "");
@@ -68,6 +68,14 @@ export function renderReport({ source, plan, guard, runUrl }) {
       if (t.length > 200) L.push(`| و${t.length - 200} غيرها | | |`);
       L.push("");
     }
+  }
+  if (evidence?.details) {
+    const NAMES = { typecheck: "الأنواع", "server-tests": "اختبارات الخادم", "web-tests": "اختبارات الواجهة", i18n: "الترجمة" };
+    const rows = Object.entries(NAMES).map(([k, name]) => [name, evidence.results?.[k], (evidence.details[k] ?? []).slice(0, 15)]);
+    L.push("## الاختبارات: NISH قبل التحديث وبعده", "", "| الفحص | النتيجة |", "| --- | --- |");
+    for (const [name, res] of rows) L.push(`| ${name} | ${res === "success" ? "✅ لا شيء أسوأ مما كان" : res === "failure" ? "⛔ أسوأ مما كان" : "⏳ لم يُقس"} |`);
+    L.push("");
+    for (const [name, , lines] of rows) if (lines.length) { L.push(`**${name}:**`, "", ...lines.map((l) => `- ${escape(l)}`), ""); }
   }
   if (runUrl) L.push(`[سجل التشغيل](${runUrl})`, "");
   L.push("> الروبوت لا يدمج ولا ينشر. قبول المساهمة في المصدر ليس دليلًا على سلامتها، والمحاكاة لا تثبت جودة النموذج: الاختبار الحقيقي بموافقتك فقط.");

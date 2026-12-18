@@ -21,6 +21,7 @@ const { values: a } = parseArgs({
     out: { type: "string", default: "upstream-out" },
     evidence: { type: "string" },
     "run-url": { type: "string" },
+    hold: { type: "string" },
   },
 });
 
@@ -50,7 +51,9 @@ if (state.base === target && Object.keys(state.fileBases).length === 0) {
 }
 
 const t0 = Date.now();
-const plan = planSync({ repo, ours, upstream, state, source, rules: compile(constitution), target });
+const holdList = a.hold && existsSync(a.hold) ? JSON.parse(await import("node:fs").then((fs) => fs.readFileSync(a.hold))) : [];
+const hold = new Map(holdList.map((h) => [h.path, h.reason]));
+const plan = planSync({ repo, ours, upstream, state, source, rules: compile(constitution), target, hold });
 const counts = Object.fromEntries(["taken", "adapted", "quarantined", "already-absorbed", "outside-nish"].map((s) => [s, plan.commits.filter((c) => c.status === s).length]));
 const message = [
   `chore(upstream): ${source.name} حتى ${target.slice(0, 8)}`,

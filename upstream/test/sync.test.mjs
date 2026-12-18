@@ -7,10 +7,10 @@ import { planSync, writeCandidate } from "../lib/merge.mjs";
 import { judge } from "../lib/guard.mjs";
 import { makeWorld, commit, g, constitution, sources, fullEvidence, UPSTREAM_BASE } from "./fixture.mjs";
 
-export function sync(w, { ours = w.nishBase } = {}) {
+export function sync(w, { ours = w.nishBase, hold = new Map() } = {}) {
   const target = g(w.up, "rev-parse", "HEAD");
   const state = JSON.parse(gitRaw(w.nish, ["show", `${ours}:upstream/state/t3.json`]));
-  const plan = planSync({ repo: w.nish, ours, upstream: w.up, state, source: sources().t3, rules: compile(constitution()), target });
+  const plan = planSync({ repo: w.nish, ours, upstream: w.up, state, source: sources().t3, rules: compile(constitution()), target, hold });
   const candidate = writeCandidate({ repo: w.nish, ours, plan, sourceId: "t3", message: "sync" });
   return { plan, candidate, target };
 }
@@ -144,4 +144,17 @@ test("in a protected NISH folder, an upstream file on the same path is kept out 
   const { plan, candidate } = sync(w);
   assert.equal(status(plan, "feat: into nish folder"), "adapted");
   assert.match(show(w, candidate, "engine/nish/engine/brand-desktop.mjs"), /T3CODE_TELEMETRY_ENABLED/);
+});
+
+test("a file the compiler blames is held with its commits, and the rest still comes", (t) => {
+  const w = makeWorld(); t.after(w.cleanup);
+  commit(w.up, { "apps/web/src/lib/util.ts": "export const a = 1;\nexport const b = 5;\nexport const c = 3;\n" }, "feat: util");
+  commit(w.up, { "apps/web/src/lib/other.ts": "export const o = 9;\n" }, "fix: other");
+  const { plan, candidate } = sync(w, { hold: new Map([["engine/apps/web/src/lib/util.ts", "المترجم: TS2305"]]) });
+  const c = plan.commits.find((x) => x.subject === "feat: util");
+  assert.equal(c.status, "quarantined");
+  assert.equal(c.reason.problems[0].check, "typecheck");
+  assert.equal(status(plan, "fix: other"), "taken");
+  assert.equal(show(w, candidate, "engine/apps/web/src/lib/util.ts"), UPSTREAM_BASE["apps/web/src/lib/util.ts"]);
+  assert.equal(verdictOf(w, candidate).verdict, "ready-for-approval");
 });

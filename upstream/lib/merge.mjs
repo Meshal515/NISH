@@ -21,9 +21,10 @@ import { fileFindings, registeredMigrations } from "./checks.mjs";
  * @param o.state       { base, fileBases } as stored in upstream/state/<source>.json at `o.ours`
  * @param o.source      the source's entry in sources.json
  * @param o.rules       compiled constitution (checks.compile)
+ * @param o.hold        optional Map path -> reason: files a later check (the compiler) found broken; held back
  */
 export function planSync(o) {
-  const { repo, ours, upstream, state, source, rules, target } = o;
+  const { repo, ours, upstream, state, source, rules, target, hold = new Map() } = o;
   const map = pathMapper(source);
   for (const b of new Set([state.base, ...Object.values(state.fileBases)])) {
     const r = gitRaw(upstream, ["merge-base", "--is-ancestor", b, target], { allowFail: true });
@@ -80,7 +81,12 @@ export function planSync(o) {
   const ourBlobs = readBlobs(repo, entries.map((e) => e.ours?.sha));
 
   const results = new Map(); // path -> { outcome, buf?, mode?, problems[] }
-  for (const e of entries) results.set(e.path, mergeOne(e, upBlobs, ourBlobs, rules));
+  for (const e of entries) {
+    const r = mergeOne(e, upBlobs, ourBlobs, rules);
+    // A file the compiler blamed is held like a conflict: its commits and everything tied to them wait.
+    if (hold.has(e.path) && ["take", "merged", "delete"].includes(r.outcome)) r.problems.push({ check: "typecheck", severity: "fail", path: e.path, msg: hold.get(e.path) });
+    results.set(e.path, r);
+  }
 
   // Quarantine: commits touching a problem file, closed over shared files.
   const problemFiles = [...results].filter(([, r]) => r.problems.length).map(([p]) => p);

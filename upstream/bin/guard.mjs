@@ -28,7 +28,7 @@ mkdirSync(out, { recursive: true });
 const verdict = judge({ repo: resolve(a.repo), base: a.base, candidate: a.candidate, upstreams, evidence });
 writeFileSync(join(out, "guard.json"), JSON.stringify(verdict, null, 2));
 const plan = a.plan && existsSync(a.plan) ? JSON.parse(readFileSync(a.plan)) : null;
-writeFileSync(join(out, "report.md"), renderReport({ source: loadSources()[a.source], plan, guard: verdict, runUrl: process.env.RUN_URL }));
+writeFileSync(join(out, "report.md"), renderReport({ source: loadSources()[a.source], plan, guard: verdict, evidence, runUrl: process.env.RUN_URL }));
 console.log(JSON.stringify({ verdict: verdict.verdict, overall: verdict.overall }));
 // Exit 0 only for a candidate ready for the owner; the workflow reads the verdict, never this code alone.
 process.exit(verdict.verdict === "ready-for-approval" ? 0 : 3);
