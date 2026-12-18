@@ -16,9 +16,12 @@ import {
   Search,
   Square,
   X,
+  MessageSquare,
 } from "lucide-react";
 import type { CanvasResult, CanvasSummary, EnvironmentId } from "@t3tools/contracts";
 import { Blocks } from "./Blocks";
+import { NishPageChat } from "../PageChat";
+import { useMediaQuery } from "../../../hooks/useMediaQuery";
 import { stageFile } from "./Assets";
 import { SidebarInset } from "../../ui/sidebar";
 import { nishDir } from "../text";
@@ -328,6 +331,8 @@ export function NotePage({
   const version = useRef(initial.workspace.version);
   const buffer = useRef({ title: project.title, text: document });
   const saved = useRef({ title: project.title, text: document });
+  const [chat, showChat] = useState(false);
+  const wide = useMediaQuery("(width >= 48rem)");
   const writes = useRef(Promise.resolve(true));
   const timer = useRef<number | undefined>(undefined);
   function flush() {
@@ -433,6 +438,16 @@ export function NotePage({
           {status === "dirty" && (
             <small className="text-muted-foreground">{tr("حفظ…", "Saving…")}</small>
           )}
+          <button
+            className="nc-action"
+            type="button"
+            aria-label={tr("محادثة الصفحة", "Page chat")}
+            aria-pressed={chat}
+            data-nish-page-chat-toggle=""
+            onClick={() => showChat(!chat)}
+          >
+            <MessageSquare />
+          </button>
           {!locked && (
             <>
               <button
@@ -494,6 +509,16 @@ export function NotePage({
           </div>
         </div>
       </div>
+      {chat && (
+        <NishPageChat
+          environmentId={environmentId}
+          pageId={project.projectId}
+          title={title.trim() || project.title}
+          page={() => `# ${buffer.current.title}\n\n${buffer.current.text}`}
+          wide={wide}
+          close={() => showChat(false)}
+        />
+      )}
     </SidebarInset>
   );
 }

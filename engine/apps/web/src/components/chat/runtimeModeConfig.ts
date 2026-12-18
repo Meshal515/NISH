@@ -46,10 +46,13 @@ export const runtimeModeConfig: Record<
 };
 
 const ARABIC_MODES: Record<RuntimeMode, { label: string; description: string }> = {
-  "approval-required": { label: "يسأل قبل التنفيذ", description: "يسألك قبل الأوامر وتعديل الملفات" },
+  "approval-required": {
+    label: "يسأل قبل التنفيذ",
+    description: "يسألك قبل الأوامر وتعديل الملفات",
+  },
   "auto-accept-edits": { label: "يقبل التعديلات", description: "يعدّل الملفات ويسأل عن الباقي" },
   auto: { label: "تلقائي", description: "المزود يوافق على الروتيني" },
-  "full-access": { label: "صلاحية كاملة", description: "أوامر وتعديلات بدون سؤال" },
+  "full-access": { label: "وصول كامل", description: "أوامر وتعديلات بدون سؤال" },
 };
 
 export const runtimeModeOptions = Object.keys(runtimeModeConfig) as RuntimeMode[];

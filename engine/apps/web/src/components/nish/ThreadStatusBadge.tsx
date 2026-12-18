@@ -149,7 +149,12 @@ export function NishThreadStatusGlyph({
   if (state === "working") {
     return (
       <span
-        className={cn("relative inline-flex shrink-0 items-center justify-center", spec.icon, className)}
+        key={state}
+        className={cn(
+          "relative inline-flex shrink-0 items-center justify-center",
+          spec.icon,
+          className,
+        )}
         data-nish-status-glyph="working"
       >
         {pulse ? (
@@ -175,7 +180,12 @@ export function NishThreadStatusGlyph({
 
   return (
     <span
-      className={cn("relative inline-flex shrink-0 items-center justify-center", spec.icon, className)}
+      key={state}
+      className={cn(
+        "relative inline-flex shrink-0 items-center justify-center",
+        spec.icon,
+        className,
+      )}
       data-nish-status-glyph={state}
     >
       {pulse && spec.pulses ? (

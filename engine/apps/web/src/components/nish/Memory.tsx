@@ -462,8 +462,8 @@ export function Memory({
                   </select>
                   <p className="text-xs leading-5 text-muted-foreground">
                     {tr(
-                      "الإذن العام يسري على محادثات هذا المحرك. القيود الخاصة بالمشروع أو المحادثة لها الأولوية. تتطلب كتابة المحرك صلاحية كاملة في T3.",
-                      "Global grants apply across this provider’s chats. Project and chat restrictions take priority. Model writes also require T3 full access.",
+                      "الإذن العام يسري على محادثات هذا المحرك. القيود الخاصة بالمشروع أو المحادثة لها الأولوية. تتطلب كتابة المحرك وصولًا كاملًا.",
+                      "Global grants apply across this provider’s chats. Project and chat restrictions take priority. Model writes also require full access.",
                     )}
                   </p>
                   <button className={action} disabled={!current || busy} type="submit">
