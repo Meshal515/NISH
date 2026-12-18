@@ -71,7 +71,7 @@ const guard = judge({ repo, base: ours, candidate, upstreams: { [a.source]: upst
 
 const ledger = plan.commits.map(({ sha, date, subject, type, scope, pr, risks, status, files, keptNish, reason, breaking, addsTests, onlyTests }) => ({ sha, date, subject, type, scope, pr, risks, status, files, keptNish, reason, breaking, addsTests, onlyTests }));
 writeFileSync(join(out, "ledger.json"), JSON.stringify(ledger, null, 2));
-writeFileSync(join(out, "plan.json"), JSON.stringify({ commits: ledger, writes: plan.writes.map((w) => w.path), heldFiles: plan.heldFiles, structural: plan.structural }, null, 2));
+writeFileSync(join(out, "plan.json"), JSON.stringify({ commits: ledger, writes: plan.writes.map((w) => w.path), heldFiles: plan.heldFiles, structural: plan.structural, features: plan.features }, null, 2));
 writeFileSync(join(out, "guard.json"), JSON.stringify(guard, null, 2));
 writeFileSync(join(out, "summary.json"), JSON.stringify({ ...summary, candidate, verdict: guard.verdict, counts, heldFiles: plan.heldFiles.length, writes: plan.writes.length, seconds: Math.round((Date.now() - t0) / 1000) }, null, 2));
 writeFileSync(join(out, "candidate.txt"), candidate + "\n");

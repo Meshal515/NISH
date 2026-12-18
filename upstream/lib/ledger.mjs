@@ -65,9 +65,11 @@ export function classify(commit, mappedPaths) {
 /** Maps an upstream path into this repository, or null when the source configuration leaves it out. */
 export function pathMapper(source) {
   const inc = matcher(source.include ?? ["**"]);
-  const exc = matcher(source.exclude ?? []);
+  const exclude = source.exclude ?? [];
+  const exc = matcher(exclude.filter((g) => !g.startsWith("!")));
+  const keep = matcher(exclude.filter((g) => g.startsWith("!")).map((g) => g.slice(1)));
   return (upPath) => {
-    if (!inc(upPath) || exc(upPath)) return null;
+    if (!inc(upPath) || (exc(upPath) && !keep(upPath))) return null;
     return (source.prefix ?? "") + upPath;
   };
 }

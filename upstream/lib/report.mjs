@@ -16,6 +16,14 @@ export function renderReport({ source, plan, guard, evidence, runUrl }) {
     for (const s of plan.structural) if (s.kind === "migration-id") L.push(`- الترحيل رقم **${s.id}** في NISH هو \`${s.nish}\`، وفي المصدر \`${s.upstream}\`. هاتف طبّق ترحيل NISH سيتخطى ترحيل المصدر للأبد. الحل نقل ترحيلات NISH إلى سجل خاص بها، مع ترحيل يصحح الهواتف الحالية.`);
     L.push("");
   }
+  if (plan?.features?.length) {
+    L.push("## ميزات جديدة من المصدر: محرّكها دخل، وواجهتها تُبنى بتصميم NISH", "");
+    L.push("| الميزة | نصوص جديدة في الواجهة | ما أُخذ من المحرك | ما بقي بواجهة NISH |", "| --- | --- | --- | --- |");
+    for (const f of plan.features.slice(0, 100)) {
+      L.push(`| ${link(source, f)} ${escape(f.subject).slice(0, 80)} | ${escape(f.newStrings.slice(0, 3).join(" · ")).slice(0, 160) || (f.newScreens.length ? `${f.newScreens.length} شاشة جديدة` : "—")} | ${f.engineTaken.length} ملف | ${f.interfaceKept.length} ملف |`);
+    }
+    L.push("", "> لكل ميزة منها: الوكيل الثاني يقرر مكانها في واجهة NISH ويبنيها بتصميمها. الملف `plan.json` فيه النصوص والملفات كاملة.", "");
+  }
   if (plan) {
     const by = (s) => plan.commits.filter((c) => c.status === s).length;
     L.push(`| | العدد |`, `| --- | --- |`);

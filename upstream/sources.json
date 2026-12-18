@@ -10,8 +10,26 @@
       "**"
     ],
     "exclude": [
-      ".repos/**"
-    ]
+      ".repos/**",
+      "apps/mobile/**",
+      "apps/mobile-nitro/**",
+      "apps/marketing/**",
+      "apps/docs/**",
+      "!apps/*/package.json"
+    ],
+    "uiFeature": {
+      "catalog": "apps/web/src/i18n/translations/en.json",
+      "newFiles": [
+        "apps/web/src/components/**/*.tsx",
+        "apps/web/src/routes/**/*.tsx"
+      ],
+      "uiPaths": [
+        "apps/web/src/**",
+        "apps/web/index.html",
+        "apps/web/public/**",
+        "apps/desktop/src/renderer/**"
+      ]
+    }
   },
   "buddy": {
     "name": "Buddy",

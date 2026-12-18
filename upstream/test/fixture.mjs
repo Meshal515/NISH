@@ -11,7 +11,13 @@ export const gOk = (cwd, ...args) => gitRaw(cwd, args, { env: ENV, allowFail: tr
 
 const ROBOT = new URL("..", import.meta.url).pathname;
 export const constitution = () => JSON.parse(readFileSync(join(ROBOT, "constitution.json")));
-export const sources = () => ({ t3: { name: "T3", url: "https://example.com/t3", branch: "main", prefix: "engine/", include: ["**"], exclude: [".repos/**"] } });
+export const sources = () => ({
+  t3: {
+    name: "T3", url: "https://example.com/t3", branch: "main", prefix: "engine/", include: ["**"],
+    exclude: [".repos/**", "apps/mobile/**", "!apps/*/package.json"],
+    uiFeature: { catalog: "apps/web/src/i18n/translations/en.json", newFiles: ["apps/web/src/components/**/*.tsx"], uiPaths: ["apps/web/src/**"] },
+  },
+});
 
 export function write(root, files) {
   for (const [p, content] of Object.entries(files)) {
@@ -43,6 +49,10 @@ export const UPSTREAM_BASE = {
   "apps/server/src/thing.ts": "// Copyright T3 Tools\nexport const thing = 1;\n",
   "LICENSE": "MIT License\nCopyright (c) T3 Tools\n",
   ".repos/big/file.txt": "vendored\n",
+  "apps/web/src/i18n/translations/en.json": '{ "k1": "Hello" }\n',
+  "apps/web/src/components/Toolbar.tsx": "export const Toolbar = () => null;\n",
+  "apps/mobile/package.json": '{ "name": "mobile", "version": "1.0.0" }\n',
+  "apps/mobile/src/App.tsx": "export const App = 1;\n",
 };
 
 /** Upstream at its base, and NISH built from it with NISH's own changes. */

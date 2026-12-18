@@ -9,7 +9,7 @@
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { gitRaw, RobotError } from "./util.mjs";
+import { gitRaw, RobotError, matcher } from "./util.mjs";
 import { readTree, readBlobs, isBinary, prefetch } from "./blobs.mjs";
 import { listCommits, classify, pathMapper } from "./ledger.mjs";
 import { fileFindings, registeredMigrations } from "./checks.mjs";
@@ -61,6 +61,9 @@ export function planSync(o) {
     }
   });
 
+  // T3's new features: their engine comes in, their interface waits for NISH's design (see uiFeatures).
+  const { uiHold, features } = uiFeatures({ upstream, source, commits, fileCommits });
+
   // Trees of every base involved, of the target, and of NISH.
   const trees = new Map();
   const treeOf = (sha) => {
@@ -85,7 +88,7 @@ export function planSync(o) {
     const r = mergeOne(e, upBlobs, ourBlobs, rules);
     // A file the compiler blamed is held like a conflict: its commits and everything tied to them wait.
     if (hold.has(e.path) && ["take", "merged", "delete"].includes(r.outcome)) r.problems.push({ check: "typecheck", severity: "fail", path: e.path, msg: hold.get(e.path) });
-    results.set(e.path, r);
+    results.set(e.path, uiHold.has(e.path) && ["take", "merged", "delete", "conflict"].includes(r.outcome) ? { outcome: "kept-ui", problems: [] } : r);
   }
 
   // Quarantine: commits touching a problem file, closed over shared files.
@@ -109,7 +112,7 @@ export function planSync(o) {
   const writes = [];
   for (const [p, r] of results) {
     const fb = state.fileBases[p] ?? state.base;
-    if (heldFiles.has(p) || r.outcome === "kept-protected") { desired.set(p, fb); continue; }
+    if (heldFiles.has(p) || r.outcome === "kept-protected" || r.outcome === "kept-ui") { desired.set(p, fb); continue; }
     desired.set(p, target);
     if (r.outcome === "take" || r.outcome === "merged" || r.outcome === "delete") writes.push({ path: p, ...r });
   }
@@ -121,7 +124,7 @@ export function planSync(o) {
   const ledger = commits.map((c, i) => {
     const relevant = c.mapped.filter((mp) => fileCommits.get(mp)?.includes(i));
     const q = quarantined.get(i);
-    const kept = relevant.filter((mp) => results.get(mp)?.outcome === "kept-protected");
+    const kept = relevant.filter((mp) => ["kept-protected", "kept-ui"].includes(results.get(mp)?.outcome));
     return {
       sha: c.sha, date: c.date, subject: c.subject, ...classify(c, c.mapped),
       status: relevant.length === 0 ? (c.mapped.length ? "already-absorbed" : "outside-nish") : q ? "quarantined" : kept.length ? "adapted" : "taken",
@@ -131,7 +134,7 @@ export function planSync(o) {
     };
   });
   const structural = migrationCollisions({ repo, ours, upstream, target, source, rules });
-  return { structural, target, commits: ledger, results, writes, newState, heldFiles: [...heldFiles].sort(), excludedUpstreamPaths: excluded.size };
+  return { structural, features, target, commits: ledger, results, writes, newState, heldFiles: [...heldFiles].sort(), excludedUpstreamPaths: excluded.size };
 }
 
 const sortKeys = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
@@ -227,4 +230,43 @@ export function migrationCollisions({ repo, ours, upstream, target, source, rule
   const out = [];
   for (const [id, name] of mine) if (theirs.has(id) && theirs.get(id) !== name) out.push({ kind: "migration-id", id, nish: name, upstream: theirs.get(id) });
   return out;
+}
+
+/**
+ * An upstream commit that adds visible interface (more new strings in the web catalog than it removes, or a new
+ * screen or component) is a feature. NISH takes its engine and keeps its own interface files; the feature
+ * becomes a card for NISH to build in its own design. Interface fixes that add nothing visible pass as usual.
+ */
+export function uiFeatures({ upstream, source, commits, fileCommits }) {
+  const cfg = source.uiFeature;
+  const uiHold = new Set();
+  const features = [];
+  if (!cfg) return { uiHold, features };
+  const isUi = matcher(cfg.uiPaths ?? []);
+  const isNewScreen = matcher(cfg.newFiles ?? []);
+  const isTest = (p) => /\.(test|spec|browser\.test)\.[cm]?[jt]sx?$/.test(p);
+  const catalog = (rev) => {
+    const r = gitRaw(upstream, ["show", `${rev}:${cfg.catalog}`], { allowFail: true });
+    try { return r.status === 0 ? JSON.parse(r.stdout.toString()) : {}; } catch { return {}; }
+  };
+  commits.forEach((c, i) => {
+    const relevant = c.files.filter((f) => fileCommits.get((source.prefix ?? "") + f.path)?.includes(i));
+    if (relevant.length === 0) return;
+    let added = [], removed = 0;
+    if (c.files.some((f) => f.path === cfg.catalog)) {
+      const before = catalog(c.parent), after = catalog(c.sha);
+      added = Object.keys(after).filter((k) => !(k in before)).map((k) => after[k]);
+      removed = Object.keys(before).filter((k) => !(k in after)).length;
+    }
+    const screens = c.files.filter((f) => f.status === "A" && isNewScreen(f.path) && !isTest(f.path)).map((f) => f.path);
+    if (added.length <= removed && screens.length === 0) return;
+    const ui = relevant.filter((f) => isUi(f.path)).map((f) => (source.prefix ?? "") + f.path);
+    for (const p of ui) uiHold.add(p);
+    features.push({
+      sha: c.sha, pr: Number(/\(#(\d+)\)\s*$/.exec(c.subject)?.[1]) || null, subject: c.subject, body: c.body.slice(0, 600),
+      newStrings: added.slice(0, 25), newScreens: screens,
+      interfaceKept: ui, engineTaken: relevant.map((f) => (source.prefix ?? "") + f.path).filter((p) => !ui.includes(p)),
+    });
+  });
+  return { uiHold, features };
 }
