@@ -53,6 +53,7 @@ public final class NishActivity extends Activity {
     private volatile boolean working;
     private boolean repaired, captured;
     private boolean keyboardMoving;
+    private boolean keyboardShown;
     private volatile boolean composerFocused;
     private android.graphics.Insets settled;
     private final Runnable settleLate = this::settle;
@@ -73,6 +74,12 @@ public final class NishActivity extends Activity {
             if (ime > 0 && insets.isVisible(WindowInsets.Type.ime()) && lower > 0 && lower < dp(80)) {
                 i = android.graphics.Insets.of(i.left, i.top, i.right, v.getPaddingBottom());
             }
+            // Whatever closed the keyboard (the back gesture, its own button), the page lets go of the caret with it.
+            boolean shown = insets.isVisible(WindowInsets.Type.ime());
+            if (keyboardShown && !shown && web != null) {
+                web.evaluateJavascript("window.__nishKeyboardGone&&window.__nishKeyboardGone()", null);
+            }
+            keyboardShown = shown;
             boolean opening = keyboardMoving && composerFocused && i.bottom > v.getPaddingBottom()
                     && i.left == v.getPaddingLeft() && i.right == v.getPaddingRight();
             settled = i;

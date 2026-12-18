@@ -327,6 +327,12 @@
 :is([data-slot="menu-popup"], [data-slot="menu-sub-content"], [data-slot="select-popup"]) {
   --accent: var(--nish-fill-strong);
 }
+/* Small menus over a black page: a raised surface and a visible edge, so the chat under them never reads through. */
+:root.dark :is([data-slot="menu-popup"], [data-slot="menu-sub-content"], [data-slot="select-popup"], [data-context-menu]) {
+  --popover: #1b1b1b;
+  --nish-pop-edge: #2e2e2e;
+  --accent: #2a2a2a;
+}
 [data-slot="select-item"][data-selected] {
   background: transparent;
   font-weight: 600;
@@ -434,17 +440,19 @@
     transition-property: opacity, translate, border-radius !important;
   }
   [data-nish-side-chat="sheet"][data-slot="sheet-popup"] {
-    align-self: flex-end;
-    /* Its top stays where it is when the keyboard takes the bottom: a share of the height would make it jump. */
-    height: calc(100dvh - 4.5rem);
+    /* Its top is held, its bottom follows the page: a height in dvh lags the page when the keyboard goes and the
+       whole sheet drops for a frame, showing the chat above it. */
+    align-self: stretch;
+    height: auto;
+    margin-block-start: 4.5rem;
     border-radius: 1.5rem 1.5rem 0 0;
     border-top: 1px solid var(--nish-pop-edge);
     overflow: hidden;
     background: var(--background) !important;
   }
   [data-nish-side-chat="full"] {
-    align-self: flex-end;
-    height: 100dvh;
+    align-self: stretch;
+    height: auto;
   }
   [data-nish-side-chat="sheet"]:is([data-starting-style], [data-ending-style]) {
     translate: 0 100% !important;

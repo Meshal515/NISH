@@ -164,6 +164,9 @@ function ThreadRow({
 }
 
 /** The phone's side panel, built for silky daily use even with 100+ threads. */
+/** Chats outside any project are NISH's own: the drawer names them so, not "No project". */
+const projectName = (project: SidebarProjectSnapshot) => (project.isScratch ? "NISH" : project.displayName);
+
 export function NishDrawer() {
   const navigate = useNavigate();
   const { setOpenMobile, isMobile, toggleSidebar } = useSidebar();
@@ -240,13 +243,13 @@ export function NishDrawer() {
   const projectNameByMemberKey = new Map<string, string>();
   for (const project of projects) {
     for (const ref of project.memberProjectRefs) {
-      projectNameByMemberKey.set(`${ref.environmentId}:${ref.projectId}`, project.displayName);
+      projectNameByMemberKey.set(`${ref.environmentId}:${ref.projectId}`, projectName(project));
     }
   }
 
   const matchesProjectSearch = (project: SidebarProjectSnapshot) =>
     !isSearching ||
-    project.displayName.toLowerCase().includes(wanted) ||
+    projectName(project).toLowerCase().includes(wanted) ||
     project.memberProjects.some((member) => member.workspaceRoot.toLowerCase().includes(wanted));
 
   const matchesThreadSearch = (thread: EnvironmentThreadShell) =>
@@ -306,7 +309,7 @@ export function NishDrawer() {
             <NishIcon name="folder" className="size-[18px] shrink-0 text-muted-foreground" />
           )}
           <span className="min-w-0 flex-1 truncate text-sm">
-            <bdi>{project.displayName}</bdi>
+            <bdi>{projectName(project)}</bdi>
           </span>
         </button>
         <button
