@@ -19,15 +19,13 @@ export function useRefreshProviderModels(environmentId: EnvironmentId | null | u
     if (!environmentId || running.current) return;
     running.current = true;
     setRefreshing(true);
-    try {
-      await refreshProviders({
-        environmentId,
-        input: { ...(instanceId ? { instanceId } : {}), refreshModels: true },
-      });
-    } finally {
-      running.current = false;
-      setRefreshing(false);
-    }
+    // The command settles to a result rather than throwing; a thrown failure still ends the spinner.
+    await refreshProviders({
+      environmentId,
+      input: { ...(instanceId ? { instanceId } : {}), refreshModels: true },
+    }).catch(() => undefined);
+    running.current = false;
+    setRefreshing(false);
   };
   return { refresh, refreshing };
 }
