@@ -42,6 +42,7 @@ export function NishPluginsPage() {
             <NishConnectedServices
               environmentId={environment.environmentId}
               signInFirst={null}
+              onGitHub={() => setAdvanced(true)}
               onSignInFirstHandled={() => {}}
               onExplore={() => setTab("skills")}
               onAdvanced={() => setAdvanced(true)}

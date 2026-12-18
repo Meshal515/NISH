@@ -483,3 +483,6 @@ for (const file of textFiles(inRoot("apps/web/src"))) {
   mirrored += 1;
 }
 console.log(`brand: ${mirrored} files mirror for Arabic`);
+
+// Last: no path installs, updates to, or poses as T3 Code, then the audit that fails the build if one is left.
+await import("./brand-no-t3.mjs");
