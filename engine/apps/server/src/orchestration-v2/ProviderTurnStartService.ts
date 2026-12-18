@@ -1,4 +1,5 @@
 import { WORKSPACE_MISSING_ERROR_CODE, missingWorkspaceMessage } from "@t3tools/contracts";
+import { lightReturnForSettings } from "./nishLightReturn.ts";
 import { classifyCodexManagedError } from "../provider/CodexManagedErrors.ts";
 import { modelSelectionsEqual } from "@t3tools/shared/model";
 import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
@@ -2556,17 +2557,27 @@ export const layer: Layer.Layer<
             retryRunId: run.id,
           });
         }
+        // NISH: a large Claude thread whose cache expired continues in a fresh session from its summary.
+        const lightReturn = lightReturnForSettings(yield* serverSettings.getSettings, projection, {
+          driver: session.driver,
+          providerThreadId: providerThread.id,
+          slashCommand,
+          nowMs: DateTime.toEpochMillis(yield* DateTime.now),
+        });
         const resumed = yield* Effect.result(
           uncertainDelivery ||
             (nativeSessionLacksKeptTurns && !nativeSessionUnprompted) ||
-            rejectedHistory
+            rejectedHistory ||
+            lightReturn
             ? Effect.fail(
                 new ProviderAdapter.ProviderAdapterTurnStartError({
                   driver: session.driver,
                   threadId: projection.thread.id,
                   providerThreadId: providerThread.id,
                   runId,
-                  cause: uncertainDelivery
+                  cause: lightReturn
+                    ? "Prompt cache expired on a large thread: continuing from its summary"
+                    : uncertainDelivery
                     ? "Uncertain native history injection"
                     : nativeSessionLacksKeptTurns
                       ? "Native session holds none of the kept conversation"
@@ -2653,7 +2664,9 @@ export const layer: Layer.Layer<
           driver: session.driver,
           providerThreadId: providerThread.id,
           runId,
-          reason: uncertainDelivery
+          reason: lightReturn
+            ? "light_return"
+            : uncertainDelivery
             ? "uncertain_history_delivery"
             : nativeSessionLacksKeptTurns
               ? "native_session_lacks_kept_turns"
