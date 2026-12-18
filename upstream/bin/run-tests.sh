@@ -11,7 +11,9 @@ json() { node -e 'const fs=require("fs");fs.writeFileSync(process.argv[1],JSON.s
 echo "server tests: exit $?"
 (cd "$engine/apps/web" && vp test run --passWithNoTests --project unit --reporter=default --reporter=json --outputFile.json="$out/web.json") > "$out/web.log" 2>&1
 echo "web tests: exit $?"
-(cd "$engine" && node scripts/i18n-check.ts) > "$out/i18n.log" 2>&1; code=$?
+# The web app's catalogs only (NISH ships no other T3 client), through gt itself rather than T3's wrapper
+# script, so the result does not depend on how that script words it.
+(cd "$engine/apps/web" && node node_modules/gt/bin/main.js generate --check) > "$out/i18n.log" 2>&1; code=$?
 json "$out/i18n.json" "$code" "$out/i18n.log"
 echo "i18n: exit $code"
 # Last, because it rewrites the checkout: NISH's naming must still apply to this engine, or the build would fail.

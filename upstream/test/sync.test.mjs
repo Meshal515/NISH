@@ -178,6 +178,7 @@ test("a T3 feature with new interface: its engine comes in, its interface stays 
   const { plan, candidate } = sync(w);
   const c = plan.commits.find((x) => x.subject.startsWith("feat(web): share"));
   assert.equal(c.status, "adapted");
+  assert.match(show(w, candidate, "engine/apps/web/src/i18n/translations/en.json"), /Share to Slack/, "the catalog follows upstream even for a held feature");
   assert.equal(show(w, candidate, "engine/apps/server/src/thing.ts"), "// Copyright T3 Tools\nexport const thing = 2;\n", "the engine part is taken");
   assert.equal(show(w, candidate, "engine/apps/web/src/components/Toolbar.tsx"), "export const Toolbar = () => null;\n", "NISH's interface stays");
   assert.equal(gitRaw(w.nish, ["show", `${candidate}:engine/apps/web/src/components/ShareButton.tsx`], { allowFail: true }).status !== 0, true, "T3's new button does not arrive");
@@ -196,7 +197,8 @@ test("an interface fix that adds nothing visible passes like any fix", (t) => {
   }, "fix(web): toolbar renders nothing when empty");
   const { plan, candidate } = sync(w);
   assert.equal(plan.features.length, 0);
-  assert.equal(status(plan, "fix(web): toolbar renders nothing when empty"), "adapted", "only the protected catalog is kept");
+  assert.equal(status(plan, "fix(web): toolbar renders nothing when empty"), "taken", "catalogs follow upstream");
+  assert.equal(show(w, candidate, "engine/apps/web/src/i18n/translations/en.json"), '{ "k9": "Hello!" }\n');
   assert.equal(show(w, candidate, "engine/apps/web/src/components/Toolbar.tsx"), "export const Toolbar = () => undefined;\n");
 });
 

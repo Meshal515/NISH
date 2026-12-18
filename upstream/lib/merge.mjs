@@ -260,7 +260,10 @@ export function uiFeatures({ upstream, source, commits, fileCommits }) {
     }
     const screens = c.files.filter((f) => f.status === "A" && isNewScreen(f.path) && !isTest(f.path)).map((f) => f.path);
     if (added.length <= removed && screens.length === 0) return;
-    const ui = relevant.filter((f) => isUi(f.path)).map((f) => (source.prefix ?? "") + f.path);
+    // The catalogs are generated from the code, not designed: they follow upstream, or the code and the
+    // catalog would disagree and every string check would fail.
+    const catalogDir = cfg.catalog.slice(0, cfg.catalog.lastIndexOf("/") + 1);
+    const ui = relevant.filter((f) => isUi(f.path) && !f.path.startsWith(catalogDir)).map((f) => (source.prefix ?? "") + f.path);
     for (const p of ui) uiHold.add(p);
     features.push({
       sha: c.sha, pr: Number(/\(#(\d+)\)\s*$/.exec(c.subject)?.[1]) || null, subject: c.subject, body: c.body.slice(0, 600),
