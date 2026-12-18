@@ -1332,11 +1332,15 @@ input::placeholder {
 }
 
 /* ---------- The model picker: ink and ivory only, the phone's picker as a panel on the PC ---------- */
+[data-nish-track-upright] > canvas {
+  position: absolute; inset-inline-start: 50%; top: 50%; width: 16rem; height: 3.5rem;
+  translate: -50% -50%; rotate: 90deg;
+}
+[dir="rtl"] [data-nish-track-upright] > canvas { translate: 50% -50%; }
 .nish-provider { background: color-mix(in srgb, var(--foreground) 4%, transparent); }
 .nish-provider[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
 .nish-provider[aria-pressed="true"] svg { color: var(--background); }
 .nish-account[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--foreground); }
-.nish-toggle[data-on][data-tone] { background: var(--foreground); }
 @media (width >= 48rem) {
   .nish-model-sheet {
     inset-inline: 0 !important; margin-inline: auto; bottom: 7.5rem !important;

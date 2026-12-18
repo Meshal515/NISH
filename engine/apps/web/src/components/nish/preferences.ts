@@ -39,15 +39,11 @@ function normalizeLangCode(raw: string | null | undefined): string | null {
 }
 
 /** Resolves the concrete target language info for automatic reasoning translation. */
-export function resolveThinkingTargetLanguage(
-  mode: ThinkingLanguageMode,
-): ThinkingLanguageInfo {
+export function resolveThinkingTargetLanguage(mode: ThinkingLanguageMode): ThinkingLanguageInfo {
   if (mode === "en") return SUPPORTED_THINKING_LANGUAGES.en!;
   if (mode === "device") {
     const navLangs =
-      typeof navigator !== "undefined"
-        ? [...(navigator.languages ?? []), navigator.language]
-        : [];
+      typeof navigator !== "undefined" ? [...(navigator.languages ?? []), navigator.language] : [];
     for (const candidate of navLangs) {
       const code = normalizeLangCode(candidate);
       if (code) return SUPPORTED_THINKING_LANGUAGES[code]!;
@@ -57,8 +53,7 @@ export function resolveThinkingTargetLanguage(
   const docLang =
     typeof document !== "undefined" ? normalizeLangCode(document.documentElement.lang) : null;
   if (docLang) return SUPPORTED_THINKING_LANGUAGES[docLang]!;
-  const navLang =
-    typeof navigator !== "undefined" ? normalizeLangCode(navigator.language) : null;
+  const navLang = typeof navigator !== "undefined" ? normalizeLangCode(navigator.language) : null;
   return SUPPORTED_THINKING_LANGUAGES[navLang ?? "en"]!;
 }
 
@@ -79,6 +74,8 @@ export interface NishPreferences {
   readonly tone: NishTone;
   /** On a wide screen: the long list with dragging, groups and multiple selection, in place of NISH's. */
   readonly detailedSidebar: boolean;
+  /** The thinking level in the model picker: the night-sky track, or a plain list. */
+  readonly effortStyle: "track" | "list";
 }
 
 const VALID_SIDEBAR_STYLES = new Set<SidebarStatusStyle>(["svg-label", "svg-pulse", "label"]);
@@ -94,6 +91,7 @@ const DEFAULTS: NishPreferences = {
   thinkingLanguage: "app",
   tone: "ink",
   detailedSidebar: false,
+  effortStyle: "track",
 };
 
 function migrateThinkingMode(raw: unknown): ThinkingLanguageMode {
@@ -127,6 +125,7 @@ function read(): NishPreferences {
       thinkingLanguage: migrateThinkingMode(saved?.thinkingLanguage),
       tone: NISH_TONES.find((tone) => tone === saved?.tone) ?? DEFAULTS.tone,
       detailedSidebar: saved?.detailedSidebar === true,
+      effortStyle: saved?.effortStyle === "list" ? "list" : "track",
     };
   } catch {
     return DEFAULTS;

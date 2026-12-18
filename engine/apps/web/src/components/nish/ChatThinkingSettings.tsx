@@ -85,3 +85,54 @@ export function NishChatThinkingSettings() {
     </SettingsSection>
   );
 }
+
+/** How the model picker shows the thinking level: NISH's night-sky track, or a plain list. */
+export function NishEffortStyleSettings() {
+  const { effortStyle } = useNishPreferences();
+  const options = [
+    { value: "track", ar: "المسار الليلي", en: "Night track" },
+    { value: "list", ar: "قائمة", en: "List" },
+  ] as const;
+  return (
+    <SettingsSection id="nish-effort-style" title={isArabic ? "مستوى التفكير" : "Thinking level"}>
+      <SettingsRow
+        id="nish-effort-style-mode"
+        title={isArabic ? "شكل اختيار مستوى التفكير" : "Thinking level picker"}
+        description={
+          isArabic
+            ? "المسار الليلي يزداد ازدحامًا كلما ارتفع المستوى، والقائمة تعرض المستويات أسماءً."
+            : "The night track grows busier with each level; the list shows the levels by name."
+        }
+        control={
+          <div
+            dir={nishDir}
+            role="radiogroup"
+            aria-label={isArabic ? "شكل اختيار مستوى التفكير" : "Thinking level picker"}
+            className="inline-grid w-full grid-cols-2 gap-1 rounded-[14px] bg-background/75 p-1 sm:w-auto"
+          >
+            {options.map((option) => {
+              const selected = effortStyle === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setNishPreferences({ effortStyle: option.value })}
+                  className={cn(
+                    "min-h-9 rounded-[10px] px-3 text-xs font-medium whitespace-nowrap transition-[background-color,color,transform] active:scale-[0.98]",
+                    selected
+                      ? "bg-foreground text-background shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {isArabic ? option.ar : option.en}
+                </button>
+              );
+            })}
+          </div>
+        }
+      />
+    </SettingsSection>
+  );
+}

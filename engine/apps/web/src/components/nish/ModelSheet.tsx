@@ -31,6 +31,8 @@ import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { useTraitsSelection, type TraitsSelectionInput } from "../chat/TraitsPicker";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import { effortName } from "./effortNames";
+import { paintTrack, type TrackState } from "./spaceTrack";
+import { useNishPreferences } from "./preferences";
 import { ACCOUNT_COLOURS, accountColour, accountFamily, FAMILY } from "./family";
 import { isArabic, nishDir } from "./text";
 import { shellText as t } from "./textShell";
@@ -256,7 +258,7 @@ export function NishModelSheet(props: Props) {
                 data-nish-effort-column
                 className="hidden w-72 shrink-0 border-e border-foreground/[0.07] pe-5 md:block"
               >
-                <Thinking traits={props.traits} />
+                <Thinking traits={props.traits} vertical />
               </aside>
             ) : null}
             <div className="min-w-0 flex-1">
@@ -632,8 +634,9 @@ function accountName(entry: ProviderInstanceEntry): string {
   return family ? FAMILY[family].name : entry.displayName;
 }
 
-function Thinking(props: { traits: TraitsSelectionInput }) {
+function Thinking(props: { traits: TraitsSelectionInput; vertical?: boolean }) {
   const traits = useTraitsSelection(props.traits);
+  const { effortStyle } = useNishPreferences();
   if (traits.modelIsUnavailable) return null;
   const selects = traits.selectDescriptors;
   const toggles = traits.booleanDescriptors;
@@ -756,32 +759,42 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
               {red ? t.ultracode : ultrathink ? t.ultrathink : levelName(levels[index])}
             </span>
           </h3>
-          <div role="radiogroup" aria-label={t.thinking} className="flex flex-col gap-0.5">
-            {levels.map((option, i) => {
-              const checked = !ultrathink && !red && i === index;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={checked}
-                  onClick={() => set(i)}
-                  className="flex h-11 items-center justify-between gap-3 rounded-xl px-3 text-[15px] text-foreground/70 outline-none transition-colors duration-150 hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 aria-checked:bg-foreground/[0.07] aria-checked:font-medium aria-checked:text-foreground"
-                >
-                  <span dir="auto">{levelName(option)}</span>
-                  <span aria-hidden className="flex items-end gap-0.5">
-                    {levels.map((level, bar) => (
-                      <span
-                        key={level.id}
-                        className={`w-1 rounded-full ${bar <= i ? "bg-current" : "bg-foreground/15"}`}
-                        style={{ height: `${6 + bar * 2}px` }}
-                      />
-                    ))}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          {effortStyle === "track" ? (
+            <EffortTrack
+              label={t.thinking}
+              text={levelName(levels[index])}
+              state={{ count: levels.length, index, fast, red }}
+              onSet={set}
+              vertical={props.vertical === true}
+            />
+          ) : (
+            <div role="radiogroup" aria-label={t.thinking} className="flex flex-col gap-0.5">
+              {levels.map((option, i) => {
+                const checked = !ultrathink && !red && i === index;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={checked}
+                    onClick={() => set(i)}
+                    className="flex h-11 items-center justify-between gap-3 rounded-xl px-3 text-[15px] text-foreground/70 outline-none transition-colors duration-150 hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 aria-checked:bg-foreground/[0.07] aria-checked:font-medium aria-checked:text-foreground"
+                  >
+                    <span dir="auto">{levelName(option)}</span>
+                    <span aria-hidden className="flex items-end gap-0.5">
+                      {levels.map((level, bar) => (
+                        <span
+                          key={level.id}
+                          className={`w-1 rounded-full ${bar <= i ? "bg-current" : "bg-foreground/15"}`}
+                          style={{ height: `${6 + bar * 2}px` }}
+                        />
+                      ))}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </section>
       ) : null}
 
@@ -806,7 +819,7 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
                     aria-hidden
                     className={
                       mode.on
-                        ? "size-5 shrink-0 fill-current text-foreground"
+                        ? "size-5 shrink-0 fill-current text-amber-500"
                         : "size-5 shrink-0 text-muted-foreground"
                     }
                   />
@@ -869,5 +882,95 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
         );
       })}
     </>
+  );
+}
+
+function EffortTrack(props: {
+  label: string;
+  text: string;
+  state: TrackState;
+  onSet: (index: number) => void;
+  /** On the PC it stands upright beside the models, the lightest level at the bottom. */
+  vertical?: boolean;
+}) {
+  const gesture = useRef<{ x: number; y: number; drag: boolean } | null>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const state = useRef(props.state);
+  const still =
+    typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const { count, index, fast, red } = props.state;
+  useEffect(() => {
+    state.current = { count, index, fast, red };
+  }, [count, index, fast, red]);
+  useEffect(() => {
+    if (!canvas.current) return;
+    return paintTrack(canvas.current, () => state.current, still);
+    // A still picture has to be painted again after every change.
+  }, [still, still ? `${count}.${index}.${fast}.${red}` : ""]);
+  const pick = (clientX: number, clientY: number) => {
+    const box = canvas.current?.getBoundingClientRect();
+    if (!box) return;
+    props.onSet(
+      Math.floor(
+        (props.vertical ? (box.bottom - clientY) / box.height : (box.right - clientX) / box.width) *
+          count,
+      ),
+    );
+  };
+  const track = (
+    <canvas
+      ref={canvas}
+      tabIndex={0}
+      role="slider"
+      aria-label={props.label}
+      aria-valuemin={0}
+      aria-valuemax={count - 1}
+      aria-valuenow={index}
+      aria-valuetext={props.text}
+      className="block h-14 w-full cursor-pointer touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+      // A finger that lands here on its way up or down the sheet only scrolls. A tap picks on release,
+      // and a sideways drag picks as it goes.
+      onPointerDown={(event) => {
+        gesture.current = { x: event.clientX, y: event.clientY, drag: false };
+      }}
+      onPointerMove={(event) => {
+        const from = gesture.current;
+        if (!from) return;
+        const across = Math.abs(event.clientX - from.x);
+        const along = Math.abs(event.clientY - from.y);
+        const dx = props.vertical ? along : across;
+        const dy = props.vertical ? across : along;
+        if (!from.drag) {
+          if (dy > 8 && dy >= dx) gesture.current = null;
+          if (dx <= 10 || dx < dy * 1.5) return;
+          from.drag = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
+        pick(event.clientX, event.clientY);
+      }}
+      onPointerUp={(event) => {
+        const from = gesture.current;
+        gesture.current = null;
+        if (from && !from.drag && Math.hypot(event.clientX - from.x, event.clientY - from.y) < 8)
+          pick(event.clientX, event.clientY);
+      }}
+      onPointerCancel={() => {
+        gesture.current = null;
+      }}
+      onKeyDown={(event) => {
+        const step = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[event.key];
+        if (step) {
+          event.preventDefault();
+          props.onSet(index + step);
+        }
+      }}
+    />
+  );
+  return props.vertical ? (
+    <div data-nish-track-upright className="relative mx-auto h-64 w-14">
+      {track}
+    </div>
+  ) : (
+    track
   );
 }
