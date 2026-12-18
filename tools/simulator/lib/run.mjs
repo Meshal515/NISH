@@ -71,6 +71,8 @@ export async function runScenario(scenario, { claude = "claude", context = null,
     DISABLE_TELEMETRY: "1", CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1", DISABLE_AUTOUPDATER: "1", DISABLE_ERROR_REPORTING: "1",
     IS_SANDBOX: "1", TZ: "UTC", LANG: "C.UTF-8",
     ...(context?.maxThinkingTokens ? { MAX_THINKING_TOKENS: String(context.maxThinkingTokens) } : {}),
+    // Official Claude Code settings NISH may set, such as CLAUDE_CODE_AUTO_COMPACT_WINDOW.
+    ...Object.fromEntries(Object.entries(context?.env ?? {}).filter(([k]) => /^(CLAUDE_CODE_|CLAUDE_AUTOCOMPACT_|MAX_THINKING_)/.test(k)).map(([k, v]) => [k, String(v)])),
   };
 
   const steps = [];

@@ -27,7 +27,8 @@ export function startMock() {
       const reply = main ? state.script.shift() ?? { text: "Done." } : { text: "OK" };
       state.now += state.stepGap;
       requests.push({ at: state.now, step: state.step, kind: main ? "agent" : "side", body, reply });
-      sse(res, body.model, reply);
+      // Claude Code watches the reported size to decide when the window is full and it must compact.
+      sse(res, body.model, reply, estimateTokens(raw));
     });
   });
 
@@ -49,8 +50,8 @@ export function startMock() {
 }
 
 let ids = 0;
-function sse(res, model, reply) {
-  const usage = { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+function sse(res, model, reply, promptTokens = 0) {
+  const usage = { input_tokens: promptTokens, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
   const events = [["message_start", { type: "message_start", message: { id: `msg_sim_${++ids}`, type: "message", role: "assistant", model, content: [], stop_reason: null, stop_sequence: null, usage } }]];
   if (reply.tool) {
     events.push(["content_block_start", { type: "content_block_start", index: 0, content_block: { type: "tool_use", id: `toolu_sim_${ids}`, name: reply.tool, input: {} } }]);
