@@ -270,6 +270,10 @@ export const make = Effect.gen(function* () {
     return { checks: Json.toChecks({ runs, jobs, required }), merge };
   });
 
+  // as const: an object literal widens the narrowed method back to string.
+  const autoMergeMethodOf = (method: string | undefined) =>
+    method === "merge" || method === "squash" ? ({ autoMergeMethod: method } as const) : {};
+
   const toSummary = (pull: Json.SourcePullDetail, input: ProviderRepositoryRef) => ({
     ...Json.toChangeRequest(pull, input),
     ...(pull.headSha === null ? {} : { headSha: pull.headSha }),
@@ -281,9 +285,7 @@ export const make = Effect.gen(function* () {
           ? ("conflicting" as const)
           : ("unknown" as const),
     autoMergeEnabled: pull.autoMerge != null,
-    ...(pull.autoMerge?.method === "merge" || pull.autoMerge?.method === "squash"
-      ? { autoMergeMethod: pull.autoMerge.method }
-      : {}),
+    ...autoMergeMethodOf(pull.autoMerge?.method),
   });
 
   const readStack = Effect.fn("TanStackSourcePullRequestProvider.readStack")(function* (
