@@ -20,7 +20,7 @@ export function renderReport({ source, plan, guard, evidence, runUrl }) {
     L.push("## ميزات جديدة من المصدر: محرّكها دخل، وواجهتها تُبنى بتصميم NISH", "");
     L.push("| الميزة | نصوص جديدة في الواجهة | ما أُخذ من المحرك | ما بقي بواجهة NISH |", "| --- | --- | --- | --- |");
     for (const f of plan.features.slice(0, 100)) {
-      L.push(`| ${link(source, f)} ${escape(f.subject).slice(0, 80)} | ${escape(f.newStrings.slice(0, 3).join(" · ")).slice(0, 160) || (f.newScreens.length ? `${f.newScreens.length} شاشة جديدة` : "—")} | ${f.engineTaken.length} ملف | ${f.interfaceKept.length} ملف |`);
+      L.push(`| ${link(source, f)} ${escape(f.subject).slice(0, 80)} | ${escape(f.newStrings.slice(0, 3).join(" · ")).slice(0, 160) || (f.newScreens.length ? `${f.newScreens.length} شاشة جديدة` : "—")} | ${f.engineTaken.length} ملف | ${f.interfaceKept.filter((p) => !p.includes("/i18n/translations/")).length} ملف |`);
     }
     L.push("", "> لكل ميزة منها: الوكيل الثاني يقرر مكانها في واجهة NISH ويبنيها بتصميمها. الملف `plan.json` فيه النصوص والملفات كاملة.", "");
   }
