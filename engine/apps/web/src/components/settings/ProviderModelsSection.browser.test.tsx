@@ -72,3 +72,28 @@ it("keeps custom model drafts until they save, so a failed save can be retried",
   await act(() => saves[4]!(true));
   await expect.element(displayName).not.toBeInTheDocument();
 });
+
+it("refreshes the model list on demand, one request at a time, and shows it is working", async () => {
+  let finish: () => void = () => {};
+  let calls = 0;
+  const onRefreshModels = () =>
+    new Promise<void>((resolve) => {
+      calls += 1;
+      finish = resolve;
+    });
+  await using screen = await render(section({ onRefreshModels }));
+  const button = screen.getByRole("button", { name: "Refresh models" });
+  await userEvent.click(button);
+  const working = screen.getByRole("button", { name: "Refreshing models…" });
+  await expect.element(working).toBeDisabled();
+  expect(calls).toBe(1);
+  await act(() => finish());
+  await expect.element(screen.getByRole("button", { name: "Refresh models" })).toBeEnabled();
+});
+
+it("shows no refresh button where nobody can refresh", async () => {
+  await using screen = await render(section({}));
+  await expect
+    .element(screen.getByRole("button", { name: "Refresh models" }))
+    .not.toBeInTheDocument();
+});

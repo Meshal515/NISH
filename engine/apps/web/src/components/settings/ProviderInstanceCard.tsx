@@ -45,6 +45,7 @@ import { useCopyToClipboard, writeTextToClipboard } from "../../hooks/useCopyToC
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { normalizeProviderAccentColor } from "../../providerInstances";
 import { Badge } from "../ui/badge";
+import { useRefreshProviderModels } from "../../hooks/useRefreshProviderModels";
 import { Button } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
 import { SecretSourceInput, type SecretSource } from "./SecretSourceInput";
@@ -936,6 +937,7 @@ export function ProviderInstanceCard({
     instance.displayName?.trim() || driverOption?.label || String(instance.driver);
   const accentColor = normalizeProviderAccentColor(instance.accentColor);
   const managedPolicy = useManagedPolicy(environmentId);
+  const refreshProviderModels = useRefreshProviderModels(environmentId);
   const instanceLocks = managedInstanceLocks(managedPolicy, instance.driver, m);
   const managedDriverReason = isManagedDriverAllowed(managedPolicy, instance.driver)
     ? undefined
@@ -1108,11 +1110,18 @@ export function ProviderInstanceCard({
       : compatibility?.status === "unsupported"
         ? gt`Unsupported`
         : gt`Limited support`
-    : needsAttention ? null : summary.detail;
+    : needsAttention
+      ? null
+      : summary.detail;
   const editorStatusNode =
     isAuthenticated && authEmail ? (
       <>
-        {needsAttention ? <>{statusDotNode}<span>{summary.headline}</span></> : null}
+        {needsAttention ? (
+          <>
+            {statusDotNode}
+            <span>{summary.headline}</span>
+          </>
+        ) : null}
         <span className="min-w-0 max-w-full">
           <T>
             Authenticated as{" "}
@@ -1442,7 +1451,12 @@ export function ProviderInstanceCard({
       <SettingsSection title={displayName} icon={titleIconNode} headerAction={editorHeaderAction}>
         <SettingsRow title={gt`Status`} status={statusContent} />
         {statusDiagnostic && (
-          <ProblemDetails key={statusDiagnostic} t={t} message={statusDiagnostic} copy={writeTextToClipboard} />
+          <ProblemDetails
+            key={statusDiagnostic}
+            t={t}
+            message={statusDiagnostic}
+            copy={writeTextToClipboard}
+          />
         )}
         <SettingsRow
           title={gt`Display name`}
@@ -1594,6 +1608,7 @@ export function ProviderInstanceCard({
               </T>
             </p>
             <ProviderModelsSection
+              onRefreshModels={() => refreshProviderModels.refresh(instanceId)}
               canManageCustomModels={!readOnly}
               canWritePreferences={canWriteSettings}
               instanceId={instanceId}

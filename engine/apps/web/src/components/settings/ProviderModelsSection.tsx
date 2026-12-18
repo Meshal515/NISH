@@ -1,4 +1,12 @@
-import { ArrowDownIcon, ArrowUpIcon, PencilIcon, PlusIcon, StarIcon, XIcon } from "lucide-react";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  PencilIcon,
+  PlusIcon,
+  RefreshCwIcon,
+  StarIcon,
+  XIcon,
+} from "lucide-react";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { memo, useEffect, useRef, useState } from "react";
 import {
@@ -121,6 +129,8 @@ interface ProviderModelsSectionProps {
   readonly onFavoriteModelsChange: (next: ReadonlyArray<string>) => void;
   readonly onToggleFavorite: (model: string) => void;
   readonly onModelOrderChange: (next: ReadonlyArray<string>) => void;
+  /** Asks the provider for its model list now, so a model it just added shows without waiting. */
+  readonly onRefreshModels?: (() => Promise<void>) | undefined;
 }
 
 export function ProviderModelsSection({
@@ -138,6 +148,7 @@ export function ProviderModelsSection({
   onFavoriteModelsChange,
   onToggleFavorite,
   onModelOrderChange,
+  onRefreshModels,
 }: ProviderModelsSectionProps) {
   const gt = useGT();
   const [input, setInput] = useState("");
@@ -145,6 +156,7 @@ export function ProviderModelsSection({
   const [isSaving, setIsSaving] = useState(false);
   const addAttemptRef = useRef(0);
   const [filter, setFilter] = useState("");
+  const [refreshingModels, setRefreshingModels] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const editAttemptRef = useRef(0);
@@ -369,6 +381,21 @@ export function ProviderModelsSection({
           />
         ) : null}
         <div className="flex items-center gap-2">
+          {onRefreshModels ? (
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              disabled={refreshingModels}
+              onClick={() => {
+                setRefreshingModels(true);
+                void onRefreshModels().finally(() => setRefreshingModels(false));
+              }}
+            >
+              <RefreshCwIcon className={refreshingModels ? "animate-spin" : undefined} />
+              {refreshingModels ? gt`Refreshing models…` : gt`Refresh models`}
+            </Button>
+          ) : null}
           {builtInModels.length > 0 ? (
             <Button
               type="button"
