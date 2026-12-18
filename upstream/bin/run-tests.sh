@@ -38,7 +38,7 @@ if [ -n "$sim" ]; then
     vp test run src/provider/AgentContextBudget.test.ts -t "consumption simulator") > "$out/context.log" 2>&1
   echo "agent context: exit $?"
   if [ -s "$out/agent-context.json" ]; then
-    node "$sim/bin/simulate.mjs" --context "$out/agent-context.json" --out "$out/sim" --root "${RUNNER_TEMP:-/tmp}/nish-sim" > "$out/sim.log" 2>&1
+    node "$sim/bin/simulate.mjs" --context "$out/agent-context.json" --repeat 2 --out "$out/sim" --root "${RUNNER_TEMP:-/tmp}/nish-sim" > "$out/sim.log" 2>&1
     echo "simulation: exit $?"
   fi
 fi

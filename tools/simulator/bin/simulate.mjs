@@ -9,7 +9,7 @@ import { parseArgs } from "node:util";
 import { runScenario, loadScenarios } from "../lib/run.mjs";
 import { renderSimulation } from "../lib/report.mjs";
 
-const { values: a } = parseArgs({ options: { context: { type: "string" }, only: { type: "string" }, out: { type: "string", default: "sim-out" }, claude: { type: "string", default: "claude" }, root: { type: "string" }, "cache-ttl": { type: "string" } } });
+const { values: a } = parseArgs({ options: { context: { type: "string" }, only: { type: "string" }, out: { type: "string", default: "sim-out" }, claude: { type: "string", default: "claude" }, root: { type: "string" }, "cache-ttl": { type: "string" }, repeat: { type: "string", default: "1" } } });
 const context = a.context ? JSON.parse(readFileSync(a.context, "utf8")) : null;
 const only = a.only ? a.only.split(",") : null;
 const out = resolve(a.out);
@@ -18,8 +18,15 @@ const root = resolve(a.root ?? join(tmpdir(), "nish-sim"));
 const results = [];
 for (const s of loadScenarios()) {
   if (only && !only.some((p) => s.id.startsWith(p))) continue;
+  // A busy machine can make Claude Code change an early part of the prompt once (its behaviour follows the
+  // real clock), which breaks the cache for that run alone. Repeats keep the cheapest complete run: a sporadic
+  // event does not repeat, a real increase does.
   const t0 = Date.now();
-  const r = await runScenario(s, { claude: a.claude, context, root: join(root, "run"), cacheTtl: a["cache-ttl"] });
+  const runs = [];
+  for (let i = 0; i < Math.max(1, Number(a.repeat)); i++) runs.push(await runScenario(s, { claude: a.claude, context, root: join(root, "run"), cacheTtl: a["cache-ttl"] }));
+  const complete = runs.filter((x) => x.ok);
+  const r = (complete.length ? complete : runs).reduce((best, x) => (x.total.units < best.total.units ? x : best));
+  r.repeats = runs.map((x) => (x.ok ? x.total.units : null));
   r.seconds = Math.round((Date.now() - t0) / 1000);
   results.push(r);
   console.log(`${r.ok ? "ok  " : "FAIL"} ${r.id}: ${r.total.units} units, ${r.total.requests} requests, ${r.seconds}s`);

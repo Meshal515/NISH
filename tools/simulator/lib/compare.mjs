@@ -18,6 +18,10 @@ export function compareSimulations(base, cand, { tolerance = 0.01 } = {}) {
     if (!c.ok || !b.ok) { worse = true; detail.push(`${c.id}: لم يكتمل (${!c.ok ? "المرشح" : "NISH كما هي"})`); continue; }
     const delta = (c.total.units - b.total.units) / b.total.units;
     rows.push({ id: c.id, title: c.title, before: b.total.units, after: c.total.units, delta });
+    for (const [who, x] of [["NISH كما هي", b], ["المرشح", c]]) {
+      const ok = (x.repeats ?? []).filter((u) => u !== null);
+      if (ok.length > 1 && Math.max(...ok) > Math.min(...ok) * (1 + tolerance)) detail.push(`${c.id}: تشغيلان مختلفان لـ${who} (${ok.join(" و")}): حُسب الأرخص`);
+    }
     if (delta > tolerance) { worse = true; detail.push(`${c.id}: الاستهلاك زاد ${(delta * 100).toFixed(1)}% (${b.total.units} ← ${c.total.units})`); }
     if (JSON.stringify(b.models) !== JSON.stringify(c.models)) { worse = true; detail.push(`${c.id}: تغيّر النموذج ${b.models} ← ${c.models}`); }
     if (JSON.stringify(b.thinking) !== JSON.stringify(c.thinking)) { worse = true; detail.push(`${c.id}: تغيّرت إعدادات التفكير ${JSON.stringify(b.thinking)} ← ${JSON.stringify(c.thinking)}`); }
