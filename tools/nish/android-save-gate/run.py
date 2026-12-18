@@ -185,14 +185,22 @@ def stable_start():
     run('shell','settings','put','system','screen_off_timeout','1800000')
     for scale in ('window_animation_scale','transition_animation_scale','animator_duration_scale'):
         run('shell','settings','put','global',scale,'0')
-    run('shell','locksettings','set-disabled','true')
+    run('shell','am','broadcast','-a','android.intent.action.CLOSE_SYSTEM_DIALOGS')
     run('shell','input','keyevent','KEYCODE_WAKEUP')
     run('shell','wm','dismiss-keyguard')
     launch()
     since=None
     current=None
+    retry=time.monotonic()+8
     def stable(data):
-        nonlocal since,current
+        nonlocal since,current,retry
+        if time.monotonic()>retry and focus()!=package:
+            retry=time.monotonic()+10
+            since=None
+            run('shell','am','broadcast','-a','android.intent.action.CLOSE_SYSTEM_DIALOGS')
+            run('shell','wm','dismiss-keyguard')
+            launch()
+            return False
         state=dom(data).get('status','')
         if not state.startswith('READY ') or not control(data,'cancel'):
             since=None
