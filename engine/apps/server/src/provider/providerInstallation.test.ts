@@ -1,3 +1,4 @@
+import * as TestClock from "effect/testing/TestClock";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import {
@@ -347,5 +348,40 @@ describe("provider installation routing", () => {
       assert.include(error.detail, "custom executable");
       assert.deepEqual(harness.calls, []);
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
+
+  it.effect(
+    "re-reads Antigravity's model list every six hours, also for a CLI on PATH, and survives a failure",
+    () =>
+      Effect.gen(function* () {
+        let reads = 0;
+        const harness = yield* makeHarness({
+          settings: {
+            providerInstances: { [instanceId]: { driver, config: { binaryPath: "agy" } } },
+          },
+          instance: Object.assign(instance(), {
+            enabled: true,
+            refreshModels: () =>
+              Effect.sync(() => {
+                reads++;
+              }).pipe(
+                Effect.andThen(
+                  reads === 1
+                    ? Effect.fail(
+                        new ProviderDriverError({ driver, instanceId, detail: "Offline." }),
+                      )
+                    : Effect.void,
+                ),
+              ),
+          }),
+        });
+        yield* TestClock.adjust(ProviderInstallation.ANTIGRAVITY_CATALOG_REFRESH);
+        yield* Effect.yieldNow;
+        assert.strictEqual(reads, 1);
+        yield* TestClock.adjust(ProviderInstallation.ANTIGRAVITY_CATALOG_REFRESH);
+        yield* Effect.yieldNow;
+        assert.strictEqual(reads, 2);
+        assert.deepEqual(harness.calls, ["refresh", "refresh"]);
+      }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 });

@@ -19,6 +19,7 @@ import * as Path from "effect/Path";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
+import * as Duration from "effect/Duration";
 
 import * as CodexInstallation from "./CodexInstallation.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -41,6 +42,9 @@ const decodeAntigravitySettings = Schema.decodeUnknownEffect(AntigravitySettings
 const decodeClaudeSettings = Schema.decodeUnknownEffect(ClaudeSettings);
 const isTerminal = (state: ProviderInstallState) =>
   state.phase === "succeeded" || state.phase === "failed" || state.phase === "cancelled";
+
+/** How often Antigravity instances re-read their model list (see refreshAntigravityCatalogs). */
+export const ANTIGRAVITY_CATALOG_REFRESH = Duration.hours(6);
 
 export class ProviderInstallation extends Context.Service<
   ProviderInstallation,
@@ -279,6 +283,20 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
     }
   });
 
+  // NISH: Antigravity adds models on its servers without a CLI update (Gemini Helium, Dec 2026), and its list was
+  // read only at sign-in, after an install, or on a manual refresh, so new models stayed hidden for days. Every
+  // enabled instance re-reads it on a slow cadence; a failure (signed out, offline) waits for the next round.
+  const refreshAntigravityCatalogs = Effect.fn("ProviderInstallation.refreshAntigravityCatalogs")(
+    function* () {
+      for (const instance of yield* instances.listInstances) {
+        if (instance.driverKind !== ANTIGRAVITY || !instance.enabled || !instance.refreshModels)
+          continue;
+        yield* instance.refreshModels().pipe(Effect.ignore({ log: true }));
+        yield* providers.refreshInstance(instance.instanceId);
+      }
+    },
+  );
+
   const refreshDriverInstances = Effect.fn("ProviderInstallation.refreshDriverInstances")(
     function* (driver: ProviderDriverKind) {
       const all = yield* instances.listInstances;
@@ -309,6 +327,11 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
     succeededOnce,
     Stream.filter((state) => state.source === "local"),
     Stream.runForEach(() => checkManagedRuntimeInstances().pipe(Effect.ignore({ log: true }))),
+    Effect.forkIn(scope),
+  );
+  yield* Effect.sleep(ANTIGRAVITY_CATALOG_REFRESH).pipe(
+    Effect.andThen(refreshAntigravityCatalogs().pipe(Effect.ignore({ log: true }))),
+    Effect.forever,
     Effect.forkIn(scope),
   );
   for (const [vendorDriver, driver] of [
