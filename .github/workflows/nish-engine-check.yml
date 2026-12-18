@@ -117,7 +117,7 @@ jobs:
       - name: A person's change, saved and built as the phone does
         run: |
           node -e 'const f="apps/server/package.json",p=JSON.parse(require("fs").readFileSync(f));p.version+="-mine";require("fs").writeFileSync(f,JSON.stringify(p,null,2)+"\n")'
-          git -c user.name=ci -c user.email=ci@nish.invalid commit -qam "A personal change"
+          git -c core.hooksPath=/dev/null -c user.name=ci -c user.email=ci@nish.invalid commit -qam "A personal change"
           node nish/engine/freedom-build.mjs --id ci-1 --official "$RUNNER_TEMP/official" --out "$RUNNER_TEMP/builds"
           node "$RUNNER_TEMP/builds/ci-1/dist/bin.mjs" --version | tee "$RUNNER_TEMP/version"
           grep -q -- "-mine" "$RUNNER_TEMP/version"
