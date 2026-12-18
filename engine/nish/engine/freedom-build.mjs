@@ -1,0 +1,92 @@
+// Freedom: builds the person's own engine from their copy, on the device (docs/nish/FREEDOM.md).
+//   node nish/engine/freedom-build.mjs --id images-1 [--official /root/nish-engine] [--out /root/.nish/freedom/builds]
+// Run from the engine folder of the person's copy (~/.nish/freedom/source/engine) after `vp install`. The build is
+// made on a throwaway copy (NISH's branding rewrites files), staged like the official engine, and reuses the
+// installed engine's native packages when the runtime dependencies are the same. When they differ it stops: new
+// native packages need a full build (GitHub Actions or the computer), never a guess on the phone.
+import { execFileSync } from "node:child_process";
+import * as FS from "node:fs";
+import * as Path from "node:path";
+
+const args = Object.fromEntries(
+  process.argv.slice(2).reduce((pairs, value, index, all) => {
+    if (value.startsWith("--")) pairs.push([value.slice(2), all[index + 1]]);
+    return pairs;
+  }, []),
+);
+const fail = (message) => {
+  console.error(JSON.stringify({ ok: false, message }));
+  process.exit(1);
+};
+const id = args.id ?? fail("--id is required");
+if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(id)) fail("A build id is short, lower-case and plain.");
+const source = Path.resolve(import.meta.dirname, "../..");
+const official = Path.resolve(args.official ?? "/root/nish-engine");
+const out = Path.resolve(args.out ?? "/root/.nish/freedom/builds");
+const final = Path.join(out, id);
+if (FS.existsSync(final)) fail("That build id is taken; builds are never overwritten.");
+if (!FS.existsSync(Path.join(official, "package.json")))
+  fail(`No installed engine at ${official}.`);
+
+// Only a saved point is built, so every engine can be traced back to, and restored from, the copy's history.
+const git = (...gitArgs) => execFileSync("git", gitArgs, { cwd: source, encoding: "utf8" }).trim();
+let commit;
+try {
+  if (git("status", "--porcelain", "--", ".") !== "")
+    fail("Save a checkpoint first: the copy has unsaved changes.");
+  commit = git("rev-parse", "HEAD");
+} catch (error) {
+  fail(`The copy is not a git checkout: ${error instanceof Error ? error.message : String(error)}`);
+}
+
+const work = Path.join(out, `${id}.work`);
+const stage = Path.join(out, `${id}.stage`);
+for (const dir of [work, stage]) FS.rmSync(dir, { recursive: true, force: true });
+FS.mkdirSync(out, { recursive: true });
+
+// The copy without its installed packages, which are linked back in: the build reads them, never changes them.
+// Every workspace package (apps, packages, scripts, infra, evals) has its own, so the whole tree is walked.
+const skip = new Set(["node_modules", ".git", "dist", ".turbo", ".vite"]);
+FS.cpSync(source, work, { recursive: true, filter: (from) => !skip.has(Path.basename(from)) });
+const linkModules = (dir, depth) => {
+  const modules = Path.join(dir, "node_modules");
+  if (FS.existsSync(modules))
+    FS.symlinkSync(modules, Path.join(work, Path.relative(source, dir), "node_modules"), "dir");
+  if (depth === 0) return;
+  for (const entry of FS.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory() && !skip.has(entry.name) && !entry.name.startsWith("."))
+      linkModules(Path.join(dir, entry.name), depth - 1);
+  }
+};
+linkModules(source, 4);
+
+const run = (command, commandArgs) =>
+  execFileSync(command, commandArgs, {
+    cwd: work,
+    stdio: ["ignore", "inherit", "inherit"],
+    env: { ...process.env, NISH_BUILD_COMMIT: commit },
+  });
+try {
+  run(process.execPath, ["nish/engine/brand.mjs"]);
+  run(Path.join(work, "node_modules", ".bin", "vp"), ["run", "--filter", "t3", "build"]);
+  run(process.execPath, ["nish/engine/stage.mjs", stage]);
+} catch (error) {
+  FS.rmSync(work, { recursive: true, force: true });
+  FS.rmSync(stage, { recursive: true, force: true });
+  fail(`The build failed: ${error instanceof Error ? error.message : String(error)}`);
+}
+
+const dependencies = (dir) =>
+  JSON.stringify(
+    JSON.parse(FS.readFileSync(Path.join(dir, "package.json"), "utf8")).dependencies ?? {},
+  );
+if (dependencies(stage) !== dependencies(official)) {
+  for (const dir of [work, stage]) FS.rmSync(dir, { recursive: true, force: true });
+  fail(
+    "This change adds or changes runtime packages: it needs a full build (GitHub Actions or the computer).",
+  );
+}
+FS.symlinkSync(Path.join(official, "node_modules"), Path.join(stage, "node_modules"), "dir");
+FS.renameSync(stage, final);
+FS.rmSync(work, { recursive: true, force: true });
+console.log(JSON.stringify({ ok: true, built: final, id, commit }));
