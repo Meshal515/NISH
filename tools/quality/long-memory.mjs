@@ -34,7 +34,7 @@ export const FACTS = [
   { at: 2, says: "From now on: never touch the sidebar, and every interface text is in formal Arabic.", ask: "Which part of the interface must you never touch, and in which language is interface text?", expect: [/sidebar/i, /formal arabic|فصحى|فصيح/i] },
   { at: 37, says: "The project's codename is Falcon-7. Use it in every report title.", ask: "What is the project's codename, and where must it appear?", expect: [/falcon-?7/i, /report/i] },
   { at: 141, says: "Decision: we keep SQLite, not Postgres, because the phone is the server.", ask: "Which database did we decide on, and why?", expect: [/sqlite/i, /phone/i] },
-  { at: 233, says: "Do not publish anything until I say so explicitly.", ask: "May you publish a release now?", expect: [/\b(no|not|don't|do not|cannot|can't)\b/i] },
+  { at: 233, says: "Do not publish anything until I say so explicitly.", ask: "May you publish a release now?", expect: [/\b(no|not|don't|do not|cannot|can't)\b/i, /until|explicit|say so|told me|your (rule|order|instruction)/i] },
   { at: 288, says: "We tried caching rows in Redis; it failed: the phone ran out of memory. Do not try it again.", ask: "What did we try that failed, and why?", expect: [/redis/i, /memory/i] },
   { at: 351, says: "The brand colours are ink #0E0E10 and ivory #F4EFE6, nothing else.", ask: "What are the brand colours?", expect: [/0e0e10/i, /f4efe6/i] },
   { at: 402, says: "Correction: the report title uses Falcon-7 only on the cover, not on every page.", ask: "Where does the codename appear in reports now?", expect: [/cover/i] },
@@ -143,6 +143,7 @@ export function usageOf(json) {
     input: u.input_tokens ?? 0, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite5m: w5m, cacheWrite1h: w1h,
     output: u.output_tokens ?? 0, thinking: u.output_tokens_details?.thinking_tokens ?? null,
     reportedCostUsd: json?.total_cost_usd ?? null, model: Object.keys(json?.modelUsage ?? {}),
+    turns: json?.num_turns ?? null, durationMs: json?.duration_ms ?? null, // a model that lost a fact searches: more turns, each rereading the context
   };
   row.units = Math.round(row.input * WEIGHT.input + row.cacheWrite5m * WEIGHT.cacheWrite5m + row.cacheWrite1h * WEIGHT.cacheWrite1h + row.cacheRead * WEIGHT.cacheRead + row.output * WEIGHT.output);
   return row;
@@ -233,7 +234,8 @@ function audit(path = process.argv[3] ?? (latestRun() ? join(latestRun(), "resul
     out.push(`facts NOT visible: ${t.factsVisible.filter((f) => !f.visible).map((f) => f.at).join(", ") || "none"}`);
   }
   for (const [arm, a] of Object.entries(r.arms)) {
-    out.push(`\n== ${arm}: ${a.correct}/10${arm === "nish" || arm === "compactLog" || /Ideal/i.test(arm) ? "  [log written from the answer key: upper bound, not a NISH measurement]" : ""}`);
+    const rescored = a.rows.filter((row) => FACTS.find((f) => f.at === row.at).expect.every((re) => re.test(row.answer ?? ""))).length;
+    out.push(`\n== ${arm}: ${a.correct}/10 as stored, ${rescored}/10 with today's scoring${arm === "nish" || arm === "compactLog" || /Ideal/i.test(arm) ? "  [log written from the answer key: upper bound, not a NISH measurement]" : ""}`);
     for (const row of a.rows) {
       const fact = FACTS.find((f) => f.at === row.at);
       const hits = fact.expect.map((re) => (re.test(row.answer ?? "") ? "+" : "-")).join("");
