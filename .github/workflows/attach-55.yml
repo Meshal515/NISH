@@ -47,7 +47,22 @@ jobs:
               'all(.jobs[]; .conclusion=="success") and (($names|split(" ")) - [.jobs[].name] | length == 0)'
           }
           check_run 50401644361 526aef369aaaceca550714def5aa2e2e40754b0b nish-engine-check "check freedom"
-          check_run "$ANDROID" "$SHA" nish-apk "android-save engine linux apk emulator upgrade"
+          # Both variants run the real save test again on a dedicated emulator with
+          # the same application sources. Only test setup and packaging metadata differ.
+          save_sha=5f0a8020add6ff8fe717ce65b4ba33da61a2c185
+          save_run=50403390195
+          gh api "repos/$GH_REPO/compare/$SHA...$save_sha" | jq -e '
+            (.files | length > 0 and length < 5) and
+            all(.files[].filename; . == ".github/workflows/nish-apk.yml" or . == "engine/nish/windows-version.txt" or . == "tools/nish/android-save-gate/run.py" or . == ".github/workflows/save-check-55.yml")'
+          gh api "repos/$GH_REPO/actions/runs/$save_run" | jq -e --arg sha "$save_sha" '
+            .head_sha==$sha and .path==".github/workflows/save-check-55.yml" and .conclusion=="success"'
+          gh api "repos/$GH_REPO/actions/runs/$save_run/jobs" | jq -e '
+            all(.jobs[]; .conclusion=="success") and ([.jobs[].name]|sort)==["android-save (beta)","android-save (stable)"]'
+          gh api "repos/$GH_REPO/actions/runs/$ANDROID" | jq -e --arg sha "$SHA" '
+            .head_sha==$sha and .path==".github/workflows/nish-apk.yml"'
+          gh api "repos/$GH_REPO/actions/runs/$ANDROID/attempts/1/jobs" | jq -e '
+            all(.jobs[]; .name=="android-save" or .conclusion=="success") and
+            (["engine","linux","apk","emulator","upgrade"] - [.jobs[].name] | length==0)'
           check_run "$WINDOWS" "$SHA" nish-windows windows
           gh api "repos/$GH_REPO/releases/$DRAFT" | jq -e --arg sha "$SHA" --arg tag "$TAG" \
             '.draft and .target_commitish==$sha and .tag_name==$tag and .prerelease==($tag=="beta-55")'
