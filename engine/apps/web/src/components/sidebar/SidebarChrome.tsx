@@ -1,4 +1,10 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  DownloadIcon,
+  SettingsIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -42,6 +48,7 @@ import { SidebarThreadUndoNotice } from "./SidebarThreadUndoNotice";
 import { SidebarHostPressureWarning } from "./SidebarHostPressureWarning";
 import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
 import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
+import { NishUpdateMark, startNishUpdate, useNishUpdate } from "../nish/update";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -255,6 +262,8 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
     closeMobileSidebar();
     void navigate({ to: "/issues", search: readIssueListPreferences() });
   };
+  // NISH's Android app says when a newer NISH (or NISH Beta) is out; the desktop app has SidebarUpdatePill.
+  const nishUpdate = useNishUpdate();
   const handleSettingsClick = () => {
     closeMobileSidebar();
     void navigate({ to: "/settings" });
@@ -301,6 +310,23 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             label={gt`Settings`}
             onClick={handleSettingsClick}
           />
+          {nishUpdate ? (
+            <SidebarUtilityItem
+              icon={
+                <>
+                  <DownloadIcon />
+                  <span className="absolute right-0.5 top-0.5">
+                    <NishUpdateMark />
+                  </span>
+                </>
+              }
+              label={gt`Update NISH to ${nishUpdate}`}
+              onClick={() => {
+                closeMobileSidebar();
+                startNishUpdate();
+              }}
+            />
+          ) : null}
           {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
             <SidebarUtilityItem
               icon={<PullRequestGlyph.pullRequest />}

@@ -26,6 +26,11 @@ export function useNishUpdate(): string {
   );
 }
 
+/** Opens the Android app's update sheet. Does nothing in a plain browser. */
+export function startNishUpdate() {
+  native()?.update?.();
+}
+
 export function NishUpdateMark() {
   return (
     <span

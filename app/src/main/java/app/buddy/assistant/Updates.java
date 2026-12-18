@@ -42,6 +42,13 @@ public final class Updates extends BroadcastReceiver {
     /** For the agent (update_buddy), so English; the sheet shows R.string.update_failed_manual instead. */
     static final String MANUAL = "You can also get it at " + REPO + "/releases/latest  (the NISH APK).";
     private static final String API = "https://api.github.com/repos/Meshal515/NISH/releases/latest";
+    /** NISH Beta's releases are pre-releases, which "latest" never returns; it reads the newest few instead. */
+    private static final String BETA_API = "https://api.github.com/repos/Meshal515/NISH/releases?per_page=20";
+
+    /** NISH Beta installs beside NISH under its own package, and updates only from Beta releases. */
+    static boolean isBeta(Context c) {
+        return c.getPackageName().endsWith(".beta");
+    }
     private static final String CHANNEL = "updates", ACTION_MUTE = "app.buddy.assistant.MUTE_UPDATES";
     private static final int ID = 3;
     private static final long DAY = 24 * 3600_000L;
@@ -95,7 +102,7 @@ public final class Updates extends BroadcastReceiver {
         if (now - Nish.prefs(app).getLong("latest_checked", 0) < HOUR) return;
         new Thread(() -> {
             try {
-                remember(app, latest());
+                remember(app, latest(app));
                 if (!pending(app).isEmpty()) found.run();
             } catch (Exception ignored) {
                 // offline: try again the next time NISH is opened
@@ -109,7 +116,8 @@ public final class Updates extends BroadcastReceiver {
     }
 
     /** Asks GitHub (network: call off the main thread). */
-    static Release latest() throws Exception {
+    static Release latest(Context c) throws Exception {
+        if (isBeta(c)) return latestBeta();
         JSONObject rel = new JSONObject(get(API));
         String apk = null, sha = "";
         long size = -1;
@@ -132,6 +140,31 @@ public final class Updates extends BroadcastReceiver {
         r.size = size;
         r.sha256 = sha;
         return r;
+    }
+
+    /** The newest published Beta: the first non-draft release carrying "NISH-Beta-1.0.N.apk". */
+    private static Release latestBeta() throws Exception {
+        JSONArray releases = new JSONArray(get(BETA_API));
+        for (int i = 0; i < releases.length(); i++) {
+            JSONObject rel = releases.getJSONObject(i);
+            if (rel.optBoolean("draft")) continue;
+            JSONArray assets = rel.optJSONArray("assets");
+            for (int j = 0; assets != null && j < assets.length(); j++) {
+                JSONObject a = assets.getJSONObject(j);
+                String url = a.optString("browser_download_url");
+                java.util.regex.Matcher m =
+                        java.util.regex.Pattern.compile("NISH-Beta-(1\\.0\\.\\d+)\\.apk").matcher(a.optString("name"));
+                if (!m.matches() || !url.startsWith(REPO + "/releases/download/")) continue;
+                String notes = rel.optString("body").trim();
+                if (notes.length() > 1200) notes = notes.substring(0, 1200) + "…";
+                Release r = new Release(m.group(1), notes, url);
+                r.size = a.optLong("size", -1);
+                String digest = a.optString("digest");
+                r.sha256 = digest.startsWith("sha256:") ? digest.substring(7).toLowerCase(java.util.Locale.ROOT) : "";
+                return r;
+            }
+        }
+        return new Release("0", "", null);
     }
 
     /** Result of {@link #install}: the installer is open, or Android's "allow installs" page is (then try again). */
@@ -265,7 +298,7 @@ public final class Updates extends BroadcastReceiver {
         if (now - Prefs.updateCheckedAt(c) < DAY) return;
         new Thread(() -> {
             try {
-                Release r = latest();
+                Release r = latest(c);
                 Prefs.setUpdateCheckedAt(c, now);
                 if (r.newer(c) && r.apkUrl != null && !r.version.equals(Prefs.updateNotified(c))) {
                     notify(c, r);
@@ -327,7 +360,7 @@ public final class Updates extends BroadcastReceiver {
         new Thread(() -> {
             Release r;
             try {
-                r = latest();
+                r = latest(a.getApplicationContext());
                 remember(a.getApplicationContext(), r);
             } catch (Exception e) {
                 main.post(() -> Toast.makeText(a, R.string.update_check_failed, Toast.LENGTH_LONG).show());

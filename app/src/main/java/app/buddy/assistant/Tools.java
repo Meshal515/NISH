@@ -3470,7 +3470,7 @@ final class Tools {
     private String updateBuddy(boolean install) {
         Updates.Release r;
         try {
-            r = Updates.latest();
+            r = Updates.latest(svc);
         } catch (Exception e) {
             return "Couldn't reach GitHub to check for updates (" + e.getMessage() + "). " + Updates.MANUAL;
         }

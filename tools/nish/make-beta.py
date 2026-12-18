@@ -2,8 +2,8 @@
 """Turns this checkout into "NISH Beta", which installs beside NISH and shares nothing with it.
 
 Run in a throwaway checkout, before pack.sh and Gradle. Its own package name, file provider and name; its own local
-ports (Android shares 127.0.0.1 between apps, so on the same ports one app would reach the other's engine); and no
-self-update (a release is NISH's APK, not this one).
+ports (Android shares 127.0.0.1 between apps, so on the same ports one app would reach the other's engine). It updates
+from Beta releases only.
 """
 import pathlib
 import re
@@ -29,10 +29,7 @@ replace(ROOT / "app/src/main/res/xml/shortcuts.xml", 'targetPackage="app.nish.hu
         'targetPackage="app.nish.hub.beta"', 3)
 replace(ROOT / "app/src/main/res/values/strings.xml", ">NISH</string>\n", ">NISH Beta</string>\n",
         (ROOT / "app/src/main/res/values/strings.xml").read_text(encoding="utf-8").count(">NISH</string>\n"))
-replace(JAVA / "Updates.java", "static String pending(Context c) {\n",
-        'static String pending(Context c) {\n        if (true) return "";\n')
-replace(JAVA / "Updates.java", "static void check(Context app, Runnable found) {\n",
-        "static void check(Context app, Runnable found) {\n        if (true) return;\n")
+# NISH Beta updates itself from Beta releases only (Updates.isBeta): its package name decides, nothing to patch.
 
 port = re.compile(r"(?<![\w.])(" + "|".join(PORTS) + r")(?!\w)")
 changed = 0
