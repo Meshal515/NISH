@@ -1443,38 +1443,31 @@ input::placeholder {
 [data-nish-team] [data-subagent-state="active"] { color: var(--nish-team-working); }
 [data-nish-team] [data-subagent-state="attention"] { color: var(--nish-team-waiting); }
 [data-nish-team] [data-subagent-state="settled"] { color: var(--muted-foreground); }
-[data-nish-team] [data-nish-internal] {
-  border: 1px solid var(--nish-edge, var(--border));
-  border-radius: 999px;
-  padding: 0 0.4rem;
-  line-height: 1.1rem;
-}
+[data-nish-team] [data-nish-internal] { color: var(--muted-foreground); }
 [data-nish-team] [data-nish-team-agents] [data-subagent-panel-row] { min-height: 3rem; }
-[data-nish-team-action] { border-color: var(--nish-edge, var(--border)); }
-[data-nish-team-action]:active, [data-nish-team-row]:active { background: var(--nish-surface, var(--muted)); }
+[data-nish-team-icon]:active, [data-nish-team-row]:active { background: var(--nish-surface, var(--muted)); }
 @media (hover: hover) {
-  [data-nish-team-action]:hover, [data-nish-team-row]:hover { background: var(--nish-surface, var(--muted)); }
+  [data-nish-team-icon]:hover, [data-nish-team-row]:hover { background: var(--nish-surface, var(--muted)); }
 }
 [data-nish-team-dot="working"] { background: var(--nish-team-working, #1f7a4d); }
 [data-nish-team-dot="settled"] { background: color-mix(in srgb, var(--muted-foreground) 45%, transparent); }
-:root.dark [data-nish-team-action], :root.dark [data-nish-team-dot] { --nish-team-working: #7ed8a0; }
+:root.dark [data-nish-team-dot] { --nish-team-working: #7ed8a0; }
 /* Inside the team, the tree's own dots say the same: green while working, grey once done. */
 [data-nish-team-agents] .bg-info { background: var(--nish-team-working); }
 [data-nish-team-agents] .bg-success { background: color-mix(in srgb, var(--muted-foreground) 55%, transparent); }
-/* A finger has no hover: a row's Stop and Open sit beside it instead of over its status. */
+[data-nish-team-agents] [data-subagent-actions] .text-destructive { color: currentColor; }
+/* A finger has no hover: one line per agent, its name and state, and Stop beside it while it works.
+   A tap opens the agent, whose own view carries Open in main view. */
 @media (pointer: coarse) {
   [data-nish-team-agents] [data-subagent-actions] {
-    position: static; transform: none; mask-image: none; padding: 0; background: none; gap: 0.25rem;
+    position: static; translate: none; transform: none; mask-image: none; padding: 0; background: none; gap: 0;
   }
-  [data-nish-team-agents] [data-subagent-actions] > span[aria-hidden] { display: none; }
-  [data-nish-team-agents] [data-subagent-actions] button { width: 2.25rem; height: 2.25rem; }
+  [data-nish-team-agents] [data-subagent-actions] > span[aria-hidden],
+  [data-nish-team-agents] [data-subagent-action="open"],
+  [data-nish-team-agents] [data-subagent-preview],
+  [data-nish-team-agents] [data-subagent-updated],
+  [data-nish-team-agents] [data-subagent-summary] { display: none; }
+  [data-nish-team-agents] [data-subagent-actions] button { width: 2.75rem; height: 2.75rem; border-radius: 999px; }
   [data-nish-team-agents] .pointer-coarse\:opacity-0 { opacity: 1; }
 }
 [data-nish-team-open] { background: var(--nish-fill, var(--muted)); }
-[data-nish-team-agents] [data-subagent-actions] .text-destructive { color: currentColor; }
-@media (pointer: coarse) {
-  [data-nish-team-agents] [data-subagent-actions] button {
-    border: 1px solid var(--nish-edge, var(--border));
-    border-radius: 999px;
-  }
-}

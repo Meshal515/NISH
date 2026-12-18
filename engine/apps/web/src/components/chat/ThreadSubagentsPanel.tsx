@@ -157,6 +157,7 @@ function focusOpenedPanelThread(parentRef: ScopedThreadRef, childThreadId: Threa
 }
 
 function RowActionButton(props: {
+  readonly name: "stop" | "open";
   readonly label: string;
   readonly tooltip?: ReactNode;
   readonly disabled?: boolean;
@@ -167,7 +168,7 @@ function RowActionButton(props: {
     <SharedTooltipTrigger
       render={
         <Button
-          data-subagent-action=""
+          data-subagent-action={props.name}
           variant="ghost"
           size="icon-micro"
           aria-label={props.label}
@@ -269,6 +270,7 @@ function SubagentRowLayout(props: {
             {props.meta}
             {props.updatedAt ? (
               <span
+                data-subagent-updated=""
                 className={cn(
                   "ms-auto shrink-0 whitespace-nowrap tabular-nums",
                   hasActions && HOVER_HIDE_CLASS,
@@ -407,6 +409,7 @@ function RemoteSubagentRow(props: {
         meta={
           preview ? (
             <span
+              data-subagent-preview=""
               className={cn(
                 "min-w-0 flex-1 truncate",
                 row.status === "failed" ? "text-destructive/90" : "text-muted-foreground/85",
@@ -671,13 +674,14 @@ function SubagentRowItem(props: {
               ) : null}
               {preview ? (
                 <span
-                  dir="auto"
+                  data-subagent-preview=""
                   className={cn(
                     "min-w-0 flex-1 truncate",
                     failed ? "text-destructive/90" : "text-muted-foreground/85",
                   )}
                 >
-                  {modelLabel || branchLabel ? `· ${preview}` : preview}
+                  {modelLabel || branchLabel ? "· " : null}
+                  <bdi>{preview}</bdi>
                 </span>
               ) : null}
             </>
@@ -739,7 +743,6 @@ function SubagentRowItem(props: {
             <NishAgentBrowserButton
               environmentId={ctx.threadRef.environmentId}
               threadId={childThreadId}
-              compact
             />
           ) : null
         }
@@ -748,6 +751,7 @@ function SubagentRowItem(props: {
             <>
               {stopTarget !== null ? (
                 <RowActionButton
+                  name="stop"
                   label={
                     stopTarget.kind === "workflow"
                       ? gt`Stop entire workflow`
@@ -772,6 +776,7 @@ function SubagentRowItem(props: {
               ) : null}
               {childThreadId !== null ? (
                 <RowActionButton
+                  name="open"
                   label={gt`Open in main view`}
                   onClick={() => ctx.openInMain(childThreadId)}
                 >
@@ -994,7 +999,10 @@ function EnabledThreadSubagentsPanel({ threadRef }: { readonly threadRef: Scoped
             </div>
           </ScrollArea>
 
-          <footer className="flex items-center justify-between border-t border-border/60 px-2.5 py-1.5 text-2xs text-muted-foreground">
+          <footer
+            data-subagent-summary=""
+            className="flex items-center justify-between border-t border-border/60 px-2.5 py-1.5 text-2xs text-muted-foreground"
+          >
             <span className="min-w-0 truncate tabular-nums">
               {summarizeSubagentStatuses(overview.statuses, m)}
               {" · "}

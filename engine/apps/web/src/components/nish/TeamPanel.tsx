@@ -27,7 +27,7 @@ import { ThreadSubagentsPanel } from "../chat/ThreadSubagentsPanel";
 import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { Dialog, DialogHeader, DialogPanel, DialogPopup, DialogTitle } from "../ui/dialog";
 import { Spinner } from "../ui/spinner";
-import { NishAgentBrowserButton } from "./AgentBrowserButton";
+import { NishAgentBrowserButton, NishTeamIcon } from "./AgentBrowserButton";
 import { isRunning, threadKey } from "./data";
 import { nishChatTitle, nishDir, nishText } from "./text";
 import {
@@ -38,8 +38,6 @@ import {
 
 const heading = "px-3 pb-1 pt-4 text-xs font-medium text-muted-foreground";
 const row = "flex min-h-12 w-full min-w-0 items-center gap-3 rounded-xl px-3 text-start text-sm";
-const action =
-  "inline-flex h-9 shrink-0 touch-manipulation items-center gap-1.5 rounded-full border px-3 text-xs text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 disabled:opacity-45";
 
 interface CommandEntry {
   readonly task: OrchestrationV2PendingBackgroundTask;
@@ -61,53 +59,43 @@ function CommandRow(props: {
   const title = task.description?.trim() || task.command?.trim() || nishText.command;
   const waiting = backgroundWorkHoldsCompletion([task]);
   const outputThreadId = task.sourceThreadId ?? ownerId;
-  // Interrupting a live run stops the run first, not this work; the agent's own Stop owns that.
-  const stopDisabled = stopping || ownerRunning || !canOperate;
+  // Interrupting a live run stops the run first, not this work, so Stop shows once the agent rests.
+  const canStop = canOperate && !ownerRunning;
+  const stop = async () => {
+    setStopping(true);
+    await interruptTurn({ environmentId: props.environmentId, input: { threadId: ownerId } });
+    setStopping(false);
+  };
   return (
-    <li className={cn(row, "py-2")} data-nish-team-command="">
+    <li className={cn(row, "py-1.5")} data-nish-team-command="">
       <span aria-hidden data-nish-team-dot="working" className="size-2 shrink-0 rounded-full" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium" dir="auto">
-          {title}
+        <span className="block truncate font-medium">
+          <bdi>{title}</bdi>
         </span>
         <span className="block truncate text-xs text-muted-foreground">
-          {ownerTitle} · {waiting ? nishText.waitingOn : nishText.running}
-          {ownerRunning ? ` · ${nishText.stopsWithAgent}` : ""}
+          {ownerTitle}
+          {waiting ? ` · ${nishText.waitingOn}` : ""}
         </span>
       </span>
       {task.itemId && streams ? (
-        <button
-          type="button"
-          data-nish-team-action=""
-          className={action}
-          onClick={() => setLogOpen(true)}
-        >
-          <ScrollTextIcon aria-hidden className="size-3.5" />
-          <span>{nishText.commandLog}</span>
-        </button>
+        <NishTeamIcon label={`${nishText.commandLog}: ${title}`} onClick={() => setLogOpen(true)}>
+          <ScrollTextIcon aria-hidden className="size-4" />
+        </NishTeamIcon>
       ) : null}
-      <button
-        type="button"
-        data-nish-team-action=""
-        className={action}
-        disabled={stopDisabled}
-        aria-label={`${nishText.stop}: ${title}`}
-        onClick={async () => {
-          setStopping(true);
-          await interruptTurn({
-            environmentId: props.environmentId,
-            input: { threadId: ownerId },
-          });
-          setStopping(false);
-        }}
-      >
-        {stopping ? (
-          <Spinner size="xs" />
-        ) : (
-          <SquareIcon aria-hidden className="size-3 fill-current" />
-        )}
-        <span>{nishText.stop}</span>
-      </button>
+      {canStop ? (
+        <NishTeamIcon
+          label={`${nishText.stop}: ${title}`}
+          disabled={stopping}
+          onClick={() => void stop()}
+        >
+          {stopping ? (
+            <Spinner size="xs" />
+          ) : (
+            <SquareIcon aria-hidden className="size-3 fill-current" />
+          )}
+        </NishTeamIcon>
+      ) : null}
       {task.itemId && streams ? (
         <Dialog open={logOpen} onOpenChange={setLogOpen}>
           <DialogPopup>
@@ -217,13 +205,10 @@ export function NishTeamPanel({ threadRef }: { readonly threadRef: ScopedThreadR
           <NishThreadStatusGlyph state={mainState} className="size-4" />
         )}
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium">
-            {main ? nishChatTitle(main.title) : nishText.thisChat}
-          </span>
-          <span className="block truncate text-xs text-muted-foreground">
-            {nishText.mainAgent}
-            {mainLabel ? ` · ${mainLabel}` : ""}
-          </span>
+          <span className="block truncate font-medium">{nishText.mainAgent}</span>
+          {mainLabel ? (
+            <span className="block truncate text-xs text-muted-foreground">{mainLabel}</span>
+          ) : null}
         </span>
         <NishAgentBrowserButton environmentId={environmentId} threadId={threadId} current />
       </div>
@@ -242,8 +227,8 @@ export function NishTeamPanel({ threadRef }: { readonly threadRef: ScopedThreadR
           )}
         >
           {commands.length > 0 ? (
-            <section aria-label={nishText.backgroundWork}>
-              <h3 className={heading}>{nishText.backgroundWork}</h3>
+            <section aria-label={nishText.commands}>
+              <h3 className={heading}>{nishText.commands}</h3>
               <ul className="m-0 flex list-none flex-col p-0 px-1.5">
                 {commands.map((entry) => (
                   <CommandRow
