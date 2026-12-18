@@ -89,6 +89,11 @@ export function NishAccountPage() {
         label={isArabic ? "أجهزتي" : "My devices"}
         onClick={go("/nish/devices")}
       />
+      <NishRow
+        icon="code"
+        label={isArabic ? "الحرية: عدّل NISH نفسه" : "Freedom: change NISH itself"}
+        onClick={go("/nish/freedom")}
+      />
       <NishRow icon="shield" label={t.security} onClick={go("/settings/access")} />
       <NishRow icon="plugins" label={t.extensions} onClick={go("/settings/tools")} />
 

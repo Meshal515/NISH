@@ -21,6 +21,16 @@ const dependencies = Object.fromEntries(
 NodeFS.mkdirSync(stage, { recursive: true });
 NodeFS.cpSync(NodePath.join(server, "dist"), NodePath.join(stage, "dist"), { recursive: true });
 NodeFS.cpSync(NodePath.join(root, "patches"), NodePath.join(stage, "patches"), { recursive: true });
+// The commit this engine was built from, so Freedom can make the person's copy at exactly this version.
+{
+  const { execFileSync } = await import("node:child_process");
+  let commit = process.env.NISH_BUILD_COMMIT ?? process.env.GITHUB_SHA ?? "";
+  try {
+    commit ||= execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
+  } catch {}
+  if (/^[0-9a-f]{40}$/.test(commit))
+    NodeFS.writeFileSync(NodePath.join(stage, "build-commit"), `${commit}\n`);
+}
 NodeFS.writeFileSync(
   NodePath.join(stage, "package.json"),
   JSON.stringify(
@@ -49,5 +59,10 @@ if (process.env.GITHUB_REF_NAME?.startsWith("design/")) {
     console.log(`NISH CHECK ${name}: ${status === 0 ? "passed" : `failed (${status})`}`);
   };
   run("types", ["exec", "tsc", "--noEmit", "-p", "tsconfig.json"]);
-  run("tests", ["test", "run", "src/components/nish", "src/components/chat/MessagesTimeline.logic.test.ts"]);
+  run("tests", [
+    "test",
+    "run",
+    "src/components/nish",
+    "src/components/chat/MessagesTimeline.logic.test.ts",
+  ]);
 }

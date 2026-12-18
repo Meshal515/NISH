@@ -293,6 +293,7 @@ import * as WorktreeSetupTracker from "./project/WorktreeSetupTracker.ts";
 import { uploadFile } from "./canvas/files.ts";
 import { makeWorkspace } from "./canvas/Workspace.ts";
 import { makeNishLedger } from "./nishLedger/Ledger.ts";
+import { handleNishFreedom } from "./nishFreedom/rpc.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
 import * as RemoteOpenTargets from "./environment/RemoteOpenTargets.ts";
@@ -4036,6 +4037,7 @@ export const layerWsRpc = (
         [WS_METHODS.canvasWorkspace]: (input) =>
           workspace.pipe(Effect.flatMap((handle) => handle(input))),
         [WS_METHODS.nishLedger]: nishLedger,
+        [WS_METHODS.nishFreedom]: (input) => handleNishFreedom(input, config.secretsDir),
         [WS_METHODS.projectsCreateNew]: (input) =>
           managedFolders
             .createNamedProject(input)

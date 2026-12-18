@@ -43,6 +43,10 @@ import java.nio.file.Files;
  *   worse when no one asked.
  */
 public final class NishEngineService extends Service {
+    /** The exit code with which the engine asks to be started again at once (FREEDOM_RESTART_CODE on its side). */
+    static final int FREEDOM_RESTART = 75;
+    private long lastPlannedRestart = -60_000;
+
     private static final String CHANNEL = "nish_engine", ACTION_STOP_SUFFIX = ".STOP_ENGINE";
     private static final int ID = 3773;
     private static final long WAKE_MS = 10 * 60_000L;
@@ -213,6 +217,14 @@ public final class NishEngineService extends Service {
                 }
                 int code = p.waitFor();
                 if (stopping) break;
+                // Freedom: the engine asked to be started again (a build applied, or a return to the official one).
+                // Planned, so it neither counts as a failure nor waits.
+                // A second ask within 30 s is treated as a failure, so a build that keeps asking cannot spin.
+                if (code == FREEDOM_RESTART && SystemClock.elapsedRealtime() - lastPlannedRestart > 30_000) {
+                    lastPlannedRestart = SystemClock.elapsedRealtime();
+                    NishSafety.log(this, "engine restarts as asked (Freedom)");
+                    continue;
+                }
                 int most = NishGovernor.get(this).takePeak(), limit = NishGovernor.childLimit(this);
                 boolean killed = code == 137 || code == 9;
                 NishSafety.log(this, (killed ? "engine was killed (" : "engine ended by itself with (") + code + ") after "

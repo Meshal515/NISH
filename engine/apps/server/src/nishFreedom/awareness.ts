@@ -52,6 +52,11 @@ export const NISH_ABILITIES: ReadonlyArray<{
     tools: ["nish_task_resume_here"],
   },
   {
+    intent:
+      "Change NISH itself, in the person's own copy: features, screens, engines; restore points, backups, apply after their approval",
+    tools: ["nish_freedom"],
+  },
+  {
     intent: "Open, drive and screenshot a page or the app",
     tools: ["preview_open", "preview_act", "preview_snapshot", "device_screenshot"],
   },

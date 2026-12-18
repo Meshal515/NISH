@@ -15,6 +15,14 @@ on:
       - "engine/apps/server/src/orchestration-v2/**"
       - "engine/packages/contracts/**"
       - "tools/simulator/**"
+      - "engine/apps/server/src/nishFreedom/**"
+      - "engine/nish/engine/freedom-build.mjs"
+      - "engine/nish/engine/freedom-fetch.mjs"
+      - ".github/workflows/nish-freedom-build.yml"
+      - "engine/nish/engine/stage.mjs"
+      - "app/src/main/assets/nish/freedom.sh"
+      - "tools/nish/test/freedom-*.test.mjs"
+      - "tools/nish/freedom-trial.*"
       - ".github/workflows/nish-engine-check.yml"
   workflow_dispatch:
 
@@ -74,3 +82,55 @@ jobs:
           path: |
             ${{ runner.temp }}/sim-plain
             ${{ runner.temp }}/sim-nish
+
+  # Freedom on a real copy: the official engine is built as the app's is, then a person's change is saved and built
+  # the way the phone builds it, and must start and say so. New runtime packages are compiled only on Alpine.
+  freedom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        env:
+          VP_DOWNLOAD_TIMEOUT: "120"
+        with:
+          node-version-file: engine/package.json
+          cache: false
+          run-install: false
+      - name: Install
+        run: vp install --filter=t3... --filter=@t3tools/web... --filter=@t3tools/scripts...
+      - name: The launcher and the build's refusals
+        working-directory: .
+        run: node --test tools/nish/test/freedom-*.test.mjs
+      - name: The whole flow on the phone's Linux, from enable to the person's engine starting
+        working-directory: .
+        run: tools/nish/freedom-trial.sh "$GITHUB_SHA"
+      - name: The official engine, as the app builds it
+        run: |
+          node nish/engine/brand.mjs
+          vp run --filter t3 build
+          node nish/engine/stage.mjs "$RUNNER_TEMP/official"
+          ln -s "$PWD/apps/server/node_modules" "$RUNNER_TEMP/official/node_modules"
+          git checkout -- . && git clean -fdq -- .
+          test -z "$(git status --porcelain -- .)"
+      - name: A person's change, saved and built as the phone does
+        run: |
+          node -e 'const f="apps/server/package.json",p=JSON.parse(require("fs").readFileSync(f));p.version+="-mine";require("fs").writeFileSync(f,JSON.stringify(p,null,2)+"\n")'
+          git -c core.hooksPath=/dev/null -c user.name=ci -c user.email=ci@nish.invalid commit -qam "A personal change"
+          node nish/engine/freedom-build.mjs --id ci-1 --official "$RUNNER_TEMP/official" --out "$RUNNER_TEMP/builds"
+          node "$RUNNER_TEMP/builds/ci-1/dist/bin.mjs" --version | tee "$RUNNER_TEMP/version"
+          grep -q -- "-mine" "$RUNNER_TEMP/version"
+          test "$(cat "$RUNNER_TEMP/builds/ci-1/build-commit")" = "$(git rev-parse HEAD)"
+      - name: Off the phone's Linux, new runtime packages go to the person's GitHub build
+        run: |
+          node -e 'const f=process.argv[1],p=JSON.parse(require("fs").readFileSync(f));p.dependencies["nish-new-package"]="1.0.0";require("fs").writeFileSync(f,JSON.stringify(p))' "$RUNNER_TEMP/official/package.json"
+          if node nish/engine/freedom-build.mjs --id ci-2 --official "$RUNNER_TEMP/official" --out "$RUNNER_TEMP/builds" 2> "$RUNNER_TEMP/refused"; then exit 1; fi
+          grep -q "runtime packages" "$RUNNER_TEMP/refused"
+          test "$(ls "$RUNNER_TEMP/builds")" = "ci-1"

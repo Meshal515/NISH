@@ -323,6 +323,56 @@ describe("GhosttyTerminalSurface visibility", () => {
     expect(harness.onData.mock.calls.map(([data]) => data)).toEqual(["日本"]);
   });
 
+  it("text an Android keyboard sends again after committing or pasting it reaches the terminal once", async () => {
+    vi.stubGlobal("navigator", { platform: "Linux armv8l" });
+    const harness = createHarness();
+    const surface = await harness.create();
+    surface.focus();
+    const input = surface.input as unknown as { value: string };
+    const again = (data: string) => {
+      input.value = data;
+      surface.input.dispatchEvent(
+        Object.assign(new Event("input"), { inputType: "insertText", data }),
+      );
+    };
+
+    // The keyboard commits its composition, then delivers the same text as insertText.
+    surface.input.dispatchEvent(new Event("compositionstart"));
+    input.value = "node tools/nish/check.mjs";
+    surface.input.dispatchEvent(
+      Object.assign(new Event("compositionend"), { data: "node tools/nish/check.mjs" }),
+    );
+    again("node tools/nish/check.mjs");
+    // A paste the keyboard also inserts itself.
+    surface.input.dispatchEvent(
+      Object.assign(new Event("paste"), {
+        clipboardData: { getData: () => "git status" },
+        preventDefault: () => {},
+      }),
+    );
+    again("git status");
+    expect(harness.onData.mock.calls.map(([data]) => data)).toEqual([
+      "node tools/nish/check.mjs",
+      "git status",
+    ]);
+  });
+
+  it("a character typed again right after a composition still reaches the terminal", async () => {
+    vi.stubGlobal("navigator", { platform: "Linux armv8l" });
+    const harness = createHarness();
+    const surface = await harness.create();
+    surface.focus();
+    const input = surface.input as unknown as { value: string };
+    surface.input.dispatchEvent(new Event("compositionstart"));
+    input.value = "a";
+    surface.input.dispatchEvent(Object.assign(new Event("compositionend"), { data: "a" }));
+    input.value = "a";
+    surface.input.dispatchEvent(
+      Object.assign(new Event("input"), { inputType: "insertText", data: "a" }),
+    );
+    expect(harness.onData.mock.calls.map(([data]) => data)).toEqual(["a", "a"]);
+  });
+
   it("copies on Ctrl+Shift+C when a non-Latin layout reports another letter on KeyC", async () => {
     vi.stubGlobal("navigator", { platform: "Linux x86_64" });
     const harness = createHarness();

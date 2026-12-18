@@ -1,0 +1,65 @@
+# Freedom: a person's own NISH, built in their own repository (a fork of NISH) when their change needs packages the
+# phone cannot build. Runs on their branch `mine` (the official repository has none), builds the engine exactly as
+# the app's own (nish-apk.yml), starts it in a clean Alpine, and publishes it as a release of their repository.
+# The phone fetches it with engine/nish/engine/freedom-fetch.mjs and applies it only after the person approves.
+name: NISH Freedom build
+
+on:
+  push:
+    branches: [mine]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: freedom-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        env:
+          VP_DOWNLOAD_TIMEOUT: "120"
+        with:
+          node-version-file: engine/package.json
+          cache: false
+          run-install: false
+      - name: Install what the engine needs
+        run: vp install --filter=t3... --filter=@t3tools/web... --filter=@t3tools/scripts...
+      - name: Put NISH's name and mark on the web screen
+        run: node nish/engine/brand.mjs
+      - name: Build the engine and its web screen
+        run: vp run --filter t3 build
+      - name: Lay out the engine
+        run: node nish/engine/stage.mjs "$RUNNER_TEMP/stage"
+      - name: Add the native parts inside Alpine
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          docker run --rm -v "$RUNNER_TEMP/stage:/stage" -v "$RUNNER_TEMP/out:/out" \
+            -v "$PWD/nish/engine:/nish:ro" alpine:3.24 sh /nish/alpine-build.sh
+      - name: Start it in a clean Alpine
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/out:/out:ro" -v "$PWD/nish/engine:/nish:ro" \
+            alpine:3.24 sh /nish/alpine-test.sh
+      - name: Publish it in this repository, named by its commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="freedom-${GITHUB_SHA}"
+          cd "$RUNNER_TEMP/out"
+          sha256sum nish-engine.tar.gz > nish-engine.tar.gz.sha256
+          gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" nish-engine.tar.gz nish-engine.tar.gz.sha256 --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --title "My NISH at ${GITHUB_SHA::12}" \
+            --notes "Built from mine at ${GITHUB_SHA}. Applied on a device only after its owner approves it in NISH."

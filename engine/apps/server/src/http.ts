@@ -1,4 +1,5 @@
 import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequest";
+import { markHealthy as markFreedomEngineHealthy } from "./nishFreedom/engineSwitch.ts";
 import * as Mime from "effect/http/Mime";
 import {
   AuthOrchestrationOperateScope,
@@ -606,7 +607,10 @@ export const layerDesktopReadinessProofRoute = HttpRouter.add(
     ) {
       return HttpServerResponse.empty({ status: 404 });
     }
-    return HttpServerResponse.text(yield* desktopReadinessProof(secret, challenge));
+    const proof = yield* desktopReadinessProof(secret, challenge);
+    // NISH Freedom: an applied build that the app found ready is healthy, so its launcher keeps starting it.
+    yield* Effect.sync(() => markFreedomEngineHealthy());
+    return HttpServerResponse.text(proof);
   }),
 );
 

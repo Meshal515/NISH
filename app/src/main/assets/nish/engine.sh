@@ -34,4 +34,7 @@ if [ -f /root/.nish/share ]; then
 else
   set -- --host 127.0.0.1
 fi
-exec node ${HEAP:+--max-old-space-size=$HEAP} /root/nish-engine/dist/bin.mjs serve "$@" --port 3773 --base-dir /root/.nish/data
+# Freedom: the person's own engine build when they applied one, else the official one (freedom.sh).
+ENGINE="$(sh /root/.nish/bin/freedom.sh pick 2>/dev/null)"
+[ -f "$ENGINE" ] || ENGINE=/root/nish-engine/dist/bin.mjs
+exec node ${HEAP:+--max-old-space-size=$HEAP} "$ENGINE" serve "$@" --port 3773 --base-dir /root/.nish/data
