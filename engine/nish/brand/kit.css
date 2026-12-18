@@ -914,6 +914,13 @@ body:has([data-slot="sidebar"][data-state="expanded"] [data-nish-drawer]) [data-
   overflow: clip visible;
 }
 
+/* Paragraphs that hide their overflow (the settings descriptions that fold away) cut the same dots off their last line:
+   they clip a little past their box instead. Folded, they are hidden, so nothing shows through. */
+p.overflow-hidden {
+  overflow: clip;
+  overflow-clip-margin: 0.35em;
+}
+
 /* The browser draws a placeholder in a box as tall as Inter's line, which cut the same dots off it. */
 input::placeholder {
   overflow: visible;
@@ -981,6 +988,137 @@ input::placeholder {
 @media (hover: hover) {
   [data-slot="command-dialog-popup"] [data-variant="warning-outline"]:hover {
     text-decoration-color: currentColor;
+  }
+}
+
+/* ---------- Dialogs and the command palette, in NISH's own form ---------- */
+
+/* Nothing frosted behind a dialog: the page dims under a plain ink veil. */
+:is(.dialog-backdrop, [data-slot$="dialog-backdrop"]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: color-mix(in srgb, #000 55%, transparent);
+}
+:root:not(.dark) :is(.dialog-backdrop, [data-slot$="dialog-backdrop"]) {
+  background: color-mix(in srgb, var(--foreground) 32%, transparent);
+}
+
+/* The palette is a floating layer: NISH's surface, edge and shadow, no glass. */
+[data-slot="command-dialog-popup"] {
+  --command-shell-inset: 0.5rem;
+  max-width: 40rem;
+  border: 1px solid var(--nish-pop-edge);
+  border-radius: 1rem;
+  background: var(--popover);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--nish-pop-shadow);
+}
+/* The search line reads like the page's own heading line: larger, no box around it, one line under it. */
+[data-slot="command-dialog-popup"] :has(> div > [data-slot="input-control"]) {
+  border-bottom: 1px solid var(--border);
+}
+[data-slot="command-dialog-popup"] [data-slot="input-control"] {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+[data-slot="command-dialog-popup"] [data-slot="input-control"]::before {
+  display: none;
+}
+[data-slot="command-dialog-popup"] [data-slot="autocomplete-input"] {
+  height: 3rem;
+  font-size: 1.0625rem;
+}
+/* T3 sets these with !important in its utilities layer; an important rule in an earlier layer is the one that wins. */
+@layer base {
+  [data-slot="command-dialog-popup"] [data-slot="autocomplete-input"] {
+    padding-inline-start: 2.375rem !important;
+  }
+  @media (max-width: 40rem) {
+    [data-slot="command-dialog-popup"] [data-slot="input-control"] {
+      background: var(--nish-fill) !important;
+    }
+  }
+}
+[data-slot="command-dialog-popup"] [data-slot="autocomplete-start-addon"] svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+/* Rows as the sidebar draws them: its height, its glyph size, a tint for the one in hand. */
+[data-slot="command-item"] {
+  min-height: 2.5rem;
+  gap: 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.9375rem;
+}
+[data-slot="command-item"] svg:not([data-slot="command-shortcut"] svg) {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--muted-foreground);
+}
+[data-slot="command-item"][data-highlighted] {
+  background: var(--nish-fill-strong);
+}
+[data-slot="command-item"][data-highlighted] svg {
+  color: var(--foreground);
+}
+[data-slot="command-group-label"] {
+  padding-block: 0.5rem 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+/* The key legend is a quiet line, not a shaded band. */
+[data-slot="command-footer"] {
+  background: none;
+  border-top-color: var(--border);
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+/* On a phone the palette is a page: the whole screen, its own head with the way back, no frame. */
+[data-nish-palette-head] {
+  display: none;
+}
+@media (max-width: 40rem) {
+  [data-slot="command-dialog-viewport"] {
+    padding: 0;
+  }
+  [data-slot="command-dialog-popup"] {
+    max-width: none;
+    max-height: none;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--background);
+  }
+  [data-nish-palette-head] {
+    display: flex;
+  }
+  [data-slot="command-dialog-popup"] {
+    --command-shell-inset: 1rem;
+  }
+  [data-slot="command-dialog-popup"] :has(> div > [data-slot="input-control"]) {
+    border-bottom: 0;
+  }
+  [data-slot="command-dialog-popup"] [data-slot="input-control"] {
+    border-radius: 0.875rem;
+  }
+  [data-slot="command-dialog-popup"] [data-slot="autocomplete-input"] {
+    height: 2.75rem;
+  }
+  [data-slot="command-dialog-popup"] :has(> [data-slot="command-list"]) {
+    flex: 1 1 auto;
+    max-height: none;
+  }
+  [data-slot="command-dialog-popup"] .legend-list-content-container {
+    padding-inline: 0.5rem;
+  }
+  [data-slot="command-item"] {
+    min-height: 3rem;
+    font-size: 1rem;
   }
 }
 

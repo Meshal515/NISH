@@ -2775,7 +2775,7 @@ Search transcription models	ابحث في نماذج الإملاء
 Preparing sign-in.	جارٍ تجهيز تسجيل الدخول.
 In messages	في الرسائل
 Cannot add project	لا يمكن إضافة المشروع
-Change theme	غيّر المظهر
+Change theme	غيّر السمة
 Command palette	لوحة الأوامر
 Environment unavailable	الجهاز غير متاح
 Failed to add project	تعذّرت إضافة المشروع
@@ -4743,7 +4743,7 @@ Cause	السبب
 Cell values only. Charts, images, and formatting are not shown.	قيم الخلايا فقط. لا تظهر الرسوم والصور والتنسيق.
 Cell values only. Charts, images, and formatting are not shown. Limited to 500 rows and 50 columns.	قيم الخلايا فقط. لا تظهر الرسوم والصور والتنسيق. حتى 500 صف و50 عمودًا.
 Cell values only. Charts, images, and formatting are not shown. Preview limited to 250,000 rows, 1,024 columns, and bounded cell text.	قيم الخلايا فقط. لا تظهر الرسوم والصور والتنسيق. المعاينة حتى 250,000 صف و1,024 عمودًا.
-Change appearance	غيّر المظهر
+Change appearance	اختر الفاتح أو الداكن
 Change in Sharing & access	غيّره من المشاركة والوصول
 Change shortcut	غيّر الاختصار
 Changes requested, before the latest commits	طلب تغييرات قبل آخر التغييرات

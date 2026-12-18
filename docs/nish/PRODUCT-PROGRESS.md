@@ -26,6 +26,10 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 | No text under 4.5:1 on any measured screen (was 2 to 13 each): the faded greys (`/55`–`/90`) and `--nish-faint` now use one tier that passes in light and dark | `score.cjs` over 14 screens, before and after |
 | Every sentence that names NISH shows its Arabic. The build changed "T3 Code" to "NISH" after the catalog was keyed by a hash of the English, so 204 translated sentences came out in English | `brand.mjs` on a fresh copy: "204 that name NISH"; settings' notifications, privacy and notices lines in Arabic on the branded build |
 | The terminal no longer reads as a black void when an agent runs. PC: a header above the output names what runs and holds split, new and close, where four framed buttons used to float over Claude's logo. Both: NISH Mono (JetBrains Mono NL, OFL) with every box and block glyph, NISH's own ANSI palette in light and dark from CSS tokens, the cursor in the account's colour, padding. PC opens at 420 px instead of 280 | `evidence-design/2026-12-18-terminal/` (local): before/after on PC and phone, dark and light, a video, `judged.md` (Nielsen 24 → 29 /40, audit 11 → 16 /20). ANSI 1–15 ≥ 5:1 in both themes. 70 terminal tests pass |
+| NISH draws its own icons everywhere: 196 lucide names T3 uses (in 419 files) now resolve to NISH glyphs, cut corners and a 1.8 stroke, through one alias; names not drawn yet fall through to lucide | icon sheet and screenshots of palette, home and settings on PC and phone; 48 palette and sidebar tests pass |
+| The command palette in NISH's form. Phone: a page of its own with NISH's head and way back, a quiet search field, finger-height rows, no frame. PC: no frosted glass, a large search line with one line under it, the sidebar's row height and glyph size, a tint for the row in hand. Every dialog's backdrop is a plain ink veil, no blur | screenshots on PC and phone |
+| «في» kept its dots in the settings' folding descriptions too (a paragraph that hides its overflow cut them) | `p.overflow-hidden` clips past its box |
+| The two palette entries both called «غيّر المظهر» are now «غيّر السمة» (colours) and «اختر الفاتح أو الداكن» (mode) | `nish/i18n/ar.tsv` |
 
 ## T3 files touched (keep this list short)
 
@@ -42,6 +46,9 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
   sets them; the multi-terminal list carries `data-nish-terminal-list` for its look.
 - `apps/web/src/terminal/ghostty/surface.ts`: "NISH Mono" leads the default font list.
 - `apps/web/src/types.ts`: the terminal opens at 420 px (was 280).
+- `apps/web/vite.config.ts`: adds `nishIconsPlugin()` (`apps/web/vite/nishIcons.ts`), which points the app's
+  `lucide-react` imports at `components/nish/lucideNish.ts`.
+- `apps/web/src/components/CommandPalette.tsx`: renders `PaletteHead` (the phone's head and way back) inside the popup.
 
 ## Shared files touched
 
