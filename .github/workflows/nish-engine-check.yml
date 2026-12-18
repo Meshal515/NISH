@@ -8,6 +8,7 @@ on:
     paths:
       - "engine/apps/server/src/persistence/**"
       - "engine/apps/server/src/provider/**"
+      - "engine/apps/server/src/skills/**"
       - "engine/packages/contracts/**"
       - ".github/workflows/nish-engine-check.yml"
   workflow_dispatch:
@@ -42,4 +43,4 @@ jobs:
       - name: Persistence and provider tests
         if: always()
         working-directory: engine/apps/server
-        run: vp test run src/persistence src/provider/AgentContextBudget.test.ts
+        run: vp test run src/persistence src/skills src/provider/AgentContextBudget.test.ts
