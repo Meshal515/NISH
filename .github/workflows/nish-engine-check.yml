@@ -10,6 +10,7 @@ on:
       - "engine/apps/server/src/provider/**"
       - "engine/apps/server/src/skills/**"
       - "engine/packages/contracts/**"
+      - "tools/simulator/**"
       - ".github/workflows/nish-engine-check.yml"
   workflow_dispatch:
 
@@ -44,3 +45,28 @@ jobs:
         if: always()
         working-directory: engine/apps/server
         run: vp test run src/persistence src/skills src/provider/AgentContextBudget.test.ts
+      - name: The simulator's Claude Code, at its pinned version
+        if: always()
+        run: npm install -g --silent "@anthropic-ai/claude-code@$(cat ../tools/simulator/claude-version.txt)"
+      - name: NISH's instructions and tools, as the engine measures them
+        if: always()
+        working-directory: engine/apps/server
+        run: NISH_AGENT_CONTEXT_OUT="$RUNNER_TEMP/agent-context.json" vp test run src/provider/AgentContextBudget.test.ts -t "consumption simulator"
+      - name: Simulated consumption (no account is used)
+        if: always()
+        working-directory: .
+        env:
+          NISH_SIM_REQUIRE_CLAUDE: "1"
+        run: |
+          node --test tools/simulator/test/*.test.mjs
+          node tools/simulator/bin/simulate.mjs --out "$RUNNER_TEMP/sim-plain"
+          node tools/simulator/bin/simulate.mjs --context "$RUNNER_TEMP/agent-context.json" --out "$RUNNER_TEMP/sim-nish"
+          { echo "## Claude Code alone"; cat "$RUNNER_TEMP/sim-plain/simulation.md"; echo; echo "## With NISH"; cat "$RUNNER_TEMP/sim-nish/simulation.md"; } >> "$GITHUB_STEP_SUMMARY"
+          cp "$RUNNER_TEMP/agent-context.json" "$RUNNER_TEMP/sim-nish/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: simulation
+          path: |
+            ${{ runner.temp }}/sim-plain
+            ${{ runner.temp }}/sim-nish
