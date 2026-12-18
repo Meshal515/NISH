@@ -1011,6 +1011,44 @@ input::placeholder {
   }
 }
 
+/* ---------- The PC top bar: panel controls at the sidebar's glyph size ---------- */
+/* T3 drew three 28px toggles with 16px glyphs and a grey slab when pressed. NISH gives them
+   the sidebar's 20px glyph on a 36px target, muted until hovered, and its own tint when open. */
+@media (width >= 48rem) {
+  [data-panel-layout-controls] { gap: .125rem; }
+  [data-panel-layout-controls] [data-slot="toggle"] {
+    height: 2.25rem; min-width: 2.25rem; padding-inline: 0; border-radius: .625rem;
+    color: var(--muted-foreground); background: transparent;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  [data-panel-layout-controls] [data-slot="toggle"] svg { width: 1.25rem; height: 1.25rem; opacity: 1; margin-inline: 0; }
+  [data-panel-layout-controls] [data-slot="toggle"][data-pressed] { background: var(--nish-fill-strong); color: var(--foreground); }
+  [data-panel-layout-controls] [data-slot="toggle"]:disabled { color: var(--muted-foreground); opacity: .45; }
+}
+@media (width >= 48rem) and (hover: hover) {
+  [data-panel-layout-controls] [data-slot="toggle"]:not(:disabled):hover { background: var(--nish-fill); color: var(--foreground); }
+}
+
+/* ---------- Menus on the PC: the palette's rhythm, not T3's 28px rows ---------- */
+@media (width >= 48rem) {
+  :is([data-slot="menu-popup"], [data-slot="menu-sub-content"], [data-context-menu] > div) { padding: .375rem; }
+  :is([data-slot="menu-item"], [data-slot="menu-radio-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-sub-trigger"],
+    [data-context-menu] button[role]) {
+    min-height: 2.25rem; gap: .625rem; padding-inline: .625rem; font-size: .9375rem;
+  }
+  :is([data-slot="menu-item"], [data-slot="menu-radio-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-sub-trigger"],
+    [data-context-menu] button[role]) > svg { width: 1.125rem; height: 1.125rem; opacity: 1; }
+  :is([data-slot="menu-item"], [data-slot="menu-radio-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-sub-trigger"])
+    > svg { color: var(--muted-foreground); }
+  :is([data-slot="menu-item"], [data-slot="menu-sub-trigger"])[data-highlighted] > svg { color: var(--foreground); }
+  [data-slot="menu-item"][data-variant="destructive"] > svg { color: inherit; }
+  [data-slot="menu-separator"] { margin-block: .375rem; margin-inline: .5rem; }
+  [data-slot="menu-shortcut"] { font-size: .75rem; letter-spacing: 0; color: var(--muted-foreground); }
+  /* contextMenuFallback.ts sizes its rows inline. */
+  [data-context-menu] button[role] { min-height: 2.25rem !important; font-size: .9375rem !important; }
+  [data-context-menu] button[role] svg { width: 1.125rem !important; height: 1.125rem !important; }
+}
+
 /* ---------- Dialogs and the command palette, in NISH's own form ---------- */
 
 /* Nothing frosted behind a dialog: the page dims under a plain ink veil. */
