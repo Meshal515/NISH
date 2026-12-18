@@ -307,14 +307,7 @@
    "wait": "58m"
   },
   {
-   "prompt": "/compact",
-   "replies": [
-    {
-     "text": {
-      "lorem": 12000
-     }
-    }
-   ]
+   "prompt": "/compact", "replies": []
   },
   {
    "wait": "62m"

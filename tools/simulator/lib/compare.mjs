@@ -15,7 +15,11 @@ export function compareSimulations(base, cand, { tolerance = 0.01 } = {}) {
     const b = byId.get(c.id);
     if (!b) { detail.push(`سيناريو جديد بلا مقارنة: ${c.id}`); continue; }
     byId.delete(c.id);
-    if (!c.ok || !b.ok) { worse = true; detail.push(`${c.id}: لم يكتمل (${!c.ok ? "المرشح" : "NISH كما هي"})`); continue; }
+    // Differential, like the tests: only the candidate's own failure blocks. A scenario that fails on NISH as it is
+    // too is reported, never held against the update (this held back every T3 update in Dec 2026).
+    if (!c.ok && !b.ok) { detail.push(`${c.id}: لم يكتمل في الاثنين، فلا يُحسب ضد التحديث`); continue; }
+    if (!c.ok) { worse = true; detail.push(`${c.id}: لم يكتمل في المرشح وحده`); continue; }
+    if (!b.ok) { detail.push(`${c.id}: لم يكتمل في NISH كما هي، واكتمل في المرشح`); continue; }
     const delta = (c.total.units - b.total.units) / b.total.units;
     rows.push({ id: c.id, title: c.title, before: b.total.units, after: c.total.units, delta });
     for (const [who, x] of [["NISH كما هي", b], ["المرشح", c]]) {

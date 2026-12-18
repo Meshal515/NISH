@@ -39,3 +39,11 @@ test("missing or mismatched runs are no evidence", () => {
   assert.equal(compareSimulations({ ...run({ a: 1 }), withNishContext: false }, run({ a: 1 })).result, "missing");
   assert.equal(compareSimulations({ ...run({ a: 1 }), cacheTtl: "1h" }, run({ a: 1 })).result, "missing");
 });
+
+test("a scenario failing on both sides is reported but does not block the update; failing only in the candidate does", () => {
+  const both = compareSimulations(run({ a: 100, b: 200 }, { b: { ok: false } }), run({ a: 100, b: 200 }, { b: { ok: false } }));
+  assert.equal(both.result, "success");
+  assert.ok(both.detail.some((d) => d.startsWith("b:")));
+  assert.equal(compareSimulations(run({ a: 100, b: 200 }), run({ a: 100, b: 200 }, { b: { ok: false } })).result, "failure");
+  assert.equal(compareSimulations(run({ a: 100, b: 200 }, { b: { ok: false } }), run({ a: 100, b: 200 })).result, "success");
+});
