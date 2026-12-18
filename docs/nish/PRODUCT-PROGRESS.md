@@ -44,6 +44,7 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 | Canvas and blueprint boards: the ways to add (note, task, agent, file, vault reference) sit in a labelled rail at the board's edge instead of behind an unlabelled «+»; an empty board says what to do first. The blueprint is called «مخطط» everywhere (no transliteration) | `bp/` (local scratch), phone and PC |
 | Phone chat header: a «يعمل الآن» pill with a count appears whenever agents, background commands or the browser run; its list opens the sub-agents panel (where each agent's chat can be opened and written to), the running commands (with T3's stop) or the live browser. «الوكلاء» is also in the chat's tools menu | `live/` (local scratch), simulated work |
 | Blueprint groups read as one frame around their cards; the thinking counter reads «10 من 12» | `bp/`, `seven/` (local scratch) |
+| «الفريق» (the team) panel: this chat's own agent with its browser, the agents it sent at every depth (T3's tree, now right-to-left, green working, amber waiting on you, grey done, a browser button on each agent that has one, provider helpers marked «داخلي · للعرض فقط»), the commands left running under the agent that started them with «السجل» and «إيقاف», and the side chats. It opens from the «يعمل الآن» pill and the tools menu on the phone (a sheet), and from a button beside the panel controls on the PC (the side panel). Rerunning a finished command is not offered: the engine has no service for it | `team/` (local scratch), simulated three-level tree, phone and PC, dark and light |
 
 ## T3 files touched (keep this list short)
 
@@ -53,7 +54,9 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 - `components/settings/SettingsPanels.tsx`: shows NISH's effort-style choice.
 - `components/settings/ProviderInstanceCard.tsx`: the account name takes its colour.
 - `components/chat/ChatComposer.tsx`: on phones, programmatic focus never raises the keyboard.
-- `components/ChatView.tsx`: the phone header gets the live-work pill and an «الوكلاء» tool.
+- `components/ChatView.tsx`: the live-work pill (phone header; beside the panel controls on the PC) and a «الفريق» tool; the team panel is offered in every server chat.
+- `components/chat/RightPanelSurfaceContent.tsx`: the subagents surface renders `nish/TeamPanel.tsx`, which holds T3's panel.
+- `components/chat/ThreadSubagentsPanel.tsx`: logical (right-to-left safe) spacing; a `data-subagent-state` and `data-subagent-actions` for NISH's colours and phone layout; each agent's browser button; «داخلي · للعرض فقط» on provider helpers.
 
 - `apps/web/src/lib/softwareKeyboard.ts`: reads the shell's keyboard layer.
 - `apps/web/src/components/chat/ProviderInstanceIcon.tsx`: a data attribute on the badge NISH hides.

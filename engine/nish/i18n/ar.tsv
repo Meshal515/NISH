@@ -1147,7 +1147,7 @@ Could not load subagents	تعذر تحميل الوكلاء الفرعيين
 Needs approval	يحتاج إلى موافقة
 Needs input	يحتاج إلى إدخال
 No subagents yet	لا وكلاء فرعيين بعد
-Subagents	الوكلاء الفرعيون
+Subagents	الفريق
 Change project folder	تغيير مجلد المشروع
 Check again	تحقق مجددًا
 Checking…	جارٍ التحقق…
@@ -6802,7 +6802,7 @@ Waiting on a command	ينتظر أمرًا
 Waiting on a monitor	ينتظر المراقبة
 Wake	إيقاظ
 Wake thread now	أيقظ المحادثة الآن
-Watch and open subagents running for this thread.	تابع وافتح الوكلاء الفرعيين لهذه المحادثة.
+Watch and open subagents running for this thread.	وكيل هذه المحادثة، والوكلاء الذين أرسلهم، وأوامره في الخلفية، ومحادثاتك الجانبية.
 Watch for changes	تابع التغييرات
 Watch live	شاهد مباشرة
 Watching: the agent wakes when checks finish, someone comments, or the branch conflicts	يتابع: يستيقظ الوكيل عند انتهاء الفحوص أو وصول تعليق أو ظهور تعارض

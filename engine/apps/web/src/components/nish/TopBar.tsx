@@ -94,8 +94,6 @@ export function NishTopBar(props: {
   readonly live?: ReadonlyArray<NishLiveWork>;
 }) {
   const live = props.live ?? [];
-  const attention = live.some((item) => item.attention);
-  const total = live.reduce((sum, item) => sum + Math.max(item.count, 1), 0);
   const navigate = useNavigate();
   const hasActivePanel = Boolean(props.panels?.some((panel) => panel.active));
 
@@ -103,55 +101,7 @@ export function NishTopBar(props: {
     <div data-nish-topbar dir={nishDir} className="flex w-full min-w-0 items-center gap-1.5 px-2.5">
       <SidebarTrigger className={BUTTON} />
       <div className="flex min-w-0 flex-1 items-center justify-center px-1">{props.children}</div>
-      {live.length > 0 ? (
-        <Menu>
-          <MenuTrigger
-            data-nish-live-work=""
-            aria-label={`${nishText.workingNow}: ${total}`}
-            className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--nish-fill)] ps-2.5 pe-3 text-[13px] font-medium outline-none transition-[background-color,scale] duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30"
-          >
-            <span
-              aria-hidden
-              className={cn(
-                "nish-live-dot size-2 rounded-full",
-                attention ? "bg-amber-400" : "bg-[#7ED8A0]",
-              )}
-            />
-            <span className="tabular-nums">{total}</span>
-            <BotIcon aria-hidden className="size-4" />
-          </MenuTrigger>
-          <MenuPopup align="end" side="bottom" dir={nishDir} className="min-w-64">
-            <p className="px-3 pt-2 pb-1 text-xs text-muted-foreground">{nishText.workingNow}</p>
-            {live.map((item) => (
-              <MenuItem key={item.id} onClick={item.run} className="gap-3">
-                <PanelItemIcon
-                  icon={
-                    item.id === "browser"
-                      ? "browser"
-                      : item.id === "commands"
-                        ? "terminal"
-                        : "agents"
-                  }
-                  active
-                />
-                <span className="min-w-0 flex-1 truncate">
-                  <bdi>{item.label}</bdi>
-                </span>
-                {item.count > 0 ? (
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    {item.count}
-                  </span>
-                ) : null}
-                {item.attention ? (
-                  <span className="shrink-0 text-xs text-amber-500">
-                    {isArabic ? "ينتظرك" : "Needs you"}
-                  </span>
-                ) : null}
-              </MenuItem>
-            ))}
-          </MenuPopup>
-        </Menu>
-      ) : null}
+      <NishLiveWorkPill live={live} />
       {props.panels && props.panels.length > 0 ? (
         <>
           <Menu>
@@ -215,5 +165,82 @@ export function NishTopBar(props: {
         <NishIcon name="usage" className="size-[22px]" />
       </button>
     </div>
+  );
+}
+
+/**
+ * What runs on its own right now, in one pill: agents, commands left running, the browser. A tap
+ * lists them; each opens where it runs. With nothing running, the team stays one tap away.
+ */
+export function NishLiveWorkPill(props: {
+  readonly live: ReadonlyArray<NishLiveWork>;
+  readonly onTeam?: (() => void) | undefined;
+}) {
+  const live = props.live;
+  const attention = live.some((item) => item.attention);
+  const total = live.reduce((sum, item) => sum + Math.max(item.count, 1), 0);
+  if (live.length === 0) {
+    return props.onTeam ? (
+      <button
+        type="button"
+        data-nish-team-open=""
+        aria-label={nishText.team}
+        onClick={props.onTeam}
+        className="grid size-9 shrink-0 place-items-center rounded-full outline-none transition-transform duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 motion-reduce:transition-none"
+      >
+        <BotIcon aria-hidden className="size-4" />
+      </button>
+    ) : null;
+  }
+  return (
+    <Menu>
+      <MenuTrigger
+        data-nish-live-work=""
+        aria-label={`${nishText.workingNow}: ${total}`}
+        className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--nish-fill)] ps-2.5 pe-3 text-[13px] font-medium outline-none transition-[background-color,scale] duration-150 active:scale-95 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30"
+      >
+        <span
+          aria-hidden
+          className={cn(
+            "nish-live-dot size-2 rounded-full",
+            attention ? "bg-amber-400" : "bg-[#7ED8A0]",
+          )}
+        />
+        <span className="tabular-nums">{total}</span>
+        <BotIcon aria-hidden className="size-4" />
+      </MenuTrigger>
+      <MenuPopup align="end" side="bottom" dir={nishDir} className="min-w-64">
+        <p className="px-3 pt-2 pb-1 text-xs text-muted-foreground">{nishText.workingNow}</p>
+        {live.map((item) => (
+          <MenuItem key={item.id} onClick={item.run} className="gap-3">
+            <PanelItemIcon
+              icon={
+                item.id === "browser" ? "browser" : item.id === "commands" ? "terminal" : "agents"
+              }
+              active
+            />
+            <span className="min-w-0 flex-1 truncate">
+              <bdi>{item.label}</bdi>
+            </span>
+            {item.count > 0 ? (
+              <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                {item.count}
+              </span>
+            ) : null}
+            {item.attention ? (
+              <span className="shrink-0 text-xs text-amber-500">
+                {isArabic ? "ينتظرك" : "Needs you"}
+              </span>
+            ) : null}
+          </MenuItem>
+        ))}
+        {props.onTeam ? (
+          <MenuItem onClick={props.onTeam}>
+            <PanelItemIcon icon="agents" />
+            <span className="min-w-0 flex-1 truncate">{nishText.team}</span>
+          </MenuItem>
+        ) : null}
+      </MenuPopup>
+    </Menu>
   );
 }

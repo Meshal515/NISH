@@ -72,6 +72,9 @@ import { threadEnvironment, threadFamilies } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { buildThreadRouteParams } from "~/threadRoutes";
 
+import { NishAgentBrowserButton } from "../nish/AgentBrowserButton";
+import { nishText } from "../nish/text";
+
 import { ThreadHoverCardPopup } from "../ThreadHoverCard";
 import { useOpenThreadFamily } from "../ThreadRouteView";
 import { Button } from "../ui/button";
@@ -93,11 +96,11 @@ import {
 } from "./threadSubagentsPanel.logic";
 
 const ROW_CLASS =
-  "group/subagent-row relative flex w-full items-center gap-2.5 rounded-md py-1.5 pr-1.5 text-left transition-colors hover:bg-accent/60";
+  "group/subagent-row relative flex w-full items-center gap-2.5 rounded-md py-1.5 pe-1.5 text-start transition-colors hover:bg-accent/60";
 const HOVER_HIDE_CLASS =
   "transition-opacity group-hover/subagent-row:opacity-0 group-has-[[data-subagent-action]:focus-visible]/subagent-row:opacity-0 pointer-coarse:opacity-0";
 const TRIGGER_CLASS =
-  "flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70";
+  "flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70";
 
 interface PanelCtxValue {
   readonly threadRef: ScopedThreadRef;
@@ -195,6 +198,9 @@ function SubagentRowTrailing(props: {
   const showLabel = props.active || failed || Boolean(props.attention) || !hasElapsed;
   return (
     <span
+      data-subagent-state={
+        props.attention ? "attention" : props.active ? "active" : failed ? "failed" : "settled"
+      }
       className={cn(
         "flex items-center gap-1",
         props.attention || props.active
@@ -250,7 +256,7 @@ function SubagentRowLayout(props: {
           {props.trailing ? (
             <span
               className={cn(
-                "ml-auto flex shrink-0 items-center gap-1 text-2xs tabular-nums",
+                "ms-auto flex shrink-0 items-center gap-1 text-2xs tabular-nums",
                 hasActions && HOVER_HIDE_CLASS,
               )}
             >
@@ -264,7 +270,7 @@ function SubagentRowLayout(props: {
             {props.updatedAt ? (
               <span
                 className={cn(
-                  "ml-auto shrink-0 whitespace-nowrap tabular-nums",
+                  "ms-auto shrink-0 whitespace-nowrap tabular-nums",
                   hasActions && HOVER_HIDE_CLASS,
                 )}
               >
@@ -280,15 +286,15 @@ function SubagentRowLayout(props: {
     <div
       data-subagent-panel-row={props.rowId}
       className={ROW_CLASS}
-      style={{ paddingLeft: `${0.5 + clampedDepth * 1.25}rem` }}
+      style={{ paddingInlineStart: `${0.5 + clampedDepth * 1.25}rem` }}
     >
       {props.rail ? (
-        <span aria-hidden className="-ml-2 h-7 w-px shrink-0 bg-border/70" />
+        <span aria-hidden className="-ms-2 h-7 w-px shrink-0 bg-border/70" />
       ) : clampedDepth > 0 ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute top-0 h-1/2 w-2 rounded-bl-sm border-b border-l border-border/70"
-          style={{ left: `${1.25 + (clampedDepth - 1) * 1.25}rem` }}
+          className="pointer-events-none absolute top-0 h-1/2 w-2 rounded-es-sm border-b border-s border-border/70"
+          style={{ insetInlineStart: `${1.25 + (clampedDepth - 1) * 1.25}rem` }}
         />
       ) : null}
       {props.tooltip ? (
@@ -299,7 +305,7 @@ function SubagentRowLayout(props: {
               props.triggerProps ? (
                 <button type="button" {...props.triggerProps} className={TRIGGER_CLASS} />
               ) : (
-                <div className="flex min-w-0 flex-1 items-center gap-2.5 text-left" />
+                <div className="flex min-w-0 flex-1 items-center gap-2.5 text-start" />
               )
             }
           >
@@ -312,15 +318,16 @@ function SubagentRowLayout(props: {
           {body}
         </button>
       ) : (
-        <div className="flex min-w-0 flex-1 items-center gap-2.5 text-left">{body}</div>
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 text-start">{body}</div>
       )}
       {props.endAccessory}
       {props.actions ? (
         <span
+          data-subagent-actions=""
           className={cn(
-            "absolute top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-r-md bg-background py-0.5 pr-0.5 pl-4",
-            props.endAccessory ? "right-9" : "right-1",
-            "[mask-image:linear-gradient(to_right,transparent,black_1rem)]",
+            "absolute top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-e-md bg-background py-0.5 ps-4 pe-0.5",
+            props.endAccessory ? "end-9" : "end-1",
+            "[mask-image:linear-gradient(to_right,transparent,black_1rem)] rtl:[mask-image:linear-gradient(to_left,transparent,black_1rem)]",
             "pointer-events-none opacity-0 group-hover/subagent-row:pointer-events-auto group-hover/subagent-row:opacity-100",
             "has-[[data-subagent-action]:focus-visible]:pointer-events-auto has-[[data-subagent-action]:focus-visible]:opacity-100",
             "pointer-coarse:pointer-events-auto pointer-coarse:opacity-100",
@@ -648,8 +655,13 @@ function SubagentRowItem(props: {
           />
         }
         meta={
-          modelLabel || branchLabel || preview ? (
+          modelLabel || branchLabel || preview || subagent?.origin === "provider_native" ? (
             <>
+              {subagent?.origin === "provider_native" ? (
+                <span data-nish-internal="" className="shrink-0">
+                  {nishText.internalViewOnly}
+                </span>
+              ) : null}
               {modelLabel ? <span className="shrink-0">{modelLabel}</span> : null}
               {branchLabel ? (
                 <span className="inline-flex min-w-0 max-w-28 shrink-0 items-center gap-0.5 font-mono">
@@ -659,6 +671,7 @@ function SubagentRowItem(props: {
               ) : null}
               {preview ? (
                 <span
+                  dir="auto"
                   className={cn(
                     "min-w-0 flex-1 truncate",
                     failed ? "text-destructive/90" : "text-muted-foreground/85",
@@ -722,6 +735,12 @@ function SubagentRowItem(props: {
                 className={cn("size-3.5 transition-transform", workflowExpanded && "rotate-180")}
               />
             </Button>
+          ) : childThreadId !== null && subagent?.origin !== "provider_native" ? (
+            <NishAgentBrowserButton
+              environmentId={ctx.threadRef.environmentId}
+              threadId={childThreadId}
+              compact
+            />
           ) : null
         }
         actions={
@@ -776,13 +795,16 @@ function SubagentRowItem(props: {
                   onClick={() =>
                     setPhaseOpen((current) => new Map(current).set(phase.index, !isOpen))
                   }
-                  style={{ paddingLeft: `${0.5 + Math.min(depth + 1, 3) * 1.25}rem` }}
-                  className="flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md pr-2 text-left text-2xs font-medium text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                  style={{ paddingInlineStart: `${0.5 + Math.min(depth + 1, 3) * 1.25}rem` }}
+                  className="flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md pe-2 text-start text-2xs font-medium text-muted-foreground hover:bg-accent/50 hover:text-foreground"
                 >
-                  <span aria-hidden className="-ml-2 h-5 w-px shrink-0 bg-border/70" />
+                  <span aria-hidden className="-ms-2 h-5 w-px shrink-0 bg-border/70" />
                   <ChevronDownIcon
                     aria-hidden
-                    className={cn("size-3 shrink-0 transition-transform", !isOpen && "-rotate-90")}
+                    className={cn(
+                      "size-3 shrink-0 transition-transform",
+                      !isOpen && "-rotate-90 rtl:rotate-90",
+                    )}
                   />
                   <span className="min-w-0 flex-1 truncate">{phase.title}</span>
                   <span className="shrink-0 tabular-nums">

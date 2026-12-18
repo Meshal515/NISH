@@ -350,7 +350,7 @@ import { useAgentWait } from "./nish/AgentLimit";
 import { saveNishDownload } from "./nish/saveDownload";
 import { CanvasChat } from "./nish/canvas/CanvasChat";
 import { useCanvasOrigin } from "./nish/canvas/route";
-import { NishTopBar, type NishTopBarPanelItem } from "./nish/TopBar";
+import { NishLiveWorkPill, NishTopBar, type NishTopBarPanelItem } from "./nish/TopBar";
 import { nishText } from "./nish/text";
 import { modelSwitchBannerItem, pendingModelSwitch } from "./nish/modelSwitch";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
@@ -2904,7 +2904,8 @@ export default function ChatView(props: ChatViewProps) {
     rightPanelMaximized,
     supportsPullRequests,
     pullRequestsSurfaceAvailable: linkedItemsSurfaceAvailable,
-    subagentsSurfaceAvailable,
+    // The team panel also holds this chat's own agent, its commands and side chats.
+    subagentsSurfaceAvailable: isServerThread,
     gitCwd,
     activeProjectCwd,
     onDiffPanelOpen,
@@ -4007,25 +4008,6 @@ export default function ChatView(props: ChatViewProps) {
     keybindings,
     "rightPanel.toggleMaximized",
   );
-  const panelToggleControls = (
-    <PanelLayoutControls
-      {...panelToggleControlProps}
-      showThreadPanelControl={!inlineRightPanelOwnsTitleBar}
-    />
-  );
-  const threadPanelHeaderControl = <ThreadPanelHeaderControl {...panelToggleControlProps} />;
-  const panelLayoutControls = (
-    <WorkspaceTitlebarControls
-      showMaximizeControl={!shouldUsePlanSidebarSheet}
-      rightPanelOpen={rightPanelOpen}
-      animationsActive={panelAnimationsActive}
-      maximized={rightPanelMaximized}
-      onToggleMaximized={toggleRightPanelMaximizedStable}
-      maximizeShortcutLabel={rightPanelMaximizeShortcutLabel}
-    >
-      {panelToggleControls}
-    </WorkspaceTitlebarControls>
-  );
   const composerWorkspace = (
     <div className="min-h-0">
       <div
@@ -4185,18 +4167,15 @@ export default function ChatView(props: ChatViewProps) {
             }
           };
           return [
-            ...(subagentsSurfaceAvailable
-              ? [
-                  {
-                    id: "agents",
-                    icon: "agents" as const,
-                    label: nishText.agents,
-                    active: hasActiveSubagents,
-                    pulse: hasActiveSubagents,
-                    run: addSubagentsSurfaceStable,
-                  },
-                ]
-              : []),
+            // The team (this chat's agent, the agents it sent, its commands and side chats) is always one tap away.
+            {
+              id: "agents",
+              icon: "agents" as const,
+              label: nishText.team,
+              active: hasActiveSubagents,
+              pulse: hasActiveSubagents,
+              run: addSubagentsSurfaceStable,
+            },
             ...(sideChatsOffered
               ? [
                   {
@@ -4290,11 +4269,7 @@ export default function ChatView(props: ChatViewProps) {
             label: nishText.backgroundWork,
             count: backgroundCommandCount,
             attention: false,
-            run: () => {
-              const line = document.querySelector<HTMLElement>("[data-thread-now-line]");
-              line?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-              line?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
-            },
+            run: addSubagentsSurfaceStable,
           },
         ]
       : []),
@@ -4312,6 +4287,32 @@ export default function ChatView(props: ChatViewProps) {
         ]
       : []),
   ];
+
+  const panelToggleControls = (
+    <>
+      {/* On the PC, the team and what runs right now sit beside the panel buttons; the phone has its own bar. */}
+      {isServerThread && !(isMobileViewport && !isElectron) ? (
+        <NishLiveWorkPill live={nishLiveWork} onTeam={addSubagentsSurfaceStable} />
+      ) : null}
+      <PanelLayoutControls
+        {...panelToggleControlProps}
+        showThreadPanelControl={!inlineRightPanelOwnsTitleBar}
+      />
+    </>
+  );
+  const threadPanelHeaderControl = <ThreadPanelHeaderControl {...panelToggleControlProps} />;
+  const panelLayoutControls = (
+    <WorkspaceTitlebarControls
+      showMaximizeControl={!shouldUsePlanSidebarSheet}
+      rightPanelOpen={rightPanelOpen}
+      animationsActive={panelAnimationsActive}
+      maximized={rightPanelMaximized}
+      onToggleMaximized={toggleRightPanelMaximizedStable}
+      maximizeShortcutLabel={rightPanelMaximizeShortcutLabel}
+    >
+      {panelToggleControls}
+    </WorkspaceTitlebarControls>
+  );
 
   const content = (
     <div
@@ -5138,7 +5139,7 @@ export default function ChatView(props: ChatViewProps) {
           pullRequestAvailable={pullRequestSurfaceAvailable}
           pullRequestsAvailable={linkedItemsSurfaceAvailable}
           deviceAvailable={activeThreadRef !== null}
-          subagentsAvailable={subagentsSurfaceAvailable}
+          subagentsAvailable={isServerThread}
           subagentsStatus={subagentsTabStatus}
           sideChatAvailable={sideChat.available}
           sideChatDisabledReason={sideChatDisabledReason}
