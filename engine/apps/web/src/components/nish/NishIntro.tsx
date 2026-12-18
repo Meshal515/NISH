@@ -1,12 +1,14 @@
-// NISH's first-run intro. Its copy is NISH's own, in both languages.
-/* oxlint-disable t3code/no-untranslated-copy, shadcn/no-unknown-classes -- NISH copy in both languages; kit.css styles the intro by these names. */
+// NISH's first-run welcome. Its copy is NISH's own, in both languages.
+/* oxlint-disable t3code/no-untranslated-copy, shadcn/no-unknown-classes -- NISH copy in both languages; kit.css styles the welcome by these names. */
 import { useEffect, useState } from "react";
 
+import { updateClientSettings } from "../../hooks/useSettings";
 import { setAppearanceMode } from "../../hooks/useTheme";
-import { NishIcon, type NishIconName } from "./icons";
+import { NishIcon } from "./icons";
 import { isArabic, nishDir } from "./text";
 
 const SEEN = "nish.intro.v1";
+const AT = "nish.intro.step";
 
 export function nishIntroSeen(): boolean {
   try {
@@ -16,103 +18,164 @@ export function nishIntroSeen(): boolean {
   }
 }
 
+type Mode = "dark" | "light" | "system";
+
 const words = isArabic
   ? ["فكرتك", "وكلاؤك", "مشروعك", "بين يديك"]
   : ["Your idea", "Your agents", "Your project", "In your hands"];
 
 const copy = isArabic
   ? {
-      tagline: "كل وكلائك في مكان واحد. على الجوال والكمبيوتر.",
-      start: "ابدأ",
-      next: "التالي",
+      tagline: "وكلاؤك كلهم في مكان واحد، على الجوال والكمبيوتر.",
+      start: "ابدأ الإعداد",
+      next: "متابعة",
       back: "رجوع",
-      skip: "تخطي",
-      lookTitle: "اختر شكل NISH",
-      lookBody: "تقدر تغيّره لاحقًا من الإعدادات.",
+      of: (n: number, all: number) => `الخطوة ${n} من ${all}`,
+      langTitle: "بأي لغة تريد NISH؟",
+      langBody: "تتغير الواجهة كلها واتجاهها. تستطيع تغييرها لاحقًا من الإعدادات.",
+      lookTitle: "اختر المظهر",
+      lookBody: "الداكن مريح في الليل، والفاتح أوضح في النهار، أو اترك الجهاز يقرر.",
       dark: "داكن",
       light: "فاتح",
       system: "حسب الجهاز",
-      tourTitle: "هذا NISH",
-      readyTitle: "كل شيء جاهز",
-      readyBody: "بقي أن تربط مزوّدًا واحدًا على الأقل، ثم ابدأ أول محادثة.",
-      connect: "اربط المزوّدين",
-      steps: ["الشكل", "التعريف", "جاهز"],
+      readyTitle: "بقيت خطوة واحدة",
+      readyBody:
+        "اربط حساب وكيل واحدًا على الأقل، مثل Claude أو Codex، لتبدأ أول محادثة. يكفي تسجيل الدخول، ولا تحتاج إلى مفتاح.",
+      lang: "اللغة",
+      look: "المظهر",
+      connect: "اربط الوكلاء",
+      reloading: "جارٍ تغيير اللغة…",
     }
   : {
-      tagline: "All your agents in one place. On your phone and your computer.",
-      start: "Start",
-      next: "Next",
+      tagline: "All your agents in one place, on your phone and your computer.",
+      start: "Set up",
+      next: "Continue",
       back: "Back",
-      skip: "Skip",
-      lookTitle: "Choose how NISH looks",
-      lookBody: "You can change this later in Settings.",
+      of: (n: number, all: number) => `Step ${n} of ${all}`,
+      langTitle: "Which language should NISH use?",
+      langBody:
+        "The whole interface and its direction change. You can change it later in Settings.",
+      lookTitle: "Choose an appearance",
+      lookBody: "Dark is easy at night, light is clearer by day, or let your device decide.",
       dark: "Dark",
       light: "Light",
       system: "Match device",
-      tourTitle: "This is NISH",
-      readyTitle: "You're set",
-      readyBody: "Connect at least one provider, then start your first chat.",
-      connect: "Connect providers",
-      steps: ["Look", "Tour", "Ready"],
+      readyTitle: "One step left",
+      readyBody:
+        "Connect at least one agent account, such as Claude or Codex, to start your first chat. Signing in is enough; no key needed.",
+      lang: "Language",
+      look: "Appearance",
+      connect: "Connect agents",
+      reloading: "Changing language…",
     };
 
-const tour: ReadonlyArray<readonly [NishIconName, string, string]> = isArabic
-  ? [
-      [
-        "newchat",
-        "المحادثة",
-        "اكتب لأي وكيل: Claude أو Codex أو غيرهما، وبدّل النموذج من نفس السطر.",
-      ],
-      ["canvas", "الكانفاس", "لوحة واسعة ترتّب عليها الأفكار والمهام والوكلاء جنبًا إلى جنب."],
-      ["vault", "الخزنة", "ما يجب أن يتذكره NISH عنك وعن مشاريعك، في مكان واحد آمن."],
-      ["library", "المكتبة", "كل ما صنعه الوكلاء من ملفات وصفحات، تجده وتشاركه."],
-      ["phone", "الجوال والكمبيوتر", "اربط الجهازين على نفس الشبكة، وتابع المحادثة من أيهما."],
-    ]
-  : [
-      [
-        "newchat",
-        "Chat",
-        "Talk to any agent, Claude, Codex or others, and switch model in the same line.",
-      ],
-      ["canvas", "Canvas", "A wide board to lay out ideas, tasks and agents side by side."],
-      [
-        "vault",
-        "Vault",
-        "What NISH should remember about you and your projects, in one safe place.",
-      ],
-      ["library", "Library", "Everything your agents made, files and pages, to find and share."],
-      [
-        "phone",
-        "Phone and computer",
-        "Link both on the same network and pick up a chat on either.",
-      ],
-    ];
+const MARK = [
+  ["nish-intro-top", "M362 401L486 327L765 508V602L486 411L435 443V812L549 885L484 928L362 852Z"],
+  ["nish-intro-bottom", "M704 371L771 327L892 401V851L739 945L490 784V700L739 862L817 812V443Z"],
+  ["nish-intro-mid", "M490 571L537 540L765 695V744L730 766L490 609Z"],
+] as const;
 
-/** The first-run intro: the mark opens, then look, tour and ready, before providers are connected. */
+const STEPS = 3;
+
+/** The first-run welcome: the mark opens, then language, appearance and the way into agent setup. */
 export function NishIntro(props: { readonly onDone: () => void }) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() => {
+    try {
+      return Number(sessionStorage.getItem(AT) ?? 0) || 0;
+    } catch {
+      return 0;
+    }
+  });
   const [word, setWord] = useState(0);
-  const [mode, setMode] = useState<"dark" | "light" | "system">("system");
+  const [mode, setMode] = useState<Mode>("system");
+  const [reloading, setReloading] = useState(false);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a timer cycles the words in the mark's gap.
   useEffect(() => {
     if (step !== 0) return;
-    const id = window.setInterval(() => setWord((w) => (w + 1) % words.length), 1400);
+    const id = window.setInterval(() => setWord((w) => (w + 1) % words.length), 1600);
     return () => window.clearInterval(id);
   }, [step]);
 
+  const go = (next: number) => {
+    try {
+      sessionStorage.setItem(AT, String(next));
+    } catch {
+      // The step is only kept across a language reload.
+    }
+    setStep(next);
+  };
   const finish = () => {
     try {
       localStorage.setItem(SEEN, "1");
+      sessionStorage.removeItem(AT);
     } catch {
-      // Private mode: the intro shows again next time.
+      // Private mode: the welcome shows again next time.
     }
     props.onDone();
   };
-  const pick = (next: "dark" | "light" | "system") => {
+  const chooseLanguage = (language: "ar" | "en") => {
+    if ((language === "ar") === isArabic) return go(2);
+    try {
+      localStorage.setItem("nish:language-follows-phone", "1");
+      sessionStorage.setItem(AT, "2");
+    } catch {
+      // Settings still carry the choice.
+    }
+    setReloading(true);
+    void updateClientSettings({ language }).finally(() => window.location.reload());
+  };
+  const pick = (next: Mode) => {
     setMode(next);
     setAppearanceMode(next);
   };
+
+  if (step === 0) {
+    return (
+      <div
+        dir={nishDir}
+        data-nish-intro
+        data-step={0}
+        className="scrollbar-gutter-both fixed inset-0 z-[90] overflow-y-auto bg-background text-foreground"
+      >
+        <section className="flex min-h-dvh flex-col items-center justify-center gap-12 px-6 py-12 text-center">
+          <div className="nish-intro-mark relative">
+            <svg
+              aria-hidden
+              viewBox="362 327 530 618"
+              className="h-60 w-auto md:h-96"
+              fill="currentColor"
+            >
+              {MARK.map(([name, d]) => (
+                <path key={name} className={name} d={d} />
+              ))}
+            </svg>
+            <p
+              key={word}
+              aria-live="polite"
+              className="nish-intro-word absolute inset-0 grid place-items-center text-3xl font-semibold md:text-5xl"
+            >
+              {words[word]}
+            </p>
+          </div>
+          <div className="nish-intro-rise flex flex-col items-center gap-4">
+            <h1 className="text-5xl font-semibold tracking-tight md:text-7xl">NISH</h1>
+            <p className="max-w-md text-lg text-muted-foreground md:text-xl">{copy.tagline}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => go(1)}
+            className="nish-intro-rise nish-intro-primary h-14 min-w-52 rounded-2xl px-8 text-lg font-semibold"
+          >
+            {copy.start}
+          </button>
+        </section>
+      </div>
+    );
+  }
+
+  const choice = (on: boolean) =>
+    `nish-intro-choice flex items-center gap-4 rounded-2xl p-4 text-start outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground ${on ? "is-on" : ""}`;
 
   return (
     <div
@@ -121,126 +184,108 @@ export function NishIntro(props: { readonly onDone: () => void }) {
       data-step={step}
       className="scrollbar-gutter-both fixed inset-0 z-[90] overflow-y-auto bg-background text-foreground"
     >
-      {step === 0 ? (
-        <section className="nish-intro-open flex min-h-dvh flex-col items-center justify-center gap-10 px-6 py-12 text-center">
-          <div className="nish-intro-mark relative">
-            <svg
-              aria-hidden
-              viewBox="362 327 530 618"
-              className="h-56 w-auto md:h-80"
-              fill="currentColor"
-            >
-              <path
-                className="nish-intro-top"
-                d="M362 401L486 327L765 508V602L486 411L435 443V812L549 885L484 928L362 852Z"
-              />
-              <path
-                className="nish-intro-bottom"
-                d="M704 371L771 327L892 401V851L739 945L490 784V700L739 862L817 812V443Z"
-              />
-              <path className="nish-intro-mid" d="M490 571L537 540L765 695V744L730 766L490 609Z" />
-            </svg>
-            <p
-              key={word}
-              aria-live="polite"
-              className="nish-intro-word absolute inset-0 grid place-items-center text-2xl font-semibold md:text-4xl"
-            >
-              {words[word]}
-            </p>
-          </div>
-          <div className="nish-intro-rise flex flex-col items-center gap-3">
-            <h1 className="text-4xl font-semibold tracking-tight md:text-6xl">NISH</h1>
-            <p className="max-w-md text-base text-muted-foreground md:text-lg">{copy.tagline}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setStep(1)}
-            className="nish-intro-rise nish-intro-cta h-12 min-w-44 rounded-2xl bg-foreground px-8 text-base font-semibold text-background"
-          >
-            {copy.start}
-          </button>
-        </section>
-      ) : (
-        <section className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-6 py-8 md:px-12 md:py-12">
-          <header className="flex items-center justify-between gap-4">
-            <ol className="flex items-center gap-2" aria-label={copy.steps.join(" · ")}>
-              {copy.steps.map((name, i) => (
-                <li
-                  key={name}
-                  aria-current={step === i + 1 ? "step" : undefined}
-                  className="h-1.5 w-10 rounded-full bg-foreground/15 aria-[current]:bg-foreground"
-                />
+      <div className="grid min-h-dvh md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <section className="flex flex-col px-6 py-8 md:px-16 md:py-14">
+          <header className="flex items-center gap-3">
+            <svg aria-hidden viewBox="362 327 530 618" className="h-7 w-auto" fill="currentColor">
+              {MARK.map(([name, d]) => (
+                <path key={name} d={d} />
               ))}
-            </ol>
-            <button
-              type="button"
-              onClick={finish}
-              className="h-10 rounded-xl px-3 text-sm text-muted-foreground hover:text-foreground"
-            >
-              {copy.skip}
-            </button>
+            </svg>
+            <span className="text-lg font-semibold">NISH</span>
+            <span className="ms-auto text-sm text-muted-foreground">{copy.of(step, STEPS)}</span>
           </header>
+          <div className="mt-4 flex gap-1.5" aria-hidden>
+            {Array.from({ length: STEPS }, (_, i) => (
+              <span
+                key={`bar-${String(i)}`}
+                className={`h-1 flex-1 rounded-full ${i < step ? "bg-foreground" : "bg-foreground/12"}`}
+              />
+            ))}
+          </div>
 
           <div
             key={step}
-            className="nish-intro-step flex flex-1 flex-col justify-center gap-8 py-10"
+            className="nish-intro-step flex flex-1 flex-col justify-center gap-8 py-12"
           >
             {step === 1 ? (
               <>
-                <div className="flex flex-col gap-2">
-                  <h2 className="text-3xl font-semibold md:text-5xl">{copy.lookTitle}</h2>
-                  <p className="text-muted-foreground md:text-lg">{copy.lookBody}</p>
+                <div className="flex flex-col gap-3">
+                  <h2 className="text-3xl font-semibold md:text-5xl">{copy.langTitle}</h2>
+                  <p className="max-w-md text-muted-foreground md:text-lg">{copy.langBody}</p>
                 </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="flex flex-col gap-3">
+                  {(
+                    [
+                      ["ar", "العربية", "Arabic"],
+                      ["en", "English", "الإنجليزية"],
+                    ] as const
+                  ).map(([id, name, other]) => {
+                    const on = (id === "ar") === isArabic;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={on}
+                        disabled={reloading}
+                        onClick={() => chooseLanguage(id)}
+                        className={choice(on)}
+                      >
+                        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-(--nish-fill) text-xl font-semibold">
+                          {id === "ar" ? "ع" : "A"}
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="text-lg font-semibold">{name}</span>
+                          <span className="text-sm text-muted-foreground">{other}</span>
+                        </span>
+                        {on ? <NishIcon name="check" className="size-5" /> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+                {reloading ? (
+                  <p className="text-sm text-muted-foreground">{copy.reloading}</p>
+                ) : null}
+              </>
+            ) : step === 2 ? (
+              <>
+                <div className="flex flex-col gap-3">
+                  <h2 className="text-3xl font-semibold md:text-5xl">{copy.lookTitle}</h2>
+                  <p className="max-w-md text-muted-foreground md:text-lg">{copy.lookBody}</p>
+                </div>
+                <div className="flex flex-col gap-3">
                   {(["dark", "light", "system"] as const).map((m) => (
                     <button
                       key={m}
                       type="button"
                       aria-pressed={mode === m}
                       onClick={() => pick(m)}
-                      className="nish-intro-choice flex flex-col items-start gap-4 rounded-2xl border border-border p-4 text-start aria-pressed:border-foreground"
+                      className={choice(mode === m)}
                     >
-                      <span data-swatch={m} className="nish-intro-swatch h-24 w-full rounded-xl" />
-                      <span className="text-lg font-medium">{copy[m]}</span>
+                      <span
+                        data-swatch={m}
+                        className="nish-intro-swatch size-12 shrink-0 rounded-xl"
+                      />
+                      <span className="flex-1 text-lg font-semibold">{copy[m]}</span>
+                      {mode === m ? <NishIcon name="check" className="size-5" /> : null}
                     </button>
                   ))}
                 </div>
               </>
-            ) : step === 2 ? (
-              <>
-                <h2 className="text-3xl font-semibold md:text-5xl">{copy.tourTitle}</h2>
-                <ul className="grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
-                  {tour.map(([icon, title, body], i) => (
-                    <li
-                      key={title}
-                      style={{ animationDelay: `${i * 70}ms` }}
-                      className="nish-intro-item flex items-start gap-4"
-                    >
-                      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-(--nish-fill)">
-                        <NishIcon name={icon} className="size-6" />
-                      </span>
-                      <span className="flex flex-col gap-1">
-                        <span className="text-lg font-semibold">{title}</span>
-                        <span className="text-muted-foreground">{body}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
             ) : (
-              <div className="flex flex-col items-center gap-6 text-center">
-                <svg
-                  aria-hidden
-                  viewBox="362 327 530 618"
-                  className="nish-intro-ready h-24 w-auto"
-                  fill="currentColor"
-                >
-                  <path d="M362 401L486 327L765 508V602L486 411L435 443V812L549 885L484 928L362 852Z" />
-                  <path d="M704 371L771 327L892 401V851L739 945L490 784V700L739 862L817 812V443Z" />
-                  <path d="M490 571L537 540L765 695V744L730 766L490 609Z" />
-                </svg>
+              <div className="flex flex-col gap-6">
                 <h2 className="text-3xl font-semibold md:text-5xl">{copy.readyTitle}</h2>
                 <p className="max-w-md text-muted-foreground md:text-lg">{copy.readyBody}</p>
+                <dl className="flex flex-col divide-y divide-foreground/8 rounded-2xl bg-(--nish-fill) px-4">
+                  <div className="flex items-center justify-between py-3">
+                    <dt className="text-muted-foreground">{copy.lang}</dt>
+                    <dd className="font-medium">{isArabic ? "العربية" : "English"}</dd>
+                  </div>
+                  <div className="flex items-center justify-between py-3">
+                    <dt className="text-muted-foreground">{copy.look}</dt>
+                    <dd className="font-medium">{copy[mode]}</dd>
+                  </div>
+                </dl>
               </div>
             )}
           </div>
@@ -248,21 +293,53 @@ export function NishIntro(props: { readonly onDone: () => void }) {
           <footer className="flex items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => setStep((s) => s - 1)}
-              className="h-12 rounded-2xl px-5 text-base text-muted-foreground hover:text-foreground"
+              onClick={() => go(step - 1)}
+              className="h-12 rounded-2xl px-4 text-base text-muted-foreground hover:text-foreground"
             >
               {copy.back}
             </button>
             <button
               type="button"
-              onClick={() => (step === 3 ? finish() : setStep((s) => s + 1))}
-              className="h-12 min-w-40 rounded-2xl bg-foreground px-6 text-base font-semibold text-background"
+              disabled={reloading}
+              onClick={() => (step === STEPS ? finish() : go(step + 1))}
+              className="nish-intro-primary h-12 min-w-44 rounded-2xl px-6 text-base font-semibold"
             >
-              {step === 3 ? copy.connect : copy.next}
+              {step === STEPS ? copy.connect : copy.next}
             </button>
           </footer>
         </section>
-      )}
+
+        <aside aria-hidden className="nish-intro-stage hidden md:grid">
+          <div
+            key={`${step}-${mode}`}
+            className="nish-intro-preview"
+            data-look={step === 2 ? mode : undefined}
+          >
+            {step === 1 ? (
+              <span className="nish-intro-glyph">{isArabic ? "ع" : "A"}</span>
+            ) : (
+              <div className="nish-intro-screen">
+                <div className="nish-intro-screen-side">
+                  <svg viewBox="362 327 530 618" className="h-5 w-auto" fill="currentColor">
+                    {MARK.map(([name, d]) => (
+                      <path key={name} d={d} />
+                    ))}
+                  </svg>
+                  {[70, 55, 62, 48, 58].map((w) => (
+                    <span key={w} style={{ width: `${w}%` }} />
+                  ))}
+                </div>
+                <div className="nish-intro-screen-main">
+                  <span className="nish-intro-bubble" />
+                  <span style={{ width: "72%" }} />
+                  <span style={{ width: "58%" }} />
+                  <span className="nish-intro-composer" />
+                </div>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
