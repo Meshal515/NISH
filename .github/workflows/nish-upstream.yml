@@ -121,7 +121,7 @@ jobs:
           ours=$(cat prepared/ours.txt)
           git clone -q --depth 1 --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" nish
           git -C nish fetch -q --depth 1 origin "$ours"
-          git -C nish show "$ours:engine/package.json" > engine-package.json
+          mkdir -p engine-version && git -C nish show "$ours:engine/package.json" > engine-version/package.json
           url=$(node -p "require('./robot/upstream/sources.json').t3.url")
           git clone -q --bare --filter=blob:none "$url" up.git
           echo "ours=$ours" >> "$GITHUB_OUTPUT"
@@ -130,7 +130,8 @@ jobs:
         env:
           VP_DOWNLOAD_TIMEOUT: "120"
         with:
-          node-version-file: engine-package.json
+          # setup-vp reads the Node version from a file by its name: it must stay package.json.
+          node-version-file: engine-version/package.json
           cache: false
           run-install: false
       - name: Compiler loop

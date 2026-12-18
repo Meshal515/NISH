@@ -1,0 +1,45 @@
+# A quick check for engine work on claude/ branches: types and the tests of the folders a push touched,
+# instead of the whole suite. Builds and publishes nothing.
+name: NISH engine check
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "engine/apps/server/src/persistence/**"
+      - "engine/apps/server/src/provider/**"
+      - "engine/packages/contracts/**"
+      - ".github/workflows/nish-engine-check.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        env:
+          VP_DOWNLOAD_TIMEOUT: "120"
+        with:
+          node-version-file: engine/package.json
+          cache: false
+          run-install: false
+      - name: Install
+        run: vp install --filter=t3... --filter=@t3tools/scripts...
+      - name: Server types
+        working-directory: engine/apps/server
+        run: ../../node_modules/.bin/effect-tsgo tsc --noEmit -p tsconfig.json
+      - name: Persistence and provider tests
+        if: always()
+        working-directory: engine/apps/server
+        run: vp test run src/persistence src/provider/AgentContextBudget.test.ts
