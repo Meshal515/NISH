@@ -19,7 +19,7 @@ import { useNishProjects, useNishThreads, useOpenThread } from "./data";
 import { Sheet } from "./canvas/Pages";
 import { Tool } from "./canvas/Board";
 import { tr, uid, useCanvas } from "./canvas/client";
-import { vaultCommand as command } from "./vault";
+import { vaultCommand as command } from "./memoryRecords";
 const permissions = tr("صلاحيات الذاكرة والمعرفة", "Memory and knowledge access"),
   add = tr("ذاكرة جديدة", "New memory"),
   edit = tr("تحرير", "Edit"),

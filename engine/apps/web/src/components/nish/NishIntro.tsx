@@ -9,7 +9,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { NishIcon } from "./icons";
 import { choosePhoto, setNishPreferences, useNishPreferences } from "./preferences";
 import { isArabic, nishDir } from "./text";
-import { rememberName, vaultCommand } from "./vault";
+import { rememberName, vaultCommand } from "./memoryRecords";
 
 const SEEN = "nish.intro.v1";
 const AT = "nish.intro.step";
