@@ -2217,9 +2217,12 @@ export const layerWsRpc = (
       const workspaceFileSystem = yield* WorkspaceFileSystem.WorkspaceFileSystem;
       const serverEnvironment = yield* ServerEnvironment.ServerEnvironment;
       const vault = yield* handleVault(currentSession.subject);
-      const workspace = yield* makeWorkspace(currentSession.subject, (...args) =>
-        uploadFile(...args).pipe(Effect.provide(intakeContext)),
-      ).pipe(Effect.provideService(ServerEnvironment.ServerEnvironmentIdentity, serverEnvironment));
+      // NISH: built on the session's first Canvas call, not on every connection.
+      const workspace = yield* Effect.cached(
+        makeWorkspace(currentSession.subject, (...args) =>
+          uploadFile(...args).pipe(Effect.provide(intakeContext)),
+        ).pipe(Effect.provideService(ServerEnvironment.ServerEnvironmentIdentity, serverEnvironment)),
+      );
       const nishLedger = yield* makeNishLedger();
       const backgroundPolicy = yield* BackgroundPolicy.BackgroundPolicy;
       const rpcClientIds = yield* Ref.make(new Set<RpcClientId>());
@@ -4023,7 +4026,8 @@ export const layerWsRpc = (
             ),
           ),
         [WS_METHODS.vaultMemory]: vault,
-        [WS_METHODS.canvasWorkspace]: workspace,
+        [WS_METHODS.canvasWorkspace]: (input) =>
+          workspace.pipe(Effect.flatMap((handle) => handle(input))),
         [WS_METHODS.nishLedger]: nishLedger,
         [WS_METHODS.projectsCreateNew]: (input) =>
           managedFolders

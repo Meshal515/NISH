@@ -11,6 +11,7 @@ on:
       - "engine/apps/server/src/skills/**"
       - "engine/apps/server/src/canvas/**"
       - "engine/apps/server/src/vault/**"
+      - "engine/apps/server/src/ws.ts"
       - "engine/packages/contracts/**"
       - "tools/simulator/**"
       - ".github/workflows/nish-engine-check.yml"
@@ -46,7 +47,7 @@ jobs:
       - name: Persistence and provider tests
         if: always()
         working-directory: engine/apps/server
-        run: vp test run src/persistence src/skills src/canvas src/vault src/provider/AgentContextBudget.test.ts
+        run: vp test run src/persistence src/skills src/canvas src/vault src/ws.test.ts src/provider/AgentContextBudget.test.ts
       - name: The simulator's Claude Code, at its pinned version
         if: always()
         run: npm install -g --silent "@anthropic-ai/claude-code@$(cat ../tools/simulator/claude-version.txt)"
