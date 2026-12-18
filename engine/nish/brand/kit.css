@@ -869,3 +869,17 @@ body:has([data-slot="sidebar"][data-state="expanded"] [data-nish-drawer]) [data-
 .wco [data-nish-drawer] > header {
   padding-top: calc(var(--native-titlebar-height, 0px) + 0.5rem);
 }
+
+/* A project with no icon of its own shows NISH's folder, as in the sidebar, not two letters made from its name.
+   Letters the user chose stay. */
+[data-slot="project-monogram"][data-derived] > svg {
+  display: none;
+}
+[data-slot="project-monogram"][data-derived]::before {
+  content: "";
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 7l2-2h4l2 2h8l2 2v8l-2 2H5l-2-2z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
