@@ -25,6 +25,7 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 | Arabic in a truncated line or a placeholder lost the dots under a final yeh («في» read «فى») across the app: the clip cut Alexandria's descenders. Lines now clip only at their end | `yeh-clip-before-after.png`, `placeholder-before-after.png` in the same folder |
 | No text under 4.5:1 on any measured screen (was 2 to 13 each): the faded greys (`/55`–`/90`) and `--nish-faint` now use one tier that passes in light and dark | `score.cjs` over 14 screens, before and after |
 | Every sentence that names NISH shows its Arabic. The build changed "T3 Code" to "NISH" after the catalog was keyed by a hash of the English, so 204 translated sentences came out in English | `brand.mjs` on a fresh copy: "204 that name NISH"; settings' notifications, privacy and notices lines in Arabic on the branded build |
+| The terminal no longer reads as a black void when an agent runs. PC: a header above the output names what runs and holds split, new and close, where four framed buttons used to float over Claude's logo. Both: NISH Mono (JetBrains Mono NL, OFL) with every box and block glyph, NISH's own ANSI palette in light and dark from CSS tokens, the cursor in the account's colour, padding. PC opens at 420 px instead of 280 | `evidence-design/2026-12-18-terminal/` (local): before/after on PC and phone, dark and light, a video, `judged.md` (Nielsen 24 → 29 /40, audit 11 → 16 /20). ANSI 1–15 ≥ 5:1 in both themes. 70 terminal tests pass |
 
 ## T3 files touched (keep this list short)
 
@@ -36,12 +37,19 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 
 - `apps/web/src/components/CommandPalette.tsx` and `CommandPaletteResults.tsx`: `ml-auto` and `text-right` became
   `ms-auto` and `text-end`, so the setup link and the time sit at the row's end in Arabic.
+- `apps/web/src/components/ThreadTerminalDrawer.tsx`: the floating action group became `TerminalBar` (in
+  `nish/PhoneTerminal.tsx`) holding the same four buttons; the palette reads `--terminal-ansi-0..15` when the theme
+  sets them; the multi-terminal list carries `data-nish-terminal-list` for its look.
+- `apps/web/src/terminal/ghostty/surface.ts`: "NISH Mono" leads the default font list.
+- `apps/web/src/types.ts`: the terminal opens at 420 px (was 280).
 
 ## Shared files touched
 
 - `engine/nish/engine/brand.mjs` (the release build's naming and Arabic step): the Arabic list is matched by its
   English whatever name it quotes, and sentences whose key moved with the name get their Arabic under the new
   key. It needs the web's installed packages, which every workflow installs before this step.
+  It also copies the four `nish-mono-*.woff2` faces and `nish-mono-OFL.txt` (the font's licence) into
+  `apps/web/public/fonts`, as it does Alexandria.
 
 ## Next
 

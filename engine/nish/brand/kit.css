@@ -983,3 +983,154 @@ input::placeholder {
     text-decoration-color: currentColor;
   }
 }
+
+/* ---------- The terminal ---------- */
+
+/* JetBrains Mono NL (OFL), drawn on the terminal's grid. Fetched only when a terminal opens. */
+@font-face {
+  font-family: "NISH Mono";
+  src: url("/fonts/nish-mono-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "NISH Mono";
+  src: url("/fonts/nish-mono-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "NISH Mono";
+  src: url("/fonts/nish-mono-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: "NISH Mono";
+  src: url("/fonts/nish-mono-bold-italic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: block;
+}
+
+/* Ink and ivory from the logo, the cursor in the account's colour, and sixteen colours drawn from NISH's states.
+   Every colour reads at 4.5:1 or more on its ground except black, which programs use as a dim tone. */
+:root:not([data-theme-id]) {
+  --terminal-background: var(--background);
+  --terminal-foreground: #12110e;
+  --terminal-ansi-0: #12110e;
+  --terminal-ansi-1: #b53a2a;
+  --terminal-ansi-2: #1f7a4c;
+  --terminal-ansi-3: #8a6212;
+  --terminal-ansi-4: #2f5fb0;
+  --terminal-ansi-5: #8a3fae;
+  --terminal-ansi-6: #1d7476;
+  --terminal-ansi-7: #6a655b;
+  --terminal-ansi-8: #5c584f;
+  --terminal-ansi-9: #b03d2c;
+  --terminal-ansi-10: #1d7347;
+  --terminal-ansi-11: #85600f;
+  --terminal-ansi-12: #2c5aa8;
+  --terminal-ansi-13: #8239a6;
+  --terminal-ansi-14: #1a6c6e;
+  --terminal-ansi-15: #3a3833;
+}
+:root.dark:not([data-theme-id]) {
+  --terminal-foreground: #e8e4da;
+  --terminal-ansi-0: #4a4740;
+  --terminal-ansi-1: #ff7a68;
+  --terminal-ansi-2: #7ccfa1;
+  --terminal-ansi-3: #e6b35a;
+  --terminal-ansi-4: #7fa8e8;
+  --terminal-ansi-5: #c79be6;
+  --terminal-ansi-6: #6cc5c4;
+  --terminal-ansi-7: #d9d5cb;
+  --terminal-ansi-8: #8a857b;
+  --terminal-ansi-9: #ff9a8b;
+  --terminal-ansi-10: #9ee0bb;
+  --terminal-ansi-11: #f2cb80;
+  --terminal-ansi-12: #a3c2f2;
+  --terminal-ansi-13: #dbb8f2;
+  --terminal-ansi-14: #93dcda;
+  --terminal-ansi-15: #f5f3ed;
+}
+
+/* The account's colour is set on the chat column, so the cursor takes it where the terminal is drawn. */
+:root:not([data-theme-id]) [data-thread-terminal-drawer] {
+  --terminal-cursor: var(--nish-account-ink, #12110e);
+  --terminal-selection-background: color-mix(in srgb, var(--nish-account-ink, #12110e) 22%, transparent);
+}
+:root.dark:not([data-theme-id]) [data-thread-terminal-drawer] {
+  --terminal-cursor: var(--nish-account, #faf8f2);
+  --terminal-selection-background: color-mix(in srgb, var(--nish-account, #faf8f2) 26%, transparent);
+}
+
+/* Room around the output, as in a terminal window: the grid is measured inside it, so columns stay true. */
+[data-nish-terminal] {
+  padding: 0.5rem 0.625rem 0.25rem;
+}
+
+/* The bar's actions: plain icons at a 32 px target, no framed group, no shadow. */
+[data-nish-terminal-desk] button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+  background: none;
+}
+[data-nish-terminal-desk] button svg {
+  width: 1rem;
+  height: 1rem;
+}
+@media (hover: hover) {
+  [data-nish-terminal-desk] button:not(:disabled):hover {
+    color: var(--foreground);
+    background: var(--nish-fill);
+  }
+}
+[data-nish-terminal-desk] button:focus-visible {
+  outline: 2px solid var(--ring, currentColor);
+  outline-offset: -2px;
+}
+
+/* Two terminals or more: upstream lists them in a framed box with 22 px buttons. NISH: a quiet column beside the
+   output, separated by one line, with the same actions as the single terminal's bar. */
+[data-nish-terminal-list] {
+  width: 11rem;
+  min-width: 11rem;
+  border-width: 0;
+  border-inline-start: 1px solid var(--border);
+  background: none;
+}
+[data-nish-terminal-list] > :first-child {
+  height: 2.25rem;
+  align-items: center;
+  padding-inline: 0.25rem;
+  border-bottom-color: var(--border);
+}
+[data-nish-terminal-list] > :first-child button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+}
+[data-nish-terminal-list] > :first-child button svg {
+  width: 1rem;
+  height: 1rem;
+}
+@media (hover: hover) {
+  [data-nish-terminal-list] > :first-child button:not(:disabled):hover {
+    color: var(--foreground);
+    background: var(--nish-fill);
+  }
+}

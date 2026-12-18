@@ -186,6 +186,12 @@ NodeFS.mkdirSync(inRoot("apps/web/public/fonts"), { recursive: true });
 for (const [from, to] of [
   ["alexandria.ttf", "alexandria.ttf"],
   ["alexandria-OFL.txt", "OFL.txt"],
+  // JetBrains Mono NL 2.242 (OFL), the terminal's face: drawn on a grid, so the build without ligatures.
+  ["nish-mono-regular.woff2", "nish-mono-regular.woff2"],
+  ["nish-mono-bold.woff2", "nish-mono-bold.woff2"],
+  ["nish-mono-italic.woff2", "nish-mono-italic.woff2"],
+  ["nish-mono-bold-italic.woff2", "nish-mono-bold-italic.woff2"],
+  ["nish-mono-OFL.txt", "nish-mono-OFL.txt"],
 ]) {
   NodeFS.copyFileSync(inRoot("nish/brand", from), inRoot("apps/web/public/fonts", to));
 }
