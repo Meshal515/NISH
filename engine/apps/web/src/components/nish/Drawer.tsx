@@ -1,10 +1,9 @@
 import { useMatches, useNavigate } from "@tanstack/react-router";
-import { CommandIcon } from "lucide-react";
 import { startTransition, useState, type ReactNode } from "react";
 
 import { openCommandPalette } from "../../commandPaletteBus";
 import { useThreadActionMenu } from "../../hooks/useThreadActionMenu";
-import { cn } from "../../lib/utils";
+import { cn, isMacPlatform } from "../../lib/utils";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { resolveThreadRouteRef } from "../../threadRoutes";
 import { useUiStateStore } from "../../uiStateStore";
@@ -37,6 +36,10 @@ import {
 } from "./ThreadStatusBadge";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
+
+/** The palette's keys as this machine names them. */
+const paletteKeys =
+  typeof navigator !== "undefined" && isMacPlatform(navigator.platform) ? "⌘K" : "Ctrl K";
 
 const press =
   "touch-manipulation outline-none transition-[background-color,scale] duration-150 active:scale-[0.98] active:bg-[var(--nish-raised)] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-foreground/30";
@@ -427,15 +430,20 @@ export function NishDrawer() {
           <button
             type="button"
             aria-label={isArabic ? "فتح البحث الشامل والأوامر" : "Open command palette"}
-            title={isArabic ? "البحث الشامل والأوامر (⌘K)" : "Command palette (⌘K)"}
+            title={
+              isArabic
+                ? `البحث الشامل والأوامر (${paletteKeys})`
+                : `Command palette (${paletteKeys})`
+            }
             onClick={openFullPalette}
             className={cn(
               "inline-flex h-8 shrink-0 items-center justify-center gap-0.5 rounded-lg px-2 text-[11.5px] font-medium text-muted-foreground hover:text-foreground",
               press,
             )}
           >
-            <CommandIcon className="size-3.5" aria-hidden="true" />
-            <span className="font-mono text-[11px] leading-none">K</span>
+            <span dir="ltr" className="leading-none">
+              {paletteKeys}
+            </span>
           </button>
         </div>
 
@@ -555,7 +563,7 @@ export function NishDrawer() {
                 press,
               )}
             >
-              <CommandIcon className="size-3.5" aria-hidden="true" />
+              <NishIcon name="search" className="size-3.5" />
               <span>
                 {isArabic ? "بحث شامل في الرسائل والأوامر" : "Search all messages & commands"}
               </span>

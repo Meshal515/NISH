@@ -30,6 +30,7 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 | The command palette in NISH's form. Phone: a page of its own with NISH's head and way back, a quiet search field, finger-height rows, no frame. PC: no frosted glass, a large search line with one line under it, the sidebar's row height and glyph size, a tint for the row in hand. Every dialog's backdrop is a plain ink veil, no blur | screenshots on PC and phone |
 | «في» kept its dots in the settings' folding descriptions too (a paragraph that hides its overflow cut them) | `p.overflow-hidden` clips past its box |
 | The two palette entries both called «غيّر المظهر» are now «غيّر السمة» (colours) and «اختر الفاتح أو الداكن» (mode) | `nish/i18n/ar.tsv` |
+| PC settings: a choice in a row reads as its value and a small chevron, no framed box, tinted on hover. The sidebar's search key reads «Ctrl K» off Mac, left to right, and its empty-search glyph is NISH's | `nish4/pc-settings.png` (local scratch); Drawer.tsx check 98 → 97 errors, none new |
 
 ## T3 files touched (keep this list short)
 

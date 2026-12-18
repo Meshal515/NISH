@@ -991,6 +991,26 @@ input::placeholder {
   }
 }
 
+/* PC settings: a choice reads as its value in quiet text with its chevron, as on the phone, not as a framed box.
+   The pointer brings a tint. */
+@media (width >= 48rem) {
+  [data-slot="settings-row"] :is([data-slot="select-trigger"], [aria-haspopup="menu"][class*="border-input"]) {
+    width: auto;
+    min-width: 0;
+    gap: 0.5rem;
+    padding-inline: 0.625rem;
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted-foreground);
+  }
+}
+@media (width >= 48rem) and (hover: hover) {
+  [data-slot="settings-row"] :is([data-slot="select-trigger"], [aria-haspopup="menu"][class*="border-input"]):hover {
+    background: var(--nish-fill);
+    color: var(--foreground);
+  }
+}
+
 /* ---------- Dialogs and the command palette, in NISH's own form ---------- */
 
 /* Nothing frosted behind a dialog: the page dims under a plain ink veil. */
