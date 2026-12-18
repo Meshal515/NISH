@@ -763,8 +763,8 @@ function accountName(entry: ProviderInstanceEntry): string {
   return family ? FAMILY[family].name : entry.displayName;
 }
 
-/** At most this many levels show at once; a longer scale scrolls, so the sheet never grows with it. */
-const SHOWN_LEVELS = 10;
+/** At most seven levels show at once; a longer scale scrolls, so the sheet never grows with it. */
+const SHOWN_LEVELS = 7;
 const BARS = [0, 1, 2, 3, 4] as const;
 
 function Thinking(props: { traits: TraitsSelectionInput; vertical?: boolean }) {

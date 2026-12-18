@@ -523,7 +523,7 @@ export function VaultBody({
           {ref.fileRefId
             ? tr("ملف", "File")
             : ref.kind === "blueprint"
-              ? tr("بلو برنت", "Blueprint")
+              ? tr("مخطط", "Blueprint")
               : tr("ملاحظة", "Note")}
         </span>
         <button

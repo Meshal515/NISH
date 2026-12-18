@@ -25,7 +25,7 @@ import { nishDir } from "../text";
 import { device, tr, uid, useCanvas } from "./client";
 type Kind = NonNullable<CanvasSummary["pageKind"]>;
 const note = tr("ملاحظة", "Note");
-const blueprint = tr("بلو برنت", "Blueprint");
+const blueprint = tr("مخطط", "Blueprint");
 export function PageMark({ kind }: { kind: Kind }) {
   const Icon =
     kind === "note" ? Circle : kind === "folder" ? Folder : kind === "vault" ? FolderOpen : Square;
@@ -123,7 +123,7 @@ export function CreatePage({
       title:
         pageKind === "note"
           ? tr("ملاحظة بلا عنوان", "Untitled note")
-          : tr("لوحة بلا عنوان", "Untitled blueprint"),
+          : tr("مخطط بلا عنوان", "Untitled blueprint"),
     });
     if (r?.type === "open") {
       void go({ to: "/nish/vault", search: { page: projectId } });
@@ -137,8 +137,8 @@ export function CreatePage({
       <h2 className="mb-1 text-xl font-semibold">{tr("لا يوجد ملف مفتوح", "No file is open")}</h2>
       <p className="mb-6 text-sm text-muted-foreground">
         {tr(
-          "أنشئ ملاحظة أو لوحة، أو افتح ملفًا من القائمة.",
-          "Create a note or a board, or open a file from the list.",
+          "أنشئ ملاحظة أو مخططًا، أو افتح ملفًا من القائمة.",
+          "Create a note or a blueprint, or open a file from the list.",
         )}
       </p>
       <div className="flex flex-col">
@@ -152,12 +152,12 @@ export function CreatePage({
           >
             <PageMark kind={kind} />
             <span className="flex-1 font-medium">
-              {kind === "note" ? tr("ملاحظة جديدة", "New note") : tr("لوحة جديدة", "New board")}
+              {kind === "note" ? tr("ملاحظة جديدة", "New note") : tr("مخطط جديد", "New blueprint")}
             </span>
             <small className="text-muted-foreground">
               {kind === "note"
                 ? tr("كتابة وقراءة", "Write and read")
-                : tr("رسم وربط", "Arrange and connect")}
+                : tr("خريطة بصرية للمشروع", "A visual map of the project")}
             </small>
           </button>
         ))}

@@ -39,8 +39,9 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 | Phone keyboard: nothing but the person's own tap on the composer raises it (no focus after picking a model, closing a sheet, attachments, a restore, a reply) | phone probe: editor focused only after the tap |
 | Vault on PC in Obsidian's form: a file pane beside the open note, compact rows, memory and project files at its foot, a quiet empty state | `vault/` (local scratch) |
 | Welcome opening: the mark grows, turns once and settles, then NISH is drawn beside it in the mark's own bar width; no slogans in the gap | `open/` frames (local scratch), phone and PC |
-| Thinking levels: at most 10 show at once in the track and the list; a longer scale scrolls (arrows, wheel), the chosen level stays in view, the sky follows the real level | `lv/` (local scratch), tested with a cap of 3 |
+| Thinking levels: at most 7 show at once in the track and the list; a longer scale scrolls (arrows, wheel), the chosen level stays in view, the sky follows the real level | `lv/` (local scratch), tested with a cap of 3 |
 | Model picker: a refresh button at the end of the «المزوّد» row (left in Arabic, right in English) uses `useRefreshProviderModels` from the first agent's branch; it spins and locks while running | `rf/` (local scratch) |
+| Canvas and blueprint boards: the ways to add (note, task, agent, file, vault reference) sit in a labelled rail at the board's edge instead of behind an unlabelled «+»; an empty board says what to do first. The blueprint is called «مخطط» everywhere (no transliteration) | `bp/` (local scratch), phone and PC |
 
 ## T3 files touched (keep this list short)
 
