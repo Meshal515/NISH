@@ -15,11 +15,12 @@ import {
   Type,
 } from "lucide-react";
 import type { CanvasRestore, EnvironmentId } from "@t3tools/contracts";
+import { setMarkdownTaskChecked } from "@t3tools/shared/markdownTaskEdits";
 import ChatMarkdown from "../../ChatMarkdown";
 import { MediaPicker } from "./MediaPicker";
 import { AssetCard } from "./Assets";
 import { tr, uid } from "./client";
-import { moveBlock, splitBlocks } from "./blocks.logic";
+import { enterAt, moveBlock, splitBlocks } from "./blocks.logic";
 const formats = [
   [Type, tr("فقرة", "Paragraph"), ""],
   [Heading2, tr("عنوان", "Heading"), "## "],
@@ -51,11 +52,13 @@ export function Blocks({
 }) {
   const [blocks, set] = useState(() => splitBlocks(text).map((value) => ({ value, id: uid() })));
   const [active, focus] = useState(0);
+  // Live preview: every block reads as formatted text except the one being written.
+  const [editing, edit] = useState<string | null>(null);
   const [menu, toggle] = useState(false);
   const [busy, wait] = useState(false);
   const [picker, showPicker] = useState(false);
   const [failed, retry] = useState<File[]>([]);
-  const pending = useRef("");
+  const pending = useRef<{ id: string; caret: number | "end" }>({ id: "", caret: "end" });
   const latest = useRef(blocks);
   function commit(next: Block[]) {
     latest.current = next;
@@ -67,10 +70,21 @@ export function Blocks({
     const rows = latest.current;
     const index = Math.min(active + (!rows[active]?.value ? 0 : 1), rows.length);
     const next = rows.toSpliced(index, rows[index]?.value === "" ? 1 : 0, { id, value });
-    pending.current = id;
+    pending.current = {
+      id,
+      caret: value === "[](https://)" ? 1 : value === "~~~\n\n~~~" ? 4 : "end",
+    };
+    edit(id);
     focus(index);
     commit(next);
     toggle(false);
+  }
+  function open(index: number, caret: number | "end") {
+    const block = latest.current[index];
+    if (!block) return;
+    pending.current = { id: block.id, caret };
+    edit(block.id);
+    focus(index);
   }
   async function upload(batch: File[]) {
     wait(true);
@@ -219,14 +233,39 @@ export function Blocks({
               />
             </div>
           );
-        return reading ? (
-          <ChatMarkdown
-            key={block.id}
-            text={block.value}
-            cwd={undefined}
-            environmentId={environmentId}
-          />
-        ) : (
+        if (reading)
+          return (
+            <ChatMarkdown
+              key={block.id}
+              text={block.value}
+              cwd={undefined}
+              environmentId={environmentId}
+            />
+          );
+        if (editing !== block.id && block.value.trim())
+          return (
+            // Tapping a block writes in it; its links and check boxes still answer on their own.
+            <div
+              key={block.id}
+              tabIndex={0}
+              data-nish-live-block=""
+              aria-label={tr("تحرير", "Edit") + " · " + (index + 1)}
+              className="min-h-11 cursor-text rounded-sm border-s-2 border-transparent px-3 py-2 text-base leading-7 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30"
+              onFocus={(e) => {
+                if (e.target === e.currentTarget) open(index, "end");
+              }}
+            >
+              <ChatMarkdown
+                text={block.value}
+                cwd={undefined}
+                environmentId={environmentId}
+                onTaskListChange={({ markerOffset, checked }) =>
+                  change(setMarkdownTaskChecked(block.value, markerOffset, checked))
+                }
+              />
+            </div>
+          );
+        return (
           <textarea
             key={block.id}
             dir="auto"
@@ -235,15 +274,11 @@ export function Blocks({
               index ? tr("بلوك", "Block") + " " + (index + 1) : tr("نص الملاحظة", "Note body")
             }
             ref={(el) => {
-              if (el && pending.current === block.id) {
-                pending.current = "";
+              if (el && pending.current.id === block.id) {
+                const { caret } = pending.current;
+                pending.current = { id: "", caret: "end" };
                 el.focus();
-                const point =
-                  block.value === "[](https://)"
-                    ? 1
-                    : block.value === "~~~\n\n~~~"
-                      ? 4
-                      : block.value.length;
+                const point = caret === "end" ? block.value.length : caret;
                 el.setSelectionRange(point, point);
               }
             }}
@@ -252,15 +287,75 @@ export function Blocks({
               (index === active ? "border-foreground/30 " : "border-transparent ") +
               (/^#{1,3} /.test(block.value) ? "text-xl font-semibold" : "text-base")
             }
-            placeholder={tr("ابدأ الكتابة…", "Start writing…")}
+            placeholder={blocks.length === 1 ? tr("ابدأ الكتابة…", "Start writing…") : undefined}
             value={block.value}
-            onFocus={() => focus(index)}
+            onFocus={() => {
+              focus(index);
+              edit(block.id);
+            }}
             onChange={(e) => change(e.target.value)}
-            onBlur={blur}
+            onBlur={() => {
+              edit((current) => (current === block.id ? null : current));
+              blur();
+            }}
             onKeyDown={(e) => {
+              const el = e.currentTarget;
+              const at = el.selectionStart;
+              const collapsed = at === el.selectionEnd;
+              const rows = latest.current;
+              const prev = rows[index - 1];
+              const textBlock = (b: Block | undefined) =>
+                b !== undefined && !b.value.startsWith("![");
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
                 e.preventDefault();
                 add("");
+                return;
+              }
+              if (e.nativeEvent.isComposing || !collapsed) return;
+              if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
+                const step = enterAt(block.value, at);
+                if (!step) return;
+                e.preventDefault();
+                if (step.kind === "insert") {
+                  pending.current = { id: block.id, caret: step.caret };
+                  commit(rows.with(index, { ...block, value: step.value }));
+                  return;
+                }
+                const id = uid();
+                commit(
+                  rows.toSpliced(
+                    index,
+                    1,
+                    { ...block, value: step.before },
+                    { id, value: step.after },
+                  ),
+                );
+                pending.current = { id, caret: 0 };
+                edit(id);
+                focus(index + 1);
+              } else if (
+                e.key === "Backspace" &&
+                at === 0 &&
+                index > 0 &&
+                textBlock(prev) &&
+                prev
+              ) {
+                e.preventDefault();
+                const joined = block.value ? prev.value + "\n" + block.value : prev.value;
+                commit(rows.toSpliced(index - 1, 2, { ...prev, value: joined }));
+                pending.current = { id: prev.id, caret: prev.value.length };
+                edit(prev.id);
+                focus(index - 1);
+              } else if (e.key === "ArrowUp" && at === 0 && textBlock(prev)) {
+                e.preventDefault();
+                open(index - 1, "end");
+              } else if (
+                e.key === "ArrowDown" &&
+                at === block.value.length &&
+                textBlock(rows[index + 1])
+              ) {
+                e.preventDefault();
+                open(index + 1, 0);
               }
             }}
           />
