@@ -182,6 +182,10 @@ def stable_start():
     # Same emulator-only launcher dialog handling as test-emulator.sh.
     run('shell','settings','put','global','hide_error_dialogs','1')
     run('shell','svc','power','stayon','true')
+    run('shell','settings','put','system','screen_off_timeout','1800000')
+    for scale in ('window_animation_scale','transition_animation_scale','animator_duration_scale'):
+        run('shell','settings','put','global',scale,'0')
+    run('shell','locksettings','set-disabled','true')
     run('shell','input','keyevent','KEYCODE_WAKEUP')
     run('shell','wm','dismiss-keyguard')
     launch()
@@ -198,7 +202,7 @@ def stable_start():
             since=time.monotonic()
         return time.monotonic()-since>=15
     wait(stable,'stable, focused test activity before the first tap',90)
-    if focus()!=package:raise RuntimeError('Fixture is not the foreground window')
+    wait(lambda data: control(data,'cancel') and focus()==package,'foreground fixture before handshake',30)
     return handshake()
 
 def exercise():
