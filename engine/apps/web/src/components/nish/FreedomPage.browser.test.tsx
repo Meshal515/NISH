@@ -28,6 +28,18 @@ let current: NishFreedomStatus = {
   engine: { runningOwnBuild: false, active: null, setAside: null },
   buildCommit: null,
   pending: [pending],
+  done: [
+    {
+      id: "d1",
+      action: "apply",
+      summary: "Images",
+      args: {},
+      result: "Build images-1 applied.",
+      at: "2026-12-18T00:00:00.000Z",
+      by: "claude-haiku-4-5 (claudeAgent)",
+      undo: "available",
+    },
+  ],
 };
 
 vi.mock("../../state/environments", () => ({
@@ -80,4 +92,11 @@ it("shows what a model asked, with its exact arguments, and runs it only when th
 it("warns when the copy lives on this device only", async () => {
   await using screen = await render(<FreedomPage />);
   await expect.element(screen.getByText(/on this device only/)).toBeVisible();
+});
+
+it("lists what a model changed, with which model, and undoes it from its button", async () => {
+  await using screen = await render(<FreedomPage />);
+  await expect.element(screen.getByText("claude-haiku-4-5 (claudeAgent)")).toBeVisible();
+  await screen.getByRole("button", { name: "Undo" }).click();
+  expect(calls.at(-1)).toEqual({ type: "undo", entryId: "d1" });
 });

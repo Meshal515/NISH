@@ -31,6 +31,7 @@ export const handleNishFreedom = (
         f.deny(input.requestId);
         done = "Denied. Nothing was changed.";
       } else if (input.type === "backup") done = `Backup saved: ${await f.backup()}`;
+      else if (input.type === "undo") done = await f.undo(input.entryId);
       return { status: await f.status(), done };
     },
     catch: (error) =>

@@ -31,6 +31,24 @@ export const NishFreedomRequestRecord = Schema.Struct({
 });
 export type NishFreedomRequestRecord = typeof NishFreedomRequestRecord.Type;
 
+/**
+ * What Freedom did, newest first: a model's reversible change in full access runs at once and is reported here, as
+ * is anything the person approved. `undo` is what the screen's undo button does, if anything.
+ */
+export const NishFreedomDoneRecord = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  action: NishFreedomAction,
+  summary: Schema.String,
+  args: Schema.Record(Schema.String, Schema.String),
+  /** The result, in plain words. */
+  result: Schema.String,
+  at: Schema.String,
+  /** The model that asked, as "model (provider instance)", when a model did. */
+  by: Schema.NullOr(Schema.String),
+  undo: Schema.Literals(["available", "used", "none"]),
+});
+export type NishFreedomDoneRecord = typeof NishFreedomDoneRecord.Type;
+
 export const NishFreedomStatus = Schema.Struct({
   source: Schema.Struct({
     enabled: Schema.Boolean,
@@ -51,6 +69,7 @@ export const NishFreedomStatus = Schema.Struct({
   /** The commit the running engine was built from, when the build recorded it. */
   buildCommit: Schema.NullOr(Schema.String),
   pending: Schema.Array(NishFreedomRequestRecord),
+  done: Schema.Array(NishFreedomDoneRecord),
 });
 export type NishFreedomStatus = typeof NishFreedomStatus.Type;
 
@@ -59,6 +78,7 @@ export const NishFreedomRpcRequest = Schema.Union([
   Schema.Struct({ type: Schema.Literal("approve"), requestId: TrimmedNonEmptyString }),
   Schema.Struct({ type: Schema.Literal("deny"), requestId: TrimmedNonEmptyString }),
   Schema.Struct({ type: Schema.Literal("backup") }),
+  Schema.Struct({ type: Schema.Literal("undo"), entryId: TrimmedNonEmptyString }),
 ]);
 export type NishFreedomRpcRequest = typeof NishFreedomRpcRequest.Type;
 

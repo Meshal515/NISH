@@ -14,6 +14,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 
 import type {
+  NishFreedomDoneRecord,
   NishFreedomAction,
   NishFreedomRequestRecord,
   NishFreedomStatus,
@@ -47,6 +48,8 @@ export const defaultPaths = (env: NodeJS.ProcessEnv = process.env): FreedomPaths
 };
 
 export class FreedomError extends Error {}
+
+const publicEntry = ({ plan: _plan, ...entry }: DoneEntry): NishFreedomDoneRecord => entry;
 
 /** A key file from request_secret: a small plain file (no link), one printable line, so it cannot bend a header. */
 function readKey(file: string): string {
@@ -143,9 +146,24 @@ export function validate(
   }
 }
 
+/**
+ * The owner's rule for full access (docs/nish/FULL-ACCESS-STUDY-2026-12-18.md): what can be undone runs at once and is
+ * reported with an undo; what sends the person's work or a key out of the device waits for them.
+ */
+const NEEDS_APPROVAL: ReadonlySet<NishFreedomAction> = new Set(["sync", "share", "setRemote"]);
+export const needsApproval = (action: NishFreedomAction): boolean => NEEDS_APPROVAL.has(action);
+
+/** How a done change is undone: back to the engine that ran before it, or the copy back to a point. */
+type UndoPlan =
+  | { readonly kind: "engine"; readonly engine: string | null }
+  | { readonly kind: "point"; readonly point: string };
+type DoneEntry = NishFreedomDoneRecord & { readonly plan?: UndoPlan };
+
 export class Freedom {
   readonly #file: string;
+  readonly #doneFile: string;
   #pending: NishFreedomRequestRecord[];
+  #done: DoneEntry[];
   readonly paths: FreedomPaths;
   readonly #restart: () => void;
 
@@ -156,16 +174,131 @@ export class Freedom {
     this.paths = paths;
     this.#restart = restart;
     this.#file = join(paths.dir, "requests.json");
+    this.#doneFile = join(paths.dir, "done.json");
     this.#pending = existsSync(this.#file)
       ? (JSON.parse(readFileSync(this.#file, "utf8")) as NishFreedomRequestRecord[])
+      : [];
+    this.#done = existsSync(this.#doneFile)
+      ? (JSON.parse(readFileSync(this.#doneFile, "utf8")) as DoneEntry[])
       : [];
   }
 
   #save(): void {
     mkdirSync(this.paths.dir, { recursive: true });
-    const temp = `${this.#file}.tmp`;
-    writeFileSync(temp, JSON.stringify(this.#pending, null, 2));
-    renameSync(temp, this.#file);
+    for (const [file, value] of [
+      [this.#file, this.#pending],
+      [this.#doneFile, this.#done],
+    ] as const) {
+      const temp = `${file}.tmp`;
+      writeFileSync(temp, JSON.stringify(value, null, 2));
+      renameSync(temp, file);
+    }
+  }
+
+  /**
+   * A model's change in full access: one that can be undone runs now and is reported with its undo; one that sends
+   * the person's work or a key out is recorded for them to approve. `restart` replaces the engine restart, so a
+   * model's own turn can finish first.
+   */
+  async run(input: {
+    readonly action: NishFreedomAction;
+    readonly summary: string;
+    readonly args?: Readonly<Record<string, string>>;
+    readonly by?: string | null;
+    readonly restart?: () => void;
+  }): Promise<
+    | { readonly kind: "asked"; readonly request: NishFreedomRequestRecord }
+    | { readonly kind: "done"; readonly entry: NishFreedomDoneRecord }
+  > {
+    if (needsApproval(input.action)) {
+      return {
+        kind: "asked",
+        request: this.ask({ ...input, askedBy: input.by ?? null }),
+      };
+    }
+    const args = { ...input.args };
+    validate(input.action, args, this.paths);
+    const entry = await this.#perform(
+      input.action,
+      input.summary.slice(0, 2000),
+      args,
+      input.by ?? null,
+      input.restart ?? this.#restart,
+    );
+    return { kind: "done", entry: publicEntry(entry) };
+  }
+
+  /** The undo button: brings back the engine or the copy as it was before that change. Once. */
+  async undo(id: string, restart: () => void = this.#restart): Promise<string> {
+    const entry = this.#done.find((e) => e.id === id);
+    if (!entry) throw new FreedomError("No such change.");
+    if (entry.undo !== "available" || !entry.plan)
+      throw new FreedomError(
+        entry.undo === "used" ? "Already undone." : "That change has no undo.",
+      );
+    let result: string;
+    if (entry.plan.kind === "engine") {
+      const engine = entry.plan.engine;
+      if (engine && existsSync(engine)) {
+        EngineSwitch.activate(engine, this.paths.dir);
+        result = "NISH goes back to the build it ran before; it restarts in a moment.";
+      } else {
+        EngineSwitch.returnToOfficial(this.paths.dir);
+        result = "NISH goes back to the official engine; it restarts in a moment.";
+      }
+      restart();
+    } else {
+      await Source.restore(this.paths.source, entry.plan.point);
+      result = `Your copy is back as it was before (${entry.plan.point.slice(0, 8)}).`;
+    }
+    this.#done = this.#done.map((e) => (e.id === id ? { ...e, undo: "used" } : e));
+    this.#save();
+    return result;
+  }
+
+  async #perform(
+    action: NishFreedomAction,
+    summary: string,
+    args: Readonly<Record<string, string>>,
+    by: string | null,
+    restart: () => void,
+  ): Promise<DoneEntry> {
+    const plan = await this.#undoPlan(action);
+    const result = await this.#run(action, args, restart);
+    // A stopped update changed nothing, so there is nothing to undo.
+    const undone = plan && !result.startsWith("Stopped") ? plan : undefined;
+    const entry: DoneEntry = {
+      id: randomUUID(),
+      action,
+      summary,
+      args,
+      result,
+      at: new Date().toISOString(),
+      by,
+      undo: undone ? "available" : "none",
+      ...(undone ? { plan: undone } : {}),
+    };
+    this.#done = [entry, ...this.#done].slice(0, 30);
+    this.#save();
+    return entry;
+  }
+
+  async #undoPlan(action: NishFreedomAction): Promise<UndoPlan | undefined> {
+    switch (action) {
+      case "apply":
+        return { kind: "engine", engine: EngineSwitch.engineState(this.paths.dir).active };
+      case "returnToOfficial": {
+        const engine = EngineSwitch.engineState(this.paths.dir).active;
+        return engine ? { kind: "engine", engine } : undefined;
+      }
+      case "restore":
+      case "update": {
+        const head = (await Source.status(this.paths.source)).head;
+        return head ? { kind: "point", point: head } : undefined;
+      }
+      default:
+        return undefined;
+    }
   }
 
   /** A model's request, recorded for the person. It changes nothing until they approve it. */
@@ -203,10 +336,21 @@ export class Freedom {
     this.#pending = this.#pending.filter((r) => r.id !== id);
     this.#save();
     validate(request.action, request.args, this.paths);
-    return this.#run(request.action, request.args);
+    const entry = await this.#perform(
+      request.action,
+      request.summary,
+      request.args,
+      request.askedBy,
+      this.#restart,
+    );
+    return entry.result;
   }
 
-  async #run(action: NishFreedomAction, args: Readonly<Record<string, string>>): Promise<string> {
+  async #run(
+    action: NishFreedomAction,
+    args: Readonly<Record<string, string>>,
+    restart: () => void = this.#restart,
+  ): Promise<string> {
     const { source } = this.paths;
     switch (action) {
       case "enable": {
@@ -225,12 +369,12 @@ export class Freedom {
           move: inside(args.built!, this.paths.builds),
         });
         EngineSwitch.activate(engine, this.paths.dir);
-        this.#restart();
+        restart();
         return `Build ${args.id} applied. NISH restarts in a moment; if it does not come up, it returns to the official engine by itself.`;
       }
       case "returnToOfficial":
         EngineSwitch.returnToOfficial(this.paths.dir);
-        this.#restart();
+        restart();
         return "Back to the official engine. Your builds and your copy are kept.";
       case "restore": {
         const head = await Source.restore(source, args.point!);
@@ -320,6 +464,7 @@ export class Freedom {
       },
       buildCommit: buildCommit(this.paths.runningEngine),
       pending: this.#pending,
+      done: this.#done.map(publicEntry),
     };
   }
 }

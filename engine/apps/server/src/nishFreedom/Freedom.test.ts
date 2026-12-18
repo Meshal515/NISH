@@ -153,6 +153,75 @@ describe("Freedom requests", () => {
     expect(readFileSync(join(paths.source, "feature.txt"), "utf8")).toBe("v1\n");
   });
 
+  it("in full access, a change that can be undone runs at once, is reported with who made it, and undoes once", async () => {
+    const { freedom, paths, restarts } = await world();
+    const enabled = await freedom.run({ action: "enable", summary: "copy", by: "haiku (claude)" });
+    expect(enabled).toMatchObject({ kind: "done", entry: { by: "haiku (claude)", undo: "none" } });
+    expect((await freedom.status()).source.enabled).toBe(true);
+
+    const r = await freedom.run({
+      action: "apply",
+      summary: "Images",
+      args: { built: builtEngine(paths, "images"), id: "images-1" },
+      by: "haiku (claude)",
+    });
+    expect(r.kind).toBe("done");
+    if (r.kind !== "done") return;
+    expect(r.entry.undo).toBe("available");
+    expect(restarts.length).toBe(1);
+    expect((await freedom.status()).engine.active).toContain("images-1");
+    expect((await freedom.status()).pending).toEqual([]);
+
+    expect(await freedom.undo(r.entry.id)).toMatch(/official engine/);
+    expect(restarts.length).toBe(2);
+    expect((await freedom.status()).engine.active).toBeNull();
+    await expect(freedom.undo(r.entry.id)).rejects.toThrow(/Already undone/);
+    await expect(freedom.undo(enabled.kind === "done" ? enabled.entry.id : "")).rejects.toThrow(
+      /no undo/,
+    );
+    expect((await freedom.status()).done.map((e) => [e.action, e.undo])).toEqual([
+      ["apply", "used"],
+      ["enable", "none"],
+    ]);
+  });
+
+  it("undoing a second build goes back to the first, and undoing a restore brings the later work back", async () => {
+    const { freedom, paths } = await world();
+    await freedom.run({ action: "enable", summary: "copy" });
+    const apply = (id: string) =>
+      freedom.run({ action: "apply", summary: id, args: { built: builtEngine(paths, id), id } });
+    await apply("first");
+    const second = await apply("second");
+    await freedom.undo(second.kind === "done" ? second.entry.id : "");
+    expect((await freedom.status()).engine.active).toContain("first");
+
+    writeFileSync(join(paths.source, "feature.txt"), "v1\n");
+    const v1 = await freedom.checkpoint("v1");
+    writeFileSync(join(paths.source, "feature.txt"), "v2\n");
+    await freedom.checkpoint("v2");
+    const back = await freedom.run({ action: "restore", summary: "to v1", args: { point: v1! } });
+    expect(readFileSync(join(paths.source, "feature.txt"), "utf8")).toBe("v1\n");
+    await freedom.undo(back.kind === "done" ? back.entry.id : "");
+    expect(readFileSync(join(paths.source, "feature.txt"), "utf8")).toBe("v2\n");
+  });
+
+  it("sending work or a key out waits for the person even in full access, and records who asked", async () => {
+    const { freedom } = await world();
+    await freedom.run({ action: "enable", summary: "copy" });
+    for (const action of ["sync", "share", "setRemote"] as const) {
+      const args: Record<string, string> =
+        action === "share"
+          ? { name: "images", commits: "abcdef1" }
+          : action === "setRemote"
+            ? { url: "https://github.com/someone/NISH.git" }
+            : {};
+      const r = await freedom.run({ action, summary: action, args, by: "haiku (claude)" });
+      expect(r).toMatchObject({ kind: "asked", request: { action, askedBy: "haiku (claude)" } });
+    }
+    expect((await freedom.status()).pending).toHaveLength(3);
+    expect((await freedom.status()).done.map((e) => e.action)).toEqual(["enable"]);
+  });
+
   it("a key for the person's repository comes only from request_secret's files, and stays out of git", async () => {
     const { freedom, paths, root } = await world();
     await freedom.approve(freedom.ask({ action: "enable", summary: "copy" }).id);

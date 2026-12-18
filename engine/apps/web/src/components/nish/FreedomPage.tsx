@@ -67,6 +67,7 @@ export function FreedomPage() {
   useEffect(() => load(), [environmentId]);
 
   const pending = status?.pending ?? [];
+  const done = status?.done ?? [];
   return (
     <NishPage>
       <NishTitle title={t("الحرية", "Freedom")} back />
@@ -103,6 +104,11 @@ export function FreedomPage() {
               <p dir="auto" className="mt-1 text-[14px] leading-6 text-muted-foreground">
                 {request.summary}
               </p>
+              {request.askedBy ? (
+                <p dir="ltr" className="mt-1 text-[12px] text-muted-foreground">
+                  {request.askedBy}
+                </p>
+              ) : null}
               {Object.keys(request.args).length > 0 ? (
                 <pre
                   dir="ltr"
@@ -137,6 +143,45 @@ export function FreedomPage() {
           ))}
         </ul>
       )}
+
+      {done.length > 0 ? (
+        <>
+          <NishHead>{t("ما تغيّر", "What changed")}</NishHead>
+          <ul className="flex flex-col gap-3">
+            {done.map((entry) => (
+              <li
+                key={entry.id}
+                data-freedom-done={entry.action}
+                className="rounded-2xl bg-[var(--nish-surface)] p-4"
+              >
+                <p className="text-[15px] font-medium">{t(...ACTION[entry.action])}</p>
+                <p dir="auto" className="mt-1 text-[14px] leading-6 text-muted-foreground">
+                  {entry.result}
+                </p>
+                {entry.by ? (
+                  <p dir="ltr" className="mt-1 text-[12px] text-muted-foreground">
+                    {entry.by}
+                  </p>
+                ) : null}
+                {entry.undo === "available" ? (
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    className={`${button} mt-3 border border-border`}
+                    onClick={() => void call({ type: "undo", entryId: entry.id }, entry.id)}
+                  >
+                    {busy === entry.id ? t("يُسترجع…", "Undoing…") : t("استرجاع", "Undo")}
+                  </button>
+                ) : entry.undo === "used" ? (
+                  <p className="mt-2 text-[13px] text-muted-foreground">
+                    {t("استُرجع.", "Undone.")}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
 
       <NishHead>{t("نسختك", "Your copy")}</NishHead>
       {status ? (

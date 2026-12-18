@@ -31,21 +31,22 @@ const status = (over: {
   engine: { runningOwnBuild: false, active: over.active ?? null, setAside: over.setAside ?? null },
   buildCommit: null,
   pending: [],
+  done: [],
 });
 
 describe("freedomGuide", () => {
   it("without a copy, the only step is asking to enable it", () => {
     const steps = freedomGuide(status({ enabled: false }), paths);
-    expect(steps).toHaveLength(1);
-    expect(steps[0]).toContain("ask enable");
-    expect(steps[0]).toContain(paths.source);
+    expect(steps).toHaveLength(2);
+    expect(steps.at(-1)).toContain("run enable");
+    expect(steps.at(-1)).toContain(paths.source);
   });
 
   it("with a copy, it names this device's folders and the build command, then apply", () => {
     const text = freedomGuide(status({}), paths).join("\n");
     expect(text).toContain(`cd ${paths.source}/engine && node nish/engine/freedom-build.mjs`);
     expect(text).toContain(`--out ${paths.builds}`);
-    expect(text).toContain("ask apply with args built and id");
+    expect(text).toContain("run apply with args built and id");
     expect(text).not.toContain("unsaved changes: checkpoint");
   });
 
@@ -63,9 +64,9 @@ describe("freedomGuide", () => {
       }),
       paths,
     );
-    expect(steps[0]).toContain("images-1 was set aside (did not start 3 times)");
-    expect(steps[1]).toContain("images-2");
-    expect(steps[1]).toContain("returnToOfficial");
+    expect(steps[1]).toContain("images-1 was set aside (did not start 3 times)");
+    expect(steps[2]).toContain("images-2");
+    expect(steps[2]).toContain("returnToOfficial");
   });
 
   it("without their own repository it says how to set one up; with it, how to sync and share", () => {
@@ -73,7 +74,18 @@ describe("freedomGuide", () => {
     expect(alone).toContain("they fork https://github.com/Meshal515/NISH;");
     expect(alone).toContain("request_secret as a file");
     const linked = freedomGuide(status({ remote: "https://github.com/someone/NISH.git" }), paths);
-    expect(linked.join("\n")).toContain("ask share (name, commits");
+    expect(linked.join("\n")).toContain("run share (name, commits");
     expect(linked.join("\n")).not.toContain("they fork");
+  });
+
+  it("first, the model names itself and weighs whether the change fits it, and reports what came and what did not", () => {
+    const steps = freedomGuide(status({}), paths, "claude-haiku-4-5 (claudeAgent)");
+    expect(steps[0]).toContain("You are claude-haiku-4-5 (claudeAgent).");
+    expect(steps[0]).toContain("a new provider or engine");
+    expect(steps[0]).toContain("suggest a stronger model");
+    expect(steps[0]).toContain("what was done and what was not");
+    expect(freedomGuide(status({ enabled: false }), paths)[0]).toContain(
+      "a model this server could not name",
+    );
   });
 });
