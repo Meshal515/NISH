@@ -19,6 +19,8 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 | A side chat nobody wrote in no longer piles up above the field | `FamilyStrip.tsx` |
 | The pairing page (and every page that stands alone) leads with NISH's mark at the sidebar's size, with the app's field and button sizes | screenshot of the pairing page at 1440×900 |
 | The account page never puts the account's email in the page: a blurred stand-in takes its place | `AccountPage.tsx` |
+| Windows app: the sidebar's header starts under the window buttons, which sit where the sidebar begins in Arabic | simulated title-bar strip at 1440×900 (`wco` class, 32 px); not yet seen on a real Windows build |
+| Back and forward arrows point the Arabic way (palette, panels, previews) unless already turned | palette screenshot |
 | Every sentence that names NISH shows its Arabic. The build changed "T3 Code" to "NISH" after the catalog was keyed by a hash of the English, so 204 translated sentences came out in English | `brand.mjs` on a fresh copy: "204 that name NISH"; settings' notifications, privacy and notices lines in Arabic on the branded build |
 
 ## T3 files touched (keep this list short)

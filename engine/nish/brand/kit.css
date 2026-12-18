@@ -863,3 +863,9 @@ body:has([data-slot="sidebar"][data-state="expanded"] [data-nish-drawer]) [data-
 :dir(rtl) :is(.lucide-arrow-left, .lucide-arrow-right):not([class*="rotate-180"], [class*="scale-x"]) {
   scale: -1 1;
 }
+
+/* The Windows app draws its window buttons over the top of the page, on the right where the sidebar starts in
+   Arabic: the sidebar's header begins under them. */
+.wco [data-nish-drawer] > header {
+  padding-top: calc(var(--native-titlebar-height, 0px) + 0.5rem);
+}
