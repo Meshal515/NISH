@@ -1,4 +1,5 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
@@ -63,6 +64,25 @@ describe("Freedom's own copy of NISH", () => {
     expect(await run(root, "log", "--format=%s")).toContain(
       "Before going back to an earlier point",
     );
+  });
+
+  it("restore points run no hook the copy's package install turned on", async () => {
+    const { bare } = await official();
+    const root = join(temp(), "source");
+    await Source.enable(root, bare, "beta-55");
+    const hooks = join(temp(), "hooks");
+    mkdirSync(hooks);
+    writeFileSync(join(hooks, "pre-commit"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+    await run(root, "config", "core.hooksPath", hooks);
+    writeFileSync(join(root, "app.txt"), "title: NISH\ncolour: gold\n");
+    // The hook is real: a plain commit stops on it.
+    expect(() =>
+      execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "x"], {
+        cwd: root,
+        stdio: "ignore",
+      }),
+    ).toThrow();
+    expect(await Source.checkpoint(root, "Gold colour")).toMatch(/^[0-9a-f]{40}$/);
   });
 
   it("refuses to go back to a point that is not on the person's branch", async () => {

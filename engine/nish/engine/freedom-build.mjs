@@ -5,7 +5,7 @@
 // made on a throwaway copy (NISH's branding rewrites files), staged like the official engine, and reuses the
 // installed engine's native packages when the runtime dependencies are the same. When they differ it stops: new
 // native packages need a full build (GitHub Actions or the computer), never a guess on the phone.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import * as FS from "node:fs";
 import * as Path from "node:path";
 
@@ -41,6 +41,14 @@ const install = () => {
       ],
       { cwd: source, stdio: ["ignore", 2, 2] },
     );
+    // The install turns on vite-plus's commit hook, which fails outside its own workspace: commits in the copy
+    // (the person's, a model's, Freedom's restore points) must keep working.
+    const hooks = spawnSync("git", ["config", "--get", "core.hooksPath"], {
+      cwd: source,
+      encoding: "utf8",
+    });
+    if (hooks.stdout.includes(".vite-hooks"))
+      execFileSync("git", ["config", "--unset", "core.hooksPath"], { cwd: source });
   } catch (error) {
     if (!FS.existsSync(vp))
       fail(

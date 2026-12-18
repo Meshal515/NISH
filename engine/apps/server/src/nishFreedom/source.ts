@@ -14,7 +14,16 @@ export const PERSONAL_BRANCH = "mine";
 const OFFICIAL = "nish";
 /** The person's own remote (their GitHub repository or any git server), when they chose one. */
 const PERSONAL = "personal";
-const AUTHOR = ["-c", "user.name=NISH", "-c", "user.email=nish@localhost.invalid"];
+// Freedom's own commits run no repository hooks: installing the copy's packages turns one on (vite-plus pre-commit)
+// that fails outside its workspace, and a hook is the copy's code run on every restore point.
+const AUTHOR = [
+  "-c",
+  "user.name=NISH",
+  "-c",
+  "user.email=nish@localhost.invalid",
+  "-c",
+  "core.hooksPath=/dev/null",
+];
 
 export interface GitResult {
   readonly code: number;
