@@ -2,6 +2,7 @@ import * as VaultTools from "./VaultTools.ts";
 import * as NishExecution from "../nishExecution/NishExecution.ts";
 import * as NishResumeTool from "../nishExecution/ResumeTool.ts";
 import * as NishAwarenessTool from "../nishFreedom/AwarenessTool.ts";
+import * as NishFreedomTool from "../nishFreedom/FreedomTool.ts";
 import * as Cache from "effect/Cache";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
@@ -1688,6 +1689,7 @@ export const layerTools = Layer.mergeAll(
     content: { t3_vault_image: ({ data, mimeType }) => [{ type: "image", data, mimeType }] },
   }),
   toolkitRegistration(NishAwarenessTool.AwarenessToolkit, NishAwarenessTool.layer),
+  toolkitRegistration(NishFreedomTool.FreedomToolkit, NishFreedomTool.layer),
   toolkitRegistration(NishResumeTool.ResumeToolkit, NishResumeTool.layer).pipe(
     Layer.provide(NishExecution.layer),
     Layer.provide(OrchestratorMcpService.layer),

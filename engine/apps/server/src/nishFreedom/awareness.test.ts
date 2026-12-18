@@ -10,7 +10,9 @@ function definedTools(dir: string, found = new Set<string>()): Set<string> {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) definedTools(path, found);
     else if (/\.ts$/.test(name) && !/\.test\.ts$/.test(name))
-      for (const m of readFileSync(path, "utf8").matchAll(/(?:Tool\.make\(\s*|_TOOL_NAME = )"([a-z0-9_]+)"/g))
+      for (const m of readFileSync(path, "utf8").matchAll(
+        /(?:Tool\.make\(\s*|_TOOL_NAME = )"([a-z0-9_]+)"/g,
+      ))
         found.add(m[1]!);
   }
   return found;

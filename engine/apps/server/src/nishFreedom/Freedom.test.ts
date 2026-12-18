@@ -1,0 +1,145 @@
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vite-plus/test";
+
+import { Freedom, type FreedomPaths } from "./Freedom.ts";
+import * as Source from "./source.ts";
+
+const temp = () => mkdtempSync(join(tmpdir(), "nish-freedom-"));
+const run = async (cwd: string, ...args: string[]) => {
+  const r = await Source.git(cwd, args);
+  if (r.code !== 0) throw new Error(r.err);
+  return r.out;
+};
+
+/** An official repository, and an installed engine that recorded the commit it was built from. */
+async function world() {
+  const root = temp();
+  const work = join(root, "work");
+  await run(root, "init", "--quiet", "--initial-branch=main", work);
+  writeFileSync(join(work, "app.txt"), "NISH\n");
+  await run(work, "add", ".");
+  await run(work, "commit", "--quiet", "-m", "Beta 55");
+  const commit = await run(work, "rev-parse", "HEAD");
+  const installed = join(root, "nish-engine");
+  mkdirSync(join(installed, "dist"), { recursive: true });
+  writeFileSync(join(installed, "dist", "bin.mjs"), "");
+  writeFileSync(join(installed, "build-commit"), `${commit}\n`);
+  const dir = join(root, "freedom");
+  const paths: FreedomPaths = {
+    dir,
+    source: join(dir, "source"),
+    builds: join(dir, "builds"),
+    backups: join(dir, "backups"),
+    official: work,
+    runningEngine: join(installed, "dist", "bin.mjs"),
+  };
+  const restarts: number[] = [];
+  const freedom = new Freedom(paths, () => restarts.push(Date.now()));
+  return { root, work, commit, paths, freedom, restarts };
+}
+
+const builtEngine = (paths: FreedomPaths, id: string) => {
+  const dir = join(paths.builds, id);
+  mkdirSync(join(dir, "dist"), { recursive: true });
+  writeFileSync(
+    join(dir, "dist", "bin.mjs"),
+    'if (process.argv[2] === "--version") console.log("mine");',
+  );
+  return dir;
+};
+
+describe("Freedom requests", () => {
+  it("a model's request changes nothing until the person approves it", async () => {
+    const { freedom } = await world();
+    const request = freedom.ask({ action: "enable", summary: "Make my copy of NISH" });
+    expect((await freedom.status()).source.enabled).toBe(false);
+    expect((await freedom.status()).pending.map((r) => r.id)).toEqual([request.id]);
+    expect(await freedom.approve(request.id)).toMatch(/ready/);
+    const status = await freedom.status();
+    expect(status.source).toMatchObject({ enabled: true, branch: "mine" });
+    expect(status.pending).toEqual([]);
+  });
+
+  it("the copy is made at the exact commit the running engine was built from", async () => {
+    const { freedom, commit } = await world();
+    await freedom.approve(freedom.ask({ action: "enable", summary: "copy" }).id);
+    expect((await freedom.status()).source.head).toBe(commit);
+    expect((await freedom.status()).buildCommit).toBe(commit);
+  });
+
+  it("a denied request is gone and can never run", async () => {
+    const { freedom } = await world();
+    const request = freedom.ask({ action: "enable", summary: "copy" });
+    freedom.deny(request.id);
+    await expect(freedom.approve(request.id)).rejects.toThrow(/No such request/);
+    expect((await freedom.status()).source.enabled).toBe(false);
+  });
+
+  it("an approval runs once", async () => {
+    const { freedom } = await world();
+    const request = freedom.ask({ action: "enable", summary: "copy" });
+    await freedom.approve(request.id);
+    await expect(freedom.approve(request.id)).rejects.toThrow(/No such request/);
+  });
+
+  it("requests survive an engine restart", async () => {
+    const { freedom, paths } = await world();
+    const request = freedom.ask({ action: "enable", summary: "copy" });
+    const again = new Freedom(paths, () => {});
+    expect((await again.status()).pending.map((r) => r.id)).toEqual([request.id]);
+  });
+
+  it("unsound requests are refused when asked, before the person ever sees them", async () => {
+    const { freedom } = await world();
+    expect(() =>
+      freedom.ask({
+        action: "setRemote",
+        summary: "",
+        args: { url: "https://user:token@github.com/me/nish.git" },
+      }),
+    ).toThrow(/no password or token/);
+    expect(() =>
+      freedom.ask({ action: "setRemote", summary: "", args: { url: "ftp://x" } }),
+    ).toThrow();
+    expect(() =>
+      freedom.ask({ action: "apply", summary: "", args: { built: "/etc", id: "x" } }),
+    ).toThrow(/Freedom's own folders/);
+    expect(() =>
+      freedom.ask({ action: "restore", summary: "", args: { point: "HEAD; rm -rf /" } }),
+    ).toThrow();
+    expect((await freedom.status()).pending).toEqual([]);
+  });
+
+  it("applying a build stages it, points the launcher at it and restarts; returning restores the official one", async () => {
+    const { freedom, paths, restarts } = await world();
+    await freedom.approve(freedom.ask({ action: "enable", summary: "copy" }).id);
+    const built = builtEngine(paths, "images");
+    await freedom.approve(
+      freedom.ask({ action: "apply", summary: "Images", args: { built, id: "images-1" } }).id,
+    );
+    expect(restarts.length).toBe(1);
+    expect(readFileSync(join(paths.dir, "active"), "utf8")).toBe(
+      join(paths.dir, "engines", "images-1", "dist", "bin.mjs"),
+    );
+    await freedom.approve(freedom.ask({ action: "returnToOfficial", summary: "back" }).id);
+    expect(restarts.length).toBe(2);
+    expect((await freedom.status()).engine.active).toBeNull();
+  });
+
+  it("checkpoint and backup keep the person's work; restore brings an earlier point back", async () => {
+    const { freedom, paths } = await world();
+    await freedom.approve(freedom.ask({ action: "enable", summary: "copy" }).id);
+    writeFileSync(join(paths.source, "feature.txt"), "v1\n");
+    const v1 = await freedom.checkpoint("Feature v1");
+    writeFileSync(join(paths.source, "feature.txt"), "v2 broken\n");
+    await freedom.checkpoint("Feature v2");
+    const file = await freedom.backup();
+    expect(file.startsWith(paths.backups)).toBe(true);
+    await freedom.approve(
+      freedom.ask({ action: "restore", summary: "back to v1", args: { point: v1! } }).id,
+    );
+    expect(readFileSync(join(paths.source, "feature.txt"), "utf8")).toBe("v1\n");
+  });
+});

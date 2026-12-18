@@ -139,7 +139,13 @@ describe("Freedom's own copy of NISH", () => {
     await Source.checkpoint(root, "Gold and my feature");
 
     // NISH changes another line of the same file: merged, both kept.
-    await release(work, bare, "app.txt", "title: NISH\ncolour: ink\n-\n-\n-\nfooter: v56\n", "beta-56");
+    await release(
+      work,
+      bare,
+      "app.txt",
+      "title: NISH\ncolour: ink\n-\n-\n-\nfooter: v56\n",
+      "beta-56",
+    );
     const updated = await Source.update(root, "beta-56");
     expect(updated.kind).toBe("synced");
     expect(readFileSync(join(root, "app.txt"), "utf8")).toBe(
@@ -149,7 +155,13 @@ describe("Freedom's own copy of NISH", () => {
     expect((await Source.status(root)).baseVersion).toBe("beta-56");
 
     // NISH changes the very line the person changed: stopped, nothing chosen, still on beta-56.
-    await release(work, bare, "app.txt", "title: NISH\ncolour: silver\n-\n-\n-\nfooter: v56\n", "beta-57");
+    await release(
+      work,
+      bare,
+      "app.txt",
+      "title: NISH\ncolour: silver\n-\n-\n-\nfooter: v56\n",
+      "beta-57",
+    );
     const clash = await Source.update(root, "beta-57");
     expect(clash).toEqual({ kind: "conflict", files: ["app.txt"] });
     expect(readFileSync(join(root, "app.txt"), "utf8")).toContain("colour: gold");

@@ -218,6 +218,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.vaultMemory]: "orchestration",
   [WS_METHODS.canvasWorkspace]: "orchestration",
   [WS_METHODS.nishLedger]: "orchestration",
+  [WS_METHODS.nishFreedom]: "server",
   [WS_METHODS.projectsCreateNew]: "orchestration",
   [WS_METHODS.projectsCreateFromThread]: "orchestration",
   [WS_METHODS.threadsMoveWorkspace]: "orchestration",
