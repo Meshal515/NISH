@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       expected_sha:
-        description: "Exact reviewed Beta 55 commit (full SHA-1)"
+        description: "Exact reviewed Stable 55 commit (full SHA-1)"
         required: true
         type: string
 
@@ -13,32 +13,32 @@ permissions:
   contents: read
 
 concurrency:
-  group: nish-beta55-build-only
+  group: nish-stable55-build-only
   cancel-in-progress: false
 
 jobs:
-  beta55-guard:
+  stable55-guard:
     runs-on: ubuntu-latest
     steps:
-      - name: Require the authorized Beta source and original numbering
+      - name: Require the authorized Stable source and original numbering
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REPOSITORY" != "Meshal515/NISH" ||
                 "$GITHUB_EVENT_NAME" != "workflow_dispatch" ||
-                "$GITHUB_REF" != "refs/heads/design/nish-own" ||
+                "$GITHUB_REF" != "refs/heads/release/stable-55" ||
                 ! "$GITHUB_RUN_NUMBER" =~ ^[0-9]+$ || "$GITHUB_RUN_NUMBER" -le 55 ||
                 ! "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ||
                 "$GITHUB_SHA" != "$EXPECTED_SHA" ]]; then
-            echo "::error::Beta 55 requires the design/nish-own branch, a new Actions run and the exact reviewed SHA."
+            echo "::error::Stable 55 requires the release/stable-55 branch, a new Actions run and the exact reviewed SHA."
             exit 1
           fi
-          printf 'Build only: Beta 1.0.55 (app.nish.hub.beta), %s\n' "$GITHUB_SHA"
+          printf 'Build only: Stable 1.0.55 (app.nish.hub), %s\n' "$GITHUB_SHA"
 
   # NISH's engine, from engine/ (T3 Code plus NISH's changes), built for the phone's Alpine Linux
   engine:
-    needs: beta55-guard
+    needs: stable55-guard
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     outputs:
@@ -144,8 +144,6 @@ jobs:
         with:
           name: engine
           path: ${{ runner.temp }}/engine
-      - name: Make this build NISH Beta
-        run: python3 tools/nish/make-beta.py
       - name: Pack the engine and skills
         run: tools/nish/pack.sh "$RUNNER_TEMP/engine/nish-engine.tar.gz" "${{ needs.engine.outputs.version }}"
       # One versionCode for the whole run, from the build time (see app/build.gradle.kts): it only ever grows,
@@ -154,7 +152,7 @@ jobs:
         id: version
         run: |
           code=$(( 1000000 + ($(date -u +%s) - 1767225600) / 10 ))
-          prefix=NISH-Beta package=app.nish.hub.beta
+          prefix=NISH package=app.nish.hub
           echo "NISH_VERSION_CODE=$code" >> "$GITHUB_ENV"
           { echo "code=$code"; echo "prefix=$prefix"; echo "package=$package"; } >> "$GITHUB_OUTPUT"
           echo "versionCode $code, $prefix-1.0.55 ($package)"
@@ -167,7 +165,7 @@ jobs:
           set +x
           umask 077
           if [ -z "$KEY" ] || [ -z "$PASS" ]; then
-            echo "::error::Beta upgrade verification requires the existing signing configuration."
+            echo "::error::Stable upgrade verification requires the existing signing configuration."
             exit 1
           fi
           # (a paste on a phone can bring spaces and line ends along)
@@ -200,12 +198,12 @@ jobs:
           shopt -s nullglob
           files=(out/*.apk)
           [[ "${{ steps.key.outputs.permanent }}" == "true" ]]
-          [[ "${#files[@]}" == 1 && "${files[0]}" == "out/NISH-Beta-1.0.55.apk" ]]
-          tools/nish/check-apk.sh "${files[0]}" --package app.nish.hub.beta
+          [[ "${#files[@]}" == 1 && "${files[0]}" == "out/NISH-1.0.55.apk" ]]
+          tools/nish/check-apk.sh "${files[0]}" --package app.nish.hub
           bt=$(ls -d "${ANDROID_HOME:?ANDROID_HOME}"/build-tools/*/ | sort -V | tail -1)
-          "$bt/aapt2" dump badging "${files[0]}" > "$RUNNER_TEMP/nish-beta55-badging.txt"
-          grep -Eq "^package: name='app[.]nish[.]hub[.]beta' versionCode='[0-9]+' versionName='1[.]0[.]55'( |$)" "$RUNNER_TEMP/nish-beta55-badging.txt"
-          (cd out && sha256sum -c NISH-Beta-1.0.55.apk.sha256)
+          "$bt/aapt2" dump badging "${files[0]}" > "$RUNNER_TEMP/nish-stable55-badging.txt"
+          grep -Eq "^package: name='app[.]nish[.]hub' versionCode='[0-9]+' versionName='1[.]0[.]55'( |$)" "$RUNNER_TEMP/nish-stable55-badging.txt"
+          (cd out && sha256sum -c NISH-1.0.55.apk.sha256)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: apk
@@ -244,7 +242,7 @@ jobs:
   # Separately exercise the real x86_64 Android WebView + system document picker.
   # This small qa-only APK is never uploaded and has a different application ID.
   android-save:
-    needs: beta55-guard
+    needs: stable55-guard
     runs-on: ubuntu-latest
     timeout-minutes: 28
     steps:
@@ -270,7 +268,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
-          script: ANDROID_SERIAL=emulator-5554 NISH_ISOLATED_EMULATOR=1 bash tools/nish/android-save-gate/check.sh beta
+          script: ANDROID_SERIAL=emulator-5554 NISH_ISOLATED_EMULATOR=1 bash tools/nish/android-save-gate/check.sh stable
 
   # the update a user makes: the last published NISH, with data, then this build over it (adb install -r)
   upgrade:
@@ -293,9 +291,7 @@ jobs:
         with:
           name: apk
           path: out
-      # What a phone may have now: the last published release of this kind, and the last APK this branch built
-      # (NISH Beta was handed out as CI downloads and a draft release, which this read-only token cannot see).
-      # The update is tested over each of them.
+      # Verify the last stable APK and any successful build of this stable branch.
       - name: The versions a phone may have now
         id: prev
         run: |
@@ -306,13 +302,13 @@ jobs:
           tag=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq "[.[] | select(.draft == false)
             | select(any(.assets[]; .name | test(\"^${prefix}-1[.]0[.][0-9]+[.]apk$\")))]
             | sort_by(.created_at) | last | .tag_name // empty")
-          if [ "$tag" != beta-54 ]; then
-            echo "::error::Beta 54 must be the last prior published Beta."
+          if [ "$tag" != app-12 ]; then
+            echo "::error::Stable 12 must be the last prior published Stable."
             exit 1
           fi
-          gh release download beta-54 -p "NISH-Beta-1.0.54.apk" -D "prev/release"
-          test -s prev/release/NISH-Beta-1.0.54.apk
-          printf '%s  %s\n' 466d79c17832011a2933eb21708125571308109b7640b238d81179de8df43d48 prev/release/NISH-Beta-1.0.54.apk | sha256sum -c -
+          gh release download app-12 -p "NISH-1.0.12.apk" -D "prev/release"
+          test -s prev/release/NISH-1.0.12.apk
+          printf '%s  %s\n' 3a7f3465f08f69379a9baaa7a447e811383af590e4cd6bccf30536d7f1662a9d prev/release/NISH-1.0.12.apk | sha256sum -c -
           run=$(gh api "repos/$GH_REPO/actions/workflows/nish-apk.yml/runs?branch=$GITHUB_REF_NAME&status=success&per_page=30" \
             --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)] | sort_by(.created_at) | last | .id // empty")
           if [ -n "$run" ] && gh run download "$run" -n apk -D "prev/build-$run" 2>/dev/null; then
@@ -329,7 +325,7 @@ jobs:
           done
           ls -l pick
           if [ -n "$(ls pick)" ]; then echo "found=true" >> "$GITHUB_OUTPUT"
-          else echo "::error::No verified previous Beta candidate; cannot skip upgrade testing."; exit 1; fi
+          else echo "::error::No verified previous Stable candidate; cannot skip upgrade testing."; exit 1; fi
       - name: Same key, same package, higher versionCode than each
         if: steps.prev.outputs.found == 'true'
         run: |
