@@ -18,11 +18,11 @@ const rowsOf = (table: string) =>
     return rows.map((row) => [Number(row.migration_id), String(row.name)] as const);
   });
 
-const NISH_ROWS = [
+const NISH_ROWS: Array<readonly [number, string]> = [
   [1, "Canvas"],
   [2, "CanvasRecords"],
   [3, "Vault"],
-] as const;
+];
 
 // What Beta 54 left on phones: NISH's migrations recorded as 137-139 in T3's table, with user data.
 const beta54Database = Effect.gen(function* () {

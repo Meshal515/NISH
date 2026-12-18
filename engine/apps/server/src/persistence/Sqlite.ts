@@ -68,10 +68,13 @@ const runMigrationsAsOwner = Effect.fn("SqlitePersistence.runMigrationsAsOwner")
     }),
   );
   yield* runMigrations();
-  yield* NishMigrations.runNishMigrations();
 }, Effect.scoped);
 
-const makeLayerSetup = <E, R>(migrate: Effect.Effect<unknown, E, R>) =>
+// NISH's own migrations run with the server only: CLI commands never touch NISH's tables.
+const makeLayerSetup = <E, R, NE = never>(
+  migrate: Effect.Effect<unknown, E, R>,
+  nishMigrate?: Effect.Effect<unknown, NE, SqlClient.SqlClient>,
+) =>
   Layer.effectDiscard(
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -97,7 +100,8 @@ const makeLayerSetup = <E, R>(migrate: Effect.Effect<unknown, E, R>) =>
       yield* sql`PRAGMA temp_store = MEMORY;`;
       // PASSIVE checkpoints retain peak WAL size until the last connection closes.
       yield* sql.unsafe(`PRAGMA journal_size_limit = ${WAL_SIZE_LIMIT_BYTES};`);
-      if (latest < BUILD_MIGRATION_HEAD || (yield* NishMigrations.nishMigrationsPending())) yield* migrate;
+      if (latest < BUILD_MIGRATION_HEAD) yield* migrate;
+      if (nishMigrate && (yield* NishMigrations.nishMigrationsPending())) yield* nishMigrate;
       // Collecting stats scans every page, and stale small-table stats cause scans after growth; use indexes by default.
       // Connections cache stats; reload after deleting them.
       const statTables = yield* sql`SELECT 1 FROM sqlite_schema WHERE name = 'sqlite_stat1'`;
@@ -108,9 +112,7 @@ const makeLayerSetup = <E, R>(migrate: Effect.Effect<unknown, E, R>) =>
     }).pipe(Effect.withSpan("Sqlite.setup")),
   );
 
-const layerSetup = makeLayerSetup(
-  runMigrations().pipe(Effect.andThen(NishMigrations.runNishMigrations())),
-);
+const layerSetup = makeLayerSetup(runMigrations(), NishMigrations.runNishMigrations());
 
 const makeLayerFromPath = <E, R>(makeSetup: (dbPath: string) => Layer.Layer<never, E, R>) =>
   Effect.fn("makeSqlitePersistenceLive")(function* (dbPath: string) {

@@ -39,19 +39,11 @@ export const isLegacyNishRow = (row: { readonly id: number; readonly name: strin
  */
 export const reconcileNishMigrations = Effect.fn("reconcileNishMigrations")(function* () {
   const sql = yield* SqlClient.SqlClient;
+  // Reads first: a new database must see no transaction before its auto_vacuum pragma.
+  if ((yield* legacyRows(sql)).length === 0) return [];
   return yield* sql.withTransaction(
     Effect.gen(function* () {
-      const tables = yield* sql`
-        SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'effect_sql_migrations'
-      `;
-      if (tables.length === 0) return [];
-      const rows = yield* sql<{
-        readonly migration_id: number;
-        readonly name: string;
-        readonly created_at: string;
-      }>`SELECT migration_id, name, created_at FROM effect_sql_migrations WHERE migration_id IN (137, 138, 139)`;
-      const legacy = rows.filter((row) => isLegacyNishRow({ id: row.migration_id, name: row.name }));
-      if (legacy.length === 0) return [];
+      const legacy = yield* legacyRows(sql);
       // Migrator's own SQLite schema, so it reads these rows as its own.
       yield* sql`CREATE TABLE IF NOT EXISTS nish_sql_migrations (
         migration_id integer PRIMARY KEY NOT NULL,
@@ -73,6 +65,20 @@ export const reconcileNishMigrations = Effect.fn("reconcileNishMigrations")(func
     }),
   );
 });
+
+const legacyRows = (sql: SqlClient.SqlClient) =>
+  Effect.gen(function* () {
+    const tables = yield* sql`
+      SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'effect_sql_migrations'
+    `;
+    if (tables.length === 0) return [];
+    const rows = yield* sql<{
+      readonly migration_id: number;
+      readonly name: string;
+      readonly created_at: string;
+    }>`SELECT migration_id, name, created_at FROM effect_sql_migrations WHERE migration_id IN (137, 138, 139)`;
+    return rows.filter((row) => isLegacyNishRow({ id: row.migration_id, name: row.name }));
+  });
 
 /** Reads only. */
 export const nishMigrationsPending = Effect.fn("nishMigrationsPending")(function* () {
@@ -111,15 +117,7 @@ export const runNishMigrations = Effect.fn("runNishMigrations")(function* () {
  */
 export const hasLegacyNishRows = (filename: string) =>
   Effect.gen(function* () {
-    const sql = yield* SqlClient.SqlClient;
-    const tables = yield* sql`
-      SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'effect_sql_migrations'
-    `;
-    if (tables.length === 0) return false;
-    const rows = yield* sql<{ readonly migration_id: number; readonly name: string }>`
-      SELECT migration_id, name FROM effect_sql_migrations WHERE migration_id IN (137, 138, 139)
-    `;
-    return rows.some((row) => isLegacyNishRow({ id: row.migration_id, name: row.name }));
+    return (yield* legacyRows(yield* SqlClient.SqlClient)).length > 0;
   }).pipe(
     Effect.provide(NodeSqliteClient.layer({ filename, readonly: true })),
     Effect.orElseSucceed(() => false),
