@@ -27,3 +27,6 @@ app/src/main/assets/nish/engine.version
 
 # Reference copies for coding agents: fetched on demand with `vp run sync:repos` in engine/, never committed.
 engine/.repos/
+
+# Local output of tools/simulator/bin/simulate.mjs
+/sim-out/
