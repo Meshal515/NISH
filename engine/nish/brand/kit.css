@@ -1498,3 +1498,12 @@ input::placeholder {
 @media (prefers-reduced-motion: no-preference) {
   [data-nish-team] [data-nish-swap], [data-nish-team] [data-nish-status-glyph] { animation: nish-swap 120ms cubic-bezier(0.23, 1, 0.32, 1); }
 }
+/* The model keeps its logo whole however narrow the composer; the name gives way first. */
+[data-nish-model] { min-width: 2.25rem; }
+[data-nish-model] > :last-child { flex-shrink: 0; }
+/* The vault's page chat is a narrow column on the PC: there the plan switch and the model keep only their icons. */
+[data-nish-page-chat] [data-chat-composer-footer] { container: nish-page-foot / inline-size; }
+@container nish-page-foot (width < 26rem) {
+  [data-chat-composer-footer-controls] > button:first-child > span,
+  [data-nish-model] > span:first-child { display: none; }
+}
