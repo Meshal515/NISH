@@ -12,6 +12,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for id in 155505280465 155505656824; do
-            gh api repos/Meshal515/NISH/actions/jobs/$id/logs > log
+            gh api --allow-escape-sequences repos/Meshal515/NISH/actions/jobs/$id/logs > log
             grep -E 'PROBE |Error:|^.{28,31}(FAIL|DIAG|NATIVE|PASS|UI TREE)|run.py", line|What went wrong|Execution failed|error: ' log | tail -14 | cut -c1-460 || true
           done
