@@ -88,6 +88,24 @@ const started = run("node", [picked, "--version"], work);
 assert.match(started, /-mine$/);
 console.log(`5. the launcher starts the person's engine: ${started}`);
 
+// A change whose runtime packages differ from the installed engine's is compiled here, as the official build does.
+const list = JSON.parse(FS.readFileSync(`${official}/package.json`, "utf8"));
+list.dependencies["nish-trial-package"] = "1.0.0";
+FS.writeFileSync(`${official}/package.json`, JSON.stringify(list));
+const compiled = await step("6. new runtime packages compiled on the device", () =>
+  JSON.parse(
+    run("node", [
+      "nish/engine/freedom-build.mjs",
+      ...["--id", "mine-2", "--official", official, "--out", paths.builds],
+    ]),
+  ),
+);
+assert.equal(compiled.packages, "compiled");
+assert.equal(FS.lstatSync(`${compiled.built}/node_modules`).isSymbolicLink(), false);
+assert.ok(FS.existsSync(`${compiled.built}/node_modules/node-pty/build/Release/pty.node`));
+assert.match(run("node", [`${compiled.built}/dist/bin.mjs`, "--version"], work), /-mine$/);
+console.log("   its own packages, node-pty compiled here, and it starts");
+
 status = await f.status();
 assert.equal(status.engine.active, picked);
 assert.equal(status.pending.length, 0);

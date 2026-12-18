@@ -26,7 +26,7 @@ export function freedomGuide(
     status.source.dirty
       ? "The copy has unsaved changes: checkpoint (message) once they work. A build needs a checkpoint."
       : "checkpoint (message) after each working change; ask restore (point) brings any point back.",
-    `Build: cd ${paths.source}/engine && node nish/engine/freedom-build.mjs --id <short-id> --out ${paths.builds}. It refuses unsaved changes and new runtime packages; for those, ask sync, wait for the NISH Freedom build in their repository, then node nish/engine/freedom-fetch.mjs --id <short-id> --commit <commit> --out ${paths.builds}.`,
+    `Build: cd ${paths.source}/engine && node nish/engine/freedom-build.mjs --id <short-id> --out ${paths.builds}. It refuses unsaved changes. A change that adds runtime packages is compiled on the device (minutes); or ask sync, let the NISH Freedom build in their repository make it, and bring it in with node nish/engine/freedom-fetch.mjs --id <short-id> --commit <commit> --out ${paths.builds}.`,
     "Then ask apply with args built and id from its output, and a summary. Once approved NISH restarts on it, and goes back to the official engine by itself if it does not start.",
     status.source.personalRemote
       ? "ask sync keeps the person's devices on the same copy. ask share (name, commits: their own commits for one feature, comma separated) offers it to NISH as a pull request; their personal tweaks stay on mine."
