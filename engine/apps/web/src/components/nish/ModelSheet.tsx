@@ -1,6 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
-import { selectableProviderOptionChoices, isReasoningSelect, serviceTierSpeed, selectedTierSpeed } from "@t3tools/client-runtime/model-traits";
+import {
+  selectableProviderOptionChoices,
+  isReasoningSelect,
+  serviceTierSpeed,
+  selectedTierSpeed,
+} from "@t3tools/client-runtime/model-traits";
 import type {
   EnvironmentId,
   ProviderDriverKind,
@@ -38,9 +43,12 @@ const buzz = (pattern: number | number[]) => {
   }
 };
 
-function windowFamilyTag(window: ServerProviderUsageLimits["windows"][number]): "gemini" | "third_party" | "sonnet" | "opus" | null {
+function windowFamilyTag(
+  window: ServerProviderUsageLimits["windows"][number],
+): "gemini" | "third_party" | "sonnet" | "opus" | null {
   const hay = `${window.id} ${window.label}`.toLowerCase();
-  if (/(^|[^a-z0-9])(3p|claude\s*(&|and)\s*gpt|third[-_ ]?party)([^a-z0-9]|$)/.test(hay)) return "third_party";
+  if (/(^|[^a-z0-9])(3p|claude\s*(&|and)\s*gpt|third[-_ ]?party)([^a-z0-9]|$)/.test(hay))
+    return "third_party";
   if (/\bgemini\b/.test(hay)) return "gemini";
   if (/\bsonnet\b/.test(hay)) return "sonnet";
   if (/\bopus\b/.test(hay)) return "opus";
@@ -119,6 +127,9 @@ interface Props {
 }
 
 /** The phone's model picker, rising from the composer: account, model, thinking, modes. */
+/** The PC opens the same picker as the phone, as a panel above the composer (kit.css). */
+export const nishModelSheetOnPc: boolean = true;
+
 export function NishModelSheet(props: Props) {
   const navigate = useNavigate();
   const layer = composerFloatingLayerProps;
@@ -141,10 +152,10 @@ export function NishModelSheet(props: Props) {
         (props.lockedContinuationGroupKey === null ||
           entry.continuationGroupKey === props.lockedContinuationGroupKey)),
   );
-  const hiddenByLock = props.lockedProvider !== null && allAvailableAccounts.length > accounts.length;
+  const hiddenByLock =
+    props.lockedProvider !== null && allAvailableAccounts.length > accounts.length;
   const active = accounts.find((entry) => entry.instanceId === props.activeInstanceId) ?? null;
-  const colour = (entry: ProviderInstanceEntry) =>
-    accountColour(props.entries, entry);
+  const colour = (entry: ProviderInstanceEntry) => accountColour(props.entries, entry);
   const models = props.modelsByInstance.get(props.activeInstanceId) ?? [];
   const chosen = models.findIndex((item) => item.slug === props.model);
   const listed =
@@ -155,9 +166,15 @@ export function NishModelSheet(props: Props) {
         : models.slice(0, SHOWN);
 
   // The numbers here decide which account to use, so they are asked for again each time this opens.
-  const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, { reportFailure: false });
+  const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, {
+    reportFailure: false,
+  });
   const refreshLimits = useEffectEvent(
-    () => void refreshProviders({ environmentId: props.environmentId, input: { limitsOnly: true, fresh: true } }),
+    () =>
+      void refreshProviders({
+        environmentId: props.environmentId,
+        input: { limitsOnly: true, fresh: true },
+      }),
   );
   useEffect(() => refreshLimits(), []);
 
@@ -201,133 +218,150 @@ export function NishModelSheet(props: Props) {
         <div aria-hidden className="mx-auto mb-2 h-1 w-9 rounded-full bg-foreground/15" />
 
         {props.part === "effort" ? (
-          props.traits ? <Thinking traits={props.traits} /> : null
+          props.traits ? (
+            <Thinking traits={props.traits} />
+          ) : null
         ) : (
           <>
-        <Section title={isArabic ? "الحساب" : "Account"}>
-          <div ref={rail} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-            {accounts.map((entry) => {
-              const left = remaining(entry.snapshot.usageLimits, entry.instanceId === props.activeInstanceId ? props.model : null);
-              const on = entry.instanceId === props.activeInstanceId;
-              return (
-                <button
-                  key={entry.instanceId}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => pickAccount(entry)}
-                  className="nish-account flex h-14 min-w-[8.5rem] shrink-0 items-center gap-2.5 rounded-2xl px-3 text-start outline-none transition-[background-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-foreground/30"
-                >
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)]">
-                    <ProviderInstanceIcon
-                      driverKind={entry.driverKind}
-                      displayName={entry.displayName}
-                      acpRegistryAgentId={entry.acpRegistryAgentId}
-                      acpRegistryIconUrl={entry.acpRegistryIconUrl}
-                      showBadge={false}
-                      iconClassName="size-4"
-                    />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span
-                      dir="auto"
-                      className="block truncate text-[14px] font-medium text-foreground"
-                      style={{ color: normalizeProviderAccentColor(entry.accentColor) }}
+            <Section title={isArabic ? "الحساب" : "Account"}>
+              <div
+                ref={rail}
+                className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
+              >
+                {accounts.map((entry) => {
+                  const left = remaining(
+                    entry.snapshot.usageLimits,
+                    entry.instanceId === props.activeInstanceId ? props.model : null,
+                  );
+                  const on = entry.instanceId === props.activeInstanceId;
+                  return (
+                    <button
+                      key={entry.instanceId}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => pickAccount(entry)}
+                      className="nish-account flex h-14 min-w-[8.5rem] shrink-0 items-center gap-2.5 rounded-2xl px-3 text-start outline-none transition-[background-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-foreground/30"
                     >
-                      {entry.displayName}
-                    </span>
-                    {left === null ? (
-                      <span className="block text-[11px] text-muted-foreground">
-                        {entry.snapshot.auth.status !== "authenticated" ? (isArabic ? "غير متحقق" : "Unverified") : accountName(entry) === entry.displayName ? t.quotaUnknown : accountName(entry)}
+                      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)]">
+                        <ProviderInstanceIcon
+                          driverKind={entry.driverKind}
+                          displayName={entry.displayName}
+                          acpRegistryAgentId={entry.acpRegistryAgentId}
+                          acpRegistryIconUrl={entry.acpRegistryIconUrl}
+                          showBadge={false}
+                          iconClassName="size-4"
+                        />
                       </span>
-                    ) : (
-                      <span className="mt-1 flex items-center gap-1.5">
-                        <span className="h-1 w-12 overflow-hidden rounded-full bg-foreground/10">
-                          <span
-                            className={`block h-full rounded-full ${left < 20 ? "bg-warning" : "bg-foreground/60"}`}
-                            style={{ width: `${Math.max(2, left)}%` }}
-                          />
+                      <span className="min-w-0 flex-1">
+                        <span
+                          dir="auto"
+                          className="block truncate text-[14px] font-medium text-foreground"
+                          style={{ color: normalizeProviderAccentColor(entry.accentColor) }}
+                        >
+                          {entry.displayName}
                         </span>
-                        <span className="text-[11px] text-muted-foreground tabular-nums">{left}%</span>
+                        {left === null ? (
+                          <span className="block text-[11px] text-muted-foreground">
+                            {entry.snapshot.auth.status !== "authenticated"
+                              ? isArabic
+                                ? "غير متحقق"
+                                : "Unverified"
+                              : accountName(entry) === entry.displayName
+                                ? t.quotaUnknown
+                                : accountName(entry)}
+                          </span>
+                        ) : (
+                          <span className="mt-1 flex items-center gap-1.5">
+                            <span className="h-1 w-12 overflow-hidden rounded-full bg-foreground/10">
+                              <span
+                                className={`block h-full rounded-full ${left < 20 ? "bg-warning" : "bg-foreground/60"}`}
+                                style={{ width: `${Math.max(2, left)}%` }}
+                              />
+                            </span>
+                            <span className="text-[11px] text-muted-foreground tabular-nums">
+                              {left}%
+                            </span>
+                          </span>
+                        )}
                       </span>
-                    )}
-                  </span>
-                  {on ? <CheckIcon aria-hidden className="size-4 shrink-0 text-foreground" /> : null}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => {
-                props.onClose();
-                void navigate({ to: "/welcome" });
-              }}
-              className="flex h-14 shrink-0 items-center gap-1.5 rounded-2xl border border-dashed border-foreground/15 px-4 text-[13px] font-medium text-muted-foreground transition-colors active:bg-foreground/[0.04]"
-            >
-              <PlusIcon aria-hidden className="size-4 shrink-0" />
-              <span>{t.addAccount}</span>
-            </button>
-          </div>
-          {hiddenByLock ? (
-            <p className="px-1 pt-1.5 text-[11.5px] leading-4 text-muted-foreground">
-              {isArabic
-                ? "يمكن التبديل إلى الحسابات الأخرى فور انتهاء الرد الحالي."
-                : "Other connected accounts can be selected once the active reply finishes."}
-            </p>
-          ) : null}
-          {active ? (
-            <AccountLine
-              environmentId={props.environmentId}
-              entry={active}
-              model={props.model}
-              editing={editing}
-              onEditing={setEditing}
-              colour={colour(active)}
-            />
-          ) : null}
-        </Section>
-
-        <Section title={t.modelTitle}>
-          <div className="nish-sheet-group overflow-hidden rounded-2xl">
-            {listed.map((item) => {
-              const on = item.slug === props.model;
-              const reason = props.disabledReason?.(props.activeInstanceId, item.slug) ?? null;
-              return (
+                      {on ? (
+                        <CheckIcon aria-hidden className="size-4 shrink-0 text-foreground" />
+                      ) : null}
+                    </button>
+                  );
+                })}
                 <button
-                  key={item.slug}
                   type="button"
-                  aria-pressed={on}
-                  disabled={reason !== null}
-                  title={reason ?? undefined}
                   onClick={() => {
-                    if (on) return;
-                    buzz(8);
-                    props.onPick(props.activeInstanceId, item.slug);
+                    props.onClose();
+                    void navigate({ to: "/welcome" });
                   }}
-                  className="flex h-12 w-full items-center justify-between gap-3 px-4 text-[15px] text-foreground/80 outline-none transition-colors duration-150 focus-visible:bg-foreground/5 disabled:opacity-40 aria-pressed:font-medium aria-pressed:text-foreground [&:not(:last-child)]:border-b [&:not(:last-child)]:border-foreground/[0.06]"
+                  className="flex h-14 shrink-0 items-center gap-1.5 rounded-2xl border border-dashed border-foreground/15 px-4 text-[13px] font-medium text-muted-foreground transition-colors active:bg-foreground/[0.04]"
                 >
-                  <span dir="ltr" className="truncate">
-                    {item.name}
-                  </span>
-                  {on ? (
-                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-foreground text-background">
-                      <CheckIcon aria-hidden className="size-3" strokeWidth={3} />
-                    </span>
-                  ) : null}
+                  <PlusIcon aria-hidden className="size-4 shrink-0" />
+                  <span>{t.addAccount}</span>
                 </button>
-              );
-            })}
-          </div>
-          {models.length > listed.length || all ? (
-            <button
-              type="button"
-              onClick={() => setAll(!all)}
-              className="mt-1 h-9 px-1 text-[13px] text-muted-foreground"
-            >
-              {all ? t.fewerModels : `${t.allModels} (${models.length})`}
-            </button>
-          ) : null}
-        </Section>
+              </div>
+              {hiddenByLock ? (
+                <p className="px-1 pt-1.5 text-[11.5px] leading-4 text-muted-foreground">
+                  {isArabic
+                    ? "يمكن التبديل إلى الحسابات الأخرى فور انتهاء الرد الحالي."
+                    : "Other connected accounts can be selected once the active reply finishes."}
+                </p>
+              ) : null}
+              {active ? (
+                <AccountLine
+                  environmentId={props.environmentId}
+                  entry={active}
+                  model={props.model}
+                  editing={editing}
+                  onEditing={setEditing}
+                  colour={colour(active)}
+                />
+              ) : null}
+            </Section>
 
+            <Section title={t.modelTitle}>
+              <div className="nish-sheet-group overflow-hidden rounded-2xl">
+                {listed.map((item) => {
+                  const on = item.slug === props.model;
+                  const reason = props.disabledReason?.(props.activeInstanceId, item.slug) ?? null;
+                  return (
+                    <button
+                      key={item.slug}
+                      type="button"
+                      aria-pressed={on}
+                      disabled={reason !== null}
+                      title={reason ?? undefined}
+                      onClick={() => {
+                        if (on) return;
+                        buzz(8);
+                        props.onPick(props.activeInstanceId, item.slug);
+                      }}
+                      className="flex h-12 w-full items-center justify-between gap-3 px-4 text-[15px] text-foreground/80 outline-none transition-colors duration-150 focus-visible:bg-foreground/5 disabled:opacity-40 aria-pressed:font-medium aria-pressed:text-foreground [&:not(:last-child)]:border-b [&:not(:last-child)]:border-foreground/[0.06]"
+                    >
+                      <span dir="ltr" className="truncate">
+                        {item.name}
+                      </span>
+                      {on ? (
+                        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-foreground text-background">
+                          <CheckIcon aria-hidden className="size-3" strokeWidth={3} />
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+              {models.length > listed.length || all ? (
+                <button
+                  type="button"
+                  onClick={() => setAll(!all)}
+                  className="mt-1 h-9 px-1 text-[13px] text-muted-foreground"
+                >
+                  {all ? t.fewerModels : `${t.allModels} (${models.length})`}
+                </button>
+              ) : null}
+            </Section>
           </>
         )}
       </div>
@@ -336,7 +370,11 @@ export function NishModelSheet(props: Props) {
   );
 }
 
-function Section(props: { readonly title: string; readonly end?: ReactNode; readonly children: ReactNode }) {
+function Section(props: {
+  readonly title: string;
+  readonly end?: ReactNode;
+  readonly children: ReactNode;
+}) {
   return (
     <section className="pt-3">
       <h3 className="mb-2 flex items-center justify-between px-1 text-[12px] font-medium tracking-wide text-muted-foreground">
@@ -373,18 +411,33 @@ export function formatLimitWindowLabel(
 }
 
 /** Each limit by name, when it was read, and plainly when there is nothing to show. */
-function LimitWords(props: { readonly limits: ServerProviderUsageLimits | undefined; readonly model: string }) {
+function LimitWords(props: {
+  readonly limits: ServerProviderUsageLimits | undefined;
+  readonly model: string;
+}) {
   const now = Date.now();
   const limits = props.limits;
   const windows = windowsForModel(limits, props.model);
   const quiet = limits?.needsUsageAccess
-    ? isArabic ? "اسمح بقراءة الاستهلاك من صفحة الاستهلاك" : "Allow usage reading on the Usage page"
-    : isArabic ? "الحصة غير متاحة الآن" : "Limits unavailable right now";
+    ? isArabic
+      ? "اسمح بقراءة الاستهلاك من صفحة الاستهلاك"
+      : "Allow usage reading on the Usage page"
+    : isArabic
+      ? "الحصة غير متاحة الآن"
+      : "Limits unavailable right now";
   if (windows.length === 0) return <>{` · ${quiet}`}</>;
   const minutes = Math.max(0, Math.round((now - Date.parse(String(limits!.checkedAt))) / 60_000));
   const age = isArabic
-    ? minutes < 1 ? "حُدّث الآن" : minutes < 60 ? `حُدّث قبل ${minutes} د` : `حُدّث قبل ${Math.round(minutes / 60)} س`
-    : minutes < 1 ? "updated now" : minutes < 60 ? `updated ${minutes}m ago` : `updated ${Math.round(minutes / 60)}h ago`;
+    ? minutes < 1
+      ? "حُدّث الآن"
+      : minutes < 60
+        ? `حُدّث قبل ${minutes} د`
+        : `حُدّث قبل ${Math.round(minutes / 60)} س`
+    : minutes < 1
+      ? "updated now"
+      : minutes < 60
+        ? `updated ${minutes}m ago`
+        : `updated ${Math.round(minutes / 60)}h ago`;
   const kindCounts = new Map<string, number>();
   for (const w of windows) kindCounts.set(w.kind, (kindCounts.get(w.kind) ?? 0) + 1);
   const seen = new Set<string>();
@@ -392,7 +445,11 @@ function LimitWords(props: { readonly limits: ServerProviderUsageLimits | undefi
   for (const window of windows) {
     const reset = window.resetsAt !== undefined && Date.parse(String(window.resetsAt)) <= now;
     const name = formatLimitWindowLabel(window, (kindCounts.get(window.kind) ?? 0) > 1, isArabic);
-    const value = reset ? (isArabic ? "تجدّدت" : "reset") : `${Math.floor(100 - window.usedPercent)}%`;
+    const value = reset
+      ? isArabic
+        ? "تجدّدت"
+        : "reset"
+      : `${Math.floor(100 - window.usedPercent)}%`;
     const entry = `${name} ${value}`;
     if (seen.has(entry)) continue;
     seen.add(entry);
@@ -432,7 +489,11 @@ function AccountLine(props: {
     <>
       <div className="flex items-center justify-between gap-2 px-1 pt-1 text-xs text-muted-foreground">
         <span className="min-w-0 leading-5 text-pretty">
-          {accountName(props.entry) === props.entry.displayName ? (isArabic ? "الحصة" : "Limits") : accountName(props.entry)}
+          {accountName(props.entry) === props.entry.displayName
+            ? isArabic
+              ? "الحصة"
+              : "Limits"
+            : accountName(props.entry)}
           <LimitWords limits={props.entry.snapshot.usageLimits} model={props.model} />
         </span>
         <button
@@ -484,7 +545,11 @@ function levelName(level: { readonly id: string; readonly label: string } | unde
 }
 
 function accountName(entry: ProviderInstanceEntry): string {
-  const family = accountFamily({ driver: entry.driverKind, instanceId: entry.instanceId, displayName: entry.displayName });
+  const family = accountFamily({
+    driver: entry.driverKind,
+    instanceId: entry.instanceId,
+    displayName: entry.displayName,
+  });
   return family ? FAMILY[family].name : entry.displayName;
 }
 
@@ -500,7 +565,10 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
   const value = effort ? traits.selectValue(effort) : "";
   const index = ultrathink
     ? levels.length - 1
-    : Math.max(0, levels.findIndex((option) => option.id === value));
+    : Math.max(
+        0,
+        levels.findIndex((option) => option.id === value),
+      );
   const fastToggle = toggles.find((item) => item.id === "fastMode") ?? null;
   const ultracode = toggles.find((item) => item.id === "ultracode") ?? null;
   const tier = selects.find((item) => item.id === "serviceTier") ?? null;
@@ -520,10 +588,17 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
   // A "Fast" service tier is a mode like the Fast toggle: one switch, not a two-button choice.
   const tierChoices = tier ? selectableProviderOptionChoices(tier) : [];
   const tierFast = tierChoices.find((option) => serviceTierSpeed(option) === "Fast") ?? null;
-  const tierUsual = tierChoices.find((option) =>
-    !serviceTierSpeed(option) && ["default", "standard", "normal"].includes(option.id),
-  ) ?? null;
-  const tierAsMode = !fastToggle && tier !== null && tierFast !== null && tierUsual !== null && tierChoices.length === 2;
+  const tierUsual =
+    tierChoices.find(
+      (option) =>
+        !serviceTierSpeed(option) && ["default", "standard", "normal"].includes(option.id),
+    ) ?? null;
+  const tierAsMode =
+    !fastToggle &&
+    tier !== null &&
+    tierFast !== null &&
+    tierUsual !== null &&
+    tierChoices.length === 2;
   const modes: Array<{
     id: string;
     title: string;
@@ -574,7 +649,9 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
     modes.push({
       id: "ultracode",
       title: t.ultracode,
-      hint: isArabic ? "ينظّم عمل الوكيل بخطوات ومراجعة. أبطأ وأدق." : "Plans, works and reviews in steps. Slower, more thorough.",
+      hint: isArabic
+        ? "ينظّم عمل الوكيل بخطوات ومراجعة. أبطأ وأدق."
+        : "Plans, works and reviews in steps. Slower, more thorough.",
       on: red,
       tone: "red",
       flip: () => {
@@ -626,14 +703,23 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
                 className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-start outline-none focus-visible:bg-foreground/5 [&:not(:last-child)]:border-b [&:not(:last-child)]:border-foreground/[0.06]"
               >
                 {mode.tone === "fast" ? (
-                  <ZapIcon aria-hidden className={mode.on ? "size-5 shrink-0 fill-current text-amber-500" : "size-5 shrink-0 text-muted-foreground"} />
+                  <ZapIcon
+                    aria-hidden
+                    className={
+                      mode.on
+                        ? "size-5 shrink-0 fill-current text-amber-500"
+                        : "size-5 shrink-0 text-muted-foreground"
+                    }
+                  />
                 ) : null}
                 <span className="min-w-0 flex-1">
                   <span dir="auto" className="block text-[15px] text-foreground">
                     {mode.title}
                   </span>
                   {mode.hint ? (
-                    <span className="block text-[12px] leading-4 text-muted-foreground">{mode.hint}</span>
+                    <span className="block text-[12px] leading-4 text-muted-foreground">
+                      {mode.hint}
+                    </span>
                   ) : null}
                 </span>
                 <span
@@ -655,8 +741,15 @@ function Thinking(props: { traits: TraitsSelectionInput }) {
         if (choices.length < 2) return null;
         return (
           <section key={item.id} className="pt-4">
-            <h3 className="mb-2 px-1 text-[12px] font-medium tracking-wide text-muted-foreground">{item.label}</h3>
-            <div dir="ltr" role="radiogroup" aria-label={item.label} className="nish-segment flex rounded-[14px] p-1">
+            <h3 className="mb-2 px-1 text-[12px] font-medium tracking-wide text-muted-foreground">
+              {item.label}
+            </h3>
+            <div
+              dir="ltr"
+              role="radiogroup"
+              aria-label={item.label}
+              className="nish-segment flex rounded-[14px] p-1"
+            >
               {choices.map((option) => (
                 <button
                   key={option.id}
@@ -689,7 +782,8 @@ function EffortTrack(props: {
   const gesture = useRef<{ x: number; y: number; drag: boolean } | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef(props.state);
-  const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still =
+    typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const { count, index, fast, red } = props.state;
   useEffect(() => {
     state.current = { count, index, fast, red };
@@ -735,7 +829,8 @@ function EffortTrack(props: {
       onPointerUp={(event) => {
         const from = gesture.current;
         gesture.current = null;
-        if (from && !from.drag && Math.hypot(event.clientX - from.x, event.clientY - from.y) < 8) pick(event.clientX);
+        if (from && !from.drag && Math.hypot(event.clientX - from.x, event.clientY - from.y) < 8)
+          pick(event.clientX);
       }}
       onPointerCancel={() => {
         gesture.current = null;

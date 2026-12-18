@@ -1330,3 +1330,14 @@ input::placeholder {
     background: var(--nish-fill);
   }
 }
+
+/* ---------- The model picker on the PC: the phone's picker, as a panel above the composer ---------- */
+@media (width >= 48rem) {
+  .nish-model-sheet {
+    inset-inline: 0 !important; margin-inline: auto; bottom: 7.5rem !important;
+    width: min(34rem, calc(100vw - 4rem)); max-height: min(36rem, 72dvh) !important;
+    border: 1px solid var(--nish-pop-edge) !important; border-radius: 1.25rem !important;
+    background: var(--popover) !important; box-shadow: var(--nish-pop-shadow);
+    padding: .5rem 1rem 1rem !important;
+  }
+}
