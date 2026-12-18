@@ -21,6 +21,9 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 | The account page never puts the account's email in the page: a blurred stand-in takes its place | `AccountPage.tsx` |
 | Windows app: the sidebar's header starts under the window buttons, which sit where the sidebar begins in Arabic | simulated title-bar strip at 1440×900 (`wco` class, 32 px); not yet seen on a real Windows build |
 | Back and forward arrows point the Arabic way (palette, panels, previews) unless already turned | palette screenshot |
+| Command palette and add-project, step 1 of `T3-COMPONENTS.md`, by the `nish-design` skill. Shortcuts are quiet text, no key caps; no key legend and 44 px rows on touch; chevrons follow Arabic; the palette opens and closes without animation; «يحتاج إعدادًا» is words, not a framed badge | `evidence-design/2026-12-18-palette/` (local): before/after on PC and phone, dark and light, two videos, `judged.md` (Nielsen 25 → 28 /40, audit 12 → 16 /20). Palette tests 12 logic + 7 browser pass |
+| Arabic in a truncated line or a placeholder lost the dots under a final yeh («في» read «فى») across the app: the clip cut Alexandria's descenders. Lines now clip only at their end | `yeh-clip-before-after.png`, `placeholder-before-after.png` in the same folder |
+| No text under 4.5:1 on any measured screen (was 2 to 13 each): the faded greys (`/55`–`/90`) and `--nish-faint` now use one tier that passes in light and dark | `score.cjs` over 14 screens, before and after |
 | Every sentence that names NISH shows its Arabic. The build changed "T3 Code" to "NISH" after the catalog was keyed by a hash of the English, so 204 translated sentences came out in English | `brand.mjs` on a fresh copy: "204 that name NISH"; settings' notifications, privacy and notices lines in Arabic on the branded build |
 
 ## T3 files touched (keep this list short)
@@ -31,6 +34,9 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 - `apps/web/src/components/ui/standalone-page.tsx`: a data attribute so the pairing and approval pages take NISH's look.
 - `apps/web/src/components/ProjectMonogram.tsx` and `ProjectFavicon.tsx`: a `derived` flag on the letters T3 makes up when a project has no icon, so NISH draws its folder there; a monogram the person chose stays as it is.
 
+- `apps/web/src/components/CommandPalette.tsx` and `CommandPaletteResults.tsx`: `ml-auto` and `text-right` became
+  `ms-auto` and `text-end`, so the setup link and the time sit at the row's end in Arabic.
+
 ## Shared files touched
 
 - `engine/nish/engine/brand.mjs` (the release build's naming and Arabic step): the Arabic list is matched by its
@@ -39,6 +45,9 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 
 ## Next
 
+0. Palette, still open: it paints about 140 ms after Ctrl+K (260 ms the first time) in the headless container,
+   target under 100: warm it before the first press. English words find no Arabic command («set»). The empty
+   result offers no next step.
 1. T3-looking surfaces on phone and PC (inventory from the branded build, then NISH screens).
 2. Beta 55: saving images, files and outputs; their viewer and library; the thinking line in Arabic; HTML,
    PDF, Markdown and table cards; account email and logos.

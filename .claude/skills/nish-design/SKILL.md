@@ -73,7 +73,8 @@ Interaction and accessibility
 - Targets: 44×44 on the phone, at least 32 (24 minimum) in dense PC rows, extended with a pseudo-element, not by
   growing the glyph.
 - Visible `:focus-visible` ring, instant, 3:1 against both sides. Never `outline: none` alone.
-- Text contrast 4.5:1, large text and UI edges 3:1, in light and dark.
+- Text contrast 4.5:1, large text and UI edges 3:1, in light and dark. A quieter text tier is a token that passes
+  (`--nish-faint`, `--nish-faint-text`), never the muted grey faded with `/60`–`/80`.
 - Icon-only buttons have an Arabic `aria-label`; decorative icons `aria-hidden`.
 - Overlays: focus moves in, Tab stays in, Escape closes, focus returns to the opener. `overscroll-behavior: contain`.
 - Hover is never the only way to reach anything; every gesture has a tap or key alternative.
@@ -81,6 +82,9 @@ Interaction and accessibility
 RTL and responsive
 - Logical properties only (`inline-start/end`). Back, forward, chevrons and send glyphs mirror; logos, checkmarks,
   media controls and clocks do not.
+- Alexandria's descenders run deeper than Inter's line: nothing that holds Arabic text clips it vertically. A
+  truncated line clips only its end (`overflow: clip visible`); placeholders likewise. Check «في» at 2x: dots
+  under the final yeh, not «فى».
 - Phone 411×834 and PC 1440×900 are both first-class: the PC gets a PC layout, never a stretched phone.
 - No horizontal scroll at 320px. Safe areas respected. `dvh`, not `vh`.
 

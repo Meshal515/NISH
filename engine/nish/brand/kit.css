@@ -883,3 +883,103 @@ body:has([data-slot="sidebar"][data-state="expanded"] [data-nish-drawer]) [data-
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 7l2-2h4l2 2h8l2 2v8l-2 2H5l-2-2z'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
+
+/* Chevrons follow the reading direction like arrows do. Icons already turned by their own class keep their turn. */
+:dir(rtl) :is(.lucide-chevron-left, .lucide-chevron-right):not([class*="rotate"], [class*="scale-x"], .n-forward, [data-context-menu-chevron]) {
+  scale: -1 1;
+}
+
+/* Upstream makes a third grey by fading the muted one to 55-90%, which drops small text under 4.5:1.
+   NISH keeps one readable tier for it: the muted grey in light, a step below it in dark (5.2:1 on a highlighted row).
+   In the utilities layer, so hover and highlighted colours on the same element still win. */
+:root {
+  --nish-faint-text: var(--muted-foreground);
+}
+:root.dark:not([data-theme-id]) {
+  --nish-faint-text: var(--nish-faint);
+}
+@layer utilities {
+  :is(
+    .text-muted-foreground\/55, .text-muted-foreground\/60, .text-muted-foreground\/65, .text-muted-foreground\/70,
+    .text-muted-foreground\/72, .text-muted-foreground\/75, .text-muted-foreground\/80, .text-muted-foreground\/85,
+    .text-muted-foreground\/90
+  ) {
+    color: var(--nish-faint-text);
+  }
+}
+
+/* A truncated line clips only its end. Clipping it top and bottom too cut the dots off a final yeh, so «في» read «فى»
+   in every truncated Arabic title. */
+:is(.truncate, .text-ellipsis):not([class*="overflow-"]) {
+  overflow: clip visible;
+}
+
+/* The browser draws a placeholder in a box as tall as Inter's line, which cut the same dots off it. */
+input::placeholder {
+  overflow: visible;
+}
+
+/* The command palette is opened dozens of times a day: it appears at once and leaves at once. */
+[data-slot="command-dialog-popup"],
+[data-slot="command-dialog-backdrop"] {
+  transition: none;
+}
+
+/* Shortcuts read as quiet text at the end of a row, not as rows of key caps. */
+[data-slot="command-shortcut"] {
+  gap: 0.3em;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="command-shortcut"] > [data-slot="kbd"] {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--nish-faint-text);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+[data-slot="command-footer"] [data-slot="kbd"] {
+  background: none;
+  padding-inline: 0;
+  min-width: 0;
+  color: var(--foreground);
+}
+[data-slot="command-footer"] [data-slot="kbd"] svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* A touch screen has no keys to name: the key legend goes, the footer stays for its actions,
+   and rows take a finger's height. */
+@media (hover: none) and (pointer: coarse) {
+  [data-slot="command-footer"] > :first-child {
+    display: none;
+  }
+  [data-slot="command-footer"]:not(:has(> :nth-child(2))) {
+    display: none;
+  }
+  [data-slot="command-item"] {
+    min-height: 2.75rem;
+  }
+}
+
+/* A provider that needs setup says so in words that open its settings, not in a framed amber badge. */
+[data-slot="command-dialog-popup"] [data-variant="warning-outline"] {
+  min-height: 1.5rem;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0.25rem;
+  color: var(--warning-foreground);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.25em;
+}
+@media (hover: hover) {
+  [data-slot="command-dialog-popup"] [data-variant="warning-outline"]:hover {
+    text-decoration-color: currentColor;
+  }
+}
