@@ -5,14 +5,21 @@
  */
 
 const PHONE_LANDSCAPE_MEDIA = "(pointer: coarse) and (max-height: 540px) and (max-width: 1024px)";
+// The Android shell on a tablet, an open foldable or DeX gets the PC layout, at the same width as the CSS (48rem).
+const WIDE_SHELL_MEDIA = "(min-width: 48rem) and (min-height: 541px)";
 
 export function isNishPhoneWindow(view: Window | null | undefined): boolean {
   if (!view) return false;
+  const canMatch = typeof view.matchMedia === "function";
   if ("NishNative" in view && (view as { NishNative?: unknown }).NishNative != null) {
-    return true;
+    try {
+      return !(canMatch && view.matchMedia(WIDE_SHELL_MEDIA).matches);
+    } catch {
+      return true;
+    }
   }
   try {
-    return typeof view.matchMedia === "function" && view.matchMedia(PHONE_LANDSCAPE_MEDIA).matches;
+    return canMatch && view.matchMedia(PHONE_LANDSCAPE_MEDIA).matches;
   } catch {
     return false;
   }
@@ -45,9 +52,11 @@ export function isPhoneWidthMediaQuery(mediaQuery: string): boolean {
 
 export function subscribeNishPhoneWindow(view: Window, callback: () => void): () => void {
   if (typeof view.matchMedia !== "function") return () => {};
-  const mql = view.matchMedia(PHONE_LANDSCAPE_MEDIA);
-  mql.addEventListener("change", callback);
-  return () => mql.removeEventListener("change", callback);
+  const queries = [view.matchMedia(PHONE_LANDSCAPE_MEDIA), view.matchMedia(WIDE_SHELL_MEDIA)];
+  for (const mql of queries) mql.addEventListener("change", callback);
+  return () => {
+    for (const mql of queries) mql.removeEventListener("change", callback);
+  };
 }
 
 /** Keeps `html[data-nish-phone-app]` in sync for CSS rules that follow the phone shell in landscape. */

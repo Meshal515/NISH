@@ -3,6 +3,7 @@ import { useAtomValue } from "@effect/atom-react";
 
 import { primaryServerProvidersAtom } from "../../state/server";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
+import { redactedPlaceholder } from "../settings/RedactedSensitiveText";
 import { useCurrentProvider } from "./data";
 import { NishIcon } from "./icons";
 import { NishHead, NishPage, NishRow, NishTitle, press } from "./Page";
@@ -11,7 +12,8 @@ import { collectWebSettings } from "./webSettings";
 import { isArabic } from "./text";
 import { shellText as t } from "./textShell";
 
-const native = () => (window as unknown as { NishNative?: { openBackup?(settings: string): void } }).NishNative;
+const native = () =>
+  (window as unknown as { NishNative?: { openBackup?(settings: string): void } }).NishNative;
 
 export function NishAccountPage() {
   const navigate = useNavigate();
@@ -24,8 +26,11 @@ export function NishAccountPage() {
     <NishPage>
       <NishTitle title={t.account} />
       {/* The identity leads to the existing authentication and account manager. */}
-      <button type="button" onClick={go("/welcome")}
-        className={`flex min-h-20 w-full items-center gap-3.5 rounded-2xl bg-[var(--nish-surface)] px-4 py-3 text-start ${press}`}>
+      <button
+        type="button"
+        onClick={go("/welcome")}
+        className={`flex min-h-20 w-full items-center gap-3.5 rounded-2xl bg-[var(--nish-surface)] px-4 py-3 text-start ${press}`}
+      >
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)]">
           {provider ? (
             <ProviderInstanceIcon
@@ -39,11 +44,25 @@ export function NishAccountPage() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-medium">
-            {provider ? (provider.displayName ?? provider.driver) : isArabic ? "ربط حساب" : "Connect account"}
+            {provider
+              ? (provider.displayName ?? provider.driver)
+              : isArabic
+                ? "ربط حساب"
+                : "Connect account"}
           </span>
-          <span className="block truncate text-xs text-muted-foreground">
-            {provider ? (provider.auth.email ?? t.currentAccount) : t.noAccount}
-          </span>
+          {/* The address stays out of the page, so a screenshot or a shared screen never carries it. */}
+          {provider?.auth.email?.trim() ? (
+            <span
+              aria-label={isArabic ? "البريد مخفي" : "Email hidden"}
+              className="block truncate text-xs text-muted-foreground blur-xs select-none"
+            >
+              {redactedPlaceholder(provider.auth.email.trim())}
+            </span>
+          ) : (
+            <span className="block truncate text-xs text-muted-foreground">
+              {provider ? t.currentAccount : t.noAccount}
+            </span>
+          )}
         </span>
         <NishIcon name="fwd" className="size-4 shrink-0 text-muted-foreground" />
       </button>
@@ -65,13 +84,22 @@ export function NishAccountPage() {
       />
 
       <NishHead>{isArabic ? "الاتصال والأمان" : "Connections and safety"}</NishHead>
-      <NishRow icon="link" label={isArabic ? "أجهزتي" : "My devices"} onClick={go("/nish/devices")} />
+      <NishRow
+        icon="link"
+        label={isArabic ? "أجهزتي" : "My devices"}
+        onClick={go("/nish/devices")}
+      />
       <NishRow icon="shield" label={t.security} onClick={go("/settings/access")} />
       <NishRow icon="plugins" label={t.extensions} onClick={go("/settings/tools")} />
 
       <NishHead>{t.app}</NishHead>
       <NishRow icon="paint" label={t.appearance} onClick={go("/settings/appearance")} />
-      <NishRow icon="lang" label={t.language} value={t.languageName} onClick={go("/settings/general")} />
+      <NishRow
+        icon="lang"
+        label={t.language}
+        value={t.languageName}
+        onClick={go("/settings/general")}
+      />
       <NishRow icon="gear" label={t.settings} onClick={go("/settings")} />
       <NishRow icon="info" label={t.about} onClick={go("/settings/about")} />
       <NishRow

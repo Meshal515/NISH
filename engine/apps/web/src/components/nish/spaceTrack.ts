@@ -106,6 +106,8 @@ export interface TrackState {
   readonly index: number;
   readonly fast: boolean;
   readonly red: boolean;
+  /** The sky of the real level when the bars show only part of a longer scale. */
+  readonly sky?: number;
 }
 
 /** Which of the five skies a bar shows: the first is ivory, the last one the busiest. */
@@ -123,11 +125,11 @@ export function paintTrack(
   const context = canvas.getContext("2d");
   if (!context) return () => {};
   const first = read();
-  const now: Sky = { ...LEVELS[skyLevel(first.index, first.count)]! };
+  const now: Sky = { ...LEVELS[first.sky ?? skyLevel(first.index, first.count)]! };
   let boost = first.fast ? 2.1 : 1;
   let redness = first.red ? 1 : 0;
   // 0 while the first bar is plain ivory, 1 once space has swept across it.
-  let swept = first.index > 0 ? 1 : 0;
+  let swept = (first.sky ?? first.index) > 0 ? 1 : 0;
   let travelled = 4;
   let last = 0;
   let frame = 0;
@@ -136,7 +138,7 @@ export function paintTrack(
     const dt = last ? Math.min(0.05, (time - last) / 1000) : 1 / 60;
     last = time;
     const state = read();
-    const level = skyLevel(state.index, state.count);
+    const level = state.sky ?? skyLevel(state.index, state.count);
     const target = LEVELS[level]!;
     const ease = still ? 1 : 1 - Math.pow(1 - 0.065, dt * 30);
     for (const key of ["stars", "speed", "nebula", "streak", "shoot"] as const) {
@@ -147,7 +149,9 @@ export function paintTrack(
     }
     boost = mix(boost, state.fast ? 2.1 : 1, ease);
     redness = mix(redness, state.red ? 1 : 0, ease);
-    swept = still ? Number(level > 0) : Math.max(0, Math.min(1, swept + (level > 0 ? dt : -dt) / 1.3));
+    swept = still
+      ? Number(level > 0)
+      : Math.max(0, Math.min(1, swept + (level > 0 ? dt : -dt) / 1.3));
     travelled += now.speed * boost * dt;
 
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -223,9 +227,11 @@ export function paintTrack(
       const scale = width / WIDTH;
       for (let i = 0; i < Math.min(STARS.length, Math.ceil(now.stars)); i++) {
         const star = STARS[i]!;
-        const x = ((((star.x - travelled * [16, 38, 85][star.depth]!) % WIDTH) + WIDTH) % WIDTH) * scale;
+        const x =
+          ((((star.x - travelled * [16, 38, 85][star.depth]!) % WIDTH) + WIDTH) % WIDTH) * scale;
         const y = star.y * height;
-        const twinkle = 0.55 + 0.45 * Math.sin((time / 1000) * (1.1 + star.seed * 2.4) + star.seed * 30);
+        const twinkle =
+          0.55 + 0.45 * Math.sin((time / 1000) * (1.1 + star.seed * 2.4) + star.seed * 30);
         const colour = mixRgb(BLUE_STARS[star.depth]!, RED_STARS[star.depth]!, redness);
         const radius = 0.55 + star.depth * 0.5 + star.seed * 0.35;
         const length =

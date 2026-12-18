@@ -4,7 +4,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { NotificationSettings } from "./NotificationSettings";
 import { SidebarNavigationSettings } from "./SidebarNavigationSettings";
 import { NishSidebarSettings } from "../nish/SidebarSettings";
-import { NishChatThinkingSettings } from "../nish/ChatThinkingSettings";
+import { NishChatThinkingSettings, NishEffortStyleSettings } from "../nish/ChatThinkingSettings";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import {
   DEFAULT_RESIZE_IMAGE_ATTACHMENTS,
@@ -1320,6 +1320,7 @@ export function ChatSettingsPanel() {
   return (
     <SettingsPageContainer>
       <NishChatThinkingSettings />
+      <NishEffortStyleSettings />
       <SettingsSection id="composer" title={gt`Composer`}>
         <SettingsRow
           {...setting("composer-rich-text")}

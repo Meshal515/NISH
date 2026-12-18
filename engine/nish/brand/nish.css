@@ -423,7 +423,24 @@ button[data-nish~="you-avatar"]::after {
   }
 }
 
-/* ...which the keyboard takes, in the same frame: waiting for React would show a step */
+/* The phone shell's keyboard is a layer over the page (keyboardMotion.ts): only what is written in rides above it.
+   The chat's "scroll to end" stands on its composer and goes with it; the chat's bar stays over the chat. */
+@media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
+  .chat-scroll-to-bottom {
+    translate: 0 calc(-1 * var(--nish-lift, 0px));
+    transition: translate 250ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  [data-chat-header]:has([data-nish-topbar]) {
+    z-index: 21;
+  }
+  /* A composer lifted over the chat or the home covers what it passes, fading in at its top. */
+  [data-nish-riding]:not([data-nish-side-chat]) {
+    background: var(--background);
+    box-shadow: 0 -1rem 1.25rem 0.25rem var(--background);
+  }
+}
+
+/* ...which a browser's keyboard takes, in the same frame: waiting for React would show a step */
 @media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   html[data-nish-keyboard] [data-nish-bottom-nav] {
     display: none;
@@ -503,7 +520,7 @@ button[data-nish~="you-avatar"]::after {
   --nish-surface: #f0ece1;
   --nish-line: #e3dfd3;
   --nish-edge: #d8d3c6;
-  --nish-faint: #79746a;
+  --nish-faint: #6f6b62;
   --nish-drawer: #f7f4ec;
 }
 :root.dark {
@@ -511,7 +528,7 @@ button[data-nish~="you-avatar"]::after {
   --nish-surface: #121211;
   --nish-line: #20201f;
   --nish-edge: #2b2b29;
-  --nish-faint: #6f6f6f;
+  --nish-faint: #8c8c8c;
   --nish-drawer: #0e0e0e;
 }
 
@@ -586,12 +603,18 @@ button[data-nish~="you-avatar"]::after {
   [data-nish-hero] {
     justify-content: flex-end;
   }
+  /* with the keyboard up the home rises with the composer: what goes past the top bar is cut, not drawn over it */
+  [data-chat-canvas]:has(> [data-nish-hero]) {
+    overflow: clip;
+  }
   [data-nish-hero]::before {
     display: none;
   }
   /* mark, question and starting points sit in the middle of what is left above the composer */
   [data-nish-hero] [data-nish-home] {
-    height: calc(100dvh - 19rem);
+    /* the whole screen's height, not dvh: the keyboard must not squeeze them (keyboardMotion.ts) */
+    height: calc(var(--nish-screen, 100dvh) - 19rem);
+    flex-shrink: 0;
     justify-content: center;
   }
   /* permissions and branch go over the composer too */
@@ -649,16 +672,17 @@ html[data-nish-handover] [data-nish-enter] {
 [data-nish-hero] [data-nish-home] {
   transition: height 260ms cubic-bezier(0.32, 0.72, 0, 1);
 }
+/* a short screen, not a keyboard: an open keyboard must not fold the home and unfold it when it closes */
 @media (height < 38rem) {
-  [data-nish-hero] [data-nish-ideas],
-  [data-nish-hero] .nish-hero {
+  html:not([data-nish-keyboard]) [data-nish-hero] [data-nish-ideas],
+  html:not([data-nish-keyboard]) [data-nish-hero] .nish-hero {
     height: 0;
     margin-block: 0;
     opacity: 0;
     overflow: hidden;
     pointer-events: none;
   }
-  [data-nish-hero] [data-nish-home] {
+  html:not([data-nish-keyboard]) [data-nish-hero] [data-nish-home] {
     height: auto;
   }
 }
@@ -1044,7 +1068,7 @@ html[data-nish-handover] [data-nish-enter] {
 [data-nish-ideas][data-open] > button svg { transform: rotate(180deg); }
 [data-nish-hero] [data-nish-home]:has([data-nish-ideas][data-open]) { overflow-y: auto; justify-content: safe center; }
 @media (max-height: 34rem) {
-  [data-nish-hero] [data-nish-ideas] { height: 0; margin-block: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+  html:not([data-nish-keyboard]) [data-nish-hero] [data-nish-ideas] { height: 0; margin-block: 0; opacity: 0; overflow: hidden; pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-nish-composer-plus] > button { transition: none; }
@@ -1138,7 +1162,8 @@ html[data-nish-handover] [data-nish-enter] {
     z-index: -1;
     inset: -1.25rem -1rem -2rem;
     pointer-events: none;
-    background: linear-gradient(to bottom, transparent, var(--background) 1.25rem);
+    background: var(--background);
+    box-shadow: 0 -1rem 1.25rem 0.25rem var(--background);
   }
   /* A keyboard's shortcuts say nothing on a phone. */
   [data-slot="menu-shortcut"],
@@ -1535,4 +1560,14 @@ html[data-nish-handover] [data-nish-enter] {
   html[data-nish-phone-app] [data-nish-pinned-preview] {
     height: clamp(132px, 42dvh, 184px) !important;
   }
+}
+
+/* NISH shows a provider by its logo alone: no badge over it. The account is told by the colour of the model's name,
+   which stands first (ProviderModelPicker.tsx). */
+[data-provider-instance-badge] {
+  display: none !important;
+}
+:dir(rtl) [data-chat-provider-model-picker-icon]:not(.contents),
+:dir(rtl) [data-chat-provider-model-picker-icon].contents > * {
+  order: 1;
 }

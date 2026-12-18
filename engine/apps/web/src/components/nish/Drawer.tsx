@@ -1,10 +1,9 @@
 import { useMatches, useNavigate } from "@tanstack/react-router";
-import { CommandIcon } from "lucide-react";
 import { startTransition, useState, type ReactNode } from "react";
 
 import { openCommandPalette } from "../../commandPaletteBus";
 import { useThreadActionMenu } from "../../hooks/useThreadActionMenu";
-import { cn } from "../../lib/utils";
+import { cn, isMacPlatform } from "../../lib/utils";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { resolveThreadRouteRef } from "../../threadRoutes";
 import { useUiStateStore } from "../../uiStateStore";
@@ -26,7 +25,7 @@ import {
 } from "./data";
 import { NishIcon, NishLogo, type NishIconName } from "./icons";
 import { useNishPreferences } from "./preferences";
-import { isArabic, nishDir } from "./text";
+import { isArabic, nishChatTitle, nishDir } from "./text";
 import { shellText as t } from "./textShell";
 import {
   NishThreadStatusBadge,
@@ -37,6 +36,10 @@ import {
 } from "./ThreadStatusBadge";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
+
+/** The palette's keys as this machine names them. */
+const paletteKeys =
+  typeof navigator !== "undefined" && isMacPlatform(navigator.platform) ? "⌘K" : "Ctrl K";
 
 const press =
   "touch-manipulation outline-none transition-[background-color,scale] duration-150 active:scale-[0.98] active:bg-[var(--nish-raised)] motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-foreground/30";
@@ -118,7 +121,7 @@ function ThreadRow({
       data-nish-drawer-thread={state}
       aria-current={active ? "page" : undefined}
       onClick={onOpen}
-      aria-label={[thread.title, statusLabel].filter(Boolean).join(" · ")}
+      aria-label={[nishChatTitle(thread.title), statusLabel].filter(Boolean).join(" · ")}
       // A long press on the phone.
       onContextMenu={(event) => {
         event.preventDefault();
@@ -143,10 +146,12 @@ function ThreadRow({
         className={cn(
           "min-w-0 flex-1 truncate",
           sidebarCompact ? "text-[13.5px]" : "text-sm",
-          state === "done" || state === "approval" || state === "question" ? "font-medium text-foreground" : null,
+          state === "done" || state === "approval" || state === "question"
+            ? "font-medium text-foreground"
+            : null,
         )}
       >
-        <bdi>{thread.title}</bdi>
+        <bdi>{nishChatTitle(thread.title)}</bdi>
       </span>
       {state !== "idle" ? (
         <NishThreadStatusBadge
@@ -164,6 +169,10 @@ function ThreadRow({
 }
 
 /** The phone's side panel, built for silky daily use even with 100+ threads. */
+/** Chats outside any project are NISH's own: the drawer names them so, not "No project". */
+const projectName = (project: SidebarProjectSnapshot) =>
+  project.isScratch ? "NISH" : project.displayName;
+
 export function NishDrawer() {
   const navigate = useNavigate();
   const { setOpenMobile, isMobile, toggleSidebar } = useSidebar();
@@ -240,13 +249,13 @@ export function NishDrawer() {
   const projectNameByMemberKey = new Map<string, string>();
   for (const project of projects) {
     for (const ref of project.memberProjectRefs) {
-      projectNameByMemberKey.set(`${ref.environmentId}:${ref.projectId}`, project.displayName);
+      projectNameByMemberKey.set(`${ref.environmentId}:${ref.projectId}`, projectName(project));
     }
   }
 
   const matchesProjectSearch = (project: SidebarProjectSnapshot) =>
     !isSearching ||
-    project.displayName.toLowerCase().includes(wanted) ||
+    projectName(project).toLowerCase().includes(wanted) ||
     project.memberProjects.some((member) => member.workspaceRoot.toLowerCase().includes(wanted));
 
   const matchesThreadSearch = (thread: EnvironmentThreadShell) =>
@@ -298,7 +307,10 @@ export function NishDrawer() {
         <button
           type="button"
           onClick={() => go("/nish/project", { key: project.projectKey })}
-          className={cn("flex h-10 min-w-0 flex-1 items-center gap-3 rounded-xl px-3 text-start", press)}
+          className={cn(
+            "flex h-10 min-w-0 flex-1 items-center gap-3 rounded-xl px-3 text-start",
+            press,
+          )}
         >
           {iconProject ? (
             <ProjectFavicon project={iconProject} className="size-[18px] shrink-0" defer />
@@ -306,14 +318,19 @@ export function NishDrawer() {
             <NishIcon name="folder" className="size-[18px] shrink-0 text-muted-foreground" />
           )}
           <span className="min-w-0 flex-1 truncate text-sm">
-            <bdi>{project.displayName}</bdi>
+            <bdi>{projectName(project)}</bdi>
           </span>
         </button>
         <button
           type="button"
           aria-label={t.projectSettings}
-          onClick={() => go("/settings/projects", { project: project.projectKey, machine: undefined })}
-          className={cn("grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground", press)}
+          onClick={() =>
+            go("/settings/projects", { project: project.projectKey, machine: undefined })
+          }
+          className={cn(
+            "grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground",
+            press,
+          )}
         >
           <NishIcon name="more" className="size-[18px]" />
         </button>
@@ -358,11 +375,18 @@ export function NishDrawer() {
         <span className="flex-1 text-[19px] font-semibold">NISH</span>
         <button
           type="button"
-          aria-label={t.close}
+          aria-label={isMobile ? t.close : t.hideSidebar}
           onClick={isMobile ? close : toggleSidebar}
-          className={cn("-me-2 grid size-10 place-items-center rounded-full text-muted-foreground", press)}
+          className={cn(
+            "-me-2 grid size-10 place-items-center rounded-full text-muted-foreground hover:text-foreground",
+            press,
+          )}
         >
-          <NishIcon name="close" className="size-[22px]" />
+          {isMobile ? (
+            <NishIcon name="close" className="size-[22px]" />
+          ) : (
+            <NishIcon name="panel" className="size-5 ltr:-scale-x-100" />
+          )}
         </button>
       </header>
       <div
@@ -406,15 +430,20 @@ export function NishDrawer() {
           <button
             type="button"
             aria-label={isArabic ? "فتح البحث الشامل والأوامر" : "Open command palette"}
-            title={isArabic ? "البحث الشامل والأوامر (⌘K)" : "Command palette (⌘K)"}
+            title={
+              isArabic
+                ? `البحث الشامل والأوامر (${paletteKeys})`
+                : `Command palette (${paletteKeys})`
+            }
             onClick={openFullPalette}
             className={cn(
               "inline-flex h-8 shrink-0 items-center justify-center gap-0.5 rounded-lg px-2 text-[11.5px] font-medium text-muted-foreground hover:text-foreground",
               press,
             )}
           >
-            <CommandIcon className="size-3.5" aria-hidden="true" />
-            <span className="font-mono text-[11px] leading-none">K</span>
+            <span dir="ltr" className="leading-none">
+              {paletteKeys}
+            </span>
           </button>
         </div>
 
@@ -438,7 +467,10 @@ export function NishDrawer() {
                     {workingThreads.length > 0 ? (
                       <span className="inline-flex items-center gap-1 text-[#0284C7] dark:text-[#60BFFF]">
                         {sidebarStatusPulse ? (
-                          <NishWorkingMark size="sm" className="size-3.5 text-[#0284C7] dark:text-[#60BFFF]" />
+                          <NishWorkingMark
+                            size="sm"
+                            className="size-3.5 text-[#0284C7] dark:text-[#60BFFF]"
+                          />
                         ) : (
                           <span className="size-1.5 rounded-full bg-[#0284C7] dark:bg-[#60BFFF]" />
                         )}
@@ -471,7 +503,11 @@ export function NishDrawer() {
             <Item icon="vault" label={t.vault} onClick={() => go("/nish/vault")} />
             <Item icon="library" label={t.library} onClick={() => go("/nish/library")} />
             <Item icon="plugins" label={t.plugins} onClick={() => go("/settings/tools")} />
-            <Item icon="auto" label={t.automations} onClick={() => go("/settings/scheduled-tasks")} />
+            <Item
+              icon="auto"
+              label={t.automations}
+              onClick={() => go("/settings/scheduled-tasks")}
+            />
             <Item
               icon="more"
               label={t.more}
@@ -488,11 +524,26 @@ export function NishDrawer() {
               }
             />
             <Fold open={more}>
-              <Item small icon="pr" label={t.pullRequests} onClick={() => go("/pull-requests", readPullRequestListPreferences())} />
-              <Item small icon="issue" label={t.issues} onClick={() => go("/issues", readIssueListPreferences())} />
+              <Item
+                small
+                icon="pr"
+                label={t.pullRequests}
+                onClick={() => go("/pull-requests", readPullRequestListPreferences())}
+              />
+              <Item
+                small
+                icon="issue"
+                label={t.issues}
+                onClick={() => go("/issues", readIssueListPreferences())}
+              />
               <Item small icon="flow" label={t.workflows} onClick={() => go("/workflows")} />
               <Item small icon="usage" label={t.usage} onClick={() => go("/usage")} />
-              <Item small icon="archive" label={t.archived} onClick={() => go("/settings/archived")} />
+              <Item
+                small
+                icon="archive"
+                label={t.archived}
+                onClick={() => go("/settings/archived")}
+              />
             </Fold>
 
             <div className="mx-3 my-3 h-px bg-[var(--nish-line)]" />
@@ -502,9 +553,7 @@ export function NishDrawer() {
         {isSearching && totalSearchMatches === 0 ? (
           <div role="status" className="flex flex-col items-center gap-3 px-3 py-10 text-center">
             <p className="text-sm text-muted-foreground">
-              {isArabic
-                ? "لا توجد مشاريع أو محادثات مطابقة."
-                : "No matching projects or chats."}
+              {isArabic ? "لا توجد مشاريع أو محادثات مطابقة." : "No matching projects or chats."}
             </p>
             <button
               type="button"
@@ -514,8 +563,10 @@ export function NishDrawer() {
                 press,
               )}
             >
-              <CommandIcon className="size-3.5" aria-hidden="true" />
-              <span>{isArabic ? "بحث شامل في الرسائل والأوامر" : "Search all messages & commands"}</span>
+              <NishIcon name="search" className="size-3.5" />
+              <span>
+                {isArabic ? "بحث شامل في الرسائل والأوامر" : "Search all messages & commands"}
+              </span>
             </button>
           </div>
         ) : null}
@@ -744,18 +795,20 @@ export function NishDrawer() {
           <button
             type="button"
             aria-expanded={dockExpanded}
-            aria-label={isArabic ? "المهام الجارية والطلبات التي تحتاجك" : "Active and waiting chats"}
+            aria-label={
+              isArabic ? "المهام الجارية والطلبات التي تحتاجك" : "Active and waiting chats"
+            }
             onClick={() => setDockExpanded((value) => !value)}
-            className={cn(
-              "flex min-h-11 w-full items-center gap-3 px-4 py-1.5 text-start",
-              press,
-            )}
+            className={cn("flex min-h-11 w-full items-center gap-3 px-4 py-1.5 text-start", press)}
           >
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-4 text-[12px] font-medium tabular-nums">
               {workingThreads.length > 0 ? (
                 <span className="inline-flex items-center gap-1.5 text-[#0284C7] dark:text-[#60BFFF]">
                   {sidebarStatusPulse ? (
-                    <NishWorkingMark size="sm" className="size-3.5 text-[#0284C7] dark:text-[#60BFFF]" />
+                    <NishWorkingMark
+                      size="sm"
+                      className="size-3.5 text-[#0284C7] dark:text-[#60BFFF]"
+                    />
                   ) : (
                     <span className="size-1.5 rounded-full bg-[#0284C7] dark:bg-[#60BFFF]" />
                   )}
@@ -823,7 +876,10 @@ export function NishDrawer() {
           <button
             type="button"
             onClick={() => go("/nish/account")}
-            className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-xl py-1 text-start", press)}
+            className={cn(
+              "flex min-w-0 flex-1 items-center gap-3 rounded-xl py-1 text-start",
+              press,
+            )}
           >
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)]">
               {provider ? (

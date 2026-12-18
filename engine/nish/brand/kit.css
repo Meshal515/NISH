@@ -434,17 +434,18 @@
     transition-property: opacity, translate, border-radius !important;
   }
   [data-nish-side-chat="sheet"][data-slot="sheet-popup"] {
-    align-self: flex-end;
-    /* Its top stays where it is when the keyboard takes the bottom: a share of the height would make it jump. */
-    height: calc(100dvh - 4.5rem);
+    /* Half the screen, the chat it came from above it. The keyboard lifts it whole (keyboardMotion.ts). */
+    align-self: stretch;
+    height: auto;
+    margin-block-start: calc(var(--nish-screen, 100dvh) / 2);
     border-radius: 1.5rem 1.5rem 0 0;
     border-top: 1px solid var(--nish-pop-edge);
     overflow: hidden;
     background: var(--background) !important;
   }
   [data-nish-side-chat="full"] {
-    align-self: flex-end;
-    height: 100dvh;
+    align-self: stretch;
+    height: auto;
   }
   [data-nish-side-chat="sheet"]:is([data-starting-style], [data-ending-style]) {
     translate: 0 100% !important;
@@ -672,8 +673,35 @@
   }
 }
 @media (width >= 48rem) and (height < 54rem) {
-  [data-nish-home-now] li:nth-child(n + 4) {
+  [data-nish-home-now] li:nth-child(n + 3) {
     display: none;
+  }
+}
+
+/* A PC's home: the chats to go back to sit as tiles, two to a row, as wide as the field under them. */
+@media (width >= 48rem) {
+  [data-nish-hero] [data-nish-home-now] {
+    max-width: 46rem;
+  }
+  [data-nish-home-now] ul.nish-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+  [data-nish-home-now] ul.nish-card > li {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+  }
+  [data-nish-home-now] ul.nish-card > li:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+  [data-nish-home-now] ul.nish-card > li > button {
+    min-height: 4rem;
+    padding-inline: 1rem;
   }
 }
 
@@ -784,3 +812,680 @@ body:has([data-slot="sidebar"][data-state="expanded"] [data-nish-drawer]) [data-
   list-style: none;
   margin-inline-start: calc(-1 * var(--list-gutter, 1.25rem));
 }
+
+/* A page that stands alone (pairing, approving an agent): NISH's mark leads it, as in the sidebar, and its
+   field and buttons are the size of the app's own. */
+[data-nish-standalone] {
+  max-width: 28rem;
+  padding: 2rem 1.75rem 1.75rem;
+  border-radius: 1.5rem;
+}
+[data-nish-standalone] > div:first-child > [role="img"] {
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--foreground);
+}
+[data-nish-standalone] > div:first-child > [role="img"] > svg {
+  height: 1.75rem;
+}
+[data-nish-standalone] > div:first-child > [role="img"] > span {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+[data-nish-standalone] h1 {
+  margin-top: 1.75rem;
+  font-size: 1.375rem;
+}
+[data-nish-standalone] p {
+  line-height: 1.6;
+}
+[data-nish-standalone] [data-slot="input-control"],
+[data-nish-standalone] input {
+  min-height: 2.75rem;
+}
+[data-nish-standalone] [data-slot="button"] {
+  min-height: 2.5rem;
+  padding-inline: 1.125rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+}
+[data-nish-standalone] form > div:last-child {
+  gap: 0.5rem;
+}
+[data-nish-standalone] > div:last-child {
+  border-radius: 1rem;
+  border-color: var(--border);
+  background: var(--nish-surface);
+}
+
+/* Arabic reads from the right: back points right and forward left, unless the arrow is already turned. */
+:dir(rtl) :is(.lucide-arrow-left, .lucide-arrow-right):not([class*="rotate-180"], [class*="scale-x"]) {
+  scale: -1 1;
+}
+
+/* The Windows app draws its window buttons over the top of the page, on the right where the sidebar starts in
+   Arabic: the sidebar's header begins under them. */
+.wco [data-nish-drawer] > header {
+  padding-top: calc(var(--native-titlebar-height, 0px) + 0.5rem);
+}
+
+/* A project with no icon of its own shows NISH's folder, as in the sidebar, not two letters made from its name.
+   Letters the user chose stay. */
+[data-slot="project-monogram"][data-derived] > svg {
+  display: none;
+}
+[data-slot="project-monogram"][data-derived]::before {
+  content: "";
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 7l2-2h4l2 2h8l2 2v8l-2 2H5l-2-2z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* Chevrons follow the reading direction like arrows do. Icons already turned by their own class keep their turn. */
+:dir(rtl) :is(.lucide-chevron-left, .lucide-chevron-right):not([class*="rotate"], [class*="scale-x"], .n-forward, [data-context-menu-chevron]) {
+  scale: -1 1;
+}
+
+/* Upstream makes a third grey by fading the muted one to 55-90%, which drops small text under 4.5:1.
+   NISH keeps one readable tier for it: the muted grey in light, a step below it in dark (5.2:1 on a highlighted row).
+   In the utilities layer, so hover and highlighted colours on the same element still win. */
+:root {
+  --nish-faint-text: var(--muted-foreground);
+}
+:root.dark:not([data-theme-id]) {
+  --nish-faint-text: var(--nish-faint);
+}
+@layer utilities {
+  :is(
+    .text-muted-foreground\/55, .text-muted-foreground\/60, .text-muted-foreground\/65, .text-muted-foreground\/70,
+    .text-muted-foreground\/72, .text-muted-foreground\/75, .text-muted-foreground\/80, .text-muted-foreground\/85,
+    .text-muted-foreground\/90
+  ) {
+    color: var(--nish-faint-text);
+  }
+}
+
+/* A truncated line clips only its end. Clipping it top and bottom too cut the dots off a final yeh, so «في» read «فى»
+   in every truncated Arabic title. */
+:is(.truncate, .text-ellipsis):not([class*="overflow-"]) {
+  overflow: clip visible;
+}
+
+/* Paragraphs that hide their overflow (the settings descriptions that fold away) cut the same dots off their last line:
+   they clip a little past their box instead. Folded, they are hidden, so nothing shows through. */
+p.overflow-hidden {
+  overflow: clip;
+  overflow-clip-margin: 0.35em;
+}
+
+/* The browser draws a placeholder in a box as tall as Inter's line, which cut the same dots off it. */
+input::placeholder {
+  overflow: visible;
+}
+
+/* The command palette is opened dozens of times a day: it appears at once and leaves at once. */
+[data-slot="command-dialog-popup"],
+[data-slot="command-dialog-backdrop"] {
+  transition: none;
+}
+
+/* Shortcuts read as quiet text at the end of a row, not as rows of key caps. */
+[data-slot="command-shortcut"] {
+  gap: 0.3em;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+[data-slot="command-shortcut"] > [data-slot="kbd"] {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--nish-faint-text);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+[data-slot="command-footer"] [data-slot="kbd"] {
+  background: none;
+  padding-inline: 0;
+  min-width: 0;
+  color: var(--foreground);
+}
+[data-slot="command-footer"] [data-slot="kbd"] svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* A touch screen has no keys to name: the key legend goes, the footer stays for its actions,
+   and rows take a finger's height. */
+@media (hover: none) and (pointer: coarse) {
+  [data-slot="command-footer"] > :first-child {
+    display: none;
+  }
+  [data-slot="command-footer"]:not(:has(> :nth-child(2))) {
+    display: none;
+  }
+  [data-slot="command-item"] {
+    min-height: 2.75rem;
+  }
+}
+
+/* A provider that needs setup says so in words that open its settings, not in a framed amber badge. */
+[data-slot="command-dialog-popup"] [data-variant="warning-outline"] {
+  min-height: 1.5rem;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0.25rem;
+  color: var(--warning-foreground);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.25em;
+}
+@media (hover: hover) {
+  [data-slot="command-dialog-popup"] [data-variant="warning-outline"]:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* PC settings: a choice reads as its value in quiet text with its chevron, as on the phone, not as a framed box.
+   The pointer brings a tint. */
+@media (width >= 48rem) {
+  [data-slot="settings-row"] :is([data-slot="select-trigger"], [aria-haspopup="menu"][class*="border-input"]) {
+    width: auto;
+    min-width: 0;
+    gap: 0.5rem;
+    padding-inline: 0.625rem;
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted-foreground);
+  }
+}
+@media (width >= 48rem) and (hover: hover) {
+  [data-slot="settings-row"] :is([data-slot="select-trigger"], [aria-haspopup="menu"][class*="border-input"]):hover {
+    background: var(--nish-fill);
+    color: var(--foreground);
+  }
+}
+
+/* ---------- The PC top bar: panel controls at the sidebar's glyph size ---------- */
+/* T3 drew three 28px toggles with 16px glyphs and a grey slab when pressed. NISH gives them
+   the sidebar's 20px glyph on a 36px target, muted until hovered, and its own tint when open. */
+@media (width >= 48rem) {
+  [data-panel-layout-controls] { gap: .125rem; }
+  [data-panel-layout-controls] [data-slot="toggle"] {
+    height: 2.25rem; min-width: 2.25rem; padding-inline: 0; border-radius: .625rem;
+    color: var(--muted-foreground); background: transparent;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  [data-panel-layout-controls] [data-slot="toggle"] svg { width: 1.25rem; height: 1.25rem; opacity: 1; margin-inline: 0; }
+  [data-panel-layout-controls] [data-slot="toggle"][data-pressed] { background: var(--nish-fill-strong); color: var(--foreground); }
+  [data-panel-layout-controls] [data-slot="toggle"]:disabled { color: var(--muted-foreground); opacity: .45; }
+}
+@media (width >= 48rem) and (hover: hover) {
+  [data-panel-layout-controls] [data-slot="toggle"]:not(:disabled):hover { background: var(--nish-fill); color: var(--foreground); }
+}
+
+/* ---------- Menus on the PC: the palette's rhythm, not T3's 28px rows ---------- */
+@media (width >= 48rem) {
+  :is([data-slot="menu-popup"], [data-slot="menu-sub-content"], [data-context-menu] > div) { padding: .375rem; }
+  :is([data-slot="menu-item"], [data-slot="menu-radio-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-sub-trigger"],
+    [data-context-menu] button[role]) {
+    min-height: 2.25rem; gap: .625rem; padding-inline: .625rem; font-size: .9375rem;
+  }
+  :is([data-slot="menu-item"], [data-slot="menu-radio-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-sub-trigger"],
+    [data-context-menu] button[role]) > svg { width: 1.125rem; height: 1.125rem; opacity: 1; }
+  :is([data-slot="menu-item"], [data-slot="menu-radio-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-sub-trigger"])
+    > svg { color: var(--muted-foreground); }
+  :is([data-slot="menu-item"], [data-slot="menu-sub-trigger"])[data-highlighted] > svg { color: var(--foreground); }
+  [data-slot="menu-item"][data-variant="destructive"] > svg { color: inherit; }
+  [data-slot="menu-separator"] { margin-block: .375rem; margin-inline: .5rem; }
+  [data-slot="menu-shortcut"] { font-size: .75rem; letter-spacing: 0; color: var(--muted-foreground); }
+  /* contextMenuFallback.ts sizes its rows inline. */
+  [data-context-menu] button[role] { min-height: 2.25rem !important; font-size: .9375rem !important; }
+  [data-context-menu] button[role] svg { width: 1.125rem !important; height: 1.125rem !important; }
+}
+
+/* ---------- Dialogs and the command palette, in NISH's own form ---------- */
+
+/* Nothing frosted behind a dialog: the page dims under a plain ink veil. */
+:is(.dialog-backdrop, [data-slot$="dialog-backdrop"]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: color-mix(in srgb, #000 55%, transparent);
+}
+:root:not(.dark) :is(.dialog-backdrop, [data-slot$="dialog-backdrop"]) {
+  background: color-mix(in srgb, var(--foreground) 32%, transparent);
+}
+
+/* The palette is a floating layer: NISH's surface, edge and shadow, no glass. */
+[data-slot="command-dialog-popup"] {
+  --command-shell-inset: 0.5rem;
+  max-width: 40rem;
+  border: 1px solid var(--nish-pop-edge);
+  border-radius: 1rem;
+  background: var(--popover);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--nish-pop-shadow);
+}
+/* The search line reads like the page's own heading line: larger, no box around it, one line under it. */
+[data-slot="command-dialog-popup"] :has(> div > [data-slot="input-control"]) {
+  border-bottom: 1px solid var(--border);
+}
+[data-slot="command-dialog-popup"] [data-slot="input-control"] {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+[data-slot="command-dialog-popup"] [data-slot="input-control"]::before {
+  display: none;
+}
+[data-slot="command-dialog-popup"] [data-slot="autocomplete-input"] {
+  height: 3rem;
+  font-size: 1.0625rem;
+}
+/* T3 sets these with !important in its utilities layer; an important rule in an earlier layer is the one that wins. */
+@layer base {
+  [data-slot="command-dialog-popup"] [data-slot="autocomplete-input"] {
+    padding-inline-start: 2.375rem !important;
+  }
+  @media (max-width: 40rem) {
+    [data-slot="command-dialog-popup"] [data-slot="input-control"] {
+      background: var(--nish-fill) !important;
+    }
+  }
+}
+[data-slot="command-dialog-popup"] [data-slot="autocomplete-start-addon"] svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+/* Rows as the sidebar draws them: its height, its glyph size, a tint for the one in hand. */
+[data-slot="command-item"] {
+  min-height: 2.5rem;
+  gap: 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.9375rem;
+}
+[data-slot="command-item"] svg:not([data-slot="command-shortcut"] svg) {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--muted-foreground);
+}
+[data-slot="command-item"][data-highlighted] {
+  background: var(--nish-fill-strong);
+}
+[data-slot="command-item"][data-highlighted] svg {
+  color: var(--foreground);
+}
+[data-slot="command-group-label"] {
+  padding-block: 0.5rem 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+/* The key legend is a quiet line, not a shaded band. */
+[data-slot="command-footer"] {
+  background: none;
+  border-top-color: var(--border);
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+/* On a phone the palette is a page: the whole screen, its own head with the way back, no frame. */
+[data-nish-palette-head] {
+  display: none;
+}
+@media (max-width: 40rem) {
+  [data-slot="command-dialog-viewport"] {
+    padding: 0;
+  }
+  [data-slot="command-dialog-popup"] {
+    max-width: none;
+    max-height: none;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--background);
+  }
+  [data-nish-palette-head] {
+    display: flex;
+  }
+  [data-slot="command-dialog-popup"] {
+    --command-shell-inset: 1rem;
+  }
+  [data-slot="command-dialog-popup"] :has(> div > [data-slot="input-control"]) {
+    border-bottom: 0;
+  }
+  [data-slot="command-dialog-popup"] [data-slot="input-control"] {
+    border-radius: 0.875rem;
+  }
+  [data-slot="command-dialog-popup"] [data-slot="autocomplete-input"] {
+    height: 2.75rem;
+  }
+  [data-slot="command-dialog-popup"] :has(> [data-slot="command-list"]) {
+    flex: 1 1 auto;
+    max-height: none;
+  }
+  [data-slot="command-dialog-popup"] .legend-list-content-container {
+    padding-inline: 0.5rem;
+  }
+  [data-slot="command-item"] {
+    min-height: 3rem;
+    font-size: 1rem;
+  }
+}
+
+/* ---------- The terminal ---------- */
+
+/* JetBrains Mono NL (OFL), drawn on the terminal's grid. Fetched only when a terminal opens. */
+@font-face {
+  font-family: "NISH Mono";
+  src: url("/fonts/nish-mono-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "NISH Mono";
+  src: url("/fonts/nish-mono-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "NISH Mono";
+  src: url("/fonts/nish-mono-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: "NISH Mono";
+  src: url("/fonts/nish-mono-bold-italic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: block;
+}
+
+/* Ink and ivory from the logo, the cursor in the account's colour, and sixteen colours drawn from NISH's states.
+   Every colour reads at 4.5:1 or more on its ground except black, which programs use as a dim tone. */
+:root:not([data-theme-id]) {
+  --terminal-background: var(--background);
+  --terminal-foreground: #12110e;
+  --terminal-ansi-0: #12110e;
+  --terminal-ansi-1: #b53a2a;
+  --terminal-ansi-2: #1f7a4c;
+  --terminal-ansi-3: #8a6212;
+  --terminal-ansi-4: #2f5fb0;
+  --terminal-ansi-5: #8a3fae;
+  --terminal-ansi-6: #1d7476;
+  --terminal-ansi-7: #6a655b;
+  --terminal-ansi-8: #5c584f;
+  --terminal-ansi-9: #b03d2c;
+  --terminal-ansi-10: #1d7347;
+  --terminal-ansi-11: #85600f;
+  --terminal-ansi-12: #2c5aa8;
+  --terminal-ansi-13: #8239a6;
+  --terminal-ansi-14: #1a6c6e;
+  --terminal-ansi-15: #3a3833;
+}
+:root.dark:not([data-theme-id]) {
+  --terminal-foreground: #e8e4da;
+  --terminal-ansi-0: #4a4740;
+  --terminal-ansi-1: #ff7a68;
+  --terminal-ansi-2: #7ccfa1;
+  --terminal-ansi-3: #e6b35a;
+  --terminal-ansi-4: #7fa8e8;
+  --terminal-ansi-5: #c79be6;
+  --terminal-ansi-6: #6cc5c4;
+  --terminal-ansi-7: #d9d5cb;
+  --terminal-ansi-8: #8a857b;
+  --terminal-ansi-9: #ff9a8b;
+  --terminal-ansi-10: #9ee0bb;
+  --terminal-ansi-11: #f2cb80;
+  --terminal-ansi-12: #a3c2f2;
+  --terminal-ansi-13: #dbb8f2;
+  --terminal-ansi-14: #93dcda;
+  --terminal-ansi-15: #f5f3ed;
+}
+
+/* The account's colour is set on the chat column, so the cursor takes it where the terminal is drawn. */
+:root:not([data-theme-id]) [data-thread-terminal-drawer] {
+  --terminal-cursor: var(--nish-account-ink, #12110e);
+  --terminal-selection-background: color-mix(in srgb, var(--nish-account-ink, #12110e) 22%, transparent);
+}
+:root.dark:not([data-theme-id]) [data-thread-terminal-drawer] {
+  --terminal-cursor: var(--nish-account, #faf8f2);
+  --terminal-selection-background: color-mix(in srgb, var(--nish-account, #faf8f2) 26%, transparent);
+}
+
+/* Room around the output, as in a terminal window: the grid is measured inside it, so columns stay true. */
+[data-nish-terminal] {
+  padding: 0.5rem 0.625rem 0.25rem;
+}
+
+/* The bar's actions: plain icons at a 32 px target, no framed group, no shadow. */
+[data-nish-terminal-desk] button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+  background: none;
+}
+[data-nish-terminal-desk] button svg {
+  width: 1rem;
+  height: 1rem;
+}
+@media (hover: hover) {
+  [data-nish-terminal-desk] button:not(:disabled):hover {
+    color: var(--foreground);
+    background: var(--nish-fill);
+  }
+}
+[data-nish-terminal-desk] button:focus-visible {
+  outline: 2px solid var(--ring, currentColor);
+  outline-offset: -2px;
+}
+
+/* Two terminals or more: upstream lists them in a framed box with 22 px buttons. NISH: a quiet column beside the
+   output, separated by one line, with the same actions as the single terminal's bar. */
+[data-nish-terminal-list] {
+  width: 11rem;
+  min-width: 11rem;
+  border-width: 0;
+  border-inline-start: 1px solid var(--border);
+  background: none;
+}
+[data-nish-terminal-list] > :first-child {
+  height: 2.25rem;
+  align-items: center;
+  padding-inline: 0.25rem;
+  border-bottom-color: var(--border);
+}
+[data-nish-terminal-list] > :first-child button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+}
+[data-nish-terminal-list] > :first-child button svg {
+  width: 1rem;
+  height: 1rem;
+}
+@media (hover: hover) {
+  [data-nish-terminal-list] > :first-child button:not(:disabled):hover {
+    color: var(--foreground);
+    background: var(--nish-fill);
+  }
+}
+
+/* ---------- The model picker: ink and ivory only, the phone's picker as a panel on the PC ---------- */
+[data-nish-track-upright] > canvas {
+  position: absolute; inset-inline-start: 50%; top: 50%; width: 16rem; height: 3.5rem;
+  translate: -50% -50%; rotate: 90deg;
+}
+[dir="rtl"] [data-nish-track-upright] > canvas { translate: 50% -50%; }
+.nish-provider { background: color-mix(in srgb, var(--foreground) 4%, transparent); }
+.nish-provider[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.nish-provider[aria-pressed="true"] svg { color: var(--background); }
+.nish-account[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--foreground); }
+@media (width >= 48rem) {
+  .nish-model-sheet {
+    inset-inline: 0 !important; margin-inline: auto; bottom: 7.5rem !important;
+    width: min(52rem, calc(100vw - 4rem)); max-height: min(40rem, 76dvh) !important;
+    border: 1px solid var(--nish-pop-edge) !important; border-radius: 1.25rem !important;
+    background: var(--popover) !important; box-shadow: var(--nish-pop-shadow);
+    padding: .75rem 1.25rem 1.25rem !important;
+  }
+  .nish-model-sheet[data-part="effort"] { width: min(24rem, calc(100vw - 4rem)); }
+  .nish-model-sheet [data-nish-grip] { display: none; }
+  .nish-provider:not([aria-pressed="true"]):hover { background: var(--nish-fill-strong); color: var(--foreground); }
+}
+
+/* ---------- First-run welcome: the mark opens, its middle speaks; then a calm two-pane setup ---------- */
+[data-nish-intro] .nish-intro-mark svg { overflow: visible; }
+[data-nish-intro] .nish-intro-mark svg path { transform-box: fill-box; transform-origin: center; }
+[data-nish-intro] .nish-intro-top { transform: translate(-12%, -7%) scale(1.05); }
+[data-nish-intro] .nish-intro-bottom { transform: translate(12%, 7%) scale(1.05); }
+[data-nish-intro] .nish-intro-mid { opacity: 0; }
+[data-nish-intro] .nish-intro-primary { background: var(--foreground); color: var(--background); transition: opacity 150ms ease, scale 150ms ease; }
+[data-nish-intro] .nish-intro-primary:active { scale: .98; }
+[data-nish-intro] .nish-intro-primary:disabled { opacity: .5; }
+[data-nish-intro] .nish-intro-choice { background: var(--nish-fill); box-shadow: inset 0 0 0 1px transparent; }
+[data-nish-intro] .nish-intro-choice:hover { background: var(--nish-fill-strong); }
+[data-nish-intro] .nish-intro-choice.is-on { box-shadow: inset 0 0 0 1.5px var(--foreground); }
+[data-nish-intro] .nish-intro-swatch[data-swatch="dark"] { background: #080808; box-shadow: inset 0 0 0 1px #2a2a2a; }
+[data-nish-intro] .nish-intro-swatch[data-swatch="light"] { background: #faf8f2; box-shadow: inset 0 0 0 1px #d9d4c7; }
+[data-nish-intro] .nish-intro-swatch[data-swatch="system"] { background: linear-gradient(135deg, #080808 50%, #faf8f2 50%); box-shadow: inset 0 0 0 1px var(--border); }
+[data-nish-intro] .nish-intro-input { background: var(--nish-fill); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 150ms ease; }
+[data-nish-intro] .nish-intro-input:focus-visible { box-shadow: inset 0 0 0 1.5px var(--foreground); }
+[data-nish-intro] .nish-intro-face { display: grid; place-items: center; overflow: hidden; background: var(--nish-fill); color: var(--muted-foreground); }
+[data-nish-intro] button.nish-intro-face { box-shadow: inset 0 0 0 1px var(--border); transition: background 150ms ease; }
+@media (hover: hover) { [data-nish-intro] button.nish-intro-face:hover { background: var(--nish-fill-strong); } }
+[data-nish-intro] .nish-intro-face img { width: 100%; height: 100%; object-fit: cover; }
+[data-nish-intro] .nish-intro-root { display: flex; flex-direction: column; align-items: center; color: var(--foreground); }
+[data-nish-intro] .nish-intro-root-line { width: 1px; height: 3.5rem; background: color-mix(in srgb, currentColor 28%, transparent); }
+[data-nish-intro] .nish-intro-root .nish-intro-face { background: var(--background); color: var(--foreground); box-shadow: 0 0 0 1px var(--border); }
+[data-nish-intro] .nish-intro-root-name { margin-top: 1.25rem; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 2rem; font-weight: 600; }
+[data-nish-intro] .nish-intro-stage { place-items: center; background: var(--nish-fill); border-inline-start: 1px solid var(--border); padding: 4rem; overflow: hidden; }
+[data-nish-intro] .nish-intro-preview { width: 100%; display: grid; place-items: center; }
+[data-nish-intro] .nish-intro-glyph { font-size: 18rem; font-weight: 600; line-height: 1; color: color-mix(in srgb, var(--foreground) 14%, transparent); }
+[data-nish-intro] .nish-intro-screen { display: grid; grid-template-columns: 30% 1fr; width: min(34rem, 100%); aspect-ratio: 16 / 11; border-radius: 1.25rem; overflow: hidden;
+  background: var(--background); box-shadow: 0 0 0 1px var(--border), var(--nish-pop-shadow); color: var(--foreground); }
+[data-nish-intro] [data-look="dark"] .nish-intro-screen { --background: #080808; --foreground: #faf8f2; --border: #262626; background: #080808; color: #faf8f2; }
+[data-nish-intro] [data-look="light"] .nish-intro-screen { --background: #faf8f2; --foreground: #080808; --border: #e2ddd0; background: #faf8f2; color: #080808; }
+[data-nish-intro] .nish-intro-screen-side { display: flex; flex-direction: column; gap: .75rem; padding: 1.25rem 1rem; border-inline-end: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+[data-nish-intro] .nish-intro-screen-main { position: relative; display: flex; flex-direction: column; gap: .75rem; padding: 1.75rem 1.5rem; }
+[data-nish-intro] .nish-intro-screen span { display: block; height: .5rem; border-radius: 1rem; background: color-mix(in srgb, currentColor 14%, transparent); }
+[data-nish-intro] .nish-intro-screen .nish-intro-bubble { align-self: flex-start; width: 40%; height: 1.75rem; border-radius: .75rem; background: color-mix(in srgb, currentColor 9%, transparent); margin-bottom: .5rem; }
+[data-nish-intro] .nish-intro-screen .nish-intro-composer { position: absolute; inset-inline: 1.5rem; bottom: 1.25rem; height: 2.75rem; border-radius: 1rem; background: color-mix(in srgb, currentColor 7%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-nish-intro] .nish-intro-top { animation: nish-intro-top 1.2s cubic-bezier(0.23, 1, 0.32, 1) .5s both; }
+  [data-nish-intro] .nish-intro-bottom { animation: nish-intro-bottom 1.2s cubic-bezier(0.23, 1, 0.32, 1) .5s both; }
+  [data-nish-intro] .nish-intro-mid { animation: nish-intro-mid .5s ease .45s both; }
+  [data-nish-intro] .nish-intro-word { animation: nish-intro-word 1.6s ease both; }
+  [data-nish-intro] .nish-intro-rise { animation: nish-intro-rise .8s cubic-bezier(0.23, 1, 0.32, 1) 1.4s both; }
+  [data-nish-intro] .nish-intro-step { animation: nish-intro-rise .45s cubic-bezier(0.23, 1, 0.32, 1) both; }
+  [data-nish-intro] .nish-intro-preview { animation: nish-intro-pop .6s cubic-bezier(0.23, 1, 0.32, 1) both; }
+}
+@keyframes nish-intro-top { from { transform: none; } }
+@keyframes nish-intro-bottom { from { transform: none; } }
+@keyframes nish-intro-mid { from { opacity: 1; } }
+@keyframes nish-intro-word { 0% { opacity: 0; filter: blur(8px); translate: 0 .35em; } 22%, 78% { opacity: 1; filter: none; translate: 0 0; } 100% { opacity: 0; filter: blur(8px); translate: 0 -.35em; } }
+@keyframes nish-intro-rise { from { opacity: 0; translate: 0 1rem; } }
+@keyframes nish-intro-pop { from { opacity: 0; scale: .96; } }
+
+/* Links in a note are ink, underlined, never blue. */
+[data-nish-note] .chat-markdown a { color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: .25em; }
+@media (hover: hover) { [data-nish-note] .chat-markdown a:hover { text-decoration-color: currentColor; } }
+/* A note's [[ list: the pages it can link to, over the text as a small popover. */
+[data-nish-page-links] { background: var(--popover); color: var(--popover-foreground); box-shadow: 0 0 0 1px var(--nish-pop-edge), var(--nish-pop-shadow); }
+[data-nish-page-links] [aria-selected="true"] { background: var(--nish-fill-strong); }
+@media (hover: hover) { [data-nish-page-links] [role="option"]:hover { background: var(--nish-fill); } }
+
+/* ---------- The Vault on the PC: a file pane beside the note, rows at a file list's density ---------- */
+@media (width >= 48rem) {
+  [data-nish-explorer] { background: color-mix(in srgb, var(--foreground) 2.5%, var(--background)); }
+  [data-nish-explorer] [data-nish-tree-row] { min-height: 2rem; border-radius: .5rem; }
+  [data-nish-explorer] [data-nish-tree-row] > button { min-height: 2rem; gap: .5rem; font-size: .875rem; }
+  [data-nish-explorer] [data-nish-tree-row] > button:first-child:not(:last-child) { width: 1.5rem; height: 1.5rem; }
+  [data-nish-explorer] [data-nish-tree-row] + button { min-height: 1.75rem; }
+  [data-nish-explorer] label:has(> input[type="search"]) { height: 2.25rem; margin-bottom: .5rem; border-radius: .5rem; }
+  [data-nish-explorer] [data-nish-tree-row][aria-current="page"] { background: var(--nish-fill-strong); }
+}
+.nish-favourites { background: color-mix(in srgb, var(--foreground) 5%, transparent); }
+.nish-favourites[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+
+/* ---------- An account is told by its name in its own colour, never by initials stamped on the logo ---------- */
+[data-provider-instance-badge] { display: none !important; }
+
+/* ---------- Welcome: the mark grows, turns once and settles; NISH is drawn beside it ---------- */
+[data-nish-intro] .nish-intro-wordmark { overflow: visible; }
+[data-nish-intro] .nish-intro-turn { transform-box: fill-box; transform-origin: center; }
+[data-nish-intro] .nish-intro-letter { stroke-dasharray: 1 1; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-nish-intro] .nish-intro-turn { animation: nish-intro-turn 2.2s cubic-bezier(0.65, 0, 0.35, 1) .2s both; }
+  [data-nish-intro] .nish-intro-letter { animation: nish-intro-draw .8s cubic-bezier(0.23, 1, 0.32, 1) both; }
+  [data-nish-intro] [data-step="0"] .nish-intro-rise, [data-nish-intro][data-step="0"] .nish-intro-rise { animation-delay: 2.7s; }
+}
+@keyframes nish-intro-turn {
+  0% { opacity: 0; transform: translate(551px, 0) scale(.55) rotate(0deg); }
+  14% { opacity: 1; transform: translate(551px, 0) scale(.6) rotate(0deg); }
+  52% { transform: translate(551px, 0) scale(1.3) rotate(360deg); }
+  70% { transform: translate(551px, 0) scale(1) rotate(360deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(360deg); }
+}
+@keyframes nish-intro-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* ---------- The phone's "working now" pill: a slow breath, never a repaint loop on the page ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-nish-live-work] .nish-live-dot { animation: nish-live-breathe 2.4s ease-in-out infinite; }
+}
+@keyframes nish-live-breathe { 50% { opacity: .35; } }
+
+/* The team: green while an agent works, amber when it waits on you, grey once it is done. */
+[data-nish-team] { --nish-team-working: #1f7a4d; --nish-team-waiting: #8a5a00; }
+:root.dark [data-nish-team] { --nish-team-working: #7ed8a0; --nish-team-waiting: #f2c14e; }
+[data-nish-team] [data-subagent-state="active"] { color: var(--nish-team-working); }
+[data-nish-team] [data-subagent-state="attention"] { color: var(--nish-team-waiting); }
+[data-nish-team] [data-subagent-state="settled"] { color: var(--muted-foreground); }
+[data-nish-team] [data-nish-internal] { color: var(--muted-foreground); }
+[data-nish-team] [data-nish-team-agents] [data-subagent-panel-row] { min-height: 3rem; }
+[data-nish-team-icon]:active, [data-nish-team-row]:active { background: var(--nish-surface, var(--muted)); }
+@media (hover: hover) {
+  [data-nish-team-icon]:hover, [data-nish-team-row]:hover { background: var(--nish-surface, var(--muted)); }
+}
+[data-nish-team-dot="working"] { background: var(--nish-team-working, #1f7a4d); }
+[data-nish-team-dot="settled"] { background: color-mix(in srgb, var(--muted-foreground) 45%, transparent); }
+:root.dark [data-nish-team-dot] { --nish-team-working: #7ed8a0; }
+/* Inside the team, the tree's own dots say the same: green while working, grey once done. */
+[data-nish-team-agents] .bg-info { background: var(--nish-team-working); }
+[data-nish-team-agents] .bg-success { background: color-mix(in srgb, var(--muted-foreground) 55%, transparent); }
+[data-nish-team-agents] [data-subagent-actions] .text-destructive { color: currentColor; }
+/* A finger has no hover: one line per agent, its name and state, and Stop beside it while it works.
+   A tap opens the agent, whose own view carries Open in main view. */
+@media (pointer: coarse) {
+  [data-nish-team-agents] [data-subagent-actions] {
+    position: static; translate: none; transform: none; mask-image: none; padding: 0; background: none; gap: 0;
+  }
+  [data-nish-team-agents] [data-subagent-actions] > span[aria-hidden],
+  [data-nish-team-agents] [data-subagent-action="open"],
+  [data-nish-team-agents] [data-subagent-preview],
+  [data-nish-team-agents] [data-subagent-updated],
+  [data-nish-team-agents] [data-subagent-summary] { display: none; }
+  [data-nish-team-agents] [data-subagent-actions] button { width: 2.75rem; height: 2.75rem; border-radius: 999px; }
+  [data-nish-team-agents] .pointer-coarse\:opacity-0 { opacity: 1; }
+}
+[data-nish-team-open] { background: var(--nish-fill, var(--muted)); }

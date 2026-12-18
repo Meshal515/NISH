@@ -2,7 +2,6 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { useSoftwareKeyboardOpen } from "../../hooks/useSoftwareKeyboardOpen";
 import { isPhoneChat, phoneDestination } from "./navigation";
 import { cn } from "../../lib/utils";
 import { NishIcon, type NishIconName } from "./icons";
@@ -16,16 +15,18 @@ const TABS: ReadonlyArray<{ to: string; icon: NishIconName; en: string; ar: stri
   { to: "/nish/account", icon: "user", en: "Account", ar: "الحساب" },
 ];
 
-/** Icons only, no shared container. `data-nish-keyboard` on <html> (keyboardMotion.ts) gives its room to the keyboard. */
+/**
+ * Icons only, no shared container. A browser's keyboard takes its room (`data-nish-keyboard` on <html>, see
+ * keyboardMotion.ts); the phone shell's keyboard covers it like the rest of the page, and nothing moves.
+ */
 export function NishBottomNav() {
   useEffect(applyRestoredWebSettings, []);
   const phone = useMediaQuery("(width < 48rem)");
   const pathname = useLocation({ select: (location) => location.pathname });
   const navigate = useNavigate();
-  const keyboardOpen = useSoftwareKeyboardOpen();
   if (!phone) return null;
   const active = phoneDestination(pathname);
-  const hidden = keyboardOpen || isPhoneChat(pathname);
+  const hidden = isPhoneChat(pathname);
   return (
     <nav
       data-nish-bottom-nav
@@ -46,30 +47,28 @@ export function NishBottomNav() {
         >
           <span className="h-[42px] w-16 max-w-full rounded-full border border-[var(--nish-edge)] bg-[var(--nish-raised)]" />
         </div>
-      {TABS.map((tab, index) => {
-        const on = index === active;
-        return (
-          <button
-            key={tab.to}
-            type="button"
-            aria-label={isArabic ? tab.ar : tab.en}
-            aria-current={on ? "page" : undefined}
-            className="group relative grid h-12 touch-manipulation place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
-            onClick={() => void navigate({ to: tab.to })}
-          >
-            <span
-              className={cn(
-                "grid h-[42px] w-16 max-w-full place-items-center rounded-full transition-[color,scale] duration-150 ease-out group-active:scale-95 motion-reduce:transition-none",
-                on
-                  ? "text-foreground"
-                  : "text-[var(--nish-faint)]",
-              )}
+        {TABS.map((tab, index) => {
+          const on = index === active;
+          return (
+            <button
+              key={tab.to}
+              type="button"
+              aria-label={isArabic ? tab.ar : tab.en}
+              aria-current={on ? "page" : undefined}
+              className="group relative grid h-12 touch-manipulation place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-foreground/40"
+              onClick={() => void navigate({ to: tab.to })}
             >
-              <NishIcon name={tab.icon} filled={on} className={on ? "size-[26px]" : "size-6"} />
-            </span>
-          </button>
-        );
-      })}
+              <span
+                className={cn(
+                  "grid h-[42px] w-16 max-w-full place-items-center rounded-full transition-[color,scale] duration-150 ease-out group-active:scale-95 motion-reduce:transition-none",
+                  on ? "text-foreground" : "text-[var(--nish-faint)]",
+                )}
+              >
+                <NishIcon name={tab.icon} filled={on} className={on ? "size-[26px]" : "size-6"} />
+              </span>
+            </button>
+          );
+        })}
       </div>
     </nav>
   );

@@ -24,6 +24,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { ModelPickerContent, resolveModelPickerSelectedModel } from "./ModelPickerContent";
 import { retainedModelWhileProviderLocked } from "./ProviderModelPicker.logic";
 import { ChatGptSharingControl } from "./ChatGptSharingControl";
+import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { ModelEsque, getDisplayModelName, getTriggerDisplayModelName } from "./providerIconUtils";
 import { shouldShowInstanceBadge, type ProviderInstanceEntry } from "../../providerInstances";
@@ -300,6 +301,10 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
       props.isComposerOwned && "max-w-56",
     ),
     "data-chat-provider-model-picker-label": "true",
+    // NISH: the account shows in its own colour on the name, not as a badge over the logo.
+    style: showInstanceBadge
+      ? { color: normalizeProviderAccentColor(activeEntry?.accentColor) }
+      : undefined,
   } as const;
 
   const picker = (

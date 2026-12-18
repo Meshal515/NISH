@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 
 import { cn } from "../../lib/utils";
@@ -85,6 +85,26 @@ export function PhoneTerminalBar(props: {
           )}
         </button>
       ) : null}
+    </header>
+  );
+}
+
+/**
+ * The terminal's bar on a wide screen: what runs in it on the reading side, its actions on the other. It sits above
+ * the output, never over it: upstream floated these buttons on the first rows, over an agent's title.
+ */
+export function TerminalBar(props: { readonly label: string; readonly children: ReactNode }) {
+  return (
+    <header
+      dir={nishDir}
+      data-nish-terminal-desk
+      className="flex h-9 shrink-0 items-center gap-2 border-b border-border/60 bg-(--terminal-background) ps-3 pe-1.5"
+    >
+      <NishIcon name="term" className="size-4 shrink-0 text-muted-foreground" />
+      <span className="min-w-0 flex-1 truncate text-sm font-medium">
+        <bdi>{terminalName(props.label)}</bdi>
+      </span>
+      <div className="flex shrink-0 items-center gap-0.5">{props.children}</div>
     </header>
   );
 }

@@ -8,6 +8,7 @@ import { NoProjectsHero } from "../components/NoProjectsHero";
 import { DesktopSignInStep } from "../components/onboarding/DesktopSignInStep";
 import { WelcomePage } from "../components/onboarding/WelcomePage";
 import { NishSetupPage } from "../components/nish/SetupPage";
+import { NishIntro, nishIntroSeen } from "../components/nish/NishIntro";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useEnvironments, usePrimaryEnvironmentId } from "../state/environments";
@@ -57,10 +58,14 @@ function WelcomeRouteView() {
   // The root can remount this pending outlet after navigation; do not reopen setup.
   const isWelcomeRoute = useLocation({ select: ({ pathname }) => /^\/welcome\/?$/.test(pathname) });
   const [dismissed, setDismissed] = useState(false);
+  const [introDone, setIntroDone] = useState(nishIntroSeen);
   const openNewThread = useNewThreadHandler();
   const phone = useMediaQuery("(width < 48rem)");
   if (waitingForCatalog) return null;
   if (environmentId === null || !isWelcomeRoute || dismissed) return <NoProjectsHero />;
+  if (!introDone && !reviewProjects && !resumeAgents && setupInstanceId === undefined) {
+    return <NishIntro environmentId={environmentId} onDone={() => setIntroDone(true)} />;
+  }
   // A phone connects accounts on one screen; importing projects keeps the full page.
   if (phone && !reviewProjects) {
     return (

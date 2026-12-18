@@ -27,7 +27,23 @@ const english = {
   details: "Reply details",
   chatDetailsAndTasks: "Chat details and tasks",
   sideChat: "Side chat",
+  untitledChat: "New chat",
   activeBrowser: "Active browser",
+  agents: "Agents",
+  backgroundWork: "Running in the background",
+  workingNow: "Working now",
+  team: "Team",
+  mainAgent: "Main agent",
+  sideChats: "Side chats",
+  commands: "Commands",
+  internalViewOnly: "Internal",
+  commandLog: "Log",
+  stop: "Stop",
+  command: "Command",
+  waitingOn: "Waiting",
+  running: "Running",
+  teamEmpty: "No agents or commands yet.",
+  noLogYet: "No output yet.",
   browser: "Browser",
   files: "Files",
   changes: "Changes",
@@ -69,7 +85,23 @@ const arabic: typeof english = {
   details: "تفاصيل الرد",
   chatDetailsAndTasks: "تفاصيل المحادثة والمهام",
   sideChat: "محادثة جانبية",
+  untitledChat: "محادثة جديدة",
   activeBrowser: "المتصفح النشط",
+  agents: "الوكلاء",
+  backgroundWork: "يعمل في الخلفية",
+  workingNow: "يعمل الآن",
+  team: "الفريق",
+  mainAgent: "الوكيل الرئيسي",
+  sideChats: "محادثات جانبية",
+  commands: "الأوامر",
+  internalViewOnly: "داخلي",
+  commandLog: "السجل",
+  stop: "إيقاف",
+  command: "أمر",
+  waitingOn: "بانتظاره",
+  running: "يعمل",
+  teamEmpty: "لا وكلاء ولا أوامر بعد.",
+  noLogYet: "لا مخرجات بعد.",
   browser: "المتصفح",
   files: "الملفات",
   changes: "التغييرات",
@@ -117,8 +149,13 @@ export const nishDir = isArabic ? "rtl" : "ltr";
 /** NISH's own words, in the phone's language. */
 export const nishText = isArabic ? arabic : english;
 
-/** A side chat nobody named yet carries the engine's English placeholder. */
-export const nishChatTitle = (title: string) => (title === "Side chat" ? nishText.sideChat : title);
+/** A chat nobody named yet carries the engine's English placeholder. */
+export const nishChatTitle = (title: string) =>
+  title === "Side chat"
+    ? nishText.sideChat
+    : title === "New thread"
+      ? nishText.untitledChat
+      : title;
 
 /** An Arabic count with its noun as grammar asks: one, two, three to ten, then the rest. */
 export function arabicCount(

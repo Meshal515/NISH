@@ -20,6 +20,7 @@ import type {
   ChatAttachment,
 } from "@t3tools/contracts";
 import { primaryEnvironmentIdAtom } from "../../state/primaryEnvironment";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { SidebarInset } from "../ui/sidebar";
 import { AttachmentFilePreview } from "../files/AttachmentFilePreview";
 import { NishIcon } from "./icons";
@@ -74,6 +75,7 @@ function Connected({
   const [name, rename] = useState("");
   const [kind, start] = useState<"vault" | "folder">();
   const [busy, save] = useState(false);
+  const wide = useMediaQuery("(width >= 48rem)");
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- route hydration from authenticated RPC
   useEffect(() => {
     let active = true;
@@ -271,6 +273,108 @@ function Connected({
       )}
     </div>
   );
+  const form = kind ? (
+    <form
+      className="mx-2 mb-2 flex rounded-lg bg-background ps-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void create();
+      }}
+    >
+      <input
+        key={kind}
+        ref={focusName}
+        maxLength={120}
+        className="min-h-9 min-w-0 flex-1 bg-transparent text-sm outline-none"
+        aria-label={kind === "vault" ? newVault : folderLabel}
+        placeholder={kind === "vault" ? newVault : folderLabel}
+        value={name}
+        onChange={(e) => rename(e.target.value)}
+      />
+      <button type="submit" className="px-3 text-sm font-medium" disabled={busy || !name.trim()}>
+        {tr("إنشاء", "Create")}
+      </button>
+    </form>
+  ) : null;
+  const pane = wide ? (
+    <aside
+      data-nish-explorer
+      dir={nishDir}
+      aria-label={explorer}
+      className="flex w-72 shrink-0 flex-col border-e border-border"
+    >
+      <div className="flex items-center gap-0.5 px-2 pt-2.5 pb-1.5">
+        <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 hover:bg-(--nish-fill)">
+          <FolderOpen size={16} className="shrink-0 text-muted-foreground" />
+          <select
+            aria-label={tr("تبديل الخزنة", "Switch vault")}
+            className="min-w-0 flex-1 truncate bg-transparent text-sm font-semibold outline-none"
+            value={active}
+            onChange={(e) => go(e.target.value ? { folder: e.target.value } : {})}
+          >
+            <option value="">{defaultVault}</option>
+            {items
+              .filter((p) => p.pageKind === "vault")
+              .map((p) => (
+                <option key={p.projectId} value={p.projectId}>
+                  {p.title}
+                </option>
+              ))}
+          </select>
+        </label>
+        <Tool name={newDoc} click={() => go({ ...home, mode: "new" })}>
+          <FilePlus2 />
+        </Tool>
+        <Tool
+          name={folderLabel}
+          click={() => {
+            start(kind === "folder" ? undefined : "folder");
+            rename("");
+          }}
+        >
+          <FolderPlus />
+        </Tool>
+        <Tool
+          name={newVault}
+          click={() => {
+            start(kind === "vault" ? undefined : "vault");
+            rename("");
+          }}
+        >
+          <Plus />
+        </Tool>
+      </div>
+      {form}
+      <div className="min-h-0 flex-1 overflow-auto px-2 pb-2">
+        <PageTree
+          items={visible}
+          current={page ?? selected ?? ""}
+          pick={pick}
+          file={(p, id) => void openFile(p, id)}
+        />
+      </div>
+      <nav className="flex flex-col gap-0.5 border-t border-border p-2">
+        <button
+          type="button"
+          aria-pressed={mode === "memory"}
+          onClick={() => go({ ...home, mode: "memory" })}
+          className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-(--nish-fill) hover:text-foreground aria-pressed:bg-(--nish-fill-strong) aria-pressed:text-foreground"
+        >
+          <Brain size={16} />
+          {memory}
+        </button>
+        <button
+          type="button"
+          aria-pressed={mode === "saved"}
+          onClick={() => go({ ...home, mode: "saved" })}
+          className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-(--nish-fill) hover:text-foreground aria-pressed:bg-(--nish-fill-strong) aria-pressed:text-foreground"
+        >
+          <Library size={16} />
+          {tr("ملفات المشاريع والمثبّتات", "Project files and pins")}
+        </button>
+      </nav>
+    </aside>
+  ) : null;
   const back = () => go(home);
   const title = parent?.title ?? defaultVault;
   const entry = current?.workspace.project.pageKind;
@@ -283,6 +387,12 @@ function Connected({
           environmentId={environmentId}
           exit={back}
           browse={() => void browse()}
+          pane={pane}
+          pages={items}
+          openPage={(id) => {
+            const target = byId.get(id);
+            if (target) pick(target);
+          }}
         />
       ) : entry === "blueprint" && current ? (
         <Board
@@ -293,99 +403,127 @@ function Connected({
           browse={() => void browse()}
         />
       ) : (
-        <SidebarInset data-nish-page dir={nishDir} className="h-dvh min-h-0 overflow-hidden">
-          <header data-nish-head="" className="nc-home flex items-center gap-1 px-2.5 pb-1">
-            {mode && (
-              <Tool name={tr("رجوع", "Back")} click={back}>
-                <NishIcon name="back" />
-              </Tool>
-            )}
-            {mode !== "memory" && (
-              <Tool name={explorer} click={() => show(true)}>
-                <PanelRight />
-              </Tool>
-            )}
-            <h1 className="min-w-0 flex-1 truncate text-[19px] font-semibold">{vault}</h1>
-            {!side && mode !== "memory" && mode !== "new" && (
-              <Tool name={newDoc} click={() => go({ ...home, mode: "new" })}>
-                <Plus />
-              </Tool>
-            )}
-          </header>
-          <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col overflow-auto px-5 pb-24">
-            <div className="my-5 grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1">
-              {(
-                [
-                  [knowledge, Library],
-                  [memory, Brain],
-                ] as const
-              ).map(([label, Icon], index) => (
-                <button
-                  key={String(label)}
-                  type="button"
-                  aria-pressed={index === Number(mode === "memory")}
-                  className="flex h-10 items-center justify-center gap-2 rounded-xl text-sm aria-pressed:bg-background aria-pressed:shadow-sm"
-                  onClick={() => go(index ? { ...home, mode: "memory" } : home)}
-                >
-                  <Icon size={17} />
-                  {String(label)}
-                </button>
-              ))}
-            </div>
-            {mode === "memory" ? (
-              <Memory environmentId={environmentId} docs={items} />
-            ) : mode === "new" ? (
-              <CreatePage environmentId={environmentId} parentPageId={selected} />
-            ) : (
-              <>
-                <div className="mb-4 flex items-center justify-between">
-                  {parent && (
-                    <Tool
-                      name={tr("المجلد الأعلى", "Parent folder")}
-                      click={() => go(parent.parentPageId ? { folder: parent.parentPageId } : {})}
-                    >
-                      <ArrowLeft className="rtl:rotate-180" />
-                    </Tool>
+        <SidebarInset
+          data-nish-page
+          dir={nishDir}
+          className="h-dvh min-h-0 flex-row overflow-hidden"
+        >
+          {pane}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <header data-nish-head="" className="nc-home flex items-center gap-1 px-2.5 pb-1">
+              {mode && (
+                <Tool name={tr("رجوع", "Back")} click={back}>
+                  <NishIcon name="back" />
+                </Tool>
+              )}
+              {mode !== "memory" && !wide && (
+                <Tool name={explorer} click={() => show(true)}>
+                  <PanelRight />
+                </Tool>
+              )}
+              <h1 className="min-w-0 flex-1 truncate text-[19px] font-semibold">{vault}</h1>
+              {!side && mode !== "memory" && mode !== "new" && (
+                <Tool name={newDoc} click={() => go({ ...home, mode: "new" })}>
+                  <Plus />
+                </Tool>
+              )}
+            </header>
+            {wide ? (
+              <div className="scrollbar-gutter-both flex min-h-0 flex-1 flex-col overflow-auto px-8 pb-16">
+                <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col">
+                  {mode === "memory" ? (
+                    <Memory environmentId={environmentId} docs={items} />
+                  ) : mode === "saved" ? (
+                    <div className="py-6">
+                      <h2 className="mb-4 text-2xl font-semibold">
+                        {tr("ملفات المشاريع والمثبّتات", "Project files and pins")}
+                      </h2>
+                      <SavedItems />
+                    </div>
+                  ) : (
+                    <CreatePage environmentId={environmentId} parentPageId={selected} />
                   )}
-                  <h2 className="min-w-0 flex-1 truncate text-2xl font-semibold">{title}</h2>
-                  <Tool
-                    name={folderLabel}
-                    click={() => {
-                      show(true);
-                      start("folder");
-                    }}
-                  >
-                    <FolderPlus />
-                  </Tool>
                 </div>
-                {visible.some((p) => p.parentPageId === (selected ?? null)) ? (
-                  <PageTree
-                    items={
-                      selected
-                        ? visible.filter((item) => {
-                            let id = item.parentPageId;
-                            while (id) {
-                              if (id === selected) return true;
-                              id = byId.get(id)?.parentPageId ?? null;
-                            }
-                            return false;
-                          })
-                        : visible
-                    }
-                    current=""
-                    pick={pick}
-                    file={(p, id) => void openFile(p, id)}
-                  />
-                ) : (
+              </div>
+            ) : (
+              <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col overflow-auto px-5 pb-24">
+                <div className="my-5 grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1">
+                  {(
+                    [
+                      [knowledge, Library],
+                      [memory, Brain],
+                    ] as const
+                  ).map(([label, Icon], index) => (
+                    <button
+                      key={String(label)}
+                      type="button"
+                      aria-pressed={index === Number(mode === "memory")}
+                      className="flex h-10 items-center justify-center gap-2 rounded-xl text-sm aria-pressed:bg-background aria-pressed:shadow-sm"
+                      onClick={() => go(index ? { ...home, mode: "memory" } : home)}
+                    >
+                      <Icon size={17} />
+                      {String(label)}
+                    </button>
+                  ))}
+                </div>
+                {mode === "memory" ? (
+                  <Memory environmentId={environmentId} docs={items} />
+                ) : mode === "new" ? (
                   <CreatePage environmentId={environmentId} parentPageId={selected} />
+                ) : (
+                  <>
+                    <div className="mb-4 flex items-center justify-between">
+                      {parent && (
+                        <Tool
+                          name={tr("المجلد الأعلى", "Parent folder")}
+                          click={() =>
+                            go(parent.parentPageId ? { folder: parent.parentPageId } : {})
+                          }
+                        >
+                          <ArrowLeft className="rtl:rotate-180" />
+                        </Tool>
+                      )}
+                      <h2 className="min-w-0 flex-1 truncate text-2xl font-semibold">{title}</h2>
+                      <Tool
+                        name={folderLabel}
+                        click={() => {
+                          show(true);
+                          start("folder");
+                        }}
+                      >
+                        <FolderPlus />
+                      </Tool>
+                    </div>
+                    {visible.some((p) => p.parentPageId === (selected ?? null)) ? (
+                      <PageTree
+                        items={
+                          selected
+                            ? visible.filter((item) => {
+                                let id = item.parentPageId;
+                                while (id) {
+                                  if (id === selected) return true;
+                                  id = byId.get(id)?.parentPageId ?? null;
+                                }
+                                return false;
+                              })
+                            : visible
+                        }
+                        current=""
+                        pick={pick}
+                        file={(p, id) => void openFile(p, id)}
+                      />
+                    ) : (
+                      <CreatePage environmentId={environmentId} parentPageId={selected} />
+                    )}
+                    <details className="mt-8 border-t border-border py-4">
+                      <summary className="cursor-pointer text-sm text-muted-foreground">
+                        {tr("ملفات المشاريع والمثبّتات", "Project files and pins")}
+                      </summary>
+                      <SavedItems />
+                    </details>
+                  </>
                 )}
-                <details className="mt-8 border-t border-border py-4">
-                  <summary className="cursor-pointer text-sm text-muted-foreground">
-                    {tr("ملفات المشاريع والمثبّتات", "Project files and pins")}
-                  </summary>
-                  <SavedItems />
-                </details>
-              </>
+              </div>
             )}
           </div>
         </SidebarInset>

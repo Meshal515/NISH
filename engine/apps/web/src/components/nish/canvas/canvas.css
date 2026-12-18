@@ -362,8 +362,12 @@
 .nc-home {
   padding-left: var(--workspace-titlebar-content-left);
 }
-.nc-card[data-group] {
-  border-inline-start: 4px solid color-mix(in srgb, var(--foreground) 46%, var(--background));
+.nc-frame {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
 }
 .nc-drawer:focus,
 .nc-sheet:focus {
@@ -524,3 +528,50 @@
 .fixed:has([data-panel-layout-controls]) ~ [data-chat-column] [data-canvas-chat] {
   padding-right: calc(3 * var(--workspace-titlebar-control-size) + 1.5rem);
 }
+
+/* The ways to add, always in sight: a labelled rail at the board's start edge. */
+.nc-rail {
+  position: absolute;
+  z-index: 11;
+  inset-inline-start: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--background);
+  border: 1px solid var(--border);
+}
+.nc-rail button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 56px;
+  padding: 9px 0 7px;
+  border-radius: 18px;
+  color: color-mix(in srgb, var(--foreground) 78%, transparent);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.nc-rail button svg { width: 20px; height: 20px; stroke-width: 1.7; }
+.nc-rail button span { font-size: 11px; line-height: 1; }
+.nc-rail button:disabled { opacity: 0.35; }
+@media (hover: hover) {
+  .nc-rail button:enabled:hover { background: var(--muted); color: var(--foreground); }
+}
+.nc-rail button:focus-visible { outline: 2px solid var(--foreground); outline-offset: -2px; }
+.nc-empty {
+  position: absolute;
+  inset-inline-start: 84px;
+  inset-inline-end: 24px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  pointer-events: none;
+}
+.nc-empty p { font-size: 20px; font-weight: 600; }
+.nc-empty span { max-width: 26rem; font-size: 14px; line-height: 1.6; color: var(--muted-foreground); text-wrap: pretty; }

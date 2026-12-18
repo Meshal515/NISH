@@ -2,7 +2,7 @@ import { isElectron } from "../../env";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { NishAccountTint } from "../nish/AccountTint";
 import { NishModelChip } from "../nish/ModelChip";
-import { NishModelSheet } from "../nish/ModelSheet";
+import { NishModelSheet, nishModelSheetOnPc } from "../nish/ModelSheet";
 import type { ChatComposerProps } from "./ChatComposer";
 import type { PromptUltrathink } from "./TraitsPicker";
 import type { ProviderInstanceEntry } from "../../providerInstances";
@@ -195,105 +195,106 @@ export function ComposerControlsBar(props: {
       ]
     : [];
   // Its own element, so typing (which rebuilds the controls around it) leaves it cached.
-  const composerModelPicker = isPhone ? (
-    <>
-      <NishModelChip
-        entry={providerInstanceEntries.find((entry) => entry.instanceId === selectedInstanceId)}
-        models={modelOptionsByInstance.get(selectedInstanceId)}
-        model={selectedModelForPickerWithCustomFallback}
-        effort={effort.suffix}
-        open={modelPickerOpen ? phonePart : null}
-        disabled={providerCatalogPending || isSendBusy}
-        onOpen={(part) => {
-          setPhonePart(part);
-          onModelPickerOpenChange(true);
-        }}
-      />
-      {modelPickerOpen ? (
-      <NishModelSheet
-        part={phonePart}
-        onClose={() => onModelPickerOpenChange(false)}
+  const composerModelPicker =
+    isPhone || nishModelSheetOnPc ? (
+      <>
+        <NishModelChip
+          entry={providerInstanceEntries.find((entry) => entry.instanceId === selectedInstanceId)}
+          models={modelOptionsByInstance.get(selectedInstanceId)}
+          model={selectedModelForPickerWithCustomFallback}
+          effort={effort.suffix}
+          open={modelPickerOpen ? phonePart : null}
+          disabled={providerCatalogPending || isSendBusy}
+          onOpen={(part) => {
+            setPhonePart(part);
+            onModelPickerOpenChange(true);
+          }}
+        />
+        {modelPickerOpen ? (
+          <NishModelSheet
+            part={phonePart}
+            onClose={() => onModelPickerOpenChange(false)}
+            environmentId={environmentId}
+            entries={providerInstanceEntries}
+            modelsByInstance={modelOptionsByInstance}
+            activeInstanceId={selectedInstanceId}
+            model={selectedModelForPickerWithCustomFallback}
+            lockedProvider={lockedProvider}
+            lockedContinuationGroupKey={lockedContinuationGroupKey}
+            {...(getModelDisabledReason ? { disabledReason: getModelDisabledReason } : {})}
+            onPick={(instanceId, model) => {
+              onMultipleModelSelectionsChange(null);
+              onProviderModelSelect(instanceId, model, { focusComposer: false });
+            }}
+            traits={traitsInput}
+          />
+        ) : null}
+      </>
+    ) : (
+      <ComposerModelPicker
         environmentId={environmentId}
-        entries={providerInstanceEntries}
-        modelsByInstance={modelOptionsByInstance}
-        activeInstanceId={selectedInstanceId}
-        model={selectedModelForPickerWithCustomFallback}
+        workspaceCwd={props.workspaceCwd}
+        compact={false}
+        isComposerOwned
+        // The trigger grows away from this edge when its model or effort label changes.
+        popupAlign={composerControlsCollapsed ? "start" : "end"}
+        disabled={providerCatalogPending || isSendBusy}
+        multipleModelsEnabled={multipleModelsEnabled}
+        multipleModelSelections={multipleModelSelections}
+        onMultipleModelSelectionsChange={onMultipleModelSelectionsChange}
+        selectedModelSelection={selectedModelSelection}
+        onProviderModelSelect={onProviderModelSelect}
+        activeInstanceId={
+          providerCatalogPending
+            ? (activeThreadModelSelection?.instanceId ?? selectedInstanceId)
+            : selectedInstanceId
+        }
+        model={
+          providerCatalogPending
+            ? (activeThreadModelSelection?.model ?? selectedModelForPickerWithCustomFallback)
+            : selectedModelForPickerWithCustomFallback
+        }
         lockedProvider={lockedProvider}
         lockedContinuationGroupKey={lockedContinuationGroupKey}
-        {...(getModelDisabledReason ? { disabledReason: getModelDisabledReason } : {})}
-        onPick={(instanceId, model) => {
-          onMultipleModelSelectionsChange(null);
-          onProviderModelSelect(instanceId, model, { focusComposer: false });
-        }}
-        traits={traitsInput}
+        instanceEntries={providerInstanceEntries}
+        keybindings={keybindings}
+        modelOptionsByInstance={modelOptionsByInstance}
+        size={controlSize}
+        triggerClassName={cn(
+          "group/model-trigger",
+          MODEL_TRIGGER_STATES,
+          composerControlsCollapsed ? "min-w-13 shrink text-xs!" : "min-w-13",
+        )}
+        triggerSuffix={effort.suffix}
+        triggerDetail={effort.detail}
+        triggerShortcuts={
+          pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"
+        }
+        effortColumn={<ComposerEffortColumn traits={traitsInput} />}
+        footer={
+          <ComposerPickerFooter
+            traits={traitsInput}
+            runtimeMode={compatibleRuntimeMode}
+            runtimeModeOptions={compatibleRuntimeModeOptions}
+            onRuntimeModeChange={handleRuntimeModeChange}
+          />
+        }
+        terminalOpen={terminalOpen}
+        open={modelPickerOpen}
+        instanceIndicatorBackground={
+          composerControlsCollapsed
+            ? "color-mix(in srgb, var(--chat-composer-glass-surface) var(--glass-opacity), transparent)"
+            : "var(--contrast-input)"
+        }
+        {...(modelPickerIconClassName
+          ? { activeProviderIconClassName: modelPickerIconClassName }
+          : {})}
+        onOpenChange={onModelPickerOpenChange}
+        getModelDisabledReason={getModelDisabledReason}
+        onOpenProviderSetup={onOpenProviderSetup}
+        {...(onAddProvider ? { onAddProvider } : {})}
       />
-      ) : null}
-    </>
-  ) : (
-    <ComposerModelPicker
-      environmentId={environmentId}
-      workspaceCwd={props.workspaceCwd}
-      compact={false}
-      isComposerOwned
-      // The trigger grows away from this edge when its model or effort label changes.
-      popupAlign={composerControlsCollapsed ? "start" : "end"}
-      disabled={providerCatalogPending || isSendBusy}
-      multipleModelsEnabled={multipleModelsEnabled}
-      multipleModelSelections={multipleModelSelections}
-      onMultipleModelSelectionsChange={onMultipleModelSelectionsChange}
-      selectedModelSelection={selectedModelSelection}
-      onProviderModelSelect={onProviderModelSelect}
-      activeInstanceId={
-        providerCatalogPending
-          ? (activeThreadModelSelection?.instanceId ?? selectedInstanceId)
-          : selectedInstanceId
-      }
-      model={
-        providerCatalogPending
-          ? (activeThreadModelSelection?.model ?? selectedModelForPickerWithCustomFallback)
-          : selectedModelForPickerWithCustomFallback
-      }
-      lockedProvider={lockedProvider}
-      lockedContinuationGroupKey={lockedContinuationGroupKey}
-      instanceEntries={providerInstanceEntries}
-      keybindings={keybindings}
-      modelOptionsByInstance={modelOptionsByInstance}
-      size={controlSize}
-      triggerClassName={cn(
-        "group/model-trigger",
-        MODEL_TRIGGER_STATES,
-        composerControlsCollapsed ? "min-w-13 shrink text-xs!" : "min-w-13",
-      )}
-      triggerSuffix={effort.suffix}
-      triggerDetail={effort.detail}
-      triggerShortcuts={
-        pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"
-      }
-      effortColumn={<ComposerEffortColumn traits={traitsInput} />}
-      footer={
-        <ComposerPickerFooter
-          traits={traitsInput}
-          runtimeMode={compatibleRuntimeMode}
-          runtimeModeOptions={compatibleRuntimeModeOptions}
-          onRuntimeModeChange={handleRuntimeModeChange}
-        />
-      }
-      terminalOpen={terminalOpen}
-      open={modelPickerOpen}
-      instanceIndicatorBackground={
-        composerControlsCollapsed
-          ? "color-mix(in srgb, var(--chat-composer-glass-surface) var(--glass-opacity), transparent)"
-          : "var(--contrast-input)"
-      }
-      {...(modelPickerIconClassName
-        ? { activeProviderIconClassName: modelPickerIconClassName }
-        : {})}
-      onOpenChange={onModelPickerOpenChange}
-      getModelDisabledReason={getModelDisabledReason}
-      onOpenProviderSetup={onOpenProviderSetup}
-      {...(onAddProvider ? { onAddProvider } : {})}
-    />
-  );
+    );
   return showProviderUnavailable ? (
     <ComposerControl
       type="button"

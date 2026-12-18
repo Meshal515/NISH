@@ -14,12 +14,17 @@ describe("phoneEnv", () => {
     expect(isPhoneWidthMediaQuery("(pointer: coarse)")).toBe(false);
   });
 
-  it("treats windows with NishNative as NISH phone shells regardless of width", () => {
-    const fakeWindow = {
+  it("treats the NishNative shell as a phone unless its window is as roomy as a PC", () => {
+    const phoneShell = {
       NishNative: {},
       matchMedia: () => ({ matches: false }),
     } as unknown as Window;
-    expect(isNishPhoneWindow(fakeWindow)).toBe(true);
+    const wideShell = {
+      NishNative: {},
+      matchMedia: (q: string) => ({ matches: q.includes("min-width: 48rem") }),
+    } as unknown as Window;
+    expect(isNishPhoneWindow(phoneShell)).toBe(true);
+    expect(isNishPhoneWindow(wideShell)).toBe(false);
   });
 
   it("treats coarse-pointer short landscape viewports as phone shells and desktop as false", () => {

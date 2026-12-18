@@ -111,6 +111,29 @@ export function Tool({
     />
   );
 }
+/** A group reads as one frame around its cards, as on a whiteboard. */
+function frames(nodes: ReadonlyArray<CanvasNode>) {
+  const boxes = new Map<string, { x: number; y: number; right: number; bottom: number }>();
+  for (const n of nodes) {
+    if (!n.groupId) continue;
+    const box = boxes.get(n.groupId);
+    boxes.set(n.groupId, {
+      x: Math.min(box?.x ?? n.x, n.x),
+      y: Math.min(box?.y ?? n.y, n.y),
+      right: Math.max(box?.right ?? n.x + n.width, n.x + n.width),
+      bottom: Math.max(box?.bottom ?? n.y + n.height, n.y + n.height),
+    });
+  }
+  const pad = 20;
+  return Array.from(boxes, ([id, box]) => ({
+    id,
+    x: box.x - pad,
+    y: box.y - pad,
+    width: box.right - box.x + pad * 2,
+    height: box.bottom - box.y + pad * 2,
+  }));
+}
+
 const note = tr("ملاحظة", "Note"),
   task = tr("مهمة", "Task");
 async function withStagedFile(
@@ -675,6 +698,58 @@ export function Board({
     if (column) focus(next.filter((n) => selected.includes(n.nodeId)));
   }
   const parent = nodes.find((n) => n.refId === project.coordinatorId);
+  const creators = [
+    ...(blueprint
+      ? []
+      : [
+          {
+            id: "agent",
+            name: tr("وكيل", "Agent"),
+            short: tr("وكيل", "Agent"),
+            icon: <UserRound />,
+            disabled: false,
+          },
+        ]),
+    {
+      id: "note",
+      name: note,
+      short: note,
+      icon: <StickyNote />,
+      disabled: false,
+    },
+    ...(blueprint
+      ? []
+      : [
+          {
+            id: "task",
+            name: task,
+            short: task,
+            icon: <CheckSquare />,
+            disabled: false,
+          },
+        ]),
+    {
+      id: "media",
+      name: tr("صورة أو ملف", "Image or file"),
+      short: tr("ملف", "File"),
+      icon: <ImagePlus />,
+      disabled: uploading,
+    },
+    {
+      id: "vault",
+      name: tr("مرجع من الخزنة", "Vault reference"),
+      short: tr("الخزنة", "Vault"),
+      icon: <BookMarked />,
+      disabled: false,
+    },
+  ];
+  const create = (id: string) => {
+    showMenu(null);
+    if (id === "note" || id === "task") add(id);
+    else if (id === "agent") setPanel("agent");
+    else if (id === "media") setPanel("media");
+    else setPanel("vault_ref");
+  };
   return (
     <SidebarInset data-nish-page dir={nishDir} className="h-dvh min-h-0 overflow-hidden">
       <header className="nc-top flex items-center gap-1 border-b border-border px-2 pb-1">
@@ -741,19 +816,6 @@ export function Board({
         </Tool>
         <Tool name={tr("إعادة", "Redo")} disabled={!future.length} click={() => undo(false)}>
           <Redo2 />
-        </Tool>
-        <span className="mx-1 h-5 border-s border-border" />
-        <Tool
-          name={tr("إضافة", "Add")}
-          active
-          disabled={locked}
-          click={() => {
-            showRepos(false);
-            setPanel(null);
-            showMenu(menu ? null : center());
-          }}
-        >
-          <Plus />
         </Tool>
       </header>
       {problem && (
@@ -842,6 +904,14 @@ export function Board({
               flights={flights}
               zoom={camera.zoom}
             />
+            {frames(preview ?? nodes).map((frame) => (
+              <div
+                key={frame.id}
+                aria-hidden
+                className="nc-frame"
+                style={{ left: frame.x, top: frame.y, width: frame.width, height: frame.height }}
+              />
+            ))}
             {(preview ?? nodes).map((n) => {
               const content = texts.find((t) => t.refId === n.refId)?.content ?? "";
               const file = record.files?.find((f) => f.refId === n.refId)?.attachment;
@@ -1124,49 +1194,53 @@ export function Board({
         )}
         {menu && (
           <div className="nc-popup absolute end-3 top-2">
-            {!blueprint && (
+            {creators.map((item) => (
               <button
+                key={item.id}
                 type="button"
-                onClick={() => {
-                  showMenu(null);
-                  setPanel("agent");
-                }}
+                disabled={item.disabled}
+                onClick={() => create(item.id)}
               >
-                <UserRound />
-                {tr("وكيل", "Agent")}
+                {item.icon}
+                {item.name}
               </button>
-            )}{" "}
-            <button type="button" onClick={() => add("note")}>
-              <StickyNote />
-              {note}
-            </button>
-            {!blueprint && (
-              <button type="button" onClick={() => add("task")}>
-                <CheckSquare />
-                {task}
+            ))}
+          </div>
+        )}
+        {!locked && (
+          <nav aria-label={tr("أضف إلى اللوحة", "Add to the board")} className="nc-rail">
+            {creators.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                disabled={item.disabled}
+                aria-label={item.name}
+                onClick={() => create(item.id)}
+              >
+                {item.icon}
+                <span>{item.short}</span>
               </button>
-            )}{" "}
-            <button
-              type="button"
-              disabled={uploading}
-              onClick={() => {
-                showMenu(null);
-                setPanel("media");
-              }}
-            >
-              <ImagePlus />
-              {tr("صورة أو ملف", "Image or file")}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                showMenu(null);
-                setPanel("vault_ref");
-              }}
-            >
-              <BookMarked />
-              {tr("مرجع من الخزنة", "Vault reference")}
-            </button>
+            ))}
+          </nav>
+        )}
+        {nodes.length === 0 && !locked && (
+          <div className="nc-empty" role="note">
+            <p>
+              {blueprint
+                ? tr("ارسم خريطة مشروعك", "Map your project")
+                : tr("ابدأ فريقك", "Start your team")}
+            </p>
+            <span>
+              {blueprint
+                ? tr(
+                    "أضف بطاقات من الشريط، ثم اسحب من نقطة على حافة بطاقة إلى أخرى لتربط بينهما.",
+                    "Add cards from the rail, then drag from a dot on a card's edge to another card to link them.",
+                  )
+                : tr(
+                    "أضف وكيلًا أو مهمة من الشريط، ثم اربط بينها بالسحب من حافة البطاقة.",
+                    "Add an agent or a task from the rail, then link them by dragging from a card's edge.",
+                  )}
+            </span>
           </div>
         )}
         <div className="nc-tools">

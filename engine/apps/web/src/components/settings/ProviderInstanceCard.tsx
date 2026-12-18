@@ -1264,7 +1264,11 @@ export function ProviderInstanceCard({
           {titleIconNode}
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 items-center gap-2">
-              <span dir="auto" className="truncate text-sm font-medium text-foreground">
+              <span
+                dir="auto"
+                className="truncate text-sm font-medium text-foreground"
+                style={accentColor ? { color: accentColor } : undefined}
+              >
                 {displayName}
               </span>
               {versionLabel ? (
@@ -1448,7 +1452,11 @@ export function ProviderInstanceCard({
 
   return (
     <>
-      <SettingsSection title={displayName} icon={titleIconNode} headerAction={editorHeaderAction}>
+      <SettingsSection
+        title={<span style={accentColor ? { color: accentColor } : undefined}>{displayName}</span>}
+        icon={titleIconNode}
+        headerAction={editorHeaderAction}
+      >
         <SettingsRow title={gt`Status`} status={statusContent} />
         {statusDiagnostic && (
           <ProblemDetails

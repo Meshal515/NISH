@@ -28,3 +28,28 @@ Status words: **used** (NISH shows it as T3 made it), **developed** (NISH builds
 | Canvas & Vault (Memory + Blueprint) | `apps/server/src/canvas/*`, `apps/server/src/vault/*`, `components/nish/canvas/*`, `components/nish/Vault.tsx` | **replaced** | Full NISH-native persistent Canvas, Blueprint, Vault explorer, memory conflict detection, and access controls wired into NISH navigation. |
 
 Keep this table current: when a row changes status, rewrite the row instead of adding another.
+
+## When T3 adds something people touch
+
+The update robot (the other agent's) brings T3's engine in. What a person sees and touches is design's to decide,
+by this order, before the feature reaches a phone:
+
+1. **Find it.** A new user-facing string in `en.json`, a new route, a new setting, or a new button in a T3 component
+   marks it. List each with where T3 shows it.
+2. **Name its lane** with the three-lane rule above. Most land in lane 2: keep T3's command and data, give it a
+   NISH surface.
+3. **Place it where NISH already keeps that kind of thing**, never as a new top-level place: an action on a chat
+   goes in the top bar's ⋯ menu, a choice about a reply in the composer's sheet, a preference in Settings under the
+   group that already holds its kind, a capability in Account. A new button on the phone has to earn its place
+   against what is already there: if it is used less than once a day, it goes in a menu.
+4. **Build it in `components/nish/`** from NISH's parts (sheets, rows, the icon family, ink and ivory), calling T3's
+   command. T3's own component stays untouched or is hidden by one selector; any T3 file changed goes in
+   `PRODUCT-PROGRESS.md`.
+5. **Say it in Arabic**: add its strings to `nish/i18n/ar.tsv` (or the patterns file for sentences with values).
+6. **Prove it** on the branded build, phone (411 px) and PC (1440 px): every way in has a way out, the keyboard
+   open and closed, an empty state, an error state, long Arabic and long English text, light and dark. A
+   screenshot of each goes with the change.
+
+Until a feature has passed these, it stays hidden on the phone (status **hidden** in the table).
+
+The full count of what T3 still draws, component by component on phone and PC, and the order to replace it: `T3-COMPONENTS.md`.

@@ -8,7 +8,7 @@ import { useUiStateStore } from "../../uiStateStore";
 import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { ago, threadKey, useNishProjects, useNishThreads, useOpenThread } from "./data";
 import { accountColour } from "./family";
-import { isArabic, nishDir } from "./text";
+import { isArabic, nishChatTitle, nishDir } from "./text";
 import {
   NishThreadStatusBadge,
   resolveNishThreadState,
@@ -68,7 +68,7 @@ export function NishHomeNow() {
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14.5px] text-foreground">
-                      <bdi>{thread.title}</bdi>
+                      <bdi>{nishChatTitle(thread.title)}</bdi>
                     </span>
                     <span className="block truncate text-xs text-muted-foreground">
                       <bdi>{projectName(thread) ?? ""}</bdi>

@@ -52,10 +52,8 @@ public final class NishActivity extends Activity {
     private android.webkit.PermissionRequest micRequest;
     private volatile boolean working;
     private boolean repaired, captured;
-    private boolean keyboardMoving;
-    private volatile boolean composerFocused;
-    private android.graphics.Insets settled;
-    private final Runnable settleLate = this::settle;
+    private boolean keyboardMoving, keyboardShown;
+    private int keyboardOver, keyboardTold;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -63,22 +61,30 @@ public final class NishActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(NishTheme.bg(this));
         NishTheme.applyWindowBars(this);
-        // targetSdk 36 draws edge to edge: keep the screen clear of the bars and the keyboard
+        // targetSdk 36 draws edge to edge. The page keeps clear of the bars, but never of the keyboard: the keyboard
+        // is a layer over it, and the page lifts only what is being written in (keyboardMotion.ts). Resizing the page
+        // with the keyboard laid the whole screen out again at each open and close, and that is what made it jump.
         root.setOnApplyWindowInsetsListener((v, insets) -> {
-            android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars()
-                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-            // Some keyboards grow and shrink by a row of suggestions while typing. Following each change shakes the
-            // whole screen, so the room taken stays until the keyboard closes or becomes a much lower one.
-            int ime = insets.getInsets(WindowInsets.Type.ime()).bottom, lower = v.getPaddingBottom() - i.bottom;
-            if (ime > 0 && insets.isVisible(WindowInsets.Type.ime()) && lower > 0 && lower < dp(80)) {
-                i = android.graphics.Insets.of(i.left, i.top, i.right, v.getPaddingBottom());
+            android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout());
+            if (bars.left != v.getPaddingLeft() || bars.top != v.getPaddingTop()
+                    || bars.right != v.getPaddingRight() || bars.bottom != v.getPaddingBottom()) {
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             }
-            boolean opening = keyboardMoving && composerFocused && i.bottom > v.getPaddingBottom()
-                    && i.left == v.getPaddingLeft() && i.right == v.getPaddingRight();
-            settled = i;
-            // The page slides its composer up with the keyboard and is cut only once the keyboard is there:
-            // cutting it first makes the composer jump and shows an empty strip.
-            if (!opening) settle();
+            boolean shown = insets.isVisible(WindowInsets.Type.ime());
+            int over = shown ? Math.max(0, insets.getInsets(WindowInsets.Type.ime()).bottom - bars.bottom) : 0;
+            // Some keyboards grow and shrink by a row of suggestions while typing. Following each change shakes the
+            // composer, so it keeps its height until the keyboard closes or becomes a much lower one.
+            if (shown && over < keyboardOver && keyboardOver - over < dp(80)) over = keyboardOver;
+            // Whatever closed the keyboard (the back gesture, its own button), the page lets go of the caret with it.
+            if (keyboardShown && !shown && web != null) {
+                web.evaluateJavascript("window.__nishKeyboardGone&&window.__nishKeyboardGone()", null);
+            }
+            keyboardShown = shown;
+            keyboardOver = over;
+            // A keyboard that moves says so in onStart, with its duration; one that does not (a floating keyboard,
+            // a turn of the phone) is told here.
+            if (!keyboardMoving) tellKeyboard(0);
             return WindowInsets.CONSUMED;
         });
         root.setWindowInsetsAnimationCallback(new WindowInsetsAnimation.Callback(
@@ -91,14 +97,8 @@ public final class NishActivity extends Activity {
             @Override
             public WindowInsetsAnimation.Bounds onStart(WindowInsetsAnimation animation,
                                                         WindowInsetsAnimation.Bounds bounds) {
-                int rise = settled == null ? 0 : settled.bottom - root.getPaddingBottom();
-                if (keyboardMoving && rise > 0) {
-                    long ms = Math.max(0, animation.getDurationMillis());
-                    if (web != null) {
-                        web.evaluateJavascript("window.__nishKeyboard&&window.__nishKeyboard(" + rise + "," + ms + ")", null);
-                    }
-                    root.removeCallbacks(settleLate);
-                    root.postDelayed(settleLate, ms + 400); // an animation that never ends must not hide the composer
+                if ((animation.getTypeMask() & WindowInsets.Type.ime()) != 0) {
+                    tellKeyboard(Math.max(0, animation.getDurationMillis()));
                 }
                 return bounds;
             }
@@ -110,7 +110,9 @@ public final class NishActivity extends Activity {
 
             @Override
             public void onEnd(WindowInsetsAnimation animation) {
-                if ((animation.getTypeMask() & WindowInsets.Type.ime()) != 0) settle();
+                if ((animation.getTypeMask() & WindowInsets.Type.ime()) == 0) return;
+                keyboardMoving = false;
+                tellKeyboard(0);
             }
         });
         buildSplash();
@@ -124,11 +126,11 @@ public final class NishActivity extends Activity {
         begin();
     }
 
-    /** Gives the page the room the bars and the keyboard leave. */
-    private void settle() {
-        root.removeCallbacks(settleLate);
-        keyboardMoving = false;
-        if (settled != null) root.setPadding(settled.left, settled.top, settled.right, settled.bottom);
+    /** Tells the page how far the keyboard reaches over it, in device pixels, and how long it takes to get there. */
+    private void tellKeyboard(long ms) {
+        if (web == null || keyboardOver == keyboardTold) return;
+        keyboardTold = keyboardOver;
+        web.evaluateJavascript("window.__nishKeyboardLayer&&window.__nishKeyboardLayer(" + keyboardOver + "," + ms + ")", null);
     }
 
     private void buildSplash() {
@@ -403,12 +405,6 @@ public final class NishActivity extends Activity {
             s.setMediaPlaybackRequiresUserGesture(false);
             CookieManager.getInstance().setAcceptCookie(true);
             web.addJavascriptInterface(new Object() {
-                /** The page moves its own composer with the keyboard; other fields get the room at once. */
-                @JavascriptInterface
-                public void composerFocus(boolean focused) {
-                    composerFocused = focused;
-                }
-
                 @JavascriptInterface
                 public String updateVersion() {
                     return Updates.pending(NishActivity.this);
@@ -636,7 +632,9 @@ public final class NishActivity extends Activity {
 
                 @Override
                 public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
-                    if (web == view) save.detach();
+                    if (web != view) return;
+                    save.detach();
+                    keyboardTold = 0; // a new page knows nothing of the keyboard yet
                 }
 
                 @Override

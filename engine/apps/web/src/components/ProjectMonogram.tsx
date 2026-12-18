@@ -8,16 +8,20 @@ export function ProjectMonogram({
   text,
   color,
   className,
+  derived,
 }: {
   readonly text: string;
   readonly color: ProjectIconColor;
   readonly className?: string | undefined;
+  /** Made from the project's name, not chosen by the user. */
+  readonly derived?: boolean | undefined;
 }) {
   // Wrap the tile to avoid menu/button SVG margin trimming.
   return (
     <span
       aria-hidden="true"
       data-slot="project-monogram"
+      data-derived={derived ? "" : undefined}
       className={cn("inline-flex size-4 shrink-0 items-center justify-center", className)}
     >
       <svg
