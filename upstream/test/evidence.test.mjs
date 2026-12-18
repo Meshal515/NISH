@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { compareTests, compareTypecheck, compareCheckOutput, budgetFromReport } from "../lib/evidence.mjs";
+import { compareTests, compareTypecheck, compareCheckOutput, budgetFromReport, compareBundle } from "../lib/evidence.mjs";
 import { parseTscErrors, newErrors, blame } from "../lib/refine.mjs";
 import { write } from "./fixture.mjs";
 
@@ -116,4 +116,14 @@ test("blame: an error in a NISH file is traced through its imports to the upstre
 test("blame: a changed file with its own error is held directly", () => {
   const r = blame("/nonexistent", [{ file: "engine/a.ts", code: "TS1", message: "m" }], new Set(["engine/a.ts"]));
   assert.deepEqual(r.hold.map((h) => h.path), ["engine/a.ts"]);
+});
+
+test("the web app may not grow more than 2%, nor fail to build", () => {
+  const b = { exit: 0, files: 10, jsGzip: 1000, css: 500 };
+  assert.equal(compareBundle(b, { ...b, jsGzip: 1015 }).result, "success");
+  assert.equal(compareBundle(b, { ...b, jsGzip: 1030 }).result, "failure");
+  assert.equal(compareBundle(b, { ...b, css: 600 }).result, "failure");
+  assert.equal(compareBundle(b, { exit: 1, files: 0 }).result, "failure");
+  assert.equal(compareBundle(b, null).result, "missing");
+  assert.equal(compareBundle({ exit: 1, files: 0 }, b).result, "missing");
 });

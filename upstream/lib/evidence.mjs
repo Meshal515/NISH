@@ -85,3 +85,17 @@ export function budgetFromReport(candJson, title = "agent context matches the co
   if (r.failed.some((f) => f.includes(title))) return "failure";
   return r.passedTitles.has(title) ? "success" : "missing";
 }
+
+/** The shipped web app may not grow by more than `tolerance` (JS gzip and CSS), nor fail to build. */
+export function compareBundle(base, cand, { tolerance = 0.02 } = {}) {
+  if (!cand) return { result: "missing", detail: ["لم يُبنَ المرشح"] };
+  if (cand.exit !== 0 || cand.files === 0) return { result: "failure", detail: ["بناء الواجهة فشل"] };
+  if (!base || base.exit !== 0 || base.files === 0) return { result: "missing", detail: ["لا بناء لـNISH كما هي للمقارنة"] };
+  const detail = [], grew = [];
+  for (const k of ["jsGzip", "css"]) {
+    const d = base[k] ? (cand[k] - base[k]) / base[k] : 0;
+    detail.push(`${k}: ${base[k]} ← ${cand[k]} (${(d * 100).toFixed(1)}%)`);
+    if (d > tolerance) grew.push(k);
+  }
+  return { result: grew.length ? "failure" : "success", detail };
+}

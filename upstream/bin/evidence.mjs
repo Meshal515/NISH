@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { compareTests, compareTypecheck, compareCheckOutput, budgetFromReport } from "../lib/evidence.mjs";
+import { compareTests, compareTypecheck, compareCheckOutput, budgetFromReport, compareBundle } from "../lib/evidence.mjs";
 import { parseTscErrors } from "../lib/refine.mjs";
 import { compareSimulations } from "../../tools/simulator/lib/compare.mjs";
 
@@ -21,6 +21,7 @@ const typecheck = compareTypecheck(read(a.refined, "typecheck-base.json"), read(
 const server = compareTests(read(a.base, "server.json"), candFile("server.json"));
 const web = compareTests(read(a.base, "web.json"), candFile("web.json"));
 const i18n = compareCheckOutput(read(a.base, "i18n.json"), candFile("i18n.json"));
+const bundle = compareBundle(read(a.base, "bundle.json"), candFile("bundle.json"));
 const brand = compareCheckOutput(read(a.base, "brand.json"), candFile("brand.json"));
 const sim = compareSimulations(read(a.base, "sim/simulation.json"), candFile("sim/simulation.json"));
 const word = (r) => (r.result === "missing" ? "missing" : r.result);
@@ -34,8 +35,9 @@ const evidence = {
     i18n: word(i18n),
     "replay-tokens": word(sim),
     brand: word(brand),
+    "perf-bundle": word(bundle),
   },
-  details: { typecheck: typecheck.detail, "server-tests": server.detail, "web-tests": web.detail, i18n: i18n.detail, "replay-tokens": sim.detail, brand: brand.detail, testedCommit: testedCommit ?? null },
+  details: { typecheck: typecheck.detail, "server-tests": server.detail, "web-tests": web.detail, i18n: i18n.detail, "replay-tokens": sim.detail, brand: brand.detail, "perf-bundle": bundle.detail, testedCommit: testedCommit ?? null },
 };
 writeFileSync(a.out, JSON.stringify(evidence, null, 2));
 console.log(JSON.stringify(evidence.results));
