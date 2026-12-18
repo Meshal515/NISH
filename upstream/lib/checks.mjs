@@ -55,7 +55,7 @@ export function fileFindings(k, path, prev, next) {
   if (k.testInfra(path)) add("test-infra", "review", "تغيير في إعداد الاختبارات أو البناء");
 
   const migDir = k.c.migrations.dir + "/";
-  if (path.startsWith(migDir) && prev) add("migrations-safe", "fail", "تعديل أو حذف ترحيل قاعدة بيانات منشور: يكسر بيانات المستخدمين");
+  if (path.startsWith(migDir) && prev && !isTest) add("migrations-safe", "fail", "تعديل أو حذف ترحيل قاعدة بيانات منشور: يكسر بيانات المستخدمين");
 
   if (prev && !next && isTest) add("tests-not-removed", "review", "حذف ملف اختبار");
   if (path === k.c.androidManifest && next) {

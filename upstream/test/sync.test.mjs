@@ -158,3 +158,11 @@ test("a file the compiler blames is held with its commits, and the rest still co
   assert.equal(show(w, candidate, "engine/apps/web/src/lib/util.ts"), UPSTREAM_BASE["apps/web/src/lib/util.ts"]);
   assert.equal(verdictOf(w, candidate).verdict, "ready-for-approval");
 });
+
+test("a change to a migration's test is not a change to the migration", (t) => {
+  const w = makeWorld(); t.after(w.cleanup);
+  commit(w.up, { "apps/server/src/persistence/Migrations/001_Init.test.ts": 'it("init", () => {});\n' }, "test: migration 1");
+  const { plan, candidate } = sync(w);
+  assert.equal(status(plan, "test: migration 1"), "taken");
+  assert.equal(verdictOf(w, candidate).verdict, "ready-for-approval");
+});
