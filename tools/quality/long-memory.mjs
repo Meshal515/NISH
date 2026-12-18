@@ -3,6 +3,7 @@
 //   full     Claude Code resumes the whole conversation
 //   compact  Claude Code after its own /compact
 //   nish     a fresh session that starts from NISH's conversation log (orders word for word, then the state)
+//   compactLog  Claude Code after /compact, with NISH's log given back (what NISH does after each compaction)
 // The long conversation is built against the local stand-in, at no cost. Only the ten questions at the end
 // reach the real model, on the account Claude Code is signed in with on this machine.
 //   node tools/quality/long-memory.mjs build     # free: builds the 500-message session
@@ -115,6 +116,7 @@ async function ask() {
     full: { setup: async () => session },
     compact: { setup: async () => { const r = await runClaude(["-p", "/compact", "--resume", session, "--fork-session", "--output-format", "json", "--model", MODEL], env, WORK); return { id: r.json?.session_id, cost: r.json?.total_cost_usd ?? 0 }; } },
     nish: { setup: async () => null },
+    compactLog: { setup: async () => { const r = await runClaude(["-p", "/compact", "--resume", session, "--fork-session", "--output-format", "json", "--model", MODEL], env, WORK); return { id: r.json?.session_id, cost: r.json?.total_cost_usd ?? 0 }; } },
   };
   for (const [arm, { setup }] of Object.entries(arms)) {
     const s = await setup();
@@ -122,7 +124,7 @@ async function ask() {
     const rows = [];
     let cost = typeof s === "object" && s !== null ? s.cost : 0;
     for (const fact of FACTS) {
-      const prompt = arm === "nish" ? `${NISH_LOG}\n\n${fact.ask}` : fact.ask;
+      const prompt = arm === "nish" || arm === "compactLog" ? `${NISH_LOG}\n\n${fact.ask}` : fact.ask;
       const args = ["-p", prompt, "--output-format", "json", "--model", MODEL];
       if (base) args.push("--resume", base, "--fork-session"); // each question alone: no answer helps the next
       const r = await runClaude(args, env, WORK);
@@ -136,7 +138,7 @@ async function ask() {
   if (dry) { await dry.close(); results.dryRun = true; }
   writeFileSync(join(ROOT, "results.json"), JSON.stringify(results, null, 2));
   const L = ["# اختبار الذاكرة بعد 500 رسالة (حقيقي)", "", `النموذج: ${MODEL}. نفس النموذج في البيئات الثلاث.`, "", "| البيئة | إجابات صحيحة من 10 | الكلفة كما أبلغ عنها Claude Code |", "| --- | --- | --- |"];
-  const names = { full: "Claude Code: المحادثة كاملة", compact: "Claude Code: بعد تلخيصه", nish: "NISH: سجل المحادثة" };
+  const names = { full: "Claude Code: المحادثة كاملة", compact: "Claude Code: بعد تلخيصه", nish: "NISH: سجل المحادثة", compactLog: "NISH: تلخيص Claude Code ومعه السجل" };
   for (const [arm, r] of Object.entries(results.arms)) L.push(`| ${names[arm]} | ${r.correct} | ${r.costUsdAsReported.toFixed(3)}$ |`);
   L.push("", "الكلفة بسعر API المعلن. في الاشتراك، قارن نسبة حدّك قبل الاختبار وبعده. التصحيح آلي بكلمات مفتاحية: راجع الإجابات في `results.json`.");
   writeFileSync(join(ROOT, "results.md"), L.join("\n") + "\n");

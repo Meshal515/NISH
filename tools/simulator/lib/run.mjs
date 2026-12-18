@@ -107,6 +107,7 @@ export async function runScenario(scenario, { claude = "claude", context = null,
     priced.push({ step: st.step, kind: q.kind, model: q.body.model, thinking: q.body.thinking ?? null, ...caches.get(q.account).price(q.body, q.at, replyTokens(q.reply)) });
   }
   const agent = priced.filter((p) => p.kind === "agent");
+  const compactions = priced.filter((p) => p.kind === "compaction").length;
   const firstAgent = agent[0];
   return {
     id: scenario.id,
@@ -119,6 +120,7 @@ export async function runScenario(scenario, { claude = "claude", context = null,
     total: sum(priced),
     agent: sum(agent),
     side: sum(priced.filter((p) => p.kind === "side")),
+    compactions,
     firstRequest: firstAgent ? { ...firstAgent.byPart, total: firstAgent.total, markers: firstAgent.markers } : null,
     steps: steps.map((s) => ({ step: s.step, account: s.account, exit: s.exit, error: s.error, unplayed: s.unplayed, ...sum(priced.filter((p) => p.step === s.step)) })),
     requests: priced.map(({ step, kind, total, input, cacheWrite, cacheWriteTtl, cacheRead, output, units, markers }) => ({ step, kind, total, input, cacheWrite, cacheWriteTtl, cacheRead, output, units: Math.round(units), markers })),

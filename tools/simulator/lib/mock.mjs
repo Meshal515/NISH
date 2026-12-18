@@ -24,9 +24,12 @@ export function startMock() {
         return res.end("{}");
       }
       const main = Array.isArray(body.tools) && body.tools.length > 0;
-      const reply = main ? state.script.shift() ?? { text: "Done." } : { text: "OK" };
+      // A compaction gets a summary of a real one's size, not the next scripted reply: it is paid at every
+      // compaction and then stays in the context, so its size is part of what is measured.
+      const compaction = isCompaction(body);
+      const reply = compaction ? { text: SUMMARY } : main ? state.script.shift() ?? { text: "Done." } : { text: "OK" };
       state.now += state.stepGap;
-      requests.push({ at: state.now, step: state.step, kind: main ? "agent" : "side", body, reply });
+      requests.push({ at: state.now, step: state.step, kind: compaction ? "compaction" : main ? "agent" : "side", body, reply });
       // Claude Code watches the reported size to decide when the window is full and it must compact.
       sse(res, body.model, reply, estimateTokens(raw));
     });
@@ -70,3 +73,15 @@ function sse(res, model, reply, promptTokens = 0) {
 
 /** What the scripted reply would have cost to write: its text or its tool call. Thinking is not simulated. */
 export const replyTokens = (reply) => estimateTokens(reply.tool ? reply.tool + JSON.stringify(reply.input ?? {}) : reply.text ?? "");
+
+const SUMMARY_SENTENCE = "The user and the assistant reviewed the report formatter, its padding rules and the tests, fixed the add helper, kept the sidebar untouched and agreed on the next checks. ";
+/** About 3,000 tokens, the order of a real Claude Code compaction summary. */
+export const SUMMARY = SUMMARY_SENTENCE.repeat(Math.ceil(12_000 / SUMMARY_SENTENCE.length)).slice(0, 12_000);
+
+/** Claude Code's compaction request: its last user turn tells the model to answer with text only, a summary. */
+export function isCompaction(body) {
+  const last = body.messages?.at(-1);
+  if (last?.role !== "user") return false;
+  const text = typeof last.content === "string" ? last.content : JSON.stringify(last.content ?? "");
+  return /Respond with TEXT ONLY/.test(text) && /summary/i.test(text);
+}
