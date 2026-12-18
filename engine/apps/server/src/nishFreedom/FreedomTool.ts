@@ -8,12 +8,13 @@ import { McpSchema, Tool, Toolkit } from "effect/ai";
 import * as Access from "../mcp/McpToolAccess.ts";
 import { hiddenFromOutsideClients, McpInvocationContext } from "../mcp/McpInvocationContext.ts";
 import { ThreadManagementService } from "../orchestration-v2/ThreadManagementService.ts";
+import { freedomGuide } from "./guide.ts";
 import { freedom } from "./rpc.ts";
 
 export const FreedomToolkit = Toolkit.make(
   Tool.make("nish_freedom", {
     description:
-      "Change NISH itself, in the person's own copy. status: the copy, the engine and pending asks. checkpoint: a restore point of the copy (message). backup: one file of the whole copy. ask: request enable, apply (built, id), returnToOfficial, restore (point), update (version), sync or setRemote (url), with a plain summary; it runs only when the person approves it in NISH. Edit files only inside the copy's folder. First check nish_capabilities: say so if a feature already exists.",
+      "Change NISH itself, in the person's own copy. status first: the copy, the engine, pending asks, and the exact folders and commands to edit, test and build here. checkpoint: a restore point of the copy (message). backup: one file of the whole copy. ask: request enable, apply (built, id), returnToOfficial, restore (point), update (version), sync or setRemote (url), with a plain summary; it runs only when the person approves it in NISH. First check nish_capabilities: say so if a feature already exists.",
     parameters: S.Struct({
       action: S.Literals(["status", "checkpoint", "backup", "ask"]),
       message: S.optionalKey(S.String.check(S.isMaxLength(200))),
@@ -38,8 +39,10 @@ const run = (input: typeof FreedomToolkit.tools.nish_freedom.parametersSchema.Ty
     try: async (): Promise<string> => {
       const f = freedom();
       switch (input.action) {
-        case "status":
-          return JSON.stringify(await f.status());
+        case "status": {
+          const status = await f.status();
+          return JSON.stringify({ ...status, next: freedomGuide(status, f.paths) });
+        }
         case "checkpoint": {
           const point = await f.checkpoint(input.message ?? "A restore point");
           return point

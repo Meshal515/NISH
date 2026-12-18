@@ -8,12 +8,13 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 export const FREEDOM_RESTART_CODE = 75;
 
@@ -25,13 +26,15 @@ const engineFile = (stage: string) => join(stage, "dist", "bin.mjs");
 export class EngineSwitchError extends Error {}
 
 /**
- * Copies a built engine (a folder holding dist/bin.mjs) into Freedom's own folder under `id`, then checks that it
- * starts at all (`--version`). A stage that fails the check is removed; nothing active changes.
+ * Brings a built engine (a folder holding dist/bin.mjs) into Freedom's own folder under `id`, then checks that it
+ * starts at all (`--version`). A build from Freedom's own builds folder is moved, not copied: one is hundreds of MB.
+ * A stage that fails the check goes back where it was, or is removed; nothing active changes.
  */
 export function stageEngine(input: {
   readonly built: string;
   readonly id: string;
   readonly dir?: string;
+  readonly move?: boolean;
 }): string {
   if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(input.id))
     throw new EngineSwitchError("A build id is short, lower-case and plain.");
@@ -44,13 +47,15 @@ export function stageEngine(input: {
   mkdirSync(join(dir, "engines"), { recursive: true });
   const temp = `${stage}.staging`;
   rmSync(temp, { recursive: true, force: true });
-  cpSync(input.built, temp, { recursive: true });
+  if (input.move) renameSync(input.built, temp);
+  else cpSync(input.built, temp, { recursive: true });
   const check = spawnSync(process.execPath, [engineFile(temp), "--version"], {
     encoding: "utf8",
     timeout: 60_000,
   });
   if (check.status !== 0) {
-    rmSync(temp, { recursive: true, force: true });
+    if (input.move) renameSync(temp, input.built);
+    else rmSync(temp, { recursive: true, force: true });
     throw new EngineSwitchError(
       `The build does not start: ${(check.stderr || check.stdout || "").slice(-300)}`,
     );
@@ -95,10 +100,22 @@ export function activate(engine: string, dir = freedomDir()): void {
   if (!resolve(engine).startsWith(resolve(join(dir, "engines")) + "/") || !existsSync(engine)) {
     throw new EngineSwitchError("Only a build staged by Freedom can be applied.");
   }
+  const previous = engineState(dir).active;
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "tries"), "0");
   writeFileSync(join(dir, "active"), resolve(engine));
   rmSync(join(dir, "set-aside"), { force: true });
+  pruneEngines(dir, [engine, previous]);
+}
+
+/** Keeps the applied build and the one before it; older ones are rebuilt from the copy's restore points if wanted. */
+function pruneEngines(dir: string, keep: ReadonlyArray<string | null>): void {
+  const engines = resolve(join(dir, "engines"));
+  const kept = new Set(keep.flatMap((file) => (file ? [resolve(dirname(dirname(file)))] : [])));
+  for (const entry of readdirSync(engines, { withFileTypes: true })) {
+    const path = join(engines, entry.name);
+    if (entry.isDirectory() && !kept.has(path)) rmSync(path, { recursive: true, force: true });
+  }
 }
 
 /** Back to the official engine on the next start. The person's builds stay where they are. */

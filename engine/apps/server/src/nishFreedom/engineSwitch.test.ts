@@ -1,5 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
@@ -37,6 +44,30 @@ describe("Freedom's engine switch", () => {
     ).toThrow(/does not start/);
     expect(existsSync(join(dir, "engines", "broken"))).toBe(false);
     expect(existsSync(join(dir, "engines", "broken.staging"))).toBe(false);
+  });
+
+  it("moves a build from Freedom's own folder instead of copying it, and puts back one that does not start", () => {
+    const dir = temp();
+    const built = build();
+    Switch.stageEngine({ built, id: "moved", dir, move: true });
+    expect(existsSync(built)).toBe(false);
+    const broken = build('throw new Error("broken")');
+    expect(() => Switch.stageEngine({ built: broken, id: "broken", dir, move: true })).toThrow(
+      /does not start/,
+    );
+    expect(existsSync(join(broken, "dist", "bin.mjs"))).toBe(true);
+    expect(existsSync(join(dir, "engines", "broken"))).toBe(false);
+  });
+
+  it("applying keeps the new build and the one before it, and removes older ones", () => {
+    const dir = temp();
+    let engine = "";
+    for (const id of ["a", "b", "c"]) {
+      engine = Switch.stageEngine({ built: build(), id, dir });
+      Switch.activate(engine, dir);
+    }
+    expect(readdirSync(join(dir, "engines")).sort()).toEqual(["b", "c"]);
+    expect(readFileSync(join(dir, "active"), "utf8")).toBe(engine);
   });
 
   it("refuses odd build ids and builds that were not staged", () => {

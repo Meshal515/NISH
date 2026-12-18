@@ -174,6 +174,7 @@ export class Freedom {
           built: args.built!,
           id: args.id!,
           dir: this.paths.dir,
+          move: inside(args.built!, this.paths.builds),
         });
         EngineSwitch.activate(engine, this.paths.dir);
         this.#restart();

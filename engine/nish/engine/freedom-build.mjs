@@ -1,6 +1,7 @@
 // Freedom: builds the person's own engine from their copy, on the device (docs/nish/FREEDOM.md).
 //   node nish/engine/freedom-build.mjs --id images-1 [--official /root/nish-engine] [--out /root/.nish/freedom/builds]
-// Run from the engine folder of the person's copy (~/.nish/freedom/source/engine) after `vp install`. The build is
+//   node nish/engine/freedom-build.mjs --install-only   (the copy's packages alone, to test before a first build)
+// Run from the engine folder of the person's copy (~/.nish/freedom/source/engine). The build is
 // made on a throwaway copy (NISH's branding rewrites files), staged like the official engine, and reuses the
 // installed engine's native packages when the runtime dependencies are the same. When they differ it stops: new
 // native packages need a full build (GitHub Actions or the computer), never a guess on the phone.
@@ -18,9 +19,44 @@ const fail = (message) => {
   console.error(JSON.stringify({ ok: false, message }));
   process.exit(1);
 };
+const source = Path.resolve(import.meta.dirname, "../..");
+// The copy's packages, at its lockfile: the first build installs them, later ones catch up after an update. Offline,
+// packages already installed are used as they are.
+const install = () => {
+  const vp = Path.join(source, "node_modules", ".bin", "vp");
+  const manager = JSON.parse(
+    FS.readFileSync(Path.join(source, "package.json"), "utf8"),
+  ).packageManager;
+  try {
+    execFileSync(
+      "npx",
+      [
+        "-y",
+        (manager ?? "pnpm").split("+")[0],
+        "install",
+        "--frozen-lockfile",
+        "--filter=t3...",
+        "--filter=@t3tools/web...",
+        "--filter=@t3tools/scripts...",
+      ],
+      { cwd: source, stdio: ["ignore", 2, 2] },
+    );
+  } catch (error) {
+    if (!FS.existsSync(vp))
+      fail(
+        `Installing the copy's packages failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    console.error("Installing failed; building with the packages already installed.");
+  }
+};
+
+if ("install-only" in args) {
+  install();
+  console.log(JSON.stringify({ ok: true, installed: source }));
+  process.exit(0);
+}
 const id = args.id ?? fail("--id is required");
 if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(id)) fail("A build id is short, lower-case and plain.");
-const source = Path.resolve(import.meta.dirname, "../..");
 const official = Path.resolve(args.official ?? "/root/nish-engine");
 const out = Path.resolve(args.out ?? "/root/.nish/freedom/builds");
 const final = Path.join(out, id);
@@ -38,6 +74,8 @@ try {
 } catch (error) {
   fail(`The copy is not a git checkout: ${error instanceof Error ? error.message : String(error)}`);
 }
+
+install();
 
 const work = Path.join(out, `${id}.work`);
 const stage = Path.join(out, `${id}.stage`);
@@ -63,7 +101,7 @@ linkModules(source, 4);
 const run = (command, commandArgs) =>
   execFileSync(command, commandArgs, {
     cwd: work,
-    stdio: ["ignore", "inherit", "inherit"],
+    stdio: ["ignore", 2, 2],
     env: { ...process.env, NISH_BUILD_COMMIT: commit },
   });
 try {
