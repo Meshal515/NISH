@@ -1,9 +1,17 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+  existsSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
-import { Freedom, type FreedomPaths } from "./Freedom.ts";
+import { compareLink, Freedom, type FreedomPaths } from "./Freedom.ts";
 import * as Source from "./source.ts";
 
 const temp = () => mkdtempSync(join(tmpdir(), "nish-freedom-"));
@@ -34,7 +42,9 @@ async function world() {
     backups: join(dir, "backups"),
     official: work,
     runningEngine: join(installed, "dist", "bin.mjs"),
+    secretFiles: join(root, "secrets", "files"),
   };
+  mkdirSync(paths.secretFiles!, { recursive: true });
   const restarts: number[] = [];
   const freedom = new Freedom(paths, () => restarts.push(Date.now()));
   return { root, work, commit, paths, freedom, restarts };
@@ -142,4 +152,80 @@ describe("Freedom requests", () => {
     );
     expect(readFileSync(join(paths.source, "feature.txt"), "utf8")).toBe("v1\n");
   });
+
+  it("a key for the person's repository comes only from request_secret's files, and stays out of git", async () => {
+    const { freedom, paths, root } = await world();
+    await freedom.approve(freedom.ask({ action: "enable", summary: "copy" }).id);
+    const url = "https://github.com/someone/NISH.git";
+    const key = join(paths.secretFiles!, "github-key");
+    writeFileSync(key, "github_pat_0123456789\n");
+
+    const outside = join(root, "elsewhere");
+    writeFileSync(outside, "not a key");
+    const ask = (tokenFile: string, address = url) =>
+      freedom.ask({ action: "setRemote", summary: "my repo", args: { url: address, tokenFile } });
+    expect(() => ask(outside)).toThrow(/only from a file request_secret saved/);
+    expect(() => ask(key, "/some/folder")).toThrow(/only with an https address/);
+
+    // A link inside the folder to a file outside it, or a key that could bend a header, is refused at approval.
+    symlinkSync(outside, join(paths.secretFiles!, "link"));
+    await expect(freedom.approve(ask(join(paths.secretFiles!, "link")).id)).rejects.toThrow(
+      /not a saved key/,
+    );
+    writeFileSync(join(paths.secretFiles!, "two-lines"), "abc\nX-Other: 1");
+    await expect(freedom.approve(ask(join(paths.secretFiles!, "two-lines")).id)).rejects.toThrow(
+      /not a saved key/,
+    );
+
+    expect(await freedom.approve(ask(key).id)).toMatch(/with the key you gave/);
+    const stored = join(paths.dir, "remote-auth.json");
+    expect(statSync(stored).mode & 0o777).toBe(0o600);
+    expect(JSON.parse(readFileSync(stored, "utf8"))).toEqual({
+      url,
+      token: "github_pat_0123456789",
+    });
+    expect(readFileSync(join(paths.source, ".git", "config"), "utf8")).not.toContain("github_pat");
+
+    // A new address without a key drops the old one: it is never sent somewhere else.
+    await freedom.approve(
+      freedom.ask({
+        action: "setRemote",
+        summary: "another",
+        args: { url: "https://example.com/x.git" },
+      }).id,
+    );
+    expect(existsSync(stored)).toBe(false);
+  });
+
+  it("a share asks for plain names and the person's commits, and links the request to NISH on GitHub", () => {
+    const { freedom } = { freedom: new Freedom({ ...pathsFor(temp()) }, () => {}) };
+    const ask = (args: Record<string, string>) =>
+      freedom.ask({ action: "share", summary: "s", args });
+    expect(() => ask({ name: "Images!", commits: "abcdef1" })).toThrow(/plain/);
+    expect(() => ask({ name: "images", commits: "abcdef1,main" })).toThrow(/own commits/);
+    expect(ask({ name: "images", commits: "abcdef1,0123456789" }).action).toBe("share");
+    expect(
+      compareLink(
+        "https://github.com/Meshal515/NISH.git",
+        "https://github.com/someone/my-nish",
+        "share/images",
+      ),
+    ).toBe(
+      "https://github.com/Meshal515/NISH/compare/main...someone:my-nish:share/images?expand=1",
+    );
+    expect(
+      compareLink("https://github.com/Meshal515/NISH.git", "/some/folder", "share/x"),
+    ).toBeNull();
+  });
 });
+
+function pathsFor(dir: string): FreedomPaths {
+  return {
+    dir,
+    source: join(dir, "source"),
+    builds: join(dir, "builds"),
+    backups: join(dir, "backups"),
+    official: "https://github.com/Meshal515/NISH.git",
+    runningEngine: join(dir, "bin.mjs"),
+  };
+}

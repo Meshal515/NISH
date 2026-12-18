@@ -2,7 +2,15 @@
 // the person approves or denies it from NISH's own screen (the nish.freedom RPC, which needs full access); only then
 // does the server run it, exactly as recorded. Requests survive an engine restart.
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 import type {
@@ -22,6 +30,8 @@ export interface FreedomPaths {
   readonly official: string;
   /** The engine file this process runs, to read the commit it was built from. */
   readonly runningEngine: string;
+  /** Where request_secret saves a key as an owner-only file: the only place setRemote takes one from. */
+  readonly secretFiles?: string;
 }
 
 export const defaultPaths = (env: NodeJS.ProcessEnv = process.env): FreedomPaths => {
@@ -37,6 +47,30 @@ export const defaultPaths = (env: NodeJS.ProcessEnv = process.env): FreedomPaths
 };
 
 export class FreedomError extends Error {}
+
+/** A key file from request_secret: a small plain file (no link), one printable line, so it cannot bend a header. */
+function readKey(file: string): string {
+  const stat = lstatSync(file);
+  if (!stat.isFile() || stat.size > 4096)
+    throw new FreedomError("That key file is not a saved key.");
+  const token = readFileSync(file, "utf8").trim();
+  if (!/^[\x21-\x7e]{1,4000}$/.test(token))
+    throw new FreedomError("That key file is not a saved key.");
+  return token;
+}
+
+/** The pull request page for a share, when both repositories are on GitHub. */
+export function compareLink(
+  official: string,
+  personal: string | null,
+  branch: string,
+): string | null {
+  const repo = (url: string | null) =>
+    url?.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/)?.slice(1, 3) ?? null;
+  const [to, from] = [repo(official), repo(personal)];
+  if (!to || !from) return null;
+  return `https://github.com/${to[0]}/${to[1]}/compare/main...${from[0]}:${from[1]}:${branch}?expand=1`;
+}
 
 /** The commit the running engine was built from (engine/nish/engine/stage.mjs writes it beside dist/). */
 export function buildCommit(runningEngine: string): string | null {
@@ -87,6 +121,20 @@ export function validate(
         throw new FreedomError("Put no password or token in the address.");
       if (!/^(https:\/\/|git@|\/)/.test(url))
         throw new FreedomError("Use an https address, git@, or a folder.");
+      if (args.tokenFile !== undefined) {
+        if (!url.startsWith("https://"))
+          throw new FreedomError("A key goes only with an https address.");
+        if (!paths.secretFiles || !inside(args.tokenFile, paths.secretFiles))
+          throw new FreedomError("A key is taken only from a file request_secret saved.");
+      }
+      return;
+    }
+    case "share": {
+      if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(need("name")))
+        throw new FreedomError("A share name is short, lower-case and plain.");
+      const commits = need("commits").split(",");
+      if (commits.length > 50 || !commits.every((c) => /^[0-9a-f]{7,40}$/.test(c)))
+        throw new FreedomError("commits are your own commits, separated by commas.");
       return;
     }
     case "returnToOfficial":
@@ -195,15 +243,57 @@ export class Freedom {
           : `Stopped: NISH ${args.version} and your changes touch the same lines in ${r.files.join(", ")}. Nothing was changed.`;
       }
       case "sync": {
-        const r = await Source.sync(source);
+        const r = await Source.sync(source, await this.#auth());
         return r.kind === "synced"
           ? "Your devices now share the same copy."
           : `Stopped: this device and another changed the same lines in ${r.files.join(", ")}. Nothing was sent.`;
       }
-      case "setRemote":
+      case "setRemote": {
+        const token = args.tokenFile ? readKey(args.tokenFile) : null;
         await Source.setPersonalRemote(source, args.url!);
-        return "Your copy now keeps itself in your own repository.";
+        // A key belongs to one address: a new address without one drops the old key.
+        rmSync(this.#authFile, { force: true });
+        if (token) {
+          mkdirSync(this.paths.dir, { recursive: true });
+          writeFileSync(this.#authFile, JSON.stringify({ url: args.url, token }), { mode: 0o600 });
+        }
+        return token
+          ? "Your copy now keeps itself in your own repository, with the key you gave for it."
+          : "Your copy now keeps itself in your own repository.";
+      }
+      case "share": {
+        const r = await Source.share(source, {
+          name: args.name!,
+          commits: args.commits!.split(","),
+          ...(await this.#authOption()),
+        });
+        if (r.kind === "conflict")
+          return `Stopped: ${r.commit.slice(0, 8)} needs a change you did not choose (${r.files.join(", ")}). Nothing was sent.`;
+        const link = compareLink(
+          this.paths.official,
+          (await Source.status(source)).personalRemote,
+          r.branch,
+        );
+        return `Shared as ${r.branch} in your repository (${r.files.length} files).${link ? ` Open the request to NISH: ${link}` : ""}`;
+      }
     }
+  }
+
+  get #authFile(): string {
+    return join(this.paths.dir, "remote-auth.json");
+  }
+
+  /** The key for the personal remote, only while it is the address the key was given for. */
+  async #auth(): Promise<Source.RemoteAuth | undefined> {
+    if (!existsSync(this.#authFile)) return undefined;
+    const auth = JSON.parse(readFileSync(this.#authFile, "utf8")) as Source.RemoteAuth;
+    const remote = (await Source.status(this.paths.source)).personalRemote;
+    return remote === auth.url ? auth : undefined;
+  }
+
+  async #authOption(): Promise<{ auth?: Source.RemoteAuth }> {
+    const auth = await this.#auth();
+    return auth ? { auth } : {};
   }
 
   async backup(): Promise<string> {

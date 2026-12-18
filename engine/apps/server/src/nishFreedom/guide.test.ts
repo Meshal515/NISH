@@ -17,6 +17,7 @@ const status = (over: {
   dirty?: boolean;
   active?: string | null;
   setAside?: NishFreedomStatus["engine"]["setAside"];
+  remote?: string;
 }): NishFreedomStatus => ({
   source: {
     enabled: over.enabled ?? true,
@@ -24,7 +25,7 @@ const status = (over: {
     head: "a".repeat(40),
     baseVersion: "1.0.55",
     dirty: over.dirty ?? false,
-    personalRemote: null,
+    personalRemote: over.remote ?? null,
     ownCommits: 0,
   },
   engine: { runningOwnBuild: false, active: over.active ?? null, setAside: over.setAside ?? null },
@@ -65,5 +66,14 @@ describe("freedomGuide", () => {
     expect(steps[0]).toContain("images-1 was set aside (did not start 3 times)");
     expect(steps[1]).toContain("images-2");
     expect(steps[1]).toContain("returnToOfficial");
+  });
+
+  it("without their own repository it says how to set one up; with it, how to sync and share", () => {
+    const alone = freedomGuide(status({}), paths).join("\n");
+    expect(alone).toContain("they fork https://github.com/Meshal515/NISH;");
+    expect(alone).toContain("request_secret as a file");
+    const linked = freedomGuide(status({ remote: "https://github.com/someone/NISH.git" }), paths);
+    expect(linked.join("\n")).toContain("ask share (name, commits");
+    expect(linked.join("\n")).not.toContain("they fork");
   });
 });

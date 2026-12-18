@@ -5,6 +5,7 @@ import * as Effect from "effect/Effect";
 import * as S from "effect/Schema";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
 
+import { ServerConfig } from "../config.ts";
 import * as Access from "../mcp/McpToolAccess.ts";
 import { hiddenFromOutsideClients, McpInvocationContext } from "../mcp/McpInvocationContext.ts";
 import { ThreadManagementService } from "../orchestration-v2/ThreadManagementService.ts";
@@ -14,7 +15,7 @@ import { freedom } from "./rpc.ts";
 export const FreedomToolkit = Toolkit.make(
   Tool.make("nish_freedom", {
     description:
-      "Change NISH itself, in the person's own copy. status first: the copy, the engine, pending asks, and the exact folders and commands to edit, test and build here. checkpoint: a restore point of the copy (message). backup: one file of the whole copy. ask: request enable, apply (built, id), returnToOfficial, restore (point), update (version), sync or setRemote (url), with a plain summary; it runs only when the person approves it in NISH. First check nish_capabilities: say so if a feature already exists.",
+      "Change NISH itself, in the person's own copy. status first: the copy, the engine, pending asks, and the exact folders and commands to edit, test and build here. checkpoint: a restore point of the copy (message). backup: one file of the whole copy. ask: request enable, apply (built, id), returnToOfficial, restore (point), update (version), sync, setRemote (url, tokenFile) or share (name, commits), with a plain summary; it runs only when the person approves it in NISH. First check nish_capabilities: say so if a feature already exists.",
     parameters: S.Struct({
       action: S.Literals(["status", "checkpoint", "backup", "ask"]),
       message: S.optionalKey(S.String.check(S.isMaxLength(200))),
@@ -25,7 +26,7 @@ export const FreedomToolkit = Toolkit.make(
     success: S.String,
     failure: OrchestratorMcpFailure,
     failureMode: "return",
-    dependencies: [McpInvocationContext, ThreadManagementService],
+    dependencies: [McpInvocationContext, ThreadManagementService, ServerConfig],
   })
     .annotate(Tool.Destructive, false)
     .annotate(McpSchema.EnabledWhen, hiddenFromOutsideClients),
@@ -34,10 +35,13 @@ export const FreedomToolkit = Toolkit.make(
 const failure = (message: string) =>
   new OrchestratorMcpFailure({ code: "invalid_request", message });
 
-const run = (input: typeof FreedomToolkit.tools.nish_freedom.parametersSchema.Type) =>
+const run = (
+  input: typeof FreedomToolkit.tools.nish_freedom.parametersSchema.Type,
+  secretsDir: string,
+) =>
   Effect.tryPromise({
     try: async (): Promise<string> => {
-      const f = freedom();
+      const f = freedom(secretsDir);
       switch (input.action) {
         case "status": {
           const status = await f.status();
@@ -66,5 +70,11 @@ const run = (input: typeof FreedomToolkit.tools.nish_freedom.parametersSchema.Ty
   });
 
 export const layer = Access.toLayer(FreedomToolkit, {
-  nish_freedom: Access.writesEnvironment((input, check) => check.pipe(Effect.andThen(run(input)))),
+  nish_freedom: Access.writesEnvironment((input, check) =>
+    Effect.gen(function* () {
+      yield* check;
+      const { secretsDir } = yield* ServerConfig;
+      return yield* run(input, secretsDir);
+    }),
+  ),
 });

@@ -5,7 +5,8 @@
 //
 // Plain git through child processes, so the same code runs on the phone (Alpine), Windows and in tests.
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 /** The person's branch. Never the official one: it lives in their own copy and their own remote. */
@@ -31,11 +32,31 @@ export interface GitResult {
   readonly err: string;
 }
 
-export function git(cwd: string | undefined, args: ReadonlyArray<string>): Promise<GitResult> {
+/** The key for the person's own repository: sent as a header to that address only, never in a URL or git config. */
+export interface RemoteAuth {
+  readonly url: string;
+  readonly token: string;
+}
+
+export function authEnv(auth: RemoteAuth | undefined): Readonly<Record<string, string>> {
+  if (!auth) return {};
+  const basic = Buffer.from(`x-access-token:${auth.token}`).toString("base64");
+  return {
+    GIT_CONFIG_COUNT: "1",
+    GIT_CONFIG_KEY_0: `http.${auth.url}.extraheader`,
+    GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${basic}`,
+  };
+}
+
+export function git(
+  cwd: string | undefined,
+  args: ReadonlyArray<string>,
+  env: Readonly<Record<string, string>> = {},
+): Promise<GitResult> {
   return new Promise((resolve) => {
     const child = spawn("git", [...AUTHOR, ...args], {
       ...(cwd ? { cwd } : {}),
-      env: { ...process.env, GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" },
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0", LC_ALL: "C", ...env },
     });
     let out = "";
     let err = "";
@@ -48,8 +69,12 @@ export function git(cwd: string | undefined, args: ReadonlyArray<string>): Promi
 
 export class SourceError extends Error {}
 
-const must = async (cwd: string | undefined, args: ReadonlyArray<string>) => {
-  const r = await git(cwd, args);
+const must = async (
+  cwd: string | undefined,
+  args: ReadonlyArray<string>,
+  env: Readonly<Record<string, string>> = {},
+) => {
+  const r = await git(cwd, args, env);
   if (r.code !== 0) throw new SourceError(`git ${args[0]} failed: ${r.err || r.out}`);
   return r.out;
 };
@@ -184,9 +209,9 @@ export type SyncResult =
  * pushed and leaves the branch as it was, with the conflicting files named for the person (or a model, with their
  * approval) to resolve.
  */
-export async function sync(root: string): Promise<SyncResult> {
+export async function sync(root: string, auth?: RemoteAuth): Promise<SyncResult> {
   await checkpoint(root, "Before syncing devices");
-  await must(root, ["fetch", PERSONAL]);
+  await must(root, ["fetch", PERSONAL], authEnv(auth));
   const theirs = await git(root, ["rev-parse", "--verify", `${PERSONAL}/${PERSONAL_BRANCH}`]);
   if (theirs.code === 0) {
     const merged = await mergeOrStop(
@@ -196,8 +221,65 @@ export async function sync(root: string): Promise<SyncResult> {
     );
     if (merged.kind === "conflict") return merged;
   }
-  await must(root, ["push", PERSONAL, `${PERSONAL_BRANCH}:${PERSONAL_BRANCH}`]);
+  await must(root, ["push", PERSONAL, `${PERSONAL_BRANCH}:${PERSONAL_BRANCH}`], authEnv(auth));
   return { kind: "synced", head: await must(root, ["rev-parse", "HEAD"]) };
+}
+
+export type ShareResult =
+  | { readonly kind: "shared"; readonly branch: string; readonly files: ReadonlyArray<string> }
+  | { readonly kind: "conflict"; readonly commit: string; readonly files: ReadonlyArray<string> };
+
+/**
+ * A change offered to NISH: the chosen commits of the person's branch, alone, on the official version, as the
+ * branch share/<name> in their own repository, ready for a pull request. Their other changes stay theirs. Made in a
+ * separate worktree, so the copy they work in is never touched; a commit that needs one left out stops it.
+ */
+export async function share(
+  root: string,
+  input: {
+    readonly name: string;
+    readonly commits: ReadonlyArray<string>;
+    readonly auth?: RemoteAuth;
+  },
+): Promise<ShareResult> {
+  const base = await must(root, ["config", "--get", "nish.baseCommit"]);
+  const chosen = new Set<string>();
+  for (const commit of input.commits) {
+    const full = await must(root, ["rev-parse", "--verify", `${commit}^{commit}`]);
+    const onBranch = (await git(root, ["merge-base", "--is-ancestor", full, PERSONAL_BRANCH])).code;
+    const official = (await git(root, ["merge-base", "--is-ancestor", full, base])).code;
+    if (onBranch !== 0 || official === 0)
+      throw new SourceError(`${commit.slice(0, 8)} is not one of your own changes.`);
+    chosen.add(full);
+  }
+  // In the order they were made, so each lands on the ones before it.
+  const ordered = (await must(root, ["rev-list", "--reverse", `${base}..${PERSONAL_BRANCH}`]))
+    .split("\n")
+    .filter((commit) => chosen.has(commit));
+  const branch = `share/${input.name}`;
+  const work = mkdtempSync(join(tmpdir(), "nish-share-"));
+  rmSync(work, { recursive: true, force: true });
+  await must(root, ["worktree", "add", "--quiet", "--detach", work, base]);
+  try {
+    for (const commit of ordered) {
+      const picked = await git(work, ["cherry-pick", "--allow-empty", commit]);
+      if (picked.code !== 0) {
+        const files = (await git(work, ["diff", "--name-only", "--diff-filter=U"])).out
+          .split("\n")
+          .filter(Boolean);
+        await git(work, ["cherry-pick", "--abort"]);
+        return { kind: "conflict", commit, files };
+      }
+    }
+    await must(work, ["branch", "--force", branch, "HEAD"]);
+  } finally {
+    await git(root, ["worktree", "remove", "--force", work]);
+  }
+  await must(root, ["push", "--force", PERSONAL, `${branch}:${branch}`], authEnv(input.auth));
+  const files = (await must(root, ["diff", "--name-only", base, branch]))
+    .split("\n")
+    .filter(Boolean);
+  return { kind: "shared", branch, files };
 }
 
 /** A new NISH version merged into the person's branch, three-way, so their changes stay. */

@@ -28,6 +28,9 @@ export function freedomGuide(
       : "checkpoint (message) after each working change; ask restore (point) brings any point back.",
     `Build: cd ${paths.source}/engine && node nish/engine/freedom-build.mjs --id <short-id> --out ${paths.builds}. It refuses unsaved changes and new runtime packages; those need a build on GitHub or the computer.`,
     "Then ask apply with args built and id from its output, and a summary. Once approved NISH restarts on it, and goes back to the official engine by itself if it does not start.",
+    status.source.personalRemote
+      ? "ask sync keeps the person's devices on the same copy. ask share (name, commits: their own commits for one feature, comma separated) offers it to NISH as a pull request; their personal tweaks stay on mine."
+      : `For their own repository (other devices, sharing with NISH): they fork ${paths.official.replace(/\.git$/, "")}; get a key for it with request_secret as a file (a token that can write that repository's contents), then ask setRemote (url, tokenFile).`,
   );
   return steps;
 }

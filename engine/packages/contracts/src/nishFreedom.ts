@@ -15,6 +15,7 @@ export const NishFreedomAction = Schema.Literals([
   "update",
   "sync",
   "setRemote",
+  "share",
 ]);
 export type NishFreedomAction = typeof NishFreedomAction.Type;
 

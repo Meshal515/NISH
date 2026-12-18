@@ -29,6 +29,7 @@ const ACTION: Record<NishFreedomRequestRecord["action"], [string, string]> = {
   update: ["دمج إصدار NISH الجديد مع تعديلاتك", "Merge the new NISH version with your changes"],
   sync: ["مزامنة نسختك بين أجهزتك", "Sync your copy across your devices"],
   setRemote: ["حفظ نسختك في مستودعك", "Keep your copy in your repository"],
+  share: ["مشاركة ميزة مع NISH", "Share a feature with NISH"],
 };
 
 const button = `h-10 rounded-full px-4 text-[14px] font-medium ${press}`;
