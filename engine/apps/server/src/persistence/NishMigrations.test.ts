@@ -22,13 +22,17 @@ const NISH_ROWS: Array<readonly [number, string]> = [
   [1, "Canvas"],
   [2, "CanvasRecords"],
   [3, "Vault"],
+  [4, "ExecutionLedger"],
 ];
+const BETA_54_ROWS = NISH_ROWS.slice(0, 3);
 
 // What Beta 54 left on phones: NISH's migrations recorded as 137-139 in T3's table, with user data.
 const beta54Database = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
   yield* runMigrations();
-  for (const [, , migration] of NishMigrations.nishMigrationEntries) yield* migration;
+  // Beta 54 shipped NISH's first three; later ones must still run on its databases.
+  for (const [id, , migration] of NishMigrations.nishMigrationEntries)
+    if (id <= 3) yield* migration;
   yield* sql`INSERT INTO effect_sql_migrations (migration_id, name)
     VALUES (137, 'Canvas'), (138, 'CanvasRecords'), (139, 'Vault')`;
   yield* sql`INSERT INTO canvas_projects (project_id, snapshot) VALUES ('p1', '{"schemaVersion":2,"title":"kept"}')`;
@@ -42,33 +46,44 @@ const canvasTitle = Effect.gen(function* () {
 });
 
 describe("NISH migrations", () => {
-  it.effect("a new database gets T3's migrations under T3's ids and NISH's in their own table", () =>
-    Effect.gen(function* () {
-      const sql = yield* SqlClient.SqlClient;
-      assert.isTrue(yield* NishMigrations.nishMigrationsPending());
-      yield* runMigrations();
-      yield* NishMigrations.runNishMigrations();
-      const t3 = yield* rowsOf("effect_sql_migrations");
-      assert.strictEqual(t3.at(-1)?.[0], BUILD_MIGRATION_HEAD);
-      assert.isFalse(t3.some(([id, name]) => NishMigrations.isLegacyNishRow({ id, name })));
-      assert.deepStrictEqual(yield* rowsOf(NishMigrations.NISH_MIGRATIONS_TABLE), NISH_ROWS);
-      assert.isFalse(yield* NishMigrations.nishMigrationsPending());
-      const tables = yield* sql`SELECT name FROM sqlite_master WHERE name IN ('canvas_projects', 'vault_revisions')`;
-      assert.strictEqual(tables.length, 2);
-    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  it.effect(
+    "a new database gets T3's migrations under T3's ids and NISH's in their own table",
+    () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient;
+        assert.isTrue(yield* NishMigrations.nishMigrationsPending());
+        yield* runMigrations();
+        yield* NishMigrations.runNishMigrations();
+        const t3 = yield* rowsOf("effect_sql_migrations");
+        assert.strictEqual(t3.at(-1)?.[0], BUILD_MIGRATION_HEAD);
+        assert.isFalse(t3.some(([id, name]) => NishMigrations.isLegacyNishRow({ id, name })));
+        assert.deepStrictEqual(yield* rowsOf(NishMigrations.NISH_MIGRATIONS_TABLE), NISH_ROWS);
+        assert.isFalse(yield* NishMigrations.nishMigrationsPending());
+        const tables =
+          yield* sql`SELECT name FROM sqlite_master WHERE name IN ('canvas_projects', 'vault_revisions')`;
+        assert.strictEqual(tables.length, 2);
+      }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
-  it.effect("a Beta 54 database moves NISH's rows once, runs nothing again and keeps its data", () =>
-    Effect.gen(function* () {
-      yield* beta54Database;
-      assert.deepStrictEqual(yield* NishMigrations.reconcileNishMigrations(), NISH_ROWS);
-      assert.isFalse((yield* rowsOf("effect_sql_migrations")).some(([id]) => id >= 137 && id <= 139));
-      assert.deepStrictEqual(yield* rowsOf(NishMigrations.NISH_MIGRATIONS_TABLE), NISH_ROWS);
-      assert.strictEqual((yield* checkMigrations()).latest, BUILD_MIGRATION_HEAD);
-      assert.deepStrictEqual(yield* NishMigrations.runNishMigrations(), []);
-      assert.strictEqual(yield* canvasTitle, "kept");
-      assert.deepStrictEqual(yield* NishMigrations.reconcileNishMigrations(), []);
-    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  it.effect(
+    "a Beta 54 database moves NISH's rows once, runs nothing again and keeps its data",
+    () =>
+      Effect.gen(function* () {
+        yield* beta54Database;
+        assert.deepStrictEqual(yield* NishMigrations.reconcileNishMigrations(), BETA_54_ROWS);
+        assert.isFalse(
+          (yield* rowsOf("effect_sql_migrations")).some(([id]) => id >= 137 && id <= 139),
+        );
+        assert.deepStrictEqual(yield* rowsOf(NishMigrations.NISH_MIGRATIONS_TABLE), BETA_54_ROWS);
+        assert.strictEqual((yield* checkMigrations()).latest, BUILD_MIGRATION_HEAD);
+        const ran = (yield* NishMigrations.runNishMigrations()).map(
+          ([id, name]) => [id, name] as const,
+        );
+        assert.deepStrictEqual(ran, NISH_ROWS.slice(BETA_54_ROWS.length));
+        assert.deepStrictEqual(yield* rowsOf(NishMigrations.NISH_MIGRATIONS_TABLE), NISH_ROWS);
+        assert.strictEqual(yield* canvasTitle, "kept");
+        assert.deepStrictEqual(yield* NishMigrations.reconcileNishMigrations(), []);
+      }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
   it.effect("a T3 migration that took one of those ids is T3's, and stays where it is", () =>
@@ -77,7 +92,10 @@ describe("NISH migrations", () => {
       yield* runMigrations();
       yield* sql`INSERT INTO effect_sql_migrations (migration_id, name) VALUES (137, 'EffectClaimIndex')`;
       assert.deepStrictEqual(yield* NishMigrations.reconcileNishMigrations(), []);
-      assert.deepStrictEqual((yield* rowsOf("effect_sql_migrations")).at(-1), [137, "EffectClaimIndex"]);
+      assert.deepStrictEqual((yield* rowsOf("effect_sql_migrations")).at(-1), [
+        137,
+        "EffectClaimIndex",
+      ]);
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 

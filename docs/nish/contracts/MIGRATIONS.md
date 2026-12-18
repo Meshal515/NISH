@@ -33,8 +33,10 @@ git rm -q engine/apps/server/src/persistence/Migrations/137_Canvas.ts \
 
 ## كيف تضيف ترحيلًا لـCanvas أو Vault
 
-1. ملف جديد في `engine/apps/server/src/persistence/NishMigrations/` بالرقم التالي: `004_<Name>.ts`، بالشكل نفسه للملفات الموجودة.
-2. سطر في آخر `nishMigrationEntries` داخل `NishMigrations.ts`: `[4, "<Name>", <Import>]`.
+**المستخدم حاليًا:** 1 Canvas، 2 CanvasRecords، 3 Vault، 4 ExecutionLedger (الوكيل الأول: ملكية المهام بين الأجهزة).
+
+1. ملف جديد في `engine/apps/server/src/persistence/NishMigrations/` بالرقم التالي: `005_<Name>.ts`، بالشكل نفسه للملفات الموجودة.
+2. سطر في آخر `nishMigrationEntries` داخل `NishMigrations.ts`: `[5, "<Name>", <Import>]`.
 3. اختبار يثبت أن الترحيل يعمل على قاعدة فيها بيانات قديمة.
 
 ## قواعد لا تُكسر
