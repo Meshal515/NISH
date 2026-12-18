@@ -1,4 +1,5 @@
 import { useMatches, useNavigate } from "@tanstack/react-router";
+import { DownloadIcon } from "lucide-react";
 import { startTransition, useState, type ReactNode } from "react";
 
 import { openCommandPalette } from "../../commandPaletteBus";
@@ -27,6 +28,7 @@ import { NishIcon, NishLogo, type NishIconName } from "./icons";
 import { useNishPreferences } from "./preferences";
 import { isArabic, nishChatTitle, nishDir } from "./text";
 import { shellText as t } from "./textShell";
+import { startNishUpdate, useNishUpdate } from "./update";
 import {
   NishThreadStatusBadge,
   nishThreadStatusLabel,
@@ -181,6 +183,7 @@ export function NishDrawer() {
   const openThread = useOpenThread();
   const newChat = useNewChat();
   const provider = useCurrentProvider();
+  const updateVersion = useNishUpdate();
   const visitedMap = useUiStateStore((state) => state.threadLastVisitedAtById);
   const { sidebarStatusPulse, sidebarActiveDock } = useNishPreferences();
   const activeRouteKey = useMatches({
@@ -901,6 +904,19 @@ export function NishDrawer() {
               </span>
             </span>
           </button>
+          {updateVersion ? (
+            <button
+              type="button"
+              aria-label={isArabic ? `تنزيل تحديث نيش ${updateVersion}` : `Update NISH to ${updateVersion}`}
+              onClick={startNishUpdate}
+              className={cn(
+                "grid size-10 shrink-0 place-items-center rounded-full bg-[#171717] text-[#f4f1e9]",
+                press,
+              )}
+            >
+              <DownloadIcon aria-hidden="true" className="size-[22px] motion-safe:animate-pulse" />
+            </button>
+          ) : null}
           <button
             type="button"
             aria-label={t.settings}
