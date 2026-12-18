@@ -32,7 +32,14 @@ Branch: `claude/awesome-hamilton-w51lnv`, started from `design/canvas-aware` at 
 | The two palette entries both called «غيّر المظهر» are now «غيّر السمة» (colours) and «اختر الفاتح أو الداكن» (mode) | `nish/i18n/ar.tsv` |
 | PC settings: a choice in a row reads as its value and a small chevron, no framed box, tinted on hover. The sidebar's search key reads «Ctrl K» off Mac, left to right, and its empty-search glyph is NISH's | `nish4/pc-settings.png` (local scratch); Drawer.tsx check 98 → 97 errors, none new |
 
+| PC top bar: panel controls at 36px with 20px glyphs and NISH's tint. PC menus at 36px rows. Model options (Reasoning, Low…Max) in Arabic. The PC opens NISH's own model picker, as a panel above the composer (T3's multi-model picker is no longer reached on PC, by the owner's ask) | `nish5/`, `nish6/` (local scratch); 58 picker and timeline tests pass |
+| First-run intro on phone and PC: the mark opens, words speak in its gap, then look (dark/light/device), a tour (chat, canvas, vault, library, phone and computer), ready, then provider setup | `intro/sheet.png` (local scratch) |
+
 ## T3 files touched (keep this list short)
+
+- `components/chat/TraitsPicker.tsx`: option labels pass through `nish/optionWords.ts`.
+- `components/chat/ComposerControlsBar.tsx`: PC uses NISH's model sheet.
+- `routes/welcome.tsx`: NISH intro before setup on first run.
 
 - `apps/web/src/lib/softwareKeyboard.ts`: reads the shell's keyboard layer.
 - `apps/web/src/components/chat/ProviderInstanceIcon.tsx`: a data attribute on the badge NISH hides.
