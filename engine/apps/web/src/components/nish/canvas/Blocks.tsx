@@ -27,8 +27,11 @@ import {
   linkPages,
   moveBlock,
   pageQueryAt,
+  scopedPageIdFromHref,
   sourceTaskOffset,
   splitBlocks,
+  wikiPageContext,
+  wikiPageLink,
   type LinkablePage,
 } from "./blocks.logic";
 const formats = [
@@ -108,7 +111,8 @@ export function Blocks({
     if (!link || !openPage) return;
     e.preventDefault();
     e.stopPropagation();
-    openPage(link.getAttribute("href")?.slice("#nish-page=".length) ?? "");
+    const target = scopedPageIdFromHref(link.getAttribute("href") ?? "", pages);
+    if (target !== undefined) openPage(target);
   }
   const pending = useRef<{ id: string; caret: number | "end" }>({ id: "", caret: "end" });
   const latest = useRef(blocks);
@@ -327,8 +331,9 @@ export function Blocks({
         const choose = (page: LinkablePage) => {
           if (!suggest) return;
           const rest = block.value.slice(suggest.end).replace(/^\]\]/, "");
-          const value = block.value.slice(0, suggest.start) + "[[" + page.title + "]]" + rest;
-          pending.current = { id: block.id, caret: suggest.start + page.title.length + 4 };
+          const reference = wikiPageLink(page);
+          const value = block.value.slice(0, suggest.start) + reference + rest;
+          pending.current = { id: block.id, caret: suggest.start + reference.length };
           propose(null);
           change(value);
         };
@@ -469,28 +474,36 @@ export function Blocks({
                 data-nish-page-links=""
                 className="absolute inset-x-3 top-full z-20 mt-1 flex flex-col rounded-xl p-1"
               >
-                {options.map((page, i) => (
-                  <div
-                    key={page.projectId}
-                    id={listId + "-" + i}
-                    role="option"
-                    aria-selected={i === suggest?.pick}
-                    className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm"
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      choose(page);
-                    }}
-                  >
-                    {page.pageKind === "note" ? (
-                      <Circle size={15} strokeWidth={1.8} className="shrink-0" />
-                    ) : (
-                      <Square size={15} strokeWidth={1.8} className="shrink-0" />
-                    )}
-                    <span className="min-w-0 flex-1 truncate">
-                      <bdi>{page.title}</bdi>
-                    </span>
-                  </div>
-                ))}
+                {options.map((page, i) => {
+                  const context = wikiPageContext(page, pages);
+                  return (
+                    <div
+                      key={page.projectId}
+                      id={listId + "-" + i}
+                      role="option"
+                      aria-selected={i === suggest?.pick}
+                      className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        choose(page);
+                      }}
+                    >
+                      {page.pageKind === "note" ? (
+                        <Circle size={15} strokeWidth={1.8} className="shrink-0" />
+                      ) : (
+                        <Square size={15} strokeWidth={1.8} className="shrink-0" />
+                      )}
+                      <span className="min-w-0 flex-1 truncate">
+                        <bdi>{page.title}</bdi>
+                        {context && (
+                          <bdi className="block truncate text-xs text-muted-foreground">
+                            {context}
+                          </bdi>
+                        )}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             ) : null}
           </div>
