@@ -15,10 +15,14 @@ import {
 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { ProviderInstanceIcon } from "../../chat/ProviderInstanceIcon";
-import { useDescendantSubagentShells, useVisibleThreadShells } from "../../../state/entities";
+import {
+  useDescendantSubagentShells,
+  useVisibleThreadShells,
+  useThreadShells,
+} from "../../../state/entities";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { useRightPanelStore } from "../../../rightPanelStore";
-import { useNishProjects, useNishThreads, needsYou, isRunning, threadStatus } from "../data";
+import { useNishProjects, needsYou, isRunning, threadStatus } from "../data";
 import { Sheet } from "./Pages";
 import { tr } from "./client";
 import { agentStatus } from "./People";
@@ -88,7 +92,7 @@ export function Team({
   repos: () => void;
 }) {
   const navigate = useNavigate();
-  const threads = useNishThreads();
+  const threads = useThreadShells().filter((thread) => !thread.archivedAt);
   const members = useNishProjects().flatMap((p) => p.memberProjects);
 
   const chat = useAgentChat(record.project.projectId);
@@ -257,7 +261,7 @@ export function AgentActions({
   locked: boolean;
 }) {
   const chat = useAgentChat(record.project.projectId);
-  const thread = useNishThreads().find(
+  const thread = useThreadShells().find(
     (t) => t.id === agent.threadId && t.environmentId === agent.environmentId,
   );
   const lead = agent.agentId === record.project.coordinatorId;
@@ -347,7 +351,7 @@ export function AgentActions({
           {tr("جدولة متابعة دورية", "Schedule recurring check-in")}
         </button>
       )}
-      {!lead && !locked && agent.state !== "Archived" && (
+      {!lead && !locked && !agent.delegation && agent.state !== "Archived" && (
         <button type="button" className={row} onClick={appoint}>
           <Crown size={18} />
           {tr("تعيينه أبًا للمشروع", "Make coordinator")}

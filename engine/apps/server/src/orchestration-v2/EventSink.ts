@@ -32,6 +32,7 @@ import * as Semaphore from "effect/Semaphore";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
+import { attachCanvasDelegation } from "../canvas/Delegation.ts";
 import * as SqlError from "effect/sql/SqlError";
 
 import { replayAndBufferProjectedLiveEvents } from "./LiveStreamBudget.ts";
@@ -1148,6 +1149,21 @@ const layerBase: Layer.Layer<
             );
           }
           const outcomes = yield* applyStoredEvents(storedEvents);
+          if (input.commandType === "delegated_task.request") {
+            yield* attachCanvasDelegation(
+              input.threadId,
+              storedEvents.map(({ event }) => event),
+            ).pipe(
+              Effect.mapError(
+                (cause) =>
+                  new EventSinkWriteError({
+                    cause,
+                    eventCount: storedEvents.length,
+                    commandId: input.commandId,
+                  }),
+              ),
+            );
+          }
           const cancelledEffectIds = yield* cancelUnsettledEffects(
             input.threadId,
             input.cancelUnsettledEffects,

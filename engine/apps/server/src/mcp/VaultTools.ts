@@ -109,7 +109,13 @@ const execute = Effect.fn("Vault.invoke")(function* (input: Parameters<typeof ac
   const caller = yield* readCaller();
   yield* assertLiveCaller(caller);
   const { thread, client, environmentId } = caller.scope;
-  if (!thread || thread.subagent || client || !caller.caller || caller.caller.linkOrigin)
+  if (
+    !thread ||
+    client ||
+    !caller.caller ||
+    caller.caller.linkOrigin ||
+    (thread.subagent && input.kind !== "canvas")
+  )
     return yield* refuse;
   const sql = yield* SqlClient.SqlClient;
   return yield* sql
@@ -120,6 +126,7 @@ const execute = Effect.fn("Vault.invoke")(function* (input: Parameters<typeof ac
           project: caller.caller.projectId,
           environmentId,
           provider: thread.providerInstanceId,
+          ...(thread.subagent ? { canvasDelegatedReadOnly: true as const } : {}),
         },
         input,
       ),

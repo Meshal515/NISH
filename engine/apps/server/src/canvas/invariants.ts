@@ -1,4 +1,4 @@
-import { hasExecutionCycle } from "@t3tools/contracts";
+import { canonicalJsonDigest, hasExecutionCycle } from "@t3tools/contracts";
 import type { CanvasSnapshot, CanvasProject, TaskRecord, SoftFileLock } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 
@@ -144,3 +144,11 @@ export function validate(state: CanvasSnapshot, now: number) {
   }
   return undefined;
 }
+
+/** Namespace reserved for app-issued delegation relationships. A drawing or model link is not that receipt. */
+export const delegatedEdgeId = (
+  projectId: string,
+  source: string,
+  target: string,
+  taskId: string,
+) => canonicalJsonDigest(["nish.layout.app-owned-delegation", projectId, source, target, taskId]);

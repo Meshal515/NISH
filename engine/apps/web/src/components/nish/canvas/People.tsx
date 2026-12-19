@@ -4,6 +4,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
+  AuthOrchestrationOperateScope,
   canonicalJsonDigest,
   type CanvasRequest,
   type CanvasRestore,
@@ -12,9 +13,12 @@ import {
   type AgentRecord,
   type ProviderInstanceId,
 } from "@t3tools/contracts";
-import { Activity, type Action } from "./Live";
+import { Activity, type Action, type DelegatedStatus } from "./Live";
 import { useAgentChat } from "./route";
-import { Crown, ArrowUpRight, BookMarked, MessagesSquare, X } from "lucide-react";
+import { useEnvironmentScope } from "../../../state/session";
+import { useThreadShells } from "../../../state/entities";
+import { NishSubagentResume } from "../SubagentResume";
+import { Crown, ArrowUpRight, BookMarked, MessagesSquare, Square, X } from "lucide-react";
 import { useScratchProject } from "../../../hooks/useScratchProject";
 import { useEnvironmentSettings } from "../../../hooks/useSettings";
 import { newThreadId } from "../../../lib/utils";
@@ -297,6 +301,7 @@ export function agentStatus(agent: AgentRecord, unverified: boolean) {
 }
 export function AgentBody({
   action,
+  delegated,
   inspect,
   agent,
   record,
@@ -305,6 +310,7 @@ export function AgentBody({
   locked,
 }: {
   action: Action | undefined;
+  delegated: DelegatedStatus | undefined;
   inspect: () => void;
   agent: AgentRecord;
   record: CanvasRestore;
@@ -314,9 +320,12 @@ export function AgentBody({
 }) {
   const open = useAgentChat(record.project.projectId);
   const lead = record.project.coordinatorId === agent.agentId;
-  const thread = useNishThreads().find(
-    (t) => t.id === agent.threadId && t.environmentId === agent.environmentId,
+  const thread = useThreadShells().find(
+    (t) => t.id === agent.threadId && t.environmentId === agent.environmentId && !t.archivedAt,
   );
+  const canOperate = useEnvironmentScope(agent.environmentId, AuthOrchestrationOperateScope);
+  const interrupt = useAtomCommand(threadEnvironment.interruptTurn, { reportFailure: true });
+  const [stopping, setStopping] = useState(false);
   const task = record.tasks.find(
     (t) => t.assigneeId === agent.agentId && t.state !== "Completed" && t.state !== "Cancelled",
   );
@@ -331,6 +340,17 @@ export function AgentBody({
       tr("غير متاح", "Unavailable")
     ) : needsYou(thread) || isRunning(thread) ? (
       threadStatus(thread)
+    ) : delegated ? (
+      {
+        idle: tr("خامل", "Idle"),
+        pending: tr("بالانتظار", "Pending"),
+        running: tr("يعمل", "Running"),
+        waiting: tr("ينتظر", "Waiting"),
+        completed: tr("اكتمل", "Completed"),
+        failed: tr("تعذّر", "Failed"),
+        cancelled: tr("أُلغي", "Cancelled"),
+        interrupted: tr("متوقّف", "Stopped"),
+      }[delegated.status]
     ) : (
       agentStatus(agent, record.unverifiedAgentIds.includes(agent.agentId))
     );
@@ -386,16 +406,60 @@ export function AgentBody({
                 <Crown size={14} />
                 {tr("أب المشروع", "Project coordinator")}
               </>
+            ) : agent.delegation ? (
+              tr("وكيل مفوّض", "Delegated agent")
             ) : (
               agent.role
             )}
           </button>
           <span className="truncate text-sm">
-            {task?.title ?? tr("بانتظار التكليف", "Awaiting assignment")}
+            {task?.title ??
+              (agent.delegation
+                ? (thread?.title ?? agent.name)
+                : tr("بانتظار التكليف", "Awaiting assignment"))}
           </span>
         </>
       )}
-      {zoom >= 1 && (
+      {agent.delegation && thread && zoom >= 0.72 && (
+        <div className="flex items-center gap-2">
+          {canOperate &&
+            !locked &&
+            (thread.runtime?.activeRunId && (isRunning(thread) || needsYou(thread)) ? (
+              <button
+                className="rounded-md p-1 hover:bg-muted"
+                type="button"
+                disabled={stopping}
+                aria-label={tr("إيقاف الوكيل", "Stop agent")}
+                onClick={() => {
+                  setStopping(true);
+                  void interrupt({
+                    environmentId: agent.environmentId,
+                    input: { threadId: agent.threadId },
+                  }).finally(() => setStopping(false));
+                }}
+              >
+                <Square size={13} />
+              </button>
+            ) : (
+              <NishSubagentResume
+                environmentId={agent.environmentId}
+                threadId={agent.threadId}
+                title={agent.name}
+              />
+            ))}
+          {!!delegated?.result && (
+            <button
+              type="button"
+              onClick={() => open(agent)}
+              aria-label={tr("عرض نتيجة الوكيل", "Open agent result")}
+              className="min-w-0 truncate text-start text-xs text-muted-foreground"
+            >
+              {delegated.result}
+            </button>
+          )}
+        </div>
+      )}
+      {(zoom >= 1 || (agent.delegation && zoom >= 0.72)) && (
         <button
           type="button"
           className="flex items-center justify-between gap-2 text-xs text-muted-foreground"
