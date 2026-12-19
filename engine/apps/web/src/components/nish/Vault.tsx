@@ -418,7 +418,7 @@ function Connected({
               )}
               {mode !== "memory" && !wide && (
                 <Tool name={explorer} click={() => show(true)}>
-                  <PanelRight />
+                  <PanelRight className="rtl:-scale-x-100" />
                 </Tool>
               )}
               <h1 className="min-w-0 flex-1 truncate text-[19px] font-semibold">{vault}</h1>

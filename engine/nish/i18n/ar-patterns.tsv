@@ -1334,3 +1334,50 @@ Where a click opens a subagent, a side chat, or a thread on a linked environment
 Where a click opens a subagent, a side chat, or a thread on a linked environment. {modifier}-click or middle-click opens it in the side panel instead.	أين يفتح النقر وكيلًا فرعيًا أو محادثة جانبية أو محادثة في بيئة مرتبطة. النقر مع {modifier} أو بالزر الأوسط يفتحه في اللوحة الجانبية بدلًا من ذلك.
 New thread ({shortcut})	محادثة جديدة ({shortcut})
 New thread in current project: Shift+click ({shortcut})	محادثة جديدة في المشروع الحالي: Shift+نقر ({shortcut})
+Installed at {path}. Open a new terminal to use it.	مثبّت في {path}. افتح طرفية جديدة لاستخدامه.
+Installed at {path}, which is not on your PATH yet.	مثبّت في {path}، وهو غير مضاف إلى PATH بعد.
+Thread: Jump: {n}	المحادثات: الانتقال إلى {n}
+Model Picker: Jump: {n}	قائمة النماذج: الانتقال إلى {n}
+Edit shortcut for {command}: {shortcut}	تعديل اختصار {command}: {shortcut}
+Actions for {command}	إجراءات {command}
+Actions for {title}	إجراءات {title}
+Edit when clause for {command}	تعديل شرط {command}
+{model} detects the language automatically.	يكتشف {model} اللغة تلقائيًا.
+Add a word or phrase to the {label}	أضف كلمة أو عبارة إلى {label}
+Give this URL to an agent running on this machine: {url}	أعطِ هذا الرابط لوكيل يعمل على هذا الجهاز: {url}
+Give this URL to an agent that can reach this environment: {url}	أعطِ هذا الرابط لوكيل يصل إلى هذا الجهاز: {url}
+Give this URL to a hosted agent, such as ChatGPT: {url}	أعطِ هذا الرابط لوكيل مستضاف مثل ChatGPT: {url}
+Tunnel connected. Give this URL to a hosted agent, such as ChatGPT: {url}	اتصل النفق. أعطِ هذا الرابط لوكيل مستضاف مثل ChatGPT: {url}
+{removed} removed, {kept} kept	حُذف {removed}، وبقي {kept}
+{removed} removed, {kept} kept, {failed} failed	حُذف {removed}، وبقي {kept}، وتعذّر {failed}
+Sampling every {ms} ms	القياس كل {ms} مللي ثانية
+Sampling every {seconds} seconds	القياس كل ثانية | القياس كل ثانيتين | القياس كل {seconds} ثوانٍ | القياس كل {seconds} ثانية
+{time} observed CPU time	وقت المعالج المرصود {time}
+{bytes} combined process peaks	مجموع ذروات العمليات {bytes}
+{bytes} observed	المرصود {bytes}
+{thermalState} thermal state	الحالة الحرارية: {thermalState}
+{retained}/{scanned} retained	محفوظ {retained} من {scanned}
+Average CPU {average}%, peak CPU {peak}%	متوسط المعالج {average}%، وذروته {peak}%
+Send {signal}	إرسال {signal}
+Snooze option {number}	خيار التأجيل {number}
+Remove snooze option {number}	إزالة خيار التأجيل {number}
+hours	ساعة | ساعتان | ساعات | ساعة
+days	يوم | يومان | أيام | يومًا
+Toggle {label} details	إظهار تفاصيل {label} أو إخفاؤها
+Toggle {tracker} details	إظهار تفاصيل {tracker} أو إخفاؤها
+Offer {label} when adding or publishing a project	عرض {label} عند إضافة مشروع أو نشره
+{label} availability	توفّر {label}
+Link {label} to another machine	ربط {label} بجهاز آخر
+Links to 0 machines	مرتبط بجهاز واحد | مرتبط بجهازين | مرتبط بأجهزة | مرتبط بأجهزة
+Use {label} light mode	استخدام {label} الفاتح
+Use {label} dark mode	استخدام {label} الداكن
+Use {label} theme	استخدام سمة {label}
+Use {label} theme, currently active	سمة {label} مستخدمة الآن
+Use {label} for light mode	استخدام {label} للوضع الفاتح
+Use {label} for dark mode	استخدام {label} للوضع الداكن
+Use {label} for light mode, currently active	‏{label} مستخدمة الآن للوضع الفاتح
+Use {label} for dark mode, currently active	‏{label} مستخدمة الآن للوضع الداكن
+Duplicate {label}	تكرار {label}
+Open simulators and emulators in the Device panel. Hub: {1}	افتح المحاكيات في لوحة الجهاز. المركز: {1}
+Prepare context while the agent works with {providers}. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn.	جهّز السياق أثناء عمل الوكيل مع {providers}. في اختبارات Codex انخفض التوقف من 7–8 ثوانٍ إلى نحو 20 مللي ثانية. تُطبَّق التغييرات من الرد التالي.
+New agent sessions can open and drive these devices. agent-device: {1}	تستطيع المحادثات الجديدة فتح هذه الأجهزة والتحكم بها. ‏agent-device: {1}

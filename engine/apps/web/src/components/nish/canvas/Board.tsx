@@ -809,7 +809,7 @@ export function Board({
             });
           }}
         >
-          <PanelRight />
+          <PanelRight className="rtl:-scale-x-100" />
         </Tool>
         <Tool name={tr("تراجع", "Undo")} disabled={!past.length} click={() => undo(true)}>
           <Undo2 />

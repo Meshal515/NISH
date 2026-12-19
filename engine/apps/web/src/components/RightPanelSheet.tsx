@@ -1,6 +1,8 @@
 import { T } from "gt-react";
 import { createContext, useState, type ReactNode } from "react";
 
+import { isElectron } from "../env";
+import { nishDir } from "./nish/text";
 import { Sheet, SheetHeader, SheetPopup, SheetTitle } from "./ui/sheet";
 
 /** Closes the panel from inside it: on a phone it covers the chat, so it carries its own way back. */
@@ -38,7 +40,8 @@ export function RightPanelSheet(props: {
     >
       <SheetPopup
         transitionDurationMs={props.animationDurationMs}
-        side="right"
+        // Over the edge its own button and the docked panel are on: the left, in an Arabic window.
+        side={isElectron && nishDir === "rtl" ? "left" : "right"}
         showCloseButton={false}
         keepMounted
         data-nish-full={peek ? undefined : ""}

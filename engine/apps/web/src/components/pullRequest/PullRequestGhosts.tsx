@@ -228,7 +228,7 @@ export function PullRequestDetailGhost({
               )} panel`}
               onClick={onClose}
             >
-              <PanelRightIcon aria-hidden className="size-3.5" />
+              <PanelRightIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
             </Button>
           ) : null}
         </div>

@@ -42,6 +42,12 @@ patch("apps/desktop/src/app/DesktopStatePaths.ts", [
 patch("apps/server/src/os-jank.ts", [
   ['join(yield* HostProcess.HomeDirectory, ".t3")', 'join(yield* HostProcess.HomeDirectory, ".nish")'],
 ]);
+// The terminal command is `nish`: named t3 it would stand in for T3 Code's own on the same PC.
+patch("apps/desktop/src/app/DesktopCliShim.ts", [['"t3.cmd" : "t3"', '"nish.cmd" : "nish"']]);
+patch("apps/desktop/src/app/DesktopCliCommand.ts", [
+  ['["t3.cmd", "t3.exe"] : ["t3"]', '["nish.cmd", "nish.exe"] : ["nish"]'],
+  ['path.join(directory, "t3")', 'path.join(directory, "nish")'],
+]);
 patch("apps/server/src/cli/browser.ts", [['path.join(home, ".t3")', 'path.join(home, ".nish")']]);
 
 patch("apps/desktop/src/app/DesktopEnvironment.ts", [

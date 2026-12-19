@@ -67,6 +67,7 @@ import {
   shouldShowResourceMonitorRetry,
   visibleResourceTelemetryProcesses,
 } from "./ResourceTelemetryDiagnostics.logic";
+import { isArabic } from "../nish/text";
 import { SettingsSection } from "./settingsLayout";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -155,6 +156,14 @@ function sourceStatusTone(status: ResourceTelemetrySourceStatus): "default" | "w
   return "danger";
 }
 
+const STATUS_IN_ARABIC: Partial<Record<ResourceTelemetrySourceStatus, string>> = {
+  healthy: "سليم",
+  starting: "يبدأ",
+  degraded: "متعثّر",
+};
+const statusWord = (status: ResourceTelemetrySourceStatus) =>
+  (isArabic ? STATUS_IN_ARABIC[status] : undefined) ?? status;
+
 function SourceStatusBadge({
   label,
   status,
@@ -173,7 +182,7 @@ function SourceStatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-3xs font-semibold uppercase tracking-widest",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-3xs font-medium",
         tone === "neutral" && "border-border/70 bg-muted/45 text-muted-foreground",
         tone === "default" && "border-success/25 bg-success/10 text-success-foreground",
         tone === "warning" && "border-warning/30 bg-warning/10 text-warning-foreground",
@@ -189,7 +198,7 @@ function SourceStatusBadge({
           tone === "danger" && "bg-destructive",
         )}
       />
-      {label} {presentation?.label ?? status}
+      {label} {presentation?.label ?? statusWord(status)}
     </span>
   );
 }

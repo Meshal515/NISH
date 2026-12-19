@@ -479,6 +479,16 @@ for (const [key, value] of Object.entries(sourceEnglish)) {
   arabic[hashSource({ source: swapped, dataFormat })] = arabic[key];
   rekeyed += 1;
 }
+// One English word, two Arabic ones: "Open" is «فتح» on a button and «مفتوح» on an issue. The context tells them apart.
+for (const line of NodeFS.readFileSync(inRoot("nish/i18n/ar-contexts.tsv"), "utf8").split("\n")) {
+  if (!line || line.startsWith("#")) continue;
+  const [source, context, to] = line.split("\t");
+  const keys = ["MESSAGE_TREE", "JSX"]
+    .flatMap((dataFormat) => [hashSource({ source, context, dataFormat }), hashSource({ source: [source], context, dataFormat })])
+    .filter((key) => key in english);
+  if (keys.length === 0) console.warn(`brand: no string for ar-contexts.tsv: ${source} (${context})`);
+  for (const key of keys) arabic[key] = to;
+}
 NodeFS.writeFileSync(inRoot(translations, "ar.json"), JSON.stringify(arabic));
 console.log(
   `brand: ${translated} strings and ${composed} sentences with variables in Arabic, ${rekeyed} that name NISH`,

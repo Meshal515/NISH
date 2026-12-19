@@ -24,6 +24,17 @@
   box-shadow: none;
 }
 
+/* Fields: a quiet fill instead of a frame; the frame appears while typing or when something is wrong. */
+:is([data-slot="input-control"], [data-slot="textarea-control"], [data-slot="select-trigger"],
+  [data-slot="number-field-group"], [data-slot="input-group"]).border:not(.dropdown-glass, .border-transparent) {
+  background: var(--nish-fill);
+}
+:is([data-slot="input-control"], [data-slot="textarea-control"], [data-slot="select-trigger"],
+  [data-slot="number-field-group"], [data-slot="input-group"]).border:not(
+    .dropdown-glass, .border-transparent, :focus-within, [aria-invalid="true"], :has([aria-invalid="true"])) {
+  border-color: transparent;
+}
+
 @media (width < 48rem) {
   /* Heights a thumb can hit. */
   :is([data-slot="button"], [data-slot="dialog-action"])[class~="h-9"] {
@@ -43,17 +54,10 @@
     padding-inline: 0.75rem;
   }
 
-  /* Fields: a quiet fill instead of a frame; the frame appears while typing or when something is wrong. */
   :is([data-slot="input-control"], [data-slot="textarea-control"], [data-slot="select-trigger"],
     [data-slot="number-field-group"], [data-slot="input-group"]).border:not(.dropdown-glass, .border-transparent) {
     --radius-lg: 0.875rem;
     --control-radius: 0.875rem;
-    background: var(--nish-fill);
-  }
-  :is([data-slot="input-control"], [data-slot="textarea-control"], [data-slot="select-trigger"],
-    [data-slot="number-field-group"], [data-slot="input-group"]).border:not(
-      .dropdown-glass, .border-transparent, :focus-within, [aria-invalid="true"], :has([aria-invalid="true"])) {
-    border-color: transparent;
   }
   [data-slot="input"][class~="h-8.5"],
   [data-slot="number-field-input"][class~="h-8.5"] {
@@ -1539,3 +1543,24 @@ html.wco[dir="rtl"] {
 @container nish-foot (width < 30rem) {
   [data-nish-plan-toggle] > span { display: none; }
 }
+
+/* ---------- The PC speaks NISH: tints where upstream draws frames ---------- */
+@media (width >= 48rem) {
+  /* A quiet button is a tint, as on the phone; the one main action stays ink. */
+  :is([data-slot="button"], [data-slot="menu-trigger"], [data-slot="select-trigger"])[class~="border-input"]:not(.dropdown-glass, .surface-glass) {
+    border-color: transparent;
+    background: var(--nish-fill);
+  }
+  :is([data-slot="button"], [data-slot="menu-trigger"], [data-slot="select-trigger"])[class~="border-input"]:not(.dropdown-glass, .surface-glass):is(:hover, [data-pressed], [data-popup-open]) {
+    background: var(--nish-fill-strong);
+  }
+  /* Typing shows one calm line, not a double black ring. */
+  :is([data-slot="input-control"], [data-slot="input-group"], [data-slot="textarea-control"]).border:focus-within:not([aria-invalid="true"], :has([aria-invalid="true"])) {
+    border-color: color-mix(in srgb, var(--foreground) 45%, transparent);
+    --tw-ring-shadow: 0 0 #0000;
+    outline: none;
+  }
+  /* Settings: what explains a choice stays under its name, whatever language it opens with. */
+  :root[dir="rtl"] [data-slot="settings-row"] :is(p, h3) { text-align: right; }
+}
+[data-nish-explorer] { background: var(--card) !important; }

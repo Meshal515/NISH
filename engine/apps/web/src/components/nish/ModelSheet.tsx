@@ -290,7 +290,7 @@ export function NishModelSheet(props: Props) {
         type="button"
         aria-label={t.back}
         onClick={props.onClose}
-        className="absolute inset-0 bg-black/45 duration-200 animate-in fade-in motion-reduce:animate-none"
+        className="absolute inset-0 bg-black/45 md:bg-transparent duration-200 animate-in fade-in motion-reduce:animate-none"
       />
       <div
         ref={sheet}

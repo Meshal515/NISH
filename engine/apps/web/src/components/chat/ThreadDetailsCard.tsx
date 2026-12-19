@@ -232,7 +232,8 @@ export function ThreadDetailsCard({
             topInset > 0 && "transition-[top] duration-150 ease-out motion-reduce:transition-none",
           )}
           style={{
-            right: placement.right,
+            // Under its own button: the end of the top bar, whichever way the page reads.
+            insetInlineEnd: placement.right,
             top: placement.y,
             width: placement.width,
             maxHeight: height,

@@ -32,10 +32,11 @@
   padding-top: max(env(safe-area-inset-top), 0.25rem);
 }
 .nc-top {
-  padding-left: var(--workspace-titlebar-content-left);
+  padding-inline-start: 1rem;
 }
-.nc-heading {
-  padding-left: calc(var(--workspace-titlebar-content-left) - 1rem);
+/* Only while the sidebar is folded does its button stand over the page, at the side the page reads from. */
+[data-sidebar-state="collapsed"] .nc-top {
+  padding-inline-start: var(--workspace-titlebar-content-left);
 }
 @media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
   [data-nish-page]:has(.nc-heading) {
@@ -359,8 +360,8 @@
   height: 18%;
   background: #9dc3b2;
 }
-.nc-home {
-  padding-left: var(--workspace-titlebar-content-left);
+[data-sidebar-state="collapsed"] .nc-home {
+  padding-inline-start: var(--workspace-titlebar-content-left);
 }
 .nc-frame {
   position: absolute;

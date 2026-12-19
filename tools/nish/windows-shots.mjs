@@ -110,6 +110,19 @@ await step("details", () => press("[data-thread-panel-toggle] button"));
 await page.keyboard.press("Escape");
 await step("terminal", () => page.keyboard.press("Control+j"));
 await page.keyboard.press("Control+j");
+await press("[data-thread-panel-toggle] button").catch(() => {});
+// The speech model downloads on first use; once it is in, the fake microphone records for real.
+for (let i = 0; i < 40 && (await page.locator('[data-chat-composer-footer] button:has(.lucide-mic)').count()) === 0; i++) await wait(3000);
+await step("mic-recording", async () => {
+  await press('[data-chat-composer-footer] button:has(.lucide-mic)');
+  await page.locator("[data-nish-mic][data-listening=recording]").waitFor({ timeout: 25000 });
+  await wait(2500);
+});
+await step("mic-accepted", async () => {
+  await press("[data-nish-mic] [data-accept]");
+  await wait(6000);
+});
+await page.keyboard.press("Escape");
 await step("right-panel", () => press("[data-right-panel-toggle]"));
 for (const [id, name] of [["browser", /^المتصفح/], ["terminal", /^الطرفية/], ["files", /^الملفات/], ["device", /^جهاز/], ["team", /^الفريق/], ["side-chat", /^محادثة جانبية/]]) {
   await step(`panel-${id}`, async () => {
@@ -122,7 +135,9 @@ for (const [id, name] of [["browser", /^المتصفح/], ["terminal", /^الط�
     await ((await menu.count()) ? menu.first() : entry.first()).click();
     await wait(2500);
   });
+  if (id === "device") await page.keyboard.press("Escape");
 }
+await page.keyboard.press("Escape");
 await step("right-panel-closed", () => press("[data-right-panel-toggle]"));
 await step("palette", () => page.keyboard.press("Control+k"));
 await page.keyboard.press("Escape");
@@ -139,6 +154,9 @@ for (const path of places) await step(named(path), () => open(path));
 for (const size of ["min", "900x650", "1280x800", "1600x900"]) {
   await resize(size);
   await step(`chat-${size}`, () => open(chat));
+  await step(`details-${size}`, () => press("[data-thread-panel-toggle] button"));
+  await press("[data-thread-panel-toggle] button").catch(() => {});
+  await page.keyboard.press("Escape");
   await step(`model-${size}`, () => press("[data-nish-model]"));
   await page.keyboard.press("Escape");
   await step(`plus-${size}`, () => press("[data-nish-plus]"));

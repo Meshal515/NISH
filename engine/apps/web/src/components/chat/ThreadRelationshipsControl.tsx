@@ -1179,7 +1179,7 @@ export function ThreadRelationshipsPanel(props: {
                     label={gt`Open subagents in panel`}
                     side="left"
                   >
-                    <PanelRightIcon className="size-3.5" />
+                    <PanelRightIcon className="size-3.5 rtl:-scale-x-100" />
                   </SharedTooltipTrigger>
                 ) : null}
                 {canDetach ? (

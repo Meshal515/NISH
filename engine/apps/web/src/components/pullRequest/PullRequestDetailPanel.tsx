@@ -1946,7 +1946,7 @@ export function PullRequestDetailPanel({
               )} panel`}
               onClick={onClose}
             >
-              <PanelRightIcon className="size-3.5" />
+              <PanelRightIcon className="size-3.5 rtl:-scale-x-100" />
             </Button>
           ) : null}
         </div>

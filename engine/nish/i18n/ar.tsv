@@ -375,7 +375,7 @@ What agents here may do there	ما يمكن للوكلاء هنا فعله هن�
 Supervised	بإشراف
 Ask before commands and file changes.	يسأل قبل الأوامر وتعديل الملفات.
 Cancel	إلغاء
-Devices	الأجهزة
+Devices	المحاكيات والهواتف
 Use devices	استخدام الأجهزة
 Not installed	غير مثبّت
 Agents can use devices	يمكن للوكلاء استخدام الأجهزة
@@ -5331,7 +5331,7 @@ Follows the text generation model	يتبع نموذج النصوص
 Font preview	معاينة الخط
 For 1 hour	لمدة ساعة
 For dark mode	للوضع الداكن
-For example, t3 or t3/ produces t3/add-search. Leave empty for no prefix.	مثال: ‎t3/‎ ينتج ‎t3/add-search‎. اتركه فارغًا لعدم إضافة بادئة.
+For example, t3 or t3/ produces t3/add-search. Leave empty for no prefix.	مثال: ‎nish/‎ ينتج ‎nish/add-search‎. اتركه فارغًا لعدم إضافة بادئة.
 For light mode	للوضع الفاتح
 Forward a port	صِل منفذًا
 Forwarded	متصل
@@ -6955,3 +6955,37 @@ Simlock device hosts (alpha)	مضيفو أجهزة Simlock (تجريبي)
 SnapShots	لقطات الشاشة
 Enable T3 Code SnapShots to start capturing windows.	فعّل لقطات الشاشة في NISH لتبدأ التقاط النوافذ.
 Check T3 Code SnapShots in GNOME Extensions, then try again.	تحقّق من لقطات الشاشة لـ NISH في إضافات GNOME، ثم حاول مرة أخرى.
+Review what runs on this environment before using simulators and emulators.	راجع ما يعمل على هذا الجهاز قبل استخدام المحاكيات.
+t3 command	أمر nish في الطرفية
+Folder where new worktrees are created, on any drive, such as D:\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the T3 home folder.	المجلد الذي تُنشأ فيه نسخ العمل الجديدة، على أي قرص، مثل ‎D:\worktrees‎. تبقى النسخ الحالية في مكانها. اتركه فارغًا لاستخدام مجلد NISH.
+WSL backend	محرك WSL
+WSL only	‏WSL فقط
+Run the selected WSL distro alongside Windows. Projects remain on their current filesystem.	شغّل توزيعة WSL المختارة بجانب Windows. تبقى المشاريع في مكانها الحالي.
+Run only the WSL backend. T3 Code restarts when this changes.	شغّل محرك WSL وحده. يُعاد تشغيل NISH عند تغيير هذا الخيار.
+Run WSL only	شغّل WSL وحده
+Turn off WSL and switch back to Windows?	أتريد إيقاف WSL والعودة إلى Windows؟
+Disable WSL backend?	أتريد إيقاف محرك WSL؟
+Switch WSL distro?	أتريد تبديل توزيعة WSL؟
+Start the WSL backend	تشغيل محرك WSL
+Run only the WSL backend?	أتريد تشغيل محرك WSL وحده؟
+Use only WSL	استخدم WSL وحده
+Disable WSL	إيقاف WSL
+Open WSL folder	فتح مجلد WSL
+Failed to update WSL backend.	تعذّر تحديث محرك WSL.
+Could not change WSL backend	تعذّر تغيير محرك WSL
+Couldn't load the WSL backend state.	تعذّر تحميل حالة محرك WSL.
+WSL is unavailable, so Windows is running instead. Turn WSL off to clear this preference.	‏WSL غير متاح، فيعمل Windows بدلًا منه. أوقف WSL لإلغاء هذا التفضيل.
+T3 system footprint	ما يستهلكه NISH
+Sampling every ...	القياس كل …
+Native counters identify which process is reading or writing. These application-level counters identify known T3 operations so process spikes can be correlated with specific persistence and logging paths.	تبيّن عدادات النظام أي عملية تقرأ أو تكتب. أما هذه العدادات فتبيّن عمليات NISH المعروفة، فتعرف سبب كل ارتفاع.
+Agents send no feedback to the T3 team.	لا يرسل الوكلاء أي ملاحظات إلى فريق المحرّك.
+Run multi-step workflows from files in the workflows folder of this server's T3 home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.	شغّل مهامًا متعددة الخطوات من ملفات مجلد workflows في مجلد NISH. افتحها من لوحة الأوامر. عند الإيقاف لا يعمل شيء منها، وتنتظر حتى تشغّلها من جديد.
+Turn this on to set up snapshots.	شغّل هذا الخيار لإعداد لقطات الشاشة.
+Capture a window and attach it to your current draft.	التقط نافذة وأرفقها برسالتك الحالية.
+Enable snapshots	تفعيل لقطات الشاشة
+Set up snapshots	إعداد لقطات الشاشة
+Set up active-window snapshots	إعداد لقطات النافذة النشطة
+Checking snapshots…	جارٍ فحص اللقطات…
+Include app text in snapshots	تضمين نص التطبيق في اللقطات
+Animate snapshots	تحريك اللقطات
+Allow snapshots	السماح باللقطات

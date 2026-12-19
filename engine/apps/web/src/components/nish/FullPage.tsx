@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { isElectron } from "../../env";
 import { Sheet, SheetPopup, SheetTitle } from "../ui/sheet";
 import { NishIcon } from "./icons";
 import { press } from "./Page";
@@ -17,7 +18,7 @@ export function NishFullPage(props: {
   return (
     <Sheet open={props.open ?? true} onOpenChange={(open) => (open ? undefined : props.onClose())}>
       <SheetPopup
-        side="right"
+        side={isElectron && nishDir === "rtl" ? "left" : "right"}
         dir={nishDir}
         showCloseButton={false}
         data-nish-full=""

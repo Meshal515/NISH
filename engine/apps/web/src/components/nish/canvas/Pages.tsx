@@ -429,7 +429,7 @@ export function NotePage({
               })
             }
           >
-            <PanelRight />
+            <PanelRight className="rtl:-scale-x-100" />
           </button>
           <div className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
             <Circle size={13} />

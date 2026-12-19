@@ -119,8 +119,17 @@ export function ChatCanvas({
           findBar:
             detailsCardTopInset > 0
               ? {
-                  left: findBarBounds ? findBarBounds.left - canvasBounds.left : 0,
-                  right: findBarBounds ? findBarBounds.right - canvasBounds.left : 0,
+                  // Measured from the edge the page reads from, as the card is placed.
+                  left: !findBarBounds
+                    ? 0
+                    : styles.direction === "rtl"
+                      ? canvasBounds.right - findBarBounds.right
+                      : findBarBounds.left - canvasBounds.left,
+                  right: !findBarBounds
+                    ? 0
+                    : styles.direction === "rtl"
+                      ? canvasBounds.right - findBarBounds.left
+                      : findBarBounds.right - canvasBounds.left,
                   bottom: findBarBounds ? findBarBounds.bottom - canvasBounds.top : 0,
                 }
               : null,

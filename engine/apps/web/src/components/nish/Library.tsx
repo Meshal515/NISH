@@ -131,9 +131,9 @@ export function Library({ kind }: { readonly kind?: LibraryKind | undefined }) {
   return (
     <SidebarInset dir={nishDir} data-nish-page className="h-dvh min-h-0 overflow-hidden bg-background text-foreground">
       <div className="@container/library flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 pt-[max(env(safe-area-inset-top),0.5rem)] pb-28 [scrollbar-width:none] md:px-8 md:pb-12 [&::-webkit-scrollbar]:hidden">
-        <div className="mx-auto w-full max-w-5xl">
+        <div className="mx-auto w-full max-w-md md:max-w-3xl md:pt-2">
           <NishTitle title={title} back={kind !== undefined} />
-          <label className="mb-6 flex h-12 items-center gap-3 rounded-2xl bg-[var(--nish-surface)] px-4 text-muted-foreground focus-within:ring-1 focus-within:ring-foreground/25 md:max-w-xl">
+          <label className="mb-6 flex h-12 items-center gap-3 rounded-2xl bg-[var(--nish-surface)] px-4 text-muted-foreground focus-within:ring-1 focus-within:ring-foreground/25">
             <NishIcon name="search" className="size-[18px] shrink-0" />
             <input
               dir={query ? "auto" : nishDir}
