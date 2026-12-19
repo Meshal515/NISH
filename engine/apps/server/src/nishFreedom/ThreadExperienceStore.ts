@@ -103,6 +103,17 @@ export class ThreadExperienceStore {
     assertDistinct(definition.blocks.map((block) => block.id));
     for (const block of definition.blocks)
       if (block.kind === "choice") assertDistinct(block.choices.map((option) => option.id));
+    const interactiveIds = new Set(
+      definition.blocks
+        .filter((block) => block.kind !== "text" && block.kind !== "heading")
+        .map((block) => block.id),
+    );
+    assertDistinct((definition.commands ?? []).map((command) => command.id));
+    for (const command of definition.commands ?? []) {
+      assertDistinct(command.inputs);
+      if (command.inputs.some((id) => !interactiveIds.has(id)))
+        throw new Error("Experience commands may reference only the declared interactive inputs.");
+    }
     const state = this.load(threadId);
     this.assertCurrent(state, baseRevision);
     const next = this.next(state, definition, "model");

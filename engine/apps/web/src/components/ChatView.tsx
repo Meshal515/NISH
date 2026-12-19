@@ -4526,6 +4526,24 @@ export default function ChatView(props: ChatViewProps) {
                   environmentId={displayedThreadRef.environmentId}
                   threadId={displayedThreadRef.threadId}
                   working={isWorking}
+                  onStagePrompt={(prompt) => {
+                    const composer = composerRef.current;
+                    const context = composer?.getSendContext();
+                    if (
+                      !composer ||
+                      !context ||
+                      displayedTimelineKey !== routeThreadKey ||
+                      currentRouteThreadKeyRef.current !== routeThreadKey ||
+                      !canOperateThread ||
+                      context.answeringPendingUserInput ||
+                      context.shownPendingApprovalIds.length ||
+                      context.prompt.trimStart().startsWith("/") ||
+                      prompt.trimStart().startsWith("/")
+                    ) return false;
+                    const inserted = composer.insertTextAtEnd(prompt, { ensureLeadingBoundary: true });
+                    if (inserted) scheduleComposerFocusStable();
+                    return inserted;
+                  }}
                 />
               ) : null}
               <WorkspaceMutationIdContext value={workspaceMutationId}>

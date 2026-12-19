@@ -60,6 +60,15 @@ it.effect("runs the real registered MCP tool and UI RPC in the authenticated thr
     const definition = {
       version: 1,
       title: "مراجعة التحليل",
+      commands: [
+        {
+          id: "review",
+          label: "راجع إجابتي",
+          kind: "stage_prompt",
+          prompt: "راجع الخطوات.",
+          inputs: ["answer"],
+        },
+      ],
       blocks: [{ id: "answer", kind: "input", label: "إجابتك" }],
     };
     const publish = yield* call({ action: "revise", baseRevision: 0, definition });

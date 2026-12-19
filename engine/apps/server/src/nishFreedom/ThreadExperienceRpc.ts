@@ -19,7 +19,7 @@ const store = (directory: string) =>
 
 export const ThreadExperienceTool = Tool.make("nish_thread_experience", {
   description:
-    "Build or update a persistent interactive surface in this chat only when the user asks. Read the current revision, then revise with baseRevision and a v1 definition. Compose headings, text, note inputs, toggles and choices for any purpose. Keep stable block/choice IDs for unchanged meanings so answers persist. Does not change other chats, projects, the app or old rendered HTML. This tool returns the layout, not user responses.",
+    "Build or update a persistent interactive surface in this chat only when the user asks. Read the current revision, then revise with baseRevision and a v1 definition. Compose headings, text, note inputs, toggles and choices for any purpose. Keep stable block/choice IDs for unchanged meanings so answers persist. Add stage_prompt commands when the user needs reusable behavior: reference declared inputs, and the user previews and chooses what to insert before they manually send. Does not change other chats, projects, the app or old rendered HTML. This tool returns the layout, not user responses.",
   parameters: Schema.Struct({
     action: Schema.Literals(["read", "revise"]),
     baseRevision: Schema.optionalKey(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))),

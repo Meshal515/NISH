@@ -11,6 +11,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { connectionAtomRuntime } from "../../connection/runtime";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useNishText } from "./text";
+import { buildExperiencePrompt } from "./threadExperienceAction";
 const command = createEnvironmentRpcCommand(connectionAtomRuntime, {
   label: "nish:thread-experience",
   tag: WS_METHODS.nishThreadExperience,
@@ -76,10 +77,12 @@ export function ThreadExperienceSurface({
   threadId,
   environmentId,
   working,
+  onStagePrompt,
 }: {
   readonly threadId: ThreadId;
   readonly environmentId: EnvironmentId;
   readonly working: boolean;
+  readonly onStagePrompt?: ((prompt: string) => boolean) | undefined;
 }) {
   const { isArabic, dir } = useNishText();
   const t = (ar: string, en: string) => (isArabic ? ar : en);
@@ -88,6 +91,12 @@ export function ThreadExperienceSurface({
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [expanded, setExpanded] = useState(true);
+  const [action, setAction] = useState<{
+    revision: number;
+    id: string;
+    included: readonly string[];
+  } | null>(null);
+  const [actionBlocked, setActionBlocked] = useState(false);
   const pendingWrite = useRef(false);
   const pendingRead = useRef(false);
   const controller = useRef<AbortController | null>(null);
@@ -154,6 +163,14 @@ export function ThreadExperienceSurface({
   const current = view?.current;
   if (!view || !current || (!current.definition && !view.history.length)) return null;
   const definition = current.definition;
+  const chosen =
+    action?.revision === current.revision
+      ? definition?.commands?.find((entry) => entry.id === action.id)
+      : undefined;
+  const proposed =
+    chosen && action && definition
+      ? buildExperiencePrompt(definition, chosen.id, view.responses, action.included)
+      : null;
   const parent = view.history[0];
   const restore = (targetRevision: number) =>
     request({ type: "restore", threadId, baseRevision: current.revision, targetRevision });
@@ -235,6 +252,82 @@ export function ThreadExperienceSurface({
               <p dir="auto" className="break-words text-muted-foreground">
                 {definition.description}
               </p>
+            ) : null}
+            {onStagePrompt && (definition.commands?.length ?? 0) > 0 ? (
+              <div className="grid gap-2 border-y border-border py-2">
+                <p className="font-medium">{t("إجراءات هذه المحادثة", "Chat actions")}</p>
+                <div className="flex flex-wrap gap-2">
+                  {definition.commands?.map((entry) => (
+                    <button
+                      type="button"
+                      key={entry.id}
+                      className="min-h-9 rounded-md border border-border px-3"
+                      onClick={() => {
+                        setActionBlocked(false);
+                        setAction({ revision: current.revision, id: entry.id, included: [] });
+                      }}
+                    >
+                      {entry.label}
+                    </button>
+                  ))}
+                </div>
+                {chosen && action && proposed ? (
+                  <div className="grid gap-2 rounded-md border border-border p-3">
+                    <p>
+                      {t(
+                        "معاينة الطلب. لن يُرسل شيء إلا إذا ضغطت إرسال في المحادثة.",
+                        "Preview. Nothing is sent until you press Send in the chat.",
+                      )}
+                    </p>
+                    {proposed.available.map((entry) => (
+                      <label key={entry.id} className="flex min-h-9 items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={action.included.includes(entry.id)}
+                          onChange={(event) => {
+                            setAction({
+                              ...action,
+                              included: event.currentTarget.checked
+                                ? [...action.included, entry.id]
+                                : action.included.filter((id) => id !== entry.id),
+                            });
+                          }}
+                        />
+                        <span>{entry.label}</span>
+                      </label>
+                    ))}
+                    <p
+                      dir="auto"
+                      className="max-h-36 overflow-y-auto whitespace-pre-wrap break-words rounded-md bg-muted p-2"
+                    >
+                      {proposed.prompt}
+                    </p>
+                    {actionBlocked ? (
+                      <p role="status">
+                        {t(
+                          "لا يمكن إدراج الطلب الآن. ارجع إلى محرر هذه المحادثة.",
+                          "Could not insert right now. Return to this chat’s composer.",
+                        )}
+                      </p>
+                    ) : null}
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        className="min-h-9 rounded-md border border-border px-3"
+                        onClick={() => {
+                          if (onStagePrompt(proposed.prompt)) setAction(null);
+                          else setActionBlocked(true);
+                        }}
+                      >
+                        {t("إدراج في المسودّة", "Insert into draft")}
+                      </button>
+                      <button type="button" className="min-h-9" onClick={() => setAction(null)}>
+                        {t("إلغاء", "Cancel")}
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
             ) : null}
             {definition.blocks.map((block) => {
               const value = Object.hasOwn(view.responses, block.id)

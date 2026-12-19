@@ -24,12 +24,21 @@ const ExperienceBlock = Schema.Union([
   }),
 ]);
 
-/** A native, declarative document. No scripts, raw HTML, tool invocation, URLs or file access. */
+const ExperienceCommand = Schema.Struct({
+  id: StableKey,
+  label: Label,
+  kind: Schema.Literal("stage_prompt"),
+  prompt: Content,
+  inputs: Schema.Array(StableKey).check(Schema.isMaxLength(8)),
+});
+
+/** A native document and scoped commands. No scripts, raw HTML, URLs or file access. */
 export const NishThreadExperienceDefinition = Schema.Struct({
   version: Schema.Literal(1),
   title: Label,
   description: Schema.optionalKey(Content),
   blocks: Schema.Array(ExperienceBlock).check(Schema.isMinLength(1), Schema.isMaxLength(32)),
+  commands: Schema.optionalKey(Schema.Array(ExperienceCommand).check(Schema.isMaxLength(8))),
 });
 export type NishThreadExperienceDefinition = typeof NishThreadExperienceDefinition.Type;
 
