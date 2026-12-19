@@ -13,7 +13,7 @@ import * as S from "effect/Schema";
 import * as CanvasStore from "../canvas/CanvasStore.ts";
 import { validateDelegatedAncestry } from "../canvas/Delegation.ts";
 import { ServerEnvironmentIdentity } from "../environment/ServerEnvironment.ts";
-import { mutateVault, readPolicy, searchMemory } from "./Memory.ts";
+import { containsSensitiveVaultText, mutateVault, readPolicy, searchMemory, selectMemoryForRecall } from "./Memory.ts";
 const denied = new VaultError({ reason: "denied" });
 export type Origin = {
   thread: string;
@@ -38,6 +38,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
   input:
     | (CanvasPlan & { kind: "plan" })
     | Read
+    | { kind: "recall"; task: string }
     | Write
     | { kind: "canvas"; offset?: number; nodeId?: string }
     | { kind: "image"; id: string; refId: string },
@@ -422,6 +423,18 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     return all.includes("manual") ? "manual" : all.includes("suggest") ? "suggest" : "auto";
   }
   const scopes = policies.filter((p) => !p.scope.startsWith("doc:"));
+  if (input.kind === "recall") {
+    if (binding && !board) return yield* denied;
+    const facts = yield* selectMemoryForRecall(
+      owner,
+      // A turn carries authoritative thread and provider ids, not the signed-in client's
+      // owner subject. Do not infer permission to send user/project/agent data from
+      // another owner's grant. The first rollout enables explicit per-chat consent only.
+      scopes.filter((p) => p.scope === "thread:" + thread && p.recall === true && canRead(p)).map((p) => p.scope),
+      input.task,
+    );
+    return facts.length ? JSON.stringify(facts) : "";
+  }
   if (input.kind === "memory") {
     if ("op" in input) {
       const grant = scopes.find((p) => p.scope === input.scope);
@@ -523,6 +536,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     const grant = grants.get("doc:" + input.id);
     if (!grant || mode(grant, limits) !== "auto" || input.op !== "save" || !input.link)
       return yield* denied;
+    if (containsSensitiveVaultText(input.text)) return yield* new VaultError({ reason: "sensitive" });
     const store = yield* CanvasStore.CanvasStore.pipe(
       Effect.provide(CanvasStore.layer),
       Effect.provideService(ServerEnvironmentIdentity, {
@@ -562,4 +576,23 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       .slice(0, 16)
       .map((f) => ({ refId: f.refId, name: f.attachment.name, type: f.attachment.type })),
   });
+});
+
+/** Server-derived origin only; never accepted from an MCP request or a client. */
+export const scopedAutomaticRecall = Effect.fn("Vault.scopedAutomaticRecall")(function* (
+  origin: Origin,
+  task: string,
+) {
+  if (!task.trim()) return "";
+  const sql = yield* SqlClient.SqlClient;
+  // Keep opted-out turns off the writer transaction; granted turns recheck all limits inside it.
+  const optedIn = yield* sql`
+    SELECT 1 FROM vault_latest WHERE provider=${origin.provider}
+      AND scope=${"thread:" + origin.thread}
+      AND json_extract(payload, '$.read')=1 AND json_extract(payload, '$.recall')=1 LIMIT 1
+  `;
+  if (!optedIn.length) return "";
+  return yield* sql.withTransaction(accessVault(origin, { kind: "recall", task })).pipe(
+    Effect.orElseSucceed(() => ""),
+  );
 });

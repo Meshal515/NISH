@@ -429,6 +429,7 @@ export function Memory({
                       version: rule?.version ?? 0,
                       idempotencyKey: uid(),
                       read: f.has("read"),
+                      recall: f.has("recall"),
                       images: f.has("images"),
                       write: f.get("write") as VaultPolicy["write"],
                     });
@@ -438,6 +439,12 @@ export function Memory({
                     <input type="checkbox" name="read" defaultChecked={!!rule?.read} />
                     {tr("السماح بالقراءة", "Allow reading")}
                   </label>
+                  {scope.startsWith("thread:") && (
+                    <label className="flex min-h-11 items-center gap-3">
+                      <input type="checkbox" name="recall" defaultChecked={rule?.recall === true} />
+                      {tr("أرفق الذكريات ذات الصلة تلقائيًا (يتطلب إذن القراءة)", "Attach relevant memories automatically (requires read access)")}
+                    </label>
+                  )}
                   {scope.startsWith("doc:") && (
                     <label className="flex min-h-11 items-center gap-3">
                       <input type="checkbox" name="images" defaultChecked={!!rule?.images} />

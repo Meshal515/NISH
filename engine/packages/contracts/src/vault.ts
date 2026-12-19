@@ -10,6 +10,8 @@ export const VaultPolicy = S.Struct({
   scope,
   read: S.Boolean,
   images: S.optionalKey(S.Boolean),
+  // Explicit opt-in: allowing model-initiated lookup is not consent to attach facts to turns.
+  recall: S.optionalKey(S.Boolean),
   write: mode,
   version: NonNegativeInt,
 });

@@ -3,6 +3,7 @@ import {
   CommandId,
   MessageId,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
+  RunId,
   type ProjectId,
   ScheduledTask,
   ScheduledTaskError,
@@ -263,6 +264,8 @@ interface ScheduledTaskRow {
   readonly last_run_at: string | null;
   readonly last_run_status: string;
   readonly last_run_error: string | null;
+  readonly pending_outcome_message_id: string | null;
+  readonly last_run_result_json: string | null;
   readonly run_count: number;
   readonly gate_script: string | null;
   readonly webhook_token: string | null;
@@ -453,6 +456,18 @@ const decodeRow = Effect.fnUntraced(
     const webhook = schedule.type === "webhook" ? webhookEndpoint(row, origin) : undefined;
     const workspaceStrategy = yield* decodeWorkspaceStrategyJson(row.workspace_strategy_json);
     const modelSelection = yield* decodeModelSelectionJson(row.model_selection_json);
+    const result = row.last_run_result_json === null
+      ? null
+      : Schema.decodeUnknownOption(
+          Schema.fromJsonString(
+            Schema.Struct({ threadId: ThreadId, runId: RunId, messageId: MessageId }),
+          ),
+        )(row.last_run_result_json);
+    const lastRunOutcome = result !== null && Option.isSome(result)
+      ? { state: "result_available", ...result.value }
+      : row.pending_outcome_message_id !== null
+        ? { state: "dispatched" }
+        : { state: "unverified" };
     return yield* decodeTask({
       id: row.task_id,
       title: row.title,
@@ -473,6 +488,7 @@ const decodeRow = Effect.fnUntraced(
       nextRunAt: row.next_run_at,
       lastRunAt: row.last_run_at,
       lastRunStatus: row.last_run_status,
+      ...(row.last_run_status === "succeeded" ? { lastRunOutcome } : {}),
       lastRunError: row.last_run_error,
       runCount: row.run_count,
       ...(row.gate_script === null ? {} : { gateScript: row.gate_script }),
@@ -614,6 +630,8 @@ export const layer = Layer.effect(
         last_run_at,
         last_run_status,
         last_run_error,
+        pending_outcome_message_id,
+        last_run_result_json,
         run_count,
         gate_script,
         webhook_token,
@@ -657,6 +675,8 @@ export const layer = Layer.effect(
         last_run_at,
         last_run_status,
         last_run_error,
+        pending_outcome_message_id,
+        last_run_result_json,
         run_count,
         gate_script,
         webhook_token,
@@ -860,7 +880,8 @@ export const layer = Layer.effect(
             last_run_status = 'running',
             last_run_error = NULL,
             pending_outcome_thread_id = NULL,
-            pending_outcome_message_id = NULL
+            pending_outcome_message_id = NULL,
+            last_run_result_json = NULL
         WHERE task_id = ${id}
         RETURNING task_id
       `.pipe(
@@ -1022,21 +1043,26 @@ export const layer = Layer.effect(
       ),
     );
 
-    // A dispatch is recorded once accepted; the turn can still fail, so follow it (from the
-    // pending_outcome columns again after a restart). A one-time task whose turn completed at
-    // or after its runAt is spent, so it is removed; its thread stays. A paused task always
-    // has a NULL next_run_at, so that alone proves nothing.
+    // A dispatch is recorded once accepted; the turn can still fail, so follow it from
+    // pending_outcome columns even after a restart. Keep a spent one-time task as the
+    // way back to its result; it has no next run. Neither dispatch nor a null next run
+    // proves a user-visible result.
     const recordRunOutcome = Effect.fn("ScheduledTaskService.recordRunOutcome")(function* (
       taskId: ScheduledTaskId,
       startedAtIso: string,
       threadId: ThreadId,
       messageId: MessageId,
     ) {
-      const finished = sql`
-        UPDATE scheduled_tasks
-        SET pending_outcome_thread_id = NULL, pending_outcome_message_id = NULL
-        WHERE task_id = ${taskId} AND pending_outcome_message_id = ${messageId}
-      `;
+      const finish = (result: { threadId: ThreadId; runId: RunId; messageId: MessageId } | null) =>
+        sql<{ task_id: string }>`
+          UPDATE scheduled_tasks
+          SET pending_outcome_thread_id = NULL, pending_outcome_message_id = NULL,
+              last_run_result_json = ${result === null ? null : JSON.stringify(result)}
+          WHERE task_id = ${taskId} AND last_run_at = ${startedAtIso}
+            AND pending_outcome_message_id = ${messageId}
+          RETURNING task_id
+        `.pipe(Effect.flatMap((changed) => changed.length > 0 ? notifyChanged : Effect.void));
+      const finished = finish(null);
       const shell = yield* threadManagement.getThreadShell(threadId);
       if (shell === null) return yield* finished;
       const thread = { projectId: shell.projectId, threadId };
@@ -1046,12 +1072,13 @@ export const layer = Layer.effect(
         scheduledRunMessageId: messageId,
       });
       if (dispatched === undefined) return yield* finished;
-      const { run } = yield* threadManagement.waitForThread({
+      const { run, timedOut } = yield* threadManagement.waitForThread({
         ...thread,
         runId: dispatched.id,
         timeoutMs: RUN_OUTCOME_WAIT_MS,
       });
-      if (run === null) return yield* finished;
+      if (run === null && !timedOut) return yield* finished;
+      if (run === null) return;
       if (!ThreadManagementService.isTerminalRunStatus(run.status)) return;
       const clearHeldWarning = () =>
         sql`
@@ -1063,16 +1090,17 @@ export const layer = Layer.effect(
         `;
       if (run.status === "completed") {
         const cleared = yield* clearHeldWarning();
-        const removed = yield* sql`
-          DELETE FROM scheduled_tasks
-          WHERE task_id = ${taskId} AND last_run_at = ${startedAtIso}
-            AND last_run_status = 'succeeded' AND next_run_at IS NULL
-            AND json_extract(schedule_json, '$.type') = 'once'
-            AND julianday(last_run_at) >= julianday(json_extract(schedule_json, '$.runAt'))
-          RETURNING task_id
-        `;
-        if (cleared.length > 0 || removed.length > 0) yield* notifyChanged;
-        return yield* finished;
+        if (cleared.length > 0) yield* notifyChanged;
+        // The runtime finished, but that alone does not prove a user-visible result or an external effect.
+        const { messages } = yield* threadManagement.getProjectThreadRecords(thread, ["messages"], {
+          messageRunIds: [run.id],
+          messageRoles: ["assistant"],
+        });
+        const result = messages.findLast((message) =>
+          message.runId === run.id && message.role === "assistant" && !message.streaming &&
+          (message.text.trim() !== "" || (message.attachments?.length ?? 0) > 0)
+        );
+        return yield* finish(result ? { threadId, runId: run.id, messageId: result.id } : null);
       }
       // Only the run's failed errors feed latestRootProviderFailure; a long-lived task
       // thread holds tens of thousands of items.
@@ -1453,6 +1481,7 @@ export const layer = Layer.effect(
               ? null
               : nextRunAfterRun({ ...scheduleSource, lastRunAt: startedAtIso }, completedAt),
             lastRunStatus,
+            lastRunOutcome: threadId === null ? undefined : { state: "dispatched" },
             lastRunError,
             runCount: scheduleSource.runCount + 1,
           };
@@ -1683,26 +1712,35 @@ export const layer = Layer.effect(
                           DateTime.toEpochMillis(startedAt.value)
                       ? scheduledNext
                       : Option.none();
-              const retry =
-                Option.isSome(retryAt) &&
-                Option.isSome(startedAt) &&
-                (yield* sql`
-                  SELECT 1 FROM orchestration_command_receipts
-                  WHERE status = 'accepted' AND command_id IN ${sql.in(
-                    ["scheduled", "manual"].map(
-                      (trigger) =>
-                        `scheduled-task:${directRunFireKey(task.id, startedAt.value, trigger)}`,
-                    ),
+              const receipt = yield* Effect.gen(function* () {
+                if (Option.isNone(startedAt) || task.schedule.type === "webhook") return Option.none();
+                const fireKeys = (["scheduled", "manual"] as const).map((trigger) =>
+                  directRunFireKey(task.id, startedAt.value, trigger),
+                );
+                return yield* sql<{ command_id: string; aggregate_id: string }>`
+                  SELECT command_id, aggregate_id FROM orchestration_command_receipts
+                  WHERE status = 'accepted' AND aggregate_kind = 'thread' AND command_id IN ${sql.in(
+                    fireKeys.map((key) => `scheduled-task:${key}`),
                   )}
+                  ORDER BY accepted_at DESC LIMIT 1
                 `.pipe(
                   NodeSqliteClient.readOnly,
-                  Effect.map((rows) => rows.length === 0),
-                  Effect.orElseSucceed(() => false),
-                ));
+                  Effect.map((rows) => Option.some(rows[0])),
+                );
+              }).pipe(Effect.orElseSucceed(() => Option.none()));
+              const accepted = Option.isSome(receipt) ? receipt.value : undefined;
+              const retry = Option.isSome(retryAt) && Option.isSome(receipt) && !accepted;
+              // If dispatch was accepted before the task row was updated, restore the
+              // exact watch identifiers from the durable receipt, rather than firing twice
+              // or inferring completion on restart.
               yield* sql`
                 UPDATE scheduled_tasks
-                SET last_run_status = 'failed',
-                    last_run_error = 'Run was interrupted by a server restart.',
+                SET last_run_status = ${accepted ? "succeeded" : "failed"},
+                    last_run_error = ${accepted ? null : "Run was interrupted by a server restart."},
+                    pending_outcome_thread_id = ${accepted?.aggregate_id ?? null},
+                    pending_outcome_message_id = ${accepted
+                      ? accepted.command_id.replace(/^scheduled-task:/, "scheduled-task-message:")
+                      : null},
                     next_run_at = ${retry && Option.isSome(retryAt) ? iso(retryAt.value) : next},
                     updated_at = ${iso(now)},
                     run_count = run_count + CASE WHEN ${retry ? 1 : 0} = 1 THEN 0 WHEN EXISTS (

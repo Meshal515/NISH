@@ -12,6 +12,7 @@ import Canvas from "./NishMigrations/001_Canvas.ts";
 import CanvasRecords from "./NishMigrations/002_CanvasRecords.ts";
 import Vault from "./NishMigrations/003_Vault.ts";
 import ExecutionLedger from "./NishMigrations/004_ExecutionLedger.ts";
+import ScheduledRunResult from "./NishMigrations/005_ScheduledRunResult.ts";
 
 export const NISH_MIGRATIONS_TABLE = "nish_sql_migrations";
 
@@ -21,6 +22,7 @@ export const nishMigrationEntries = [
   [2, "CanvasRecords", CanvasRecords],
   [3, "Vault", Vault],
   [4, "ExecutionLedger", ExecutionLedger],
+  [5, "ScheduledRunResult", ScheduledRunResult],
 ] as const;
 
 export const NISH_MIGRATION_HEAD = Math.max(...nishMigrationEntries.map(([id]) => id));

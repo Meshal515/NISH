@@ -8,6 +8,8 @@ import {
   ScheduledTaskId,
   SecretRef,
   ThreadId,
+  MessageId,
+  RunId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
 import { ModelSelection } from "./modelSelection.ts";
@@ -251,6 +253,19 @@ export function scheduledTaskThreadMode(
   return task.threadMode ?? (task.threadId === null ? "new_thread" : "continue");
 }
 
+/** Dispatch acceptance is distinct from proof that a stored result exists in the exact run. */
+export const ScheduledTaskRunOutcome = Schema.Union([
+  Schema.Struct({ state: Schema.Literal("dispatched") }),
+  Schema.Struct({ state: Schema.Literal("unverified") }),
+  Schema.Struct({
+    state: Schema.Literal("result_available"),
+    threadId: ThreadId,
+    runId: RunId,
+    messageId: MessageId,
+  }),
+]);
+export type ScheduledTaskRunOutcome = typeof ScheduledTaskRunOutcome.Type;
+
 export const ScheduledTask = Schema.Struct({
   id: ScheduledTaskId,
   title: TrimmedNonEmptyString,
@@ -271,6 +286,7 @@ export const ScheduledTask = Schema.Struct({
   nextRunAt: Schema.NullOr(IsoDateTime),
   lastRunAt: Schema.NullOr(IsoDateTime),
   lastRunStatus: ScheduledTaskRunStatus,
+  lastRunOutcome: Schema.optional(ScheduledTaskRunOutcome),
   lastRunError: Schema.NullOr(Schema.String),
   runCount: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
   /** Shell command run before each scheduled run; the run starts only if it exits 0. */
