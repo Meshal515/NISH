@@ -7,6 +7,7 @@ import { useUiStateStore } from "../../uiStateStore";
 import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { threadKey } from "./data";
 import { NishIcon } from "./icons";
+import { useCanvasChildChat } from "./canvas/route";
 import { isArabic, nishChatTitle, nishDir } from "./text";
 import {
   NishThreadStatusGlyph,
@@ -30,6 +31,7 @@ const ORDER: Partial<Record<NishThreadVisualState, number>> = {
  */
 export function NishFamilyStrip(props: { readonly threadRef: ScopedThreadRef | null }) {
   const threads = useThreadShells();
+  const openChild = useCanvasChildChat();
   const visited = useUiStateStore((state) => state.threadLastVisitedAtById);
   const ref = props.threadRef;
   if (!ref) return null;
@@ -70,7 +72,15 @@ export function NishFamilyStrip(props: { readonly threadRef: ScopedThreadRef | n
             key={threadKey(thread)}
             type="button"
             data-nish-family-item={state}
-            onClick={() => useRightPanelStore.getState().openThread(ref, thread.id)}
+            onClick={() => {
+              const ordinaryOpen = () => useRightPanelStore.getState().openThread(ref, thread.id);
+              if (agent)
+                void openChild(
+                  { threadId: thread.id, environmentId: thread.environmentId },
+                  ordinaryOpen,
+                );
+              else ordinaryOpen();
+            }}
             className={cn(
               "flex h-9 max-w-[15rem] shrink-0 touch-manipulation items-center gap-2 rounded-full border bg-background px-3 text-[13px] outline-none transition-colors active:bg-[var(--nish-surface)] focus-visible:ring-2 focus-visible:ring-foreground/30",
               state === "idle"
