@@ -715,6 +715,17 @@ it.live.each([
         const [firstTurn] = yield* Ref.get(boxTurns);
         expect(firstTurn?.text).toContain("LAPTOP_QUESTION");
         expect(firstTurn?.text).toContain("Continue where it left off.");
+        const destinationBoot = firstTurn?.appContext?.find(
+          (entry) => entry.origin === "nish-runtime",
+        );
+        expect(
+          destinationBoot,
+          "resumed destination must receive an independently scoped context",
+        ).toBeDefined();
+        expect(JSON.parse(destinationBoot!.text)).toMatchObject({
+          app: "NISH",
+          scope: { threadId: moved.threadId, projectId: "project:box" },
+        });
         // ...in a new worktree on the branch, with the commit and the edits.
         const worktree = there.thread.worktreePath!;
         expect(there.thread.branch).toBe("fix/login");
