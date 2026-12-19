@@ -220,9 +220,42 @@ export function buildNishOperationalContext(input: NishOperationalContextInput) 
 
 export type NishOperationalContext = ReturnType<typeof buildNishOperationalContext>;
 
-/** Values such as chat titles are untrusted data; ensure they cannot close the envelope. */
-export const encodeNishOperationalContext = (snapshot: NishOperationalContext) =>
-  JSON.stringify(snapshot)
+/** Avoid the per-entry 4,000-byte Codex cap and leave room for transport framing. */
+const NISH_OPERATIONAL_CONTEXT_MAX_BYTES = 3_600;
+const jsonForProvider = (value: unknown) =>
+  JSON.stringify(value)
     .replaceAll("<", "\\u003c")
     .replaceAll(">", "\\u003e")
     .replaceAll("&", "\\u0026");
+
+/** Escape markup in data and degrade to a smaller valid snapshot, never cut a JSON document. */
+export function encodeNishOperationalContext(snapshot: NishOperationalContext): string {
+  const encoded = jsonForProvider(snapshot);
+  if (byteLength(encoded) <= NISH_OPERATIONAL_CONTEXT_MAX_BYTES) return encoded;
+  const bounded = (value: string | null) =>
+    value === null || byteLength(jsonForProvider(value)) <= 200 ? value : null;
+  return jsonForProvider({
+    app: snapshot.app,
+    schemaVersion: snapshot.schemaVersion,
+    identity: {
+      driver: bounded(snapshot.identity.driver),
+      providerInstanceId: bounded(snapshot.identity.providerInstanceId),
+      selectedModel: bounded(snapshot.identity.selectedModel),
+      actualModel: bounded(snapshot.identity.actualModel),
+      actualEffort: null,
+    },
+    scope: {
+      environmentId: bounded(snapshot.scope.environmentId),
+      projectId: bounded(snapshot.scope.projectId),
+      threadId: bounded(snapshot.scope.threadId),
+      canvasAgentId: bounded(snapshot.scope.canvasAgentId),
+    },
+    lineage: { role: snapshot.lineage.role },
+    permissions: {
+      runtimeMode: bounded(snapshot.permissions.runtimeMode),
+      interactionMode: bounded(snapshot.permissions.interactionMode),
+      source: snapshot.permissions.source,
+    },
+    detailsOmitted: true,
+  });
+}

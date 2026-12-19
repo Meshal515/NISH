@@ -73,3 +73,17 @@ test("does not promise current Freedom availability without current capability e
   });
   assert.equal(remote.capabilities[0].state, "unavailable");
 });
+
+test("never sends a partial JSON snapshot when an oversized model identifier would be truncated", () => {
+  const state = snapshot({
+    ...fixture,
+    selection: { instanceId: "codex-real", model: "نموذج".repeat(1024) },
+  });
+  const encoded = instructions.encodeNishOperationalContext(state);
+  assert.ok(Buffer.byteLength(encoded) <= 3_600, "maximum Codex context entry bytes");
+  const trimmed = JSON.parse(encoded);
+  assert.equal(trimmed.app, "NISH");
+  assert.equal(trimmed.scope.threadId, "thread-1");
+  assert.equal(trimmed.identity.selectedModel, null);
+  assert.equal(trimmed.detailsOmitted, true);
+});
