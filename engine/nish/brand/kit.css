@@ -1506,3 +1506,18 @@ input::placeholder {
 /* Full access reads red on the PC's permissions control too, as on the phone's chip. */
 [data-nish-runtime-mode="full-access"],
 [data-nish-runtime-mode="full-access"] svg { color: var(--destructive); }
+
+/* ---------- The PC window in Arabic: the page mirrors, Windows' own buttons do not ---------- */
+/* Minimise, maximise and close stay at the top right, where the sidebar is in Arabic. What opens the sidebar keeps
+   clear of them, and the panel buttons stand over the panel they open, on the left. */
+html.wco[dir="rtl"] {
+  --nish-native-buttons: calc(100vw - env(titlebar-area-width, 100vw) - env(titlebar-area-x, 0px));
+  --workspace-controls-left: calc(var(--nish-native-buttons) + var(--workspace-controls-left-inset));
+  --workspace-controls-right: calc(env(titlebar-area-x, 0px) + .75rem);
+  --workspace-native-controls-inset: calc(env(titlebar-area-x, 0px) + .75rem);
+}
+
+/* ---------- The PC's chat: one column, its messages and its composer on the same two edges ---------- */
+@media (width >= 80rem) {
+  :root:not([data-chat-width="wide"]):not([data-chat-width="full"]) { --chat-content-max-width: 52rem; }
+}
