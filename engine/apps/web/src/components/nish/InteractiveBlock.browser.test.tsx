@@ -46,8 +46,8 @@ it("retains repeated changes through a source round-trip and hands off final val
 it("does not claim draft insertion if there is no available composer", async () => {
   await using screen = await render(<NishInteractiveBlock code={code} />, { router: false });
   await screen.getByRole("button", { name: "Use this plan" }).click();
-  await expect.element(screen.getByRole("status")).toHaveTextContent(
-    /weren’t added|ما أُضيفت اختياراتك/,
-  );
+  await expect
+    .poll(() => screen.container.querySelector('[role="status"]')?.textContent)
+    .toMatch(/weren’t added|ما أُضيفت اختياراتك/);
   expect(screen.container.querySelector("[data-nish-interactive-sent]")).toBeNull();
 });

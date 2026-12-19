@@ -11,7 +11,12 @@ const fence = (language: string, code: string) => ["```" + language, code, "```"
 it("shows completed SVG in assistant Markdown and expands exactly its sanitized image", async () => {
   const onImageExpand = vi.fn();
   await using screen = await render(
-    <ChatMarkdown text={fence("svg", diagram)} previewMarkdownFences onImageExpand={onImageExpand} />,
+    <ChatMarkdown
+      cwd={undefined}
+      text={fence("svg", diagram)}
+      previewMarkdownFences
+      onImageExpand={onImageExpand}
+    />,
   );
   const getImage = () =>
     screen.container.querySelector<HTMLImageElement>('[data-nish-output-origin="fence"] img');
@@ -43,7 +48,11 @@ it("keeps local paint references while dropping cross-origin references in stati
 
 it("does not promote plain HTML fences to executable artifacts", async () => {
   await using screen = await render(
-    <ChatMarkdown text={fence("html", "<button>not live</button>")} previewMarkdownFences />,
+    <ChatMarkdown
+      cwd={undefined}
+      text={fence("html", "<button>not live</button>")}
+      previewMarkdownFences
+    />,
   );
   expect(screen.container.querySelector("iframe")).toBeNull();
   expect(screen.container.textContent).toContain("html");

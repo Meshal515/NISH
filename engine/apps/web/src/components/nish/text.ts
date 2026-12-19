@@ -64,6 +64,7 @@ const english = {
   quickHint: "Tap, approve in your browser, done.",
   quickHintGateway:
     "Tap, approve in your browser, done. This also turns on the MCP gateway (beta).",
+  interactiveDraftUnavailable: "Your selections weren’t added. Open the composer and try again.",
   quickConnect: "Connect",
   quickToken: "Access token",
 };
@@ -122,6 +123,7 @@ const arabic: typeof english = {
   quickTitle: "ربط خدمة",
   quickHint: "اضغط ثم وافق في المتصفح.",
   quickHintGateway: "اضغط ثم وافق في المتصفح. ستُشغّل بوابة MCP (تجريبية).",
+  interactiveDraftUnavailable: "ما أُضيفت اختياراتك؛ افتح مربع الرسالة وحاول مرة ثانية.",
   quickConnect: "ربط",
   quickToken: "رمز الوصول (Token)",
 };

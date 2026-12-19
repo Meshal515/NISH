@@ -1,8 +1,7 @@
-/* oxlint-disable t3code/no-untranslated-copy -- NISH ships Arabic copy independently of the translations catalog. */
 import DOMPurify from "dompurify";
 import { useLocale } from "gt-react";
 import { Code2Icon, ImageIcon } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -75,7 +74,7 @@ export function MarkdownSvgCodeBlock({
   children: ReactNode;
 }) {
   const arabic = useLocale().startsWith("ar");
-  const image = useMemo(() => (isStreaming ? null : inlineSvgImageUrl(code)), [isStreaming, code]);
+  const image = isStreaming ? null : inlineSvgImageUrl(code);
   const [showSource, setShowSource] = useState(false);
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const usable = image !== null && failedImage !== image;

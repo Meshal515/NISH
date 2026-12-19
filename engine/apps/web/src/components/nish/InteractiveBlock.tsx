@@ -13,7 +13,7 @@ import { useMemo, useState } from "react";
 import { useComposerHandleContext } from "../../composerHandleContext";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
-import { isArabic, nishDir } from "./text";
+import { isArabic, nishDir, nishText } from "./text";
 
 export interface NishQuizQuestion {
   readonly id: string;
@@ -356,9 +356,7 @@ export function NishInteractiveBlock({
 
       {draftStatus === "unavailable" ? (
         <p role="status" className="mt-3 text-xs text-muted-foreground">
-          {isArabic
-            ? "ما أُضيفت اختياراتك؛ افتح مربع الرسالة وحاول مرة ثانية."
-            : "Your selections weren’t added. Open the composer and try again."}
+          {nishText.interactiveDraftUnavailable}
         </p>
       ) : null}
       {draftStatus === "added" ? (
