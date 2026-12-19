@@ -1,0 +1,310 @@
+import { createEnvironmentRpcCommand } from "@t3tools/client-runtime/state/runtime";
+import {
+  type EnvironmentId,
+  type NishThreadExperienceRpcRequest,
+  type NishThreadExperienceView,
+  type ThreadId,
+  WS_METHODS,
+} from "@t3tools/contracts";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+
+import { connectionAtomRuntime } from "../../connection/runtime";
+import { useAtomCommand } from "../../state/use-atom-command";
+import { useNishText } from "./text";
+const command = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "nish:thread-experience",
+  tag: WS_METHODS.nishThreadExperience,
+  concurrency: {
+    mode: "serial",
+    key: ({ environmentId, input }) => `${environmentId}:${input.threadId}`,
+  },
+});
+
+function ExperienceInput({
+  label,
+  hint,
+  value,
+  disabled,
+  save,
+}: {
+  readonly label: string;
+  readonly hint?: string | undefined;
+  readonly value: string;
+  readonly disabled: boolean;
+  readonly save: (next: string) => void;
+}) {
+  const { isArabic } = useNishText();
+  const t = (ar: string, en: string) => (isArabic ? ar : en);
+  const [draft, setDraft] = useState(value);
+  const [priorValue, setPriorValue] = useState(value);
+  if (priorValue !== value) {
+    setPriorValue(value);
+    if (draft === priorValue) setDraft(value);
+  }
+  return (
+    <form
+      className="grid gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        save(draft);
+      }}
+    >
+      <label className="grid gap-2">
+        <span>{label}</span>
+        <textarea
+          value={draft}
+          placeholder={hint}
+          maxLength={1000}
+          rows={2}
+          onChange={(event) => setDraft(event.currentTarget.value)}
+          className="w-full rounded-md border border-border bg-background p-2"
+        />
+      </label>
+      <button
+        type="submit"
+        disabled={disabled || draft === value}
+        className="justify-self-start rounded-md border border-border px-3 py-1 disabled:opacity-50"
+      >
+        {t("حفظ الإجابة", "Save response")}
+      </button>
+    </form>
+  );
+}
+
+/** A scoped surface, separate from timeline artifacts. The current route must key it by environment/thread. */
+export function ThreadExperienceSurface({
+  threadId,
+  environmentId,
+  working,
+}: {
+  readonly threadId: ThreadId;
+  readonly environmentId: EnvironmentId;
+  readonly working: boolean;
+}) {
+  const { isArabic, dir } = useNishText();
+  const t = (ar: string, en: string) => (isArabic ? ar : en);
+  const run = useAtomCommand(command, { reportFailure: false });
+  const [view, setView] = useState<NishThreadExperienceView | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [expanded, setExpanded] = useState(true);
+  const pendingWrite = useRef(false);
+  const pendingRead = useRef(false);
+  const controller = useRef<AbortController | null>(null);
+  const generation = useRef(0);
+
+  const request = async (input: NishThreadExperienceRpcRequest) => {
+    const reading = input.type === "read";
+    if (pendingWrite.current || (reading && pendingRead.current)) return;
+    const signal = controller.current?.signal;
+    if (!signal || signal.aborted) return;
+    if (reading) pendingRead.current = true;
+    else {
+      pendingWrite.current = true;
+      setBusy(true);
+      setProblem(null);
+    }
+    const requestGeneration = ++generation.current;
+    try {
+      const result = await run({ environmentId, input }, { signal });
+      if (signal.aborted || requestGeneration !== generation.current) return;
+      if (result._tag === "Success") setView(result.value);
+      else if (!reading) {
+        setProblem(
+          t(
+            "تعذّر الحفظ. حمّلنا آخر نسخة؛ راجعها ثم جرّب مرة ثانية.",
+            "Could not save. Refreshing the current version; review it and try again.",
+          ),
+        );
+      }
+    } finally {
+      if (!signal.aborted) {
+        if (reading) pendingRead.current = false;
+        else {
+          pendingWrite.current = false;
+          setBusy(false);
+          void request({ type: "read", threadId });
+        }
+      }
+    }
+  };
+
+  const refresh = useEffectEvent(() => {
+    void request({ type: "read", threadId });
+  });
+  useEffect(() => {
+    controller.current = new AbortController();
+    pendingRead.current = false;
+    pendingWrite.current = false;
+    refresh();
+    const onFocus = () => refresh();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      controller.current?.abort();
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [environmentId, threadId]);
+  useEffect(() => {
+    refresh();
+    if (!working) return;
+    const timer = setInterval(() => refresh(), 2500);
+    return () => clearInterval(timer);
+  }, [working]);
+
+  const current = view?.current;
+  if (!view || !current || (!current.definition && !view.history.length)) return null;
+  const definition = current.definition;
+  const parent = view.history[0];
+  const restore = (targetRevision: number) =>
+    request({ type: "restore", threadId, baseRevision: current.revision, targetRevision });
+  const respond = (blockId: string, value: string | boolean | null) =>
+    request({
+      type: "respond",
+      threadId,
+      baseRevision: current.revision,
+      blockId,
+      previous: Object.hasOwn(view.responses, blockId) ? (view.responses[blockId] ?? null) : null,
+      value,
+    });
+
+  return (
+    <section
+      aria-label={t("تجربة هذه المحادثة", "This chat’s experience")}
+      className="mx-auto w-full max-w-[52rem] shrink-0 border-b border-border px-4 py-2 text-sm"
+      dir={dir}
+    >
+      <header className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <div className="min-w-0">
+          <p className="text-xs text-muted-foreground">{t("هذه المحادثة فقط", "This chat only")}</p>
+          <p dir="auto" className="break-words font-semibold">
+            {definition?.title ?? t("المحادثة العادية", "Standard chat")}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {parent ? (
+            <button
+              type="button"
+              disabled={busy}
+              className="min-h-9 underline underline-offset-4 disabled:opacity-50"
+              onClick={() => void restore(parent.revision)}
+            >
+              {t("استعادة السابقة", "Restore previous")}
+            </button>
+          ) : null}
+          {view.history.length > 1 ? (
+            <select
+              value=""
+              disabled={busy}
+              aria-label={t("استعادة نسخة محفوظة", "Restore a saved version")}
+              className="max-w-[10rem] rounded-md border border-border bg-background px-2 py-1"
+              onChange={(event) => void restore(Number(event.currentTarget.value))}
+            >
+              <option value="" disabled>
+                {t("النسخ السابقة", "Version history")}
+              </option>
+              {view.history.map((record) => (
+                <option key={record.revision} value={record.revision}>
+                  {record.revision === 0
+                    ? t("المحادثة العادية", "Standard chat")
+                    : `#${record.revision} · ${record.label}`}
+                </option>
+              ))}
+            </select>
+          ) : null}
+          {definition ? (
+            <button
+              type="button"
+              aria-expanded={expanded}
+              className="min-h-9"
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? t("طي", "Collapse") : t("عرض", "Expand")}
+            </button>
+          ) : null}
+        </div>
+      </header>
+      {problem ? (
+        <p role="status" className="my-2 text-muted-foreground">
+          {problem}
+        </p>
+      ) : null}
+      {definition && expanded ? (
+        <div className="max-h-[38dvh] overflow-y-auto overscroll-contain">
+          <div className="grid min-w-0 gap-3 py-3">
+            {definition.description ? (
+              <p dir="auto" className="break-words text-muted-foreground">
+                {definition.description}
+              </p>
+            ) : null}
+            {definition.blocks.map((block) => {
+              const value = Object.hasOwn(view.responses, block.id)
+                ? view.responses[block.id]
+                : null;
+              switch (block.kind) {
+                case "heading":
+                  return (
+                    <h2 key={block.id} dir="auto" className="break-words font-semibold">
+                      {block.label}
+                    </h2>
+                  );
+                case "text":
+                  return (
+                    <div key={block.id} dir="auto" className="min-w-0 break-words">
+                      <p className="font-medium">{block.label}</p>
+                      <p className="whitespace-pre-wrap">{block.content}</p>
+                    </div>
+                  );
+                case "input":
+                  return (
+                    <ExperienceInput
+                      key={block.id}
+                      label={block.label}
+                      hint={block.hint}
+                      value={typeof value === "string" ? value : ""}
+                      disabled={busy}
+                      save={(next) => void respond(block.id, next || null)}
+                    />
+                  );
+                case "toggle":
+                  return (
+                    <label key={block.id} className="flex min-h-9 items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={value === true}
+                        disabled={busy}
+                        onChange={(event) => void respond(block.id, event.currentTarget.checked)}
+                      />
+                      <span dir="auto" className="min-w-0 break-words">
+                        {block.label}
+                      </span>
+                    </label>
+                  );
+                case "choice":
+                  return (
+                    <label key={block.id} className="grid gap-2">
+                      <span dir="auto">{block.label}</span>
+                      <select
+                        className="min-h-9 w-full rounded-md border border-border bg-background px-2"
+                        disabled={busy}
+                        value={typeof value === "string" ? value : ""}
+                        onChange={(event) =>
+                          void respond(block.id, event.currentTarget.value || null)
+                        }
+                      >
+                        <option value="">{t("اختر", "Choose")}</option>
+                        {block.choices.map((choice) => (
+                          <option key={choice.id} value={choice.id}>
+                            {choice.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  );
+              }
+            })}
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}

@@ -2,6 +2,7 @@ import { VaultRequest, VaultResult, VaultError } from "./vault.ts";
 import { CanvasRequest, CanvasResult, CanvasRequestError } from "./canvas.ts";
 import { NishLedgerError, NishLedgerRequest, NishLedgerResult } from "./nishLedger.ts";
 import { NishFreedomError, NishFreedomRpcRequest, NishFreedomRpcResult } from "./nishFreedom.ts";
+import { NishThreadExperienceError, NishThreadExperienceRpcRequest, NishThreadExperienceView } from "./nishThreadExperience.ts";
 import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
@@ -550,6 +551,7 @@ export const WS_METHODS = {
   canvasWorkspace: "canvas.workspace",
   nishLedger: "nish.ledger",
   nishFreedom: "nish.freedom",
+  nishThreadExperience: "nish.threadExperience",
   projectsCreateNew: "projects.createNew",
   projectsCreateFromThread: "projects.createFromThread",
   threadsMoveWorkspace: "threads.moveWorkspace",
@@ -1889,6 +1891,12 @@ const WsNishLedgerRpc = Rpc.make(WS_METHODS.nishLedger, {
   error: Schema.Union([NishLedgerError, EnvironmentAuthorizationError]),
 });
 
+const WsNishThreadExperienceRpc = Rpc.make(WS_METHODS.nishThreadExperience, {
+  payload: NishThreadExperienceRpcRequest,
+  success: NishThreadExperienceView,
+  error: NishThreadExperienceError,
+});
+
 const WsNishFreedomRpc = Rpc.make(WS_METHODS.nishFreedom, {
   payload: NishFreedomRpcRequest,
   success: NishFreedomRpcResult,
@@ -2972,6 +2980,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsCanvasWorkspaceRpc,
   WsNishLedgerRpc,
   WsNishFreedomRpc,
+  WsNishThreadExperienceRpc,
   WsProjectsCreateNewRpc,
   WsProjectsCreateFromThreadRpc,
   WsThreadsMoveWorkspaceRpc,

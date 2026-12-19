@@ -15,8 +15,10 @@ import { ThreadManagementService } from "../orchestration-v2/ThreadManagementSer
 import * as EngineSwitch from "./engineSwitch.ts";
 import { freedomGuide } from "./guide.ts";
 import { freedom } from "./rpc.ts";
+import { ThreadExperienceTool, threadExperienceHandler } from "./ThreadExperienceRpc.ts";
 
 export const FreedomToolkit = Toolkit.make(
+  ThreadExperienceTool,
   Tool.make("nish_freedom", {
     description:
       "Change NISH itself, in the person's own copy. Only in full access: otherwise say you cannot, and that full access lets you. status first: the copy, the engine, what was done and waits, which model you are, and the exact commands here. checkpoint (message). backup. run (request, summary, args): enable, apply (built, id), returnToOfficial, restore (point), update (version) happen at once with an undo on NISH's Freedom screen; sync, share (name, commits), setRemote (url, tokenFile) send work or a key out, so wait for the person. undo (entry). Check nish_capabilities first: say if a feature exists.",
@@ -105,6 +107,7 @@ const restartAfterTurn = (caller: Caller) =>
   });
 
 export const layer = Access.toLayer(FreedomToolkit, {
+  nish_thread_experience: Access.actsAsCaller(threadExperienceHandler),
   nish_freedom: Access.writesEnvironment((input, check) =>
     Effect.gen(function* () {
       const caller = yield* check;

@@ -65,6 +65,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.canvasWorkspace]: AuthOrchestrationOperateScope,
   // Changing NISH itself is the environment's owner's call: a device below full access cannot.
   [WS_METHODS.nishFreedom]: AuthEnvironmentMaintainScope,
+  [WS_METHODS.nishThreadExperience]: AuthOrchestrationOperateScope,
   [WS_METHODS.projectsCreateFromThread]: AuthOrchestrationOperateScope,
   [WS_METHODS.threadsMoveWorkspace]: AuthOrchestrationOperateScope,
   [WS_METHODS.sourceControlCloneRepository]: AuthSourceControlWriteScope,

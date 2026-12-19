@@ -3,6 +3,7 @@ import { chosenInteractionMode } from "./chat/useComposerSend";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useGT, useMessages, plural, part as gtPart } from "gt-react";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
+import { ThreadExperienceSurface } from "./nish/ThreadExperienceSurface";
 import {
   draftRuntimeModeLimitsInstance,
   draftSupportedRuntimeModes,
@@ -4519,6 +4520,14 @@ export default function ChatView(props: ChatViewProps) {
               {...conversationArea}
               className="relative flex min-h-0 flex-1 flex-col bg-background"
             >
+              {isServerThread && displayedThreadRef && canOperateThread ? (
+                <ThreadExperienceSurface
+                  key={displayedTimelineKey}
+                  environmentId={displayedThreadRef.environmentId}
+                  threadId={displayedThreadRef.threadId}
+                  working={isWorking}
+                />
+              ) : null}
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
                   emptyContent={
