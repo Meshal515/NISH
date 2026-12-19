@@ -22,7 +22,7 @@ export const operationalTurnContext = Effect.fn("Nish.operationalTurnContext")(f
   readonly runtime: Pick<ProviderAdapterV2RuntimePolicy, "runtimeMode" | "interactionMode">;
   readonly actualModel?: string | undefined;
   readonly requestedEffort?: string | undefined;
-  readonly runId: string;
+  readonly permissionsConfirmed?: boolean;
   readonly attachmentCount: number;
 }) {
   const { appThread, selection, actualModel, requestedEffort } = input;
@@ -53,9 +53,10 @@ export const operationalTurnContext = Effect.fn("Nish.operationalTurnContext")(f
       ? {}
       : {
           mcpCapabilities: observed.capabilities,
-          freedomToolExposed: observed.capabilities.includes("orchestration"),
         }),
-    runId: input.runId,
+    ...(input.permissionsConfirmed === undefined
+      ? {}
+      : { permissionsConfirmed: input.permissionsConfirmed }),
     attachmentCount: input.attachmentCount,
   });
   return {

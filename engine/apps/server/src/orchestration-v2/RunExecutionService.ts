@@ -2491,7 +2491,6 @@ export const layer: Layer.Layer<
           requestedEffort:
             getModelSelectionStringOptionValue(input.modelSelection, "reasoningEffort") ??
             getModelSelectionStringOptionValue(input.modelSelection, "effort"),
-          runId: input.run.id,
           attachmentCount: input.message.attachments.length,
         });
         const turnInput = {

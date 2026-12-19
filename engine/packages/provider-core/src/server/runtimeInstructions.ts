@@ -138,8 +138,8 @@ export interface NishOperationalContextInput {
   readonly actualModel?: string;
   readonly requestedEffort?: string;
   readonly freedomToolExposed?: boolean;
+  readonly permissionsConfirmed?: boolean;
   readonly mcpCapabilities?: ReadonlyArray<string>;
-  readonly runId?: string;
   readonly attachmentCount?: number;
 }
 
@@ -182,24 +182,31 @@ export function buildNishOperationalContext(input: NishOperationalContextInput) 
       threadId: thread.id,
       canvasAgentId: null,
     },
-    permissions: { ...runtime },
+    permissions: {
+      ...runtime,
+      source: input.permissionsConfirmed === false ? "thread-setting" : "effective-policy",
+    },
     capabilities: [
       {
         id: "freedom.app.change",
         tool: "nish_freedom",
+        permission: !fullLocalAccess
+          ? "denied"
+          : input.permissionsConfirmed === false
+            ? "unknown"
+            : "eligible",
         state: !fullLocalAccess
           ? "unavailable"
-          : input.freedomToolExposed === true
+          : input.freedomToolExposed === true && input.permissionsConfirmed !== false
             ? "available"
             : "unknown",
         caveat:
-          "Personal app copy only, subject to current permissions and action-specific approvals.",
+          "Built-in app operation. Transport may defer the schema; sensitive actions need approval.",
       },
     ],
     registeredMcpCapabilities: input.mcpCapabilities ?? null,
     current: {
-      runId: input.runId ?? null,
-      messageAttachmentCount: input.attachmentCount ?? null,
+      ...(input.attachmentCount ? { messageAttachmentCount: input.attachmentCount } : {}),
       // Never say that a thread is a Canvas card, or promise access to files, memories,
       // artifacts or a live UI, when the authoritative domain did not provide a binding.
       canvas: "unknown",

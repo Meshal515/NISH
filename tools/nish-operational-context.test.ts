@@ -63,6 +63,9 @@ test("keeps arbitrary input data from closing the operational envelope", () => {
 test("does not promise current Freedom availability without current capability evidence", () => {
   const unknown = snapshot(fixture);
   assert.equal(unknown.capabilities[0].state, "unknown");
+  const credentialOnly = snapshot({ ...fixture, mcpCapabilities: ["orchestration"] });
+  assert.equal(credentialOnly.capabilities[0].state, "unknown");
+  assert.equal(credentialOnly.capabilities[0].permission, "eligible");
   const remote = snapshot({
     ...fixture,
     freedomToolExposed: true,

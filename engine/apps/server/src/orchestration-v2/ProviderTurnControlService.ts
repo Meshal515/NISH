@@ -26,6 +26,7 @@ import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
+import { RuntimePolicyV2 } from "./RuntimePolicy.ts";
 
 const INTERRUPT_CONFIRMATION_TIMEOUT = "2 seconds";
 
@@ -119,6 +120,7 @@ export const layer: Layer.Layer<
     const projections = yield* ProjectionStore.ProjectionStoreV2;
     const sessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
     const mcpAppModelContext = yield* McpAppModelContext.McpAppModelContext;
+    const liveRuntimePolicy = yield* Effect.serviceOption(RuntimePolicyV2);
 
     const load = Effect.fn("ProviderTurnControlService.load")(function* (input: {
       readonly threadId: ThreadId;
@@ -438,6 +440,11 @@ export const layer: Layer.Layer<
           );
           const thread = yield* projections.getThread(input.threadId);
           const selection = input.modelSelection ?? run.modelSelection;
+          const effective = Option.isSome(liveRuntimePolicy)
+            ? yield* liveRuntimePolicy.value
+                .resolve({ thread, modelSelection: selection })
+                .pipe(Effect.orElseSucceed(() => null))
+            : null;
           // Native child turns are not their parent app thread; don't hand them the parent's authority.
           const operational =
             loaded.providerThread.appThreadId !== thread.id ||
@@ -447,13 +454,13 @@ export const layer: Layer.Layer<
                   appThread: thread,
                   selection,
                   driver: loaded.providerThread.driver,
-                  runtime: thread,
+                  runtime: effective ?? thread,
+                  permissionsConfirmed: effective !== null,
                   actualModel:
                     input.modelSelection === undefined ? loaded.providerTurn.model : undefined,
                   requestedEffort:
                     getModelSelectionStringOptionValue(selection, "reasoningEffort") ??
                     getModelSelectionStringOptionValue(selection, "effort"),
-                  runId: run.id,
                   attachmentCount: message.attachments.length,
                 });
           const providerAppContext = operational ? [operational, ...appContext] : appContext;

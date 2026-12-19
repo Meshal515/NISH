@@ -220,7 +220,7 @@ const makeWithOptions = Effect.fn("McpSessionRegistry.make")(function* (
     inspectThread: Effect.fn("McpSessionRegistry.inspectThread")(function* (threadId, instanceId) {
       const alive = yield* currentAliveMark;
       const { records } = yield* SynchronizedRef.get(state);
-      const record = Array.from(records.values()).find(
+      const record = Array.from(records.values()).findLast(
         (candidate) =>
           candidate.scope.thread.threadId === threadId &&
           candidate.scope.thread.providerInstanceId === instanceId &&
