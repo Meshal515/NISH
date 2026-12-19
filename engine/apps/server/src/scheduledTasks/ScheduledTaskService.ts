@@ -357,6 +357,7 @@ function iso(value: DateTime.DateTime): string {
 }
 
 const RUN_OUTCOME_WAIT_MS = 24 * 60 * 60 * 1_000;
+const RUN_OUTCOME_RECHECK_PAUSE = "5 seconds";
 const HELD_OCCURRENCE_ERROR =
   "A previous occurrence is held in the thread queue. Resume or remove it to run this task again.";
 const UNSUCCESSFUL_RUN_ERRORS = {
@@ -1068,7 +1069,7 @@ export const layer = Layer.effect(
         `;
         if (changed.length > 0) yield* notifyChanged;
       });
-      const finished = finish(null);
+      const finished = finish(null).pipe(Effect.as(false));
       const shell = yield* threadManagement.getThreadShell(threadId);
       if (shell === null) return yield* finished;
       const thread = { projectId: shell.projectId, threadId };
@@ -1084,8 +1085,7 @@ export const layer = Layer.effect(
         timeoutMs: RUN_OUTCOME_WAIT_MS,
       });
       if (run === null && !timedOut) return yield* finished;
-      if (run === null) return;
-      if (!ThreadManagementService.isTerminalRunStatus(run.status)) return;
+      if (run === null || !ThreadManagementService.isTerminalRunStatus(run.status)) return true;
       const clearHeldWarning = () =>
         sql`
           UPDATE scheduled_tasks
@@ -1106,7 +1106,8 @@ export const layer = Layer.effect(
           message.runId === run.id && message.role === "assistant" && !message.streaming &&
           (message.text.trim() !== "" || (message.attachments?.length ?? 0) > 0)
         );
-        return yield* finish(result ? { threadId, runId: run.id, messageId: result.id } : null);
+        return yield* finish(result ? { threadId, runId: run.id, messageId: result.id } : null)
+          .pipe(Effect.as(false));
       }
       // Only the run's failed errors feed latestRootProviderFailure; a long-lived task
       // thread holds tens of thousands of items.
@@ -1140,18 +1141,38 @@ export const layer = Layer.effect(
         RETURNING task_id
       `;
       if (updated.length > 0) yield* notifyChanged;
-      yield* finished;
+      return yield* finished;
     });
 
+    const waitForRecordedOutcome = Effect.fn("ScheduledTaskService.waitForRecordedOutcome")(function* (
+      taskId: ScheduledTaskId,
+      startedAtIso: string,
+      threadId: ThreadId,
+      messageId: MessageId,
+    ) {
+        // The watched work is already accepted. Only re-read its evidence, never dispatch
+        // again. A new outcome, deleted task, or different attempt ends the old watch.
+        const pending = sql`
+          SELECT 1 FROM scheduled_tasks
+          WHERE task_id = ${taskId} AND last_run_at = ${startedAtIso}
+            AND pending_outcome_thread_id = ${threadId} AND pending_outcome_message_id = ${messageId}
+        `.pipe(NodeSqliteClient.readOnly);
+        while ((yield* pending).length > 0) {
+          if (!(yield* recordRunOutcome(taskId, startedAtIso, threadId, messageId))) return;
+          yield* Effect.sleep(RUN_OUTCOME_RECHECK_PAUSE);
+        }
+    });
     const watchRunOutcome = (
       taskId: ScheduledTaskId,
       startedAtIso: string,
       threadId: ThreadId,
       messageId: MessageId,
     ) =>
-      recordRunOutcome(taskId, startedAtIso, threadId, messageId).pipe(
+      waitForRecordedOutcome(taskId, startedAtIso, threadId, messageId).pipe(
         Effect.catchCause((cause) =>
-          Effect.logWarning("Could not record scheduled run outcome", { taskId, cause }),
+          Cause.hasInterruptsOnly(cause)
+            ? Effect.void
+            : Effect.logWarning("Could not record scheduled run outcome", { taskId, cause }),
         ),
         Effect.forkIn(serviceScope),
         Effect.asVoid,

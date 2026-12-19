@@ -667,12 +667,14 @@ it.effect.each([
   }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
 );
 
-it.effect("one-time result is visible only after verified exact-run output", () =>
+it.effect.each([false, true])("one-time result is visible only after exact-run output (first wait times out: %s)", (firstTimeout) =>
   Effect.gen(function* () {
     yield* TestClock.setTime(Date.parse("2026-11-01T07:00:00.000Z"));
     const projectId = ProjectId.make("project:test");
     const ended = yield* Deferred.make<void>();
     const sent = yield* Ref.make("");
+    const sends = yield* Ref.make(0);
+    const waits = yield* Ref.make(0);
     const run = { id: RunId.make("run:1"), status: "completed", rootNodeId: "node:root" };
     const layer = ScheduledTaskService.layer.pipe(
       Layer.provide(
@@ -680,7 +682,10 @@ it.effect("one-time result is visible only after verified exact-run output", () 
           ManagedPolicy.layerTest(),
           Layer.mock(ThreadLaunchService.ThreadLaunchService)({}),
           Layer.mock(ThreadManagementService.ThreadManagementService)({
-            sendToThread: (input) => Ref.set(sent, input.messageId).pipe(Effect.as({} as never)),
+            sendToThread: (input) => Ref.set(sent, input.messageId).pipe(
+              Effect.andThen(Ref.update(sends, (count) => count + 1)),
+              Effect.as({} as never),
+            ),
             getThreadShell: () => Effect.succeed(threadShell(projectId)),
             getProjectThreadRecords: (_thread, fields) =>
               Effect.map(Ref.get(sent), (userMessageId) =>
@@ -692,10 +697,14 @@ it.effect("one-time result is visible only after verified exact-run output", () 
                   ],
                 } : { runs: [{ ...run, userMessageId }] }) as never,
               ),
-            waitForThread: (input) =>
-              Deferred.await(ended).pipe(
-                Effect.as({ threadId: input.threadId, run, timedOut: false } as never),
-              ),
+            waitForThread: (input) => Effect.gen(function* () {
+              const attempt = yield* Ref.updateAndGet(waits, (count) => count + 1);
+              if (firstTimeout && attempt === 1) {
+                return { threadId: input.threadId, run: { ...run, status: "running" }, timedOut: true } as never;
+              }
+              yield* Deferred.await(ended);
+              return { threadId: input.threadId, run, timedOut: false } as never;
+            }),
           }),
           Layer.mock(SecretRequests.SecretRequests)({}),
           Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({
@@ -747,6 +756,8 @@ it.effect("one-time result is visible only after verified exact-run output", () 
         messageId: MessageId.make("result"),
       });
       assert.lengthOf((yield* service.list()).tasks, 1);
+      assert.equal(yield* Ref.get(waits), firstTimeout ? 2 : 1);
+      assert.equal(yield* Ref.get(sends), 1);
     }).pipe(Effect.provide(layer));
   }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
 );
