@@ -433,7 +433,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       scopes.filter((p) => p.scope === "thread:" + thread && p.recall === true && canRead(p)).map((p) => p.scope),
       input.task,
     );
-    return facts.length ? JSON.stringify(facts) : "";
+    return facts.length ? yield* encode(facts) : "";
   }
   if (input.kind === "memory") {
     if ("op" in input) {

@@ -1012,11 +1012,11 @@ function ScheduledTaskRow({
                 : statusVariant(task.lastRunStatus)}
             >
               {task.lastRunOutcome?.state === "result_available"
-                ? locale?.startsWith("ar") ? "النتيجة في المحادثة" : gt`Result available in chat`
+                ? locale?.startsWith("ar") ? messages(msg("النتيجة في المحادثة")) : gt`Result available in chat`
                 : task.lastRunOutcome?.state === "dispatched"
-                  ? locale?.startsWith("ar") ? "أُرسلت للمحادثة، بانتظار النتيجة" : gt`Sent to chat · waiting for result`
+                  ? locale?.startsWith("ar") ? messages(msg("أُرسلت للمحادثة، بانتظار النتيجة")) : gt`Sent to chat · waiting for result`
                   : task.lastRunStatus === "succeeded" && locale?.startsWith("ar")
-                    ? "لم تتحقق النتيجة"
+                    ? messages(msg("لم تتحقق النتيجة"))
                     : messages(RUN_STATUS_LABELS[task.lastRunStatus])}
             </Badge>
           ) : null}

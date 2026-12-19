@@ -213,6 +213,11 @@ const webhookFilters = (filters: ReadonlyArray<ScheduledTaskWebhookFilter> | und
   filters?.length ? { filters } : {};
 
 const decodeTask = Schema.decodeUnknownEffect(ScheduledTask);
+const storedRunResult = Schema.fromJsonString(
+  Schema.Struct({ threadId: ThreadId, runId: RunId, messageId: MessageId }),
+);
+const decodeRunResult = Schema.decodeOption(storedRunResult);
+const encodeRunResult = Schema.encodeEffect(storedRunResult);
 const decodeTaskId = Schema.decodeUnknownOption(ScheduledTaskId);
 const decodeScheduleJson = Schema.decodeUnknownEffect(
   Schema.fromJsonString(ScheduledTask.fields.schedule),
@@ -457,13 +462,9 @@ const decodeRow = Effect.fnUntraced(
     const workspaceStrategy = yield* decodeWorkspaceStrategyJson(row.workspace_strategy_json);
     const modelSelection = yield* decodeModelSelectionJson(row.model_selection_json);
     const result = row.last_run_result_json === null
-      ? null
-      : Schema.decodeUnknownOption(
-          Schema.fromJsonString(
-            Schema.Struct({ threadId: ThreadId, runId: RunId, messageId: MessageId }),
-          ),
-        )(row.last_run_result_json);
-    const lastRunOutcome = result !== null && Option.isSome(result)
+      ? Option.none()
+      : decodeRunResult(row.last_run_result_json);
+    const lastRunOutcome = Option.isSome(result)
       ? { state: "result_available", ...result.value }
       : row.pending_outcome_message_id !== null
         ? { state: "dispatched" }
@@ -1053,15 +1054,20 @@ export const layer = Layer.effect(
       threadId: ThreadId,
       messageId: MessageId,
     ) {
-      const finish = (result: { threadId: ThreadId; runId: RunId; messageId: MessageId } | null) =>
-        sql<{ task_id: string }>`
+      const finish = Effect.fn("ScheduledTaskService.storeRunResult")(function* (
+        result: typeof storedRunResult.Type | null,
+      ) {
+        const resultJson = result === null ? null : yield* encodeRunResult(result);
+        const changed = yield* sql<{ task_id: string }>`
           UPDATE scheduled_tasks
           SET pending_outcome_thread_id = NULL, pending_outcome_message_id = NULL,
-              last_run_result_json = ${result === null ? null : JSON.stringify(result)}
+              last_run_result_json = ${resultJson}
           WHERE task_id = ${taskId} AND last_run_at = ${startedAtIso}
             AND pending_outcome_message_id = ${messageId}
           RETURNING task_id
-        `.pipe(Effect.flatMap((changed) => changed.length > 0 ? notifyChanged : Effect.void));
+        `;
+        if (changed.length > 0) yield* notifyChanged;
+      });
       const finished = finish(null);
       const shell = yield* threadManagement.getThreadShell(threadId);
       if (shell === null) return yield* finished;

@@ -193,9 +193,9 @@ export function ThreadAutomationsPanel(props: {
                 className={cn(
                   "absolute -right-1 -top-1 size-1.5 rounded-full",
                   task.lastRunOutcome?.state === "result_available"
-                    ? "bg-emerald-500"
+                    ? "bg-success"
                     : task.lastRunOutcome?.state === "dispatched"
-                      ? "bg-sky-500"
+                      ? "bg-info"
                       : STATUS_DOT_CLASS[task.lastRunStatus],
                 )}
                 aria-hidden

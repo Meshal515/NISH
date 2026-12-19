@@ -6,8 +6,10 @@ import * as NodeUtil from "node:util";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, it } from "@effect/vitest";
 import {
+  MessageId,
   ProjectId,
   ProviderInstanceId,
+  RunId,
   ScheduledTaskError,
   ScheduledTaskId,
   type ScheduledTaskUpsertInput,
@@ -671,7 +673,7 @@ it.effect("one-time result is visible only after verified exact-run output", () 
     const projectId = ProjectId.make("project:test");
     const ended = yield* Deferred.make<void>();
     const sent = yield* Ref.make("");
-    const run = { id: "run:1", status: "completed", rootNodeId: "node:root" };
+    const run = { id: RunId.make("run:1"), status: "completed", rootNodeId: "node:root" };
     const layer = ScheduledTaskService.layer.pipe(
       Layer.provide(
         Layer.mergeAll(
@@ -682,7 +684,7 @@ it.effect("one-time result is visible only after verified exact-run output", () 
             getThreadShell: () => Effect.succeed(threadShell(projectId)),
             getProjectThreadRecords: (_thread, fields) =>
               Effect.map(Ref.get(sent), (userMessageId) =>
-                (fields.includes("messages") ? {
+                (fields.some((field) => field === "messages") ? {
                   messages: [
                     { id: "stale", role: "assistant", runId: "run:stale", text: "Old note", streaming: false },
                     { id: "draft", role: "assistant", runId: run.id, text: "Streaming", streaming: true },
@@ -740,9 +742,9 @@ it.effect("one-time result is visible only after verified exact-run output", () 
       const finished = Option.getOrThrow(yield* Fiber.join(outcome));
       assert.deepEqual(finished?.lastRunOutcome, {
         state: "result_available",
-        threadId: "thread:once",
+        threadId: ThreadId.make("thread:once"),
         runId: run.id,
-        messageId: "result",
+        messageId: MessageId.make("result"),
       });
       assert.lengthOf((yield* service.list()).tasks, 1);
     }).pipe(Effect.provide(layer));
@@ -1226,8 +1228,8 @@ it.effect("reopens disk state after interrupted dispatch and records the matchin
     const scheduledMessageId = `scheduled-task-message:${key}`;
     const threadId = ThreadId.make("thread:durable");
     const projectId = ProjectId.make("project:test");
-    const run = { id: "run:durable", status: "completed", rootNodeId: "node:root" };
-    const completion = { state: "result_available", threadId, runId: run.id, messageId: "result:durable" };
+    const run = { id: RunId.make("run:durable"), status: "completed", rootNodeId: "node:root" };
+    const completion = { state: "result_available" as const, threadId, runId: run.id, messageId: MessageId.make("result:durable") };
     yield* TestClock.setTime(Date.parse(startedAt) + 1000);
     yield* Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -1255,7 +1257,7 @@ it.effect("reopens disk state after interrupted dispatch and records the matchin
           getThreadShell: () => Effect.succeed(threadShell(projectId)),
           getProjectThreadRecords: (_thread, fields, filter) =>
             Effect.sync(() => {
-              if (fields.includes("messages"))
+              if (fields.some((field) => field === "messages"))
                 return { messages: [{ id: completion.messageId, role: "assistant", runId: run.id,
                   text: "The stored automation result", streaming: false }] } as never;
               assert.equal(filter?.scheduledRunMessageId, scheduledMessageId);

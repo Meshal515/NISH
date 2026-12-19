@@ -75,6 +75,9 @@ export const searchMemory = Effect.fn("Vault.search")(function* (
  ORDER BY json_extract(payload,'$.pinned') DESC,(scope<>'user') DESC,json_extract(payload,'$.updated') DESC,id LIMIT ${scopes ? 8 : 40} OFFSET ${offset}`;
   return yield* Effect.forEach(rows, (r) => read(r.payload));
 });
+const encodeRecallFact = S.encodeEffect(
+  S.fromJsonString(S.Struct({ scope: S.String, text: S.String, updated: S.Number })),
+);
 const RECALL_MAX_BYTES = 1500;
 const RECALL_MAX_ITEMS = 3;
 const recallStop = new Set([
@@ -113,8 +116,9 @@ export const selectMemoryForRecall = Effect.fn("Vault.selectMemoryForRecall")(fu
   for (const row of rows) {
     const item = yield* read(row.payload);
     if (!item.text || secret.test(item.text)) continue;
-    const fact = { scope: item.scope.split(":", 1)[0], text: item.text, updated: item.updated };
-    const size = encoder.encode(JSON.stringify(fact)).length + 1;
+    const [scope = ""] = item.scope.split(":", 1);
+    const fact = { scope, text: item.text, updated: item.updated };
+    const size = encoder.encode(yield* encodeRecallFact(fact)).length + 1;
     if (bytes + size > RECALL_MAX_BYTES) continue;
     facts.push(fact);
     bytes += size;
