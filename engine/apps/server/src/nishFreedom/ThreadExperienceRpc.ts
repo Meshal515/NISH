@@ -3,7 +3,6 @@ import {
   NishThreadExperienceError,
   OrchestratorMcpFailure,
   type NishThreadExperienceRpcRequest,
-  type OrchestrationV2ThreadShell,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -15,6 +14,7 @@ import * as Context from "../mcp/McpInvocationContext.ts";
 import { assertLiveCaller, loadCaller } from "../mcp/threadAccess.ts";
 import { ThreadManagementService } from "../orchestration-v2/ThreadManagementService.ts";
 import { ThreadExperienceStore } from "./ThreadExperienceStore.ts";
+import { NISH_THREAD_EXPERIENCE_TOOL, threadExperiencePolicy } from "./threadExperiencePolicy.ts";
 
 const store = (directory: string) =>
   new ThreadExperienceStore(join(directory, "thread-experiences"));
@@ -29,19 +29,7 @@ const definitionContract = Schema.toJsonSchemaDocument(NishThreadExperienceDefin
   onExcessProperty: "error",
 });
 
-/** Additional local-only policy; tool registration still supplies the live-caller/credential gate. */
-export function threadExperiencePolicy(
-  thread: Pick<OrchestrationV2ThreadShell, "linkOrigin" | "delegatedFrom" | "interactionMode">,
-  linkedTransport: boolean,
-) {
-  const local =
-    !linkedTransport &&
-    (thread.linkOrigin === undefined || thread.linkOrigin.adopted === true) &&
-    thread.delegatedFrom === undefined;
-  return { read: local, revise: local && thread.interactionMode === "default" };
-}
-
-export const ThreadExperienceTool = Tool.make("nish_thread_experience", {
+export const ThreadExperienceTool = Tool.make(NISH_THREAD_EXPERIENCE_TOOL, {
   description:
     "Customize this chat only. Read revision/schema, then revise with baseRevision and definitionJson. Preserve block IDs. No sending.",
   parameters: Schema.Struct({
@@ -58,7 +46,7 @@ export const ThreadExperienceTool = Tool.make("nish_thread_experience", {
 export const threadExperienceHandler = (input: typeof ThreadExperienceTool.parametersSchema.Type) =>
   Effect.gen(function* () {
     const context = yield* Context.McpInvocationContext;
-    const { thread } = yield* Context.requireThreadScope(context, "nish_thread_experience");
+    const { thread } = yield* Context.requireThreadScope(context, NISH_THREAD_EXPERIENCE_TOOL);
     const caller = yield* loadCaller();
     yield* assertLiveCaller(caller);
     const shell = caller.caller;
