@@ -449,7 +449,7 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
       const who = result.value.login ? ` (@${result.value.login})` : "";
       toastManager.add({
         type: "success",
-        title: isArabic ? `تم ربط GitHub مباشرة${who}` : `Connected GitHub${who}`,
+        title: isArabic ? `تم إعداد GitHub${who}، ولم نتحقق من الأدوات بعد` : `GitHub${who} configured; tools not verified`,
       });
       setDetail(null);
       setSheet(null);
@@ -791,8 +791,8 @@ function Extensions({ environmentId }: { readonly environmentId: EnvironmentId }
             </h2>
             <p className="mt-1 max-w-xs text-[13px] leading-5 text-muted-foreground">
               {isArabic
-                ? "سجّل دخولك في المتصفح دون الحاجة لإنشاء رمز وصول يدويًا؛ فور الموافقة يُربط GitHub تلقائيًا."
-                : "Sign in through your browser—no manual token needed. GitHub connects automatically once approved."}
+                ? "سجّل دخولك في المتصفح لإعداد إضافة GitHub. تسجيل الدخول لا يؤكد أن أدوات الإضافة تعمل."
+                : "Sign in through your browser to configure the GitHub connector. Signing in does not verify its tools."}
             </p>
           </div>
           {ghNative?.step === "WAITING" && ghNative.code ? (

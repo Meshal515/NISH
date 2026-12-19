@@ -27,9 +27,10 @@ const L = isArabic
       failed: "تعذّر التحقق من خدماتك.",
       retry: "أعد المحاولة",
       state: {
-        ready: "متصل",
-        signIn: "يحتاج تسجيل الدخول",
-        unreachable: "لا يستجيب",
+        signedIn: "تم تسجيل الدخول، الأدوات غير متحققة",
+        configured: "مُعدّة، ما تأكدنا من أدواتها",
+        signIn: "الإضافة تحتاج تسجيل الدخول",
+        unreachable: "تعذّر الوصول إلى الإضافة",
         off: "متوقف",
         local: "يعمل على هذا الجهاز",
         insecure: "عنوان غير آمن",
@@ -37,6 +38,7 @@ const L = isArabic
       signIn: "سجّل الدخول",
       signOut: "سجّل الخروج",
       recheck: "أعد الفحص",
+      checkingAgain: "جارٍ الفحص…",
       stop: "أوقفه",
       start: "شغّله",
       remove: "أزِله",
@@ -55,9 +57,10 @@ const L = isArabic
       failed: "Couldn't check your services.",
       retry: "Try again",
       state: {
-        ready: "Connected",
-        signIn: "Needs sign-in",
-        unreachable: "Not answering",
+        signedIn: "Signed in, tools not verified",
+        configured: "Configured, tools not verified",
+        signIn: "Connector needs sign-in",
+        unreachable: "Could not reach the connector",
         off: "Off",
         local: "Runs on this device",
         insecure: "Insecure address",
@@ -65,6 +68,7 @@ const L = isArabic
       signIn: "Sign in",
       signOut: "Sign out",
       recheck: "Check again",
+      checkingAgain: "Checking…",
       stop: "Turn off",
       start: "Turn on",
       remove: "Remove",
@@ -79,18 +83,21 @@ type State = keyof typeof L.state;
 
 /** One word for where a service stands; the gateway being off is said once, above the list. */
 function stateOf(server: McpGatewayServer): State {
-  const unavailable = server.unavailable === "labs-off" ? undefined : server.unavailable;
-  if (unavailable === "turned-off") return "off";
+  if (server.unavailable === "turned-off") return "off";
+  if (server.unavailable === "runs-locally") return "local";
+  if (server.unavailable === "insecure-address") return "insecure";
+  if (server.unavailable === "labs-off") return "configured";
+  // This status reports sign-in, not a verified tool invocation.
   if (server.signIn === "signed-out") return "signIn";
+  if (server.signIn === "signed-in") return "signedIn";
   if (server.signIn === "unreachable") return "unreachable";
-  if (unavailable === "runs-locally") return "local";
-  if (unavailable === "insecure-address") return "insecure";
-  return "ready";
+  return "configured";
 }
 
 const TONE: Record<State, string> = {
-  ready: "bg-[#8FB89A]",
-  local: "bg-[#8FB89A]",
+  signedIn: "bg-muted-foreground/50",
+  configured: "bg-muted-foreground/50",
+  local: "bg-muted-foreground/50",
   signIn: "bg-[#D9A45B]",
   insecure: "bg-[#D9A45B]",
   unreachable: "bg-[#D97757]",
@@ -128,6 +135,7 @@ export function NishConnectedServices(props: {
     m,
   );
   const [turningOn, setTurningOn] = useState(false);
+  const [retryingServer, setRetryingServer] = useState<string | null>(null);
   const configs = settings?.mcpServers ?? {};
 
   const advanced = (
@@ -203,7 +211,8 @@ export function NishConnectedServices(props: {
     signIn: 0,
     unreachable: 1,
     insecure: 2,
-    ready: 3,
+    signedIn: 3,
+    configured: 3,
     local: 3,
     off: 4,
   };
@@ -238,8 +247,12 @@ export function NishConnectedServices(props: {
             signInNow={props.signInFirst === server.name}
             onGitHub={props.onGitHub}
             onSignInHandled={props.onSignInFirstHandled}
-            onRecheck={() => query.refresh()}
-            refreshing={query.isPending}
+            onRecheck={() => {
+              setRetryingServer(server.name);
+              query.refresh();
+            }}
+            refreshPending={query.isPending}
+            refreshing={query.isPending && retryingServer === server.name}
           />
         ))}
       </ul>
@@ -258,6 +271,7 @@ function ServiceRow(props: {
   readonly onGitHub: () => void;
   readonly onSignInHandled: () => void;
   readonly onRecheck: () => void;
+  readonly refreshPending: boolean;
   readonly refreshing: boolean;
 }) {
   const m = useMessages();
@@ -362,11 +376,12 @@ function ServiceRow(props: {
   ) : state === "unreachable" ? (
     <button
       type="button"
-      disabled={props.refreshing}
+      disabled={props.refreshPending}
+      aria-busy={props.refreshing}
       onClick={props.onRecheck}
       className="grid h-9 shrink-0 place-items-center rounded-full bg-[var(--nish-raised)] px-4 text-[13px] font-medium outline-none disabled:opacity-50"
     >
-      {props.refreshing ? <Spinner className="size-4" /> : L.recheck}
+      {props.refreshing ? L.checkingAgain : L.recheck}
     </button>
   ) : null;
 

@@ -195,7 +195,7 @@ export function McpQuickConnect({
         const who = res.value.login ? ` (@${res.value.login})` : "";
         toastManager.add({
           type: "success",
-          title: isArabic ? `تم ربط GitHub مباشرة${who}` : `Connected GitHub${who}`,
+          title: isArabic ? `تم إعداد GitHub${who}، ولم نتحقق من الأدوات بعد` : `GitHub${who} configured; tools not verified`,
         });
         onAdded(service.id);
         return true;
