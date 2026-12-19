@@ -129,6 +129,8 @@ function ComposerSpeechButton(props: SpeechControlsProps) {
 
   return (
     <SharedTooltipTrigger
+      // The floating notice beside the mic already says this; a hint would only cover it.
+      disabled={(props.floatingStatus && !idle && !recording) || (idle && props.disabled)}
       render={
         <Button
           type="button"

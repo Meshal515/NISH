@@ -25,7 +25,7 @@ export function NishModelChip(props: {
   const name = option?.shortName ?? option?.name ?? props.model ?? props.entry?.displayName;
   const accent = normalizeProviderAccentColor(props.entry?.accentColor);
   const part =
-    "flex h-full min-w-0 items-center gap-1.5 outline-none transition-[background-color] duration-150 active:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 disabled:opacity-50";
+    "flex h-full min-w-0 items-center gap-1.5 outline-none transition-[background-color] duration-150 active:bg-foreground/10 focus-visible:rounded-full focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 disabled:opacity-50";
   return (
     <div
       data-nish-model-chip

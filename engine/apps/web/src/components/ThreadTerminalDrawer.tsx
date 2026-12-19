@@ -873,14 +873,6 @@ function TerminalSessionViewport({
           );
         }),
       );
-      if (
-        hasTerminalWriteAccess() &&
-        visibleRef.current &&
-        mount.contains(mount.ownerDocument.activeElement)
-      ) {
-        terminal.focus();
-      }
-
       const clearSelectionAction = () => {
         selectionActionRequestIdRef.current += 1;
       };
@@ -1268,6 +1260,15 @@ function TerminalSessionViewport({
 
       function handleData(data: string): void {
         void sendTerminalInput(data, m(msg("Terminal write failed")));
+      }
+
+      // A program that asked for focus reports hears about it here, so the handlers above must exist first.
+      if (
+        hasTerminalWriteAccess() &&
+        visibleRef.current &&
+        mount.contains(mount.ownerDocument.activeElement)
+      ) {
+        terminal.focus();
       }
 
       const themeObserver = new MutationObserver(() => {

@@ -517,11 +517,19 @@ const swapNames = (node) =>
 let rekeyed = 0;
 for (const [key, value] of Object.entries(sourceEnglish)) {
   if (!(key in arabic)) continue;
-  const swapped = swapNames(value);
-  if (JSON.stringify(swapped) === JSON.stringify(value)) continue;
+  // The screens were renamed in more than one pass: the names, then the sentences that said a bare T3.
+  const before = JSON.stringify(value);
+  const spellings = new Set([
+    JSON.stringify(swapNames(value)),
+    JSON.stringify(english[key] ?? value),
+    JSON.stringify(swapNames(value)).replace(/\bT3\b/g, "NISH"),
+    JSON.stringify(english[key] ?? value).replace(/\bT3\b/g, "NISH"),
+  ]);
+  spellings.delete(before);
+  if (spellings.size === 0) continue;
   const dataFormat = ["MESSAGE_TREE", "JSX"].find((format) => hashSource({ source: value, dataFormat: format }) === key);
   if (dataFormat === undefined) continue;
-  arabic[hashSource({ source: swapped, dataFormat })] = arabic[key];
+  for (const spelling of spellings) arabic[hashSource({ source: JSON.parse(spelling), dataFormat })] ??= arabic[key];
   rekeyed += 1;
 }
 // One English word, two Arabic ones: "Open" is «فتح» on a button and «مفتوح» on an issue. The context tells them apart.
