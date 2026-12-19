@@ -771,10 +771,11 @@ final class Voice {
     /** Speak in the reply's own language: detect it (on a worker thread), then pick a matching voice. */
     private static void say(String text) {
         final Context c = appCtx;
+        final int run = stops;
         new Thread(() -> {
             java.util.Locale loc = c == null ? null : detectLanguage(c, text);
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                if (tts == null || !ttsReady) return;
+                if (tts == null || !ttsReady || run != stops) return; // stopped while its language was looked up
                 if (loc != null && tts.isLanguageAvailable(loc) >= TextToSpeech.LANG_AVAILABLE) {
                     // the language comes from the text, the region from the user: the voice set in the phone's
                     // text-to-speech settings, else the phone's own languages (pt-BR, not pt-PT, for a Brazilian user:
@@ -818,7 +819,12 @@ final class Voice {
         return CodexSpeech.active() || ElevenLabs.active() || (tts != null && ttsReady && tts.isSpeaking());
     }
 
+    /** Counts stops, so words still on their way to the voice are not read after one. */
+    private static int stops;
+
     static void stopSpeaking() {
+        stops++;
+        pending = null;
         CodexSpeech.stop();
         ElevenLabs.stop();
         if (tts != null && ttsReady) tts.stop();

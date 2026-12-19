@@ -22,6 +22,8 @@ const LINE = {
   camera: "M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",
   plus: "M12 5v14M5 12h14",
   send: "M12 19V6M6.5 11.5L12 6l5.5 5.5",
+  /** Speech cut like the mark: strokes leaning away from the middle. */
+  call: "M4 10.5v3M8 7.5v9M12 4v16M16 7.5v9M20 10.5v3",
   mic: "M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4",
   usage: "M5 19v-6M12 19V5M19 19v-9",
   pin: "M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v5",

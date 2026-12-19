@@ -351,7 +351,9 @@ import { saveNishDownload } from "./nish/saveDownload";
 import { CanvasChat } from "./nish/canvas/CanvasChat";
 import { useCanvasOrigin } from "./nish/canvas/route";
 import { NishLiveWorkPill, NishTopBar, type NishTopBarPanelItem } from "./nish/TopBar";
-import { nishText } from "./nish/text";
+import { isArabic, nishText } from "./nish/text";
+import { runtimeModeChangeForSend } from "./nish/runtimeModeChange";
+import { VoiceCallFeed } from "./nish/VoiceCallPanel";
 import { modelSwitchBannerItem, pendingModelSwitch } from "./nish/modelSwitch";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
@@ -2554,7 +2556,28 @@ export default function ChatView(props: ChatViewProps) {
       }
     }
 
-    if (input.runtimeMode !== serverThread.runtimeMode) {
+    const modeChange = runtimeModeChangeForSend({
+      chosen: input.runtimeMode,
+      current: serverThread.runtimeMode,
+      running: phase === "running" || phase === "connecting",
+      switchesInSession:
+        serverProjection?.providerSessions
+          .filter((session) => session.status !== "stopped" && session.status !== "error")
+          .every((session) => session.capabilities.sessions.supportsRuntimeModeSwitchInSession) ??
+        false,
+    });
+    if (modeChange === "after-reply") {
+      toastManager.add({
+        type: "info",
+        title: isArabic
+          ? "تتغيّر الصلاحية مع رسالتك بعد انتهاء هذا الرد"
+          : "The new access starts with your first message after this reply",
+        description: isArabic
+          ? "أوقف الرد إن أردت تطبيقها الآن."
+          : "Stop the reply to change it now.",
+      });
+    }
+    if (modeChange === "apply") {
       result = mapAtomCommandResult(
         await setThreadRuntimeMode({
           environmentId,
@@ -4740,6 +4763,14 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                               />
                             ) : null}
+                            <VoiceCallFeed
+                              threadId={activeThreadId}
+                              messages={timelineMessages}
+                              running={phase === "running" || phase === "connecting"}
+                              attention={
+                                activePendingApproval !== null || activePendingUserInput !== null
+                              }
+                            />
                             {!composerMounted ? null : (
                               <ChatComposer
                                 canOperateThread={canOperateThread}

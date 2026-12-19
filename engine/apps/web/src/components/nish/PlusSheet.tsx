@@ -30,6 +30,8 @@ export function NishPlusButton(props: {
   readonly planTarget: ComposerThreadTarget | null;
   readonly threadMode: ProviderInteractionMode | undefined;
   readonly onInsert: (text: string) => void;
+  /** Starts a spoken conversation in this chat; absent where the app offers no microphone, or one is on. */
+  readonly onCall?: (() => void) | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -86,6 +88,7 @@ export function NishPlusButton(props: {
                   ))}
                 </div>}
                 <div className="mt-2">
+                  {props.onCall && <Row icon="call" label={isArabic ? "مكالمة صوتية" : "Voice call"} onClick={run(props.onCall)} />}
                   {props.onCanvasAction && <>
                     <Row icon="flow" label={isArabic ? "كلّفني" : "Assign work"} onClick={run(() => props.onCanvasAction?.("assign"))} />
                     {props.onAttach && <>

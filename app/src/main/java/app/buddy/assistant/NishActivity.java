@@ -486,6 +486,17 @@ public final class NishActivity extends Activity {
                     runOnUiThread(NishActivity.this::stopMic);
                 }
 
+                /** Reads a call's reply aloud in the voice chosen for the app; its end comes back as 'nish-speak'. */
+                @JavascriptInterface
+                public void speak(String id, String text) {
+                    runOnUiThread(() -> startSpeaking(id, text));
+                }
+
+                @JavascriptInterface
+                public void speakStop() {
+                    runOnUiThread(NishActivity.this::stopCallSpeech);
+                }
+
                 /** The GitHub sign-in agents push with (gh), for the page to show and drive. */
                 @JavascriptInterface
                 public String githubState() {
@@ -821,6 +832,42 @@ public final class NishActivity extends Activity {
         if (web != null) web.evaluateJavascript("window.dispatchEvent(new Event('nish-phone'))", null);
     }
 
+    private String speaking;
+
+    /** The engines tell no one when they end, so they are asked: quiet for half a second is the end. */
+    private void startSpeaking(String id, String text) {
+        stopCallSpeech();
+        if (web == null || id == null || text == null) return;
+        speaking = id;
+        Voice.speak(this, text);
+        final long began = micNow();
+        web.postDelayed(new Runnable() {
+            private boolean heard;
+            private int quiet;
+
+            @Override
+            public void run() {
+                if (web == null || !id.equals(speaking)) return;
+                if (Voice.isSpeaking()) {
+                    heard = true;
+                    quiet = 0;
+                } else if (heard ? ++quiet >= 3 : micNow() - began > 12_000) {
+                    speaking = null;
+                    web.evaluateJavascript("window.dispatchEvent(new CustomEvent('nish-speak',{detail:{id:"
+                            + org.json.JSONObject.quote(id) + ",type:'" + (heard ? "end" : "error") + "'}}))", null);
+                    return;
+                }
+                web.postDelayed(this, 170);
+            }
+        }, 170);
+    }
+
+    private void stopCallSpeech() {
+        if (speaking == null) return;
+        speaking = null;
+        Voice.stopSpeaking();
+    }
+
     private final DictationSession mic = new DictationSession();
     private String micKey = "";
     private boolean askingDictate;
@@ -836,6 +883,12 @@ public final class NishActivity extends Activity {
     /** Leaving the app keeps the visible draft but never restarts the microphone. */
     @Override
     protected void onStop() {
+        if (speaking != null) { // the page's timers stop out of sight: the call must not talk on alone
+            String id = speaking;
+            stopCallSpeech();
+            if (web != null) web.evaluateJavascript("window.dispatchEvent(new CustomEvent('nish-speak',{detail:{id:"
+                    + org.json.JSONObject.quote(id) + ",type:'end'}}))", null);
+        }
         if (mic.active()) {
             stopMic();
             micEvent("end", "");

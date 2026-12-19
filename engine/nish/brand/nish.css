@@ -755,6 +755,49 @@ html[data-nish-handover] [data-nish-enter] {
 }
 @keyframes nish-transport-in { from { opacity: .4; transform: translateY(3px); } }
 
+/* Voice call: the waves, the state and three controls above the chat's own composer */
+[data-nish-call] {
+  display: grid;
+  justify-items: center;
+  gap: .25rem;
+  margin-block-end: .625rem;
+  padding: 1rem 1rem .75rem;
+  border-radius: 1.5rem;
+  background: var(--nish-surface);
+  color: var(--foreground);
+}
+[data-nish-call] canvas { display: block; width: min(100%, 17rem); height: 5rem; color: var(--foreground); }
+[data-nish-call="speaking"] canvas { color: var(--nish-act-think); }
+[data-nish-call="working"] canvas,
+[data-nish-call="held"] canvas,
+[data-nish-call="muted"] canvas { color: var(--muted-foreground); }
+.nish-call-state { display: flex; align-items: baseline; gap: .625rem; margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.6; text-align: center; }
+.nish-call-state time { font-size: .8125rem; font-weight: 400; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.nish-call-note { margin: 0; font-size: .8125rem; line-height: 1.6; color: var(--muted-foreground); text-align: center; text-wrap: balance; }
+.nish-call-controls { display: flex; gap: .5rem; width: 100%; margin-block-start: .5rem; }
+.nish-call-controls button {
+  display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: .5rem;
+  min-width: 0; min-height: 3rem; border-radius: 1rem; font-size: .875rem;
+  background: var(--nish-raised); touch-action: manipulation;
+}
+.nish-call-controls svg { flex: none; width: 1.125rem; height: 1.125rem; }
+.nish-call-controls button:disabled { opacity: .45; }
+.nish-call-controls button[data-on] { color: var(--background); background: var(--foreground); }
+.nish-call-controls button[data-end] { color: #fff; background: #c22f2f; }
+.nish-call-controls button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-nish-call] { animation: nish-transport-in 180ms cubic-bezier(.2,.8,.2,1); }
+  .nish-call-controls button { transition: scale 120ms ease-out; }
+  .nish-call-controls button:active { scale: .97; }
+}
+/* the keyboard, or a phone on its side, leaves room for one row */
+@media (max-height: 34rem) {
+  [data-nish-call] { padding-block: .5rem; }
+  [data-nish-call] canvas { height: 2rem; }
+  .nish-call-controls { margin-block-start: .25rem; }
+  .nish-call-controls button { min-height: 2.75rem; }
+}
+
 /* Connector store */
 .nish-store-search {
   background: color-mix(in srgb, var(--foreground) 5%, transparent);

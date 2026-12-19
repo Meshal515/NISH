@@ -3,6 +3,8 @@ import { NishPlusButton, openAttachSource } from "../nish/PlusSheet";
 import { NishPlanToggle } from "../nish/ChatPlanToggle";
 import { isArabic } from "../nish/text";
 import { hasPhoneMic, NishMicButton, phoneMicKey } from "../nish/MicButton";
+import { canCall, phoneCall } from "../nish/phoneCall";
+import { VoiceCallPanel } from "../nish/VoiceCallPanel";
 import { useNishDictationCleanup } from "../nish/useDictationCleanup";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
@@ -97,6 +99,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { createPortal, flushSync } from "react-dom";
@@ -2445,6 +2448,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     }
   };
   const [phoneRecording, setPhoneRecording] = useState(false);
+  const inCall = useSyncExternalStore(
+    phoneCall.subscribe,
+    () => phoneCall.getSnapshot().threadId !== null,
+  );
   const speechControls =
     // Another draft's recording dims this mic in place, so the footer keeps its width.
     !phoneRecording && (speechInput.available || speechDownload || speechInput.busyElsewhere) ? (
@@ -2480,7 +2487,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     !speechControls && hasPhoneMic() ? (
       <NishMicButton
         key={phoneMicKey(dictationOwnerKey)}
-        disabled={dictationDisabled}
+        disabled={dictationDisabled || inCall}
         readDraft={() => readComposerSnapshot().value}
         writeDraft={setDraftText}
         cleanup={dictationCleanup}
@@ -4524,6 +4531,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         }
         threadMode={activeThread?.interactionMode}
         onInsert={(text) => insertComposerTextStable(text, "end", { ensureLeadingBoundary: true })}
+        onCall={
+          canCall() && !inCall && !phoneRecording && !dictationDisabled && activeThreadId !== null
+            ? () => phoneCall.start(activeThreadId)
+            : undefined
+        }
       />
     ) : (
       showComposerAttachAction && (
@@ -5195,6 +5207,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   // Outside the form: React events bubble through portals into the composer's form handlers.
   return (
     <>
+      {phone && canCall() ? (
+        <VoiceCallPanel
+          composer={{
+            readDraft: () => readComposerSnapshot().value,
+            writeDraft: setDraftText,
+            submit: () => submitComposerStable() === true,
+            stopRun: handleInterruptPrimaryActionStable,
+          }}
+        />
+      ) : null}
       {phone ? (
         <div data-nish-context-strip="">
           <div
