@@ -109,6 +109,13 @@ await page.evaluate(() => document.getElementById("shot-recorder")?.remove());
 await step("details", () => press("[data-thread-panel-toggle] button"));
 await page.keyboard.press("Escape");
 await step("terminal", () => page.keyboard.press("Control+j"));
+// The shell needs a moment to start; then it must answer what is typed, without a click first.
+await step("terminal-typed", async () => {
+  await wait(6000);
+  await page.keyboard.type("echo nish-ok");
+  await page.keyboard.press("Enter");
+  await wait(2000);
+});
 await page.keyboard.press("Control+j");
 await press("[data-thread-panel-toggle] button").catch(() => {});
 // The speech model downloads on first use; once it is in, the fake microphone records for real.
