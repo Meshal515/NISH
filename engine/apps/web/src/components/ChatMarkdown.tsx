@@ -1130,10 +1130,10 @@ function useChatMarkdownState(
           onDownload={
             downloadFile && cwd
               ? () =>
-                  void downloadFile(
-                    cwd,
-                    resolveHostPath().then(({ absolutePath }) => absolutePath),
-                  )
+                  void downloadFile(cwd, {
+                    name: fileLinkMeta.basename,
+                    resolvePath: () => resolveHostPath().then(({ absolutePath }) => absolutePath),
+                  })
               : undefined
           }
         />
@@ -1204,10 +1204,10 @@ function useChatMarkdownState(
         onDownload={
           downloadFile && cwd && !isAppBundle
             ? () =>
-                downloadFile(
-                  cwd,
-                  resolveHostPath().then(({ absolutePath }) => absolutePath),
-                )
+                downloadFile(cwd, {
+                  name: fileLinkMeta.basename,
+                  resolvePath: () => resolveHostPath().then(({ absolutePath }) => absolutePath),
+                })
             : undefined
         }
         onOpenInBrowser={
