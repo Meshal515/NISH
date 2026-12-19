@@ -1,3 +1,4 @@
+import { hostPreviewMimeTypeFromExtension } from "@t3tools/shared/filePreview";
 import { GENERIC_MIME_TYPES, imageMimeTypeFromBytes } from "@t3tools/shared/image";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { contextMenuSourceOf } from "../../contextMenuSource";
@@ -32,6 +33,7 @@ import { useEnvironmentQuery } from "../../state/query";
 import { environmentSession, readPreparedConnection } from "../../state/session";
 import { m } from "../../i18n/messages";
 import { useAtomQueryRunner } from "../../state/use-atom-query-runner";
+import { saveNishDownload } from "../nish/saveDownload";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { downloadMedia, readMediaBlob, readMediaPng } from "./mediaContent";
@@ -103,7 +105,26 @@ export function useMediaActions(source: MediaActionSource) {
     return url;
   };
   const save = async () => {
-    await downloadMedia(await actionUrl(), mediaFileName(source));
+    assertCanReadMedia();
+    const name = mediaFileName(source);
+    if (typeof window !== "undefined" && (window as Window & { NishNative?: unknown }).NishNative) {
+      const extension = /\.[^.]+$/.exec(name)?.[0] ?? "";
+      const extensionType = hostPreviewMimeTypeFromExtension(extension);
+      const resource = source.asset?.resource;
+      const mimeType =
+        (resource?._tag === "attachment" ? resource.mimeType : undefined) ??
+        extensionType ??
+        "application/octet-stream";
+      await saveNishDownload({
+        name,
+        mimeType,
+        // Retain media validation (including rejection of an HTML page); do not
+        // read remote or inline bytes unless the native picker is accepted.
+        source: async () => readMediaBlob(await actionUrl()),
+      });
+    } else {
+      await downloadMedia(await actionUrl(), name);
+    }
   };
   const copyImage = async () => {
     assertCanReadMedia();
