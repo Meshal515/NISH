@@ -71,7 +71,19 @@ it.effect("runs the real registered MCP tool and UI RPC in the authenticated thr
       ],
       blocks: [{ id: "answer", kind: "input", label: "إجابتك" }],
     };
-    const publish = yield* call({ action: "revise", baseRevision: 0, definition });
+    const guide = yield* call({ action: "read" });
+    expect(JSON.stringify(guide)).toContain("definitionSchema");
+    const extra = yield* call({
+      action: "revise",
+      baseRevision: 0,
+      definitionJson: JSON.stringify({ ...definition, projectId: "wrong" }),
+    });
+    expect(extra.isError).toBe(true);
+    const publish = yield* call({
+      action: "revise",
+      baseRevision: 0,
+      definitionJson: JSON.stringify(definition),
+    });
     expect(publish.isError).toBe(false);
     const getThread = (id: ThreadId) => Effect.succeed(liveThreadShell(id));
     const read = (threadId: ThreadId) =>
@@ -98,7 +110,7 @@ it.effect("runs the real registered MCP tool and UI RPC in the authenticated thr
       (yield* call({
         action: "revise",
         baseRevision: 1,
-        definition: { ...definition, title: "دراسة الأخطاء" },
+        definitionJson: JSON.stringify({ ...definition, title: "دراسة الأخطاء" }),
       })).isError,
     ).toBe(false);
     const restored = yield* handleThreadExperience(

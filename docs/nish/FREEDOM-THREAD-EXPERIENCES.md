@@ -9,3 +9,6 @@ Project/app promotion, device handoff, deletion retention, and runtime action ca
 Validate with `vp test run src/nishFreedom/ThreadExperienceStore.test.ts src/nishFreedom/ThreadExperienceRpc.test.ts src/nishFreedom/Freedom.test.ts` from the server. The web component has a 390 × 844 Arabic fixture. These fixtures are not live model/physical phone evidence.
 
 Native thread actions add reusable behavior: an action can prepare a prompt using named local inputs. Users preview the exact text, opt in to include each saved response, and choose to append it to this thread's existing composer. That does not send anything. The user can edit it, choose a model, or discard it before the app's usual Send path. The command layer does not provide provider execution, scheduling, shell access, or an environment-wide mutation.
+
+
+The model-facing tool is kept compact: read supplies the current thread layout and the precise definition schema generated from the same contract the server uses. Revise takes bounded definition JSON; the server rejects unknown keys, invalid shapes, unsupported actions, cross-scope IDs, and stale revisions. The full schema is not repeated in every agent's tool list.

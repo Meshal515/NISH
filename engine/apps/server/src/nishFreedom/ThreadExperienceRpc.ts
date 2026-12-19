@@ -17,13 +17,23 @@ import { ThreadExperienceStore } from "./ThreadExperienceStore.ts";
 const store = (directory: string) =>
   new ThreadExperienceStore(join(directory, "thread-experiences"));
 
+const decodeDefinition = Schema.decodeUnknownSync(
+  Schema.fromJsonString(NishThreadExperienceDefinition),
+  {
+    onExcessProperty: "error",
+  },
+);
+const definitionContract = Schema.toJsonSchemaDocument(NishThreadExperienceDefinition, {
+  onExcessProperty: "error",
+});
+
 export const ThreadExperienceTool = Tool.make("nish_thread_experience", {
   description:
-    "Build or update a persistent interactive surface in this chat only when the user asks. Read the current revision, then revise with baseRevision and a v1 definition. Compose headings, text, note inputs, toggles and choices for any purpose. Keep stable block/choice IDs for unchanged meanings so answers persist. Add stage_prompt commands when the user needs reusable behavior: reference declared inputs, and the user previews and chooses what to insert before they manually send. Does not change other chats, projects, the app or old rendered HTML. This tool returns the layout, not user responses.",
+    "Customize this chat only. Read revision/schema, then revise with baseRevision and definitionJson. Preserve block IDs. No sending.",
   parameters: Schema.Struct({
     action: Schema.Literals(["read", "revise"]),
     baseRevision: Schema.optionalKey(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))),
-    definition: Schema.optionalKey(NishThreadExperienceDefinition),
+    definitionJson: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(85_000))),
   }),
   success: Schema.String,
   failure: OrchestratorMcpFailure,
@@ -41,22 +51,32 @@ export const threadExperienceHandler = (input: typeof ThreadExperienceTool.param
         message: "Linked agent callers cannot change or read chat experiences yet.",
       });
     }
-    const { baseRevision, definition } = input;
-    if (input.action === "revise" && (baseRevision === undefined || definition === undefined)) {
+    const { baseRevision, definitionJson } = input;
+    if (input.action === "revise" && (baseRevision === undefined || definitionJson === undefined)) {
       return yield* new OrchestratorMcpFailure({
         code: "invalid_request",
-        message: "Revision requires both baseRevision and definition.",
+        message: "Revision requires both baseRevision and definitionJson.",
       });
     }
     const { stateDir } = yield* ServerConfig;
     // Never accept a target thread, environment, project, or app from model arguments.
     return yield* Effect.try({
-      try: () =>
-        JSON.stringify(
-          input.action === "revise" && baseRevision !== undefined && definition !== undefined
-            ? store(stateDir).revise(thread.threadId, baseRevision, definition)
-            : store(stateDir).layout(thread.threadId),
-        ),
+      try: () => {
+        const experience = store(stateDir);
+        if (input.action === "read" || baseRevision === undefined || definitionJson === undefined) {
+          return JSON.stringify({
+            ...experience.layout(thread.threadId),
+            definitionSchema: {
+              ...definitionContract.schema,
+              $defs: definitionContract.definitions,
+            },
+            commands:
+              "A stage_prompt command previews a reusable prompt from explicitly selected inputs. The user inserts a draft and must send it separately. Responses are not returned here.",
+          });
+        }
+        const definition = decodeDefinition(definitionJson);
+        return JSON.stringify(experience.revise(thread.threadId, baseRevision, definition));
+      },
       catch: (cause) =>
         new OrchestratorMcpFailure({
           code: "invalid_request",
