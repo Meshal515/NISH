@@ -2,6 +2,7 @@
 // someone else's, so it sits beside an installed T3 Code without sharing anything with it. Runs after brand.mjs,
 // on a throwaway checkout.
 import * as NodeFS from "node:fs";
+import { createRequire } from "node:module";
 import * as NodePath from "node:path";
 
 const root = NodePath.resolve(import.meta.dirname, "../..");
@@ -65,6 +66,29 @@ patch("scripts/build-desktop-artifact.ts", [
   ['(desktopPackageJson.productName ?? "T3 Code")', '"NISH"'],
 ]);
 patch("apps/desktop/package.json", [['"productName": "T3 Code (Beta)"', '"productName": "NISH"']]);
+
+// The app finds a sentence by a hash of its English, and the pass below renames T3 Code in that English. Give the
+// Arabic of every such sentence its new key too, as brand.mjs does for the web.
+{
+  const { hashSource } = createRequire(
+    createRequire(inRoot("apps/desktop/package.json")).resolve("gt-i18n"),
+  )("generaltranslation/id");
+  const catalog = (locale) => inRoot(`apps/desktop/src/i18n/translations/${locale}.json`);
+  const english = JSON.parse(NodeFS.readFileSync(catalog("en"), "utf8"));
+  const arabic = JSON.parse(NodeFS.readFileSync(catalog("ar"), "utf8"));
+  let rekeyed = 0;
+  for (const [key, value] of Object.entries(english)) {
+    const text = JSON.stringify(value);
+    if (!(key in arabic) || !text.includes("T3 Code")) continue;
+    const dataFormat = ["MESSAGE_TREE", "JSX"].find((format) => hashSource({ source: value, dataFormat: format }) === key);
+    if (dataFormat === undefined) continue;
+    const swapped = JSON.parse(text.replaceAll("T3 Code", "NISH"));
+    arabic[hashSource({ source: swapped, dataFormat })] = arabic[key];
+    rekeyed += 1;
+  }
+  NodeFS.writeFileSync(catalog("ar"), JSON.stringify(arabic));
+  console.log(`brand-desktop: ${rekeyed} Arabic sentences follow the name NISH`);
+}
 
 let renamed = 0;
 for (const file of sources(inRoot("apps/desktop/src"))) {

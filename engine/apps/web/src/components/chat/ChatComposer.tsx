@@ -2,6 +2,7 @@ import { copySnapshot } from "./copySnapshot";
 import { NishPlusButton, openAttachSource } from "../nish/PlusSheet";
 import { NishPlanToggle } from "../nish/ChatPlanToggle";
 import { isArabic } from "../nish/text";
+import { isRecorderPhase, NishPcRecorder } from "../nish/PcRecorder";
 import { hasPhoneMic, NishMicButton, phoneMicKey } from "../nish/MicButton";
 import { canCall, phoneCall } from "../nish/phoneCall";
 import { VoiceCallPanel } from "../nish/VoiceCallPanel";
@@ -102,7 +103,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
-import { createPortal, flushSync } from "react-dom";
+import { flushSync } from "react-dom";
 import {
   clampCollapsedComposerCursor,
   type ComposerTrigger,
@@ -191,8 +192,6 @@ import {
   type VoiceInputPersistentDraft,
 } from "../../speech/useEnvironmentSpeechInput";
 import {
-  ComposerDictationLevel,
-  ComposerDictationLevelPill,
   ComposerSpeechControls,
   ComposerSpeechNotice,
 } from "./ComposerSpeechButton";
@@ -262,7 +261,6 @@ import {
   composerSuggestionOptionId,
 } from "./ComposerCommandMenu";
 import {
-  ComposerAttachButton,
   ComposerAttachInput,
   ComposerAttachmentFileList,
   ComposerAttachmentMediaRow,
@@ -2391,43 +2389,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     // The chord is heard on the main window, so a pop-out's composer takes it only with focus.
     ...(backgroundThread || view !== window ? { targetRef: composerFormRef } : {}),
   });
-  // The level row stands in for an empty draft from the first sound until the transcript lands, so
-  // stopping never flashes the placeholder. A draft that already had text stays readable, and its
-  // level floats above the composer instead.
-  const dictationCoversDraft =
-    !speechInput.draftHadText &&
-    (speechInput.state.phase === "recording" ||
-      speechInput.state.phase === "transcribing" ||
-      speechInput.state.phase === "post-processing");
+  // The phone's recorder takes the footer while the PC dictates too, so the draft stays readable.
   const dictationOwnerKey = questionAttachmentTarget ?? composerDraftTargetKey;
-  const dictationLevelFloats =
-    speechInput.draftHadText &&
-    (speechInput.state.phase === "recording" || speechInput.state.phase === "transcribing");
-  // The stack holds this form and the cards a parent renders above it, so the meter clears them all.
-  const [dictationPillHost, setDictationPillHost] = useState<HTMLElement | null>(null);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- finds the composer stack a parent renders, in the DOM
-  useLayoutEffect(() => {
-    setDictationPillHost(
-      dictationLevelFloats
-        ? (composerFormRef.current?.closest<HTMLElement>('[data-chat-composer-stack="true"]') ??
-            null)
-        : null,
-    );
-  }, [dictationLevelFloats]);
-  const dictationPill = dictationLevelFloats ? (
-    <div
-      data-chat-composer-dictation-pill="true"
-      className={cn(
-        "pointer-events-none absolute inset-x-0 bottom-full z-20 flex justify-center",
-        // Both sit centered above the composer, so the pill moves above the button.
-        props.scrollToEndShown ? "mb-12" : "mb-2",
-      )}
-    >
-      <ComposerDictationLevelPill
-        ownerKey={dictationOwnerKey}
-        live={speechInput.state.phase === "recording"}
-      />
-    </div>
+  const recorderPhase = speechInput.state.phase;
+  const pcRecorder = isRecorderPhase(recorderPhase) ? (
+    <NishPcRecorder
+      phase={recorderPhase}
+      startedAt={speechInput.recordingStartedAt}
+      ownerKey={dictationOwnerKey}
+      onCancel={() => speechInput.cancel()}
+      onStop={() => void speechInput.stop()}
+      onSkip={() => speechInput.skipPostProcessing()}
+    />
   ) : null;
   const speechDownload = speechInput.state.phase === "idle" ? (speechInput.download ?? null) : null;
   const dictationCleanup = useNishDictationCleanup({
@@ -4515,9 +4488,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   // only gates the file picker, never the rest of the actions in the plus sheet.
   const phone = isMobileViewport && !isElectron && forceExpandedOnMobile;
   const composerAttachButton =
-    (phone && !activePendingProgress) ||
-    (showComposerAttachAction && isMobileViewport && !isElectron) ? (
+    showComposerAttachAction || !activePendingProgress ? (
       <NishPlusButton
+        layout={isMobileViewport && !isElectron ? "sheet" : "popover"}
+        onPickFolder={
+          showComposerAttachAction && canPickLocalFolder ? pickComposerFolderStable : undefined
+        }
         onCanvasAction={questionAttachmentTarget ? undefined : props.onCanvasAction}
         onAttach={
           showComposerAttachAction
@@ -4525,6 +4501,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             : null
         }
         planTarget={
+          // The footer's own switch already says it wherever the composer is not the phone's.
+          !isMobileViewport ||
           selectedProviderEntry?.snapshot.showInteractionModeToggle === false
             ? null
             : composerDraftTarget
@@ -4537,14 +4515,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             : undefined
         }
       />
-    ) : (
-      showComposerAttachAction && (
-        <ComposerAttachButton
-          onOpenPicker={() => composerAttachInputRef.current?.click()}
-          onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
-        />
-      )
-    );
+    ) : null;
   // Resolved outside the footer's JSX: inline, the prompt becomes a dependency of the whole footer and every typed character rebuilds it.
   const alternateSendShortcutLabel = shortcutLabelForCommand(
     keybindings,
@@ -4640,12 +4611,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       }
       {...threadContextDropTargetProps()}
     >
-      {dictationPill === null ? null : dictationPillHost ? (
-        createPortal(dictationPill, dictationPillHost)
-      ) : (
-        // Zero height, so the composer and its banners keep their place under the floating meter.
-        <div className="relative">{dictationPill}</div>
-      )}
       <ComposerBanner.Dock>
         <ComposerBanner.Column>
           <ComposerBannerStack items={shelfItems} />
@@ -4931,21 +4896,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     onPreviewFileIdChange={setPreviewFileId}
                   />
                 ) : null}
-                {dictationCoversDraft ? (
-                  <div
-                    data-chat-composer-dictation-level="true"
-                    // Reaches past the editor's inset to the footer's, so the row lines up with attach and send.
-                    className="pointer-events-none absolute inset-y-0 -inset-x-1 z-10 flex items-center sm:-inset-x-2"
-                  >
-                    <ComposerDictationLevel
-                      ownerKey={dictationOwnerKey}
-                      live={speechInput.state.phase === "recording"}
-                    />
-                  </div>
-                ) : null}
-                {/* The draft keeps its place and height under the level row; only its text hides.
-                    Opacity, not visibility: a hidden editor hands a thread switch's focus to Attach. */}
-                <div className={cn(dictationCoversDraft && "opacity-0")}>
+                <div>
                   <ComposerContextActionsContext value={composerContextActions}>
                     <ComposerPromptEditor
                       draftKey={composerDraftTargetKey}
@@ -5126,6 +5077,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     </div>
                   )}
                   {phoneMic}
+                  {pcRecorder}
                   <ComposerFooterPrimaryActions
                     // Stop state belongs to one thread; the composer stays mounted across threads.
                     key={`${environmentId}:${activeThreadId ?? "new"}`}

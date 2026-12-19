@@ -40,7 +40,7 @@ type MicEvent = CustomEvent<{ type: string; text: string; session?: string }>;
 const BARS = 22;
 let nextRecording = 0;
 
-function clock(seconds: number) {
+export function clock(seconds: number) {
   const m = Math.floor(seconds / 60);
   const r = seconds % 60;
   return `${m}:${r < 10 ? "0" : ""}${r}`;

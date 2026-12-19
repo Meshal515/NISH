@@ -1521,3 +1521,21 @@ html.wco[dir="rtl"] {
 @media (width >= 80rem) {
   :root:not([data-chat-width="wide"]):not([data-chat-width="full"]) { --chat-content-max-width: 52rem; }
 }
+
+/* The window's own buttons: one size, one shape, large enough to hit. The team's button is one of them. */
+@media (width >= 48rem) and (pointer: fine) {
+  [data-panel-layout-controls] [data-slot="toggle"],
+  [data-workspace-titlebar-controls] [data-slot="toggle"] { width: 2rem; height: 2rem; min-width: 2rem; padding: 0; border-radius: .625rem; }
+  [data-panel-layout-controls] [data-slot="toggle"] svg,
+  [data-workspace-titlebar-controls] [data-slot="toggle"] svg { width: 1.125rem; height: 1.125rem; margin: 0; opacity: 1; }
+  [data-nish-team-open] { width: 2rem; height: 2rem; border-radius: .625rem; background: none; }
+  [data-nish-team-open] svg { width: 1.125rem; height: 1.125rem; }
+  [data-nish-live-work] { height: 2rem; border-radius: .625rem; }
+}
+@media (width >= 48rem) and (hover: hover) { [data-nish-team-open]:hover { background: var(--accent); } }
+
+/* A narrow composer (a panel open beside it) lets the plan switch's word go before the model's name. */
+@media (width >= 48rem) { [data-chat-composer-footer] { container: nish-foot / inline-size; } }
+@container nish-foot (width < 30rem) {
+  [data-nish-plan-toggle] > span { display: none; }
+}

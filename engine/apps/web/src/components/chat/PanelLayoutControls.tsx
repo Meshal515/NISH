@@ -163,7 +163,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
             size="sm"
             disabled={!rightPanelAvailable}
           >
-            <PanelRightIcon className="size-4" />
+            <PanelRightIcon className="size-4 rtl:-scale-x-100" />
           </Toggle>
         </SharedTooltipTrigger>
       ) : null}

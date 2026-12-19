@@ -18,7 +18,9 @@ $demo = (Resolve-Path "$PSScriptRoot\demo-agent.mjs").Path
 @{ providerInstances = @{ demo = @{ driver = 'acpRegistry'; displayName = 'Claude'; enabled = $true
   config = @{ source = 'local'; commandPath = (Get-Command node).Source; commandArgs = @($demo) } } } } |
   ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8NoBOM "$data\settings.json"
-Start-Process $exe.FullName -ArgumentList '--remote-debugging-port=9333'
+# A full-size monitor, as on a desk; the runner's own is 1024 wide.
+try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" | Tee-Object -Append "$Out\check.txt" }
+Start-Process $exe.FullName -ArgumentList '--remote-debugging-port=9333', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'
 $engine = $null
 for ($i = 0; $i -lt 60; $i++) {
   Start-Sleep 3

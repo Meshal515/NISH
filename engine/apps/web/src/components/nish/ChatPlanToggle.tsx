@@ -18,6 +18,8 @@ export function NishPlanToggle(props: {
     // On a phone this shows only while planning; the + sheet turns it on.
     <button
       type="button"
+      data-nish-plan-toggle=""
+      aria-label={isArabic ? "خطّط أولًا" : "Plan first"}
       aria-pressed={planning}
       onClick={() => setMode(props.target, planning ? "default" : "plan")}
       className={cn(
@@ -29,7 +31,7 @@ export function NishPlanToggle(props: {
     >
       <NishIcon name="flow" className="size-4" />
       <span>
-        {isArabic ? "خطّط أول" : "Plan first"}
+        {isArabic ? "خطّط أولًا" : "Plan first"}
       </span>
     </button>
   );

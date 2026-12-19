@@ -144,6 +144,13 @@ a,
   text-align: start;
 }
 
+/* A name sits in a <bdi>, which hides its letters from the line around it, so an Arabic name was laid out as English
+   and flew to the far edge. The line reads the name itself, and every name starts where the list does. */
+@media (width >= 48rem) {
+  [data-app-sidebar] .truncate bdi { unicode-bidi: normal; }
+  :root[dir="rtl"] [data-app-sidebar] .truncate { text-align: right; }
+}
+
 /* The Arabic interface: each label finds its own direction, and Arabic letters stay joined. */
 :root:lang(ar) :is(p, h1, h2, h3, li, label, input, textarea, [role="menuitem"], [role="option"]) {
   unicode-bidi: plaintext;
@@ -706,20 +713,23 @@ html[data-nish-handover] [data-nish-enter] {
 /* The editor holds the transcript. Its footer becomes the recording transport in place. */
 [data-chat-composer-surface]:has([data-nish-mic][data-listening]) [data-nish-composer-plus],
 [data-chat-composer-actions]:has(> [data-nish-mic][data-listening]) > :not([data-nish-mic]) { display: none; }
-:root [data-chat-composer-main-surface] [data-chat-composer-surface]:has([data-nish-mic][data-listening]) {
-  flex-direction: column;
-  align-items: stretch;
-  border-radius: 1.625rem;
-}
-[data-chat-composer-surface]:has([data-nish-mic][data-listening]) [data-chat-composer-body] {
-  flex: none;
-  width: 100%;
-  align-self: stretch;
-  padding: 1rem 1.125rem .625rem;
-}
-[data-chat-composer-surface]:has([data-nish-mic][data-listening]) [data-chat-composer-footer] {
-  width: 100%;
-  padding: .25rem .5rem .5rem;
+/* The phone's one-line field opens into a card; the PC's is one already. */
+@media (width < 48rem), (pointer: coarse) {
+  :root [data-chat-composer-main-surface] [data-chat-composer-surface]:has([data-nish-mic][data-listening]) {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 1.625rem;
+  }
+  [data-chat-composer-surface]:has([data-nish-mic][data-listening]) [data-chat-composer-body] {
+    flex: none;
+    width: 100%;
+    align-self: stretch;
+    padding: 1rem 1.125rem .625rem;
+  }
+  [data-chat-composer-surface]:has([data-nish-mic][data-listening]) [data-chat-composer-footer] {
+    width: 100%;
+    padding: .25rem .5rem .5rem;
+  }
 }
 [data-chat-composer-footer]:has([data-nish-mic][data-listening]) [data-chat-composer-actions],
 [data-nish-mic][data-listening] { min-width: 0; flex: 1 1 auto; width: 100%; }
@@ -752,6 +762,30 @@ html[data-nish-handover] [data-nish-enter] {
   .nish-mic-inline button { transition: scale 120ms ease-out; }
   .nish-mic-inline button:active { scale: .94; }
   .nish-mic-inline { animation: nish-transport-in 160ms cubic-bezier(.2,.8,.2,1); }
+}
+/* The PC drives the same transport with a pointer: one quiet row, the height of the footer it replaces. */
+.nish-voice-center:has(> .nish-voice-hint) { display: flex; align-items: center; gap: .75rem; }
+.nish-voice-hint { flex: none; font-size: .8125rem; line-height: 1.5; }
+.nish-voice-center > time { flex: none; font-size: .8125rem; color: var(--muted-foreground); }
+.nish-voice-level { display: flex; min-width: 0; flex: 1; align-items: center; }
+@media (width >= 48rem) and (pointer: fine) {
+  .nish-mic-inline button { width: 32px; height: 32px; }
+  .nish-mic-inline svg { width: 17px; height: 17px; }
+  [data-chat-composer-footer]:has([data-nish-mic][data-listening]) > :has([data-nish-plus]) { display: none; }
+}
+
+/* The PC's + panel: the phone's tiles and rows at a pointer's density */
+.nish-plus-panel { width: 18.5rem; border-radius: 1rem; }
+.nish-plus-body { padding: .5rem; }
+.nish-plus-body > div:first-child:not(:only-child) { gap: .375rem; }
+.nish-plus-body .nish-plus-tile { height: 4rem; gap: .375rem; border-radius: .625rem; font-size: .8125rem; }
+.nish-plus-body .nish-plus-tile svg { width: 1.25rem; height: 1.25rem; }
+.nish-plus-body > div:last-child { margin-top: .375rem; }
+.nish-plus-body .nish-plus-row { height: 2.25rem; gap: .75rem; padding-inline: .625rem; border-radius: .625rem; font-size: .875rem; }
+.nish-plus-body .nish-plus-row svg { width: 1.125rem; height: 1.125rem; }
+@media (hover: hover) {
+  .nish-plus-body .nish-plus-row:hover { background: var(--nish-fill); }
+  .nish-plus-body .nish-plus-tile:hover { background: var(--nish-raised); }
 }
 @keyframes nish-transport-in { from { opacity: .4; transform: translateY(3px); } }
 
