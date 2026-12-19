@@ -12,6 +12,6 @@ export default defineConfig({
   build: {
     outDir: process.env.NISH_LAB_OUT ?? "dist",
     emptyOutDir: true,
-    rollupOptions: { input: { lab: "index.html", phone: "phone.html", mic: "mic.html" } },
+    rollupOptions: { input: { lab: "index.html", phone: "phone.html", mic: "mic.html", call: "call.html" } },
   },
 });

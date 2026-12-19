@@ -19,6 +19,7 @@ import {
   type WheelEvent,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -124,6 +125,29 @@ export function remaining(
   return left.length === 0 ? null : Math.max(0, Math.floor(Math.min(...left)));
 }
 
+/** The sheet's width on a PC, and its distance from the chip and from the window's edges. */
+const SHEET_WIDTH = 432;
+const SHEET_GAP = 10;
+
+export function sheetSpot(
+  chip: {
+    readonly left: number;
+    readonly right: number;
+    readonly top: number;
+    readonly bottom: number;
+  },
+  width: number,
+  height: number,
+) {
+  const centred = (chip.left + chip.right - SHEET_WIDTH) / 2;
+  const left = Math.max(SHEET_GAP, Math.min(centred, width - SHEET_WIDTH - SHEET_GAP));
+  const above = chip.top - SHEET_GAP * 2;
+  const below = height - chip.bottom - SHEET_GAP * 2;
+  return above >= Math.min(below, 560)
+    ? { left, top: null, bottom: height - chip.top + SHEET_GAP, room: above }
+    : { left, top: chip.bottom + SHEET_GAP, bottom: null, room: below };
+}
+
 interface Props {
   readonly onClose: () => void;
   readonly environmentId: EnvironmentId;
@@ -141,7 +165,7 @@ interface Props {
 }
 
 /** The phone's model picker, rising from the composer: account, model, thinking, modes. */
-/** The PC opens the same picker as the phone, as a panel above the composer (kit.css). */
+/** The PC opens the same two sheets as the phone, as a panel on the button that opened them (kit.css). */
 export const nishModelSheetOnPc: boolean = true;
 
 export function NishModelSheet(props: Props) {
@@ -208,6 +232,25 @@ export function NishModelSheet(props: Props) {
   );
   useEffect(() => refreshLimits(), []);
 
+  // On a wide screen the sheet stands on its chip: above it, or below it where there is more room.
+  const sheet = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const chip = document.querySelector('[data-nish-model-chip]:has([aria-expanded="true"])');
+      const box = chip?.getBoundingClientRect();
+      const style = sheet.current?.style;
+      if (!box || !style) return;
+      const spot = sheetSpot(box, window.innerWidth, window.innerHeight);
+      style.setProperty("--nish-sheet-left", `${spot.left}px`);
+      style.setProperty("--nish-sheet-top", spot.top === null ? "auto" : `${spot.top}px`);
+      style.setProperty("--nish-sheet-bottom", spot.bottom === null ? "auto" : `${spot.bottom}px`);
+      style.setProperty("--nish-sheet-room", `${spot.room}px`);
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, []);
+
   const close = useEffectEvent(props.onClose);
   useEffect(() => {
     rail.current?.querySelector("[aria-pressed=true]")?.scrollIntoView({
@@ -250,6 +293,7 @@ export function NishModelSheet(props: Props) {
         className="absolute inset-0 bg-black/45 duration-200 animate-in fade-in motion-reduce:animate-none"
       />
       <div
+        ref={sheet}
         role="dialog"
         aria-modal="true"
         aria-label={props.part === "effort" ? t.thinking : t.modelTitle}
@@ -267,298 +311,285 @@ export function NishModelSheet(props: Props) {
             <Thinking traits={props.traits} />
           ) : null
         ) : (
-          <div className="flex flex-col md:flex-row md:gap-5">
-            {props.traits ? (
-              <aside
-                data-nish-effort-column
-                className="hidden w-72 shrink-0 border-e border-foreground/[0.07] pe-5 md:block"
-              >
-                <Thinking traits={props.traits} vertical />
-              </aside>
-            ) : null}
-            <div className="min-w-0 flex-1">
-              <Section
-                title={isArabic ? "المزوّد" : "Provider"}
-                end={
-                  <button
-                    type="button"
-                    disabled={refreshing}
-                    aria-label={isArabic ? "حدّث قائمة النماذج" : "Refresh models"}
-                    title={isArabic ? "حدّث قائمة النماذج" : "Refresh models"}
-                    onClick={() =>
-                      void refresh(onlyFavourites ? undefined : props.activeInstanceId)
-                    }
-                    className="grid size-8 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 disabled:text-foreground"
-                  >
-                    <RefreshCwIcon
-                      aria-hidden
-                      className={refreshing ? "size-4 animate-spin" : "size-4"}
-                    />
-                  </button>
-                }
-                beside={
-                  <button
-                    type="button"
-                    aria-pressed={onlyFavourites}
-                    aria-label={isArabic ? "النماذج المفضلة" : "Favourite models"}
-                    onClick={() => setOnlyFavourites(!onlyFavourites)}
-                    className="nish-favourites flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium tracking-normal text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30"
-                  >
-                    <StarIcon
-                      aria-hidden
-                      className={onlyFavourites ? "size-3.5 fill-current" : "size-3.5"}
-                    />
-                    <span>{isArabic ? "المفضلة" : "Favourites"}</span>
-                    {starredEverywhere.length > 0 ? (
-                      <span className="tabular-nums opacity-70">{starredEverywhere.length}</span>
-                    ) : null}
-                  </button>
-                }
-              >
-                <div
-                  ref={rail}
-                  className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
+          <div className="min-w-0">
+            <Section
+              title={isArabic ? "المزوّد" : "Provider"}
+              end={
+                <button
+                  type="button"
+                  disabled={refreshing}
+                  aria-label={isArabic ? "حدّث قائمة النماذج" : "Refresh models"}
+                  title={isArabic ? "حدّث قائمة النماذج" : "Refresh models"}
+                  onClick={() => void refresh(onlyFavourites ? undefined : props.activeInstanceId)}
+                  className="grid size-8 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 disabled:text-foreground"
                 >
-                  {groups.map((group) => {
-                    const on = !onlyFavourites && group.key === activeKey;
-                    const lead =
-                      group.entries.find((entry) => entry.instanceId === props.activeInstanceId) ??
-                      group.entries[0]!;
-                    return (
-                      <button
-                        key={group.key}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => {
-                          setOnlyFavourites(false);
-                          if (group.key !== activeKey) pickAccount(lead);
-                        }}
-                        className="nish-provider flex h-11 shrink-0 items-center gap-2 rounded-xl px-3.5 text-[14px] font-medium text-muted-foreground outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 aria-pressed:text-foreground"
-                      >
-                        <ProviderInstanceIcon
-                          driverKind={lead.driverKind}
-                          displayName={lead.displayName}
-                          acpRegistryAgentId={lead.acpRegistryAgentId}
-                          acpRegistryIconUrl={lead.acpRegistryIconUrl}
-                          showBadge={false}
-                          iconClassName="size-4"
-                        />
-                        <span dir="auto">{providerName(lead)}</span>
-                      </button>
-                    );
-                  })}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      props.onClose();
-                      void navigate({ to: "/welcome" });
-                    }}
-                    className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    <PlusIcon aria-hidden className="size-4 shrink-0" />
-                    <span>{t.addAccount}</span>
-                  </button>
-                </div>
-                {hiddenByLock ? (
-                  <p className="px-1 pt-1.5 text-[11.5px] leading-4 text-muted-foreground">
+                  <RefreshCwIcon
+                    aria-hidden
+                    className={refreshing ? "size-4 animate-spin" : "size-4"}
+                  />
+                </button>
+              }
+              beside={
+                <button
+                  type="button"
+                  aria-pressed={onlyFavourites}
+                  aria-label={isArabic ? "النماذج المفضلة" : "Favourite models"}
+                  onClick={() => setOnlyFavourites(!onlyFavourites)}
+                  className="nish-favourites flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium tracking-normal text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30"
+                >
+                  <StarIcon
+                    aria-hidden
+                    className={onlyFavourites ? "size-3.5 fill-current" : "size-3.5"}
+                  />
+                  <span>{isArabic ? "المفضلة" : "Favourites"}</span>
+                  {starredEverywhere.length > 0 ? (
+                    <span className="tabular-nums opacity-70">{starredEverywhere.length}</span>
+                  ) : null}
+                </button>
+              }
+            >
+              <div
+                ref={rail}
+                className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0"
+              >
+                {groups.map((group) => {
+                  const on = !onlyFavourites && group.key === activeKey;
+                  const lead =
+                    group.entries.find((entry) => entry.instanceId === props.activeInstanceId) ??
+                    group.entries[0]!;
+                  return (
+                    <button
+                      key={group.key}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
+                        setOnlyFavourites(false);
+                        if (group.key !== activeKey) pickAccount(lead);
+                      }}
+                      className="nish-provider flex h-11 shrink-0 items-center gap-2 rounded-xl px-3.5 text-[14px] font-medium text-muted-foreground outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 aria-pressed:text-foreground"
+                    >
+                      <ProviderInstanceIcon
+                        driverKind={lead.driverKind}
+                        displayName={lead.displayName}
+                        acpRegistryAgentId={lead.acpRegistryAgentId}
+                        acpRegistryIconUrl={lead.acpRegistryIconUrl}
+                        showBadge={false}
+                        iconClassName="size-4"
+                      />
+                      <span dir="auto">{providerName(lead)}</span>
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    props.onClose();
+                    void navigate({ to: "/welcome" });
+                  }}
+                  className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <PlusIcon aria-hidden className="size-4 shrink-0" />
+                  <span>{t.addAccount}</span>
+                </button>
+              </div>
+              {hiddenByLock ? (
+                <p className="px-1 pt-1.5 text-[11.5px] leading-4 text-muted-foreground">
+                  {isArabic
+                    ? "يمكن التبديل إلى الحسابات الأخرى فور انتهاء الرد الحالي."
+                    : "Other connected accounts can be selected once the active reply finishes."}
+                </p>
+              ) : null}
+            </Section>
+
+            {onlyFavourites ? (
+              <Section title={isArabic ? "النماذج المفضلة" : "Favourite models"}>
+                {starredEverywhere.length === 0 ? (
+                  <p className="rounded-2xl bg-foreground/[0.04] px-4 py-5 text-sm text-muted-foreground">
                     {isArabic
-                      ? "يمكن التبديل إلى الحسابات الأخرى فور انتهاء الرد الحالي."
-                      : "Other connected accounts can be selected once the active reply finishes."}
+                      ? "اضغط النجمة بجانب أي نموذج ليظهر هنا."
+                      : "Tap the star beside any model to keep it here."}
                   </p>
-                ) : null}
-              </Section>
-
-              {onlyFavourites ? (
-                <Section title={isArabic ? "النماذج المفضلة" : "Favourite models"}>
-                  {starredEverywhere.length === 0 ? (
-                    <p className="rounded-2xl bg-foreground/[0.04] px-4 py-5 text-sm text-muted-foreground">
-                      {isArabic
-                        ? "اضغط النجمة بجانب أي نموذج ليظهر هنا."
-                        : "Tap the star beside any model to keep it here."}
-                    </p>
-                  ) : (
-                    <div className="nish-sheet-group overflow-hidden rounded-2xl">
-                      {starredEverywhere.map(({ entry, option }) => {
-                        const on =
-                          entry.instanceId === props.activeInstanceId &&
-                          option.slug === props.model;
-                        return (
-                          <div
-                            key={`${entry.instanceId}:${option.slug}`}
-                            className="flex items-center [&:not(:last-child)]:border-b [&:not(:last-child)]:border-foreground/[0.06]"
-                          >
-                            <button
-                              type="button"
-                              aria-pressed={on}
-                              onClick={() => {
-                                if (on) return;
-                                buzz(8);
-                                props.onPick(entry.instanceId, option.slug);
-                              }}
-                              className="flex h-12 min-w-0 flex-1 items-center gap-3 ps-4 text-start text-[15px] text-foreground/75 outline-none focus-visible:bg-foreground/5 aria-pressed:font-medium aria-pressed:text-foreground"
-                            >
-                              <ProviderInstanceIcon
-                                driverKind={entry.driverKind}
-                                displayName={entry.displayName}
-                                acpRegistryAgentId={entry.acpRegistryAgentId}
-                                acpRegistryIconUrl={entry.acpRegistryIconUrl}
-                                showBadge={false}
-                                iconClassName="size-4"
-                              />
-                              <span dir="ltr" className="truncate">
-                                {option.name}
-                              </span>
-                              <span
-                                dir="auto"
-                                className="truncate text-xs"
-                                style={{ color: colour(entry) }}
-                              >
-                                {entry.displayName}
-                              </span>
-                              {on ? (
-                                <CheckIcon
-                                  aria-hidden
-                                  className="ms-auto size-4 shrink-0 text-foreground"
-                                />
-                              ) : null}
-                            </button>
-                            <button
-                              type="button"
-                              aria-pressed
-                              aria-label={
-                                isArabic
-                                  ? `أزل ${option.name} من المفضلة`
-                                  : `Remove ${option.name} from favourites`
-                              }
-                              onClick={() => void toggleFavourite(entry.instanceId, option.slug)}
-                              className="grid size-12 shrink-0 place-items-center text-foreground outline-none"
-                            >
-                              <StarIcon aria-hidden className="size-4 fill-current" />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </Section>
-              ) : null}
-              {!onlyFavourites && sameProvider.length > 1 ? (
-                <Section title={isArabic ? "الحساب" : "Account"}>
-                  <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
-                    {sameProvider.map((entry) => {
-                      const left = remaining(
-                        entry.snapshot.usageLimits,
-                        entry.instanceId === props.activeInstanceId ? props.model : null,
-                      );
-                      const on = entry.instanceId === props.activeInstanceId;
-                      return (
-                        <button
-                          key={entry.instanceId}
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => pickAccount(entry)}
-                          className="nish-account flex h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30"
-                        >
-                          <span
-                            dir="auto"
-                            className="truncate text-[14px] font-medium"
-                            style={{ color: colour(entry) }}
-                          >
-                            {entry.displayName}
-                          </span>
-                          {left !== null ? (
-                            <span className="text-[12px] text-muted-foreground tabular-nums">
-                              {left}%
-                            </span>
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </Section>
-              ) : null}
-              {active && !onlyFavourites ? (
-                <AccountLine
-                  environmentId={props.environmentId}
-                  entry={active}
-                  model={props.model}
-                  editing={editing}
-                  onEditing={setEditing}
-                  colour={colour(active)}
-                />
-              ) : null}
-
-              {onlyFavourites ? null : (
-                <Section title={t.modelTitle}>
+                ) : (
                   <div className="nish-sheet-group overflow-hidden rounded-2xl">
-                    {listed.map((item) => {
-                      const on = item.slug === props.model;
-                      const starred = favourite.has(item.slug);
-                      const reason =
-                        props.disabledReason?.(props.activeInstanceId, item.slug) ?? null;
+                    {starredEverywhere.map(({ entry, option }) => {
+                      const on =
+                        entry.instanceId === props.activeInstanceId && option.slug === props.model;
                       return (
                         <div
-                          key={item.slug}
+                          key={`${entry.instanceId}:${option.slug}`}
                           className="flex items-center [&:not(:last-child)]:border-b [&:not(:last-child)]:border-foreground/[0.06]"
                         >
                           <button
                             type="button"
                             aria-pressed={on}
-                            disabled={reason !== null}
-                            title={reason ?? undefined}
                             onClick={() => {
                               if (on) return;
                               buzz(8);
-                              props.onPick(props.activeInstanceId, item.slug);
+                              props.onPick(entry.instanceId, option.slug);
                             }}
-                            className="flex h-12 min-w-0 flex-1 items-center gap-3 ps-4 text-[15px] text-foreground/75 outline-none transition-colors duration-150 focus-visible:bg-foreground/5 disabled:opacity-40 aria-pressed:font-medium aria-pressed:text-foreground"
+                            className="flex h-12 min-w-0 flex-1 items-center gap-3 ps-4 text-start text-[15px] text-foreground/75 outline-none focus-visible:bg-foreground/5 aria-pressed:font-medium aria-pressed:text-foreground"
                           >
+                            <ProviderInstanceIcon
+                              driverKind={entry.driverKind}
+                              displayName={entry.displayName}
+                              acpRegistryAgentId={entry.acpRegistryAgentId}
+                              acpRegistryIconUrl={entry.acpRegistryIconUrl}
+                              showBadge={false}
+                              iconClassName="size-4"
+                            />
                             <span dir="ltr" className="truncate">
-                              {item.name}
+                              {option.name}
+                            </span>
+                            <span
+                              dir="auto"
+                              className="truncate text-xs"
+                              style={{ color: colour(entry) }}
+                            >
+                              {entry.displayName}
                             </span>
                             {on ? (
-                              <CheckIcon aria-hidden className="size-4 shrink-0 text-foreground" />
+                              <CheckIcon
+                                aria-hidden
+                                className="ms-auto size-4 shrink-0 text-foreground"
+                              />
                             ) : null}
                           </button>
                           <button
                             type="button"
-                            aria-pressed={starred}
+                            aria-pressed
                             aria-label={
-                              starred
-                                ? isArabic
-                                  ? `أزل ${item.name} من المفضلة`
-                                  : `Remove ${item.name} from favourites`
-                                : isArabic
-                                  ? `أضف ${item.name} إلى المفضلة`
-                                  : `Add ${item.name} to favourites`
+                              isArabic
+                                ? `أزل ${option.name} من المفضلة`
+                                : `Remove ${option.name} from favourites`
                             }
-                            onClick={() => {
-                              buzz(6);
-                              void toggleFavourite(props.activeInstanceId, item.slug);
-                            }}
-                            className="grid size-12 shrink-0 place-items-center text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:text-foreground aria-pressed:text-foreground"
+                            onClick={() => void toggleFavourite(entry.instanceId, option.slug)}
+                            className="grid size-12 shrink-0 place-items-center text-foreground outline-none"
                           >
-                            <StarIcon
-                              aria-hidden
-                              className={starred ? "size-4 fill-current" : "size-4"}
-                            />
+                            <StarIcon aria-hidden className="size-4 fill-current" />
                           </button>
                         </div>
                       );
                     })}
                   </div>
-                  {models.length > listed.length || all ? (
-                    <button
-                      type="button"
-                      onClick={() => setAll(!all)}
-                      className="mt-1 h-9 px-1 text-[13px] text-muted-foreground"
-                    >
-                      {all ? t.fewerModels : `${t.allModels} (${models.length})`}
-                    </button>
-                  ) : null}
-                </Section>
-              )}
-            </div>
+                )}
+              </Section>
+            ) : null}
+            {!onlyFavourites && sameProvider.length > 1 ? (
+              <Section title={isArabic ? "الحساب" : "Account"}>
+                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+                  {sameProvider.map((entry) => {
+                    const left = remaining(
+                      entry.snapshot.usageLimits,
+                      entry.instanceId === props.activeInstanceId ? props.model : null,
+                    );
+                    const on = entry.instanceId === props.activeInstanceId;
+                    return (
+                      <button
+                        key={entry.instanceId}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => pickAccount(entry)}
+                        className="nish-account flex h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30"
+                      >
+                        <span
+                          dir="auto"
+                          className="truncate text-[14px] font-medium"
+                          style={{ color: colour(entry) }}
+                        >
+                          {entry.displayName}
+                        </span>
+                        {left !== null ? (
+                          <span className="text-[12px] text-muted-foreground tabular-nums">
+                            {left}%
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </Section>
+            ) : null}
+            {active && !onlyFavourites ? (
+              <AccountLine
+                environmentId={props.environmentId}
+                entry={active}
+                model={props.model}
+                editing={editing}
+                onEditing={setEditing}
+                colour={colour(active)}
+              />
+            ) : null}
+
+            {onlyFavourites ? null : (
+              <Section title={t.modelTitle}>
+                <div className="nish-sheet-group overflow-hidden rounded-2xl">
+                  {listed.map((item) => {
+                    const on = item.slug === props.model;
+                    const starred = favourite.has(item.slug);
+                    const reason =
+                      props.disabledReason?.(props.activeInstanceId, item.slug) ?? null;
+                    return (
+                      <div
+                        key={item.slug}
+                        className="flex items-center [&:not(:last-child)]:border-b [&:not(:last-child)]:border-foreground/[0.06]"
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={on}
+                          disabled={reason !== null}
+                          title={reason ?? undefined}
+                          onClick={() => {
+                            if (on) return;
+                            buzz(8);
+                            props.onPick(props.activeInstanceId, item.slug);
+                          }}
+                          className="flex h-12 min-w-0 flex-1 items-center gap-3 ps-4 text-[15px] text-foreground/75 outline-none transition-colors duration-150 focus-visible:bg-foreground/5 disabled:opacity-40 aria-pressed:font-medium aria-pressed:text-foreground"
+                        >
+                          <span dir="ltr" className="truncate">
+                            {item.name}
+                          </span>
+                          {on ? (
+                            <CheckIcon aria-hidden className="size-4 shrink-0 text-foreground" />
+                          ) : null}
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={starred}
+                          aria-label={
+                            starred
+                              ? isArabic
+                                ? `أزل ${item.name} من المفضلة`
+                                : `Remove ${item.name} from favourites`
+                              : isArabic
+                                ? `أضف ${item.name} إلى المفضلة`
+                                : `Add ${item.name} to favourites`
+                          }
+                          onClick={() => {
+                            buzz(6);
+                            void toggleFavourite(props.activeInstanceId, item.slug);
+                          }}
+                          className="grid size-12 shrink-0 place-items-center text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:text-foreground aria-pressed:text-foreground"
+                        >
+                          <StarIcon
+                            aria-hidden
+                            className={starred ? "size-4 fill-current" : "size-4"}
+                          />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+                {models.length > listed.length || all ? (
+                  <button
+                    type="button"
+                    onClick={() => setAll(!all)}
+                    className="mt-1 h-9 px-1 text-[13px] text-muted-foreground"
+                  >
+                    {all ? t.fewerModels : `${t.allModels} (${models.length})`}
+                  </button>
+                ) : null}
+              </Section>
+            )}
           </div>
         )}
       </div>
@@ -767,7 +798,7 @@ function accountName(entry: ProviderInstanceEntry): string {
 const SHOWN_LEVELS = 7;
 const BARS = [0, 1, 2, 3, 4] as const;
 
-function Thinking(props: { traits: TraitsSelectionInput; vertical?: boolean }) {
+function Thinking(props: { traits: TraitsSelectionInput }) {
   const traits = useTraitsSelection(props.traits);
   const { effortStyle } = useNishPreferences();
   if (traits.modelIsUnavailable) return null;
@@ -898,7 +929,6 @@ function Thinking(props: { traits: TraitsSelectionInput; vertical?: boolean }) {
               text={levelName(levels[index])}
               state={{ count: levels.length, index, fast, red }}
               onSet={set}
-              vertical={props.vertical === true}
             />
           ) : (
             <div
@@ -1030,8 +1060,6 @@ function EffortTrack(props: {
   text: string;
   state: TrackState;
   onSet: (index: number) => void;
-  /** On the PC it stands upright beside the models, the lightest level at the bottom. */
-  vertical?: boolean;
 }) {
   const gesture = useRef<{ x: number; y: number; drag: boolean } | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -1060,17 +1088,10 @@ function EffortTrack(props: {
     return paintTrack(canvas.current, () => state.current, still);
     // A still picture has to be painted again after every change.
   }, [still, still ? `${count}.${index}.${fast}.${red}.${sky}` : ""]);
-  const pick = (clientX: number, clientY: number) => {
+  const pick = (clientX: number) => {
     const box = canvas.current?.getBoundingClientRect();
     if (!box) return;
-    props.onSet(
-      start +
-        Math.floor(
-          (props.vertical
-            ? (box.bottom - clientY) / box.height
-            : (box.right - clientX) / box.width) * count,
-        ),
-    );
+    props.onSet(start + Math.floor(((box.right - clientX) / box.width) * count));
   };
   const track = (
     <canvas
@@ -1091,23 +1112,21 @@ function EffortTrack(props: {
       onPointerMove={(event) => {
         const from = gesture.current;
         if (!from) return;
-        const across = Math.abs(event.clientX - from.x);
-        const along = Math.abs(event.clientY - from.y);
-        const dx = props.vertical ? along : across;
-        const dy = props.vertical ? across : along;
+        const dx = Math.abs(event.clientX - from.x);
+        const dy = Math.abs(event.clientY - from.y);
         if (!from.drag) {
           if (dy > 8 && dy >= dx) gesture.current = null;
           if (dx <= 10 || dx < dy * 1.5) return;
           from.drag = true;
           event.currentTarget.setPointerCapture(event.pointerId);
         }
-        pick(event.clientX, event.clientY);
+        pick(event.clientX);
       }}
       onPointerUp={(event) => {
         const from = gesture.current;
         gesture.current = null;
         if (from && !from.drag && Math.hypot(event.clientX - from.x, event.clientY - from.y) < 8)
-          pick(event.clientX, event.clientY);
+          pick(event.clientX);
       }}
       onPointerCancel={() => {
         gesture.current = null;
@@ -1138,30 +1157,14 @@ function EffortTrack(props: {
         onClick={() => slide(by * shown)}
         className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground outline-none transition-opacity hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30 disabled:opacity-25"
       >
-        <ChevronUpIcon
-          aria-hidden
-          className={`size-4 ${props.vertical ? (by > 0 ? "" : "rotate-180") : by > 0 ? "-rotate-90" : "rotate-90"}`}
-        />
+        <ChevronUpIcon aria-hidden className={`size-4 ${by > 0 ? "-rotate-90" : "rotate-90"}`} />
       </button>
     ) : null;
   const onWheel = (event: WheelEvent) => {
     if (shown >= all || event.deltaY === 0) return;
     slide(event.deltaY < 0 ? 1 : -1);
   };
-  return props.vertical ? (
-    <div className="flex flex-col items-center gap-1" onWheel={onWheel}>
-      {more(1)}
-      <div data-nish-track-upright className="relative mx-auto h-64 w-14">
-        {track}
-      </div>
-      {more(-1)}
-      {shown < all ? (
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {isArabic ? `${props.state.index + 1} من ${all}` : `${props.state.index + 1} of ${all}`}
-        </span>
-      ) : null}
-    </div>
-  ) : shown < all ? (
+  return shown < all ? (
     <div dir="ltr" className="flex items-center gap-1" onWheel={onWheel}>
       {more(1)}
       <div className="min-w-0 flex-1">{track}</div>

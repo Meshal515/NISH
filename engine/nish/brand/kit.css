@@ -1332,24 +1332,20 @@ input::placeholder {
 }
 
 /* ---------- The model picker: ink and ivory only, the phone's picker as a panel on the PC ---------- */
-[data-nish-track-upright] > canvas {
-  position: absolute; inset-inline-start: 50%; top: 50%; width: 16rem; height: 3.5rem;
-  translate: -50% -50%; rotate: 90deg;
-}
-[dir="rtl"] [data-nish-track-upright] > canvas { translate: 50% -50%; }
 .nish-provider { background: color-mix(in srgb, var(--foreground) 4%, transparent); }
 .nish-provider[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
 .nish-provider[aria-pressed="true"] svg { color: var(--background); }
 .nish-account[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--foreground); }
 @media (width >= 48rem) {
   .nish-model-sheet {
-    inset-inline: 0 !important; margin-inline: auto; bottom: 7.5rem !important;
-    width: min(52rem, calc(100vw - 4rem)); max-height: min(40rem, 76dvh) !important;
+    right: auto !important; left: var(--nish-sheet-left) !important;
+    top: var(--nish-sheet-top) !important; bottom: var(--nish-sheet-bottom) !important;
+    width: 27rem; max-height: min(44rem, var(--nish-sheet-room)) !important;
+    --tw-enter-translate-y: .5rem; --tw-enter-opacity: 0;
     border: 1px solid var(--nish-pop-edge) !important; border-radius: 1.25rem !important;
     background: var(--popover) !important; box-shadow: var(--nish-pop-shadow);
     padding: .75rem 1.25rem 1.25rem !important;
   }
-  .nish-model-sheet[data-part="effort"] { width: min(24rem, calc(100vw - 4rem)); }
   .nish-model-sheet [data-nish-grip] { display: none; }
   .nish-provider:not([aria-pressed="true"]):hover { background: var(--nish-fill-strong); color: var(--foreground); }
 }

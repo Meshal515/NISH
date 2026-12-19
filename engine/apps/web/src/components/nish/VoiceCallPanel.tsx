@@ -45,16 +45,19 @@ const SLANT = Math.tan(Math.PI / 6);
 function height(phase: CallPhase, i: number, time: number, levels: Float32Array) {
   const middle = (BARS - 1) / 2;
   const away = Math.abs(i - middle);
-  const arch = Math.cos((away / middle) * (Math.PI / 2.4));
+  const arch = 0.3 + 0.7 * Math.cos((away / middle) * (Math.PI / 2));
+  // uneven like speech, the same on every frame
+  const grain = 0.72 + 0.28 * Math.cos(i * 2.4);
   if (phase === "listening" || phase === "sending")
-    return 0.1 + arch * (0.08 + (levels[Math.round(away)] ?? 0) * 0.82);
+    // quiet talk still moves them: loudness is felt on a curve, not a line
+    return 0.14 + arch * grain * Math.sqrt(levels[Math.round(away)] ?? 0) * 0.86;
   if (phase === "speaking") {
     const syllable = 0.5 + 0.5 * Math.sin(time * 5.1 - away * 0.75);
     const phrase = 0.6 + 0.4 * Math.sin(time * 1.7 + i * 0.35);
-    return 0.12 + arch * syllable * phrase * 0.85;
+    return 0.16 + arch * grain * (0.25 + 0.75 * syllable) * phrase * 0.84;
   }
-  if (phase === "working") return 0.1 + 0.2 * Math.max(0, Math.sin(time * 2.4 - i * 0.42));
-  return 0.1;
+  if (phase === "working") return 0.14 + 0.34 * Math.max(0, Math.sin(time * 2.4 - i * 0.42)) ** 2;
+  return 0.14;
 }
 
 /** Waves of speech cut like the mark: upright strokes with slanted ends, leaning away from each other. */

@@ -2,6 +2,7 @@
 /* oxlint-disable t3code/no-untranslated-copy */
 import { useLocale } from "gt-react";
 
+import { resolveWebLocaleSelection } from "../../i18n/locales";
 import { nishCopy } from "./copy";
 
 /** Copy for the language chosen in the app (not the phone's), for the surfaces that follow it live. */
@@ -140,7 +141,12 @@ function chosenLanguage(): string {
   } catch {
     // unreadable settings: the phone's language still works
   }
-  return navigator.language;
+  // The Windows app pins the browser's language to en-US; the system's own list is the one the rest of the app reads.
+  return resolveWebLocaleSelection(
+    "system",
+    navigator.languages ?? [navigator.language],
+    globalThis.window?.desktopBridge?.getPreferredSystemLanguages?.(),
+  ).catalogLocale;
 }
 
 export const isArabic = chosenLanguage().startsWith("ar");

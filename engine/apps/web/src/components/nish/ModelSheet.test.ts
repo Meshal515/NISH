@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { ServerProviderUsageLimits } from "@t3tools/contracts";
 
-import { formatLimitWindowLabel, remaining, windowsForModel } from "./ModelSheet";
+import { formatLimitWindowLabel, remaining, sheetSpot, windowsForModel } from "./ModelSheet";
 
 const ANTIGRAVITY_LIMITS: ServerProviderUsageLimits = {
   checkedAt: "2026-12-15T21:00:00.000Z",
@@ -29,5 +29,16 @@ describe("ModelSheet quota filtering", () => {
     expect(all).toHaveLength(4);
     expect(formatLimitWindowLabel(all[0]!, true, true)).toBe("Gemini · الجلسة");
     expect(formatLimitWindowLabel(all[2]!, true, true)).toBe("Claude/GPT · الجلسة");
+  });
+});
+
+describe("the sheet's place on a PC", () => {
+  it("stands above its chip, inside the window", () => {
+    const chip = { left: 1700, right: 1880, top: 980, bottom: 1016 };
+    expect(sheetSpot(chip, 1920, 1080)).toEqual({ left: 1478, top: null, bottom: 110, room: 960 });
+  });
+  it("opens below a chip near the top", () => {
+    const chip = { left: 20, right: 120, top: 200, bottom: 236 };
+    expect(sheetSpot(chip, 1280, 900)).toMatchObject({ left: 10, top: 246, bottom: null });
   });
 });

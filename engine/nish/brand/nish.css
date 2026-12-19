@@ -777,7 +777,7 @@ html[data-nish-handover] [data-nish-enter] {
 .nish-call-controls { display: flex; gap: .5rem; width: 100%; margin-block-start: .5rem; }
 .nish-call-controls button {
   display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: .5rem;
-  min-width: 0; min-height: 3rem; border-radius: 1rem; font-size: .875rem;
+  min-width: 0; min-height: 3rem; padding-inline: .375rem; border-radius: 1rem; font-size: .875rem;
   background: var(--nish-raised); touch-action: manipulation;
 }
 .nish-call-controls svg { flex: none; width: 1.125rem; height: 1.125rem; }
@@ -790,7 +790,8 @@ html[data-nish-handover] [data-nish-enter] {
   .nish-call-controls button { transition: scale 120ms ease-out; }
   .nish-call-controls button:active { scale: .97; }
 }
-/* the keyboard, or a phone on its side, leaves room for one row */
+@media (max-width: 22rem) { .nish-call-controls button { gap: .25rem; font-size: .8125rem; } }
+/* the keyboard, or a phone on its side, leaves less room */
 @media (max-height: 34rem) {
   [data-nish-call] { padding-block: .5rem; }
   [data-nish-call] canvas { height: 2rem; }
