@@ -87,3 +87,23 @@ test("never sends a partial JSON snapshot when an oversized model identifier wou
   assert.equal(trimmed.identity.selectedModel, null);
   assert.equal(trimmed.detailsOmitted, true);
 });
+
+test("keeps exact Canvas card identity and Freedom authorization independent from tool transport", () => {
+  const result = snapshot({
+    ...fixture,
+    canvas: {
+      canvasProjectId: "board-1",
+      canvasAgentId: "agent-1",
+      canvasCardId: "canvas-card-1",
+      role: "coordinator",
+      parentAgentId: null,
+    },
+    threadExperience: { tool: "nish_thread_experience", read: "eligible", revise: "denied" },
+  });
+  assert.equal(result.scope.canvasAgentId, "agent-1");
+  assert.equal(result.current.canvas.canvasCardId, "canvas-card-1");
+  assert.equal(result.current.canvas.role, "coordinator");
+  assert.equal(result.capabilities.find((c: { id: string }) => c.id === "freedom.thread.surface.read").permission, "eligible");
+  assert.equal(result.capabilities.find((c: { id: string }) => c.id === "freedom.thread.surface.revise").permission, "denied");
+  assert.equal(result.capabilities.find((c: { id: string }) => c.id === "freedom.thread.surface.read").state, "unknown");
+});

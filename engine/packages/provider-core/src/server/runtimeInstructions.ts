@@ -116,6 +116,16 @@ export function buildWorkspaceInstructions(
   );
 }
 
+export type NishOperationalPermission = "eligible" | "denied" | "unknown";
+
+export interface NishCanvasOperationalScope {
+  readonly canvasProjectId: string;
+  readonly canvasAgentId: string;
+  readonly canvasCardId: string;
+  readonly role: "coordinator" | "agent";
+  readonly parentAgentId: string | null;
+}
+
 export interface NishOperationalContextInput {
   readonly environmentId: string | null;
   readonly thread: {
@@ -141,6 +151,12 @@ export interface NishOperationalContextInput {
   readonly permissionsConfirmed?: boolean;
   readonly mcpCapabilities?: ReadonlyArray<string>;
   readonly attachmentCount?: number;
+  readonly canvas?: NishCanvasOperationalScope;
+  readonly threadExperience?: {
+    readonly tool: string;
+    readonly read: NishOperationalPermission;
+    readonly revise: NishOperationalPermission;
+  };
 }
 
 /** Ephemeral server projection. Display/transport only: never used as authorization. */
@@ -180,7 +196,7 @@ export function buildNishOperationalContext(input: NishOperationalContextInput) 
       environmentId: input.environmentId,
       projectId: thread.projectId,
       threadId: thread.id,
-      canvasAgentId: null,
+      canvasAgentId: input.canvas?.canvasAgentId ?? null,
     },
     permissions: {
       ...runtime,
@@ -203,13 +219,36 @@ export function buildNishOperationalContext(input: NishOperationalContextInput) 
         caveat:
           "Built-in app operation. Transport may defer the schema; sensitive actions need approval.",
       },
+      ...(input.threadExperience
+        ? (["read", "revise"] as const).map((action) => {
+            const permission = input.threadExperience![action];
+            return {
+              id: `freedom.thread.surface.${action}`,
+              tool: input.threadExperience!.tool,
+              permission,
+              state: permission === "denied" ? "unavailable" : "unknown",
+              caveat: "This chat only. Revising a layout never sends a message.",
+            };
+          })
+        : []),
+      ...(input.canvas
+        ? [
+            {
+              id: "canvas.agent.read",
+              tool: "t3_canvas_brief",
+              permission: "eligible",
+              state: "unknown",
+              caveat: "Direct authorized card links only; references do not grant permission.",
+            },
+          ]
+        : []),
     ],
     registeredMcpCapabilities: input.mcpCapabilities ?? null,
     current: {
       ...(input.attachmentCount ? { messageAttachmentCount: input.attachmentCount } : {}),
       // Never say that a thread is a Canvas card, or promise access to files, memories,
       // artifacts or a live UI, when the authoritative domain did not provide a binding.
-      canvas: "unknown",
+      canvas: input.canvas ?? "unknown",
       files: "unknown",
       memory: "unknown",
       artifacts: "unknown",
