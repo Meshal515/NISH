@@ -614,6 +614,8 @@ export interface ProviderAdapterV2TurnInput {
   readonly appContext?: ReadonlyArray<{
     readonly key: string;
     readonly text: string;
+    /** Set only by the orchestration boundary. Plug-ins never set this. */
+    readonly origin?: "nish-runtime";
     /** ISO time the note was last set, so a resent note reads as earlier state, not news. */
     readonly updatedAt?: string;
   }>;

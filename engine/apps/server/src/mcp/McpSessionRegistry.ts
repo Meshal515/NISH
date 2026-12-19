@@ -36,6 +36,14 @@ export interface McpSessionRegistryShape {
   readonly revokeProviderSession: (providerSessionId: string) => Effect.Effect<void>;
   readonly revokeThread: (threadId: ThreadId) => Effect.Effect<void>;
   readonly revokeAll: Effect.Effect<void>;
+  /** Observability only. No credential, client headers, or token hashes leave the registry. */
+  readonly inspectThread?: (
+    threadId: ThreadId,
+    instanceId: ProviderInstanceId,
+  ) => Effect.Effect<{
+    readonly environmentId: McpInvocationContext.McpThreadInvocationScope["environmentId"];
+    readonly capabilities: ReadonlyArray<McpInvocationContext.McpCapability>;
+  } | null>;
 }
 
 export class McpSessionRegistry extends Context.Service<
@@ -209,6 +217,21 @@ const makeWithOptions = Effect.fn("McpSessionRegistry.make")(function* (
     issue,
     resolve,
     touch,
+    inspectThread: Effect.fn("McpSessionRegistry.inspectThread")(function* (threadId, instanceId) {
+      const alive = yield* currentAliveMark;
+      const { records } = yield* SynchronizedRef.get(state);
+      const record = Array.from(records.values()).findLast(
+        (candidate) =>
+          candidate.scope.thread.threadId === threadId &&
+          candidate.scope.thread.providerInstanceId === instanceId &&
+          !candidate.scope.thread.subagent &&
+          !candidate.expired &&
+          idleMs(candidate.lastAlive, alive) <= livenessWindowMs,
+      );
+      return record
+        ? { environmentId, capabilities: Array.from(record.scope.capabilities).sort() }
+        : null;
+    }),
     revokeProviderSession: Effect.fn("McpSessionRegistry.revokeProviderSession")(
       function* (providerSessionId) {
         yield* revokeWhere((record) => record.scope.thread.providerSessionId === providerSessionId);
@@ -243,6 +266,9 @@ export const layer = Layer.effect(McpSessionRegistry, make);
 
 export const touchActiveMcpThread = (threadId: ThreadId): Effect.Effect<void> =>
   activeMcpSessionRegistry ? activeMcpSessionRegistry.touch(threadId) : Effect.void;
+
+export const inspectActiveMcpThread = (threadId: ThreadId, instanceId: ProviderInstanceId) =>
+  activeMcpSessionRegistry?.inspectThread?.(threadId, instanceId) ?? Effect.succeed(null);
 
 export const __testing = {
   make: makeWithOptions,

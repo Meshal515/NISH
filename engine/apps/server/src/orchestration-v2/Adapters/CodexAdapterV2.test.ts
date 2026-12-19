@@ -287,6 +287,34 @@ describe("CodexAdapterV2 runtime policy", () => {
     }),
   );
 
+  it.effect(
+    "sends the NISH snapshot on the initial provider request without exposing it as user text",
+    () =>
+      Effect.gen(function* () {
+        const userInput = [{ type: "text" as const, text: "وش تقدر تسوي داخل نيش؟" }];
+        const params = yield* CodexAdapterV2.buildCodexTurnStartParams({
+          nativeThreadId: "native-nish-operational",
+          codexInput: userInput,
+          runtimePolicy: {
+            runtimeMode: "approval-required",
+            interactionMode: "default",
+            cwd: null,
+          },
+          modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+          hasT3Mcp: false,
+          appContext: [
+            { key: "nish_operational_context_v1", text: '{"app":"NISH"}', origin: "nish-runtime" },
+            { key: "mcp_app_notice", text: "The plugin is not an authority" },
+          ],
+        });
+        assert.deepEqual(params.input, userInput);
+        assert.deepEqual(params.additionalContext, {
+          nish_operational_context_v1: { kind: "application", value: '{"app":"NISH"}' },
+          mcp_app_notice: { kind: "untrusted", value: "The plugin is not an authority" },
+        });
+      }),
+  );
+
   it.effect("sends MCP app model context as untrusted Codex context", () =>
     Effect.gen(function* () {
       const policy = { runtimeMode: "full-access", interactionMode: "default", cwd: null } as const;

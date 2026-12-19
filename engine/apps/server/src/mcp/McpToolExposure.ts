@@ -15,6 +15,18 @@ const DIRECT_TOOLS: ReadonlySet<string> = new Set([
 
 const PROXY_DIRECT_TOOLS: ReadonlySet<string> = new Set([...DIRECT_TOOLS, TOOL_CALL]);
 
+// Local aliases change ranking only; the same enabled and caller checks apply to every result.
+const LOCAL_TOOL_ALIASES = new Map([
+  ["حرية", "nish_freedom"],
+  ["الحرية", "nish_freedom"],
+  ["فريدو", "nish_freedom"],
+  ["فريدوم", "nish_freedom"],
+  ["كانفاس", "t3_canvas_brief"],
+  ["الكانفاس", "t3_canvas_brief"],
+  ["خزنة", "t3_vault_read"],
+  ["الخزنة", "t3_vault_read"],
+]);
+
 const MAX_RESULTS = 10;
 // Antigravity caps inline MCP tool results around 10 KB; stay comfortably under it so JSON schemas never truncate.
 const MAX_PROXY_SCHEMA_BYTES = 8_000;
@@ -91,10 +103,20 @@ export const make = (
   };
   return McpToolExposure.of({
     search: Effect.fn("McpToolExposure.search")(function* (providerSessionId, query, options) {
-      const terms = query
-        .toLowerCase()
-        .split(/[^a-z0-9_]+/u)
-        .filter(Boolean);
+      const terms = [
+        ...new Set(
+          query
+            .normalize("NFKC")
+            .replaceAll(/[\p{M}ـ]/gu, "")
+            .toLowerCase()
+            .split(/[^\p{L}\p{N}_]+/u)
+            .filter(Boolean)
+            .flatMap((term) => {
+              const alias = LOCAL_TOOL_ALIASES.get(term);
+              return alias === undefined ? [term] : [term, alias];
+            }),
+        ),
+      ];
       if (
         options?.mode === "deferred-proxy" &&
         terms.some((term) => term === "remind" || term === "reminder" || term === "reminders")

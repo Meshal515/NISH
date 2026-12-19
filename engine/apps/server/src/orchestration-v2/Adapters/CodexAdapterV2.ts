@@ -1059,7 +1059,10 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapterV2.buildCodexTur
     const appContext = Object.fromEntries(
       (input.appContext ?? []).map((entry) => [
         entry.key,
-        { kind: "untrusted" as const, value: entry.text },
+        {
+          kind: entry.origin === "nish-runtime" ? ("application" as const) : ("untrusted" as const),
+          value: entry.text,
+        },
       ]),
     );
     const t3Context =
@@ -9821,7 +9824,10 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                   input: [
                     ...unsentNotes.map((entry) => ({
                       type: "text" as const,
-                      text: `<external_${entry.key}>${entry.text}</external_${entry.key}>`,
+                      text:
+                        entry.origin === "nish-runtime"
+                          ? `<nish_operational_context>${entry.text}</nish_operational_context>`
+                          : `<external_${entry.key}>${entry.text}</external_${entry.key}>`,
                     })),
                     ...codexInput,
                   ],
