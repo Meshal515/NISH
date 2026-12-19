@@ -6,6 +6,7 @@
 // installed engine's packages when the runtime dependencies are the same; when the change adds or changes them, it
 // installs and compiles them here as the official build does (alpine-build.sh).
 import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import * as FS from "node:fs";
 import * as Path from "node:path";
 
@@ -20,10 +21,40 @@ const fail = (message) => {
   process.exit(1);
 };
 const source = Path.resolve(import.meta.dirname, "../..");
+const isArm64Phone = process.arch === "arm64" && FS.existsSync("/etc/alpine-release");
+const phoneEnv = (extra = {}) => {
+  const env = { ...process.env, ...extra };
+  if (isArm64Phone) {
+    const existing = env.NODE_OPTIONS ?? "";
+    if (!existing.includes("--max-old-space-size")) {
+      env.NODE_OPTIONS = `${existing} --max-old-space-size=1536`.trim();
+    }
+    env.UV_THREADPOOL_SIZE ??= "2";
+    env.RAYON_NUM_THREADS ??= "2";
+    env.GOMAXPROCS ??= "2";
+  }
+  return env;
+};
+const lockHashFile = Path.join(source, "node_modules", ".nish-freedom-lock.sha256");
+const currentLockHash = () => {
+  const lockPath = Path.join(source, "pnpm-lock.yaml");
+  if (!FS.existsSync(lockPath)) return null;
+  return createHash("sha256").update(FS.readFileSync(lockPath)).digest("hex");
+};
 // The copy's packages, at its lockfile: the first build installs them, later ones catch up after an update. Offline,
 // packages already installed are used as they are.
-const install = () => {
+const install = (force = false) => {
   const vp = Path.join(source, "node_modules", ".bin", "vp");
+  const lockHash = currentLockHash();
+  if (
+    !force &&
+    lockHash &&
+    FS.existsSync(vp) &&
+    FS.existsSync(lockHashFile) &&
+    FS.readFileSync(lockHashFile, "utf8").trim() === lockHash
+  ) {
+    return;
+  }
   const manager = JSON.parse(
     FS.readFileSync(Path.join(source, "package.json"), "utf8"),
   ).packageManager;
@@ -39,8 +70,11 @@ const install = () => {
         "--filter=@t3tools/web...",
         "--filter=@t3tools/scripts...",
       ],
-      { cwd: source, stdio: ["ignore", 2, 2] },
+      { cwd: source, stdio: ["ignore", 2, 2], env: phoneEnv() },
     );
+    if (lockHash && FS.existsSync(Path.dirname(lockHashFile))) {
+      FS.writeFileSync(lockHashFile, `${lockHash}\n`);
+    }
     // The install turns on vite-plus's commit hook, which fails outside its own workspace: commits in the copy
     // (the person's, a model's, Freedom's restore points) must keep working.
     const hooks = spawnSync("git", ["config", "--get", "core.hooksPath"], {
@@ -59,7 +93,7 @@ const install = () => {
 };
 
 if ("install-only" in args) {
-  install();
+  install(true);
   console.log(JSON.stringify({ ok: true, installed: source }));
   process.exit(0);
 }
@@ -110,7 +144,7 @@ const run = (command, commandArgs) =>
   execFileSync(command, commandArgs, {
     cwd: work,
     stdio: ["ignore", 2, 2],
-    env: { ...process.env, NISH_BUILD_COMMIT: commit },
+    env: phoneEnv({ NISH_BUILD_COMMIT: commit }),
   });
 try {
   run(process.execPath, ["nish/engine/brand.mjs"]);
