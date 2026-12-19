@@ -1884,24 +1884,24 @@ export const layerQueryRunner: Layer.Layer<
       platform === "linux"
         ? readLinuxProcessTable(fileSystem).pipe(Effect.withTracerEnabled(false))
         : nativeTable === undefined
-        ? psProcessTable
-        : nativeTable.pipe(
-            Effect.flatMap((rows) => {
-              const table: ClaudeProcessRow[] = [];
-              for (const { pid, ppid, pgid, startTimeMicros } of rows) {
-                if (pgid === undefined || startTimeMicros === undefined) return psProcessTable;
-                table.push({
-                  pid,
-                  ppid,
-                  pgid,
-                  startTimeSeconds: Math.floor(startTimeMicros / 1_000_000),
-                  startTimeMicros,
-                });
-              }
-              return table.length === 0 ? psProcessTable : Effect.succeed(table);
-            }),
-            Effect.catch(() => psProcessTable),
-          );
+          ? psProcessTable
+          : nativeTable.pipe(
+              Effect.flatMap((rows) => {
+                const table: ClaudeProcessRow[] = [];
+                for (const { pid, ppid, pgid, startTimeMicros } of rows) {
+                  if (pgid === undefined || startTimeMicros === undefined) return psProcessTable;
+                  table.push({
+                    pid,
+                    ppid,
+                    pgid,
+                    startTimeSeconds: Math.floor(startTimeMicros / 1_000_000),
+                    startTimeMicros,
+                  });
+                }
+                return table.length === 0 ? psProcessTable : Effect.succeed(table);
+              }),
+              Effect.catch(() => psProcessTable),
+            );
     // Without an agent scope, a job that left the CLI's group escapes the group kill and is
     // re-parented once the CLI exits. So the CLI's tree is recorded while it runs, and what is
     // still the same process (pid and start time) is stopped after it exits.
@@ -3951,6 +3951,12 @@ const withClaudeAppContext = (
     return message;
   }
   const contextBlocks = appContext.map((entry) => {
+    if (entry.origin === "nish-runtime") {
+      return {
+        type: "text" as const,
+        text: `<nish_operational_context>${entry.text}</nish_operational_context>`,
+      };
+    }
     const updatedAt = entry.updatedAt === undefined ? "" : ` updated_at="${entry.updatedAt}"`;
     return {
       type: "text" as const,

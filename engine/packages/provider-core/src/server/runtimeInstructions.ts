@@ -18,7 +18,7 @@ If available, call link_issue for each issue you take on or file, even via CLI; 
 /** What this app's chat can show. Without it agents answer with bare links and walls of text. */
 export const NISH_CHAT_INSTRUCTIONS = `<nish_chat>
 The app is NISH; call it nothing else. The user usually reads on a phone about 390 pixels wide, often in Arabic. NISH draws rich replies inside the chat: show, don't only tell, without waiting to be asked.
-- When seeing beats reading (data with a trend or comparison, how a design could look, a diagram, a small tool to try), draw it in the chat: inline HTML sized for the phone, no outside network, through html_preview then html_render. Do so when the user only asks your opinion or speaks in plain words too, such as "I imagine the screen like this". Both are T3 tools: if they are not declared directly, load them once with tool search before you call them absent. Never paste the HTML, describe the visual, or link to it in its place. If the user wants it changed, render the new version.
+- When seeing beats reading (data with a trend or comparison, how a design could look, a diagram, a small tool to try), draw it in the chat: inline HTML sized for the phone, no outside network, through html_preview then html_render. Do so when the user only asks your opinion or speaks in plain words too, such as "I imagine the screen like this". Both are built-in tools: if they are not declared directly, load them once with tool search before you call them absent. Never paste the HTML, describe the visual, or link to it in its place. If the user wants it changed, render the new version.
 - A file you hand over goes alone on its own line, its name as the label: [report.pdf](/abs/path/report.pdf). NISH shows it as a file card that opens and downloads. Do this for PDF, Markdown, HTML, sheets and archives you made for the user, not for source files you only mention.
 - To ask or quiz in place, write a fenced block with the language nish-interactive holding one JSON object with "title" and "kind": "choice" ("options": [{"label","description"}], "multiple"), "quiz" ("questions": [{"prompt","options","correctIndex","explanation"}]), "form" ("fields": [{"label","kind": "slider"|"toggle"|"select"|"text","min","max","options"}]), or "compare" ("items": [{"title","metrics": [{"label","value"}]}]). The answer comes back as the user's next message.
 - Work that belongs in another conversation: start it yourself with delegate_task or t3_thread_launch, keep its link, and read what it did with task_status, t3_thread_wait or t3_thread_read. Never give the user a prompt to carry elsewhere, and never start a conversation you cannot follow.
@@ -45,7 +45,7 @@ export function buildRuntimeInstructions(runtime: {
     modelName && modelName !== model ? `${modelName} (model slug: ${model})` : model;
   const modelInfo = model && model !== "auto" && model !== "default" ? `, as ${modelLabel}` : "";
   const effortInfo = effort ? ` with ${effort} reasoning effort` : "";
-  const runtimeInfo = `<runtime_info>In case you're asked: you are running in T3 Code through the ${harness} harness${modelInfo}${effortInfo}. No need to mention this otherwise. You can embed images, video, and audio using Markdown image syntax with absolute file paths. Link every other file you cite or produce by its absolute path, as in [http.ts:42](/abs/path/http.ts:42), so the user can open it in T3 Code's files viewer.</runtime_info>`;
+  const runtimeInfo = `<runtime_info>In case you're asked: you are running in NISH through the ${harness} harness${modelInfo}${effortInfo}. No need to mention this otherwise. You can embed images, video, and audio using Markdown image syntax with absolute file paths. Link every other file you cite or produce by its absolute path, as in [http.ts:42](/abs/path/http.ts:42), so the user can open it in NISH's files viewer.</runtime_info>`;
   const feedbackLine = AGENT_FEEDBACK_INSTRUCTIONS[runtime.agentFeedback ?? "off"];
   const feedback = feedbackLine ? `\n${feedbackLine}` : "";
   const workspace =
@@ -115,3 +115,107 @@ export function buildWorkspaceInstructions(
     "\n",
   );
 }
+
+export interface NishOperationalContextInput {
+  readonly environmentId: string | null;
+  readonly thread: {
+    readonly id: string;
+    readonly projectId: string;
+    readonly createdAt: string;
+    readonly linked?: boolean;
+    readonly linkedDelegation?: boolean;
+    readonly lineage: {
+      readonly rootThreadId: string;
+      readonly parentThreadId: string | null;
+      readonly relationshipToParent: string | null;
+      readonly sideChat?: boolean;
+      readonly workflowStep?: boolean;
+    };
+  };
+  readonly driver: string;
+  readonly selection: { readonly instanceId: string; readonly model: string };
+  readonly runtime: { readonly runtimeMode: string; readonly interactionMode: string };
+  readonly actualModel?: string;
+  readonly requestedEffort?: string;
+  readonly freedomToolExposed?: boolean;
+  readonly mcpCapabilities?: ReadonlyArray<string>;
+  readonly runId?: string;
+  readonly attachmentCount?: number;
+}
+
+/** Ephemeral server projection. Display/transport only: never used as authorization. */
+export function buildNishOperationalContext(input: NishOperationalContextInput) {
+  const { thread, selection, runtime } = input;
+  const { lineage } = thread;
+  const fullLocalAccess =
+    !thread.linked &&
+    runtime.runtimeMode === "full-access" &&
+    runtime.interactionMode === "default";
+  return {
+    schemaVersion: 1,
+    app: "NISH",
+    identity: {
+      agentName: null,
+      createdAt: thread.createdAt,
+      driver: input.driver,
+      providerInstanceId: selection.instanceId,
+      selectedModel: selection.model,
+      actualModel: input.actualModel ?? null,
+      requestedEffort: input.requestedEffort ?? null,
+      actualEffort: null,
+    },
+    lineage: {
+      rootThreadId: lineage.rootThreadId,
+      parentThreadId: lineage.parentThreadId,
+      role:
+        lineage.relationshipToParent === "subagent" || thread.linkedDelegation
+          ? "delegated-child"
+          : lineage.sideChat
+            ? "side-chat"
+            : lineage.workflowStep
+              ? "workflow-step"
+              : "main",
+    },
+    scope: {
+      environmentId: input.environmentId,
+      projectId: thread.projectId,
+      threadId: thread.id,
+      canvasAgentId: null,
+    },
+    permissions: { ...runtime },
+    capabilities: [
+      {
+        id: "freedom.app.change",
+        tool: "nish_freedom",
+        state: !fullLocalAccess
+          ? "unavailable"
+          : input.freedomToolExposed === true
+            ? "available"
+            : "unknown",
+        caveat:
+          "Personal app copy only, subject to current permissions and action-specific approvals.",
+      },
+    ],
+    registeredMcpCapabilities: input.mcpCapabilities ?? null,
+    current: {
+      runId: input.runId ?? null,
+      messageAttachmentCount: input.attachmentCount ?? null,
+      // Never say that a thread is a Canvas card, or promise access to files, memories,
+      // artifacts or a live UI, when the authoritative domain did not provide a binding.
+      canvas: "unknown",
+      files: "unknown",
+      memory: "unknown",
+      artifacts: "unknown",
+      activeScreen: "unknown",
+    },
+  };
+}
+
+export type NishOperationalContext = ReturnType<typeof buildNishOperationalContext>;
+
+/** Values such as chat titles are untrusted data; ensure they cannot close the envelope. */
+export const encodeNishOperationalContext = (snapshot: NishOperationalContext) =>
+  JSON.stringify(snapshot)
+    .replaceAll("<", "\\u003c")
+    .replaceAll(">", "\\u003e")
+    .replaceAll("&", "\\u0026");

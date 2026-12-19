@@ -20,6 +20,8 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+import { operationalTurnContext } from "./NishOperationalContext.ts";
+import { getModelSelectionStringOptionValue } from "@t3tools/shared/model";
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
@@ -434,6 +436,27 @@ export const layer: Layer.Layer<
             mcpAppModelContext,
             input.threadId,
           );
+          const thread = yield* projections.getThread(input.threadId);
+          const selection = input.modelSelection ?? run.modelSelection;
+          // Native child turns are not their parent app thread; don't hand them the parent's authority.
+          const operational =
+            loaded.providerThread.appThreadId !== thread.id ||
+            loaded.providerThread.providerInstanceId !== selection.instanceId
+              ? undefined
+              : yield* operationalTurnContext({
+                  appThread: thread,
+                  selection,
+                  driver: loaded.providerThread.driver,
+                  runtime: thread,
+                  actualModel:
+                    input.modelSelection === undefined ? loaded.providerTurn.model : undefined,
+                  requestedEffort:
+                    getModelSelectionStringOptionValue(selection, "reasoningEffort") ??
+                    getModelSelectionStringOptionValue(selection, "effort"),
+                  runId: run.id,
+                  attachmentCount: message.attachments.length,
+                });
+          const providerAppContext = operational ? [operational, ...appContext] : appContext;
           yield* loaded.session.value
             .steerTurn({
               threadId: input.threadId,
@@ -443,7 +466,7 @@ export const layer: Layer.Layer<
               ...(input.modelSelection === undefined
                 ? {}
                 : { modelSelection: input.modelSelection }),
-              ...(appContext.length === 0 ? {} : { appContext }),
+              ...(providerAppContext.length === 0 ? {} : { appContext: providerAppContext }),
               message: {
                 messageId: message.id,
                 text: withMessageSenderNote(
