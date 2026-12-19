@@ -18,6 +18,8 @@ const thread = ThreadId.make("study");
 const other = ThreadId.make("other-chat");
 const plan = ThreadId.make("plan");
 const linked = ThreadId.make("linked");
+// Deployed records may use null for optional origin metadata.
+const legacyMissingOrigin = null as unknown as undefined;
 const client = McpSchema.McpServerClient.of({
   clientId: 1,
   clientCapabilities: {},
@@ -37,6 +39,9 @@ const runtime = McpHttpServer.toolkitRegistration(FreedomToolkit, layer).pipe(
       getThreadShell: (id) =>
         Effect.succeed({
           ...liveThreadShell(id, id === plan ? { interactionMode: "plan" } : {}),
+          ...(id === thread
+            ? { linkOrigin: legacyMissingOrigin, delegatedFrom: legacyMissingOrigin }
+            : {}),
           ...(id === linked
             ? {
                 linkOrigin: {

@@ -9,7 +9,7 @@ export function threadExperiencePolicy(
 ) {
   const local =
     !linkedTransport &&
-    (thread.linkOrigin === undefined || thread.linkOrigin.adopted === true) &&
-    thread.delegatedFrom === undefined;
+    (thread.linkOrigin == null || thread.linkOrigin.adopted === true) &&
+    thread.delegatedFrom == null;
   return { read: local, revise: local && thread.interactionMode === "default" };
 }
