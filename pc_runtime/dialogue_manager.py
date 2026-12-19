@@ -162,6 +162,7 @@ class DialogueManager:
         self.overlay = overlay
         self.cloud.on_update = self._on_cloud_update
         self._last_host_poll: float | None = None
+        self._hearing = False
 
         self._active_action_task: asyncio.Task[Any] | None = None
         self._active_task_info: dict[str, Any] | None = None
@@ -188,6 +189,8 @@ class DialogueManager:
     def attach_to_bus(self) -> None:
         # Express concurrent subscribers so high-priority events NEVER queue behind slow tasks!
         self._unsubs.append(self.bus.subscribe("asr.final", self._on_utterance_event, concurrent=True))
+        for kind in ("vad.start", "asr.partial", "vad.end", "asr.empty"):
+            self._unsubs.append(self.bus.subscribe(kind, self._on_hearing_event, concurrent=True))
         self._unsubs.append(self.bus.subscribe("user.text", self._on_utterance_event, concurrent=True))
         self._unsubs.append(self.bus.subscribe("user.screenshot", self._on_screenshot_event, concurrent=True))
         self._unsubs.append(self.bus.subscribe("emergency.stop", self._on_emergency_event, concurrent=True))
@@ -877,6 +880,17 @@ class DialogueManager:
             except Exception:
                 pass
 
+    async def _on_hearing_event(self, ev: RuntimeEvent) -> None:
+        """Show the user's words while they speak. The corrected sentence replaces them at the end."""
+        if ev.kind == "vad.start":
+            self._hearing = True
+        elif ev.kind == "asr.partial":
+            if self._hearing:  # a guess that finishes late must not undo the final words
+                self._hud("heard", "speaking", str(ev.payload.get("text") or ""), str(ev.payload.get("committed") or ""))
+        else:
+            self._hearing = False
+            self._hud("heard", "settling" if ev.kind == "vad.end" else "nothing")
+
     def _on_cloud_update(self, request_id: str, kind: str, text: str) -> None:
         if kind == "text":
             self._hud("stream", text, request_id)
@@ -917,6 +931,8 @@ class DialogueManager:
         _current_turn.set(turn)
         self._hud("begin_turn", turn)
         corr, dec = self.classify(text, has_attachment=bool(attachment))
+        # Typed words are the user's own spelling; only speech is shown as the runtime corrected it.
+        self._hud("heard", "final", corr.corrected if source == "voice" else text)
         if trace_id:
             self.bus.spans.mark(
                 trace_id,

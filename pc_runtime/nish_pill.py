@@ -91,6 +91,10 @@ class NishPillController:
     def begin_turn(self, turn: str) -> None:
         self._send({"cmd": "turn", "turn": turn})
 
+    def heard(self, state: str, text: str = "", settled: str = "") -> None:
+        """The user's own words: "speaking" (so far, `settled` will not change), "settling", "final", "nothing"."""
+        self._send({"cmd": "heard", "state": state, "text": text[:2000], "settled": settled[:2000]})
+
     def stream(self, text: str, turn: str = "") -> None:
         """The whole reply so far, while the model is still writing."""
         self._send({"cmd": "stream", "turn": turn, "text": text[:MAX_REPLY_CHARS]})

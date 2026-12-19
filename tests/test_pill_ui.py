@@ -9,7 +9,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -17,7 +19,8 @@ pytest.importorskip("PyQt6")
 
 from pc_runtime.cloud_bridge import ParallelCloudBridge  # noqa: E402
 from pc_runtime.dialogue_manager import DialogueManager  # noqa: E402
-from pc_runtime.event_bus import PriorityEventBus  # noqa: E402
+from pc_runtime.event_bus import EventPriority, PriorityEventBus  # noqa: E402
+from pc_runtime.quiet_spot import quiet_spot  # noqa: E402
 from pc_runtime.world_state import WorldState  # noqa: E402
 
 
@@ -54,7 +57,7 @@ def test_stays_small_and_on_screen_and_shrinks_back(tmp_path: Path) -> None:
         {"cmd": "status", "state": "browsing", "label": "أفتح YouTube", "turn": "b"},
         {"cmd": "status", "state": "reply", "label": "هنا", "turn": "c", "at": [3, 3]},
     )
-    assert long["dock"][2:] == [40, 40]
+    assert long["dock"][2] == 324 and long["dock"][3] < 70 and long["dock"][1] == 20
     assert long["bubble"][2] <= 400 and long["bubble"][3] <= 250
     assert act["bubble"][3] < 50
     assert corner["bubble"][0] >= 0 and corner["bubble"][1] >= 0
@@ -70,6 +73,35 @@ def test_finished_turn_does_not_hide_one_still_running(tmp_path: Path) -> None:
     )
     assert first["text"] == "أفكر في الأول"
     assert last["text"] == "أسمعك"  # held long enough to read
+
+
+def test_spoken_words_grow_settle_and_are_replaced_by_the_corrected_sentence(tmp_path: Path) -> None:
+    first, more, settling, final, *_ = _show(
+        tmp_path,
+        {"cmd": "heard", "state": "speaking", "text": "افتح يوت"},
+        {"cmd": "heard", "state": "speaking", "text": "افتح يوتيوب وشغل", "settled": "افتح يوتيوب"},
+        {"cmd": "heard", "state": "settling"},
+        {"cmd": "heard", "state": "final", "text": "افتح YouTube وشغّل"},
+    )
+    assert [e["heard"] for e in (first, more, settling, final)] == [
+        "افتح يوت",
+        "افتح يوتيوب وشغل",
+        "افتح يوتيوب وشغل",
+        "افتح YouTube وشغّل",
+    ]
+    assert all(e["bubble"] is None for e in (first, more, settling, final))  # never shown as a reply
+
+
+def test_reply_goes_to_empty_space_and_gives_up_when_there_is_none() -> None:
+    rng = np.random.default_rng(1)
+    noisy = rng.integers(0, 255, (900, 1600), dtype=np.uint8)
+    assert quiet_spot(Image.fromarray(noisy), (400, 250), [], (100, 100)) is None
+    noisy[300:700, 900:1500] = 30
+    x, y = quiet_spot(Image.fromarray(noisy), (400, 250), [], (100, 100))
+    assert 900 <= x <= 1100 and 300 <= y <= 450
+    plain = Image.new("L", (1600, 900), 30)
+    x, y = quiet_spot(plain, (400, 250), [(600, 0, 400, 300)], (800, 100))
+    assert x + 400 <= 600 or x >= 1000 or y >= 300  # next to the mouse but not over what must stay visible
 
 
 class _Overlay:
@@ -114,9 +146,35 @@ def test_cloud_reply_streams_under_its_question_and_question_is_never_the_reply(
     assert ("stream", "أول الرد", turn) in overlay.calls
     assert ("set_status", "reply", "الرد كامل", turn) in overlay.calls
     assert "ValueError" not in overlay.calls[-1][2]
-    assert not any(QUESTION[:20] in str(call) for call in overlay.calls)
+    assert [c for c in overlay.calls if QUESTION[:20] in str(c)] == [("heard", "final", QUESTION)]
 
 
 def test_says_so_when_no_model_is_connected() -> None:
     _dm, overlay, _cloud = _ask(False)
     assert overlay.calls[-1][:2] == ("set_status", "error")
+
+
+def test_late_guess_never_undoes_the_final_words() -> None:
+    async def run() -> list[tuple]:
+        bus, overlay = PriorityEventBus(), _Overlay()
+        dm = DialogueManager(bus=bus, world=WorldState(), executor=_Executor(), cloud=_Cloud(bus=bus), overlay=overlay)
+        dm.attach_to_bus()
+        await bus.start()
+        for kind, payload in (
+            ("asr.partial", {"text": "ضجيج"}),
+            ("vad.start", {}),
+            ("asr.partial", {"text": "تسمعني", "committed": ""}),
+            ("vad.end", {}),
+            ("asr.partial", {"text": "تسمع"}),
+            ("asr.final", {"text": "تسمعني؟"}),
+        ):
+            bus.publish(kind, payload, priority=EventPriority.SIDE_QUERY)
+            await asyncio.sleep(0.05)
+        dm.detach_from_bus()
+        await bus.stop()
+        return [c[:3] for c in overlay.calls if c[0] == "heard"]
+
+    speaking, settling, final = asyncio.run(run())
+    assert speaking == ("heard", "speaking", "تسمعني")
+    assert settling == ("heard", "settling")
+    assert final[1] == "final" and "تسمعني" in final[2]

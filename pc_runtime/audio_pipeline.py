@@ -943,6 +943,7 @@ class FullDuplexAudioEngine:
                                 asyncio.create_task(self._decode_provisional(ve.audio_f32))
                         elif ve.kind == "end" and ve.audio_f32 is not None:
                             self.stats["vad_ends"] += 1
+                            self.bus.publish("vad.end", {}, priority=EventPriority.SIDE_QUERY)
                             was_streaming = self._native_stream_active
                             self._native_stream_active = False
                             rem_chunks = list(self._stream_accum)
@@ -1030,6 +1031,7 @@ class FullDuplexAudioEngine:
             text, asr_ms = await stt.transcribe(audio_f32, is_partial=False)
         self.bus.spans.mark(trace_id, "asr.final", asr_ms=round(asr_ms, 2), engine=stt.name)
         if not text:
+            self.bus.publish("asr.empty", {}, priority=EventPriority.SIDE_QUERY)
             return
         self.stats["asr_finals"] += 1
         self.bus.publish(

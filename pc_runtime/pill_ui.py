@@ -1,11 +1,9 @@
-"""NISH on-screen writing: a pencil that goes anywhere, and replies that float where they belong.
+"""NISH on screen: what the user says stays on top, what the model says floats where there is room.
 
-There is no panel. Three small pieces, each shown only while it is useful:
-- Dock: a 40px pencil the user drags anywhere. Clicking it (or Ctrl+Shift+Space, at the mouse)
-  turns it into one line to write in; sending folds it back.
-- Bubble: what the model is doing, then its reply as it streams. It sits beside the dock, or
-  beside the point on screen the model is talking about, and leaves after it has been read.
-Colours and drawings are NISH's own (engine/apps/web/src/index.css, ActivityIcon.tsx).
+- Capsule (top centre, draggable): the user's side. Model name, mode, mic levels, the user's words
+  as they are heard, and a composer that unfolds from the pencil.
+- Bubble: the model's side. What it is doing, then its reply as it streams. It sits beside the point
+  the model is talking about, else on an empty part of the screen, and leaves after it is read.
 
 Runs in its own process; JSON lines arrive on stdin and events leave on stdout.
 """
@@ -14,6 +12,7 @@ from __future__ import annotations
 
 import base64
 import ctypes
+import html
 import io
 import json
 import math
@@ -57,30 +56,36 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from .quiet_spot import quiet_spot
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "NISH"
-POSITION_FILE = DATA_DIR / "pill_position.json"
+POSITION_FILE = DATA_DIR / "capsule_position.json"
 
-# NISH dark tokens flattened to sRGB.
-CARD = "#111111"
-RAISED = "#1e1e1e"
-FOREGROUND = "#f5f5f5"
-MUTED = "#a3a3a3"
-OUTLINE = "#2e2e2e"
-PRIMARY = "#346bf1"
-PRIMARY_HOVER = "#2f60d9"
-STOP = "#e43c44"
-STOP_HOVER = "#fb414a"
-DISABLED = "#2c2c2c"
+CARD = "#191918"
+RAISED = "#242423"
+FOREGROUND = "#f2f2ef"
+MUTED = "#b1b1ad"
+FAINT = "#8f8f8b"
+OUTLINE = "#383836"
+RULE = "#323230"
+HOVER = "#343432"
+ACTION = "#efefeb"  # Send and Stop: white, with a dark glyph
+ACTION_INK = "#161615"
+DISABLED = "#30302e"
+SELECTION = "#494947"
 
-DOT = 40
-COMPOSER_WIDTH = 340
+CAPSULE_FOLDED = 324
+CAPSULE_OPEN = 436
 BUBBLE_TEXT_WIDTH = 296
 BUBBLE_MAX_TEXT_HEIGHT = 220
+BUBBLE_ROOM = (394, 244)  # the most a bubble can grow to; reserved so it never has to jump
 GAP = 8
 MARGIN = 12
 SHORT_REPLY_HOLD_S = 3.0
-PLACEHOLDER = "اكتب رسالة…"
+HEARD_HOLD_MS = 4000
+HEARD_MAX_CHARS = 170
+PLACEHOLDER = "اكتب أمرك هنا…"
 
 ACTIVITY = {
     "thinking": (
@@ -124,6 +129,16 @@ MODEL_ICONS = (
 def is_rtl(text: str) -> bool:
     """Arabic prose stays right-to-left even when it opens with an English name."""
     return len(re.findall("[\u0590-\u08ff]", text)) * 2 >= len(re.findall("[A-Za-z]", text))
+
+
+def model_title(model: str) -> str:
+    """claude-opus-5-5 -> Claude Opus 5.5; names that are already written out stay as they are."""
+    name = re.sub(r"\s*\(.*\)$", "", model.strip())
+    if " " in name or "-" not in name:
+        return name or "NISH"
+    name = re.sub(r"-\d{8}$", "", name)
+    name = re.sub(r"(\d)-(?=\d)", r"\1.", name)
+    return " ".join("GPT" if w.lower() == "gpt" else w[:1].upper() + w[1:] for w in name.split("-"))
 
 
 def emit(obj: dict[str, Any]) -> None:
@@ -213,107 +228,63 @@ class IconButton(QPushButton):
     def __init__(self, icon: str, title: str, size: int = 32) -> None:
         super().__init__()
         self.setFixedSize(size, size)
-        self.setIcon(QIcon(svg_pixmap(composer_svg(icon, MUTED), 18)))
-        self.setIconSize(QSize(18, 18))
-        self.setToolTip(title)
-        self.setAccessibleName(title)
+        self.setIcon(QIcon(svg_pixmap(composer_svg(icon, FOREGROUND), 20)))
+        self.setIconSize(QSize(20, 20))
+        self.set_title(title)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setStyleSheet(
-            f"QPushButton{{background:transparent;border:none;border-radius:{size // 2}px}}"
-            f"QPushButton:hover,QPushButton:focus{{background:{DISABLED}}}"
+            f"QPushButton{{background:transparent;border:none;border-radius:10px}}"
+            f"QPushButton:hover,QPushButton:focus{{background:{HOVER}}}"
         )
 
 
-class PrimaryButton(QPushButton):
-    """NISH's primary action: blue Send, or red Stop while something runs."""
+    def set_title(self, title: str, icon: str = "") -> None:
+        self.setToolTip(title)
+        self.setAccessibleName(title)
+        if icon:
+            self.setIcon(QIcon(svg_pixmap(composer_svg(icon, FOREGROUND), 20)))
 
-    def __init__(self, size: int = 32, stops: bool = False) -> None:
+
+class RoundButton(QPushButton):
+    """White circle with a dark glyph: Send or Stop."""
+
+    def __init__(self, stops: bool, size: int) -> None:
         super().__init__()
-        self._size = size
         self.setFixedSize(size, size)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.stops: bool | None = None
-        self.set_stop(stops)
-
-    def set_stop(self, stops: bool) -> None:
-        if stops == self.stops:
-            return
-        self.stops = stops
+        glyph = round(size * 0.45)
         if stops:
             raw = (
-                b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">'
-                b'<rect x="2" y="2" width="8" height="8" rx="1.5" fill="#fff"/></svg>'
-            )
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14">'
+                f'<rect x="2" y="2" width="10" height="10" rx="2.3" fill="{ACTION_INK}"/></svg>'
+            ).encode()
         else:
-            raw = composer_svg("send", "#ffffff")
-        glyph = 14 if self._size >= 32 else 11
+            raw = composer_svg("send", ACTION_INK)
         self.setIcon(QIcon(svg_pixmap(raw, glyph)))
         self.setIconSize(QSize(glyph, glyph))
-        bg, hover = (STOP, STOP_HOVER) if stops else (PRIMARY, PRIMARY_HOVER)
         self.setStyleSheet(
-            f"QPushButton{{background:{bg};border:none;border-radius:{self._size // 2}px}}"
-            f"QPushButton:hover{{background:{hover}}} QPushButton:disabled{{background:{DISABLED}}}"
+            f"QPushButton{{background:{ACTION};border:none;border-radius:{size // 2}px}}"
+            f"QPushButton:hover,QPushButton:focus{{background:white}} QPushButton:disabled{{background:{DISABLED}}}"
         )
         title = "إيقاف" if stops else "إرسال"
         self.setToolTip(title)
         self.setAccessibleName(title)
 
 
-class PencilDot(QPushButton):
-    """The resting state: click to write, drag to move. Shows mic levels while the mic is on."""
-
-    moved = pyqtSignal(QPoint)
-    dropped = pyqtSignal()
-
+class Waveform(QWidget):
     def __init__(self) -> None:
         super().__init__()
-        self.setFixedSize(DOT, DOT)
-        self.setToolTip("اكتب لـ NISH · Ctrl+Shift+Space")
-        self.setAccessibleName("اكتب لـ NISH")
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._pencil = svg_pixmap(composer_svg("pencil", FOREGROUND), 19)
-        self._grab: QPoint | None = None
-        self._dragging = False
-        self.mic = False
+        self.setFixedSize(26, 22)
+        self.setToolTip("المايك شغّال")
         self.levels = [0.0] * 4
-
-    def mousePressEvent(self, event) -> None:
-        self._grab = event.globalPosition().toPoint()
-        self._dragging = False
-        super().mousePressEvent(event)
-
-    def mouseMoveEvent(self, event) -> None:
-        if self._grab is None:
-            return
-        delta = event.globalPosition().toPoint() - self._grab
-        if self._dragging or delta.manhattanLength() > 5:
-            self._dragging = True
-            self._grab += delta
-            self.moved.emit(delta)
-
-    def mouseReleaseEvent(self, event) -> None:
-        self._grab = None
-        if self._dragging:
-            self.setDown(False)
-            self._dragging = False
-            self.dropped.emit()
-            return
-        super().mouseReleaseEvent(event)
 
     def paintEvent(self, _event) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        active = self.underMouse() or self.hasFocus()
-        p.setPen(QPen(QColor(MUTED if self.hasFocus() else OUTLINE), 1))
-        p.setBrush(QColor(RAISED if active else CARD))
-        p.drawEllipse(QRectF(0.5, 0.5, DOT - 1, DOT - 1))
-        if self.mic:
-            p.setPen(QPen(QColor(FOREGROUND), 2.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-            for i, level in enumerate(self.levels):
-                x, h = 11.0 + i * 6.0, 0.8 + max(0.0, min(1.0, level)) * 7
-                p.drawLine(QPointF(x, DOT / 2 - h), QPointF(x, DOT / 2 + h))
-        else:
-            p.drawPixmap(QPointF((DOT - 19) / 2, (DOT - 19) / 2), self._pencil)
+        p.setPen(QPen(QColor(FOREGROUND), 2.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        for i, level in enumerate(self.levels):
+            x, h = 4.0 + i * 6.0, 0.8 + max(0.0, min(1.0, level)) * 7
+            p.drawLine(QPointF(x, 11 - h), QPointF(x, 11 + h))
 
 
 class ReplyView(QTextBrowser):
@@ -326,7 +297,7 @@ class ReplyView(QTextBrowser):
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setStyleSheet(
             f"QTextBrowser{{background:transparent;border:none;color:{FOREGROUND};font:15px 'Segoe UI';"
-            f"selection-background-color:{PRIMARY}}}"
+            f"selection-background-color:{SELECTION}}}"
             "QScrollBar:vertical{background:transparent;width:4px}"
             "QScrollBar::handle:vertical{background:#4a4a4a;border-radius:2px}"
             "QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0}"
@@ -340,6 +311,25 @@ class ReplyView(QTextBrowser):
     def _open_link(self, url) -> None:
         if url.scheme() in ("http", "https"):
             QDesktopServices.openUrl(url)
+
+    @staticmethod
+    def _size_code(block) -> None:
+        """Qt gives code the system's fixed font at its own, much smaller, size."""
+        spans = []
+        it = block.begin()
+        while not it.atEnd():
+            part = it.fragment()
+            if part.charFormat().fontFixedPitch():
+                spans.append((part.position(), part.length()))
+            it += 1
+        fmt = QTextCharFormat()
+        fmt.setFontFamilies(["Consolas"])
+        fmt.setProperty(QTextFormat.Property.FontPixelSize, 14)
+        for start, length in spans:
+            cursor = QTextCursor(block)
+            cursor.setPosition(start)
+            cursor.setPosition(start + length, QTextCursor.MoveMode.KeepAnchor)
+            cursor.mergeCharFormat(fmt)
 
     def set_markdown(self, text: str) -> None:
         bar = self.verticalScrollBar()
@@ -368,6 +358,7 @@ class ReplyView(QTextBrowser):
                 head.setProperty(QTextFormat.Property.FontSizeAdjustment, 0)
                 head.setFontWeight(QFont.Weight.DemiBold)
                 cursor.mergeCharFormat(head)
+            self._size_code(block)
             block = block.next()
         doc.setTextWidth(BUBBLE_TEXT_WIDTH)
         width = min(BUBBLE_TEXT_WIDTH, math.ceil(doc.idealWidth()) + 2)
@@ -409,6 +400,7 @@ class Bubble(QWidget):
 
     dismissed = pyqtSignal()
     stop = pyqtSignal()
+    moved = pyqtSignal(QPoint)
 
     def __init__(self) -> None:
         super().__init__()
@@ -438,7 +430,7 @@ class Bubble(QWidget):
         self.reply = ReplyView()
         body.addWidget(self.reply)
         row.addLayout(body)
-        self.stop_btn = PrimaryButton(24, stops=True)
+        self.stop_btn = RoundButton(stops=True, size=24)
         self.stop_btn.clicked.connect(self.stop)
         row.addWidget(self.stop_btn, 0, top)
         self.close_btn = QPushButton("×")
@@ -452,6 +444,14 @@ class Bubble(QWidget):
         )
         self.close_btn.clicked.connect(self.dismissed)
         row.addWidget(self.close_btn, 0, top)
+
+    def mousePressEvent(self, event) -> None:
+        self._grab = event.globalPosition().toPoint()
+
+    def mouseMoveEvent(self, event) -> None:
+        here = event.globalPosition().toPoint()
+        self.moved.emit(here - self._grab)
+        self._grab = here
 
     def render_state(self, state: dict[str, Any], model_mark: QPixmap | None) -> None:
         kind, text, running = state["kind"], state["text"], state["running"]
@@ -484,42 +484,75 @@ class Bubble(QWidget):
         self.resize(self.sizeHint())
 
 
-class Dock(QWidget):
-    """The pencil, which becomes the line you write in."""
+class Capsule(QWidget):
+    """The user's side: who is listening, what was heard, and the line to write in."""
 
     submitted = pyqtSignal()
     changed = pyqtSignal()
-    focus_left = pyqtSignal()
+    moved = pyqtSignal(QPoint)
+    dropped = pyqtSignal()
 
     def __init__(self) -> None:
         super().__init__()
         floating(self)
+        self.open = False
+        self.mic = False
+        self._grab: QPoint | None = None
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        self.dot = PencilDot()
-        outer.addWidget(self.dot)
-        self.composer = QWidget()
-        self.composer.setObjectName("composer")
-        self.composer.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
-        self.composer.setFixedWidth(COMPOSER_WIDTH)
-        self.composer.setStyleSheet(
-            f"#composer{{background:{CARD};border:1px solid {OUTLINE};border-radius:21px}}"
+        self.panel = QWidget()
+        self.panel.setObjectName("panel")
+        self.panel.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        self.panel.setStyleSheet(
+            f"#panel{{background:{CARD};border:1px solid {OUTLINE};border-radius:19px}} #rule{{background:{RULE}}}"
         )
-        outer.addWidget(self.composer)
-        box = QVBoxLayout(self.composer)
-        box.setContentsMargins(5, 5, 5, 5)
-        box.setSpacing(4)
+        outer.addWidget(self.panel)
+        box = QVBoxLayout(self.panel)
+        box.setContentsMargins(15, 11, 15, 11)
+        box.setSpacing(9)
+
+        head = QHBoxLayout()
+        head.setSpacing(8)
+        self.badge = QLabel()
+        self.badge.setFixedSize(20, 20)
+        self.badge.hide()
+        head.addWidget(self.badge)
+        self.name = QLabel("NISH")
+        self.name.setTextFormat(Qt.TextFormat.PlainText)
+        self.name.setStyleSheet(f"font:600 14px 'Segoe UI';color:{FOREGROUND}")
+        head.addWidget(self.name)
+        head.addStretch()
+        self.mode = QLabel()
+        self.mode.setStyleSheet(f"color:{MUTED};font:13px 'Segoe UI'")
+        head.addWidget(self.mode)
+        self.wave = Waveform()
+        head.addWidget(self.wave)
+        self.pen = IconButton("pencil", "كتابة")
+        head.addWidget(self.pen)
+        self.stop_btn = RoundButton(stops=True, size=32)
+        self.stop_btn.setToolTip("إيقاف · مرتين لإنهاء الاستماع")
+        head.addWidget(self.stop_btn)
+        box.addLayout(head)
+
+        self.heard = QLabel()
+        self.heard.setTextFormat(Qt.TextFormat.RichText)
+        self.heard.setWordWrap(True)
+        self.heard.setStyleSheet(f"color:{FOREGROUND};font:17px 'Segoe UI'")
+        self.heard.hide()
+        box.addWidget(self.heard)
 
         self.chip = QWidget()
+        self.chip.setObjectName("chip")
+        self.chip.setStyleSheet(f"#chip{{background:{RAISED};border-radius:9px}}")
         chip = QHBoxLayout(self.chip)
-        chip.setContentsMargins(6, 3, 6, 0)
+        chip.setContentsMargins(8, 5, 8, 5)
         chip.setSpacing(8)
         self.thumb = QLabel()
         self.thumb.setFixedSize(56, 34)
         chip.addWidget(self.thumb)
         self.chip_text = QLabel()
         self.chip_text.setTextFormat(Qt.TextFormat.PlainText)
-        self.chip_text.setStyleSheet(f"color:{MUTED};font:13px 'Segoe UI'")
+        self.chip_text.setStyleSheet(f"color:{FOREGROUND};font:14px 'Segoe UI'")
         chip.addWidget(self.chip_text, 1)
         self.remove_shot = QPushButton("×")
         self.remove_shot.setFixedSize(26, 26)
@@ -527,17 +560,23 @@ class Dock(QWidget):
         self.remove_shot.setAccessibleName("إزالة الصورة")
         self.remove_shot.setCursor(Qt.CursorShape.PointingHandCursor)
         self.remove_shot.setStyleSheet(
-            f"QPushButton{{background:transparent;color:{MUTED};border:none;border-radius:13px;font:16px 'Segoe UI'}}"
-            f"QPushButton:hover,QPushButton:focus{{color:{FOREGROUND};background:{DISABLED}}}"
+            f"QPushButton{{background:transparent;color:{MUTED};border:none;border-radius:8px;font:16px 'Segoe UI'}}"
+            f"QPushButton:hover,QPushButton:focus{{color:{FOREGROUND};background:{HOVER}}}"
         )
         chip.addWidget(self.remove_shot)
         self.chip.hide()
         box.addWidget(self.chip)
 
-        row = QHBoxLayout()
-        row.setSpacing(2)
+        self.rule = QWidget()
+        self.rule.setObjectName("rule")
+        self.rule.setFixedHeight(1)
+        box.addWidget(self.rule)
+        self.editor = QWidget()
+        row = QHBoxLayout(self.editor)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(10)
         bottom = Qt.AlignmentFlag.AlignBottom
-        self.attach = IconButton("plus", "إرفاق صورة")
+        self.attach = IconButton("plus", "إرفاق صورة", 34)
         row.addWidget(self.attach, 0, bottom)
         self.input = Line()
         self.input.setAcceptRichText(False)
@@ -545,24 +584,49 @@ class Dock(QWidget):
         self.input.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.input.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.input.setStyleSheet(
-            f"QTextEdit{{background:transparent;border:none;color:{FOREGROUND};font:15px 'Segoe UI';"
-            f"selection-background-color:{PRIMARY}}}"
+            f"QTextEdit{{background:transparent;border:none;color:{FOREGROUND};font:17px 'Segoe UI';"
+            f"selection-background-color:{SELECTION}}}"
         )
         self.input.document().setDocumentMargin(5)
         self.input.installEventFilter(self)
         self.input.textChanged.connect(self._fit)
         row.addWidget(self.input, 1, bottom)
-        self.primary = PrimaryButton()
-        row.addWidget(self.primary, 0, bottom)
-        box.addLayout(row)
-        self.composer.hide()
-        self.open = False
-        self._fit()
+        self.send = RoundButton(stops=False, size=34)
+        row.addWidget(self.send, 0, bottom)
+        box.addWidget(self.editor)
+        self.set_open(False)
+        self.set_mode("")
+
+    def set_model(self, title: str, mark: QPixmap | None) -> None:
+        self.badge.setVisible(mark is not None)
+        if mark is not None:
+            self.badge.setPixmap(mark)
+        self.name.setText(self.name.fontMetrics().elidedText(title, Qt.TextElideMode.ElideRight, 132))
+
+    def set_mode(self, doing: str) -> None:
+        self.mode.setText(doing or ("أسمعك" if self.mic else "كتابة"))
+        self.wave.setVisible(self.mic)
+
+    def set_heard(self, settled: str, tentative: str = "") -> None:
+        """The user's words: settled ones bright, ones that may still change dimmer."""
+        over = len(settled) + len(tentative) - HEARD_MAX_CHARS
+        if over > 0:  # follow the newest words
+            cut_settled = min(over, len(settled))
+            settled, tentative = settled[cut_settled:], tentative[over - cut_settled :]
+            settled = "…" + settled
+        rtl = is_rtl(settled + tentative)
+        self.heard.setText(
+            f'<div dir="{"rtl" if rtl else "ltr"}">{html.escape(settled)}'
+            f'<span style="color:{FAINT}">{html.escape(tentative)}</span></div>'
+        )
+        self.heard.setVisible(bool(settled or tentative))
+        self.refit()
 
     def set_open(self, opened: bool) -> None:
         self.open = opened
-        self.dot.setVisible(not opened)
-        self.composer.setVisible(opened)
+        self.editor.setVisible(opened)
+        self.rule.setVisible(opened)
+        self.pen.set_title("طي الكتابة" if opened else "كتابة", "chevron-up" if opened else "pencil")
         self._fit()
 
     def _fit(self) -> None:
@@ -575,14 +639,34 @@ class Dock(QWidget):
             option.setTextDirection(direction)
             self.input.document().setDefaultTextOption(option)
         height = math.ceil(self.input.document().size().height())
-        self.input.setFixedHeight(max(32, min(height, 104)))
+        self.input.setFixedHeight(max(34, min(height, 110)))
         self.refit()
         self.changed.emit()
 
     def refit(self) -> None:
-        self.composer.layout().activate()
+        folded = not self.open and self.heard.isHidden()
+        width = CAPSULE_FOLDED if folded else CAPSULE_OPEN
+        self.panel.setFixedWidth(width)
+        if not self.heard.isHidden():
+            self.heard.setFixedHeight(self.heard.heightForWidth(width - 32))
+        self.panel.layout().invalidate()
+        self.panel.layout().activate()
         self.layout().activate()
-        self.adjustSize()
+        self.resize(self.sizeHint())
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._grab = event.globalPosition().toPoint()
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._grab is not None:
+            here = event.globalPosition().toPoint()
+            self.moved.emit(here - self._grab)
+            self._grab = here
+
+    def mouseReleaseEvent(self, _event) -> None:
+        self._grab = None
+        self.dropped.emit()
 
     def eventFilter(self, watched, event) -> bool:
         if event.type() == QEvent.Type.KeyPress:
@@ -592,11 +676,6 @@ class Dock(QWidget):
                 self.submitted.emit()
                 return True
         return super().eventFilter(watched, event)
-
-    def event(self, event) -> bool:
-        if event.type() == QEvent.Type.WindowDeactivate:
-            self.focus_left.emit()
-        return super().event(event)
 
 
 class HotKey(QAbstractNativeEventFilter):
@@ -616,27 +695,49 @@ class HotKey(QAbstractNativeEventFilter):
         return False, 0
 
 
+def grab_screen() -> Image.Image:
+    return ImageGrab.grab(all_screens=False)
+
+
+def typing_rect() -> tuple[int, int, int, int] | None:
+    """The text caret of the focused program, in physical pixels, when it reports one."""
+    from ctypes import wintypes
+
+    class Info(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("flags", wintypes.DWORD)]
+        _fields_ += [(n, wintypes.HWND) for n in ("active", "focus", "capture", "menu", "moving", "caret")]
+        _fields_ += [("rect", wintypes.RECT)]
+
+    info = Info(size=ctypes.sizeof(Info))
+    user32 = ctypes.windll.user32
+    if not user32.GetGUIThreadInfo(0, ctypes.byref(info)) or not info.caret:
+        return None
+    point = wintypes.POINT(info.rect.left, info.rect.top)
+    user32.ClientToScreen(wintypes.HWND(info.caret), ctypes.byref(point))
+    return point.x - 200, point.y - 40, 400, 100
+
+
 class Pill(QWidget):
-    """Owns the dock and bubble: where they are, and which turn is on screen. Never shown itself."""
+    """Owns the capsule and bubble: where they are, and which turn is on screen. Never shown itself."""
 
     command = pyqtSignal(dict)
 
-    def __init__(self) -> None:
+    def __init__(self, look=None) -> None:
         super().__init__()
-        self.dock = Dock()
+        self.look = look  # returns a picture of the primary screen, to find empty space in
+        self.dock = Capsule()
         self.bubble = Bubble()
         self.attachment: dict[str, Any] | None = None
         self.model_mark: QPixmap | None = None
-        self.mic = False
         self.visible = True
         self._capturing = False
         self.turns: dict[str, dict[str, Any]] = {}
         self.current = ""
         self.hidden_by_user = False
         self.anchor: QPoint | None = None  # a place on screen the reply is about
-        self.home = self._load_home()  # centre of the pencil
-        self.spot = QPoint(self.home)
-        self._picking = False  # a menu, file dialog or region selection has focus
+        self.bubble_corner: QPoint | None = None  # top right; None hangs it under the capsule
+        self._bubble_placed = False
+        self.spot = self._load_spot()  # top centre of the capsule
         self._last_stop = 0.0
         self._snip: RegionSnipOverlay | None = None
 
@@ -644,22 +745,24 @@ class Pill(QWidget):
         self._leave.timeout.connect(self._auto_leave)
         self._switch = QTimer(self, singleShot=True)
         self._switch.timeout.connect(self._show_turn)
+        self._forget = QTimer(self, singleShot=True)
+        self._forget.timeout.connect(self._forget_heard)
 
         dock = self.dock
-        dock.dot.clicked.connect(self.toggle)
-        dock.dot.moved.connect(self._drag)
-        dock.dot.dropped.connect(self._save_home)
+        dock.pen.clicked.connect(lambda: self.set_open(not dock.open))
+        dock.stop_btn.clicked.connect(self.stop)
+        dock.moved.connect(self._drag)
+        dock.dropped.connect(self._save_spot)
         dock.submitted.connect(self.submit)
-        dock.primary.clicked.connect(lambda: self.stop() if dock.primary.stops else self.submit())
+        dock.send.clicked.connect(self.submit)
         dock.attach.clicked.connect(self.pick_attachment)
         dock.remove_shot.clicked.connect(self.clear_attachment)
-        dock.changed.connect(self._input_changed)
-        dock.focus_left.connect(self._focus_left)
-        escape = [dock.input, dock]
-        for widget in escape:
-            widget.installEventFilter(self)
+        dock.changed.connect(self.sync)
+        dock.installEventFilter(self)
+        dock.input.installEventFilter(self)
         self.bubble.dismissed.connect(self.dismiss)
         self.bubble.stop.connect(self.stop)
+        self.bubble.moved.connect(self._drag_bubble)
         self.command.connect(self.apply)
         self.sync()
 
@@ -668,27 +771,31 @@ class Pill(QWidget):
         screen = QGuiApplication.screenAt(point) or QGuiApplication.primaryScreen()
         return screen.availableGeometry()
 
-    def _load_home(self) -> QPoint:
+    def _load_spot(self) -> QPoint:
         area = QGuiApplication.primaryScreen().availableGeometry()
-        fallback = QPoint(area.right() - 44, area.top() + int(area.height() * 0.72))
         try:
             x, y = json.loads(POSITION_FILE.read_text(encoding="utf-8"))
             point = QPoint(int(x), int(y))
+            if QGuiApplication.screenAt(point):
+                return point
         except (OSError, ValueError, TypeError):
-            return fallback
-        return point if QGuiApplication.screenAt(point) else fallback
+            pass
+        return QPoint(area.center().x(), area.top() + 20)
 
-    def _save_home(self) -> None:
-        self.home = QPoint(self.spot)
+    def _save_spot(self) -> None:
         try:
             DATA_DIR.mkdir(parents=True, exist_ok=True)
-            POSITION_FILE.write_text(json.dumps([self.home.x(), self.home.y()]), encoding="utf-8")
+            POSITION_FILE.write_text(json.dumps([self.spot.x(), self.spot.y()]), encoding="utf-8")
         except OSError:
             pass
 
     def _drag(self, delta: QPoint) -> None:
-        self.anchor = None
         self.spot += delta
+        self.place()
+
+    def _drag_bubble(self, delta: QPoint) -> None:
+        self.anchor = None
+        self.bubble_corner = self.bubble.pos() + QPoint(self.bubble.width(), 0) + delta
         self.place()
 
     @staticmethod
@@ -710,55 +817,66 @@ class Pill(QWidget):
     def place(self) -> None:
         area = self._area(self.spot)
         size = self.dock.size()
-        # The line grows out of the pencil, toward the middle of the screen.
-        left = self.spot.x() - DOT // 2
-        if self.dock.open and self.spot.x() >= area.center().x():
-            left = self.spot.x() + DOT // 2 - size.width()
-        top = self.spot.y() - DOT // 2
-        if self.dock.open and self.spot.y() >= area.center().y():
-            top = self.spot.y() + DOT // 2 - size.height()
-        self.dock.move(self._inside(QPoint(left, top), size, area))
-        box = QRect(self.dock.pos(), size)
+        self.dock.move(self._inside(QPoint(self.spot.x() - size.width() // 2, self.spot.y()), size, area))
+        size = self.bubble.size()
         if self.anchor is not None:
-            area = self._area(self.anchor)
-            box = QRect(self.anchor - QPoint(6, 6), QSize(12, 12))
-        self.bubble.move(self._beside(box, self.bubble.size(), area))
+            point = self._beside(QRect(self.anchor - QPoint(6, 6), QSize(12, 12)), size, self._area(self.anchor))
+        elif self.bubble_corner is not None:
+            corner = self.bubble_corner
+            point = self._inside(corner - QPoint(size.width(), 0), size, self._area(corner - QPoint(1, 0)))
+        else:
+            box = QRect(self.dock.pos(), self.dock.size())
+            point = self._inside(QPoint(box.right() - size.width() + 1, box.bottom() + 1 + GAP), size, area)
+        self.bubble.move(point)
+
+    def _find_room(self) -> QPoint | None:
+        """An empty part of the primary screen near the mouse, clear of the capsule and the typing."""
+        screen = QGuiApplication.primaryScreen()
+        mouse = QCursor.pos()
+        if self.look is None or not screen.geometry().contains(mouse):
+            return None
+        try:
+            picture = self.look()
+            caret = typing_rect() if QGuiApplication.platformName() == "windows" else None
+        except OSError:
+            return None
+        ratio, area = screen.devicePixelRatio(), screen.availableGeometry()
+        ox, oy = area.left() * ratio, area.top() * ratio
+        picture = picture.crop((int(ox), int(oy), int(ox + area.width() * ratio), int(oy + area.height() * ratio)))
+
+        def local(x: float, y: float, w: float, h: float) -> tuple[float, float, float, float]:
+            return x * ratio - ox, y * ratio - oy, w * ratio, h * ratio
+
+        avoid = [
+            local(self.spot.x() - CAPSULE_OPEN / 2 - GAP, self.spot.y() - GAP, CAPSULE_OPEN + 2 * GAP, 260),
+            local(mouse.x() - 70, mouse.y() - 50, 140, 100),
+        ]
+        if caret:
+            avoid.append((caret[0] - ox, caret[1] - oy, caret[2], caret[3]))
+        room = (round(BUBBLE_ROOM[0] * ratio), round(BUBBLE_ROOM[1] * ratio))
+        found = quiet_spot(picture, room, avoid, (mouse.x() * ratio - ox, mouse.y() * ratio - oy), round(MARGIN * ratio))
+        if found is None:
+            return None
+        return QPoint(round((found[0] + ox + room[0]) / ratio), round((found[1] + oy) / ratio))
 
     # ---- write ----
-    def toggle(self) -> None:
-        self.set_open(not self.dock.open)
-
     def set_open(self, opened: bool) -> None:
         self.dock.set_open(opened)
         self.sync()
         if opened:
-            self._leave.stop()
             if self.visible:
                 self.dock.activateWindow()
             self.dock.input.setFocus()
-        else:
-            self._schedule_leave()
 
     def summon(self) -> None:
-        """Write where the mouse already is; the pencil goes home afterwards."""
         self.visible = True
-        self.anchor = None
-        self.spot = QCursor.pos() + QPoint(0, 28)
         self.set_open(True)
-
-    def _focus_left(self) -> None:
-        if self.dock.open and not self._picking and not self.dock.input.toPlainText().strip() and not self.attachment:
-            self.set_open(False)
 
     def eventFilter(self, watched, event) -> bool:
         if event.type() == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_Escape:
             self.set_open(False)  # the draft stays
             return True
         return super().eventFilter(watched, event)
-
-    def _input_changed(self) -> None:
-        if hasattr(self, "_leave"):
-            self.sync()
 
     def submit(self) -> None:
         text = self.dock.input.toPlainText().strip()
@@ -767,12 +885,29 @@ class Pill(QWidget):
         emit({"event": "submit_text", "text": text, "attachment": self.attachment})
         self.dock.input.clear()
         self.clear_attachment()
-        self.set_open(False)
 
     def stop(self) -> None:
         now = time.perf_counter()
         emit({"event": "stop_clicked", "emergency": now - self._last_stop < 0.45})
         self._last_stop = now
+
+    # ---- what the user said ----
+    def hear(self, state: str, text: str, settled: str) -> None:
+        self._forget.stop()
+        if state == "speaking":
+            settled = settled if text.startswith(settled) else ""
+            self.dock.set_heard(settled, text[len(settled) :])
+            self.dock.set_mode("أسمعك")
+        elif state == "settling":
+            self.dock.set_mode("أفهم كلامك…")
+        else:  # "final" (the corrected words) or "nothing"
+            self.dock.set_heard(text)
+            self.dock.set_mode("")
+        self.sync()
+
+    def _forget_heard(self) -> None:
+        self.dock.set_heard("")
+        self.sync()
 
     # ---- attach ----
     def pick_attachment(self) -> None:
@@ -780,26 +915,20 @@ class Pill(QWidget):
         menu.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
         menu.setStyleSheet(
             f"QMenu{{background:{CARD};color:{FOREGROUND};border:1px solid {OUTLINE};padding:5px;font:14px 'Segoe UI'}}"
-            f"QMenu::item{{padding:8px 14px;border-radius:6px}}QMenu::item:selected{{background:{DISABLED}}}"
+            f"QMenu::item{{padding:8px 14px;border-radius:6px}}QMenu::item:selected{{background:{HOVER}}}"
         )
         area = menu.addAction("تحديد منطقة")
         full = menu.addAction("لقطة شاشة")
         photo = menu.addAction("صورة من الجهاز")
-        self._picking = True
-        try:
-            choice = menu.exec(self.dock.attach.mapToGlobal(QPoint(0, self.dock.attach.height() + 6)))
-            menu.deleteLater()
-            if choice is photo:
-                path, _ = QFileDialog.getOpenFileName(self.dock, "إرفاق صورة", "", "Images (*.jpg *.jpeg *.png *.webp)")
-                if path:
-                    self.capture(photo=path)
-            elif choice is full or choice is area:
-                self._hide_windows()
-                QTimer.singleShot(90, self.capture if choice is full else self._open_snip)
-                return
-        finally:
-            if self.dock.isVisible():
-                self._picking = False
+        choice = menu.exec(self.dock.attach.mapToGlobal(QPoint(0, self.dock.attach.height() + 6)))
+        menu.deleteLater()
+        if choice is photo:
+            path, _ = QFileDialog.getOpenFileName(self.dock, "إرفاق صورة", "", "Images (*.jpg *.jpeg *.png *.webp)")
+            if path:
+                self.capture(photo=path)
+        elif choice is full or choice is area:
+            self._hide_windows()
+            QTimer.singleShot(90, self.capture if choice is full else self._open_snip)
 
     def _hide_windows(self) -> None:
         # Screenshots must never include NISH's own windows, even if a reply lands meanwhile.
@@ -815,7 +944,7 @@ class Pill(QWidget):
 
     def _snipped(self, rect: QRect | None) -> None:
         if rect is None:
-            self._picking = self._capturing = False
+            self._capturing = False
             self.set_open(True)
             return
         ratio = QGuiApplication.primaryScreen().devicePixelRatio()
@@ -860,7 +989,7 @@ class Pill(QWidget):
         except (OSError, ValueError, Image.DecompressionBombError):
             self.update_turn("attachment", "error", text="ما قدرت أرفق الصورة. جرّب صورة أصغر.")
         finally:
-            self._picking = self._capturing = False
+            self._capturing = False
             self.set_open(True)
 
     def clear_attachment(self) -> None:
@@ -911,6 +1040,10 @@ class Pill(QWidget):
         if state is None:
             return
         state["seen"] = not state["running"]
+        if self.hidden_by_user or not self._bubble_placed:
+            # Chosen once as it appears; a reply never moves while it is being read.
+            self.bubble_corner = None if self.anchor else self._find_room()
+            self._bubble_placed = True
         self.hidden_by_user = False
         self.bubble.render_state(state, self.model_mark)
         self.sync()
@@ -918,7 +1051,7 @@ class Pill(QWidget):
 
     def _schedule_leave(self) -> None:
         state = self.turns.get(self.current)
-        if state is None or state["running"] or self.dock.open:
+        if state is None or state["running"]:
             self._leave.stop()
             return
         self._leave.start(min(60000, 8000 + 70 * len(state["text"])))
@@ -932,22 +1065,22 @@ class Pill(QWidget):
     def dismiss(self) -> None:
         self.hidden_by_user = True
         self.anchor = None
-        if not self.dock.open:
-            self.spot = QPoint(self.home)
         self.sync()
 
     def sync(self) -> None:
-        running = any(s["running"] for s in self.turns.values())
         dock = self.dock
-        has_content = bool(dock.input.toPlainText().strip() or self.attachment)
-        dock.primary.set_stop((running or self.mic) and not has_content)
-        dock.primary.setEnabled(running or self.mic or has_content)
+        running = any(state["running"] for state in self.turns.values())
+        if not running and not dock.heard.isHidden() and not dock.mode.text().endswith("…"):
+            if not self._forget.isActive():
+                self._forget.start(HEARD_HOLD_MS)
+        else:
+            self._forget.stop()
+        dock.send.setEnabled(bool(dock.input.toPlainText().strip() or self.attachment))
         dock.refit()
         self.place()
         visible = self.visible and not self._capturing
-        show_bubble = visible and self.current in self.turns and not self.hidden_by_user
-        self.dock.setVisible(visible)
-        self.bubble.setVisible(show_bubble)
+        dock.setVisible(visible)
+        self.bubble.setVisible(visible and self.current in self.turns and not self.hidden_by_user)
 
     # ---- commands ----
     def apply(self, msg: dict[str, Any]) -> None:
@@ -961,12 +1094,14 @@ class Pill(QWidget):
             self.visible = cmd == "show"
             self.sync()
         elif cmd == "levels":
-            self.dock.dot.levels = ([float(v) for v in msg.get("levels") or []] + [0.0] * 4)[:4]
-            self.dock.dot.update()
+            self.dock.wave.levels = ([float(v) for v in msg.get("levels") or []] + [0.0] * 4)[:4]
+            self.dock.wave.update()
         elif cmd == "mic":
-            self.mic = self.dock.dot.mic = bool(msg.get("active"))
-            self.dock.dot.update()
+            self.dock.mic = bool(msg.get("active"))
+            self.dock.set_mode("")
             self.sync()
+        elif cmd == "heard":
+            self.hear(str(msg.get("state") or ""), str(msg.get("text") or ""), str(msg.get("settled") or ""))
         elif cmd == "model":
             self._set_model(str(msg.get("model") or ""))
         elif cmd == "turn":
@@ -999,6 +1134,9 @@ class Pill(QWidget):
         self.turns.clear()
         self.current = ""
         self.anchor = None
+        self._bubble_placed = False
+        self.dock.set_heard("")
+        self.dock.set_mode("")
         self.sync()
 
     def _set_model(self, model: str) -> None:
@@ -1011,6 +1149,8 @@ class Pill(QWidget):
             else None
         )
         self.bubble.mark.setToolTip(model)
+        self.dock.set_model(model_title(model), self.model_mark)
+        self.sync()
 
     @staticmethod
     def _logical(at: list[float]) -> QPoint:
@@ -1021,6 +1161,11 @@ class Pill(QWidget):
             if 0 <= x < geo.width() * ratio and 0 <= y < geo.height() * ratio:
                 return QPoint(geo.left() + int(x / ratio), geo.top() + int(y / ratio))
         return QPoint(int(at[0]), int(at[1]))
+
+    def _heard_text(self) -> str:
+        doc = QTextDocument()
+        doc.setHtml(self.dock.heard.text())
+        return "" if self.dock.heard.isHidden() else doc.toPlainText()
 
     def _snapshot(self, msg: dict[str, Any]) -> None:
         canvas = QPixmap(QGuiApplication.primaryScreen().size())
@@ -1037,7 +1182,7 @@ class Pill(QWidget):
             name: [w.x(), w.y(), w.width(), w.height()] if w.isVisible() else None
             for name, w in (("dock", self.dock), ("bubble", self.bubble))
         }
-        emit({"event": "snapshot", "path": msg["path"], "text": self.bubble.reply.toPlainText(), **rects})
+        emit({"event": "snapshot", "path": msg["path"], "text": self.bubble.reply.toPlainText(), "heard": self._heard_text(), **rects})
 
 
 def run() -> None:
@@ -1046,9 +1191,10 @@ def run() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
-    pill = Pill()
+    on_desktop = app.platformName() == "windows"
+    pill = Pill(look=grab_screen if on_desktop else None)
     hotkey = None
-    if app.platformName() == "windows":
+    if on_desktop:
         hotkey = HotKey(pill.summon)
         app.installNativeEventFilter(hotkey)
 
