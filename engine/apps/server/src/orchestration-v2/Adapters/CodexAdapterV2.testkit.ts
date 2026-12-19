@@ -45,6 +45,44 @@ export const CodexOrchestratorReplayHarnessError = Schema.Union([
 ]);
 export type CodexOrchestratorReplayHarnessError = typeof CodexOrchestratorReplayHarnessError.Type;
 
+/**
+ * Cassettes predating the NISH envelope still compare every recorded request field.
+ * The fixture-only adapter verifies the new field before comparing the old shape.
+ */
+function verifyNishBootThenReplay(method: string, raw: unknown, scenario: string): unknown {
+  if (method !== "turn/start" || !Predicate.isObject(raw)) return raw;
+  const context = raw.additionalContext;
+  const entry = Predicate.isObject(context) ? context.nish_operational_context_v1 : undefined;
+  if (entry === undefined) {
+    if (scenario === "simple") throw new Error("Missing NISH context on the first Codex request");
+    return raw;
+  }
+  if (
+    !Predicate.isObject(context) ||
+    !Predicate.isObject(entry) ||
+    entry.kind !== "application" ||
+    typeof entry.value !== "string"
+  )
+    throw new Error("NISH context must travel as application data");
+  const state: unknown = JSON.parse(entry.value);
+  if (
+    !Predicate.isObject(state) ||
+    state.app !== "NISH" ||
+    state.schemaVersion !== 1 ||
+    !Predicate.isObject(state.identity) ||
+    state.identity.selectedModel !== raw.model ||
+    !Predicate.isObject(state.scope) ||
+    typeof state.scope.threadId !== "string" ||
+    typeof state.scope.projectId !== "string" ||
+    !Predicate.isObject(state.permissions) ||
+    typeof state.permissions.runtimeMode !== "string"
+  )
+    throw new Error("NISH context does not match the real provider request");
+  const { nish_operational_context_v1: _verified, ...rest } = context;
+  const { additionalContext: _current, ...params } = raw;
+  return Object.keys(rest).length === 0 ? params : { ...params, additionalContext: rest };
+}
+
 function withCodexReplayChildMetadata(
   client: CodexClient.CodexAppServerClient["Service"],
   transcript: CodexReplay.CodexAppServerReplayTranscript,
@@ -70,6 +108,11 @@ function withCodexReplayChildMetadata(
   );
   return {
     ...client,
+    request: (method, params) =>
+      client.request(
+        method,
+        verifyNishBootThenReplay(method, params, transcript.scenario) as typeof params,
+      ),
     raw: {
       ...client.raw,
       request: (method, params) =>

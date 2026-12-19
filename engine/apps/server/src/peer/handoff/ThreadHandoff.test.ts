@@ -592,6 +592,57 @@ it.live("NISH boots the first provider request with authoritatively scoped aware
       });
       expect(projected.identity.accountEmail).toBeUndefined();
       expect(projected.current.canvas).toBe("unknown");
+
+      yield* a.orchestrator.dispatch({
+        type: "thread.model-selection.set",
+        commandId: CommandId.make("command:nish-select-model"),
+        threadId,
+        modelSelection: { ...modelSelection, model: "gpt-5.5" },
+      });
+      yield* a.orchestrator.dispatch({
+        type: "thread.runtime-mode.set",
+        commandId: CommandId.make("command:nish-restrict-runtime"),
+        threadId,
+        runtimeMode: "approval-required",
+      });
+      yield* a.orchestrator.dispatch({
+        type: "thread.interaction-mode.set",
+        commandId: CommandId.make("command:nish-plan-mode"),
+        threadId,
+        interactionMode: "plan",
+      });
+      yield* a.orchestrator.dispatch({
+        type: "message.dispatch",
+        createdBy: "user",
+        creationSource: "web",
+        commandId: CommandId.make("command:send:nish-operational-next"),
+        threadId,
+        messageId: MessageId.make("message:nish-operational-next"),
+        text: "وش تغيّر الحين؟",
+        attachments: [],
+        dispatchMode: { type: "start_immediately" },
+      });
+      yield* idle(a.orchestrator, threadId);
+      const [, second] = yield* Ref.get(turns);
+      const nextContext = second?.appContext?.find((entry) => entry.origin === "nish-runtime");
+      expect(nextContext).toBeDefined();
+      const next = JSON.parse(nextContext!.text);
+      expect(next.identity).toMatchObject({ selectedModel: "gpt-5.5", actualModel: null });
+      expect(next.scope).toMatchObject({ threadId, projectId: "project:laptop" });
+      expect(next.capabilities).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: "freedom.app.change",
+            permission: "denied",
+            state: "unavailable",
+          }),
+          expect.objectContaining({
+            id: "freedom.thread.surface.revise",
+            permission: "denied",
+            state: "unavailable",
+          }),
+        ]),
+      );
     }),
   ).pipe(Effect.provide(layerTestHost)),
 );

@@ -138,8 +138,8 @@ export interface NishOperationalContextInput {
       readonly rootThreadId: string;
       readonly parentThreadId: string | null;
       readonly relationshipToParent: string | null;
-      readonly sideChat?: boolean;
-      readonly workflowStep?: boolean;
+      readonly sideChat?: boolean | undefined;
+      readonly workflowStep?: boolean | undefined;
     };
   };
   readonly driver: string;

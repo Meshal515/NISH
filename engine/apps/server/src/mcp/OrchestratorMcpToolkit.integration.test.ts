@@ -42,6 +42,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 import { makeWorkspace } from "../canvas/Workspace.ts";
 import { readLive } from "../canvas/live.ts";
 import { resolveCanvasAgentScope } from "../canvas/Delegation.ts";
+import { operationalTurnContext } from "../orchestration-v2/NishOperationalContext.ts";
 import { accessVault } from "../vault/Access.ts";
 import { ServerEnvironmentIdentity } from "../environment/ServerEnvironment.ts";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
@@ -497,6 +498,31 @@ describe("orchestrator MCP toolkit", () => {
           providerInstanceId: codexInstanceId,
         });
         expect(scope).toMatchObject({ canvasCardId: card.nodeId, canvasProjectId: boardId });
+        const childConversation = (yield* orchestrator.getThreadProjection(childThreadId)).thread;
+        const boot = (instanceId = codexInstanceId) =>
+          operationalTurnContext({
+            appThread: childConversation,
+            selection: { instanceId, model: codexModel },
+            driver: ProviderDriverKind.make("codex"),
+            runtime: childConversation,
+            attachmentCount: 0,
+          }).pipe(
+            Effect.provideService(ServerEnvironmentIdentity, {
+              getEnvironmentId: Effect.succeed(env),
+            }),
+            Effect.provideService(SqlClient.SqlClient, sql),
+          );
+        const bootstrap = JSON.parse((yield* boot()).text);
+        expect(bootstrap).toMatchObject({
+          lineage: { role: "delegated-child", parentThreadId },
+          scope: { canvasAgentId: child.agentId, threadId: childThreadId },
+          current: { canvas: { canvasProjectId: boardId, canvasCardId: card.nodeId } },
+        });
+        const wrongAccount = JSON.parse(
+          (yield* boot(ProviderInstanceId.make("codex-another-account"))).text,
+        );
+        expect(wrongAccount.scope.canvasAgentId).toBeNull();
+        expect(wrongAccount.current.canvas).toBe("unknown");
         const origin = {
           thread: childThreadId,
           project: projectId,
@@ -612,6 +638,9 @@ describe("orchestrator MCP toolkit", () => {
             providerInstanceId: codexInstanceId,
           }),
         ).toBeNull();
+        const revoked = JSON.parse((yield* boot()).text);
+        expect(revoked.scope.canvasAgentId).toBeNull();
+        expect(revoked.current.canvas).toBe("unknown");
         const retry = yield* invoke("delegate_task", {
           task: delegatedPrompt,
           target: { providerInstanceId: codexInstanceId, model: codexModel },
