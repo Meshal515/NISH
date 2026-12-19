@@ -5,10 +5,12 @@ import type {
   NishThreadExperienceView,
 } from "@t3tools/contracts";
 import { useState } from "react";
-import { createRoot } from "react-dom/client";
-import { expect, it, onTestFinished, vi } from "vite-plus/test";
+import { expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import "~/index.css";
+
+import { render } from "../../../test/render";
+import { ThreadExperienceRoute, type ThreadExperienceTransport } from "./ThreadExperienceRoute";
 
 const env = "fixture" as EnvironmentId;
 const A = "chat-a" as ThreadId;
@@ -43,47 +45,70 @@ const notebook: NishThreadExperienceView = {
   history: [{ revision: 0, label: "Chat" }],
   responses: {},
 };
-const calls: NishThreadExperienceRpcRequest[] = [];
-let current = notebook;
-vi.mock("@t3tools/contracts", () => ({
-  WS_METHODS: { nishThreadExperience: "nish.threadExperience" },
-}));
-vi.mock("@t3tools/client-runtime/state/runtime", () => ({
-  createEnvironmentRpcCommand: () => ({}),
-}));
-vi.mock("../../connection/runtime", () => ({ connectionAtomRuntime: {} }));
-
-vi.mock("./text", () => ({
-  useNishText: () => ({ isArabic: true, dir: "rtl" }),
-}));
-vi.mock("../../state/use-atom-command", () => ({
-  useAtomCommand:
-    () =>
-    async ({ input }: { input: NishThreadExperienceRpcRequest }) => {
-      calls.push(input);
-      if (input.threadId === A && input.type === "respond")
-        current = {
-          ...current,
-          responses: { ...current.responses, [input.blockId]: input.value as string | boolean },
-        };
-      if (input.threadId === A && input.type === "restore") current = empty;
-      return { _tag: "Success", value: input.threadId === A ? current : empty };
+function createExperienceFixture() {
+  const calls: NishThreadExperienceRpcRequest[] = [];
+  let current = notebook;
+  let holdNextRead: (() => Promise<void>) | undefined;
+  const requestExperience: ThreadExperienceTransport = async ({ input }) => {
+    calls.push(input);
+    if (input.type === "read") {
+      // Capture before blocking and deliberately ignore abort to exercise React's stale-result guard.
+      const snapshot = input.threadId === A ? current : empty;
+      const hold = holdNextRead;
+      holdNextRead = undefined;
+      await hold?.();
+      return snapshot;
+    }
+    if (input.threadId !== A) return empty;
+    if (input.type === "restore") current = empty;
+    else if (input.value !== null) {
+      current = { ...current, responses: { ...current.responses, [input.blockId]: input.value } };
+    }
+    return current;
+  };
+  return {
+    calls,
+    requestExperience,
+    read: () => current,
+    replace: (next: NishThreadExperienceView) => {
+      current = next;
     },
-}));
+    pauseNextRead: () => {
+      let waiting = false;
+      let release: (() => void) | undefined;
+      const pending = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      holdNextRead = () => {
+        waiting = true;
+        return pending;
+      };
+      return { waiting: () => waiting, release: () => release?.() };
+    },
+  };
+}
 
-const { ThreadExperienceSurface } = await import("./ThreadExperienceSurface");
-
-function ConversationFixture() {
+function ConversationFixture({
+  requestExperience,
+}: {
+  readonly requestExperience: ThreadExperienceTransport;
+}) {
   const [threadId, setThread] = useState(A);
   const [draft, setDraft] = useState("");
+  const [working, setWorking] = useState(false);
   return (
     <>
       <button onClick={() => setThread(threadId === A ? B : A)}>Switch chat</button>
-      <ThreadExperienceSurface
-        key={threadId}
+      <button aria-pressed={working} onClick={() => setWorking(!working)}>
+        Toggle agent work
+      </button>
+      <ThreadExperienceRoute
+        isArabic
+        dir="rtl"
+        requestExperience={requestExperience}
         threadId={threadId}
         environmentId={env}
-        working={false}
+        working={working}
         onStagePrompt={(next) => {
           setDraft(next);
           return true;
@@ -100,22 +125,18 @@ function ConversationFixture() {
 
 it("renders RTL with native controls, retains the answer on return, and does not appear in the other chat", async () => {
   await page.viewport(390, 844);
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  onTestFinished(() => {
-    root.unmount();
-    container.remove();
-  });
-  root.render(<ConversationFixture />);
-  const screen = page;
+  const fixture = createExperienceFixture();
+  await using screen = await render(
+    <ConversationFixture requestExperience={fixture.requestExperience} />,
+    { locale: false, router: false },
+  );
   const region = screen.getByRole("region", { name: "تجربة هذه المحادثة" });
   await expect.element(region).toHaveAttribute("dir", "rtl");
   await expect.element(screen.getByRole("textbox", { name: "Composer" })).toBeVisible();
   await screen.getByRole("textbox", { name: "إجابتك" }).fill("تقارب");
   await screen.getByRole("button", { name: "حفظ الإجابة" }).click();
   await expect.element(screen.getByRole("button", { name: "حفظ الإجابة" })).toBeDisabled();
-  expect(calls).toContainEqual({
+  expect(fixture.calls).toContainEqual({
     type: "respond",
     threadId: A,
     baseRevision: 1,
@@ -142,4 +163,68 @@ it("renders RTL with native controls, retains the answer on return, and does not
   await expect.element(screen.getByRole("textbox", { name: "إجابتك" })).toHaveValue("تقارب");
   await screen.getByRole("button", { name: "استعادة السابقة" }).click();
   await expect.element(region).not.toBeInTheDocument();
+});
+
+it("ignores stale refreshes after saving or switching chats and revalidates once after a write", async () => {
+  const fixture = createExperienceFixture();
+  await using screen = await render(
+    <ConversationFixture requestExperience={fixture.requestExperience} />,
+    { locale: false, router: false },
+  );
+  const region = screen.getByRole("region", { name: "تجربة هذه المحادثة" });
+  await expect.element(region).toBeVisible();
+  const reads = () =>
+    fixture.calls.filter((call) => call.type === "read" && call.threadId === A).length;
+  const initialReads = reads();
+
+  const stale = fixture.pauseNextRead();
+  window.dispatchEvent(new Event("focus"));
+  await expect.poll(stale.waiting).toBe(true);
+  await screen.getByRole("textbox", { name: "إجابتك" }).fill("إجابة جديدة");
+  const save = screen.getByRole("button", { name: "حفظ الإجابة" });
+  await save.click();
+  await expect.poll(() => fixture.read().responses.answer).toBe("إجابة جديدة");
+  await expect.element(save).toBeDisabled();
+  stale.release();
+  await expect.poll(reads).toBe(initialReads + 2);
+  await expect.element(save).toBeDisabled();
+
+  const abandoned = fixture.pauseNextRead();
+  window.dispatchEvent(new Event("focus"));
+  await expect.poll(abandoned.waiting).toBe(true);
+  await screen.getByRole("button", { name: "Switch chat" }).click();
+  await expect.element(region).not.toBeInTheDocument();
+  abandoned.release();
+  await expect
+    .poll(() => fixture.calls.some((call) => call.type === "read" && call.threadId === B))
+    .toBe(true);
+  await expect.element(region).not.toBeInTheDocument();
+  await screen.getByRole("button", { name: "Switch chat" }).click();
+  await expect.element(screen.getByRole("textbox", { name: "إجابتك" })).toHaveValue("إجابة جديدة");
+});
+
+it("revalidates the agent's final revision even when an older poll is pending", async () => {
+  const fixture = createExperienceFixture();
+  await using screen = await render(
+    <ConversationFixture requestExperience={fixture.requestExperience} />,
+    { locale: false, router: false },
+  );
+  await expect.element(screen.getByText(notebook.current.definition!.title)).toBeVisible();
+  const oldPoll = fixture.pauseNextRead();
+  const toggle = screen.getByRole("button", { name: "Toggle agent work" });
+  await toggle.click();
+  await expect.poll(oldPoll.waiting).toBe(true);
+  const finalTitle = "آخر تعديل للوكيل";
+  fixture.replace({
+    ...notebook,
+    current: {
+      ...notebook.current,
+      revision: 2,
+      definition: { ...notebook.current.definition!, title: finalTitle },
+    },
+  });
+  await toggle.click();
+  await expect.element(toggle).toHaveAttribute("aria-pressed", "false");
+  oldPoll.release();
+  await expect.element(screen.getByText(finalTitle)).toBeVisible();
 });
