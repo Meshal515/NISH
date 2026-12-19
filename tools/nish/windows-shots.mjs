@@ -16,7 +16,7 @@ page.setDefaultTimeout(6000);
 const wait = (ms) => page.waitForTimeout(ms);
 const english = {};
 let count = 0;
-page.on("pageerror", (error) => console.log("ERR", error.message.slice(0, 300)));
+page.on("pageerror", (error) => console.log("ERR", `after shot ${count}`, (error.stack ?? error.message).slice(0, 600)));
 
 async function shot(name) {
   count += 1;
@@ -157,12 +157,18 @@ for (const size of ["min", "900x650", "1280x800", "1600x900"]) {
   await step(`details-${size}`, () => press("[data-thread-panel-toggle] button"));
   await press("[data-thread-panel-toggle] button").catch(() => {});
   await page.keyboard.press("Escape");
+  await wait(700);
   await step(`model-${size}`, () => press("[data-nish-model]"));
   await page.keyboard.press("Escape");
+  await wait(700);
   await step(`plus-${size}`, () => press("[data-nish-plus]"));
   await page.keyboard.press("Escape");
   await step(`panel-${size}`, () => press("[data-right-panel-toggle]"));
-  await press("[data-right-panel-toggle]").catch(() => {});
+  await wait(700);
+  // Below 980px the panel is a sheet, which Escape closes; above it, its own button does.
+  if (await page.evaluate(() => innerWidth <= 980)) await page.keyboard.press("Escape");
+  else await press("[data-right-panel-toggle]").catch(() => {});
+  await wait(700);
   for (const path of ["/settings/general", "/nish/canvas", "/nish/vault"]) await step(`${named(path)}-${size}`, () => open(path));
 }
 await resize("max");

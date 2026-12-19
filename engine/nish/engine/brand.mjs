@@ -303,7 +303,10 @@ const wanted = new Map(
     .filter((line) => line && !line.startsWith("#"))
     .map((line) => line.split("\t"))
     // The names were swapped above, so en.json already says NISH where ar.tsv quotes upstream's T3 Code.
-    .map(([from, to]) => [upstreamName(from.trim()), inNishWords(to)]),
+    .map(([from, to]) => [
+      upstreamName(from.trim().replaceAll("⏎", "\n")),
+      inNishWords(to.replaceAll("⏎", "\n")),
+    ]),
 );
 // A sentence that opens with a Latin name or a variable would otherwise be laid out left to right.
 const rightToLeft = (text) =>
@@ -323,7 +326,7 @@ const list = (file) =>
       .split("\n")
       .filter((line) => line && !line.startsWith("#"))
       .map((line) => line.split("\t"))
-      .map(([from, to]) => [upstreamName(from), to]),
+      .map(([from, to]) => [upstreamName(from.replaceAll("⏎", "\n")), to.replaceAll("⏎", "\n")]),
   );
 const patterns = list("nish/i18n/ar-patterns.tsv");
 const actions = list("nish/i18n/ar-actions.tsv");
@@ -333,6 +336,7 @@ const isChoice = (node, kind) =>
   Array.isArray(node) && node[1] === kind && node[2] !== null && typeof node[2] === "object";
 function flatten(node) {
   if (typeof node === "string") return node;
+  if (typeof node === "number") return "{#}"; // the plural's own number
   if (!Array.isArray(node)) return null;
   if (isVariable(node)) return `{${node[0]}}`;
   if (isChoice(node, "plural")) return flatten(node[2].other ?? "");
@@ -350,9 +354,50 @@ const countOf = (node) =>
   Array.isArray(node)
     ? isChoice(node, "plural") ? node[0] : node.map(countOf).find((name) => name !== undefined)
     : undefined;
+// Change request, merge request and pull request are one name in Arabic, so one line covers the three.
+const oneRequest = (text) =>
+  text
+    .replace(/\{changeRequest\}|an MR\b|a change request\b/g, "a PR")
+    .replace(/(change|merge) request/g, "pull request");
+const lookup = (text) => {
+  const key = upstreamName(text.trim());
+  const one = oneRequest(key);
+  return patterns.get(key) ?? wanted.get(key) ?? patterns.get(one) ?? wanted.get(one);
+};
+const choiceInside = (node) =>
+  isChoice(node, "select")
+    ? node
+    : Array.isArray(node)
+      ? (isChoice(node, "plural") ? Object.values(node[2]) : node).map(choiceInside).find(Boolean)
+      : undefined;
+/** The node with every choice of this name settled on one of its states. */
+function settled(node, name, state) {
+  if (!Array.isArray(node)) return node;
+  if (isChoice(node, "select") && node[0] === name) return node[2][state] ?? node[2].other;
+  if (isChoice(node, "plural"))
+    return [
+      node[0],
+      "plural",
+      Object.fromEntries(Object.entries(node[2]).map(([form, value]) => [form, settled(value, name, state)])),
+      ...node.slice(3),
+    ];
+  return node.map((part) => settled(part, name, state));
+}
+/** A sentence with a choice in its middle: the choice moves outside, so each state is one whole sentence. */
+function choiceOutside(node) {
+  const inner = choiceInside(node);
+  if (inner === undefined || hasTags(node)) return undefined;
+  const states = {};
+  for (const state of Object.keys(inner[2])) {
+    const arabicState = inArabic(settled(node, inner[0], state));
+    if (arabicState === undefined) return undefined;
+    states[state] = arabicState;
+  }
+  return [[inner[0], "select", states]];
+}
 function inArabic(node) {
   const text = flatten(node);
-  const found = text === null ? undefined : patterns.get(upstreamName(text.trim())) ?? wanted.get(upstreamName(text.trim()));
+  const found = text === null ? undefined : lookup(text);
   if (found !== undefined) {
     const forms = found.split(" | ");
     const count = countOf(node);
@@ -387,9 +432,9 @@ function inArabic(node) {
   }
   if (node.length === 1 && Array.isArray(node[0])) {
     const inner = inArabic(node[0]);
-    return inner === undefined ? undefined : [inner];
+    if (inner !== undefined) return [inner];
   }
-  return undefined;
+  return choiceOutside(node);
 }
 const hasTags = (node) =>
   Array.isArray(node) ? node.some(hasTags) : node !== null && typeof node === "object" && "i" in node;

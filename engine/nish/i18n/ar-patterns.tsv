@@ -1381,3 +1381,1065 @@ Duplicate {label}	تكرار {label}
 Open simulators and emulators in the Device panel. Hub: {1}	افتح المحاكيات في لوحة الجهاز. المركز: {1}
 Prepare context while the agent works with {providers}. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn.	جهّز السياق أثناء عمل الوكيل مع {providers}. في اختبارات Codex انخفض التوقف من 7–8 ثوانٍ إلى نحو 20 مللي ثانية. تُطبَّق التغييرات من الرد التالي.
 New agent sessions can open and drive these devices. agent-device: {1}	تستطيع المحادثات الجديدة فتح هذه الأجهزة والتحكم بها. ‏agent-device: {1}
+{host} sent an incompatible server configuration.	أرسل {host} إعدادات غير متوافقة.
+{name}: installed {installed}; required {required}; running {running}.	{name}: المثبت {installed}، المطلوب {required}، العامل {running}.
+{name}: installed {installed}; required {required}.	{name}: المثبت {installed}، المطلوب {required}.
+Create and checkout a branch before pushing or opening a PR.	أنشئ فرعًا وانتقل إليه قبل الرفع أو فتح طلب دمج.
+Add an "origin" remote before pushing or creating a PR.	أضف الموقع البعيد "origin" قبل الرفع أو إنشاء طلب دمج.
+Detached HEAD: checkout a branch before creating a PR.	لست على فرع: انتقل إلى فرع قبل إنشاء طلب دمج.
+Add an "origin" remote before creating a PR.	أضف الموقع البعيد "origin" قبل إنشاء طلب دمج.
+No local commits to include in a PR.	لا توجد عمليات حفظ محلية لإدراجها في طلب دمج.
+Branch is behind upstream. Pull/rebase before creating a PR.	الفرع متأخر عن الموقع. اسحب التغييرات قبل إنشاء طلب دمج.
+This action will commit, push, and create a PR on "{branch}". You can continue on this branch or create a feature branch and run the same action there.	سيحفظ هذا الإجراء ويرفع وينشئ طلب دمج على "{branch}". تابع على هذا الفرع أو أنشئ فرعًا جديدًا ونفّذ الإجراء نفسه هناك.
+This action will push local commits and create a PR on "{branch}". You can continue on this branch or create a feature branch and run the same action there.	سيرفع هذا الإجراء ما حُفظ محليًا وينشئ طلب دمج على "{branch}". تابع على هذا الفرع أو أنشئ فرعًا جديدًا ونفّذ الإجراء نفسه هناك.
+Connected as {account} · no projects linked yet. Link one to a Linear team to list its issues.	متصل بحساب {account} ولا توجد مشاريع مربوطة بعد. اربط مشروعًا بفريق في Linear لعرض مهامه.
+Connected as {account} · no projects linked yet. Link one to a Jira project to list its issues.	متصل بحساب {account} ولا توجد مشاريع مربوطة بعد. اربط مشروعًا بمشروع في Jira لعرض مهامه.
+Environment {environmentId} is blocked.	الجهاز {environmentId} محظور.
+The t3@{version} update ended before the server accepted the restart.	انتهى تحديث {version} قبل أن يقبل الخادم إعادة التشغيل.
+The t3@{version} update committed.	اكتمل تحديث {version}.
+The t3@{version} update rolled-back.	أُلغي تحديث {version} وعادت النسخة السابقة.
+Feedback sent to OpenAI.⏎⏎Thread ID: `{feedbackId}`	أُرسلت الملاحظات إلى OpenAI.⏎⏎معرّف المحادثة: `{feedbackId}`
+Source control action '{action}' ended without a terminal result.	انتهى الإجراء '{action}' دون نتيجة.
+{name} (setup, on settle)	{name} (إعداد وعند الإنهاء)
+{name} (setup)	{name} (إعداد)
+{name} (on settle)	{name} (عند الإنهاء)
+After you stop, {environment} sends the recording to OpenRouter. OpenRouter chooses who runs your model. T3 requests zero data retention; your OpenRouter account may allow safety retention.	بعد التوقف يرسل {environment} التسجيل إلى OpenRouter، وهو يختار من يشغّل نموذجك. يطلب NISH عدم الاحتفاظ بالبيانات، وقد يسمح حسابك في OpenRouter بالاحتفاظ لأغراض السلامة.
+This client is older than the server on {environment}; its usage is excluded from totals.	هذا التطبيق أقدم من الخادم على {environment}، لذا لا يدخل استخدامه في المجموع.
+{source}: No Codex, Claude, or Grok accounts. Skipped {providers}.	{source}: لا توجد حسابات Codex أو Claude أو Grok. جرى تخطي {providers}.
+No available editor can open {targetPath} in environment {environmentId}.	لا يوجد محرر يستطيع فتح {targetPath} على {environmentId}.
+{description} is not valid JSON.	{description} ليس JSON صالحًا.
+{description} is missing from the extension package.	{description} غير موجود في حزمة الإضافة.
+The theme id "{id}" is reserved.	معرّف السمة "{id}" محجوز.
+A theme named "{label}" is already installed.	توجد سمة مثبتة باسم "{label}".
+The theme "{label}" is not installed.	السمة "{label}" غير مثبتة.
+"{role}" is not a supported theme color role.	"{role}" ليس دورًا لونيًا معروفًا.
+This theme file uses an unsupported version. Expected {version}.	ملف السمة بإصدار غير مدعوم. المتوقع {version}.
+localhost:{port} runs on another machine, and port forwarding isn't available for it right now.	يعمل localhost:{port} على جهاز آخر، وتمرير المنفذ غير متاح له الآن.
+Expired terminal contexts won't be sent	لن يُرسل سياق الطرفية المنتهي
+Remove them or re-add them to include terminal output.	أزله أو أضفه من جديد لإدراج مخرجات الطرفية.
+Expired terminal contexts omitted from message	حُذف سياق الطرفية المنتهي من الرسالة
+Re-add them if you want that terminal output included.	أضفه من جديد إن أردت إدراج مخرجات الطرفية.
+Forward port {port} from {environment}	مرّر المنفذ {port} من {environment}
+New device signed in to {count} environments	سجّل جهاز جديد الدخول إلى جهاز واحد | سجّل جهاز جديد الدخول إلى جهازين | سجّل جهاز جديد الدخول إلى {count} أجهزة | سجّل جهاز جديد الدخول إلى {count} جهازًا
+{count} devices connected through {product}. Not you? Review them.	اتصل جهاز عبر {product}. لست أنت؟ راجعه. | اتصل جهازان عبر {product}. لست أنت؟ راجعهما. | اتصلت {count} أجهزة عبر {product}. لست أنت؟ راجعها. | اتصل {count} جهازًا عبر {product}. لست أنت؟ راجعها.
+{provider} is not authenticated. Open Settings -> Source control & issues for setup guidance.	لم يُسجَّل الدخول إلى {provider}. افتح الإعدادات ← الشفرة والمهام للإعداد.
+Skip the install if you already have <1>t3</1>. If <2>t3</2> is not found after installing, add the folder the installer names to your PATH.	تخطَّ التثبيت إن كان لديك <1>t3</1>. إن لم يُعثر على <2>t3</2> بعد التثبيت، فأضف المجلد الذي يذكره المثبّت إلى PATH.
+Migrating {total} threads from the previous version. You can keep working while this finishes.	يجري نقل محادثة من الإصدار السابق. واصل عملك حتى ينتهي. | يجري نقل محادثتين من الإصدار السابق. واصل عملك حتى ينتهي. | يجري نقل {total} محادثات من الإصدار السابق. واصل عملك حتى ينتهي. | يجري نقل {total} محادثة من الإصدار السابق. واصل عملك حتى ينتهي.
+{providers} still appears outdated. Review provider settings for details.	ما زال {providers} قديمًا. راجع إعدادات المزوّد.
+{providers} still appear outdated. Review provider settings for details.	ما زال {providers} بإصدار قديم. راجع إعدادات المزوّدين.
+Hold {shortcut} or press twice to quit	اضغط {shortcut} مطولًا أو مرتين للخروج
+Press {shortcut} again to quit	اضغط {shortcut} مرة أخرى للخروج
+Desktop app relaunched on {version}.	أُعيد تشغيل تطبيق سطح المكتب على {version}.
+Reconnected on t3@{version}.	عاد الاتصال على {version}.
+Update the NISH desktop apps on {servers}? They will close and relaunch on those machines.	تحديث تطبيقات NISH على {servers}؟ ستُغلق وتُفتح من جديد على تلك الأجهزة.
+Run `{command}` on {serverLabel}, then restart t3 with your usual options.	شغّل `{command}` على {serverLabel}، ثم أعد تشغيل الخادم بخياراتك المعتادة.
+Stop t3 on {serverLabel}, then relaunch with `{command}` using the same subcommand and options. This does not update an installed t3 command.	أوقف الخادم على {serverLabel}، ثم شغّله بالأمر `{command}` وبالخيارات نفسها. هذا لا يحدّث الأمر المثبت.
+Update the NISH desktop app that runs the {serverLabel}? It will close and relaunch on that machine.	تحديث تطبيق NISH الذي يشغّل {serverLabel}؟ سيُغلق ويُفتح من جديد على ذلك الجهاز.
+Stack of {count} pull requests, open	سلسلة من {count} طلبات دمج، مفتوحة
+Stack of {count} pull requests, draft	سلسلة من {count} طلبات دمج، مسودة
+Stack of {count} pull requests, closed	سلسلة من {count} طلبات دمج، مغلقة
+Stack of {count} pull requests, merged	سلسلة من {count} طلبات دمج، مدموجة
+{tooltip}, and {others} more linked; overall open	{tooltip}، وطلبات أخرى مربوطة ({others})؛ الإجمالي مفتوح
+{tooltip}, and {others} more linked; overall draft	{tooltip}، وطلبات أخرى مربوطة ({others})؛ الإجمالي مسودة
+{tooltip}, and {others} more linked; overall closed	{tooltip}، وطلبات أخرى مربوطة ({others})؛ الإجمالي مغلق
+{tooltip}, and {others} more linked; overall merged	{tooltip}، وطلبات أخرى مربوطة ({others})؛ الإجمالي مدموج
+{count} terminal processes running. Open terminal	تعمل عملية في الطرفية. افتحها | تعمل عمليتان في الطرفية. افتحها | تعمل {count} عمليات في الطرفية. افتحها | تعمل {count} عملية في الطرفية. افتحها
+{count} pull requests	طلب دمج | طلبا دمج | {count} طلبات دمج | {count} طلب دمج
+Repositories in the new worktree: {selection}	المستودعات في نسخة العمل الجديدة: {selection}
+{count} style changes	تغيير شكلي | تغييران شكليان | {count} تغييرات شكلية | {count} تغييرًا شكليًا
+This {build} build ignores {track} releases. Review the update track in Settings to finish the switch.	نسخة {build} هذه تتجاهل إصدارات {track}. راجع قناة التحديث في الإعدادات لإكمال التبديل.
+Install update {version} and restart NISH?⏎⏎Any running tasks will be interrupted. Make sure you're ready before continuing.	تثبيت التحديث {version} وإعادة تشغيل NISH؟⏎⏎ستتوقف المهام العاملة. تأكد من استعدادك قبل المتابعة.
+Give {appName} access to {owner}	امنح {appName} إذن الوصول إلى {owner}
+It isn't installed there, so GitHub requests for {repository} use your own login and its lower rate limit.	التطبيق غير مثبت هناك، لذا تستخدم طلبات GitHub للمستودع {repository} حسابك وحدّه الأدنى.
+That host reaches {label}, a different machine. Add it as its own environment instead.	هذا العنوان يصل إلى {label}، وهو جهاز آخر. أضفه جهازًا مستقلًا.
+Desktop-local backend {id} is not ready yet.	المحرك المحلي {id} غير جاهز بعد.
+Discarded {count} drafts	حُذفت مسودة | حُذفت مسودتان | حُذفت {count} مسودات | حُذفت {count} مسودة
+Undid discard of {count} drafts	أُعيدت المسودة المحذوفة | أُعيدت المسودتان المحذوفتان | أُعيدت {count} مسودات محذوفة | أُعيدت {count} مسودة محذوفة
+{error} Use Publish Repository in the Git menu to try again.	{error} استخدم «نشر المستودع» في قائمة Git للمحاولة مرة أخرى.
+{error} The project is in {path}.	{error} المشروع في {path}.
+{error} It will appear in the sidebar once this client catches up.	{error} سيظهر في القائمة الجانبية بعد اكتمال المزامنة.
+{description} Run {command} in a terminal on that machine instead.	{description} شغّل {command} في طرفية ذلك الجهاز بدلًا من ذلك.
+{count} selected elements	عنصر محدد | عنصران محددان | {count} عناصر محددة | {count} عنصرًا محددًا
+{count} marked regions	منطقة معلّمة | منطقتان معلّمتان | {count} مناطق معلّمة | {count} منطقة معلّمة
+{title} requires a supporting environment. Choose one to continue.	يحتاج {title} إلى جهاز يدعمه. اختر جهازًا للمتابعة.
+{title} requires a supporting environment. Connect or update an environment to continue.	يحتاج {title} إلى جهاز يدعمه. صِل جهازًا أو حدّثه للمتابعة.
+{title} is not available for the selected target. Choose its owning scope to continue.	{title} غير متاح للهدف المحدد. اختر النطاق الذي يملكه للمتابعة.
+{organization} turned off product usage data.	أوقفت {organization} بيانات استخدام المنتج.
+This environment runs on this computer, so localhost:{port} already reaches it.	يعمل هذا على هذا الكمبيوتر، لذا يصل إليه localhost:{port} مباشرة.
+{error} If the backend accepted this one-time token, request a new pairing link before retrying.	{error} إن قبل الخادم هذا الرمز، فاطلب رابط اقتران جديدًا قبل المحاولة مرة أخرى.
+You can attach up to {count} files per message.	يمكنك إرفاق {count} ملفات كحد أقصى في الرسالة.
+Show {count} more image attachments	أظهر مرفق صورة آخر | أظهر مرفقي صور آخرين | أظهر {count} مرفقات صور أخرى | أظهر {count} مرفق صورة آخر
+Sending once {count} images are ready	يُرسل عند جاهزية الصورة | يُرسل عند جاهزية الصورتين | يُرسل عند جاهزية {count} صور | يُرسل عند جاهزية {count} صورة
+({count} attachments)	(مرفق) | (مرفقان) | ({count} مرفقات) | ({count} مرفقًا)
+({count} files)	(ملف) | (ملفان) | ({count} ملفات) | ({count} ملفًا)
+({count} images)	(صورة) | (صورتان) | ({count} صور) | ({count} صورة)
+saving {count} images…	جارٍ حفظ الصورة… | جارٍ حفظ الصورتين… | جارٍ حفظ {count} صور… | جارٍ حفظ {count} صورة…
+{count} images dropped	أُسقطت صورة | أُسقطت صورتان | أُسقطت {count} صور | أُسقطت {count} صورة
+{count} guest messages waiting	رسالة ضيف تنتظر | رسالتا ضيف تنتظران | {count} رسائل ضيوف تنتظر | {count} رسالة ضيف تنتظر
+This machine is not linked to {machine} yet. Moving the thread links them first, with a code this device creates there. Choose what agents here may do there.	هذا الجهاز غير مربوط بـ{machine} بعد. نقل المحادثة يربطهما أولًا برمز ينشئه هذا الجهاز هناك. اختر ما يُسمح للوكلاء هنا بفعله هناك.
+This app has no address for {1} that another machine can reach. Enter its https or Tailscale address.	لا يملك التطبيق عنوانًا لـ{1} يصل إليه جهاز آخر. أدخل عنوان https أو Tailscale.
+Create a link on {1}: Settings → Sharing & access → Authorized clients → Create link, then paste its code here.	أنشئ رابطًا على {1}: الإعدادات ← المشاركة والوصول ← العملاء المصرّح لهم ← أنشئ رابطًا، ثم الصق رمزه هنا.
+This environment is already linked to {1}. The agent can use that link as it is; change its access in Settings → Environments.	هذا الجهاز مربوط بـ{1}. يستطيع الوكيل استخدام الرابط كما هو؛ غيّر صلاحيته من الإعدادات ← الأجهزة.
+The {1} app needs a newer {2} server on this environment. Update the server to use it.	يحتاج تطبيق {1} إلى خادم {2} أحدث على هذا الجهاز. حدّث الخادم لاستخدامه.
+No SSH route to {environment}	لا يوجد مسار SSH إلى {environment}
+Open from a computer to edit on {environment}	افتح من كمبيوتر للتعديل على {environment}
+Opens over SSH. Needs your key on {environment}	يُفتح عبر SSH ويحتاج إلى مفتاحك على {environment}
+Open in the browser panel. {1} for your browser.	افتح في لوحة المتصفح. {1} لمتصفحك.
+Tool input⏎{input}	مدخل الأداة⏎{input}
+Updating {count} machines	جارٍ تحديث جهاز | جارٍ تحديث جهازين | جارٍ تحديث {count} أجهزة | جارٍ تحديث {count} جهازًا
+Update available for {count} machines	يتوفر تحديث لجهاز | يتوفر تحديث لجهازين | يتوفر تحديث لـ{count} أجهزة | يتوفر تحديث لـ{count} جهازًا
+{manual} need a manual update	جهاز يحتاج إلى تحديث يدوي | جهازان يحتاجان إلى تحديث يدوي | {manual} أجهزة تحتاج إلى تحديث يدوي | {manual} جهازًا يحتاج إلى تحديث يدوي
+Update {count} machines	حدّث جهازًا | حدّث جهازين | حدّث {count} أجهزة | حدّث {count} جهازًا
+Remove {name} from the message?⏎It is referenced in your text; removing it also removes every reference.	إزالة {name} من الرسالة؟⏎نصك يشير إليه، وإزالته تزيل كل إشارة إليه.
+That prompt was restored or deleted before {count} images finished saving. Re-attach them if you still need them.	أُعيدت الرسالة أو حُذفت قبل اكتمال حفظ الصور. أرفقها من جديد إن احتجت إليها.
+It is shared with {others} working threads. Stop those to free it.	تشترك فيه محادثات أخرى تعمل الآن. أوقفها لتحريره.
+It stays on your NISH Connect account and keeps its host space. Deregister it in {1} to free it.	يبقى في حسابك على NISH Connect ويحجز مكانه. ألغِ تسجيله من {1} لتحريره.
+This doesn't change your NISH Connect account. To deregister it there, use {1}.	لا يغيّر هذا حسابك في NISH Connect. لإلغاء التسجيل هناك استخدم {1}.
+Confirm deregistration of {environment}	تأكيد إلغاء تسجيل {environment}
+{environment} falls back to NISH Connect when its other routes are unreachable.	يعود {environment} إلى NISH Connect عند تعذّر المسارات الأخرى.
+Add the backend at {origin}?	إضافة الخادم على {origin}؟
+Capture {id}: {error}	الالتقاط {id}: {error}
+{first} and {second} lists on {host} may be incomplete.	قد تكون قائمتا {first} و{second} على {host} غير مكتملتين.
+{platform} list on {host} may be incomplete.	قد تكون قائمة {platform} على {host} غير مكتملة.
+Device discovery on {host} reported a warning.	ظهر تنبيه أثناء البحث عن الأجهزة على {host}.
+Retry device discovery on {host}	أعد البحث عن الأجهزة على {host}
+Dismiss device warning for {host}	أخفِ تنبيه الأجهزة على {host}
+{platform} support was not detected.	لم يُعثر على دعم {platform}.
+No {platform} devices were listed because device discovery reported a problem.	لا تظهر أجهزة {platform} لأن البحث عن الأجهزة واجه مشكلة.
+{host} starts iOS Simulators in the cloud with Expo Simulators.	يشغّل {host} محاكيات iOS في السحابة عبر Expo.
+{host} starts Android emulators in the cloud with Expo Simulators.	يشغّل {host} محاكيات أندرويد في السحابة عبر Expo.
+Xcode and iOS Simulator are available on {host}.	يتوفر Xcode ومحاكي iOS على {host}.
+The Android SDK and Emulator are available on {host}.	تتوفر حزمة Android SDK والمحاكي على {host}.
+iPhone Duo 3D requires Device Hub {version} or newer	يحتاج عرض iPhone Duo ثلاثي الأبعاد إلى Device Hub {version} أو أحدث
+Input disconnected ({detail}), reconnecting…	انقطع الإدخال ({detail})، جارٍ إعادة الاتصال…
+Chapter {number}	الفصل {number}
+Cell {number}	الخلية {number}
+Cell {number} HTML output	ناتج HTML للخلية {number}
+Cell {number} output	ناتج الخلية {number}
+Show more cells ({count} remaining)	أظهر خلايا أخرى (بقي {count})
+Sheet {number}	الورقة {number}
+Page {number}	الصفحة {number}
+Linked from {count} threads	مرتبط من محادثة | مرتبط من محادثتين | مرتبط من {count} محادثات | مرتبط من {count} محادثة
+{label}. Search in the command palette.	{label}. ابحث في لوحة الأوامر.
+What can {app} do?	ماذا يستطيع {app} أن يفعل؟
+This device needs the Manage access permission on {environment}.	يحتاج هذا الجهاز إلى إذن إدارة الوصول على {environment}.
+{environment}'s NISH Connect is offline	اتصال NISH Connect لـ{environment} مقطوع
+Apps like Poke and Claude run in the cloud. They need a public address to reach {environment}.	تعمل تطبيقات مثل Poke وClaude في السحابة، وتحتاج إلى عنوان عام للوصول إلى {environment}.
+NISH Connect gives {environment} that address. Each app still needs your approval.	يمنح NISH Connect هذا العنوان لـ{environment}. يبقى كل تطبيق بحاجة إلى موافقتك.
+Connect to {environment} first.	اتصل بـ{environment} أولًا.
+Update NISH on {environment}	حدّث NISH على {environment}
+Fix: {fix}	الحل: {fix}
+Turn on NISH Connect for {environment}	شغّل NISH Connect لـ{environment}
+{environment} gets a public https address, with no router setup.	يحصل {environment} على عنوان https عام دون إعداد الموجّه.
+When {app} opens the sign-in page, choose what it may do and approve with your NISH Connect account.	عندما يفتح {app} صفحة الدخول، اختر ما يُسمح له به ووافق بحسابك في NISH Connect.
+Run these where {app} runs.	شغّل هذه حيث يعمل {app}.
+Expires {time} · one use	ينتهي {time} ويُستخدم مرة واحدة
+Linked: {environments}	مربوط: {environments}
+Copy URL and open {app}	انسخ الرابط وافتح {app}
+Copy message and open {app}	انسخ الرسالة وافتح {app}
+Import {count} projects and start	استورد مشروعًا وابدأ | استورد مشروعين وابدأ | استورد {count} مشاريع وابدأ | استورد {count} مشروعًا وابدأ
+Import {count} projects and their threads	استورد مشروعًا مع محادثاته | استورد مشروعين مع محادثاتهما | استورد {count} مشاريع مع محادثاتها | استورد {count} مشروعًا مع محادثاتها
+Imported {count} threads.	استُوردت محادثة. | استُوردت محادثتان. | استُوردت {count} محادثات. | استُوردت {count} محادثة.
+NISH collects pseudonymous product usage data to improve the app. To opt out, see the <1>privacy policy</1>.	يجمع NISH بيانات استخدام بلا هوية لتحسين التطبيق. لإيقافها راجع <1>سياسة الخصوصية</1>.
+Added to {1}. Open a new terminal to use <2>t3</2>.	أُضيف إلى {1}. افتح طرفية جديدة لاستخدام <2>nish</2>.
+Use <1>t3</1> from any terminal. Adds one line to {2}.	استخدم <1>nish</1> من أي طرفية. يضيف سطرًا واحدًا إلى {2}.
+Remove {url} from history	أزل {url} من السجل
+Open in {environment}'s browser	افتح في متصفح {environment}
+Pull request {pullRequest}	طلب الدمج {pullRequest}
+NISH removed {count} hidden characters. Read the prompt before you send it.	أزال NISH حرفًا مخفيًا. اقرأ الرسالة قبل إرسالها. | أزال NISH حرفين مخفيين. اقرأ الرسالة قبل إرسالها. | أزال NISH {count} أحرف مخفية. اقرأ الرسالة قبل إرسالها. | أزال NISH {count} حرفًا مخفيًا. اقرأ الرسالة قبل إرسالها.
+The link asked for {provider}, which is not set up here, so your default model is used.	طلب الرابط {provider}، وهو غير معدّ هنا، لذا يُستخدم نموذجك المعتاد.
+The link asked for {model}, which {provider} does not offer here, so its default model is used.	طلب الرابط {model}، ولا يوفره {provider} هنا، لذا يُستخدم نموذجه المعتاد.
+Review pull request, {count} comments pending	راجع طلب الدمج، تعليق معلّق | راجع طلب الدمج، تعليقان معلّقان | راجع طلب الدمج، {count} تعليقات معلّقة | راجع طلب الدمج، {count} تعليقًا معلّقًا
+Searching every host for “{query}”	جارٍ البحث في كل الأجهزة عن «{query}»
+{count} merges loaded	حُمّل دمج | حُمّل دمجان | حُمّلت {count} عمليات دمج | حُمّلت {count} عملية دمج
+{count} selected	{count} محددة
+{formatted} more replies	رد آخر | ردّان آخران | {formatted} ردود أخرى | {formatted} ردًا آخر
+{count} resolved conversations	نقاش محلول | نقاشان محلولان | {count} نقاشات محلولة | {count} نقاشًا محلولًا
+Close #{number}	أغلق #{number}
+Merge #{number}	ادمج #{number}
+Ready for review #{number}	جاهز للمراجعة #{number}
+Reopen #{number}	أعد فتح #{number}
+{host} merged the stack or added it to its merge queue.	دمج {host} السلسلة أو أضافها إلى قائمة الدمج.
+{host} merges the stack through #{number} once its requirements are met.	يدمج {host} السلسلة حتى #{number} عند استيفاء شروطها.
+Stack {number}, layer {position} of {size}	السلسلة {number}، الطبقة {position} من {size}
+Merge stack through #{number} into {base} ({count} pull requests)	ادمج السلسلة حتى #{number} في {base} (طلب واحد) | ادمج السلسلة حتى #{number} في {base} (طلبان) | ادمج السلسلة حتى #{number} في {base} ({count} طلبات) | ادمج السلسلة حتى #{number} في {base} ({count} طلبًا)
+Merge {count} pull requests?	دمج طلب واحد؟ | دمج طلبين؟ | دمج {count} طلبات؟ | دمج {count} طلبًا؟
+Auto-merge {count} pull requests?	دمج طلب واحد تلقائيًا؟ | دمج طلبين تلقائيًا؟ | دمج {count} طلبات تلقائيًا؟ | دمج {count} طلبًا تلقائيًا؟
+Rebase {count} pull requests?	إعادة بناء طلب واحد؟ | إعادة بناء طلبين؟ | إعادة بناء {count} طلبات؟ | إعادة بناء {count} طلبًا؟
+Merge #{number} and its unmerged layers below into {base} using {method}. {host} checks their rules before merging or queueing them and rebases the remaining stack after merging.	ادمج #{number} والطبقات غير المدموجة تحته في {base} بطريقة {method}. يفحص {host} الشروط قبل الدمج أو الإضافة إلى القائمة، ثم يعيد بناء بقية السلسلة.
+Merge #{number} and its unmerged layers below into {base} using {method} once every one of them meets the requirements on {host}. This may happen immediately.	ادمج #{number} والطبقات غير المدموجة تحته في {base} بطريقة {method} عندما تستوفي كلها شروط {host}. قد يحدث ذلك فورًا.
+Rebase the remote branches from bottom to top onto {base}. This rewrites branch history and may restart checks. If a layer fails, earlier updates remain.	أعد بناء الفروع البعيدة من الأسفل إلى الأعلى على {base}. يعيد هذا كتابة تاريخ الفروع وقد يعيد تشغيل الفحوص. إن فشلت طبقة بقيت التحديثات السابقة.
+{count} replies	رد واحد | ردّان | {count} ردود | {count} ردًا
+Show {shown} older conversations ({count} hidden)	أظهر نقاشات أقدم ({count} مخفية)
+Comments ({count})	التعليقات ({count})
+{count} hidden	{count} مخفية
+This conversation is only partially loaded. {count} comments are loaded; open it on the host to read the rest.	حُمّل جزء من هذا النقاش فقط. افتحه على الموقع لقراءة الباقي.
+All {count} comments are hidden by the filter.	المرشح يخفي كل التعليقات ({count}).
+{formatted} authors	كاتب واحد | كاتبان | {formatted} كتّاب | {formatted} كاتبًا
+{formatted} replies	رد واحد | ردّان | {formatted} ردود | {formatted} ردًا
+View commit {sha}	اعرض الحفظ {sha}
+{error} Showing the last pull requests loaded.	{error} تظهر آخر طلبات دمج حُمّلت.
+{host} stack of {size}: merging a layer lands the ones below it.	سلسلة من {size} على {host}: دمج طبقة يدمج ما تحتها.
+{size} pull requests chained by base branch.	{size} طلبات دمج متسلسلة حسب الفرع الأساسي.
+Actions for #{number}	إجراءات #{number}
+{count} linked	{count} مربوطة
+{count} open	{count} مفتوحة
+{pending} of {total} running	{pending} من {total} قيد التشغيل
+{actionRequired} of {total} awaiting action	{actionRequired} من {total} تنتظر إجراءً
+{passed} of {total} passing	نجح {passed} من {total}
+{providerName} rate limit reached	بلغت حد {providerName}
+Open on {host}	افتح على {host}
+Conflicts with {baseBranch}	يتعارض مع {baseBranch}
+{count} awaiting action	{count} تنتظر إجراءً
+{count} running	{count} قيد التشغيل
+{count} workflows awaiting approval	سير عمل ينتظر الموافقة | سيرا عمل ينتظران الموافقة | {count} مسارات عمل تنتظر الموافقة | {count} مسار عمل ينتظر الموافقة
+{count} checks awaiting action	فحص ينتظر إجراءً | فحصان ينتظران إجراءً | {count} فحوص تنتظر إجراءً | {count} فحصًا ينتظر إجراءً
+Open {login}'s profile	افتح ملف {login}
+Closed {closed} of {total} pull requests	أُغلق {closed} من {total} من طلبات الدمج
+Closed {closed} pull requests	أُغلق طلب دمج | أُغلق طلبا دمج | أُغلقت {closed} طلبات دمج | أُغلق {closed} طلب دمج
+Search file contents in {project}	ابحث في محتوى ملفات {project}
+{results}+ results in {files} files	أكثر من {results} نتيجة في {files} من الملفات
+{results} results in {files} files	{results} نتيجة في {files} من الملفات
+Copy version {version}	انسخ الإصدار {version}
+{count} compatible agents found.	وُجد وكيل متوافق. | وُجد وكيلان متوافقان. | وُجدت {count} وكلاء متوافقة. | وُجد {count} وكيلًا متوافقًا.
+About {name}	عن {name}
+Already added {name}	{name} مضاف من قبل
+Preparing {name}	جارٍ تجهيز {name}
+Permanently delete native ACP session "{session}"?	حذف جلسة ACP الأصلية "{session}" نهائيًا؟
+Disable ACP provider "{provider}"?	إيقاف مزوّد ACP "{provider}"؟
+{provider} protocol	بروتوكول {provider}
+{provider} base URL	عنوان {provider} الأساسي
+{provider} write-only headers JSON	ترويسات {provider} (JSON، للكتابة فقط)
+Write-only headers JSON, e.g. {example}	ترويسات JSON للكتابة فقط، مثل {example}
+{environment} can now be reached over SSH {host}.	يمكن الآن الوصول إلى {environment} عبر SSH ‏{host}.
+{host} is ready over an SSH-managed tunnel.	{host} جاهز عبر نفق SSH.
+{environment} now has another way to connect.	أصبح لـ{environment} مسار اتصال آخر.
+Add a route to {environment}	أضف مسارًا إلى {environment}
+Connect to {environment}	اتصل بـ{environment}
+Create a pairing code on {environment}, in its Settings → Sharing & access or with `t3 auth pairing create`, and enter it here.	أنشئ رمز اقتران على {environment} من الإعدادات ← المشاركة والوصول أو بالأمر `t3 auth pairing create`، ثم أدخله هنا.
+An instance named '{id}' already exists.	يوجد حساب باسم '{id}'.
+{provider} Workspace	مساحة عمل {provider}
+{provider} instance '{instanceId}' was added.	أُضيف حساب {provider} ‏'{instanceId}'.
+Run an installed ACP executable on {environment}.	شغّل برنامج ACP مثبتًا على {environment}.
+Open documentation for {name} ({id})	افتح وثائق {name} ({id})
+Open source for {name} ({id})	افتح مصدر {name} ({id})
+Show the quota of every Codex, Claude, and Grok account the hub pools, next to the providers on {1}. The key stays on that server.	أظهر حصة كل حسابات Codex وClaude وGrok في المركز بجانب المزوّدين على {1}. يبقى المفتاح على ذلك الخادم.
+Unarchive {title}	أخرج {title} من الأرشيف
+Delete {title}	احذف {title}
+{count} scopes	صلاحية | صلاحيتان | {count} صلاحيات | {count} صلاحية
+{label}: show {scopes}	{label}: أظهر {scopes}
+Link created at {time}	أُنشئ الرابط {time}
+Connected for {duration}	متصل منذ {duration}
+Last connected at {time}	آخر اتصال {time}
+Uses custom intervals. Shared policy: {profile}.	يستخدم فترات مخصصة. السياسة المشتركة: {profile}.
+seconds	ثانية | ثانيتان | ثوانٍ | ثانية
+{formatted} cookies	ملف ارتباط | ملفا ارتباط | {formatted} ملفات ارتباط | {formatted} ملف ارتباط
+Read {browser}'s cookies for this import.	اقرأ ملفات ارتباط {browser} لهذا الاستيراد.
+Imported {formatted} cookies	استُورد ملف ارتباط | استُورد ملفا ارتباط | استُوردت {formatted} ملفات ارتباط | استُورد {formatted} ملف ارتباط
+Skipped {formatted} cookies	جرى تخطي {formatted} من ملفات الارتباط
+Added to {target} for {environment}. {formatted} cookies skipped.	أُضيف إلى {target} لـ{environment}. جرى تخطي {formatted} من ملفات الارتباط.
+Added to {target} for {environment}.	أُضيف إلى {target} لـ{environment}.
+No cookies were imported for {environment}.	لم تُستورد ملفات ارتباط لـ{environment}.
+There were no cookies to import for {environment}.	لا توجد ملفات ارتباط لاستيرادها لـ{environment}.
+Quit {1} to import	أغلق {1} للاستيراد
+Let NISH read {1}’s cookies	اسمح لـNISH بقراءة ملفات ارتباط {1}
+To import cookies from {1}, NISH needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done.	لاستيراد ملفات ارتباط {1} يحتاج NISH إلى «الوصول الكامل إلى القرص». فعّله من إعدادات النظام ثم عُد لإكمال الاستيراد. يمكنك إلغاؤه بعد الانتهاء.
+Import from {1}	استورد من {1}
+Choose which cookies to import for {1}.	اختر ملفات الارتباط التي تستوردها من {1}.
+Couldn’t import from {1}	تعذّر الاستيراد من {1}
+Use {shortcut} from another app.	استخدم {shortcut} من تطبيق آخر.
+Use {shortcut} from another app to capture a window.	استخدم {shortcut} من تطبيق آخر لالتقاط نافذة.
+Backup: {path}	النسخة الاحتياطية: {path}
+Paste this inside {block} in your Niri config, then save. Change the keys if needed.	الصق هذا داخل {block} في إعدادات Niri ثم احفظ. غيّر المفاتيح إن احتجت.
+Linked to {1}. The link will be kept.	مربوط بـ{1}. سيبقى الرابط.
+Turn capture off in NISH to stop it. Remove the shortcut from {1} to free up the keys.	أوقف الالتقاط في NISH لإنهائه. أزل الاختصار من {1} لتحرير المفاتيح.
+Another t3 at {path} runs first in a new terminal. Remove it to use NISH's.	يعمل أمر nish آخر في {path} أولًا في الطرفيات الجديدة. أزله لاستخدام أمر NISH.
+Installed at {path} and added to PATH in {file}. Open a new terminal to use it.	ثُبّت في {path} وأُضيف إلى PATH في {file}. افتح طرفية جديدة لاستخدامه.
+Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `t3`.	ثُبّت في {path} وليس في PATH بعد. أضف مجلده إلى PATH لتشغيل `nish`.
+{company} API key	مفتاح {company}
+{company} API key reference	مرجع مفتاح {company}
+Remove the {company} key?	إزالة مفتاح {company}؟
+Manage {company} key	إدارة مفتاح {company}
+Use {name} for dictation?	استخدام {name} للإملاء؟
+Everyone using {name} for dictation on {environment} will lose access.	سيفقد كل من يستخدم {name} للإملاء على {environment} الوصول إليه.
+Anyone with dictation access to {environment} can use this API key.	يستطيع كل من لديه إذن الإملاء على {environment} استخدام هذا المفتاح.
+Downloading {downloaded} MB.	جارٍ التنزيل: {downloaded} م.ب.
+Downloading {downloaded} of {total} MB.	جارٍ التنزيل: {downloaded} من {total} م.ب.
+Using your installed Codex · v{version}.	يستخدم Codex المثبت لديك، الإصدار {version}.
+Managed by NISH · v{version}.	يديره NISH، الإصدار {version}.
+Continue as {email} on OpenAI.	تابع بحساب {email} على OpenAI.
+Revoke {name}?	إلغاء {name}؟
+retrying in {seconds}s	المحاولة بعد {seconds} ث
+Downloading update {version}	جارٍ تنزيل التحديث {version}
+Update {version} downloaded	نُزّل التحديث {version}
+Update {version} available	يتوفر التحديث {version}
+{count} pairing links	رابط اقتران | رابطا اقتران | {count} روابط اقتران | {count} رابط اقتران
+Revoked {count} clients	أُلغي وصول عميل | أُلغي وصول عميلين | أُلغي وصول {count} عملاء | أُلغي وصول {count} عميلًا
+Remove {environment} from this device?⏎This forgets its pairing, credentials, and cached threads here. Switch it off instead to keep it saved.	إزالة {environment} من هذا الجهاز؟⏎يُنسى هنا الاقتران وبيانات الدخول والمحادثات المخزنة. أوقفه بدلًا من ذلك ليبقى محفوظًا.
+Reachable at {url}	متاح على {url}
+Exposed on all interfaces. Pairing links use {host}.	متاح على كل الشبكات. تستخدم روابط الاقتران {host}.
+Update to {version}	حدّث إلى {version}
+Option {number}	الخيار {number}
+Remove option {number}	أزل الخيار {number}
+{amount} on {environment}	{amount} على {environment}
+Reclaiming {amount} on {environment}	جارٍ استعادة {amount} على {environment}
+NISH there restarts and is back in about {minutes} min.	يُعاد تشغيل NISH هناك ويعود خلال {minutes} دقيقة تقريبًا.
+Restarts NISH there. It will be offline for about {minutes} min.	يعيد تشغيل NISH هناك، وينقطع نحو {minutes} دقيقة.
+Reclaim {1} on {2}?	استعادة {1} على {2}؟
+Connect from {environment}.	اتصل من {environment}.
+Connect from {count} selected environments.	اتصل من الأجهزة المحددة ({count}).
+{summary}. Per-machine results	{summary}. النتائج حسب الجهاز
+{host}: connection checks passed	{host}: نجح فحص الاتصال
+{source}: {platform} available	{source}: ‏{platform} متاح
+{source}: {platform} not available	{source}: ‏{platform} غير متاح
+{platform} available on some	{platform} متاح على بعضها
+{platform} not available	{platform} غير متاح
+{label} details	تفاصيل {label}
+Root process {name}	العملية الأساسية {name}
+Child process {name}	العملية الفرعية {name}
+Avg {average}%, peak {peak}%	المتوسط {average}%، الذروة {peak}%
+Checked {time}	فُحص {time}
+Spans with a duration of {duration} or longer.	عمليات استغرقت {duration} أو أكثر.
+Signed in as {account} with the access token saved here.	مسجّل الدخول بحساب {account} برمز الوصول المحفوظ هنا.
+Signed in as {account} with EXPO_TOKEN on the server.	مسجّل الدخول بحساب {account} عبر EXPO_TOKEN على الخادم.
+Signed in as {account} with the server's eas login.	مسجّل الدخول بحساب {account} عبر eas على الخادم.
+Remove {route} route?	إزالة مسار {route}؟
+Remove {route} route?⏎{address}	إزالة مسار {route}؟⏎{address}
+Routes to {environment}, preferred first	المسارات إلى {environment}، المفضل أولًا
+Reorder {route}, position {position}	أعد ترتيب {route}، الموضع {position}
+Remove {route} route	أزل مسار {route}
+via {route}	عبر {route}
+{#} matches	مطابقة | مطابقتان | {count} مطابقات | {count} مطابقة
+{#} selected	{count} محددة
+From {source}	من {source}
+{label}, selected	{label}، محدد
+{access}. {reachable} of {count} reachable	{access}. يمكن الوصول إلى {reachable} من {count}
+{reachable} of {count} reachable, from {sources} environments	يمكن الوصول إلى {reachable} من {count}، من أجهزة {sources}
+{group}: {count} environments with no links, {range}	{group}: {count} أجهزة بلا روابط، {range}
+{range}, {count} machines linked from {sources}. {summary}	{range}، {count} أجهزة مربوطة من {sources}. {summary}
+{#} machines	جهاز | جهازان | {machines} أجهزة | {machines} جهازًا
+Show the first {shown} machines on the map	أظهر أول {shown} جهازًا على الخريطة
+and {count} more	و{count} أخرى
+from {source}: {summary}	من {source}: {summary}
+{#} links in	رابط وارد | رابطان واردان | {count} روابط واردة | {count} رابطًا واردًا
+{label}, on your NISH Connect account, not added to this app. {status}	{label}، في حسابك على NISH Connect ولم يُضف إلى التطبيق. {status}
+{status}. Links unknown	{status}. الروابط غير معروفة
+{#} machines each need a pairing code	جهاز يحتاج إلى رمز اقتران | جهازان يحتاجان إلى رمز اقتران | {count} أجهزة تحتاج إلى رموز اقتران | {count} جهازًا يحتاج إلى رمز اقتران
+Link from {source} to {target}: {summary}	الرابط من {source} إلى {target}: {summary}
+Two-way link between {source} and {target}, {access}. {source} to {target}: {forward}. {target} to {source}: {back}	رابط متبادل بين {source} و{target}، {access}. من {source} إلى {target}: {forward}. من {target} إلى {source}: {back}
+Expires in {days} days	ينتهي خلال يوم | ينتهي خلال يومين | ينتهي خلال {days} أيام | ينتهي خلال {days} يومًا
+{#} links out	رابط صادر | رابطان صادران | {count} روابط صادرة | {count} رابطًا صادرًا
+Link to {#} machines	اربط بجهاز | اربط بجهازين | اربط بـ{count} أجهزة | اربط بـ{count} جهازًا
+Renew link to {target}	جدّد الرابط إلى {target}
+Link to {target}	اربط بـ{target}
+Renew link to {target} with a pairing code	جدّد الرابط إلى {target} برمز اقتران
+Link to {target} with a pairing code	اربط بـ{target} برمز اقتران
+{#} need attention	{count} تحتاج إلى انتباهك
+{#} environments	جهاز | جهازان | {count} أجهزة | {count} جهازًا
+{shown} of {count}	{shown} من {count}
+{connected} of {total} connected	{connected} من {total} متصلة
+Linked from {#} machines	مربوط من جهاز | مربوط من جهازين | مربوط من {count} أجهزة | مربوط من {count} جهازًا
+Add {label} to this app to connect to it.	أضف {label} إلى التطبيق للاتصال به.
+Links to {#} machines	مربوط بجهاز | مربوط بجهازين | مربوط بـ{count} أجهزة | مربوط بـ{count} جهازًا
+To link from {label}, turn on Linked environments in its Labs settings.	للربط من {label} فعّل «الأجهزة المربوطة» من إعدادات التجارب فيه.
+This app may not read the links {label} holds.	لا يُسمح للتطبيق بقراءة روابط {label}.
+Expires in {days} days. Link it again to renew.	ينتهي خلال يوم. اربطه من جديد للتجديد. | ينتهي خلال يومين. اربطه من جديد للتجديد. | ينتهي خلال {days} أيام. اربطه من جديد للتجديد. | ينتهي خلال {days} يومًا. اربطه من جديد للتجديد.
+"{font}" isn't monospace	الخط "{font}" ليس ثابت العرض
+Cleared {name}'s cookies and cache	مُسحت ملفات ارتباط {name} وذاكرته المؤقتة
+{name} options	خيارات {name}
+Enter the {field} first.	أدخل {field} أولًا.
+Disconnect {tracker}	افصل {tracker}
+{tracker} {scope} for {project}	{scope} في {tracker} للمشروع {project}
+Connect a second {tracker} workspace or user.	صِل مساحة أو مستخدمًا ثانيًا في {tracker}.
+For the new {tracker} account.	لحساب {tracker} الجديد.
+Run Script: {name}	تشغيل النص البرمجي: {name}
+Unknown condition: {condition}	شرط غير معروف: {condition}
+Unknown conditions: {conditions}	شروط غير معروفة: {conditions}
+Conflicts with {command}.	يتعارض مع {command}.
+Conflicts with {commands}, and more.	يتعارض مع {commands} وغيرها.
+Conflicts with {commands}.	يتعارض مع {commands}.
+Negate {condition}	اعكس {condition}
+Keybinding for {command}	اختصار {command}
+Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs NISH Connect: sign in and link this machine in <1>Sharing & access</1>. Turning it off stops every guest link.	شارك محادثة مع ضيف يتابعها مباشرة في المتصفح ويرسل رسائل توافق عليها. يحتاج إلى NISH Connect: سجّل الدخول واربط هذا الجهاز من <1>المشاركة والوصول</1>. إيقافه ينهي كل روابط الضيوف.
+Link several machines from {source}	اربط عدة أجهزة من {source}
+{#} machines need a pairing code, so they are not listed.	جهاز يحتاج إلى رمز اقتران، لذا لا يظهر هنا. | جهازان يحتاجان إلى رمز اقتران، لذا لا يظهران هنا. | {count} أجهزة تحتاج إلى رمز اقتران، لذا لا تظهر هنا. | {count} جهازًا يحتاج إلى رمز اقتران، لذا لا تظهر هنا.
+Linked {#} machines.	رُبط جهاز. | رُبط جهازان. | رُبطت {linked} أجهزة. | رُبط {linked} جهازًا.
+Also link each machine back to {source}	اربط كل جهاز بـ{source} أيضًا
+Agents there can then work on {source} too.	يستطيع الوكلاء هناك عندها العمل على {source}.
+{#} machines stay one-way.	يبقى جهاز باتجاه واحد. | يبقى جهازان باتجاه واحد. | تبقى {count} أجهزة باتجاه واحد. | يبقى {count} جهازًا باتجاه واحد.
+Link {#} machines	اربط جهازًا | اربط جهازين | اربط {count} أجهزة | اربط {count} جهازًا
+Linked {source} and {target} both ways	رُبط {source} و{target} بالاتجاهين
+Linked {label}	رُبط {label}
+Link {source} to {target}	اربط {source} بـ{target}
+{via} links to {target} at full access, so it gets the pairing code. No code to paste.	يرتبط {via} بـ{target} بوصول كامل، لذا يحصل على رمز الاقتران بنفسه. لا حاجة إلى لصق رمز.
+Also link {target} back to {source}	اربط {target} بـ{source} أيضًا
+Agents on {target} can then work on {source} too.	يستطيع الوكلاء على {target} عندها العمل على {source}.
+Forget {label}? Agents here stop working there, and their session on {label} ends too if it answers.	نسيان {label}؟ يتوقف الوكلاء هنا عن العمل هناك، وتنتهي جلستهم على {label} إن كان يرد.
+{label} did not answer	لم يرد {label}
+Revoke "NISH · …" in {label}'s Sharing & access to end the session there too.	ألغِ "NISH · …" من المشاركة والوصول على {label} لإنهاء الجلسة هناك أيضًا.
+{environment} prefer	تفضيل {environment}
+{environment} less often	استخدام أقل لـ{environment}
+{environment} manual only	{environment} يدويًا فقط
+{environment} load preference	تفضيل الحمل على {environment}
+Add {server} to NISH	أضف {server} إلى NISH
+NISH doesn't keep these settings: {settings}.	لا يحفظ NISH هذه الإعدادات: {settings}.
+Value of header {name}	قيمة الترويسة {name}
+Value of {name}	قيمة {name}
+Move {name} up	انقل {name} إلى الأعلى
+Move {name} down	انقل {name} إلى الأسفل
+Forget {name}	انسَ {name}
+{store} link	رابط {store}
+View project source for {name}	اعرض مصدر مشروع {name}
+{filtered} of {total}	{filtered} من {total}
+{provider} is turned off.	{provider} متوقف.
+Open in {fileManager}	افتح في {fileManager}
+Remove {name} from the project	أزل {name} من المشروع
+Add {name} to the project	أضف {name} إلى المشروع
+Grouping rule for {path} on {environment}	قاعدة تجميع {path} على {environment}
+Default ({mode})	الافتراضي ({mode})
+Remove checkout {path}	أزل النسخة {path}
+Deletes all {count} checkout entries and their threads on every machine. Files on disk are not touched.	يحذف كل إدخالات النسخ ({count}) ومحادثاتها على كل الأجهزة. لا تُمس الملفات على القرص.
+Revoke approval of the {kind} command	ألغِ الموافقة على أمر {kind}
+This project's <1>t3.json</1> sets up worktree threads with its own commands. They run on this environment's machine with your permissions, and only as approved here: a command whose text changes needs approval again.	يجهّز ملف <1>t3.json</1> في هذا المشروع نسخ العمل بأوامره. تعمل الأوامر على هذا الجهاز بصلاحياتك، وبالنص الذي وافقت عليه هنا فقط؛ أي تغيير فيها يحتاج إلى موافقة جديدة.
+Change accent color for {provider}	غيّر لون {provider}
+Add accent color for {provider}	أضف لونًا لـ{provider}
+Connect on {environment} to load models.	اتصل بـ{environment} لتحميل النماذج.
+Sign in on {environment}.	سجّل الدخول على {environment}.
+Sign out of {provider} on {environment}? This stops running threads that share this sign-in. Thread history is kept.	تسجيل الخروج من {provider} على {environment}؟ تتوقف المحادثات العاملة بهذا الحساب، ويبقى سجلها.
+Clear {field}	امسح {field}
+Environment variable name {number}	اسم متغير البيئة {number}
+Remove environment variable {name}	أزل متغير البيئة {name}
+Mark environment variable {name} as sensitive	اجعل متغير البيئة {name} سريًا
+Environment variable value {number}	قيمة متغير البيئة {number}
+{provider} update command copied	نُسخ أمر تحديث {provider}
+{status}, view details	{status}، اعرض التفاصيل
+Select {provider}	اختر {provider}
+Updating · {progress}	جارٍ التحديث: {progress}
+Reset {provider} enablement to default	أعد تفعيل {provider} إلى الافتراضي
+Enable {provider}	فعّل {provider}
+Delete instance {instanceId}	احذف الحساب {instanceId}
+Usage access for {provider}	الوصول إلى استخدام {provider}
+{count} favorites	{count} مفضلة
+Remove {name} from favorites	أزل {name} من المفضلة
+Add {name} to favorites	أضف {name} إلى المفضلة
+Show {name} in the model picker	أظهر {name} في قائمة النماذج
+Argument {number}	الوسيط {number}
+Remove argument {number}	أزل الوسيط {number}
+Waiting for {environment}'s configuration.	في انتظار إعدادات {environment}.
+Remove the {provider} provider instance?	إزالة حساب {provider}؟
+Reset the {provider} provider to its defaults?	إعادة {provider} إلى إعداداته الافتراضية؟
+Reset {provider} provider settings to default	أعد إعدادات {provider} إلى الافتراضي
+{name} setup	إعداد {name}
+Update this environment to manage {name}.	حدّث هذا الجهاز لإدارة {name}.
+Checking {name}.	جارٍ فحص {name}.
+Downloading {downloaded} MB of {total} MB.	جارٍ التنزيل: {downloaded} من {total} م.ب.
+Extracting {name}.	جارٍ فك ضغط {name}.
+The configured {name} binary has not been checked.	لم يُفحص ملف {name} المحدد بعد.
+{size} MB download.	حجم التنزيل {size} م.ب.
+Remove the downloaded Antigravity runtime from {environment}? Google sign-in and thread history are kept.	إزالة Antigravity المنزّل من {environment}؟ يبقى دخول Google وسجل المحادثات.
+Install and manage {name}.	ثبّت {name} وأدره.
+{name} download	تنزيل {name}
+Update {name}	حدّث {name}
+Reinstall {name}	أعد تثبيت {name}
+{machines} read and act	{machines} تقرأ وتنفّذ
+{machines} read PRs	{machines} تقرأ طلبات الدمج
+{environment} pull request routing	توجيه طلبات الدمج على {environment}
+{value}s	{value} ث
+CPU avg {percent}%	متوسط المعالج {percent}%
+CPU peak {percent}%	ذروة المعالج {percent}%
+Read {bytes}	قراءة {bytes}
+Write {bytes}	كتابة {bytes}
+Reconnecting: {error}	جارٍ إعادة الاتصال: {error}
+Update available: {serverVersion} → {clientVersion}	يتوفر تحديث: {serverVersion} ← {clientVersion}
+{count} routes	مسار | مساران | {count} مسارات | {count} مسارًا
+{label} server	خادم {label}
+Switch off {label}	أوقف {label}
+Switch on {label}	شغّل {label}
+More actions for {label}	إجراءات أخرى لـ{label}
+NISH Connect is unreachable right now, so a hosted agent can use this URL after the tunnel recovers: {url}	لا يمكن الوصول إلى NISH Connect الآن. يستطيع الوكيل المستضاف استخدام هذا العنوان بعد عودة النفق: {url}
+Not connected: {environments}	غير متصلة: {environments}
+Loading scheduled tasks on {environments}	جارٍ تحميل المهام المجدولة على {environments}
+No tasks on {environments}	لا توجد مهام على {environments}
+Filter {number} path	مسار المرشح {number}
+Remove filter {number}	أزل المرشح {number}
+Filter {number} test	شرط المرشح {number}
+Filter {number} value	قيمة المرشح {number}
+Reconnect {label} to view its scheduled tasks.	أعد الاتصال بـ{label} لعرض مهامه المجدولة.
+Enable {title}	فعّل {title}
+Empty placeholders: {fields}	خانات فارغة: {fields}
+{count} empty placeholders	خانة فارغة | خانتان فارغتان | {count} خانات فارغة | {count} خانة فارغة
+Thread {id}	المحادثة {id}
+{webhookDenial} Switch this task to a time or an interval, or turn it off, to save it.	{webhookDenial} حوّل المهمة إلى وقت أو فترة، أو أوقفها، لحفظها.
+Each request runs the prompt. Use {bodyPath}, {headerName}, {queryName}, {body} or {request} in the prompt; only what it names reaches the agent.	يشغّل كل طلب هذا النص. استخدم {bodyPath} أو {headerName} أو {queryName} أو {body} أو {request} فيه؛ لا يصل إلى الوكيل إلا ما يذكره النص.
+minutes	دقيقة | دقيقتان | دقائق | دقيقة
+Provider variables on {1} can read values from it by name. Values are read with the op CLI on that server when a provider starts.	تستطيع متغيرات المزوّدين على {1} قراءة القيم منه بالاسم. تُقرأ القيم بأداة op على ذلك الخادم عند بدء المزوّد.
+{label} source	مصدر {label}
+{label} resolved	جُلبت قيمة {label}
+{label} reference	مرجع {label}
+Check {label}	افحص {label}
+Voice · {provider}	الصوت: {provider}
+Update NISH on {1} to manage its secret providers.	حدّث NISH على {1} لإدارة مزوّدي الأسرار.
+Nothing reads from {1}. The secrets themselves are untouched.	لا شيء يقرأ من {1}. لا تتغير الأسرار نفسها.
+These read from {1} and will be unset. The secrets themselves are untouched.	تقرأ هذه من {1} وستُلغى قيمها. لا تتغير الأسرار نفسها.
+{count} days	يوم | يومان | {count} أيام | {count} يومًا
+{overrideSummary}. Show where this value comes from	{overrideSummary}. أظهر مصدر هذه القيمة
+{policy} Nightly builds are not available; switch to Stable to keep getting updates.	{policy} الإصدارات الليلية غير متاحة؛ انتقل إلى المستقرة لمواصلة التحديثات.
+{policy} Nightly builds are not available.	{policy} الإصدارات الليلية غير متاحة.
+{count} machines still run {track}.	جهاز ما زال على {track}. | جهازان ما زالا على {track}. | {count} أجهزة ما زالت على {track}. | {count} جهازًا ما زال على {track}.
+This will reset: {settings}.	سيُعاد ضبط: {settings}.
+{modifierLabel} + Enter for multiline prompts	{modifierLabel} + Enter للرسائل متعددة الأسطر
+{modifierLabel} + Enter always	{modifierLabel} + Enter دائمًا
+This environment is managed by {organization}. Some settings and features follow its policy.	تدير {organization} هذا الجهاز، وتتبع بعض الإعدادات والميزات سياستها.
+How we handle your data. {telemetryOff}	كيف نتعامل مع بياناتك. {telemetryOff}
+Removed {item}.	أُزيل {item}.
+{item} moved to {line}, position {position} of {count}.	نُقل {item} إلى {line}، الموضع {position} من {count}.
+Dropped {item}.	أُفلت {item}.
+Move {item}	انقل {item}
+Show {item} as	أظهر {item} بشكل
+Agent token · {label}	رمز الوكيل: {label}
+Using this machine's agent-device token ({signedInAs}).	يستخدم رمز agent-device على هذا الجهاز ({signedInAs}).
+Accepted as {signedInAs}.	قُبل بصفة {signedInAs}.
+Set up {desktop} capture	إعداد الالتقاط على {desktop}
+NISH already uses this for "{command}".	يستخدم NISH هذا الاختصار لـ"{command}".
+Snapshot sound: {sound}	صوت اللقطة: {sound}
+Set up snapshots for {desktop}	إعداد اللقطات على {desktop}
+Toggle source control account visibility: {account}	أظهر حساب {account} أو أخفِه
+Hide {label} accounts	أخفِ حسابات {label}
+Reveal {label} accounts	أظهر حسابات {label}
+Use {label} on {host}	استخدم {label} على {host}
+{label} account for {host}	حساب {label} لـ{host}
+Account {number}	الحساب {number}
+Every {1} host is turned off.	كل مضيفات {1} متوقفة.
+{host} token	رمز {host}
+No token saved; the server uses {envVar} or the {cliName} login.	لا يوجد رمز محفوظ؛ يستخدم الخادم {envVar} أو دخول {cliName}.
+Saved for {hosts}.	محفوظ لـ{hosts}.
+Auto ({language})	تلقائي ({language})
+{1}: not benchmarked	{1}: لم يُقَس
+{counts} on every machine	{counts} على كل جهاز
+Decrease {label}	أنقص {label}
+{label} in days	{label} بالأيام
+Increase {label}	زد {label}
+Connected · {ms} ms	متصل، {ms} مللي ثانية
+Rejected · HTTP {status}	مرفوض، HTTP {status}
+This connection lacks permission to change settings on {environment}.	لا يملك هذا الاتصال إذن تغيير الإعدادات على {environment}.
+Running: {url}	يعمل: {url}
+More actions for {name}	إجراءات أخرى لـ{name}
+{name} is connected and lists {count} models. Switch any of these to it, or keep what they use now.	اتصل {name} ويعرض {count} نموذجًا. انقل أيًا من هذه إليه أو أبقِ الحالي.
+{name} models	نماذج {name}
+{count} models available. Pick one in a text generation model picker.	نموذج متاح. اختره من قائمة نماذج النصوص. | نموذجان متاحان. اختر أحدهما من قائمة نماذج النصوص. | {count} نماذج متاحة. اختر أحدها من قائمة نماذج النصوص. | {count} نموذجًا متاحًا. اختر أحدها من قائمة نماذج النصوص.
+{label} hue	درجة لون {label}
+{label} picker hex value	قيمة HEX في منتقي {label}
+{label} picker RGB value	قيمة RGB في منتقي {label}
+Choose {label} color	اختر لون {label}
+Hide {label} usage	أخفِ استخدام {label}
+Show {label} usage	أظهر استخدام {label}
+Hide where {label} is used	أخفِ أماكن استخدام {label}
+Show where {label} is used	أظهر أماكن استخدام {label}
+{label} hex value	قيمة HEX لـ{label}
+“{label}” has no light palette. Create a theme with the same name to add one.	لا توجد ألوان فاتحة في «{label}». أنشئ سمة بالاسم نفسه لإضافتها.
+“{label}” has no dark palette. Create a theme with the same name to add one.	لا توجد ألوان داكنة في «{label}». أنشئ سمة بالاسم نفسه لإضافتها.
+“{label}” already has a light palette.	في «{label}» ألوان فاتحة من قبل.
+“{label}” already has a dark palette.	في «{label}» ألوان داكنة من قبل.
+“{label}” has different custom CSS. Use the same CSS or pick another name.	تستخدم «{label}» أنماط CSS مختلفة. استخدم الأنماط نفسها أو اختر اسمًا آخر.
+“{label}” already has a light palette. Pick another name.	في «{label}» ألوان فاتحة من قبل. اختر اسمًا آخر.
+“{label}” already has a dark palette. Pick another name.	في «{label}» ألوان داكنة من قبل. اختر اسمًا آخر.
+“{label}” already has light and dark palettes. Pick another name.	في «{label}» ألوان فاتحة وداكنة من قبل. اختر اسمًا آخر.
+Merge into “{label}”	ادمج في «{label}»
+That file is {size}. Theme files are only a few KB, so this one was not read (limit {limit}).	حجم الملف {size}. ملفات السمات لا تتجاوز بضعة كيلوبايت، لذا لم يُقرأ (الحد {limit}).
+{count} supported themes found.	وُجدت سمة مدعومة. | وُجدت سمتان مدعومتان. | وُجدت {count} سمات مدعومة. | وُجدت {count} سمة مدعومة.
+{formatted} downloads	تنزيل | تنزيلان | {formatted} تنزيلات | {formatted} تنزيلًا
+View source for {name}	اعرض مصدر {name}
+Updating {name}	جارٍ تحديث {name}
+Installing {name}	جارٍ تثبيت {name}
+Choose light variant, {length} options, currently {label}	اختر النسخة الفاتحة من {length} خيارات، الحالية {label}
+Choose dark variant, {length} options, currently {label}	اختر النسخة الداكنة من {length} خيارات، الحالية {label}
+Use light variant, currently {label}	استخدم النسخة الفاتحة، الحالية {label}
+Use dark variant, currently {label}	استخدم النسخة الداكنة، الحالية {label}
+Use {collection}, {label} variant, currently active	استخدم {collection}، نسخة {label}، مستخدمة الآن
+Use {collection}, {label} variant	استخدم {collection}، نسخة {label}
+Export {label}	صدّر {label}
+Remove themes from {collectionLabel}	أزل سمات من {collectionLabel}
+{label} copy	نسخة من {label}
+{count} themes updated	حُدّثت السمة | حُدّثت سمتان | حُدّثت {count} سمات | حُدّثت {count} سمة
+{count} themes added	أُضيفت السمة | أُضيفت سمتان | أُضيفت {count} سمات | أُضيفت {count} سمة
+{label} added	أُضيف {label}
+Remove themes from “{removeDialogCollectionLabel}”?	إزالة سمات من «{removeDialogCollectionLabel}»؟
+Remove “{label}”?	إزالة «{label}»؟
+Remove selected ({count})	أزل المحدد ({count})
+Thread details: {enabled} of {total} on	تفاصيل المحادثة: {enabled} من {total} ظاهرة
+Check {server} again	افحص {server} مرة أخرى
+{count} MCP servers need attention	خادم MCP يحتاج إلى انتباهك | خادما MCP يحتاجان إلى انتباهك | {count} خوادم MCP تحتاج إلى انتباهك | {count} خادم MCP يحتاج إلى انتباهك
+{provider} needs a sign-in	يحتاج {provider} إلى تسجيل الدخول
+Remove {server} from NISH	أزل {server} من NISH
+{title} family	عائلة خط {title}
+This app downloaded nothing, not {version} or newer.	لم يُنزّل التطبيق شيئًا، لا {version} ولا أحدث.
+This app downloaded {downloaded}, not {version} or newer.	نزّل التطبيق {downloaded}، لا {version} ولا أحدث.
+{name} · Disabled	{name} (متوقف)
+{count} languages	لغة | لغتان | {count} لغات | {count} لغة
+{name} download progress	تقدم تنزيل {name}
+{percent}% downloaded	نُزّل {percent}%
+Cancel {name} download	ألغِ تنزيل {name}
+Stop using your {name} file; the file stays on disk	توقف عن استخدام ملف {name} لديك؛ يبقى الملف على القرص
+Used by everyone who dictates in {label}.	يستخدمه كل من يملي على {label}.
+This environment can’t transcribe audio: {reason}.	لا يستطيع هذا الجهاز تحويل الصوت إلى نص: {reason}.
+Grades and seconds per 30 s use Handy’s reference {tier}, not your hardware. Select languages for balanced recommendations.	تعتمد التقديرات والثواني لكل 30 ثانية على مرجع Handy ‏{tier}، لا على جهازك. حدد اللغات لتوصيات متوازنة.
+Filter by language: {languagesLabel}	التصفية حسب اللغة: {languagesLabel}
+Sort and filter models: {sort}, downloaded only	ترتيب النماذج وتصفيتها: {sort}، المنزّلة فقط
+Sort and filter models: {sort}	ترتيب النماذج وتصفيتها: {sort}
+Most accurate in {language}	الأدق في {language}
+Your first dictation uses {label}, so audio stays on this computer.	يستخدم أول إملاء {label}، فيبقى الصوت على هذا الكمبيوتر.
+{label} can’t transcribe audio locally. Choose another destination.	لا يستطيع {label} تحويل الصوت محليًا. اختر وجهة أخرى.
+{model} uses one fixed language.	يستخدم {model} لغة واحدة ثابتة.
+{domains} and {last}	{domains} و{last}
+{domains} and {count} more	{domains} و{count} أخرى
+Option {position} needs an id.	يحتاج الخيار {position} إلى معرّف.
+Option {position}: id "{id}" is used twice.	الخيار {position}: المعرّف "{id}" مستخدم مرتين.
+Option {position} needs a label.	يحتاج الخيار {position} إلى اسم.
+Option {position} needs at least one choice.	يحتاج الخيار {position} إلى قيمة واحدة على الأقل.
+Option {position} has a choice without a value.	في الخيار {position} اختيار بلا قيمة.
+Option {position}: choice "{choiceId}" is used twice.	الخيار {position}: الاختيار "{choiceId}" مستخدم مرتين.
+Use {version} for full support.	استخدم {version} للدعم الكامل.
+Update available: install {version}.	يتوفر تحديث: ثبّت {version}.
+Once, {time}	مرة واحدة، {time}
+Every {seconds} sec	كل {seconds} ثانية
+Daily at {time} {zone}	يوميًا {time} بتوقيت {zone}
+Weekdays at {time}	أيام العمل {time}
+Weekdays at {time} {zone}	أيام العمل {time} بتوقيت {zone}
+{days} at {time}	{days} {time}
+{days} at {time} {zone}	{days} {time} بتوقيت {zone}
+Enter whole minutes from 1 to {max}, or leave it blank.	أدخل دقائق صحيحة من 1 إلى {max}، أو اتركها فارغة.
+Connect {environment} to save this setting.	صِل {environment} لحفظ هذا الإعداد.
+Reset {title} to default	أعد {title} إلى الافتراضي
+Inherited from {environment}	موروث من {environment}
+{label} accounts and token	حسابات {label} ورمزه
+{label} credentials	بيانات دخول {label}
+This app found {found}, which is older than {version}. Try again in a few minutes.	وجد التطبيق {found}، وهو أقدم من {version}. حاول بعد دقائق.
+This app found no build of {version} to install.	لم يجد التطبيق نسخة {version} لتثبيتها.
+Every connected machine is already on {label}.	كل الأجهزة المتصلة على {label}.
+No machine can switch to {label} now.	لا يستطيع أي جهاز الانتقال إلى {label} الآن.
+Every connected machine is already on {label}. This only saves the track.	كل الأجهزة المتصلة على {label}. يحفظ هذا القناة فقط.
+No machine can switch to {label} now. This only saves the track.	لا يستطيع أي جهاز الانتقال إلى {label} الآن. يحفظ هذا القناة فقط.
+Record snapshot shortcut, currently {shortcut}	سجّل اختصار اللقطة، الحالي {shortcut}
+{count} attachments	مرفق | مرفقان | {count} مرفقات | {count} مرفقًا
+{agent} (shared)	{agent} (مشترك)
+{count} machines need attention	{count} أجهزة تحتاج إلى انتباهك
+{count} machines are low on memory	ذاكرة {count} أجهزة منخفضة
+{count} machines are almost out of disk space	مساحة {count} أجهزة تكاد تمتلئ
+{count} machines are overloaded	{count} أجهزة مثقلة بالعمل
+{name} is low on memory	ذاكرة {name} منخفضة
+{name} is almost out of disk space	مساحة {name} تكاد تمتلئ
+{name} is overloaded	{name} مثقل بالعمل
+{count} cores	نواة | نواتان | {count} أنوية | {count} نواة
+Group actions for {name}	إجراءات مجموعة {name}
+In group {name}	في مجموعة {name}
+Using {usage} while this machine is low on memory. Stopping it helps the rest.	يستخدم {usage} وذاكرة الجهاز منخفضة. إيقافه يساعد البقية.
+Using {usage} while this machine is overloaded. Stopping it helps the rest.	يستخدم {usage} والجهاز مثقل. إيقافه يساعد البقية.
+{count} terminal processes running	عملية تعمل في الطرفية | عمليتان تعملان في الطرفية | {count} عمليات تعمل في الطرفية | {count} عملية تعمل في الطرفية
+Issue {key}: {title}, {state}	المهمة {key}: {title}، {state}
+{count} linked issues	مهمة مربوطة | مهمتان مربوطتان | {count} مهام مربوطة | {count} مهمة مربوطة
+{#} subagents running	وكيل فرعي يعمل | وكيلان فرعيان يعملان | {count} وكلاء فرعيين يعملون | {count} وكيلًا فرعيًا يعمل
+Settled {count},	انتهت محادثة، | انتهت محادثتان، | انتهت {count}، | انتهت {count}،
+Snoozed {count},	أُجّلت محادثة، | أُجّلت محادثتان، | أُجّلت {count}، | أُجّلت {count}،
+Unpinned {count},	أُلغي تثبيت محادثة، | أُلغي تثبيت محادثتين، | أُلغي تثبيت {count}، | أُلغي تثبيت {count}،
+Archived {count},	أُرشفت محادثة، | أُرشفت محادثتان، | أُرشفت {count}، | أُرشفت {count}،
+Discarded {count},	حُذفت مسودة، | حُذفت مسودتان، | حُذفت {count}، | حُذفت {count}،
+restarts in {seconds}s	يُعاد التشغيل بعد {seconds} ث
+downloading {percent}%	جارٍ التنزيل {percent}%
+{count} more changes on GitHub	{count} تغييرات أخرى على GitHub
+{count} older releases on GitHub	{count} إصدارات أقدم على GitHub
+Update {count} machines?	تحديث جهاز؟ | تحديث جهازين؟ | تحديث {count} أجهزة؟ | تحديث {count} جهازًا؟
+{count} provider updates	تحديث مزوّد | تحديث مزوّدين | تحديث {count} مزوّدين | تحديث {count} مزوّدًا
+{count} skipped	جرى تخطي {count}
+{count} running threads will be interrupted and can resume after the restart.	ستُقاطع محادثة تعمل وتُستأنف بعد التشغيل. | ستُقاطع محادثتان تعملان وتُستأنفان بعد التشغيل. | ستُقاطع {count} محادثات تعمل وتُستأنف بعد التشغيل. | ستُقاطع {count} محادثة تعمل وتُستأنف بعد التشغيل.
+{count} running threads will be interrupted.	ستُقاطع محادثة تعمل. | ستُقاطع محادثتان تعملان. | ستُقاطع {count} محادثات تعمل. | ستُقاطع {count} محادثة تعمل.
+{count} can resume after the restart.	تُستأنف {count} بعد التشغيل.
+on the {channel} channel	على قناة {channel}
+its server predates database checks; update it on {from} first	خادمه أقدم من فحص قاعدة البيانات؛ حدّثه على {from} أولًا
+{version} predates database checks; wait for a newer {to} release	الإصدار {version} أقدم من فحص قاعدة البيانات؛ انتظر إصدار {to} أحدث
+its database has changes {version} does not support yet; stay on {from} until {to} has them	في قاعدة بياناته تغييرات لا يدعمها {version} بعد؛ ابقَ على {from} حتى يدعمها {to}
+run `{command}` there	شغّل `{command}` هناك
+Restart in {seconds}s	إعادة التشغيل بعد {seconds} ث
+{done} of {total} updated	حُدّث {done} من {total}
+This app: {failure}	هذا التطبيق: {failure}
+{machines} are still restarting.	ما زال يُعاد تشغيل {machines}.
+Update {items}	حدّث {items}
+Not back after {minutes} minutes	لم يعد بعد {minutes} دقيقة
+NISH is still on {current}. Install {version} again from the update button.	ما زال NISH على {current}. ثبّت {version} من جديد من زر التحديث.
+{label} saturation and brightness	تشبّع {label} وسطوعه
+{label} saturation	تشبّع {label}
+Saturation {value}%	التشبّع {value}%
+{label} brightness	سطوع {label}
+Brightness {value}%	السطوع {value}%
+{step}, step {number}, {summary}	{step}، الخطوة {number}، {summary}
+{step}, step {number}	{step}، الخطوة {number}
+{label}: {remaining}% left, {resetsIn}	{label}: بقي {remaining}%، {resetsIn}
+{label}: {remaining}% left	{label}: بقي {remaining}%
+{label}: {remaining}% left, {timeLeft}% of the window left, {resetsIn}	{label}: بقي {remaining}%، وبقي {timeLeft}% من المدة، {resetsIn}
+{label}: {remaining}% left, {timeLeft}% of the window left	{label}: بقي {remaining}%، وبقي {timeLeft}% من المدة
+{remaining}% left · {timeLeft}% of the window left	بقي {remaining}%، ومن المدة {timeLeft}%
+Account {initials}	الحساب {initials}
+{timeLeft}% left by now	المتوقع الآن بقاء {timeLeft}%
++{percent}% of pool	+{percent}% من المجموع
+{name}: {remaining}% left	{name}: بقي {remaining}%
+{share} of cost	{share} من التكلفة
+{tokens} tokens have no known price	{tokens} رمز بلا سعر معروف
+{share} of tokens · {cost}	{share} من الرموز، {cost}
+Counted once across environments sharing a transcript directory: {sources}	حُسبت مرة واحدة للأجهزة التي تشترك في مجلد السجلات: {sources}
+{count} environments	جهاز | جهازان | {count} أجهزة | {count} جهازًا
+{count} providers	مزوّد | مزوّدان | {count} مزوّدين | {count} مزوّدًا
+{formatted} sessions	جلسة | جلستان | {formatted} جلسات | {formatted} جلسة
+Map {model} to model	اربط {model} بنموذج
+{field} price for {model}	سعر {field} لـ{model}
+Undo reset for {model}	تراجع عن إعادة ضبط {model}
+Reset price for {model} to automatic	أعد سعر {model} إلى التلقائي
+Not saved · {error}	لم يُحفظ: {error}
+Changes apply to {destination}	تُطبّق التغييرات على {destination}
+{field} is required on {target}.	الحقل {field} مطلوب على {target}.
+{name} is not connected	{name} غير متصل
+{name} is not connected. What you write here stays, and saves once it is back.	{name} غير متصل. يبقى ما تكتبه هنا ويُحفظ عند عودته.
+{count} runs	تشغيل | تشغيلان | {count} مرات تشغيل | {count} مرة تشغيل
+{count} waiting on you	{count} تنتظرك
+{count} waiting	{count} تنتظر
+{count} answered	أُجيب عن {count}
+Show {count} skipped	أظهر ما جرى تخطيه ({count})
+Reason for {title}	سبب {title}
+{count} answered in this session.	أُجيب عن {count} في هذه الجلسة.
+{count} more wait outside this filter.	{count} أخرى تنتظر خارج هذا المرشح.
+{1} needs a reason. Write it, then press	يحتاج {1} إلى سبب. اكتبه ثم اضغط
+Answer {1}? Press	الرد على {1}؟ اضغط
+queued, {count} ahead	في الانتظار، قبله {count}
+took {duration}	استغرق {duration}
+{duration} so far	{duration} حتى الآن
+{names} and {count} more	{names} و{count} أخرى
+{count} in parallel	{count} بالتوازي
+wakes in {duration}	يستيقظ بعد {duration}
+You said {choice}	اخترت {choice}
+{who} said {choice}	اختار {who}: {choice}
+withdrawn by {by}	سحبه {by}
+Withdrawn by {by}.	سحبه {by}.
+Withdrawn by {by}: {reason}	سحبه {by}: {reason}
+running for {duration}	يعمل منذ {duration}
+tries again by itself in {duration}	يعيد المحاولة بنفسه بعد {duration}
+Paused at {step}	متوقف عند {step}
+Slide {number}	الشريحة {number}
+{count} sheets	ورقة | ورقتان | {count} أوراق | {count} ورقة
+{count}+ pages	أكثر من {count} صفحة
+removed code, showing {shown} of {total} diff lines	شفرة محذوفة، يظهر {shown} من {total} سطرًا
+showing {shown} of {total} diff lines	يظهر {shown} من {total} سطرًا
+Open {path} in Code	افتح {path} في الشفرة
+{count} notes	ملاحظة | ملاحظتان | {count} ملاحظات | {count} ملاحظة
+{reviewed} of {total} read	قُرئ {reviewed} من {total}
+Stop {number}, read	المحطة {number}، مقروءة
+Reported: {1} {2}, NISH {3}	أُبلغ عن: {1} {2}، NISH ‏{3}
+Seen from {1}	ظهر من {1}
+Unpin {label}	ألغِ تثبيت {label}
+Pin {label}	ثبّت {label}
+This device's session on {host} expired	انتهت جلسة هذا الجهاز على {host}
+This device's access to {host} was revoked	أُلغي وصول هذا الجهاز إلى {host}
+NISH on {host} did not receive this device's sign-in	لم يستلم NISH على {host} دخول هذا الجهاز
+NISH on {host} rejected this device's sign-in proof	رفض NISH على {host} إثبات دخول هذا الجهاز
+This device does not have permission to access {host}	لا يملك هذا الجهاز إذن الوصول إلى {host}
+This device's session on {host} expired. Retry, or sign out of NISH Connect and sign in again.	انتهت جلسة هذا الجهاز على {host}. حاول مرة أخرى، أو سجّل الخروج من NISH Connect ثم ادخل من جديد.
+This device's session on {host} expired. Pair it again with a new pairing link from {host}.	انتهت جلسة هذا الجهاز على {host}. اقرنه من جديد برابط اقتران من {host}.
+This device's access to {host} was revoked. Retry, or approve this device again on {host}.	أُلغي وصول هذا الجهاز إلى {host}. حاول مرة أخرى، أو وافق عليه من جديد على {host}.
+This device's access to {host} was revoked. Pair it again with a new pairing link from {host}.	أُلغي وصول هذا الجهاز إلى {host}. اقرنه من جديد برابط اقتران من {host}.
+Check whether a reverse proxy in front of {host} is stripping the Authorization header, or pair this device again with a new pairing link from {host}.	افحص إن كان وسيط أمام {host} يحذف ترويسة Authorization، أو اقرن هذا الجهاز من جديد برابط من {host}.
+Retry. If it keeps failing, check any proxy between this device and {host}, or pair this device again.	حاول مرة أخرى. إن تكرر الفشل فافحص أي وسيط بين هذا الجهاز و{host}، أو اقرن الجهاز من جديد.
+This device's sign-in to {host} does not grant the required access. Retry, or sign out of NISH Connect and sign in again.	لا يمنح دخول هذا الجهاز إلى {host} الصلاحية المطلوبة. حاول مرة أخرى، أو سجّل الخروج من NISH Connect ثم ادخل من جديد.
+This device's sign-in to {host} does not grant the required access. Pair it again with a pairing link from {host} that grants the needed permissions.	لا يمنح دخول هذا الجهاز إلى {host} الصلاحية المطلوبة. اقرنه من جديد برابط من {host} يمنحها.
+NISH on {host} did not accept this device's sign-in. Retry, or sign out of NISH Connect and sign in again.	لم يقبل NISH على {host} دخول هذا الجهاز. حاول مرة أخرى، أو سجّل الخروج من NISH Connect ثم ادخل من جديد.
+Almost out of disk space · {free} free	تكاد المساحة تمتلئ، بقي {free}
+Running low on disk space · {free} free	المساحة منخفضة، بقي {free}
+{percent}% used · 1 disk · {name}	{percent}% مستخدم، قرص واحد، {name}
+{free} free across {count} disks	بقي {free} على قرص | بقي {free} على قرصين | بقي {free} على {count} أقراص | بقي {free} على {count} قرصًا
+{used} / {total} used ({percent}%)	مستخدم {used} من {total} ({percent}%)
+{free} free of {total}	بقي {free} من {total}
+{percent}% used	{percent}% مستخدم
+{used} of {total} used, {free} free	مستخدم {used} من {total}، بقي {free}
+Read replies aloud with {name}?	قراءة الردود بصوت {name}؟
+Download {size}	نزّل {size}
+{environment} has no {company} API key. Add one with the key button.	لا يوجد مفتاح {company} على {environment}. أضفه بزر المفتاح.
+This environment has no {company} API key. Add one with the key button.	لا يوجد مفتاح {company} على هذا الجهاز. أضفه بزر المفتاح.
+The {company} model that reads replies aloud.	نموذج {company} الذي يقرأ الردود بصوت مسموع.
+Watching pull requests {references}	يتابع طلبات الدمج {references}
+{label}: {used}% used, {resetsIn}	{label}: استُخدم {used}%، {resetsIn}
+{label}: {used}% used	{label}: استُخدم {used}%
+{label}: {used}% used, {timeLeft}% of the window left, {resetsIn}	{label}: استُخدم {used}%، وبقي {timeLeft}% من المدة، {resetsIn}
+{label}: {used}% used, {timeLeft}% of the window left	{label}: استُخدم {used}%، وبقي {timeLeft}% من المدة
+{used}% used · {timeLeft}% of the window left	استُخدم {used}%، وبقي {timeLeft}% من المدة
+{name}: {used}% used	{name}: استُخدم {used}%
+{label}: {used}% used across {accounts} accounts	{label}: استُخدم {used}% في {accounts} حسابات
+{elapsed}% used by now	المتوقع الآن استخدام {elapsed}%
+Checking access on {target}…	جارٍ فحص الوصول إلى {target}…
+{target} is turned off in this app.	{target} متوقف في هذا التطبيق.
+Connecting to {target}…	جارٍ الاتصال بـ{target}…
+{target} has not approved this device yet.	لم يوافق {target} على هذا الجهاز بعد.
+{target} is not online in NISH.	{target} غير متصل في NISH.
+{shown} threads with a pull request	محادثة بطلب دمج | محادثتان بطلب دمج | {shown} محادثات بطلب دمج | {shown} محادثة بطلب دمج
+Interrupt ({shortcut})	قاطع ({shortcut})
+Input: {tokens}, {cached} cached	المدخل: {tokens}، منها {cached} مخزنة
+Input: {tokens}	المدخل: {tokens}
+Output: {tokens}	المخرج: {tokens}
+Remote environment endpoint {url} returned undeclared status {status}.	رد {url} بحالة غير متوقعة {status}.
+Remote environment endpoint {url} timed out after {timeoutMs}ms.	لم يرد {url} خلال {timeoutMs} مللي ثانية.
+Remote environment endpoint returned an invalid response from {url}.	رد {url} برد غير صالح.
+Failed to fetch remote environment endpoint {url} ({cause}).	تعذّر الاتصال بـ{url} ‏({cause}).
+{host} sent a server configuration update this client could not read.	أرسل {host} تحديث إعدادات لم يستطع هذا التطبيق قراءته.
+Could not confirm that the server resumed on t3@{version}. Reconnect to check the update outcome.	تعذّر التأكد من عودة الخادم على {version}. أعد الاتصال لمعرفة نتيجة التحديث.
+The t3@{version} update failed.	فشل تحديث {version}.
+Could not send feedback to OpenAI.⏎⏎{errorMessage}	تعذّر إرسال الملاحظات إلى OpenAI.⏎⏎{errorMessage}
+Source control operation '{operation}' is unavailable.	العملية '{operation}' غير متاحة.
+Source control action '{action}' failed during execution.	فشل تنفيذ الإجراء '{action}'.
+Source control action '{action}' failed during {phase}.	فشل الإجراء '{action}' أثناء {phase}.
+{count} malformed or inconsistent usage records were skipped; usage may be incomplete.	جرى تخطي {count} من سجلات الاستخدام التالفة، وقد تكون الأرقام ناقصة.
+Cannot open {targetPath} because no environment is selected.	لا يمكن فتح {targetPath} لأنه لم يُحدد جهاز.
+{description} has unreadable size metadata.	لا يمكن قراءة حجم {description}.
+{description} is too large.	حجم {description} أكبر من المسموح.
+The color for "{role}" must be a literal CSS color such as oklch(0.62 0.2 280).	يجب أن يكون لون "{role}" لون CSS صريحًا مثل oklch(0.62 0.2 280).
+Failed to read the theme library from {storageKey}.	تعذّرت قراءة مكتبة السمات من {storageKey}.
+Failed to write the theme library to {storageKey}.	تعذّر حفظ مكتبة السمات في {storageKey}.
+The theme's "{name}" must be a literal CSS color.	يجب أن يكون "{name}" في السمة لون CSS صريحًا.
+Theme CSS must be text of {max} characters or fewer.	يجب ألا يتجاوز CSS السمة {max} حرفًا.
+Theme variants must not repeat the base appearance "{appearance}".	يجب ألا تكرر نسخ السمة المظهر الأساسي "{appearance}".
+Could not reach the environment: {detail}	تعذّر الوصول إلى الجهاز: {detail}
+Could not read environment cloud link state: {detail}	تعذّرت قراءة حالة ربط الجهاز بالسحابة: {detail}
+Could not check NISH Connect: {detail}	تعذّر فحص NISH Connect: ‏{detail}
+Could not update environment cloud preferences: {detail}	تعذّر تحديث تفضيلات السحابة: {detail}
+Could not unlink the environment from cloud: {detail}	تعذّر فك ربط الجهاز بالسحابة: {detail}
+Could not obtain environment link proof: {detail}	تعذّر الحصول على إثبات ربط الجهاز: {detail}
+{message} Trace ID: {traceId}	{message} معرّف التتبع: {traceId}
+{1} isn't installed on <2>{3}</2>, so requests here use your own GitHub login and its lower rate limit.	{1} غير مثبت على <2>{3}</2>، لذا تستخدم الطلبات هنا حسابك في GitHub وحدّه الأدنى.
+{1} sets up worktree threads with its own commands from <2>t3.json</2>. They run on this environment's machine with your permissions, outside any agent sandbox. You are asked again whenever their text changes.	يجهّز {1} نسخ العمل بأوامره من <2>t3.json</2>. تعمل على هذا الجهاز بصلاحياتك خارج أي عزل للوكيل. تُسأل من جديد كلما تغيّر نصها.
+Failed to regenerate {failed} of {total} thread titles	تعذّر توليد عناوين {failed} من {total} محادثات
+Could not prepare the SSH environment: {message}	تعذّر تجهيز جهاز SSH: ‏{message}
+{label} runs NISH {serverVersion}, but this desktop is {appVersion}, and that server could not accept its pairing. Restart the NISH server on {label} so it runs {appVersion}, then retry.	يعمل {label} على NISH {serverVersion} وهذا التطبيق على {appVersion}، ولم يقبل الخادم الاقتران. أعد تشغيل خادم NISH على {label} ليعمل على {appVersion} ثم حاول مرة أخرى.
+Could not load the desktop primary credential: {cause}	تعذّر تحميل بيانات دخول سطح المكتب: {cause}
+Could not disconnect the SSH environment: {cause}	تعذّر قطع اتصال جهاز SSH: ‏{cause}
+Could not open the local connection catalog: {cause}	تعذّر فتح سجل الاتصالات المحلي: {cause}
+Could not read the local connection catalog: {cause}	تعذّرت قراءة سجل الاتصالات المحلي: {cause}
+Could not write the local connection catalog: {cause}	تعذّرت الكتابة في سجل الاتصالات المحلي: {cause}
+Could not remove the local connection catalog: {cause}	تعذّرت إزالة سجل الاتصالات المحلي: {cause}
+Could not decode the local connection catalog: {cause}	تعذّر فك ترميز سجل الاتصالات المحلي: {cause}
+Could not encode the local connection catalog: {cause}	تعذّر ترميز سجل الاتصالات المحلي: {cause}
+Could not load the local connection catalog: {cause}	تعذّر تحميل سجل الاتصالات المحلي: {cause}
+Could not save the local connection catalog: {cause}	تعذّر حفظ سجل الاتصالات المحلي: {cause}
+Could not save pull request routing permissions in the local connection catalog: {cause}	تعذّر حفظ أذونات توجيه طلبات الدمج: {cause}
+Could not list targets: {cause}	تعذّر عرض الأجهزة: {cause}
+Could not list disabled targets: {cause}	تعذّر عرض الأجهزة المتوقفة: {cause}
+Could not register connection: {cause}	تعذّر تسجيل الاتصال: {cause}
+Could not set connection routes: {cause}	تعذّر ضبط مسارات الاتصال: {cause}
+Could not remove connection: {cause}	تعذّرت إزالة الاتصال: {cause}
+Could not set connection enabled: {cause}	تعذّر تفعيل الاتصال أو إيقافه: {cause}
+Could not load shell: {cause}	تعذّر تحميل الواجهة: {cause}
+Could not save shell: {cause}	تعذّر حفظ الواجهة: {cause}
+Could not load server config: {cause}	تعذّر تحميل إعدادات الخادم: {cause}
+Could not save server config: {cause}	تعذّر حفظ إعدادات الخادم: {cause}
+Could not load vcs refs: {cause}	تعذّر تحميل الفروع: {cause}
+Could not save vcs refs: {cause}	تعذّر حفظ الفروع: {cause}
+Could not remove vcs refs: {cause}	تعذّرت إزالة الفروع: {cause}
+Could not clear vcs refs: {cause}	تعذّر مسح الفروع: {cause}
+Could not clear environment: {cause}	تعذّر مسح بيانات الجهاز: {cause}
+Clipboard API is unavailable while copying {target}.	تعذّر النسخ: الحافظة غير متاحة.
+Could not copy {count} files to {target}	تعذّر نسخ الملف إلى {target} | تعذّر نسخ الملفين إلى {target} | تعذّر نسخ {count} ملفات إلى {target} | تعذّر نسخ {count} ملفًا إلى {target}
+Failed to read the initial desktop update state after {count} attempts.	تعذّرت معرفة حالة التحديث بعد {count} محاولات.
+{1} <2>· name set by the app</2>	{1} <2>والاسم من التطبيق</2>
+{1}<2> on the computer that opened this page</2>	{1}<2> على الكمبيوتر الذي فتح هذه الصفحة</2>
+{1}<2> · whoever runs it gets this access</2>	{1}<2> ومن يشغّله يحصل على هذا الوصول</2>
+Get one from Use NISH in another app (MCP), Settings → Sharing & access, or <1>t3 auth pairing create</1> on this machine.	احصل على رمز من «استخدم NISH في تطبيق آخر (MCP)» في الإعدادات ← المشاركة والوصول، أو بالأمر <1>t3 auth pairing create</1> على هذا الجهاز.
+Its agent can change only what {origin} started here and cannot use this machine's links, until you make it a normal thread.	لا يستطيع وكيلها إلا تغيير ما بدأه {origin} هنا، ولا يستخدم روابط هذا الجهاز، حتى تجعلها محادثة عادية.
+Could not update {count} machines	تعذّر تحديث جهاز | تعذّر تحديث جهازين | تعذّر تحديث {count} أجهزة | تعذّر تحديث {count} جهازًا
+Link a paid NISH Chat account for more NISH Connect tunnels: up to {pro} with Pro, {premier} with Premier.	اربط حساب NISH Chat مدفوعًا لأنفاق أكثر: حتى {pro} مع Pro و{premier} مع Premier.
+Premier · up to {1} tunnels	Premier: حتى {1} أنفاق
+Pro · up to {1} tunnels. <2>Upgrade on NISH Chat</2> to Premier for {3}.	Pro: حتى {1} أنفاق. <2>رقِّ في NISH Chat</2> إلى Premier للحصول على {3}.
+<1>Upgrade on NISH Chat</1> for more tunnels	<1>رقِّ في NISH Chat</1> لأنفاق أكثر
+Confirm on <1>t3.chat</1>, then select Refresh.	أكّد على <1>t3.chat</1> ثم اختر «تحديث».
+Link NISH Chat Pro for up to {pro} tunnels, or Premier for up to {premier}.	اربط NISH Chat Pro للحصول على {pro} أنفاق، أو Premier للحصول على {premier}.
+Upgrade to NISH Chat Pro for up to {pro} tunnels, or Premier for up to {premier}.	رقِّ إلى NISH Chat Pro للحصول على {pro} أنفاق، أو Premier للحصول على {premier}.
+Upgrade to NISH Chat Premier for up to {premier} tunnels.	رقِّ إلى NISH Chat Premier للحصول على {premier} أنفاق.
+Enter the password or verification code required by <1>{2}</1>. NISH passes your response to the local SSH process and keeps it in memory to reuse for this host. NISH does not write it to disk.	أدخل كلمة المرور أو رمز التحقق الذي يطلبه <1>{2}</1>. يمرر NISH إجابتك إلى عملية SSH المحلية ويبقيها في الذاكرة لهذا المضيف، ولا يكتبها على القرص.
+Fold command failed ({status}).	فشل أمر الطي ({status}).
+This device cannot grant this on {environment}.	لا يستطيع هذا الجهاز منح ذلك على {environment}.
+Can't check NISH Connect on {environment}	تعذّر فحص NISH Connect على {environment}
+Could not get a code from {environment}. Try again.	تعذّر الحصول على رمز من {environment}. حاول مرة أخرى.
+The file could not be fetched (HTTP {status}).	تعذّر جلب الملف (HTTP {status}).
+{count} threads could not be imported.	تعذّر استيراد محادثة. | تعذّر استيراد محادثتين. | تعذّر استيراد {count} محادثات. | تعذّر استيراد {count} محادثة.
+Imported {count} threads. Some thread history could not be imported.	استُوردت {count} من المحادثات. تعذّر استيراد جزء من السجل.
+Could not put {names} on	تعذّرت إضافة {names}
+Could not take {names} off	تعذّرت إزالة {names}
+Only the people already listed are matched: the host search failed. {error}	يقتصر البحث على الأشخاص الظاهرين: فشل البحث في الموقع. {error}
+Could not ask {logins} for a review	تعذّر طلب المراجعة من {logins}
+Could not take back the review request to {logins}	تعذّر سحب طلب المراجعة من {logins}
+This checkout could not be confirmed at the pull request's latest commit, so its code may differ. Local commits or uncommitted work keep a checkout where it is.	تعذّر التأكد من أن هذه النسخة على آخر حفظ في طلب الدمج، لذا قد تختلف شفرتها. تبقى النسخة مكانها إن كان فيها حفظ محلي أو عمل غير محفوظ.
+{failed} failed	فشل {failed}
+{failed} of {total} failing	يفشل {failed} من {total}
+{providerName} is temporarily limiting requests, so this diff couldn't be loaded. Try again after the limit resets, or view the changes on {providerName}.	يحد {providerName} من الطلبات مؤقتًا، لذا تعذّر تحميل التغييرات. حاول بعد تجدّد الحد، أو اعرضها على {providerName}.
+WSL backend couldn't start: {1}	تعذّر تشغيل محرك WSL: ‏{1}
+Could not reclaim space on {environment}	تعذّرت استعادة المساحة على {environment}
+The last attempt failed: {reason}	فشلت المحاولة الأخيرة: {reason}
+{failed} of {total} failed	فشل {failed} من {total}
+This connection cannot change settings on {environments}.	لا يستطيع هذا الاتصال تغيير الإعدادات على {environments}.
+{host}: {count} of {total} environments failed	{host}: فشل {count} من {total} أجهزة
+Send SIGKILL to process {pid}? This cannot be handled by the process.	إرسال SIGKILL إلى العملية {pid}؟ لا تستطيع العملية تجاهله.
+Failed to send {signal}.	تعذّر إرسال {signal}.
+Could not send {signal}	تعذّر إرسال {signal}
+Some trace files could not be read, so diagnostics may be incomplete. {message}	تعذّرت قراءة بعض ملفات التتبع، لذا قد تكون التشخيصات ناقصة. {message}
+{#} machines, {#} links	الأجهزة: {machines}، الروابط: {links}
+Could not load the links {label} holds: {error}	تعذّر تحميل روابط {label}: ‏{error}
+Could not update {environments}.	تعذّر تحديث {environments}.
+Could not clear {name}'s data	تعذّر مسح بيانات {name}
+Pick one or more {tracker} {scope}s for each project. Their issues list beside the repository's own, and agents file new issues in the first one unless asked for another.	اختر واحدًا أو أكثر من {scope} في {tracker} لكل مشروع. تظهر مهامها بجانب مهام المستودع، ويسجّل الوكلاء المهام الجديدة في الأول ما لم تطلب غيره.
+Let the Device panel lease simulators and emulators from your own <1>Simlock</1> pool, added in <2>Devices</2>. An alpha that may change or break. NISH never installs Simlock.	اسمح للوحة الأجهزة باستئجار محاكيات من مجموعة <1>Simlock</1> الخاصة بك، وتُضاف من <2>المحاكيات والهواتف</2>. ميزة تجريبية قد تتغير أو تتعطل. لا يثبّت NISH برنامج Simlock.
+Could not check which machines are already linked, so none can be picked: {error}	تعذّرت معرفة الأجهزة المربوطة، لذا لا يمكن الاختيار: {error}
+Could not link back: {reason}	تعذّر الربط العكسي: {reason}
+Linked {linked} of {total}. The ones that failed stay selected, so you can try them again.	رُبط {linked} من {total}. يبقى ما فشل محددًا لتحاول مرة أخرى.
+{#} machines could not link back.	تعذّر الربط العكسي لجهاز. | تعذّر الربط العكسي لجهازين. | تعذّر الربط العكسي لـ{count} أجهزة. | تعذّر الربط العكسي لـ{count} جهازًا.
+{via} could not get a pairing code from {target}	تعذّر على {via} الحصول على رمز اقتران من {target}
+Could not link {target} back to {source}	تعذّر ربط {target} بـ{source}
+{provider} is unavailable.	{provider} غير متاح.
+Failed to remove "{title}"	تعذّرت إزالة "{title}"
+Could not copy {provider} update command	تعذّر نسخ أمر تحديث {provider}
+Model slugs must be {max} characters or less.	يجب ألا يتجاوز معرّف النموذج {max} حرفًا.
+Could not update {provider}	تعذّر تحديث {provider}
+This session can view {environment}'s providers but can't change their settings.	تستطيع هذه الجلسة عرض مزوّدي {environment} ولا تستطيع تغيير إعداداتهم.
+The configured {name} binary is unavailable.	ملف {name} المحدد غير متاح.
+Failed to send {signal} to process {pid}.	تعذّر إرسال {signal} إلى العملية {pid}.
+{processStarts} starts · {processExits} exits	بدأ {processStarts}، انتهى {processExits}
+Add it to an agent, e.g. claude mcp add --transport http t3 {url}	أضفه إلى وكيل، مثل claude mcp add --transport http nish {url}
+Could not load scheduled tasks: {environments}	تعذّر تحميل المهام المجدولة: {environments}
+{label} failed: {detail}	فشل {label}: ‏{detail}
+{summary} · {count} project overrides	{summary}، وتخصيصات المشاريع: {count}
+Leases, drives, and streams devices. Create one per environment with <1>simlock --gateway token create --role agent</1>, or leave it blank to add it later. A blank token uses the machine's <2>AGENT_DEVICE_DAEMON_AUTH_TOKEN</2> when its <3>AGENT_DEVICE_DAEMON_BASE_URL</3> is this gateway.	يستأجر الأجهزة ويتحكم بها ويبثها. أنشئ رمزًا لكل جهاز بالأمر <1>simlock --gateway token create --role agent</1>، أو اتركه فارغًا لتضيفه لاحقًا. الرمز الفارغ يستخدم <2>AGENT_DEVICE_DAEMON_AUTH_TOKEN</2> على الجهاز إن كان <3>AGENT_DEVICE_DAEMON_BASE_URL</3> هو هذه البوابة.
+Leases, drives, and streams devices. Create one with <1>simlock --gateway token create --role agent</1>, or leave it blank to add it later. A blank token uses the machine's <2>AGENT_DEVICE_DAEMON_AUTH_TOKEN</2> when its <3>AGENT_DEVICE_DAEMON_BASE_URL</3> is this gateway.	يستأجر الأجهزة ويتحكم بها ويبثها. أنشئ رمزًا بالأمر <1>simlock --gateway token create --role agent</1>، أو اتركه فارغًا لتضيفه لاحقًا. الرمز الفارغ يستخدم <2>AGENT_DEVICE_DAEMON_AUTH_TOKEN</2> على الجهاز إن كان <3>AGENT_DEVICE_DAEMON_BASE_URL</3> هو هذه البوابة.
+Sign in with <1>{2}</1> on the server host, then rescan to choose accounts here.	سجّل الدخول بالأمر <1>{2}</1> على الخادم، ثم أعد الفحص لاختيار الحسابات هنا.
+Choose which <1>{2}</1> login each {3} host uses, or turn a host off.	اختر حساب <1>{2}</1> لكل مضيف {3}، أو أوقف المضيف.
+The chosen login is no longer signed in, so the active {1} login is used.	لم يعد الحساب المختار مسجّل الدخول، لذا يُستخدم حساب {1} النشط.
+{1} <2>can't be used: {3}</2>	{1} <2>لا يمكن استخدامه: {3}</2>
+{1} <2>can't be used: {3} reports this login as invalid.</2>	{1} <2>لا يمكن استخدامه: يقول {3} إن هذا الدخول غير صالح.</2>
+{1} is set on the server, so it overrides the account chosen here until it is unset.	المتغير {1} مضبوط على الخادم، لذا يتقدم على الحساب المختار هنا حتى يُزال.
+{1} is not authenticated on this server. Sign in or configure credentials using the <2>{3}</2> tool on the server host to enable change request features.	لم يُسجَّل الدخول إلى {1} على هذا الخادم. سجّل الدخول أو اضبط البيانات بأداة <2>{3}</2> على الخادم لتفعيل طلبات الدمج.
+A token saved here is used before <1>{2}</1> and the <3>{4}</3> login, so {5} works without the {6}. Give it {7}.	يُستخدم الرمز المحفوظ هنا قبل <1>{2}</1> ودخول <3>{4}</3>، فيعمل {5} دون {6}. امنحه {7}.
+{language} unavailable	{language} غير متاحة
+{1}: <2>{3}</2> ({4}% error)	{1}: <2>{3}</2> (خطأ {4}%)
+Speed: <1>{2} s</1> / 30 s	السرعة: <1>{2} ث</1> / 30 ث
+{environment}: {count} more results.	{environment}: {count} نتائج أخرى.
+Last run {when}. {bytes} recovered. {count} items couldn't be removed.	آخر تنظيف {when}. استُعيد {bytes}. تعذّرت إزالة {count} عناصر.
+Cleanup failed on {label}	فشل التنظيف على {label}
+Could not run cleanup on {label}	تعذّر بدء التنظيف على {label}
+Running: {1} from <2>{3}</2>	يعمل: {1} من <2>{3}</2>
+Running: Disabled from <1>{2}</1>	الحالة: متوقف من <1>{2}</1>
+Couldn't load {name} models	تعذّر تحميل نماذج {name}
+{label} · {count} uses	{label}، الاستخدامات: {count}
+Too many copies of "{label}".	نسخ كثيرة جدًا من "{label}".
+Couldn't sign out of {server}	تعذّر تسجيل الخروج من {server}
+Couldn't remove {server}	تعذّرت إزالة {server}
+Failed to start in {provider}	تعذّر التشغيل في {provider}
+Could not find the latest {label} release in this environment's npm registry.	تعذّر العثور على آخر إصدار {label} في سجل npm على هذا الجهاز.
+Could not switch to {label}	تعذّر الانتقال إلى {label}
+Up to {sessions} sessions at once, each stopped after {maxMinutes} min or {idleMinutes} idle min	حتى {sessions} جلسات معًا، تتوقف كل منها بعد {maxMinutes} دقيقة أو خمول {idleMinutes} دقيقة
+Up to {count} devices at once, each released after {minutes} min	حتى {count} أجهزة معًا، يُحرّر كل منها بعد {minutes} دقيقة
+This model is unavailable on {environment}. Select that environment to choose its model separately.	هذا النموذج غير متاح على {environment}. حدد ذلك الجهاز لاختيار نموذجه وحده.
+Could not save on {label}: {message}	تعذّر الحفظ على {label}: ‏{message}
+Could not add "{name}"	تعذّرت إضافة "{name}"
+{free} left where NISH keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need.	بقي {free} حيث يحفظ NISH بياناته ونسخ العمل. يتوقف الوكلاء عند امتلائه. أزل نسخ العمل التي لم تعد تحتاج إليها.
+This app cannot switch: its server predates database checks; update it on {from} first.	لا يستطيع التطبيق التبديل: خادمه أقدم من فحص قاعدة البيانات؛ حدّثه على {from} أولًا.
+This app cannot switch: {version} predates database checks; wait for a newer {to} release.	لا يستطيع التطبيق التبديل: الإصدار {version} أقدم من فحص قاعدة البيانات؛ انتظر إصدار {to} أحدث.
+This app cannot switch: its database has changes {version} does not support yet; stay on {from} until {to} has them.	لا يستطيع التطبيق التبديل: في قاعدة بياناته تغييرات لا يدعمها {version} بعد؛ ابقَ على {from} حتى يدعمها {to}.
+{machine} failed	فشل {machine}
+Update this app, {servers} servers, and {providers} providers	حدّث هذا التطبيق والخوادم ({servers}) والمزوّدين ({providers})
+Updated this app, {servers} servers, and {providers} providers	حُدّث هذا التطبيق والخوادم ({servers}) والمزوّدون ({providers})
+Update this app and {servers} servers	حدّث هذا التطبيق والخوادم ({servers})
+Updated this app and {servers} servers	حُدّث هذا التطبيق والخوادم ({servers})
+Update this app and {providers} providers	حدّث هذا التطبيق والمزوّدين ({providers})
+Updated this app and {providers} providers	حُدّث هذا التطبيق والمزوّدون ({providers})
+Update {servers} servers and {providers} providers	حدّث الخوادم ({servers}) والمزوّدين ({providers})
+Updated {servers} servers and {providers} providers	حُدّثت الخوادم ({servers}) والمزوّدون ({providers})
+Update {servers} servers	حدّث خادمًا | حدّث خادمين | حدّث {servers} خوادم | حدّث {servers} خادمًا
+Updated {servers} servers	حُدّث خادم | حُدّث خادمان | حُدّثت {servers} خوادم | حُدّث {servers} خادمًا
+Update {providers} providers on {machines} machines	حدّث المزوّدين ({providers}) على الأجهزة ({machines})
+Update {providers} providers	حدّث مزوّدًا | حدّث مزوّدين | حدّث {providers} مزوّدين | حدّث {providers} مزوّدًا
+Updated {providers} providers	حُدّث مزوّد | حُدّث مزوّدان | حُدّث {providers} مزوّدين | حُدّث {providers} مزوّدًا
+{share} of cost · {tokens} tokens	{share} من التكلفة، {tokens} رمز
+{target} maps this model. Remove it from "Apply to" or clear its mapping first.	يربط {target} هذا النموذج بنموذج آخر. أزله من «تطبيق على» أو امسح الربط أولًا.
+Model mappings cannot form a cycle on {target}.	لا يمكن أن يدور ربط النماذج في حلقة على {target}.
+Delete {file}? The workflows it defines can no longer be started.	حذف {file}؟ لن يمكن بدء مسارات العمل التي يعرّفها.
+Cancel {title}? Its agents stop and the run cannot be resumed.	إلغاء {title}؟ يتوقف وكلاؤه ولا يمكن استئنافه.
+Primary environment request failed during {operation} (HTTP {status}).	فشل طلب الجهاز الأساسي أثناء {operation} (HTTP {status}).
+Could not list pinned targets: {cause}	تعذّر عرض الأجهزة المثبتة: {cause}
+Could not set connection pinned: {cause}	تعذّر تثبيت الاتصال: {cause}
+Everyone using {1} for dictation or read aloud on <2>{3}</2> will lose access.	سيفقد كل من يستخدم {1} للإملاء أو القراءة على <2>{3}</2> الوصول إليه.
+Replies you play are sent to {1} through <2>{3}</2>, which bills its API key. The key is shared with dictation.	تُرسل الردود التي تشغّلها إلى {1} عبر <2>{3}</2> وتُحسب على مفتاحه. المفتاح مشترك مع الإملاء.
+The environment could not issue a pairing code: {cause}	لم يستطع الجهاز إصدار رمز اقتران: {cause}
+Could not connect to {target}.	تعذّر الاتصال بـ{target}.
+{organization} manages NISH updates.	تدير {organization} تحديثات NISH.
+{organization} manages NISH updates. Only stable releases can be installed.	تدير {organization} تحديثات NISH. تُثبَّت الإصدارات المستقرة فقط.
+{organization} limits threads to Supervised.	تقصر {organization} المحادثات على وضع الموافقة.
+{organization} limits threads to Auto-accept edits.	تقصر {organization} المحادثات على قبول التعديلات تلقائيًا.
+{organization} limits threads to Auto.	تقصر {organization} المحادثات على الوضع التلقائي.
+{organization} limits threads to Full access.	تقصر {organization} المحادثات على الوصول الكامل.
+{organization}'s policy does not allow connecting from other devices.	لا تسمح سياسة {organization} بالاتصال من أجهزة أخرى.
+{organization}'s policy does not allow NISH Connect.	لا تسمح سياسة {organization} باستخدام NISH Connect.
+{organization}'s policy does not allow webhook tasks.	لا تسمح سياسة {organization} بمهام Webhook.
+{organization}'s policy does not allow importing browser cookies.	لا تسمح سياسة {organization} باستيراد ملفات ارتباط المتصفح.
+{organization}'s policy does not allow opening this machine's local servers on other devices.	لا تسمح سياسة {organization} بفتح خوادم هذا الجهاز على أجهزة أخرى.
+{organization}'s policy does not allow project worktree layout commands.	لا تسمح سياسة {organization} بأوامر إعداد نسخ العمل.
+Install Git from {url} or with your package manager.	ثبّت Git من {url} أو بمدير الحزم لديك.
+Install Jujutsu with {command} or from {url}.	ثبّت Jujutsu بالأمر {command} أو من {url}.
+Install the GitHub command-line tool ({cli}) via {url} or your package manager (for example {command}).	ثبّت أداة GitHub ‏({cli}) من {url} أو بمدير الحزم، مثل {command}.
+Install the GitLab command-line tool ({cli}) from {url} or your package manager (for example {command}).	ثبّت أداة GitLab ‏({cli}) من {url} أو بمدير الحزم، مثل {command}.
+Install the Azure command-line tools ({cli}), then enable Azure DevOps support with {command}.	ثبّت أدوات Azure ‏({cli})، ثم فعّل دعم Azure DevOps بالأمر {command}.
+Install the Origin CLI with {install}, then run {login}.	ثبّت أداة Origin بالأمر {install}، ثم شغّل {login}.
+Install {fj} 0.6 or later from {fjUrl} and run {fjLogin}, or install {gt} 2.0 or later from {gtUrl} and run {gtLogin} for each Forgejo or Gitea server.	ثبّت {fj} 0.6 أو أحدث من {fjUrl} وشغّل {fjLogin}، أو ثبّت {gt} 2.0 أو أحدث من {gtUrl} وشغّل {gtLogin} لكل خادم Forgejo أو Gitea.
+Install the GitCafe CLI with {install}, then run {login}, save a token in Settings, or set {variable} on the server.	ثبّت أداة GitCafe بالأمر {install}، ثم شغّل {login}، أو احفظ رمزًا في الإعدادات، أو اضبط {variable} على الخادم.
+Install the TanStack Source CLI with {install}, then run {login}, save a token in Settings, or set {variable} on the server.	ثبّت أداة TanStack Source بالأمر {install}، ثم شغّل {login}، أو احفظ رمزًا في الإعدادات، أو اضبط {variable} على الخادم.
+Use at most {max} filters.	استخدم {max} مرشحات كحد أقصى.
+Filter {number} needs a path under body, headers or query.	يحتاج المرشح {number} إلى مسار ضمن body أو headers أو query.
+Filter {number} needs a path under body, headers or query, and at least one value.	يحتاج المرشح {number} إلى مسار ضمن body أو headers أو query، وقيمة واحدة على الأقل.
+Filter {number} needs a path under body, headers or query, and a value.	يحتاج المرشح {number} إلى مسار ضمن body أو headers أو query، وقيمة.
+Use a 1Password reference like {example}.	استخدم مرجع 1Password مثل {example}.
+Not authenticated on this server. Sign in with the {tool} tool on the server host, or save a token here.	لم يُسجَّل الدخول على هذا الخادم. سجّل الدخول بأداة {tool} على الخادم، أو احفظ رمزًا هنا.
+Could not start {failed} review guides	تعذّر بدء {failed} من أدلة المراجعة
+Started {started} review guides, {failed} failed	بدأت {started} من أدلة المراجعة وفشل {failed}
+Tried to start {started} review guides, {failed} failed	حاول بدء {started} من أدلة المراجعة وفشل {failed}
+Started {started} review guides	بدأ دليل مراجعة | بدأ دليلا مراجعة | بدأت {started} أدلة مراجعة | بدأ {started} دليل مراجعة
+Tried to start {started} review guides	حاول بدء {started} من أدلة المراجعة
+Opened {opened} pull requests, found {existing} open	فُتح {opened} من طلبات الدمج، ووُجد {existing} مفتوحًا
+Merged {merged} pull requests, queued {queued}	دُمج {merged} من طلبات الدمج، وانتظر {queued}
+Could not re-run {count} checks	تعذّرت إعادة {count} من الفحوص
+Re-ran {count} checks	أُعيد فحص | أُعيد فحصان | أُعيدت {count} فحوص | أُعيد {count} فحصًا
+Re-ran {rerun} checks, {refused} refused	أُعيد {rerun} من الفحوص ورُفض {refused}
+Requested {count} scheduled task runs	طُلب تشغيل مهمة مجدولة | طُلب تشغيل مهمتين مجدولتين | طُلب تشغيل {count} مهام مجدولة | طُلب تشغيل {count} مهمة مجدولة
+Sent messages to {threads} threads	أُرسلت رسائل إلى محادثة | أُرسلت رسائل إلى محادثتين | أُرسلت رسائل إلى {threads} محادثات | أُرسلت رسائل إلى {threads} محادثة
+Tried to send messages to {threads} threads	حاول إرسال رسائل إلى {threads} محادثات
+Sent {messages} messages to {threads} threads	الرسائل المرسلة: {messages}، المحادثات: {threads}
+Sent {attachments} attachments to {threads} threads	المرفقات المرسلة: {attachments}، المحادثات: {threads}
+Sent {attachments} attachments	أُرسل مرفق | أُرسل مرفقان | أُرسلت {attachments} مرفقات | أُرسل {attachments} مرفقًا
+Tried to send {attachments} attachments	حاول إرسال {attachments} من المرفقات
+Requested thread creation {count} times	طُلب إنشاء محادثة {count} مرات
+Approve this device on {host}. It shows code {verificationCode}.	وافق على هذا الجهاز من {host}. يظهر هنا الرمز {verificationCode}.
+This client is not supported by this server. Update your app or use a compatible release to connect to {host}.	لا يدعم الخادم إصدار هذا التطبيق. حدّث التطبيق للاتصال بـ{host}.
+{host} is not linked to your NISH Connect account	{host} غير مربوط بحسابك في NISH Connect
+{host}'s tunnel is still being set up	ما زال مسار {host} قيد الإعداد
+NISH Connect is not turned on for {host}	لم يُفعّل NISH Connect لـ{host}
+{host}'s tunnel is offline	مسار {host} مقطوع
+Tunnel works, but NISH on {host} did not answer	المسار يعمل، لكن NISH على {host} لم يرد
+NISH on {host} sent an unexpected answer	أرسل NISH على {host} ردًا غير متوقع
+{host}'s tunnel address did not resolve	تعذّر العثور على عنوان مسار {host}
+Secure connection to {host}'s tunnel failed	فشل الاتصال الآمن بمسار {host}
+{host}'s tunnel refused the connection	رفض مسار {host} الاتصال
+This device can't reach {host}'s tunnel	لا يستطيع هذا الجهاز الوصول إلى مسار {host}
+NISH Connect could not reach {host}'s tunnel	تعذّر على NISH Connect الوصول إلى مسار {host}
+On a device already connected to {host}, open Settings > Sharing & access and approve the device showing {code}.	من جهاز متصل بـ{host} افتح الإعدادات ← المشاركة والوصول، ووافق على الجهاز الذي يعرض {code}.
+On a device already connected to {host}, open Settings > Sharing & access and approve this device.	من جهاز متصل بـ{host} افتح الإعدادات ← المشاركة والوصول، ووافق على هذا الجهاز.
+Turn on automatic date and time on this device and on {host}, then retry.	فعّل الوقت والتاريخ التلقائيين على هذا الجهاز وعلى {host} ثم حاول مرة أخرى.
+On {host}, open Settings > Sharing & access and turn NISH Connect on.	على {host} افتح الإعدادات ← المشاركة والوصول وشغّل NISH Connect.
+A VPN or Tailscale exit node on {host} can block the tunnel (port 7844). Turn it off or allow the tunnel.	قد يمنع VPN أو عقدة خروج Tailscale على {host} المسار (المنفذ 7844). أوقفه أو اسمح بالمسار.
+This device's sign-in to {host} expired or was revoked. Pair it again with a new pairing link from {host}.	انتهى دخول هذا الجهاز إلى {host} أو أُلغي. اقرنه من جديد برابط اقتران من {host}.
+This address now runs a different NISH install ({actual}, not {expected}). Remove this connection and add it again.	يعمل على هذا العنوان تثبيت NISH آخر ({actual} لا {expected}). أزل الاتصال وأضفه من جديد.
+That address reaches {host}, a different machine. Add it as its own environment instead.	يصل هذا العنوان إلى {host}، وهو جهاز آخر. أضفه جهازًا مستقلًا.
+Update NISH on {host} manually; it cannot update itself.	حدّث NISH على {host} يدويًا؛ لا يستطيع تحديث نفسه.
+{host} did not come back on a compatible NISH version.	لم يعد {host} بإصدار NISH متوافق.
+Screenshot capture failed ({status}). Try again.	فشل التقاط الشاشة ({status}). حاول مرة أخرى.
+Device lease ended: {reason}	انتهى حجز الجهاز: {reason}
+This browser cannot decode {codec}.	لا يستطيع هذا المتصفح تشغيل {codec}.
+Device stream offer failed ({status}). Retrying…	فشل بدء بث الجهاز ({status}). جارٍ المحاولة…
+{provider} is not authenticated. Open Source Control settings for setup guidance.	لم يُسجَّل الدخول إلى {provider}. افتح إعدادات التحكم بالكود للإعداد.

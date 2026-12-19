@@ -6989,3 +6989,494 @@ Checking snapshots…	جارٍ فحص اللقطات…
 Include app text in snapshots	تضمين نص التطبيق في اللقطات
 Animate snapshots	تحريك اللقطات
 Allow snapshots	السماح باللقطات
+Sign in to NISH Connect before deregistering an environment.	سجّل الدخول إلى NISH Connect قبل إلغاء تسجيل الجهاز.
+Update pending. Required tools will install automatically when next used. The host needs network access; an older install is not used as a fallback.	التحديث معلّق. تُثبَّت الأدوات المطلوبة تلقائيًا عند أول استعمال. يحتاج الجهاز إلى الإنترنت، ولا تُستعمل نسخة أقدم بدلًا منها.
+This environment's NISH server chooses device tool versions for itself and its SSH hosts. Update that server to receive newer tool versions; updating only your browser or mobile app does not update a remote server.	خادم NISH على هذا الجهاز يختار إصدارات أدواته وأدوات مضيفات SSH. حدّث ذلك الخادم للحصول على الأحدث؛ تحديث المتصفح أو تطبيق الجوال وحده لا يكفي.
+The environment did not respond to the PR request.	لم يرد الجهاز على الطلب.
+The environment HTTP connection is not ready.	اتصال الجهاز غير جاهز بعد.
+The desktop app resumed without installing the prepared update.	عاد تطبيق سطح المكتب دون تثبيت التحديث الجاهز.
+<1m	أقل من دقيقة
+Checking saved environments on this device.	جارٍ فحص الأجهزة المحفوظة.
+Loading projects and threads from the saved environment.	جارٍ تحميل المشاريع والمحادثات من الجهاز المحفوظ.
+The connected environment did not report any projects.	لا توجد مشاريع على الجهاز المتصل.
+Create a task to start a new coding runtime in one of your connected projects.	أنشئ مهمة لبدء عمل جديد في أحد مشاريعك المتصلة.
+Unexpected speech stream response.	رد غير متوقع من بث الصوت.
+Feedback for the engine team	ملاحظات لفريق المحرك
+Link a pull request	ربط طلب دمج
+Link pull requests	ربط طلبات دمج
+Unlink a pull request	فك ربط طلب دمج
+Unlink pull requests by state	فك ربط طلبات الدمج حسب الحالة
+Check linked pull requests	فحص طلبات الدمج المربوطة
+Watch a pull request	متابعة طلب دمج
+Stop watching a pull request	إيقاف متابعة طلب دمج
+Write review guides	كتابة أدلة المراجعة
+Read a review guide	قراءة دليل مراجعة
+Read a pull request	قراءة طلب دمج
+List pull requests	عرض طلبات الدمج
+Open a pull request	فتح طلب دمج
+Update a pull request	تحديث طلب دمج
+Respond on a pull request	الرد على طلب دمج
+Review a pull request	مراجعة طلب دمج
+Merge a pull request	دمج طلب دمج
+Read CI logs	قراءة سجلات الفحص
+Re-run CI	إعادة تشغيل الفحص
+List issues	عرض المهام
+Read an issue	قراءة مهمة
+File an issue	تسجيل مهمة
+Comment on an issue	التعليق على مهمة
+Change an issue's state	تغيير حالة مهمة
+Link an issue	ربط مهمة
+Unlink an issue	فك ربط مهمة
+Check linked issues	فحص المهام المربوطة
+Get orchestration capabilities	قراءة قدرات التنسيق
+Delegate a child task	إسناد مهمة فرعية
+Get delegated task status	قراءة حالة المهمة المسندة
+Cancel a delegated task	إلغاء مهمة مسندة
+Schedule a task	جدولة مهمة
+List scheduled tasks	عرض المهام المجدولة
+Update a scheduled task	تحديث مهمة مجدولة
+Delete a scheduled task	حذف مهمة مجدولة
+Ask for a secret	طلب قيمة سرية
+Create T3 threads	إنشاء محادثات
+Start a T3 thread	بدء محادثة
+List T3 threads	عرض المحادثات
+Read a T3 thread	قراءة محادثة
+Send to a T3 thread	الإرسال إلى محادثة
+Wait for a T3 thread	انتظار محادثة
+Stop a workflow	إيقاف سير عمل
+Update background waits	تحديث انتظار الخلفية
+Interrupt a T3 thread	مقاطعة محادثة
+Hand off thread to a git worktree	نقل المحادثة إلى نسخة عمل
+Get thread worktree status	قراءة حالة نسخة العمل
+Get preview browser status	قراءة حالة المتصفح
+Open a page in the preview browser	فتح صفحة في المتصفح
+Navigate the preview browser	التنقل في المتصفح
+Respond to a preview browser dialog	الرد على نافذة في المتصفح
+Snapshot the preview page	التقاط محتوى الصفحة
+Use the preview browser	استخدام المتصفح
+Click in the preview browser	الضغط في المتصفح
+Press a key in the preview browser	ضغط مفتاح في المتصفح
+Type in the preview browser	الكتابة في المتصفح
+Hover in the preview browser	التمرير فوق عنصر في المتصفح
+Choose an option in the preview browser	اختيار قيمة في المتصفح
+Drag in the preview browser	السحب في المتصفح
+Upload files to the preview browser	رفع ملفات إلى المتصفح
+Scroll the preview browser	تمرير صفحة المتصفح
+Resize the preview browser	تغيير حجم المتصفح
+Evaluate script in the preview browser	تشغيل نص برمجي في المتصفح
+Wait for the preview page	انتظار الصفحة
+Set preview browser appearance	ضبط مظهر المتصفح
+Start recording the preview browser	بدء تسجيل المتصفح
+Stop recording the preview browser	إيقاف تسجيل المتصفح
+List simulators and emulators	عرض المحاكيات
+Open a device in the Device panel	فتح جهاز في لوحة الأجهزة
+Take a screenshot of the device	التقاط شاشة الجهاز
+Close a device	إغلاق جهاز
+Run a scheduled task	تشغيل مهمة مجدولة
+Manage queued messages	إدارة الرسائل المنتظرة
+Handle pending questions	معالجة الأسئلة المعلقة
+List queued messages	عرض الرسائل المنتظرة
+Read a queued message	قراءة رسالة منتظرة
+Edit a queued message	تعديل رسالة منتظرة
+Cancel a queued run	إلغاء تشغيل منتظر
+Reorder a queued run	إعادة ترتيب تشغيل منتظر
+Steer with a queued message	توجيه الوكيل برسالة منتظرة
+List pending questions	عرض الأسئلة المعلقة
+Read pending questions	قراءة الأسئلة المعلقة
+Answer pending questions	الرد على الأسئلة المعلقة
+Read thread configuration	قراءة إعدادات المحادثة
+Use thread model settings	استخدام إعدادات نموذج المحادثة
+Use thread transfers	استخدام نقل المحادثات
+Fork this thread	تفريع هذه المحادثة
+Merge thread context	دمج سياق المحادثة
+Search thread content	البحث في المحادثات
+Read thread transfers	قراءة نقل المحادثات
+Organize a thread	تنظيم محادثة
+Update T3 thread metadata	تحديث بيانات المحادثة
+List workspace branches	عرض فروع المشروع
+List preview tabs	عرض تبويبات المتصفح
+Close a preview tab	إغلاق تبويب في المتصفح
+Read environment preferences	قراءة تفضيلات الجهاز
+List linked environments	عرض الأجهزة المربوطة
+Ask to link an environment	طلب ربط جهاز
+Forget a linked environment	نسيان جهاز مربوط
+Update environment preferences	تحديث تفضيلات الجهاز
+Read themes	قراءة السمات
+Set the theme	ضبط السمة
+List MCP servers	عرض خوادم MCP
+Set up an MCP server	إعداد خادم MCP
+Remove an MCP server	إزالة خادم MCP
+Launch a project thread	بدء محادثة في مشروع
+List projects	عرض المشاريع
+Read a project	قراءة مشروع
+Register a project	تسجيل مشروع
+Update a project	تحديث مشروع
+Delete a project	حذف مشروع
+Clone a repository	استنساخ مستودع
+Prepare an attachment upload	تجهيز رفع مرفق
+Discard a pending attachment	تجاهل مرفق معلق
+Preview an HTML page	معاينة صفحة HTML
+Render an HTML page	عرض صفحة HTML
+Assembly	التجميع
+Extension manifest	بيان الإضافة
+Theme includes are nested too deeply.	ملفات السمة متداخلة أكثر من المسموح.
+Theme includes contain a cycle.	ملفات السمة تشير إلى بعضها في حلقة.
+That extension does not contain color themes.	لا تحتوي هذه الإضافة على سمات ألوان.
+This connection needs permission to view and manage NISH Connect settings.	يحتاج هذا الاتصال إلى إذن عرض إعدادات NISH Connect وإدارتها.
+Wait until the current NISH Connect settings can be read.	انتظر حتى تُقرأ إعدادات NISH Connect الحالية.
+Disconnected here, but NISH Connect still lists it. Remove it in Account.	قُطع الاتصال هنا، لكن NISH Connect ما زال يعرضه. أزله من الحساب.
+Sign in to NISH Connect before enabling this.	سجّل الدخول إلى NISH Connect قبل تفعيل هذا.
+Windows-style paths are only supported on Windows.	مسارات ويندوز مدعومة على ويندوز فقط.
+Start the matching WSL backend, then choose the folder again.	شغّل محرك WSL المطابق، ثم اختر المجلد من جديد.
+Switch tracks in About → Update track	بدّل القناة من حول التطبيق ← قناة التحديث
+Update the desktop app on that machine to update this server.	حدّث تطبيق سطح المكتب على ذلك الجهاز لتحديث هذا الخادم.
+This Mac has Apple Silicon, but NISH is still running the Intel build under Rosetta. Download the available update to switch to the native Apple Silicon build.	هذا الماك بمعالج Apple Silicon، لكن NISH يعمل بنسخة Intel عبر Rosetta. نزّل التحديث المتاح للانتقال إلى النسخة الأصلية.
+This Mac has Apple Silicon, but NISH is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build.	هذا الماك بمعالج Apple Silicon، لكن NISH يعمل بنسخة Intel عبر Rosetta. أعد التشغيل لتثبيت النسخة الأصلية المنزّلة.
+This Mac has Apple Silicon, but NISH is still running the Intel build under Rosetta. The next app update will replace it with the native Apple Silicon build.	هذا الماك بمعالج Apple Silicon، لكن NISH يعمل بنسخة Intel عبر Rosetta. سيستبدلها التحديث القادم بالنسخة الأصلية.
+Install update and restart NISH?⏎⏎Any running tasks will be interrupted. Make sure you're ready before continuing.	تثبيت التحديث وإعادة تشغيل NISH؟⏎⏎ستتوقف المهام العاملة. تأكد من استعدادك قبل المتابعة.
+The SSH environment did not issue a pairing credential.	لم يصدر جهاز SSH بيانات اقتران.
+The pull request is not available in this environment.	طلب الدمج غير متاح على هذا الجهاز.
+This environment does not support linking this pull request.	لا يدعم هذا الجهاز ربط طلب الدمج هذا.
+Link update interrupted.	انقطع تحديث الربط.
+This setting is saved on a server, and the hosted app is not anchored to one. Change it from the desktop app or from the server's own address.	يُحفظ هذا الإعداد على خادم، والتطبيق المستضاف غير مرتبط بخادم. غيّره من تطبيق سطح المكتب أو من عنوان الخادم.
+This environment's server does not support settling yet. Update the server to use Settle.	خادم هذا الجهاز لا يدعم إنهاء المحادثات بعد. حدّث الخادم لاستخدامه.
+This environment's server does not support snoozing yet. Update the server to use Snooze.	خادم هذا الجهاز لا يدعم التأجيل بعد. حدّث الخادم لاستخدامه.
+This environment's server does not support turning auto-settle off per thread yet. Update the server to use it.	خادم هذا الجهاز لا يدعم إيقاف الإنهاء التلقائي لكل محادثة بعد. حدّث الخادم لاستخدامه.
+This environment's server does not support pinning yet. Update the server to use Pin.	خادم هذا الجهاز لا يدعم التثبيت بعد. حدّث الخادم لاستخدامه.
+This environment's server does not support reordering pinned threads yet. Update the server to reorder pins.	خادم هذا الجهاز لا يدعم ترتيب المحادثات المثبتة بعد. حدّث الخادم لترتيبها.
+Update this environment's server to reorder active threads.	حدّث خادم هذا الجهاز لترتيب المحادثات النشطة.
+File Explorer	مستكشف الملفات
+Use bundled frontend	استخدم الواجهة المضمّنة
+Apple Speech does not support this language.	لا يدعم Apple Speech هذه اللغة.
+Apple Speech is not available on this Mac.	Apple Speech غير متاح على هذا الماك.
+The project did not appear in the desktop app.	لم يظهر المشروع في تطبيق سطح المكتب.
+This server does not support registry lookups. Update it before switching tracks.	لا يدعم هذا الخادم البحث في السجل. حدّثه قبل تبديل القناة.
+Port forwarding needs the desktop app.	يحتاج تمرير المنافذ إلى تطبيق سطح المكتب.
+Send this report to the engine team?	إرسال هذا التقرير إلى فريق المحرك؟
+This app has no address for a machine that another machine can reach. Enter its https or Tailscale address.	لا يملك التطبيق عنوانًا يصل إليه جهاز آخر. أدخل عنوان https أو Tailscale.
+Remove this image from the message?⏎It is referenced in your text; removing it also removes every reference.	إزالة هذه الصورة من الرسالة؟⏎نصك يشير إليها، وإزالتها تزيل كل إشارة إليها.
+Upgrade on NISH Chat	الترقية في NISH Chat
+Link NISH Chat	اربط NISH Chat
+Waiting for installer	في انتظار المثبّت
+Verifying download	جارٍ التحقق من التنزيل
+Validating executable	جارٍ فحص الملف التنفيذي
+NISH is preparing this environment for secure access through NISH Connect.	يجهّز NISH هذا الجهاز للوصول الآمن عبر NISH Connect.
+Remove an attachment, then try this capture again.	أزل مرفقًا ثم أعد الالتقاط.
+Add a project, then capture the window again.	أضف مشروعًا ثم التقط النافذة من جديد.
+This SSH verification prompt expired. Try connecting again.	انتهت مهلة التحقق من SSH. حاول الاتصال مرة أخرى.
+SSH verification required	مطلوب التحقق من SSH
+SSH keys may replace a password, but your server can still require a verification code.	قد تغني مفاتيح SSH عن كلمة المرور، وقد يطلب خادمك رمز تحقق مع ذلك.
+No Android virtual devices found. Create one in Android Studio's Device Manager, then refresh.	لا توجد أجهزة أندرويد افتراضية. أنشئ جهازًا من Device Manager في Android Studio ثم حدّث.
+Xcode is installed, but no iOS Simulator is available. Install a runtime in Xcode Settings → Components.	تطبيق Xcode مثبت ولا يوجد محاكي iOS. ثبّت بيئة تشغيل من Xcode Settings ← Components.
+The Android SDK is installed, but no Android device was found. Connect a phone with USB debugging on, or create a virtual device in Android Studio → Device Manager.	حزمة Android SDK مثبتة ولا يوجد جهاز أندرويد. صِل هاتفًا مع تفعيل تصحيح USB، أو أنشئ جهازًا افتراضيًا من Android Studio ← Device Manager.
+Xcode and iOS Simulator are available.	يتوفر Xcode ومحاكي iOS.
+Check simulator support	افحص دعم المحاكيات
+3D requires the H.264 stream	يحتاج العرض ثلاثي الأبعاد إلى بث H.264
+NISH app for iPhone and Android	تطبيق NISH للآيفون وأندرويد
+Open DevTools	افتح أدوات المطور
+Open the chat this capture came from and try again.	افتح المحادثة التي جاء منها الالتقاط وحاول مرة أخرى.
+Pair this machine again over another address, such as its Tailscale name. It joins the existing routes instead of adding a second machine.	اقرن هذا الجهاز مرة أخرى بعنوان آخر، مثل اسمه في Tailscale. يُضاف إلى المسارات الحالية ولا ينشئ جهازًا ثانيًا.
+Use local SSH config, agent, and tunnels for the backend.	استخدم إعدادات SSH المحلية ووكيله وأنفاقه للخادم.
+SSH host or alias	مضيف SSH أو اسمه المختصر
+There's no capture shortcut to remove.	لا يوجد اختصار التقاط لإزالته.
+Connecting to your desktop…	جارٍ الاتصال بسطح المكتب…
+Use your desktop's shortcut settings file. A custom --config or NIRI_CONFIG can change its location.	استخدم ملف إعدادات الاختصارات في سطح مكتبك. قد يتغير مكانه بخيار ‎--config أو NIRI_CONFIG.
+Use your desktop's shortcut settings file. On Omarchy, use your own bindings file, not its defaults.	استخدم ملف إعدادات الاختصارات في سطح مكتبك. في Omarchy استخدم ملفك الخاص لا الملف الافتراضي.
+Add this binding to your Hyprland config, then save. Change the keys if needed.	أضف هذا الاختصار إلى إعدادات Hyprland ثم احفظ. غيّر المفاتيح إن احتجت.
+Shortcut	الاختصار
+Press your shortcut. Esc cancels.	اضغط اختصارك. مفتاح Esc يلغي.
+Allow NISH to read your desktop settings. You'll review any changes here before saving.	اسمح لـNISH بقراءة إعدادات سطح المكتب. ستراجع أي تغيير هنا قبل الحفظ.
+Use Tailscale Serve to expose this backend through a MagicDNS HTTPS URL.	استخدم Tailscale Serve لإتاحة هذا الخادم عبر عنوان HTTPS من MagicDNS.
+Enable Tailscale HTTPS	فعّل Tailscale HTTPS
+Exposed on all interfaces.	متاح على كل الشبكات.
+Devices connected over your local network will disconnect. Existing tunnels, such as NISH Connect or Tailscale HTTPS, keep working. NISH will restart.	ستنقطع الأجهزة المتصلة عبر شبكتك المحلية. تبقى الأنفاق مثل NISH Connect وTailscale HTTPS عاملة. سيُعاد تشغيل NISH.
+Re-enable the Windows backend?	تفعيل محرك ويندوز من جديد؟
+NISH will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.	سيُعاد تشغيل NISH على محرك ويندوز. تبقى مشاريع WSL ومحادثاتها محفوظة داخل التوزيعة وتعود عند تفعيل WSL.
+NISH will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.	سيُعاد تشغيل محرك WSL على التوزيعة الجديدة. ستتوقف الجلسات العاملة على التوزيعة الحالية.
+Run the WSL backend alongside the Windows one, or stop the Windows backend and use only WSL? You can change this later from Settings.	تشغيل محرك WSL مع محرك ويندوز، أم إيقاف محرك ويندوز والاكتفاء بـWSL؟ يمكنك تغيير ذلك لاحقًا من الإعدادات.
+NISH will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.	سيُعاد تشغيل NISH بمحرك WSL وحده. لن تصل إلى مشاريع ويندوز حتى توقف هذا الخيار.
+NISH will restart and bring the Windows backend back up alongside WSL.	سيُعاد تشغيل NISH ويعود محرك ويندوز إلى العمل مع WSL.
+Switch to Windows	انتقل إلى ويندوز
+Disable Tailscale HTTPS?	إيقاف Tailscale HTTPS؟
+NISH will restart the local backend without Tailscale Serve.	سيُعاد تشغيل المحرك المحلي دون Tailscale Serve.
+Set up Tailscale HTTPS?	إعداد Tailscale HTTPS؟
+NISH will restart the local backend with Tailscale Serve enabled and ask Tailscale to proxy HTTPS traffic to this backend.	سيُعاد تشغيل المحرك المحلي مع تفعيل Tailscale Serve وتوجيه اتصالات HTTPS إليه.
+These databases still hold space freed by history cleanup. Run the command on each machine to reclaim it. It restarts the background service. Quit the desktop app first if it hosts the environment.	ما زالت قواعد البيانات هذه تحجز مساحة حررها تنظيف السجل. شغّل الأمر على كل جهاز لاستعادتها. يعيد الأمر تشغيل خدمة الخلفية؛ أغلق تطبيق سطح المكتب أولًا إن كان هو المضيف.
+Expo host not removed everywhere	لم يُزل مضيف Expo من كل الأجهزة
+Expo host not saved everywhere	لم يُحفظ مضيف Expo على كل الأجهزة
+Simlock host not saved everywhere	لم يُحفظ مضيف Simlock على كل الأجهزة
+Simlock host not removed everywhere	لم يُزل مضيف Simlock من كل الأجهزة
+Expo Simulators	محاكيات Expo
+Simlock pool (alpha)	مجموعة Simlock (تجريبي)
+Total CPU across live child processes of the current server process. The desktop shell and other parent processes are not included.	مجموع استهلاك المعالج للعمليات الفرعية العاملة تحت الخادم. لا يشمل واجهة سطح المكتب والعمليات الأعلى.
+Total resident memory across live child processes of the current server process. The desktop shell and other parent processes are not included.	مجموع الذاكرة للعمليات الفرعية العاملة تحت الخادم. لا يشمل واجهة سطح المكتب والعمليات الأعلى.
+Approximate active CPU time for the NISH server root process and its descendants during the selected window. It grows only while sampled processes use CPU and older samples leave as the window moves.	وقت المعالج التقريبي لخادم NISH وعملياته الفرعية خلال المدة المحددة. يزيد فقط حين تستهلك العمليات المعالج، وتخرج العينات القديمة مع تقدّم المدة.
+Span	العملية
+Add Expo host	أضف مضيف Expo
+Edit Expo host	عدّل مضيف Expo
+Expo access token	رمز وصول Expo
+Checking the Expo account…	جارٍ فحص حساب Expo…
+Check the Expo account before choosing a project.	افحص حساب Expo قبل اختيار مشروع.
+Expo project	مشروع Expo
+The environment's server signs in to Expo and starts the sessions. Without a token here it uses EXPO_TOKEN, then its eas login.	يسجّل خادم الجهاز الدخول إلى Expo ويبدأ الجلسات. دون رمز هنا يستخدم EXPO_TOKEN ثم حساب eas لديه.
+Sessions bill the project's Expo account. "From the thread's project" reads extra.eas.projectId from the project's app config.	تُحسب الجلسات على حساب Expo الخاص بالمشروع. خيار «من مشروع المحادثة» يقرأ extra.eas.projectId من إعدادات تطبيق المشروع.
+Arrow keys move between machines. Enter opens a machine's details, with its routes and links. Space selects a machine for linking several at once. Tab from an environment reaches its link button. Plus and minus zoom, zero fits the map.	تنقلك الأسهم بين الأجهزة. يفتح Enter تفاصيل الجهاز ومساراته وروابطه. تحدد المسافة جهازًا لربط عدة أجهزة معًا. ينقلك Tab إلى زر الربط. علامتا الزائد والناقص للتكبير، والصفر لملاءمة الخريطة.
+Open Privacy & Security → Full Disk Access manually.	افتح الخصوصية والأمان ← الوصول الكامل إلى القرص يدويًا.
+Its cookies and logins are deleted. Desktop tabs already open in this profile stay open until you close them; server browser tabs close now.	تُحذف ملفات الارتباط وتسجيلات الدخول. تبقى التبويبات المفتوحة في سطح المكتب حتى تغلقها، وتُغلق تبويبات متصفح الخادم الآن.
+The browser may claim some shortcuts first. The desktop app receives them all.	قد يستحوذ المتصفح على بعض الاختصارات. يستقبلها تطبيق سطح المكتب كلها.
+When you ask, agents show you a short report about NISH and send it to the engine team if you approve.	عندما تطلب، يعرض لك الوكيل تقريرًا قصيرًا عن NISH ويرسله إلى فريق المحرك بعد موافقتك.
+Refresh telemetry snapshot	حدّث قراءة القياسات
+e.g. Check for Sentry issues	مثال: افحص مشكلات Sentry
+Add a 1Password provider	أضف مزوّد 1Password
+The account shorthand, sign-in address without https://, or ID that op account list shows.	اسم الحساب المختصر، أو عنوان الدخول دون https://، أو المعرّف الذي يعرضه op account list.
+Add Simlock host	أضف مضيف Simlock
+Edit Simlock host	عدّل مضيف Simlock
+Each selected environment's server leases devices from your Simlock gateway with its own agent token, and releases them when they close.	يستأجر خادم كل جهاز محدد الأجهزة من بوابة Simlock برمزه الخاص، ويعيدها عند إغلاقها.
+The environment's server leases devices from your Simlock gateway and releases them when they close.	يستأجر خادم الجهاز الأجهزة من بوابة Simlock ويعيدها عند إغلاقها.
+A lease ends after the lease minutes even while in use.	ينتهي الحجز بعد مدته حتى أثناء الاستخدام.
+A lease ends after the lease minutes even while in use. Saving restarts this host, which releases its devices.	ينتهي الحجز بعد مدته حتى أثناء الاستخدام. يعيد الحفظ تشغيل المضيف ويحرر أجهزته.
+Gateway URL	عنوان البوابة
+Capture needs attention	يحتاج الالتقاط إلى انتباهك
+Check capture access in setup	افحص إذن الالتقاط من الإعداد
+Install the capture helper to continue	ثبّت مساعد الالتقاط للمتابعة
+Manual capture only. You'll choose a window each time	التقاط يدوي فقط. ستختار نافذة في كل مرة
+Enable capture to continue	فعّل الالتقاط للمتابعة
+Connecting your shortcut…	جارٍ ربط اختصارك…
+Waiting for shortcut permission	في انتظار إذن الاختصار
+Ready to capture	جاهز للالتقاط
+Use your shortcut from another app	استخدم اختصارك من تطبيق آخر
+Finish shortcut setup	أكمل إعداد الاختصار
+Approve the shortcut permission prompt to continue.	وافق على طلب إذن الاختصار للمتابعة.
+Shortcut saved.	حُفظ الاختصار.
+Continue setup	تابع الإعداد
+Manage capture	إدارة الالتقاط
+Capture effects aren't available on this desktop.	تأثيرات الالتقاط غير متاحة على سطح المكتب هذا.
+Install or update the capture helper to enable effects.	ثبّت مساعد الالتقاط أو حدّثه لتفعيل التأثيرات.
+Capture effects aren't available on Niri.	تأثيرات الالتقاط غير متاحة على Niri.
+Update the GNOME extension, then sign out and back in to enable effects.	حدّث إضافة GNOME ثم سجّل الخروج والدخول لتفعيل التأثيرات.
+Finish extension setup to enable effects.	أكمل إعداد الإضافة لتفعيل التأثيرات.
+Automatic capture isn't available here. Choose a window instead.	الالتقاط التلقائي غير متاح هنا. اختر نافذة بدلًا منه.
+This desktop only provides a screenshot.	يوفر سطح المكتب هذا لقطة شاشة فقط.
+Update the desktop app to use snapshots.	حدّث تطبيق سطح المكتب لاستخدام اللقطات.
+Whoosh (Default)	هبّة (الافتراضي)
+Updating capture settings…	جارٍ تحديث إعدادات الالتقاط…
+Choose a window to capture from any app.	اختر نافذة لالتقاطها من أي تطبيق.
+Capture the window you're using without switching apps.	التقط النافذة التي تستخدمها دون تبديل التطبيق.
+Choose the sound played when capture starts.	اختر الصوت الذي يُسمع عند بدء الالتقاط.
+Show a gentle cue on the captured window.	أظهر إشارة خفيفة على النافذة الملتقطة.
+Flash captured window	وميض النافذة الملتقطة
+Animate captured windows into your draft.	حرّك النوافذ الملتقطة إلى رسالتك.
+Ready. You'll choose a window each time.	جاهز. ستختار نافذة في كل مرة.
+Still waiting for you to sign out and back in.	ما زلنا ننتظر تسجيل الخروج والدخول.
+Ready. Continue to choose your shortcut.	جاهز. تابع لاختيار اختصارك.
+Not ready yet. Finish the step above.	ليس جاهزًا بعد. أكمل الخطوة أعلاه.
+Install the extension	ثبّت الإضافة
+The NISH GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.	تتيح إضافة NISH لـGNOME التقاط النوافذ الأخرى وإضافتها إلى رسالتك. سجّل الخروج مرة واحدة بعد التثبيت.
+Extension installed	ثُبّتت الإضافة
+Save your work, then sign out and back in. Your setup will be waiting here.	احفظ عملك ثم سجّل الخروج والدخول. ستجد الإعداد في انتظارك.
+Update the extension	حدّث الإضافة
+Install the update, then sign out and back in.	ثبّت التحديث ثم سجّل الخروج والدخول.
+Allow GNOME extensions	اسمح بإضافات GNOME
+Open GNOME Extensions and turn on extensions, then check again.	افتح GNOME Extensions وفعّل الإضافات ثم افحص مرة أخرى.
+Enable the extension	فعّل الإضافة
+Capture is ready	الالتقاط جاهز
+Next, choose your shortcut.	اختر الآن اختصارك.
+Automatic capture isn't available	الالتقاط التلقائي غير متاح
+Use Take snapshot from the command palette to choose a window.	استخدم «التقط لقطة» من لوحة الأوامر لاختيار نافذة.
+Let's try that again	لنحاول مرة أخرى
+Check capture access	افحص إذن الالتقاط
+The extension isn't ready yet. Try again in a moment.	الإضافة غير جاهزة بعد. حاول بعد لحظات.
+Let's fix capture access	لنصلح إذن الالتقاط
+Try reinstalling the capture helper, then check again.	أعد تثبيت مساعد الالتقاط ثم افحص مرة أخرى.
+Update the capture helper	حدّث مساعد الالتقاط
+NISH's capture helper lets you capture other apps and return to your draft. It's included with NISH.	يتيح مساعد الالتقاط في NISH التقاط التطبيقات الأخرى والعودة إلى رسالتك. وهو مضمّن في NISH.
+Choose a window each time	اختر نافذة في كل مرة
+Your desktop doesn't support automatic capture. You'll choose the window to capture instead.	لا يدعم سطح مكتبك الالتقاط التلقائي. ستختار النافذة بنفسك.
+Your desktop may ask for permission when you first capture.	قد يطلب سطح مكتبك الإذن عند أول التقاط.
+Test a snapshot of the current window. If macOS asks to bypass its window picker, choose Allow. The test image is discarded.	جرّب لقطة للنافذة الحالية. إن طلب macOS تجاوز اختيار النوافذ فاختر Allow. تُحذف صورة التجربة.
+Allow each permission, then continue.	اسمح بكل إذن ثم تابع.
+Allow access when prompted to start capturing windows.	اسمح بالوصول عند الطلب لبدء التقاط النوافذ.
+Choose your shortcut	اختر اختصارك
+Click the shortcut, then press the keys you want.	اضغط على الاختصار ثم اضغط المفاتيح التي تريدها.
+Choose your keys, then approve the permission prompt if asked.	اختر مفاتيحك ثم وافق على طلب الإذن إن ظهر.
+Use both Shift keys, or record a different shortcut.	استخدم مفتاحي Shift معًا، أو سجّل اختصارًا آخر.
+Capture the window you're using.	التقط النافذة التي تستخدمها.
+Include text and controls from the captured app.	أدرج النصوص وعناصر التحكم من التطبيق الملتقط.
+Optional. Include text and controls from the captured app.	اختياري. أدرج النصوص وعناصر التحكم من التطبيق الملتقط.
+Test capture and continue	جرّب الالتقاط وتابع
+Allow capture	اسمح بالالتقاط
+Capture needs attention. Go back to check access.	يحتاج الالتقاط إلى انتباهك. ارجع لفحص الإذن.
+Remove capture helper	أزل مساعد الالتقاط
+at	في
+Send traces, metrics, and logs to an OTLP HTTP receiver. Restart the server to apply. Environment variables override these settings.	أرسل التتبع والقياسات والسجلات إلى مستقبل OTLP HTTP. أعد تشغيل الخادم للتطبيق. تتقدم متغيرات البيئة على هذه الإعدادات.
+e.g. Rosewood	مثال: ليل الرياض
+project dictionary	قاموس المشروع
+shared dictionary	القاموس المشترك
+Automatic uses your Mac’s language. The first use of a language downloads it.	يستخدم الوضع التلقائي لغة الماك. تُنزّل اللغة عند أول استخدام.
+Apple Speech handles silence itself.	يتعامل Apple Speech مع الصمت بنفسه.
+Not available with Apple Speech.	غير متاح مع Apple Speech.
+On this Mac	على هذا الماك
+Multiple hosts match this SSH destination. Select the environment to edit its hosts.	تطابق عدة مضيفات وجهة SSH هذه. حدد الجهاز لتعديل مضيفاته.
+Connect the selected checkouts, or update their environments, to save a project override.	صِل النسخ المحددة أو حدّث أجهزتها لحفظ تخصيص المشروع.
+Connect the selected checkouts, or update their environments, to reset this override.	صِل النسخ المحددة أو حدّث أجهزتها لإعادة هذا التخصيص.
+Capture shortcut	اختصار الالتقاط
+Capture sound	صوت الالتقاط
+Capture flash	وميض الالتقاط
+Capture animations	حركة الالتقاط
+Give the host a label.	أعطِ المضيف اسمًا.
+Enter the gateway's origin, such as https://gateway.example.ts.net:4700.	أدخل عنوان البوابة، مثل https://gateway.example.ts.net:4700.
+Keep the limits within the ranges shown.	أبقِ الحدود ضمن المدى الظاهر.
+No available machine, or another action change is saving.	لا يوجد جهاز متاح، أو يجري حفظ تغيير آخر.
+Add a letter, number, or function key to your shortcut.	أضف حرفًا أو رقمًا أو مفتاح وظيفة إلى اختصارك.
+Change snapshot shortcut	غيّر اختصار اللقطة
+Intel build on Apple Silicon	نسخة Intel على Apple Silicon
+switch the Mac app on that Mac	بدّل تطبيق الماك على ذلك الجهاز
+Sign in to NISH Connect before adding or rejecting a machine.	سجّل الدخول إلى NISH Connect قبل إضافة جهاز أو رفضه.
+Give NISH Full Disk Access in System Settings → Privacy & Security, then retry.	امنح NISH «الوصول الكامل إلى القرص» من إعدادات النظام ← الخصوصية والأمان، ثم حاول مرة أخرى.
+Could not read linked NISH Chat account.	تعذّرت قراءة حساب NISH Chat المربوط.
+Could not start NISH Chat linking.	تعذّر بدء ربط NISH Chat.
+Could not unlink NISH Chat account.	تعذّر فك ربط حساب NISH Chat.
+Could not obtain the NISH Connect session token.	تعذّر الحصول على جلسة NISH Connect.
+Timed out obtaining the NISH Connect session token.	انتهت مهلة الحصول على جلسة NISH Connect.
+The NISH Connect session token is unavailable.	جلسة NISH Connect غير متاحة.
+Sign in to NISH Connect before linking NISH Chat.	سجّل الدخول إلى NISH Connect قبل ربط NISH Chat.
+Sign in to NISH Connect before unlinking NISH Chat.	سجّل الدخول إلى NISH Connect قبل فك ربط NISH Chat.
+Could not reach that environment through NISH Connect with this account.	تعذّر الوصول إلى الجهاز عبر NISH Connect بهذا الحساب.
+This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen NISH.	انتهت صلاحية هذه الجلسة. حدّث الصفحة، أو أغلق NISH وافتحه من جديد.
+Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. NISH can't turn these off, so check the request and approve it if it's what you expect.	يتخطى الوصول الكامل الموافقات، لكن الوكيل يتوقف عند فحوص سلامة خاصة به لا يلغيها أي إعداد، مثل حذف لا يستطيع التحقق من مساره. لا يستطيع NISH إيقافها، فراجع الطلب ووافق عليه إن كان متوقعًا.
+Invalid speech stream response.	رد بث الصوت غير صالح.
+Unable to open System Settings.	تعذّر فتح إعدادات النظام.
+Open VSX returned malformed theme details.	أعاد Open VSX تفاصيل سمة تالفة.
+Open VSX took too long to respond.	تأخر رد Open VSX.
+Open VSX returned an unexpectedly large response.	أعاد Open VSX ردًا أكبر من المتوقع.
+Open VSX returned an unreadable response.	أعاد Open VSX ردًا لا يمكن قراءته.
+Open VSX returned an unreadable search response.	أعاد Open VSX نتائج بحث لا يمكن قراءتها.
+Open VSX theme details are unavailable.	تفاصيل سمات Open VSX غير متاحة.
+Open VSX returned an unexpectedly large detail response.	أعاد Open VSX تفاصيل أكبر من المتوقع.
+Open VSX returned an unexpectedly large manifest.	أعاد Open VSX بيانًا أكبر من المتوقع.
+Open VSX returned unreadable theme details.	أعاد Open VSX تفاصيل سمة لا يمكن قراءتها.
+Open VSX theme details are unavailable right now.	تفاصيل سمات Open VSX غير متاحة الآن.
+That extension references too many theme files.	تشير هذه الإضافة إلى ملفات سمات كثيرة جدًا.
+That Open VSX theme could not be downloaded.	تعذّر تنزيل سمة Open VSX هذه.
+That theme extension is too large to import safely.	حجم هذه الإضافة أكبر من أن يُستورد بأمان.
+That Open VSX extension has no readable manifest.	لا يوجد بيان مقروء في إضافة Open VSX هذه.
+That Open VSX extension manifest is too large.	بيان إضافة Open VSX هذه أكبر من المسموح.
+That extension contains too many color themes to import safely.	في هذه الإضافة سمات أكثر من أن تُستورد بأمان.
+That Open VSX theme has no readable checksum.	لا يوجد رمز تحقق مقروء لسمة Open VSX هذه.
+That Open VSX checksum response is invalid.	رد رمز التحقق من Open VSX غير صالح.
+That Open VSX theme has an invalid checksum.	رمز تحقق سمة Open VSX هذه غير صالح.
+That Open VSX theme failed its integrity check.	لم تنجح سمة Open VSX هذه في فحص السلامة.
+That Open VSX extension package could not be opened.	تعذّر فتح حزمة إضافة Open VSX هذه.
+That extension package does not match the selected Open VSX theme.	لا تطابق حزمة الإضافة سمة Open VSX المحددة.
+The file is unavailable on this computer.	الملف غير متاح على هذا الكمبيوتر.
+Unable to drag file	تعذّر سحب الملف
+This project sets up worktrees with its own command, which nobody has approved as it is written now. This connection cannot approve it: approve it from a client that can use the terminal.	يجهّز هذا المشروع نسخ العمل بأمره الخاص، ولم يوافق عليه أحد بصيغته الحالية. لا يستطيع هذا الاتصال الموافقة عليه: وافق من تطبيق يستطيع استخدام الطرفية.
+Could not approve the worktree layout command.	تعذّرت الموافقة على أمر إعداد نسخ العمل.
+Could not obtain environment link proof.	تعذّر الحصول على إثبات ربط الجهاز.
+Could not update NISH Connect access.	تعذّر تحديث وصول NISH Connect.
+Could not update NISH Connect	تعذّر تحديث NISH Connect
+Could not add WSL project	تعذّرت إضافة مشروع WSL
+Desktop secure storage is unavailable in this system context.	التخزين الآمن في سطح المكتب غير متاح هنا.
+Clipboard API is unavailable while copying text.	تعذّر نسخ النص: الحافظة غير متاحة.
+Clipboard API is unavailable while reading text.	تعذّرت القراءة: الحافظة غير متاحة.
+Worktree deleted, but Git status refresh failed	حُذفت نسخة العمل وتعذّر تحديث حالة Git
+Clipboard API is unavailable while copying pull request link.	تعذّر نسخ رابط طلب الدمج: الحافظة غير متاحة.
+Clipboard API is unavailable while copying thread.	تعذّر نسخ المحادثة: الحافظة غير متاحة.
+This connection cannot restart the resource monitor.	لا يستطيع هذا الاتصال إعادة تشغيل مراقب الموارد.
+Clipboard API is unavailable while copying error-report.	تعذّر نسخ تقرير الخطأ: الحافظة غير متاحة.
+The model downloaded, but this environment could not select it. Try again.	نُزّل النموذج وتعذّر اختياره على هذا الجهاز. حاول مرة أخرى.
+The draft's environment is unavailable for transcript cleanup.	جهاز هذه المسودة غير متاح لتنقيح النص.
+The t3 command is unavailable.	أمر NISH غير متاح.
+Failed to load the t3 command state.	تعذّرت معرفة حالة أمر NISH.
+Desktop network access is unavailable.	الوصول عبر الشبكة غير متاح في سطح المكتب.
+Failed to load desktop server exposure state.	تعذّر تحميل حالة إتاحة الخادم.
+Failed to load advertised desktop endpoints.	تعذّر تحميل عناوين سطح المكتب.
+Couldn't check capture setup	تعذّر فحص إعداد الالتقاط
+Desktop SSH host discovery is unavailable.	البحث عن مضيفات SSH غير متاح.
+Failed to discover SSH hosts.	تعذّر العثور على مضيفات SSH.
+Desktop WSL state is unavailable.	حالة WSL غير متاحة.
+Failed to load WSL state.	تعذّر تحميل حالة WSL.
+Could not check this environment's npm registry. Check the connection and registry settings.	تعذّر فحص سجل npm على هذا الجهاز. راجع الاتصال وإعدادات السجل.
+Could not tell whether this environment runs on this computer.	تعذّرت معرفة ما إذا كان هذا الجهاز هو هذا الكمبيوتر.
+Invalid terminal launch input	مدخلات تشغيل الطرفية غير صالحة
+Could not load NISH Chat link	تعذّر تحميل ربط NISH Chat
+This NISH Connect server does not support NISH Chat linking.	لا يدعم خادم NISH Connect هذا ربط NISH Chat.
+Could not start linking	تعذّر بدء الربط
+Could not unlink NISH Chat	تعذّر فك ربط NISH Chat
+Switch to Tailscale or get more tunnels by linking your NISH Chat sub (sorry!)	انتقل إلى Tailscale، أو اربط اشتراكك في NISH Chat لأنفاق أكثر
+Switch to Tailscale or get more tunnels by upgrading your NISH Chat sub (sorry!)	انتقل إلى Tailscale، أو رقِّ اشتراكك في NISH Chat لأنفاق أكثر
+Switch to Tailscale or deregister an environment you no longer use (sorry!)	انتقل إلى Tailscale، أو ألغِ تسجيل جهاز لم تعد تستخدمه
+The captured window is too large to attach.	النافذة الملتقطة أكبر من أن تُرفق.
+The captured window could not be saved to the draft.	تعذّر حفظ النافذة الملتقطة في المسودة.
+SSH verification prompt failed.	فشل طلب التحقق من SSH.
+Unexpected Android fold response.	رد غير متوقع من أمر طي جهاز أندرويد.
+Clipboard API is unavailable while copying file path.	تعذّر نسخ مسار الملف: الحافظة غير متاحة.
+Failed to copy file path to the clipboard.	تعذّر نسخ مسار الملف.
+Clipboard API is unavailable while copying URL.	تعذّر نسخ الرابط: الحافظة غير متاحة.
+Failed to copy URL to the clipboard.	تعذّر نسخ الرابط.
+Clipboard API is unavailable while copying version.	تعذّر نسخ الإصدار: الحافظة غير متاحة.
+Failed to copy version to the clipboard.	تعذّر نسخ الإصدار.
+Failed to connect SSH host.	تعذّر الاتصال بمضيف SSH.
+The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in NISH until you re-enable WSL.	سيتوقف محرك WSL. تبقى مشاريعه ومحادثاته محفوظة داخل التوزيعة، لكنها لن تكون متاحة في NISH حتى تفعّل WSL من جديد.
+Expo Simulators needs a paid Expo account. A session runs for up to 115 minutes and stops early when it is idle for the idle minutes, so idle minutes must be less than session minutes.	تحتاج محاكيات Expo إلى حساب Expo مدفوع. تعمل الجلسة حتى 115 دقيقة وتتوقف قبلها عند الخمول، لذا يجب أن تكون دقائق الخمول أقل من دقائق الجلسة.
+Microphone testing is unavailable in this browser. Use HTTPS or the desktop app.	اختبار الميكروفون غير متاح في هذا المتصفح. استخدم HTTPS أو تطبيق سطح المكتب.
+t3.json is invalid	ملف t3.json غير صالح
+Clipboard API is unavailable while copying webhook URL.	تعذّر نسخ رابط Webhook: الحافظة غير متاحة.
+Couldn't open shortcut permissions	تعذّر فتح أذونات الاختصارات
+Couldn't complete capture setup	تعذّر إكمال إعداد الالتقاط
+Couldn't save capture settings	تعذّر حفظ إعدادات الالتقاط
+Couldn't allow app text capture	تعذّر السماح بالتقاط نصوص التطبيقات
+Could not check this shortcut.	تعذّر فحص هذا الاختصار.
+Couldn't verify capture access	تعذّر التحقق من إذن الالتقاط
+Couldn't close capture setup	تعذّر إغلاق إعداد الالتقاط
+Still unable to check access. See Advanced for help.	ما زال فحص الإذن متعذرًا. راجع «متقدم» للمساعدة.
+Couldn't set up the extension	تعذّر إعداد الإضافة
+Couldn't check snapshots. Try again to continue.	تعذّر فحص اللقطات. حاول مرة أخرى للمتابعة.
+Apple Speech (unavailable)	Apple Speech (غير متاح)
+This connection cannot test device hosts.	لا يستطيع هذا الاتصال اختبار مضيفات الأجهزة.
+Could not start shortcut recording.	تعذّر بدء تسجيل الاختصار.
+Clipboard API is unavailable while copying error-message.	تعذّر نسخ رسالة الخطأ: الحافظة غير متاحة.
+Loading machine requests timed out.	انتهت مهلة تحميل طلبات الأجهزة.
+Rejecting the machine timed out.	انتهت مهلة رفض الجهاز.
+Could not load machine requests.	تعذّر تحميل طلبات الأجهزة.
+Could not load machine requests:	تعذّر تحميل طلبات الأجهزة:
+Could not add the machine:	تعذّرت إضافة الجهاز:
+Could not reject the machine.	تعذّر رفض الجهاز.
+Could not reject the machine:	تعذّر رفض الجهاز:
+Could not pin environment	تعذّر تثبيت الجهاز
+Could not unpin environment	تعذّر إلغاء تثبيت الجهاز
+Failed to pin the environment.	تعذّر تثبيت الجهاز.
+Failed to unpin the environment.	تعذّر إلغاء تثبيت الجهاز.
+Clipboard API is unavailable while copying browser URL.	تعذّر نسخ عنوان المتصفح: الحافظة غير متاحة.
+Failed to copy browser URL to the clipboard.	تعذّر نسخ عنوان المتصفح.
+Clipboard API is unavailable while copying issue link.	تعذّر نسخ رابط المهمة: الحافظة غير متاحة.
+Failed to copy issue link to the clipboard.	تعذّر نسخ رابط المهمة.
+Clipboard API is unavailable while copying folder path.	تعذّر نسخ مسار المجلد: الحافظة غير متاحة.
+Failed to copy folder path to the clipboard.	تعذّر نسخ مسار المجلد.
+Clipboard API is unavailable while copying commit SHA.	تعذّر نسخ معرّف الحفظ: الحافظة غير متاحة.
+Failed to copy commit SHA to the clipboard.	تعذّر نسخ معرّف الحفظ.
+
+The system keyring could not be accessed. Make sure your desktop keyring is running and unlocked, then retry.	تعذّر الوصول إلى سلسلة مفاتيح النظام. تأكد من أنها تعمل ومفتوحة ثم حاول مرة أخرى.
+Checked linked issues	فُحصت المهام المربوطة
+Linked pull requests	رُبطت طلبات الدمج
+Unlinked pull requests	فُكّ ربط طلبات الدمج
+Checked linked pull requests	فُحصت طلبات الدمج المربوطة
+Tried to link pull requests	حاول ربط طلبات الدمج
+Tried to unlink pull requests	حاول فك ربط طلبات الدمج
+Tried to check linked pull requests	حاول فحص طلبات الدمج المربوطة
+Tried to check linked issues	حاول فحص المهام المربوطة
+Started writing review guides	بدأت كتابة أدلة المراجعة
+Tried to start writing review guides	حاول بدء كتابة أدلة المراجعة
+Found no failed checks to re-run	لا توجد فحوص فاشلة لإعادتها
+Link this environment to NISH Connect for a public URL.	اربط هذا الجهاز بـNISH Connect للحصول على رابط عام.
+Only this computer can call this address. Link NISH Connect for a public URL.	لا يصل إلى هذا العنوان إلا هذا الكمبيوتر. اربط NISH Connect للحصول على رابط عام.
+Works wherever this environment's address is reachable, for example over Tailscale or your own proxy. Link NISH Connect for a public URL.	يعمل حيث يمكن الوصول إلى عنوان هذا الجهاز، مثل Tailscale أو وسيط خاص بك. اربط NISH Connect للحصول على رابط عام.
+No longer registered on this server	لم يعد مسجّلًا على هذا الخادم
+Your cloud sign-in changed. Sign in again to authorize the environment.	تغيّر تسجيل دخولك. سجّل الدخول من جديد للسماح بالجهاز.
+Waiting for the NISH Connect sign-in to load.	في انتظار تحميل دخول NISH Connect.
+Timed out renewing the environment credential.	انتهت مهلة تجديد دخول الجهاز.
+Try another network, or add a direct route such as a Tailscale address.	جرّب شبكة أخرى، أو أضف مسارًا مباشرًا مثل عنوان Tailscale.
+This browser cannot receive the device's WebRTC stream.	لا يستطيع هذا المتصفح استقبال بث الجهاز.
+This server's host blocks the sandbox its browser runs in. Run this once on the host, then try again:	يمنع الخادم عزل المتصفح الذي يعمل عليه. شغّل هذا مرة واحدة على الخادم ثم حاول مرة أخرى:
+This server's host is missing libraries its browser needs. Run this once on the host, then try again:	تنقص الخادم مكتبات يحتاج إليها المتصفح. شغّل هذا مرة واحدة على الخادم ثم حاول مرة أخرى:
+NISH system footprint	استهلاك NISH من الجهاز

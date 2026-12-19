@@ -1649,3 +1649,8 @@ html[data-nish-handover] [data-nish-enter] {
 :dir(rtl) [data-chat-provider-model-picker-icon].contents > * {
   order: 1;
 }
+/* An empty message starts where its Arabic hint does, not at the other edge. */
+:root[dir="rtl"] .composer-tiptap > p:has(> br.ProseMirror-trailingBreak:only-child) {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
