@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+import weakref
 import re
 import time
 from collections import deque
@@ -160,7 +161,10 @@ class DialogueManager:
         self.auto_cloud = auto_cloud
         self.speaker = speaker
         self.overlay = overlay
-        self.cloud.on_update = self._on_cloud_update
+        # Weak, so manager and bridge do not keep each other alive: the manager owns a large app
+        # catalogue, and collecting such a cycle stalls the event loop for over 200 ms.
+        on_update = weakref.WeakMethod(self._on_cloud_update)
+        self.cloud.on_update = lambda *update: (handler := on_update()) and handler(*update)
         self._last_host_poll: float | None = None
         self._hearing = False
 
