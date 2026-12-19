@@ -92,6 +92,21 @@ def find_claude_cli() -> str | None:
     return None
 
 
+def tool_detail(args: Any) -> str:
+    """What a tool call is about, in the model's own words when it gave any."""
+    if not isinstance(args, dict):
+        return ""
+    if args.get("description"):
+        return str(args["description"])[:120]
+    for key in ("file_path", "path"):
+        if args.get(key):
+            return Path(str(args[key]).replace("\\", "/")).name[:120]
+    for key in ("query", "pattern", "url", "goal", "action"):
+        if args.get(key):
+            return str(args[key])[:120]
+    return ""
+
+
 class ParallelCloudBridge:
     """Executes real cloud LLM escalations in parallel without blocking local real-time lanes."""
 
@@ -360,6 +375,7 @@ class ParallelCloudBridge:
                                     trace.t_first_tool_call_ms = now_ms
                                 if trace.t_exec_start_ms is None:
                                     trace.t_exec_start_ms = now_ms
+                                self._notify(rid, "tool", f"{blk.get('name')}\n{tool_detail(blk.get('input'))}")
                                 trace.tool_calls.append(
                                     {
                                         "id": tid,

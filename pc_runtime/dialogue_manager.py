@@ -131,6 +131,15 @@ class IntentDecision:
 # under its own question when several run at once.
 _current_turn: ContextVar[str] = ContextVar("pc_runtime_turn", default="")
 
+# Only picks the drawing; the words come from the call itself, so any tool can be described.
+TOOL_ACTIVITY = (
+    (r"browser|WebFetch", "browsing"),
+    (r"vision|state|Read", "seeing"),
+    (r"Edit|Write", "editing"),
+    (r"Grep|Glob|Search", "searching"),
+    (r"Bash|PowerShell", "running"),
+)
+
 # A host that has not asked for work within this long is treated as not connected.
 HOST_POLL_WINDOW_S = 30.0
 
@@ -888,6 +897,7 @@ class DialogueManager:
         """Show the user's words while they speak. The corrected sentence replaces them at the end."""
         if ev.kind == "vad.start":
             self._hearing = True
+            self._hud("heard", "speaking")
         elif ev.kind == "asr.partial":
             if self._hearing:  # a guess that finishes late must not undo the final words
                 self._hud("heard", "speaking", str(ev.payload.get("text") or ""), str(ev.payload.get("committed") or ""))
@@ -899,8 +909,11 @@ class DialogueManager:
         if kind == "text":
             self._hud("stream", text, request_id)
         elif kind == "tool":
-            state = "browsing" if "browser" in text else "seeing" if "vision" in text else "acting"
-            self._hud("set_status", state, "", request_id)
+            name, _, detail = text.partition("\n")
+            state = next((kind for pattern, kind in TOOL_ACTIVITY if re.search(pattern, name)), "acting")
+            if detail and state in ("editing", "searching"):
+                detail = f"{'يعدّل' if state == 'editing' else 'يبحث:'} {detail}"
+            self._hud("set_status", state, detail, request_id)
         elif kind == "done":
             self._hud("set_status", "reply", text, request_id)
         elif kind == "stopped":

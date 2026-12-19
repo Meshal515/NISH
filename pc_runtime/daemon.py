@@ -382,6 +382,12 @@ class PCRuntimeDaemon:
                 self.pill.set_status("reply", text, at=at)
             return {"ok": True, "shown": text, "spoken": self.speak_aloud}
 
+        if action == "show_activity":
+            # Free text from the model; `kind` only chooses the drawing beside it.
+            if self.enable_pill:
+                self.pill.set_status(str(body.get("kind") or "acting"), str(body.get("text") or "").strip())
+            return {"ok": True}
+
         if action == "interrupt":
             self.audio.speaker.interrupt()
             new_ep, _ = self.bus.epochs.cancel_active_task("api_interrupt")

@@ -27,7 +27,7 @@ SERVER_INFO = {"name": "nish-pc-runtime", "version": "2.0.0-phase1"}
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "pc_call",
-        "description": "Control real-time full-duplex PC call & NISH floating pill: start, stop, status, next_event, speak (writes your reply on screen, beside x,y when given), interrupt, send_text, show_pill, hide_pill, set_model.",
+        "description": "Control real-time full-duplex PC call & NISH floating pill: start, stop, status, next_event, speak (writes your reply on screen, beside x,y when given), show_activity (text: what you are doing right now, in your own words; kind: thinking, browsing, seeing, searching, editing, running, acting), interrupt, send_text, show_pill, hide_pill, set_model.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -38,6 +38,7 @@ TOOLS: list[dict[str, Any]] = [
                 "with_mic": {"type": "boolean", "default": True},
                 "x": {"type": "number", "description": "With speak: screen x (physical px) to write beside."},
                 "y": {"type": "number"},
+                "kind": {"type": "string"},
             },
         },
     },

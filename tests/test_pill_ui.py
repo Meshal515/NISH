@@ -57,7 +57,7 @@ def test_stays_small_and_on_screen_and_shrinks_back(tmp_path: Path) -> None:
         {"cmd": "status", "state": "browsing", "label": "أفتح YouTube", "turn": "b"},
         {"cmd": "status", "state": "reply", "label": "هنا", "turn": "c", "at": [3, 3]},
     )
-    assert long["dock"][2] == 324 and long["dock"][3] < 70 and long["dock"][1] == 20
+    assert long["dock"][2:] == [84, 84]  # the circle and the room for its waves
     assert long["bubble"][2] <= 400 and long["bubble"][3] <= 250
     assert act["bubble"][3] < 50
     assert corner["bubble"][0] >= 0 and corner["bubble"][1] >= 0
@@ -174,7 +174,79 @@ def test_late_guess_never_undoes_the_final_words() -> None:
         await bus.stop()
         return [c[:3] for c in overlay.calls if c[0] == "heard"]
 
-    speaking, settling, final = asyncio.run(run())
+    started, speaking, settling, final = asyncio.run(run())
+    assert started == ("heard", "speaking")  # waves start with the voice, before any word is known
     assert speaking == ("heard", "speaking", "تسمعني")
     assert settling == ("heard", "settling")
     assert final[1] == "final" and "تسمعني" in final[2]
+
+
+EDGES = """
+import json, sys
+from pc_runtime import pill_ui as u
+from PyQt6.QtCore import QPoint, QRect
+app = u.QApplication([])
+p = u.Pill()
+area = u.QGuiApplication.primaryScreen().availableGeometry()
+long = "افتح مشروع Unreal_Engine_Lighting وشوف ليش الإضاءة تطلع سوداء ثم عدّل الملف واكتب لي الحل كامل " * 2
+bad, checked = [], 0
+def fits(label, text, name):
+    if label.isVisible() and (label.heightForWidth(label.width()) > label.height() or
+        max(label.fontMetrics().horizontalAdvance(w) for w in text.split()) > label.width()):
+        bad.append((name, "cut"))
+for model in ("claude-opus-5-5", "gpt-6.3-astra-extended-preview"):
+    p.apply({"cmd": "model", "model": model})
+    for fx in (0, .5, 1):
+        for fy in (0, .5, 1):
+            for size in ("circle", "big", "open"):
+                for kind in ("speaking", "editing", "reply", "rest"):
+                    p._clear()
+                    p.spot = QPoint(area.center())
+                    p._drag(QPoint(int((fx - .5) * 9999), int((fy - .5) * 9999)))
+                    p.set_big(size != "circle"); p.set_open(size == "open")
+                    p.dock.input.setPlainText(long if size == "open" else "")
+                    circle = p.dock.shape()[0] if size == "circle" else None
+                    if kind != "rest":
+                        p.apply({"cmd": "heard", "state": "speaking", "text": long})
+                    if kind == "editing":
+                        p.apply({"cmd": "status", "state": "editing", "label": long[:110], "turn": "1"})
+                    if kind == "reply":
+                        p.apply({"cmd": "stream", "turn": "1", "text": long * 4})
+                    app.processEvents()
+                    at = (model, fx, fy, size, kind); checked += 1
+                    d, b = (QRect(w.pos(), w.size()) for w in (p.dock, p.bubble))
+                    if not area.contains(d): bad.append((at, "dock off screen"))
+                    if p.bubble.isVisible():
+                        if not area.contains(b): bad.append((at, "bubble off screen"))
+                        if d.intersects(b): bad.append((at, "bubble over dock"))
+                    if circle and abs(circle.y() - p.dock.shape()[0].y()) > 1: bad.append((at, "circle moved"))
+                    for label, text in ((p.dock.words, p.dock.plain), (p.dock.heard, p.dock.plain),
+                                        (p.bubble.note, p.bubble.note.text()), (p.dock.name, p.dock.name.text()),
+                                        (p.dock.mode, p.dock.mode.text())):
+                        fits(label, text, (at, text[:12]))
+                    if p.dock.name.isVisible() and (p.dock.name.width() < p.dock.name.sizeHint().width() or
+                                                    p.dock.mode.width() < p.dock.mode.sizeHint().width()):
+                        bad.append((at, "header squeezed"))
+print(json.dumps([checked, [str(x) for x in bad[:8]], len(bad)]))
+"""
+
+
+@pytest.mark.parametrize("scale", ["1", "1.25", "1.5"])
+def test_nothing_is_cut_or_leaves_the_screen_at_any_edge(tmp_path: Path, scale: str) -> None:
+    config = tmp_path / "screen.json"
+    size = {"width": 1920, "height": 1080, "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1}
+    config.write_text(json.dumps({"screens": [{"name": "s", "x": 0, "y": 0, **size}]}), encoding="utf-8")
+    env = os.environ | {
+        "QT_QPA_PLATFORM": "offscreen:configfile=screen.json",
+        "QT_QPA_FONTDIR": "C:/Windows/Fonts",
+        "QT_SCALE_FACTOR": scale,
+        "LOCALAPPDATA": str(tmp_path),
+        "PYTHONPATH": str(ROOT),
+        "PYTHONUTF8": "1",
+    }
+    out = subprocess.run(
+        [sys.executable, "-c", EDGES], stdout=subprocess.PIPE, cwd=tmp_path, env=env, timeout=120, check=True
+    ).stdout
+    checked, bad, count = json.loads(out)
+    assert checked == 216
+    assert count == 0, bad
