@@ -8,13 +8,16 @@ import { McpSchema, McpServer } from "effect/ai";
 import * as ServerConfig from "../config.ts";
 import * as McpHttpServer from "../mcp/McpHttpServer.ts";
 import * as Context from "../mcp/McpInvocationContext.ts";
-import { liveThreadShell, liveThreadsLayer } from "../mcp/McpToolAccess.testkit.ts";
+import { liveThreadShell } from "../mcp/McpToolAccess.testkit.ts";
+import { ThreadManagementService } from "../orchestration-v2/ThreadManagementService.ts";
 import { FreedomToolkit, layer } from "./FreedomTool.ts";
 import { handleThreadExperience } from "./ThreadExperienceRpc.ts";
 
 const env = EnvironmentId.make("freedom-fixture");
 const thread = ThreadId.make("study");
 const other = ThreadId.make("other-chat");
+const plan = ThreadId.make("plan");
+const linked = ThreadId.make("linked");
 const client = McpSchema.McpServerClient.of({
   clientId: 1,
   clientCapabilities: {},
@@ -29,7 +32,23 @@ const client = McpSchema.McpServerClient.of({
 });
 const runtime = McpHttpServer.toolkitRegistration(FreedomToolkit, layer).pipe(
   Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
-  Layer.provideMerge(liveThreadsLayer),
+  Layer.provideMerge(
+    Layer.mock(ThreadManagementService)({
+      getThreadShell: (id) =>
+        Effect.succeed({
+          ...liveThreadShell(id, id === plan ? { interactionMode: "plan" } : {}),
+          ...(id === linked
+            ? {
+                linkOrigin: {
+                  sessionId: "fixture-link",
+                  label: "Fixture link",
+                  access: "full-access" as const,
+                },
+              }
+            : {}),
+        }),
+    }),
+  ),
   Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "nish-thread-experience-" })),
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
@@ -79,6 +98,16 @@ it.effect("runs the real registered MCP tool and UI RPC in the authenticated thr
       definitionJson: JSON.stringify({ ...definition, projectId: "wrong" }),
     });
     expect(extra.isError).toBe(true);
+    expect((yield* call({ action: "read" }, plan)).isError).toBe(false);
+    const writePlan = yield* call(
+      { action: "revise", baseRevision: 0, definitionJson: JSON.stringify(definition) },
+      plan,
+    );
+    expect(writePlan.isError).toBe(true);
+    expect(JSON.stringify(writePlan)).toContain("Plan mode");
+    const linkedRead = yield* call({ action: "read" }, linked);
+    expect(linkedRead.isError).toBe(true);
+    expect(JSON.stringify(linkedRead)).toContain("Linked agents");
     const publish = yield* call({
       action: "revise",
       baseRevision: 0,

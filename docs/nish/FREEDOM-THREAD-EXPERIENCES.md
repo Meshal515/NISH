@@ -12,3 +12,5 @@ Native thread actions add reusable behavior: an action can prepare a prompt usin
 
 
 The model-facing tool is kept compact: read supplies the current thread layout and the precise definition schema generated from the same contract the server uses. Revise takes bounded definition JSON; the server rejects unknown keys, invalid shapes, unsupported actions, cross-scope IDs, and stale revisions. The full schema is not repeated in every agent's tool list.
+
+In Plan mode the model can inspect but not persist a revision. Transport links and non-adopted linked work do not reach either model operation.

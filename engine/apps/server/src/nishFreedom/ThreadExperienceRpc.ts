@@ -3,6 +3,7 @@ import {
   NishThreadExperienceError,
   OrchestratorMcpFailure,
   type NishThreadExperienceRpcRequest,
+  type OrchestrationV2ThreadShell,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -11,7 +12,8 @@ import { join } from "node:path";
 
 import { ServerConfig } from "../config.ts";
 import * as Context from "../mcp/McpInvocationContext.ts";
-import type { ThreadManagementService } from "../orchestration-v2/ThreadManagementService.ts";
+import { assertLiveCaller, loadCaller } from "../mcp/threadAccess.ts";
+import { ThreadManagementService } from "../orchestration-v2/ThreadManagementService.ts";
 import { ThreadExperienceStore } from "./ThreadExperienceStore.ts";
 
 const store = (directory: string) =>
@@ -27,6 +29,18 @@ const definitionContract = Schema.toJsonSchemaDocument(NishThreadExperienceDefin
   onExcessProperty: "error",
 });
 
+/** Additional local-only policy; tool registration still supplies the live-caller/credential gate. */
+export function threadExperiencePolicy(
+  thread: Pick<OrchestrationV2ThreadShell, "linkOrigin" | "delegatedFrom" | "interactionMode">,
+  linkedTransport: boolean,
+) {
+  const local =
+    !linkedTransport &&
+    (thread.linkOrigin === undefined || thread.linkOrigin.adopted === true) &&
+    thread.delegatedFrom === undefined;
+  return { read: local, revise: local && thread.interactionMode === "default" };
+}
+
 export const ThreadExperienceTool = Tool.make("nish_thread_experience", {
   description:
     "Customize this chat only. Read revision/schema, then revise with baseRevision and definitionJson. Preserve block IDs. No sending.",
@@ -38,17 +52,29 @@ export const ThreadExperienceTool = Tool.make("nish_thread_experience", {
   success: Schema.String,
   failure: OrchestratorMcpFailure,
   failureMode: "return",
-  dependencies: [Context.McpInvocationContext, ServerConfig],
+  dependencies: [Context.McpInvocationContext, ServerConfig, ThreadManagementService],
 }).annotate(McpSchema.EnabledWhen, Context.hiddenFromOutsideClients);
 
 export const threadExperienceHandler = (input: typeof ThreadExperienceTool.parametersSchema.Type) =>
   Effect.gen(function* () {
     const context = yield* Context.McpInvocationContext;
     const { thread } = yield* Context.requireThreadScope(context, "nish_thread_experience");
-    if (context.client?.linked === true) {
+    const caller = yield* loadCaller();
+    yield* assertLiveCaller(caller);
+    const shell = caller.caller;
+    if (shell === undefined) {
       return yield* new OrchestratorMcpFailure({
-        code: "invalid_request",
-        message: "Linked agent callers cannot change or read chat experiences yet.",
+        code: "thread_not_found",
+        message: "Chat unavailable.",
+      });
+    }
+    const policy = threadExperiencePolicy(shell, context.client?.linked === true);
+    if (!policy[input.action]) {
+      return yield* new OrchestratorMcpFailure({
+        code: "capability_denied",
+        message: policy.read
+          ? "Plan mode can read the chat layout, not revise it."
+          : "Linked agents cannot use chat experiences in this environment.",
       });
     }
     const { baseRevision, definitionJson } = input;
