@@ -10,7 +10,7 @@ import { nishCapabilities } from "./awareness.ts";
 export const AwarenessToolkit = Toolkit.make(
   Tool.make("nish_capabilities", {
     description:
-      "What NISH is and which tools do what in it: projects, Canvas, memory, other chats and devices, themes, services, schedules, drawing in the chat, and the rules for changing NISH itself. Read it before acting on an unfamiliar request about the app.",
+      "Optional NISH feature reference. For current role, scope and access, use the live turn context.",
     parameters: S.Struct({
       /** Optional; the map is small enough to return whole. */
       topic: S.optionalKey(S.String.check(S.isMaxLength(80))),

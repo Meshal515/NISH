@@ -21,7 +21,7 @@ export const FreedomToolkit = Toolkit.make(
   ThreadExperienceTool,
   Tool.make("nish_freedom", {
     description:
-      "Change NISH itself, in the person's own copy. Only in full access: otherwise say you cannot, and that full access lets you. status first: the copy, the engine, what was done and waits, which model you are, and the exact commands here. checkpoint (message). backup. run (request, summary, args): enable, apply (built, id), returnToOfficial, restore (point), update (version) happen at once with an undo on NISH's Freedom screen; sync, share (name, commits), setRemote (url, tokenFile) send work or a key out, so wait for the person. undo (entry). Check nish_capabilities first: say if a feature exists.",
+      "Change the user's personal NISH app copy in full access. Start with status for exact steps, guardrails and undo. Sending work or keys out needs approval.",
     parameters: S.Struct({
       action: S.Literals(["status", "checkpoint", "backup", "run", "undo"]),
       message: S.optionalKey(S.String.check(S.isMaxLength(200))),
