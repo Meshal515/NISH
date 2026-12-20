@@ -290,7 +290,7 @@ export const layer = Layer.effectDiscard(
                   Effect.ignore,
                 );
               }
-            }).pipe(Effect.forkDaemon);
+            }).pipe(Effect.forkDetach);
           }
         }
       });
