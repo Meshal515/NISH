@@ -153,6 +153,17 @@
 .n-estimate { padding-block: 1rem; border-block: 1px solid var(--n-rule); }
 .n-estimate strong { display: block; font-weight: 550; margin-block: .25rem; }
 .n-estimate strong[data-reported="true"] { font-size: 1.875rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.n-quota { display: grid; gap: .625rem; padding-block-end: .875rem; border-block-end: 1px solid var(--n-rule); }
+.n-quota-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.n-quota-head p { margin: 0; color: var(--n-muted); font-size: .875rem; }
+.n-quota-head strong { font-size: 1.375rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--n-ink, currentColor); }
+.n-quota-bar { position: relative; height: .4375rem; border-radius: 999px; background: var(--n-tint); overflow: hidden; }
+.n-quota-before, .n-quota-delta { position: absolute; inset-block: 0; border-radius: 999px; }
+.n-quota-before { inset-inline-start: 0; background: var(--n-muted); opacity: .45; }
+.n-quota-delta { background: var(--primary, #10a37f); }
+.n-quota-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.n-quota-stats > span { display: grid; gap: .125rem; font-variant-numeric: tabular-nums; font-size: .875rem; }
+.n-quota-stats small { color: var(--n-muted); font-size: .75rem; }
 .n-caution { margin: 0; font-size: var(--n-note); }
 @media (hover: hover) and (pointer: fine) {
   .n-thread:hover, .n-fold summary:hover { background-color: var(--n-tint); }

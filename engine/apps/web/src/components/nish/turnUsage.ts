@@ -52,3 +52,28 @@ export function sumTurnUsage(
       }
     : null;
 }
+
+const STEP_EXCLUDED_TYPES = new Set([
+  "assistant_message",
+  "user_message",
+  "plan_update",
+  "system_message",
+]);
+
+/** Counts tool and reasoning execution steps belonging to one run. */
+export function countTurnSteps(
+  projection: Pick<ThreadStructure, "turnItems">,
+  runId: RunId,
+): number {
+  const seen = new Set<string>();
+  for (const item of projection.turnItems) {
+    if (item.runId !== runId) continue;
+    if (STEP_EXCLUDED_TYPES.has(item.type)) continue;
+    const key =
+      "toolCallId" in item && typeof item.toolCallId === "string" && item.toolCallId.length > 0
+        ? item.toolCallId
+        : item.id;
+    seen.add(key);
+  }
+  return seen.size;
+}

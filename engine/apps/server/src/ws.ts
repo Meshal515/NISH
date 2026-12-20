@@ -293,6 +293,7 @@ import * as WorktreeSetupTracker from "./project/WorktreeSetupTracker.ts";
 import { uploadFile } from "./canvas/files.ts";
 import { makeWorkspace } from "./canvas/Workspace.ts";
 import { makeNishLedger } from "./nishLedger/Ledger.ts";
+import { makeNishTurnQuotaReader } from "./nishQuota/TurnQuotaStore.ts";
 import { handleNishFreedom } from "./nishFreedom/rpc.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
@@ -2227,6 +2228,7 @@ export const layerWsRpc = (
         ),
       );
       const nishLedger = yield* makeNishLedger();
+      const nishTurnQuota = yield* makeNishTurnQuotaReader();
       const backgroundPolicy = yield* BackgroundPolicy.BackgroundPolicy;
       const rpcClientIds = yield* Ref.make(new Set<RpcClientId>());
       yield* Effect.addFinalizer(() =>
@@ -4037,6 +4039,7 @@ export const layerWsRpc = (
         [WS_METHODS.canvasWorkspace]: (input) =>
           workspace.pipe(Effect.flatMap((handle) => handle(input))),
         [WS_METHODS.nishLedger]: nishLedger,
+        [WS_METHODS.nishTurnQuota]: nishTurnQuota,
         [WS_METHODS.nishFreedom]: (input) => handleNishFreedom(input, config.secretsDir),
         [WS_METHODS.projectsCreateNew]: (input) =>
           managedFolders

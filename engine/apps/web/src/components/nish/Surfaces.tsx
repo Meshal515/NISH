@@ -104,11 +104,68 @@ export function Readings({ rows }: { rows: readonly Reading[] }) {
   </dl>;
 }
 
-export function ReplySummary({ t, cost, pending, identity, tokens, partial, subagents }: {
+export interface TurnQuotaView {
+  readonly label: string;
+  readonly consumedPercent: number | null;
+  readonly beforeUsedPercent: number | null;
+  readonly afterUsedPercent: number | null;
+  readonly remainingPercent: number | null;
+  readonly resetDuringTurn: boolean;
+}
+
+export function ReplySummary({ t, cost, pending, identity, tokens, partial, subagents, quota }: {
   t: NishCopy; cost: string | null; pending: boolean; identity: readonly Reading[];
   tokens: readonly Reading[]; partial: boolean; subagents: boolean;
+  quota?: TurnQuotaView | null | undefined;
 }) {
   return <div className="n-summary">
+    {quota && <div className="n-quota">
+      <div className="n-quota-head">
+        <p>{quota.label}</p>
+        <strong>
+          <bdi>
+            {quota.resetDuringTurn
+              ? t.quotaReset
+              : quota.consumedPercent !== null
+                ? `${quota.consumedPercent}%`
+                : t.quotaUnavailable}
+          </bdi>
+        </strong>
+      </div>
+      {!quota.resetDuringTurn && quota.afterUsedPercent !== null && (
+        <div className="n-quota-bar" aria-hidden>
+          {quota.beforeUsedPercent !== null && quota.beforeUsedPercent > 0 && (
+            <span
+              className="n-quota-before"
+              style={{ width: `${Math.min(100, quota.beforeUsedPercent)}%` }}
+            />
+          )}
+          {quota.consumedPercent !== null && quota.consumedPercent > 0 && (
+            <span
+              className="n-quota-delta"
+              style={{
+                insetInlineStart: `${Math.min(100, quota.beforeUsedPercent ?? 0)}%`,
+                width: `${Math.min(
+                  100 - Math.min(100, quota.beforeUsedPercent ?? 0),
+                  quota.consumedPercent,
+                )}%`,
+              }}
+            />
+          )}
+        </div>
+      )}
+      {!quota.resetDuringTurn && quota.afterUsedPercent !== null && (
+        <div className="n-quota-stats">
+          {quota.beforeUsedPercent !== null && (
+            <span><small>{t.beforeMessage}</small><bdi>{quota.beforeUsedPercent}%</bdi></span>
+          )}
+          <span><small>{t.afterMessage}</small><bdi>{quota.afterUsedPercent}%</bdi></span>
+          {quota.remainingPercent !== null && (
+            <span><small>{t.remaining}</small><bdi>{quota.remainingPercent}%</bdi></span>
+          )}
+        </div>
+      )}
+    </div>}
     <Readings rows={identity} />
     <div className="n-estimate">
       <p>{t.price}</p>
