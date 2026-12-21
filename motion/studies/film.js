@@ -30,7 +30,7 @@ export const STUDIES = [
     draw(ctx, t, p) {
       parent(ctx, { x: 960, y: 400, ax: lerp(700, 2500, p), ay: lerp(590, 250, p), s: lerp(2.1, 1.7, p) }, () => {
         UI.composerBox(ctx, 360, 560, 720, 58); ctx.fillStyle = ivory(0.065); ctx.beginPath(); ctx.arc(389, 589, 22, 0, 7); ctx.fill(); UI.icon(ctx, "plus", 389, 589, 21, IVORY);
-        text(ctx, "Message NISH", 423, 594.7, 16, { c: MUTED }); UI.icon(ctx, "mic", 1006, 589, 18, MUTED); ctx.fillStyle = CORAL; ctx.beginPath(); ctx.arc(1051, 589, 22, 0, 7); ctx.fill();
+        text(ctx, "Message Opus", 423, 594.7, 16, { c: MUTED }); UI.icon(ctx, "mic", 1006, 589, 18, MUTED); ctx.fillStyle = CORAL; ctx.beginPath(); ctx.arc(1051, 589, 22, 0, 7); ctx.fill();
         for (let i = 0; i < 7; i++) { ctx.fillStyle = ivory(0.16); pill(ctx, 1240 + i * 150, 560 - i * 47, 90, 5); ctx.fill(); }
         mark(ctx, 2500, 250, 190);
       });
