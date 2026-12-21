@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>NISH for study</title><link rel="stylesheet" href="nish.css"><script src="nish.js"></script>
+<style>
+.side { position: absolute; inset: 0 auto 0 0; width: 226px; padding: 18px 14px; border-right: 1px solid var(--line); gap: 3px; background: #efece3; }
+.th { gap: 10px; padding: 8px 10px; border-radius: 11px; } .th.on { background: var(--fg); color: var(--bg); } .th .pips { margin-left: auto; display: flex; gap: 3px; } .pips i { width: 5px; height: 12px; border-radius: 2px; background: currentColor; opacity: .2; } .pips i.y { opacity: 1; } .pips i.n { background: var(--coral); opacity: 1; }
+.lab { font-size: 12.5px; color: var(--mut); padding: 0 10px; margin: 16px 0 5px; }
+h1 { font: 600 29px/1.16 Inter; letter-spacing: -.7px; }
+.src { width: 148px; height: 92px; padding: 9px 11px; border-radius: 13px; background: var(--raise); border: 1px solid var(--line); font-size: 12px; line-height: 1.32; position: relative; } .src .n { position: absolute; right: 9px; bottom: 7px; font-size: 11.5px; color: var(--mut); } .src .k { color: var(--mut); white-space: nowrap; display: flex; gap: 5px; align-items: center; margin-bottom: 4px; } .src.lit { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg); }
+.ans p { font-size: 15px; line-height: 1.58; margin-bottom: 9px; } .cite { display: inline-block; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 6px; background: #e2ded2; font: 600 11px/17px Inter; text-align: center; vertical-align: 2px; margin: 0 1px; } .cite.lit { background: var(--fg); color: var(--bg); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; } td, th { text-align: left; padding: 6.5px 0; border-top: 1px solid var(--line); font-weight: 400; } th { color: var(--mut); border: 0; padding-top: 2px; } td:first-child { color: var(--mut); width: 150px; } td b { font-size: 14.5px; }
+.right { position: absolute; left: 916px; top: 0; bottom: 0; width: 364px; border-left: 1px solid var(--line); background: var(--box); padding: 18px 20px; }
+.opt { padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; gap: 9px; font-size: 13.5px; background: var(--raise); } .opt .o { width: 17px; height: 17px; border-radius: 9px; border: 1.6px solid var(--mut); display: grid; place-items: center; flex: none; }
+</style>
+<body class="light">
+<aside class="side col" data-panel>
+  <div class="row" style="gap:10px;padding:0 10px 12px"><span>${mark}</span><b style="font-size:15px">Biology 2</b></div>
+  <div class="th row" style="background:var(--soft)"><span data-i="newchat"></span>New question</div>
+  <div class="lab">Heart and blood</div><div id="topics" class="col" style="gap:2px"></div>
+  <div class="lab">Your material</div><div id="files" class="col" style="gap:1px"></div>
+  <div style="margin-top:auto;padding:12px;border-radius:14px;background:var(--box);border:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b>Exam in 6 days</b><span class="m num">14 of 22</span></div><div id="days" class="row" style="gap:4px;margin-top:9px"></div><div class="m" style="font-size:12px;margin-top:8px">Today: 8 minutes on valves</div></div>
+</aside>
+<main class="abs" style="left:226px;top:0;width:690px;bottom:0;padding:24px 34px" data-panel>
+  <h1>Why does the heart need two pumps?</h1>
+  <div class="row" id="src" style="gap:9px;margin:15px 0 15px"></div>
+  <div style="margin:-3px 0 7px">BYLINE</div>
+  <div class="ans">
+    <p data-say="0.15" data-wps="26">Because blood has two trips to make, and they need very different pressure. The right side sends it a short way, to the lungs, to pick up oxygen. <span class="cite" data-c="1">1</span> The left side then has to push the same blood around the whole body and back. <span class="cite" data-c="2">2</span></p>
+    <p data-say="1.35" data-wps="26">One pump could not do both: pressure strong enough for your feet would flood the thin walls of the lungs with fluid. <span class="cite" data-c="2">2</span> <span class="cite" data-c="4">4</span></p>
+  </div>
+  <table data-in="1.0"><tr><th></th><th>Right side</th><th>Left side</th></tr><tr><td>Sends blood to</td><td>The lungs</td><td>The rest of the body</td></tr><tr><td>Pressure at each beat</td><td><b class="num" id="pr">25</b> mmHg</td><td><b class="num" id="pl">120</b> mmHg</td></tr><tr><td>Muscle wall</td><td>Thin, about 4 mm</td><td>Thick, about 12 mm</td></tr></table>
+  <div data-in="1.55" class="row" style="gap:11px;margin-top:14px;background:#e9e6dc;border-radius:14px;padding:12px 15px;font-size:14px;align-items:flex-start"><span style="margin-top:1px" data-i="pin"></span><span><b>If they ask in the exam</b><br>Two circuits, two pressures, one wall between them.</span></div>
+  <div class="row" style="gap:8px;margin-top:13px" id="next"></div>
+  <div class="abs" style="left:34px;right:34px;bottom:22px">COMPOSER</div>
+</main>
+<section class="right" data-panel>
+  <svg id="fig" viewBox="0 0 324 330" width="324" height="330" style="display:block;margin-top:30px"></svg>
+  <div style="border-top:1px solid var(--line);margin:12px -20px 0;padding:14px 20px 0"><div class="row" style="justify-content:space-between;margin-bottom:3px"><b>Check yourself</b><span class="m" style="font-size:12px">You missed this on Tuesday</span></div><div style="font-size:14px;margin-bottom:9px">Which side has the thicker wall?</div><div class="col" style="gap:6px" id="quiz"></div><div id="why" style="font-size:13px;margin-top:9px;color:var(--mut)" data-say="2.15" data-wps="24">Right. It pushes against almost five times the pressure. <span class="cite" data-c="2">2</span> Next time: Thursday.</div></div>
+</section>
+<script>
+document.body.innerHTML = document.body.innerHTML.replace("BYLINE", by()).replace("${mark}", mark(22)).replace("COMPOSER", composer("Ask a follow-up, or say “test me”"));
+$$("[data-i]").forEach((e) => (e.outerHTML = icon(e.dataset.i, 18)));
+$("#topics").innerHTML = [["Two pumps", "yyyn", 1], ["Heart valves", "ynyn"], ["Blood pressure", "yyyy"], ["Red blood cells", "yyyy"], ["Why blood clots", "yy"], ["Reading an ECG", ""]].map(([n, p, on]) => `<div class="th row ${on ? "on" : ""}"><span>${n}</span><span class="pips">${[0, 1, 2, 3].map((i) => `<i class="${p[i] ?? ""}"></i>`).join("")}</span></div>`).join("");
+$("#files").innerHTML = [["file", "Lecture 7, slides"], ["library", "Textbook, chapter 19"], ["image", "Whiteboard, 3 March"]].map(([i, n]) => `<div class="th row" style="padding:6px 10px">${icon(i, 17)}<span>${n}</span></div>`).join("");
+$("#days").innerHTML = "MTWTFSS".split("").map((d, i) => `<div class="grow" style="text-align:center;font-size:11.5px;padding:4px 0;border-radius:7px;${i === 1 ? "background:var(--fg);color:var(--bg)" : i === 6 ? "border:1.5px solid var(--fg);font-weight:600" : "background:var(--soft)"}">${d}</div>`).join("");
+$("#src").innerHTML = [["file", "Lecture 7", "Pulmonary and systemic circuits", "Slide 12"], ["library", "Textbook", "Why the ventricles differ", "Page 604"], ["image", "Your board photo", "“low P to lungs!!”", "3 March"], ["globe", "Review article", "Pressure and lung fluid", "Web"]].map(([i, k, s, n], j) => `<div class="src" data-s="${j + 1}" data-in="${-0.25 + j * 0.06}"><div class="k">${icon(i, 14)}${k}</div>${s}<span class="n">${n}</span></div>`).join("");
+$("#next").innerHTML = ["What if the wall between them has a hole?", "Show me a fish’s heart", "Test me on this"].map((s, i) => `<span class="chip" data-in="${1.7 + i * 0.07}" style="background:none">${s}</span>`).join("");
+$("#quiz").innerHTML = ["The right side", "The left side"].map((s) => `<div class="opt row"><span class="o"></span>${s}</div>`).join("");
+// Two loops, one heart. Right heart on the viewer's left, as every anatomy figure draws it.
+const L1 = "M128 196C60 190 34 130 66 84C92 48 128 46 162 46", L1b = "M162 46C198 46 234 48 258 84C290 130 264 190 196 196", L2 = "M196 214C286 220 300 286 162 288", L2b = "M162 288C24 286 38 220 128 214", U = "#6f8fc7", O = "#cf4a35";
+$("#fig").innerHTML = `<g fill="none" stroke-width="11" stroke-linecap="round"><path d="${L1}" stroke="${U}"/><path d="${L1b}" stroke="${O}"/><path d="${L2}" stroke="${O}"/><path d="${L2b}" stroke="${U}"/></g><g id="flow" fill="#fdfcf8"></g>
+<g fill="#fdfcf8" stroke="#080808" stroke-width="2"><rect x="106" y="22" width="112" height="48" rx="24"/><rect x="106" y="266" width="112" height="44" rx="22"/></g><g font="500 14px Inter" style="font:600 14px Inter" text-anchor="middle"><text x="162" y="51">Lungs</text><text x="162" y="293">Body</text></g>
+<g id="heart"><path d="M162 148C146 128 106 136 106 172C106 212 140 236 162 250C184 236 218 212 218 172C218 136 178 128 162 148Z" fill="#080808"/><path id="rv" d="M152 162C142 150 118 154 118 174C118 200 138 220 152 230Z" fill="${U}"/><path id="lv" d="M176 170C184 160 202 162 202 178C202 196 190 208 176 218Z" fill="${O}"/></g>
+<g style="font:500 12.5px Inter" fill="#6b6a66"><text x="0" y="172">Right</text><text x="0" y="188">25 mmHg</text><text x="324" y="172" text-anchor="end">Left</text><text x="324" y="188" text-anchor="end">120 mmHg</text></g>`;
+const loops = [L1, L1b, L2, L2b].map((d) => { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); return [p, p.getTotalLength()]; });
+$("#flow").innerHTML = loops.map(() => "<circle r='2.6'/>".repeat(7)).join("");
+let picked = null; $$(".opt").forEach((o, i) => (o.onclick = () => (picked = i)));
+shape({ frame(t) {
+  const beat = (t * 1.15) % 1, sq = Math.exp(-(((beat - 0.12) / 0.09) ** 2)); $("#heart").style.cssText = `transform-origin:162px 192px;transform:scale(${1 - 0.055 * sq})`;
+  const c = $("#flow").children, push = Math.floor(t * 1.15) + travel(clamp(beat / 0.55)); loops.forEach(([p, l], k) => { for (let i = 0; i < 7; i++) { const q = p.getPointAtLength((((i + push * 1) / 7) % 1) * l), e = c[k * 7 + i]; e.setAttribute("cx", q.x); e.setAttribute("cy", q.y); } });
+  const lit = t < 0.6 ? 0 : t < 1.2 ? 1 : t < 1.9 ? 2 : 4; $$(".src").forEach((s) => s.classList.toggle("lit", +s.dataset.s === lit)); $$(".ans .cite").forEach((s) => s.classList.toggle("lit", +s.dataset.c === lit));
+  const at = picked ?? (t > 1.95 ? 1 : null); $$(".opt").forEach((o, i) => { const on = at === i, good = i === 1; o.style.cssText = on ? `border-color:${good ? "var(--green)" : "var(--red)"};background:${good ? "#e6f1e8" : "#f8e4df"}` : ""; $(".o", o).innerHTML = on ? icon(good ? "check" : "close", 13, 3) : ""; $(".o", o).style.borderColor = on ? "transparent" : ""; });
+} });
+</script></body></html>

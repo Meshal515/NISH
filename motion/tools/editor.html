@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Motion</title>
+<style>
+@font-face{font-family:Inter;src:url(/fonts/Inter.ttf);font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#080808;color:#f5f3ed;font:14px/1.4 Inter,sans-serif;display:grid;grid-template:minmax(0,1fr) 300px/220px minmax(0,1fr);height:100vh;gap:1px;overflow:hidden}
+#list{grid-row:1/3;overflow:auto;padding:12px 8px;border-right:1px solid #262626}
+#list button{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:9px}
+button{all:unset;cursor:pointer;box-sizing:border-box}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f5f3ed;outline-offset:1px}
+#list button:hover{background:#141413}#list button[aria-pressed=true]{background:#262625}#list i{float:right;width:6px;height:6px;border-radius:9px;background:#e8927c;margin-top:7px}
+#stage{display:grid;place-items:center;min-height:0;padding:14px}#stage canvas{max-width:100%;max-height:100%;border-radius:6px;background:#000}
+#graph{position:relative;border-top:1px solid #262626;display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0}
+#bar{display:flex;gap:10px;align-items:center;padding:9px 14px;flex-wrap:wrap}#bar .p{background:#1b1b1a;padding:6px 13px;border-radius:99px}#bar .p.on{background:#f5f3ed;color:#080808}
+#bar output{font-variant-numeric:tabular-nums;font-weight:600;min-width:74px}#bar label{color:#999}select,input{font:inherit;color:inherit;background:#1b1b1a;border:0;border-radius:9px;padding:6px 9px}input[type=text]{width:190px}
+#g{width:100%;height:100%;display:block;touch-action:none}
+</style>
+<nav id="list" aria-label="Tracks"></nav><div id="stage"><canvas id="c" width="960" height="540"></canvas></div>
+<section id="graph"><div id="bar"><button class="p" id="play">Play</button><output id="tc"></output><button class="p" id="mode">Speed graph</button>
+<label>Curve <select id="ease"></select></label><input id="num" type="text" aria-label="Curve numbers"><span id="info" style="color:#999"></span><span style="flex:1"></span><button class="p" id="reset">Reset track</button><button class="p on" id="save">Save</button></div><canvas id="g"></canvas></section>
+<script type="module">
+const { base } = await (await fetch("/film")).json();
+const film = await import(base + "/film.js"), score = await import(base + "/score.js"), K = await import("/kernel/curve.js");
+const json = async (f) => (await fetch(`${base}/audio/${f}`)).json(), $ = (id) => document.getElementById(id);
+await document.fonts.load("500 20px Inter");
+film.load({ Path2D, canvas: (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }), voices: Object.fromEntries(await Promise.all(score.VOICES.map(async (v) => [v.id, await json(v.id + ".json")]))), words: await json("words.json") });
+const clone = (v) => JSON.parse(JSON.stringify(v, (k, x) => (k === "fn" ? undefined : x)));
+const edits = await (await fetch("/edits")).json(), T = { ...clone(score.TRACKS), ...clone(edits) };
+const sounds = await Promise.all(score.VOICES.map(async (v) => { const a = new Audio(`${base}/audio/${v.id}.wav`); return { ...v, a }; }));
+let name = Object.keys(T)[0], t = 0, playing = 0, sel = 1, speedView = false, view = [0, film.DUR], drag = null;
+const x = $("c").getContext("2d"), g = $("g"), gx = g.getContext("2d");
+const paint = () => { x.setTransform(960 / film.W, 0, 0, 540 / film.H, 0, 0); film.setTracks(T); film.draw(x, Math.min(t, film.DUR - 0.001)); $("tc").textContent = t.toFixed(3) + " s"; graph(); };
+function list() { $("list").replaceChildren(...Object.keys(T).map((n) => { const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-pressed", n === name); if (edits[n]) b.append(document.createElement("i")); b.onclick = () => { name = n; sel = 1; const k = T[n], pad = Math.max(0.3, (k.at(-1).t - k[0].t) * 0.12); view = [Math.max(0, k[0].t - pad), Math.min(film.DUR, k.at(-1).t + pad)]; list(); panel(); paint(); }; return b; })); }
+const f = (v) => K.evalKeys(T[name], v), val = (v) => (speedView ? K.speed(f, v) : f(v));
+let S = null;
+function graph() {
+  const r = g.getBoundingClientRect(), d = devicePixelRatio; g.width = r.width * d; g.height = r.height * d; gx.setTransform(d, 0, 0, d, 0, 0);
+  const n = 600, v = Array.from({ length: n + 1 }, (_, i) => val(view[0] + ((view[1] - view[0]) * i) / n)); let lo = Math.min(...v), hi = Math.max(...v); if (hi - lo < 1e-6) { lo -= 1; hi += 1; } const pad = (hi - lo) * 0.22;
+  if (!drag) S = { lo: lo - pad, hi: hi + pad }; const X = (q) => 20 + ((q - view[0]) / (view[1] - view[0])) * (r.width - 40), Y = (q) => r.height - 12 - ((q - S.lo) / (S.hi - S.lo)) * (r.height - 24);
+  Object.assign(S, { X, Y, iX: (p) => view[0] + ((p - 20) / (r.width - 40)) * (view[1] - view[0]), iY: (p) => S.lo + ((r.height - 12 - p) / (r.height - 24)) * (S.hi - S.lo) });
+  gx.clearRect(0, 0, r.width, r.height); gx.font = "11px Inter"; gx.fillStyle = "#777"; gx.strokeStyle = "#1e1e1e"; const step = [0.05, 0.1, 0.25, 0.5, 1, 2, 5].find((s) => (view[1] - view[0]) / s < 14) ?? 5;
+  for (let q = Math.ceil(view[0] / step) * step; q <= view[1]; q += step) { gx.beginPath(); gx.moveTo(X(q), 0); gx.lineTo(X(q), r.height); gx.stroke(); gx.fillText(+q.toFixed(2), X(q) + 4, 11); }
+  gx.strokeStyle = "#f5f3ed"; gx.lineWidth = 2; gx.beginPath(); v.forEach((q, i) => gx.lineTo(X(view[0] + ((view[1] - view[0]) * i) / n), Y(q))); gx.stroke(); gx.lineWidth = 1;
+  if (!speedView) { const ks = T[name]; S.h = []; const a = ks[sel - 1], b = ks[sel]; if (b && Array.isArray(b.ease)) b.ease.length = 4;
+    if (b && Array.isArray(b.ease)) for (const [i, from] of [[0, a], [2, b]]) { const px = X(K.lerp(a.t, b.t, b.ease[i])), py = Y(K.lerp(a.v, b.v, b.ease[i + 1])); gx.strokeStyle = "#e8927c"; gx.beginPath(); gx.moveTo(X(from.t), Y(from.v)); gx.lineTo(px, py); gx.stroke(); gx.fillStyle = "#e8927c"; gx.beginPath(); gx.arc(px, py, 5, 0, 7); gx.fill(); S.h.push({ i, px, py }); }
+    ks.forEach((k, i) => { gx.fillStyle = i === sel ? "#e8927c" : "#f5f3ed"; gx.save(); gx.translate(X(k.t), Y(k.v)); gx.rotate(Math.PI / 4); gx.fillRect(-5, -5, 10, 10); gx.restore(); }); }
+  gx.strokeStyle = "#ff7a68"; gx.beginPath(); gx.moveTo(X(t), 0); gx.lineTo(X(t), r.height); gx.stroke();
+}
+const KINDS = ["linear", ...Object.keys(K.EASE).filter((e) => e !== "linear"), "hold", "bezier", "spring", "strike", "whip"], START = { bezier: [0.3, 0, 0.1, 1], spring: [2.2, 0.5], strike: [0.2, 0.8, 2.2, 0.36], whip: [0.35, 5] };
+$("ease").replaceChildren(...KINDS.map((k) => new Option(k)));
+const kind = (e) => (!e ? "linear" : typeof e === "string" ? e : Array.isArray(e) ? "bezier" : Object.keys(e)[0]), nums = (e) => (Array.isArray(e) ? e : e && typeof e === "object" ? Object.values(e)[0] : null);
+function panel() { const k = T[name][sel]; $("ease").disabled = !k || sel === 0; $("ease").value = kind(k?.ease); const n = nums(k?.ease); $("num").hidden = !n || sel === 0; $("num").value = n ? n.join(", ") : ""; $("info").textContent = k ? `key ${sel + 1}: ${k.t.toFixed(3)} s, ${Array.isArray(k.v) ? k.v : +k.v.toFixed(3)}` : ""; }
+const touch = () => { edits[name] = clone(T[name]); T[name] = clone(T[name]); list(); panel(); paint(); };
+$("ease").onchange = () => { const k = $("ease").value; T[name][sel].ease = START[k] ? (k === "bezier" ? [...START[k]] : { [k]: [...START[k]] }) : k; touch(); };
+$("num").onchange = () => { const n = $("num").value.split(",").map(Number); if (n.some((v) => !Number.isFinite(v))) return panel(); const k = kind(T[name][sel].ease); T[name][sel].ease = k === "bezier" ? n.slice(0, 4) : { [k]: n }; touch(); };
+g.onpointerdown = (e) => { g.setPointerCapture(e.pointerId); const px = e.offsetX, py = e.offsetY, near = (a, b) => Math.hypot(a - px, b - py) < 12; if (!speedView) { const h = S.h?.find((h) => near(h.px, h.py)); if (h) { drag = { h: h.i }; return; } const i = T[name].findIndex((k) => near(S.X(k.t), S.Y(k.v))); if (i >= 0) { sel = i; drag = { k: i }; panel(); return paint(); } } drag = { t: 1 }; move(e); };
+const move = (e) => { if (!drag) return; const tt = S.iX(e.offsetX), v = S.iY(e.offsetY), ks = T[name]; if (drag.t) { t = K.clamp(tt, 0, film.DUR); return paint(); } if (drag.k !== undefined) { const i = drag.k; ks[i].t = +K.clamp(tt, i ? ks[i - 1].t + 0.002 : 0, i < ks.length - 1 ? ks[i + 1].t - 0.002 : film.DUR).toFixed(4); if (!e.shiftKey) ks[i].v = +v.toFixed(4); } else { const a = ks[sel - 1], b = ks[sel]; b.ease = [...b.ease]; b.ease[drag.h] = +K.clamp((tt - a.t) / (b.t - a.t)).toFixed(3); b.ease[drag.h + 1] = b.v === a.v ? 0 : +((v - a.v) / (b.v - a.v)).toFixed(3); } touch(); };
+g.onpointermove = move; g.onpointerup = () => { drag = null; paint(); };
+g.ondblclick = (e) => { const tt = S.iX(e.offsetX), v = f(tt), i = T[name].findIndex((k) => k.t > tt); if (i < 1) return; T[name].splice(i, 0, { t: +tt.toFixed(4), v, ease: "linear" }); sel = i; touch(); };
+g.onwheel = (e) => { e.preventDefault(); const m = S.iX(e.offsetX), z = Math.exp(e.deltaY * 0.0015); view = [Math.max(0, m - (m - view[0]) * z), Math.min(film.DUR, m + (view[1] - m) * z)]; paint(); };
+$("mode").onclick = () => { speedView = !speedView; $("mode").textContent = speedView ? "Value graph" : "Speed graph"; paint(); };
+$("reset").onclick = () => { delete edits[name]; T[name] = clone(score.TRACKS[name]); sel = 1; list(); panel(); paint(); };
+$("save").onclick = async () => { const r = await fetch("/edits", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(edits) }); $("save").textContent = r.ok ? "Saved" : "Not saved"; setTimeout(() => ($("save").textContent = "Save"), 1200); };
+let raf; const play = () => { playing = playing ? 0 : performance.now() - t * 1000; $("play").textContent = playing ? "Pause" : "Play"; for (const s of sounds) s.a.pause(); if (!playing) return cancelAnimationFrame(raf); if (t > film.DUR - 0.05) { t = 0; playing = performance.now(); }
+  for (const s of sounds) s.on = false; const tick = () => { t = (performance.now() - playing) / 1000; for (const s of sounds) if (!s.on && t >= s.at && t < s.at + (s.a.duration || 0)) { s.on = true; s.a.currentTime = t - s.at; s.a.play(); } if (t >= film.DUR) { t = film.DUR; play(); return paint(); } paint(); raf = requestAnimationFrame(tick); }; tick(); };
+$("play").onclick = play; addEventListener("keydown", (e) => { if (e.target.matches("input,select,button")) return; if (e.key === " ") { e.preventDefault(); play(); } if (e.key === "ArrowRight" || e.key === "ArrowLeft") { t = K.clamp(t + (e.key === "ArrowRight" ? 1 : -1) / film.FPS, 0, film.DUR); paint(); } if ((e.key === "Delete" || e.key === "Backspace") && sel > 0 && T[name].length > 2) { T[name].splice(sel, 1); sel = 1; touch(); } });
+addEventListener("resize", paint); list(); panel(); paint(); window.ready = true;
+</script></html>

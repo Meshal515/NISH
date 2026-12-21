@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>NISH, asked for a call button</title><link rel="stylesheet" href="nish.css"><script src="nish.js"></script>
+<style>
+/* App units are the running app's own CSS pixels (1440 wide). The camera is a transform on #world. */
+body { width: 1920px; height: 1080px; background: #080808; perspective: 3000px; perspective-origin: 960px 540px; }
+#world { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; transform-origin: 0 0; transform-style: preserve-3d; font-size: 15px; line-height: 1.55; }
+#world > * { position: absolute; }
+#pool { left: -600px; top: -500px; width: 2640px; height: 1800px; background: radial-gradient(closest-side, rgba(245,243,237,.085), rgba(245,243,237,.03) 45%, transparent); }
+.head { left: 360px; top: 26px; width: 720px; } #thread { left: 360px; width: 720px; top: 86px; height: 420px; }
+.item { position: absolute; left: 0; right: 0; }
+#bub { position: absolute; background: #1f1f1e; border-radius: 18px; padding: 11px 15px; white-space: nowrap; transform-origin: 100% 100%; }
+#comp { left: 360px; top: 560px; width: 720px; height: 58px; border-radius: 29px; background: #1f1f1e; border: 1px solid #343432; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+#comp .plus { position: absolute; left: 6px; top: 6px; width: 44px; height: 44px; border-radius: 22px; background: rgba(245,243,237,.065); display: grid; place-items: center; } #comp .plus .i { width: 21px; height: 21px; }
+#txt { position: absolute; left: 62px; top: 16px; font-size: 16px; line-height: 24px; white-space: pre; } #txt i { font-style: normal; display: inline-block; white-space: pre; } #car { position: absolute; top: 18px; width: 1.7px; height: 20px; border-radius: 1px; background: #e8927c; }
+#mic { position: absolute; left: 636px; top: 19px; color: #999; } #btn { position: absolute; right: 6px; top: 6px; height: 44px; border-radius: 22px; overflow: hidden; } #btn > * { position: absolute; }
+#chips { left: 360px; top: 514px; width: 720px; height: 36px; } #chips .chip { height: 36px; font-size: 13px; background: #1b1b1a; position: absolute; top: 0; }
+.step { gap: 11px; height: 30px; } .step .i { color: #999; } .step .mono { font-size: 13.6px; } .plus2 { color: var(--green); font-size: 13px; } .minus { color: var(--red); font-size: 13px; }
+#peek { position: absolute; border-radius: 12px; background: #0f0f0e; border: 1px solid var(--line); overflow: hidden; } #peek .l { display: flex; font: 400 12.4px/21px Mono; white-space: pre; background: rgba(127,202,154,.11); } #peek .g { width: 38px; text-align: right; padding-right: 12px; color: var(--green); }
+.k { color: #c9a7ea; } .s1 { color: #9fd3a8; } .f1 { color: #8fbcff; }
+#ptr { left: 0; top: 0; transform-origin: 0 0; filter: drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
+.dof { position: absolute; left: 0; right: 0; height: 420px; z-index: 5; pointer-events: none; } #dt { top: 0; -webkit-mask: linear-gradient(#000 12%, transparent); } #db { bottom: 0; -webkit-mask: linear-gradient(transparent, #000 88%); }
+#vig { position: absolute; inset: 0; z-index: 6; background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(0,0,0,.5)); }
+#label { position: absolute; right: 64px; top: 46px; z-index: 7; font: 500 21px/28px Inter; letter-spacing: 1px; color: rgba(245,243,237,.72); }
+</style>
+<body><div id="world"><div id="pool"></div>
+<div class="head row" id="head"><b style="font-size:15px">New thread</b><span class="grow"></span><span class="m row" style="gap:7px;font-size:13px" id="hf"></span></div>
+<div id="thread">
+  <div class="item" id="wrow" style="border-bottom:1px solid var(--line);padding-bottom:9px"><div class="row m" style="gap:9px;font-size:14px"><span id="wm"></span><span id="wt"></span></div></div>
+  <div class="item" id="by"></div>
+  <div class="item m" id="think" style="font-size:14.2px;width:600px"></div>
+  <div class="item" id="say1" style="font-size:16.5px;letter-spacing:-.1px"></div>
+  <div class="item" id="steps"></div><div id="peek"></div>
+  <div class="item" id="say2" style="font-size:16.5px;letter-spacing:-.1px"></div>
+</div>
+<div id="chips"></div>
+<div id="comp"><span class="plus"></span><div id="txt"></div><span id="car"></span><span id="mic"></span><div id="btn"><span id="arr"></span><span id="lab" style="font:600 15.5px/44px Inter;color:#0b0a08;left:0;width:118px;text-align:center">Reload</span></div></div>
+<div id="bub"></div>
+<svg id="ptr" width="30" height="40" viewBox="-2 -2 22 30"><path d="M0 0L0 21.5L5.4 16.6L8.9 24.6L12.6 23L9.2 15.2L16.6 15.2Z" fill="#f5f3ed" stroke="#080808" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div><div class="dof" id="dt"></div><div class="dof" id="db"></div><div id="vig"></div>
+<script>
+const ASK = "Add voice chat to NISH. I want to talk to you in this same chat.";
+// When each thing happens. The film's score writes these; the short cut simply passes another plan.
+let P = { type: 0.55, typed: 2.15, send: 2.62, work: 3.05, think: 3.3, okay: 4.75, rate: 1, steps: [6.0, 6.5, 7.15, 8.0, 8.75], done: 9.45, pill: 10.15, click: 11.4 };
+const THINK = "The call button belongs in the composer, where Send already is. It has to hear when you stop, and answer in this same thread.";
+const words = (s) => s.split(" ").map((w) => `<span class="w">${w}</span>`).join(" ");
+$("#hf").innerHTML = icon("folder", 15) + "nish"; $("#wm").innerHTML = mark(20, "working"); $("#by").innerHTML = by(); $("#think").innerHTML = words(THINK); $("#say1").innerHTML = words("Okay. I’ll put a call button right here, in this chat."); $("#say2").innerHTML = words("Done. Reload NISH, and the call button is in your composer.");
+$("#steps").innerHTML = [["file", "Read", "composer.tsx", ""], ["newchat", "Created", "voice-call.ts", "<span class=plus2>+118</span>"], ["code", "Edited", "composer.tsx", "<span class=plus2>+24</span> <span class=minus>−3</span>"], ["term", "Ran", "npm test", "<span id=ts></span>"], ["mic", "Tried", "a real call", "<span id=tc></span>"]].map(([i, a, f, d]) => `<div class="step row" style="position:absolute;left:0;width:330px">${icon(i, 18)}<span class="m">${a}</span><span class="${/\./.test(f) || f[0] === "n" ? "mono" : ""}">${f}</span><span class="grow"></span>${d}</div>`).join("");
+const CODE = ["<span class=k>export function</span> <span class=f1>startCall</span>(thread: Thread) {", "  <span class=k>const</span> ear = <span class=f1>listen</span>({ pause: 600 });", "  ear.<span class=f1>onTurn</span>(<span class=k>async</span> (said) => {", "    <span class=k>const</span> reply = <span class=k>await</span> thread.<span class=f1>say</span>(said);", "    <span class=f1>speak</span>(reply, { stopWhen: ear.hears });", "  });", "}"];
+$("#peek").innerHTML = CODE.map((l, i) => `<div class="l"><span class="g">${i + 1}</span><span class="t">${l}</span></div>`).join("");
+$$("#peek .t").forEach((e) => { const w = (n) => { for (const c of [...n.childNodes]) if (c.nodeType === 3) { const f = document.createDocumentFragment(); [...c.textContent].forEach((x) => { const s = document.createElement("i"); s.style.fontStyle = "normal"; s.textContent = x; f.append(s); }); c.replaceWith(f); } else w(c); }; w(e); }); const chars = $$("#peek i");
+$("#chips").innerHTML = `<span class="chip model" style="left:0;border-radius:18px"><b>Opus 5.6</b>${claude(20)}<span class="m">Medium</span></span><span class="chip" style="left:190px;padding:0 9.5px;color:var(--red);border-radius:12px">${icon("shieldoff", 17)}</span><span class="chip" style="right:0;border-radius:12px">${icon("folder", 15)}nish</span><span class="chip" style="right:75px;border-radius:12px">${icon("branch", 15)}master</span>`;
+$(".plus").innerHTML = icon("plus", 21); $("#mic").innerHTML = icon("mic", 19); $("#arr").innerHTML = icon("send", 21, 2); $("#txt").innerHTML = [...ASK].map((c) => `<i>${c}</i>`).join(""); $("#bub").textContent = ASK;
+const L = $$("#txt i"), gaps = (() => { let a = 0; const r = [...ASK].map((ch, i) => { const h = a; a += 1 + ((i * 37) % 7) / 9 + (ch === " " ? 0.7 : 0) + (ch === "." ? 5 : 0); return h; }); return r.map((v) => v / r.at(-1)); })();
+let CAM = (t) => ({ x: 720, y: 380, s: 1.6, yaw: 0, pitch: 0, roll: 0 }); window.setCam = (f) => (CAM = f); window.setPlan = (p) => Object.assign(P, p);
+const put = (el, y, o = 1, z = 0, x = 0, s = 1) => { el.style.transform = `translate3d(${x}px,${y}px,${z}px) scale(${s})`; el.style.opacity = o; };
+const strike = (t, ramp, to, f, z) => { if (t <= 0) return 0; if (t < ramp) return (to * t) / ramp; const w = 2 * Math.PI * f, d = w * Math.sqrt(1 - z * z), s = t - ramp, A = to - 1; return 1 + Math.exp(-z * w * s) * (A * Math.cos(d * s) + ((to / ramp + z * w * A) / d) * Math.sin(d * s)); };
+const flow = (sel, t, at, wps) => $$(sel + " .w").forEach((w, i) => { const p = land(span(t, at + i / (wps * P.rate), 0.34)); w.style.opacity = p; w.style.display = "inline-block"; w.style.transform = p < 1 ? `translateY(${(1 - p) * 7}px)` : ""; });
+let cw = null, bw;
+shape({ frame(t) {
+  cw ??= L.map((e) => e.offsetLeft + e.offsetWidth); bw ??= $("#bub").offsetWidth;
+  const c = CAM(t); $("#world").style.transform = `translate(960px,540px) rotateX(${c.pitch}deg) rotateY(${c.yaw}deg) rotateZ(${c.roll ?? 0}deg) scale3d(${c.s},${c.s},${c.s}) translate(${-c.x}px,${-c.y}px)`;
+  const blur = clamp(Math.abs(c.pitch) / 14) * 9; for (const [e, k] of [["#dt", c.pitch > 0 ? 1 : 0.5], ["#db", c.pitch > 0 ? 0.45 : 1]]) $(e).style.cssText += `;backdrop-filter:blur(${(blur * k).toFixed(2)}px);display:${blur > 0.3 ? "" : "none"}`;
+  // typing: a hand, not a metronome; each letter lands a little after its key
+  const at = (i) => P.type + gaps[i] * (P.typed - P.type), sent = t >= P.send; let n = 0; L.forEach((e, i) => { const p = land(span(t, at(i), 0.17)); if (t >= at(i)) n = i + 1; e.style.opacity = sent ? 0 : clamp(p * 1.6); e.style.transform = p < 1 ? `translateY(${(1 - p) * 9}px)` : ""; });
+  const cx = n ? lerp(n > 1 ? cw[n - 2] : 0, cw[n - 1], clamp((t - at(n - 1)) / 0.035)) : 0; $("#car").style.left = 62 + (sent ? 0 : cx) + 1.5 + "px"; $("#car").style.opacity = t < P.typed + 0.25 && !sent ? 1 : (t * 1.05) % 1 < 0.55 ? 1 : 0;
+  // the sentence leaves the composer whole and becomes the message
+  const q = t - P.send, up = whip2(clamp(q / 0.62)), B = $("#bub"), r = 360 + 720 - bw; B.style.opacity = sent ? 1 : 0; const y0 = 567, y1 = 86; B.style.transform = `translate3d(${lerp(360 + 47, r, travel(clamp(q / 0.56)))}px,${lerp(y0, y1, up)}px,${8 + 46 * Math.sin(Math.PI * up)}px)`; B.style.background = `rgba(31,31,30,${clamp(q / 0.22)})`;
+  const W0 = 58; put($("#wrow"), W0, land(span(t, P.work, 0.4)), 4); $("#wt").textContent = t < P.think ? "Working" : t < P.okay - 0.15 ? "Thinking" : `${t < P.done - 0.1 ? "Working" : "Worked"} for ${t < P.done - 0.1 ? Math.floor(((t - P.work) / (P.done - P.work)) * 47) + 1 : 48}s`; $$("#wm .working").forEach((m) => working(m, (t - P.work) * 1.5, t < P.done - 0.1));
+  // the thought folds away when it has become an answer
+  const f = travel(span(t, P.okay - 0.22, 0.42)); flow("#think", t, P.think, 21); $("#think").style.opacity = 1 - f; $("#think").style.transform = `translate3d(0,${W0 + 77 - f * 14}px,6px)`; $("#think").style.filter = f ? `blur(${f * 3}px)` : "";
+  flow("#say1", t, P.okay, 13); put($("#say1"), W0 + 78, 1, 10); const h = land(span(t, P.think - 0.12, 0.4)); put($("#by"), W0 + 42 + (1 - h) * 8, h, 8);
+  $$("#steps .step").forEach((e, i) => { const p = strike(t - P.steps[i], 0.1, 0.9, 2.3, 0.55); put(e, W0 + 116 + i * 31 + (1 - p) * 26, clamp((t - P.steps[i]) / 0.12), 6); });
+  const w = P.steps[1] + 0.12, k = strike(t - w, 0.13, 0.9, 1.9, 0.5), sc = 0.9 + 0.1 * k; $("#peek").style.cssText = `left:352px;top:${W0 + 120}px;width:368px;height:151px;transform-origin:0 24px;transform:translate3d(${(1 - k) * -30}px,0,${26 * clamp(k)}px) scale(${sc});opacity:${clamp((t - w) / 0.12)}`;
+  const m = (t - w - 0.12) * 190 * P.rate; chars.forEach((e, i) => (e.style.opacity = i < m ? 1 : 0)); let left = m; $$("#peek .l").forEach((l) => { l.style.opacity = left > 0 ? 1 : 0; left -= $$("i", l).length; });
+  const tt = t - P.steps[3], cc = t - P.steps[4]; $("#ts").innerHTML = tt < 0.42 ? `<span class="m num" style="font-size:13px">${Math.max(0, Math.min(52, Math.floor((tt / 0.42) * 52)))} of 52</span>` : `<span class="plus2 row" style="gap:6px">${icon("check", 15, 2.6)}52 passed</span>`; $("#tc").innerHTML = cc < 0.38 ? "" : `<span class="plus2 row" style="gap:6px">${icon("check", 15, 2.6)}It heard me</span>`;
+  flow("#say2", t, P.done, 12); put($("#say2"), W0 + 116 + 5 * 31 + 12, 1, 12);
+  // Send is busy while NISH works, then grows into the one thing left to do
+  const g = strike(t - P.pill, 0.13, 0.86, 2.6, 0.4), bwid = lerp(44, 118, g), typing = t >= P.type && !sent, iv = t > P.pill ? clamp((t - P.pill) / 0.2) : 0; const b = $("#btn"), mixc = (a, z, v) => a.map((x, i) => Math.round(lerp(x, z[i], v))), base = typing ? [232, 146, 124] : mixc([232, 146, 124], [56, 56, 54], sent ? clamp((t - P.send - 0.05) / 0.2) : 1);
+  const pr = (a) => Math.exp(-(((t - a) / 0.055) ** 2)); b.style.width = bwid + "px"; b.style.background = `rgb(${mixc(base, [245, 243, 237], iv)})`; b.style.transform = `scale(${1 - 0.1 * pr(P.send) - 0.06 * pr(P.click)})`;
+  $("#arr").style.cssText = `right:11.5px;top:11.5px;color:${typing ? "#0b0a08" : "#999"};opacity:${t > P.pill ? 1 - clamp((t - P.pill) / 0.14) : 1};transform:translateY(${sent ? -30 * leave2(clamp(q / 0.16)) + (q > 0.3 ? 30 : 0) : 0}px)`; const lb = land(span(t, P.pill + 0.12, 0.34)); $("#lab").style.opacity = lb; $("#lab").style.transform = `translateY(${(1 - lb) * 20}px)`; $("#mic").style.opacity = 1 - iv;
+  // the hand
+  const S1 = [P.typed - 0.15, P.send - 0.04], mv = travel(span(t, S1[0], S1[1] - S1[0])), off = travel(span(t, P.send + 0.1, 0.5)), M2 = travel(span(t, P.pill + 0.2, Math.min(0.85, P.click - P.pill - 0.28))), a = t < P.pill, X = a ? lerp(lerp(900, 1056, mv), 1140, off) : lerp(1130, 1022, M2), Y = a ? lerp(lerp(700, 594, mv), 700, off) : lerp(690, 593, M2); $("#ptr").style.transform = `translate3d(${X - 1.44}px,${Y - 1.44}px,${a ? 60 : 60 * (1 - M2)}px) scale(${0.53 * (1 - 0.12 * pr(P.send) - 0.12 * pr(P.click))})`; $("#ptr").style.opacity = a ? clamp((t - S1[0]) / 0.15) * (1 - clamp((t - P.send - 0.35) / 0.2)) : clamp((t - P.pill - 0.25) / 0.2);
+  $("#head").style.opacity = 0.9;
+} });
+function whip2(p, peak = 0.3, k = 4.4) { const g = (u) => (Math.exp(k * u) - 1) / (Math.exp(k) - 1); return p < peak ? peak * g(p / peak) : 1 - (1 - peak) * g((1 - p) / (1 - peak)); } function leave2(p) { return p * p * p; }
+</script></body></html>

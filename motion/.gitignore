@@ -1,0 +1,11 @@
+node_modules/
+out/
+.render-*/
+films/*/score.edits.json
+# Voices are recordings of people: they travel with the project files, not with a public repository.
+*.wav
+*.mp4
+cache/
+*.so
+__pycache__/
+*.blend1

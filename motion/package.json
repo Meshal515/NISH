@@ -1,0 +1,13 @@
+{
+  "name": "nish-motion",
+  "private": true,
+  "type": "module",
+  "description": "NISH's motion-graphics system: keyframes with real speed graphs, ribbons, morphs, audio-driven motion, sub-frame motion blur.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "koffi": "^3.5.1"
+  }
+}

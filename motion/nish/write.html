@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>NISH for a novel</title><link rel="stylesheet" href="nish.css"><script src="nish.js"></script>
+<style>
+body { background: #ddd9cc; } .light .composer { box-shadow: 0 12px 34px rgba(8,8,8,.28); }
+.paper { position: absolute; left: 292px; top: 0; width: 620px; bottom: 0; background: #fdfcf8; padding: 46px 70px 0; box-shadow: 0 0 40px rgba(8,8,8,.12); }
+.paper p { font: 400 18.5px/1.62 Newsreader; margin-bottom: 13px; color: #191918; } .paper p + p { text-indent: 1.5em; } .dim { color: #191918; }
+del { text-decoration-color: var(--red); text-decoration-thickness: 1.6px; color: #8f8c83; } ins { text-decoration: none; background: #dcebdc; border-radius: 4px; padding: 1px 2px; } mark { background: #f3d2c7; color: inherit; border-radius: 4px; padding: 1px 2px; }
+.ch { padding: 9px 12px; border-radius: 11px; position: relative; } .ch.on { background: #fdfcf8; } .ch .s { font-size: 12.5px; color: var(--mut); } .ln2 { height: 3px; border-radius: 2px; background: rgba(8,8,8,.13); margin-top: 7px; } .ln2 i { display: block; height: 100%; border-radius: 2px; background: var(--fg); }
+.note { position: absolute; left: 936px; width: 324px; background: #fdfcf8; border-radius: 16px; padding: 13px 15px; font-size: 13.5px; } .note .h { gap: 8px; margin-bottom: 6px; } .note .q { border-left: 3px solid var(--coral); padding: 1px 0 1px 10px; font: italic 400 15px/1.4 Newsreader; color: #55534c; margin: 7px 0; }
+</style>
+<body class="light">
+<aside class="abs col" style="left:18px;top:18px;width:256px;bottom:18px;gap:2px" data-panel>
+  <div class="row" style="gap:10px;padding:2px 12px 14px">MARK<span><b style="font-size:15px">The Crooked House</b><br><span class="m" style="font-size:12.5px">61,240 words</span></span></div>
+  <div id="ch" class="col" style="gap:2px"></div>
+  <div style="margin-top:auto;padding:13px 14px;background:rgba(8,8,8,.055);border-radius:14px"><b>What NISH remembers</b><div id="facts" style="margin-top:7px"></div></div>
+</aside>
+<main class="paper" data-panel>
+  <div style="font:500 27px/1.2 Newsreader;margin-bottom:16px;letter-spacing:-.3px">Eleven Winters</div>
+  <p>She had kept the letter for eleven years without opening it, the way other people keep a dog. It lived in the drawer with the string and the good scissors, and it asked for nothing.</p>
+  <p>It had come in <span id="a"><mark id="hot">May</mark></span>, with the lilac out, <span id="b1">on a morning so ordinary that she remembered all of it</span>. The postman had said something about rain. She had put the kettle on. Then she had seen the handwriting, and put the kettle off.</p>
+  <p>Now Tomas stood in her kitchen with snow on his boots and his father’s way of not sitting down. “You could have thrown it out,” he said.</p>
+  <p id="new"><span data-say="1.75" data-wps="22">“I could have thrown you out,” she said, and pulled the other chair from the table with her foot.</span></p>
+  <p>He looked at it for a while. Snow ran off his boots and found the low corner of the floor, where all water in that house ended up.</p>
+  <p>“It’s from him,” he said. “It was always going to be from him.”</p>
+  <p>The kettle, which nobody had put on, was on.</p>
+</main>
+<div class="abs" style="left:928px;top:112px;width:340px;height:500px;pointer-events:none" data-panel></div>
+<section class="note" style="top:128px" id="n1" data-in="-0.2" data-from="30,0"><div class="h row">MARKN<b class="grow">The letter’s month</b><span class="m" id="res" style="font-size:12.5px"></span></div><div data-say="0" data-wps="30">Here it comes in May. In chapter 2, Tomas’s father posts it in the snow, two days before he leaves.</div><div class="q">“He licked the flap with the cold already in his teeth.”</div><div class="row" style="gap:8px;margin-top:10px" id="acts"><span class="btn" id="fix" style="height:32px;padding:0 14px">Change to January</span><span class="btn quiet" style="height:32px;padding:0 14px">Leave it</span></div></section>
+<section class="note" style="top:350px" data-in="1.45" data-from="30,0"><div class="h row">MARKN<b class="grow">Her answer</b></div><div data-say="1.5" data-wps="30">You asked for a line that lets him stay without her saying so. The chair does it. She never uses his name until chapter 9, so I kept it out.</div><div class="row" style="gap:8px;margin-top:10px"><span class="btn" style="height:32px;padding:0 14px">Keep</span><span class="btn quiet" style="height:32px;padding:0 14px">Another way</span></div></section>
+<div class="abs" style="left:936px;width:324px;bottom:20px">COMPOSER</div>
+<script>
+document.body.innerHTML = document.body.innerHTML.replaceAll("MARKN", claude(17)).replace("MARK", mark(26)).replace("COMPOSER", composer("Talk about this page"));
+$("#ch").innerHTML = [["The Drawer", "4,120 words", 1], ["What He Posted", "5,300 words", 1], ["Lilac", "3,870 words", 1], ["Tomas, Grown", "4,410 words", 1], ["Eleven Winters", "Writing now", 0.62, 1], ["The Second Chair", "Outline only", 0.12], ["Snow on the Stairs", "Outline only", 0.05]].map(([n, s, v, on], i) => `<div class="ch ${on ? "on" : ""}" data-in="${-0.35 + i * 0.03}" data-from="-16,0"><div class="row"><span class="grow" style="font:500 16px/1.3 Newsreader">${n}</span><span class="s">${s}</span></div><div class="ln2"><i style="width:${v * 100}%"></i></div></div>`).join("");
+$("#facts").innerHTML = [["Tomas", "34, his father’s coat"], ["The letter", "posted in January"], ["The house", "no door closes well"]].map(([a, b]) => `<div style="font-size:12.8px;margin-top:5px"><b>${a}</b> <span class="m">${b}</span></div>`).join("");
+let done = false; $("#fix").onclick = () => (done = true);
+shape({ frame(t) {
+  const at = 1.05, on = done || t > at, p = land(span(t, at, 0.5)); $("#fix").style.transform = `scale(${1 - 0.06 * Math.exp(-(((t - at + 0.03) / 0.06) ** 2))})`;
+  $("#a").innerHTML = on ? `<ins style="opacity:${done ? 1 : p}">January</ins>` : `<mark>May</mark>`; const l = $("#b1"); l.previousSibling.textContent = on ? ", with ice inside the windows, " : ", with the lilac out, ";
+  $("#res").innerHTML = on ? "Fixed in 2 places" : ""; $("#acts").style.display = "flex"; $("#acts").style.opacity = on ? 0.35 : 1; $("#n1").style.boxShadow = on ? "none" : "0 0 0 1.5px #080808";
+} });
+</script></body></html>
