@@ -71,8 +71,12 @@ final class Bubble implements ChatHub.Listener {
     private LinearLayout collapsed;
     private ImageView face;
     private TextView badge, pill;
-    private ValueAnimator breathing;
     private RingView ring;
+    private Act.Badge act;
+    /** What the agent says, free on the screen where it hides nothing (never in a box beside the circle). */
+    private Words words;
+    /** The circle with room around it for its waves, in dp. */
+    private static final int BOX = 88;
     private boolean noteListening;
     // expanded
     private LinearLayout panel, messages, confirmCard;
@@ -195,7 +199,7 @@ final class Bubble implements ChatHub.Listener {
             } catch (Exception ignored) {
             }
         }
-        if (breathing != null) breathing.cancel();
+        words.hide();
         stopTalk(); // (the waves have a window of their own)
         manualMic.close(); // (the mic's recording ends with the bubble; its words stay in the box)
         try {
@@ -224,10 +228,15 @@ final class Bubble implements ChatHub.Listener {
         faceBox.setClipChildren(false);
         ring = new RingView(svc);
         ring.setVisibility(View.GONE);
-        faceBox.addView(ring, new FrameLayout.LayoutParams(dp(74), dp(74), Gravity.CENTER));
+        faceBox.addView(ring, new FrameLayout.LayoutParams(dp(BOX), dp(BOX), Gravity.CENTER));
         faceBox.addView(face, new FrameLayout.LayoutParams(dp(60), dp(60), Gravity.CENTER));
         holdRing = new HoldRing(svc);
         faceBox.addView(holdRing, new FrameLayout.LayoutParams(dp(74), dp(74), Gravity.CENTER));
+        words = new Words(svc, wm);
+        act = new Act.Badge(svc); // what it does now, on the edge of the circle: the mark in the middle stays
+        FrameLayout.LayoutParams ap = new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.BOTTOM | Gravity.START);
+        ap.setMargins(dp(11), 0, dp(11), dp(11));
+        faceBox.addView(act, ap);
         // 4. screen readers: "double-tap and hold for actions"
         face.setContentDescription(svc.getString(R.string.bubble_face_description));
         face.setLongClickable(true);
@@ -247,7 +256,7 @@ final class Bubble implements ChatHub.Listener {
         column.setOrientation(LinearLayout.VERTICAL);
         column.setGravity(Gravity.CENTER_HORIZONTAL);
         column.setClipChildren(false);
-        column.addView(faceBox, new LinearLayout.LayoutParams(dp(74), dp(74)));
+        column.addView(faceBox, new LinearLayout.LayoutParams(dp(BOX), dp(BOX)));
         // Stop, Add instruction, Stop voice… are in the hold menu (RadialMenu), not chips under the bubble
         bubbleFrame.addView(column);
 
@@ -255,6 +264,7 @@ final class Bubble implements ChatHub.Listener {
         badge.setBackground(circle(0xFFFAF8F2, 0xFF080808, 2));
         badge.setVisibility(View.GONE);
         FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(dp(14), dp(14), Gravity.TOP | Gravity.END);
+        blp.setMargins(dp(12), dp(12), dp(12), 0);
         bubbleFrame.addView(badge, blp);
         collapsed.addView(bubbleFrame);
 
@@ -272,7 +282,7 @@ final class Bubble implements ChatHub.Listener {
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         plp.gravity = Gravity.TOP;
-        plp.topMargin = dp(22); // level with the face's centre, not the stop button below it
+        plp.topMargin = dp(29); // level with the face's centre, not the stop button below it
         plp.setMarginStart(dp(6));
         plp.setMarginEnd(dp(6));
         collapsed.addView(pill, plp);
@@ -1381,7 +1391,6 @@ final class Bubble implements ChatHub.Listener {
                 wm.updateViewLayout(root, lp);
             } catch (Exception ignored) {
             }
-            followWaves();
         });
         windowAnim.addListener(new android.animation.AnimatorListenerAdapter() {
             boolean cancelled;
@@ -1668,7 +1677,6 @@ final class Bubble implements ChatHub.Listener {
     // ------------------------------------------------- tap to talk, with the chat closed
 
     private boolean talkListening;
-    private VoiceWaves waves;
 
     /** Buddy as the phone's assistant (AssistActivity): listen now, or show what's waiting or running. */
     void assist() {
@@ -1748,12 +1756,11 @@ final class Bubble implements ChatHub.Listener {
 
             @Override
             public void onLevel(float level) {
-                if (waves != null) waves.level(level);
+                ring.level(level);
             }
 
             @Override
             public void onStatus(String status) {
-                if (waves != null) waves.setLive(status == null);
                 noteStatus(status == null ? svc.getString(R.string.bubble_listening) : status);
             }
         });
@@ -1765,7 +1772,7 @@ final class Bubble implements ChatHub.Listener {
         noteListening = true; // the pill shows what's heard
         applyEnabled(); // (kept out of Buddy's own screens until now: it's up while it listens)
         noteStatus(svc.getString(R.string.bubble_listening));
-        showWaves(true);
+        watchTalk();
     }
 
     /** Words heard hands-free when the listening was cut off (the chat left, the length limit): a draft, after the box's. */
@@ -1778,7 +1785,7 @@ final class Bubble implements ChatHub.Listener {
 
     private void talkDone() {
         talkListening = false;
-        showWaves(false);
+        root.removeCallbacks(talkWatch);
         noteDone();
         applyEnabled(); // (kept up only while it listened, it may go now)
     }
@@ -1786,17 +1793,17 @@ final class Bubble implements ChatHub.Listener {
     /** Talk mode ends now: the bubble went away (hidden, dragged onto ✕, the screen locked) while it listened. */
     private void stopTalk() {
         if (talkListening) Voice.stopListening(); // (its listener's onEnd ends talk mode)
-        if (talkListening || waves != null) talkDone();
+        if (talkListening) talkDone();
     }
 
     /**
-     * The waves show only while the bubble really listens: the recognizer can end without a word to its listener
-     * (taken by another app, an error), and then they stayed on screen (issue #71). Checked once a second.
+     * The waves round the circle show only while it really listens: the recognizer can end without a word to its
+     * listener (taken by another app, an error), and then they stayed on screen (issue #71). Checked once a second.
      */
-    private final Runnable wavesWatch = new Runnable() {
+    private final Runnable talkWatch = new Runnable() {
         @Override
         public void run() {
-            if (waves == null) return;
+            if (!talkListening) return;
             if (!Voice.listening()) {
                 talkDone();
                 return;
@@ -1805,62 +1812,21 @@ final class Bubble implements ChatHub.Listener {
         }
     };
 
-    /** The waves' own small window, centred under the bubble's face; touches go through it. */
-    private void showWaves(boolean on) {
-        if (!on) {
-            if (waves != null) {
-                waves.setVisibility(View.GONE);
-                try {
-                    wm.removeView(waves);
-                } catch (Exception ignored) {
-                }
-                waves = null;
-            }
-            return;
-        }
-        showWaves(false);
-        waves = new VoiceWaves(svc);
-        waves.setLive(true);
-        int w = dp(150), h = dp(44);
-        int[] loc = new int[2];
-        face.getLocationOnScreen(loc);
-        WindowManager.LayoutParams p = new WindowManager.LayoutParams(w, h,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                PixelFormat.TRANSLUCENT);
-        p.gravity = Gravity.TOP | Gravity.START;
-        p.x = Math.max(0, Math.min(screen().width() - w, loc[0] + face.getWidth() / 2 - w / 2));
-        p.y = loc[1] + face.getHeight() + dp(8);
-        wm.addView(waves, p);
-        root.removeCallbacks(wavesWatch);
-        root.postDelayed(wavesWatch, 1500); // (the recognizer gets a moment to start)
-    }
-
-    /** Moves the waves along when the bubble is dragged or snaps to an edge while listening. */
-    private void followWaves() {
-        if (waves == null) return;
-        face.postOnAnimation(() -> {
-            if (waves == null) return;
-            WindowManager.LayoutParams p = (WindowManager.LayoutParams) waves.getLayoutParams();
-            int[] loc = new int[2];
-            face.getLocationOnScreen(loc);
-            p.x = Math.max(0, Math.min(screen().width() - p.width, loc[0] + face.getWidth() / 2 - p.width / 2));
-            p.y = loc[1] + face.getHeight() + dp(8);
-            try {
-                wm.updateViewLayout(waves, p);
-            } catch (Exception ignored) {
-            }
-        });
+    private void watchTalk() {
+        rim();
+        root.removeCallbacks(talkWatch);
+        root.postDelayed(talkWatch, 1500); // (the recognizer gets a moment to start)
     }
 
     private void noteStatus(String s) {
-        pill.setText(s);
-        pill.setVisibility(View.VISIBLE);
+        rim();
+        words.say(s, null);
     }
 
     private void noteDone() {
         noteListening = false;
+        words.hide();
+        rim();
         refreshStatus();
         applyEnabled(); // (dictated over one of Buddy's screens: it stayed up for that)
     }
@@ -3110,7 +3076,36 @@ final class Bubble implements ChatHub.Listener {
     // ------------------------------------------------------ claude events
 
     void onToolActivity(String tool) {
+        doing = Act.of(tool);
+        doingAt = SystemClock.elapsedRealtime();
         hub.onToolActivity();
+        root.removeCallbacks(thinking);
+        root.postDelayed(thinking, DOING_MS + 50);
+        if (working) rim();
+    }
+
+    /** The last tool's work; once it is over and nothing follows, the agent is thinking about its next step. */
+    private Act doing;
+    private long doingAt;
+    private boolean working;
+    private static final long DOING_MS = 2_600;
+    private final Runnable thinking = () -> {
+        if (working) rim();
+    };
+
+    /** The rim of the circle says what goes on: someone speaks, the agent thinks, or which work it does. */
+    private void rim() {
+        if (talkListening || noteListening) {
+            ring.show(RingView.LISTEN, 0xFFFAF8F2);
+            act.show(null);
+        } else if (working) {
+            Act now = doing != null && SystemClock.elapsedRealtime() - doingAt < DOING_MS ? doing : Act.THINK;
+            ring.show(RingView.WORK, now.color);
+            act.show(now);
+        } else {
+            ring.show(RingView.REST, 0);
+            act.show(null);
+        }
     }
 
     // --------------------------------------------------------------- views
@@ -3173,7 +3168,7 @@ final class Bubble implements ChatHub.Listener {
             // each step shows for a few seconds, then the pill goes until the next one (issue #73: a long phone command
             // kept it on the screen the whole time); the working ring and the screen's edge still say it's at work
             String step = fresh && !activityBrowser ? activity : null;
-            text = step == null || step.isEmpty() ? null : svc.getString(R.string.bubble_using_phone_status, step);
+            text = step == null || step.isEmpty() ? null : step;
         } else if (browsing && pendingConfirm == null) {
             text = activity;
         }
@@ -3238,8 +3233,16 @@ final class Bubble implements ChatHub.Listener {
             pill.setPaddingRelative(dp(small ? 9 : 12), dp(small ? 4 : 8), dp(small ? 9 : 12), dp(small ? 4 : 8));
             pill.setMaxWidth(dp(small ? 170 : 250));
             pill.setMaxLines(small ? 1 : 2);
+            // paused or waiting for an answer, the pill is a button; anything else it says stands free on the screen
+            boolean button = paused || pendingConfirm != null;
             pill.setText(shown == null ? "" : shown);
-            pill.setVisibility(shown == null ? View.GONE : View.VISIBLE);
+            pill.setVisibility(button && shown != null ? View.VISIBLE : View.GONE);
+            if (button || shown == null || expanded || locked) words.hide();
+            else {
+                int[] at = new int[2];
+                face.getLocationOnScreen(at);
+                words.say(shown.toString(), new Rect(at[0] - dp(14), at[1] - dp(14), at[0] + dp(74), at[1] + dp(74)));
+            }
         }
         ring.setCalm(background);
         // in control: a solid accent pill, so it's clear not to touch the phone
@@ -3688,27 +3691,10 @@ final class Bubble implements ChatHub.Listener {
     }
 
     private void setWorking(boolean on, boolean force) {
-        ring.setSpinning(on);
+        working = on;
+        rim();
         // keep the fired-up / bracing face while the bubble is being dragged
-        if (force || !faceDragging()) showFace(on ? R.drawable.bubble_face_thinking
-                : svc.paused() ? R.drawable.bubble_face_paused : R.drawable.bubble_face);
-        if (on && breathing == null) {
-            breathing = ValueAnimator.ofFloat(1f, 0.96f);
-            breathing.setDuration(1200);
-            breathing.setRepeatMode(ValueAnimator.REVERSE);
-            breathing.setRepeatCount(ValueAnimator.INFINITE);
-            breathing.addUpdateListener(a -> {
-                float s = (float) a.getAnimatedValue();
-                face.setScaleX(s);
-                face.setScaleY(s);
-            });
-            breathing.start();
-        } else if (!on && breathing != null) {
-            breathing.cancel();
-            breathing = null;
-            face.setScaleX(1f);
-            face.setScaleY(1f);
-        }
+        if (force || !faceDragging()) showFace(svc.paused() ? R.drawable.bubble_face_paused : R.drawable.bubble_face);
     }
 
     /** The open run of tool steps (grouped like the chat screen's log), or null. */
@@ -4411,7 +4397,6 @@ final class Bubble implements ChatHub.Listener {
                         lp.x = x;
                         lp.y = y;
                         wm.updateViewLayout(root, lp);
-                        followWaves();
                     }
                     return true;
                 }
@@ -4444,7 +4429,6 @@ final class Bubble implements ChatHub.Listener {
                             Prefs.saveBubblePos(svc, right ? 1 : 0, lp.y);
                             applyCollapsedParams();
                             wm.updateViewLayout(root, lp);
-                            followWaves();
                             updateThumb();
                         });
                     } else {
