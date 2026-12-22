@@ -61,7 +61,7 @@ import { useAgentChat } from "./route";
 import { AgentBody, AgentPicker, VaultBody, VaultPicker } from "./People";
 import { AssetCard, stageFile } from "./Assets";
 import { chooseRepository, Repositories } from "./Repositories";
-import { useBoard } from "./board";
+import { useBoard } from "./useBoard";
 import { Composer } from "./Composer";
 import { asks, closed, TaskBody, TaskSheet } from "./Tasks";
 import { useTalk, welcome } from "./talk";

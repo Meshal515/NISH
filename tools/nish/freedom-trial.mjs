@@ -80,7 +80,8 @@ assert.deepEqual(maps, [], "a build ships without source maps, as the official e
 const apply = f.ask({ action: "apply", summary: "Run my build", args: { built: built.built, id: "mine-1" } });
 await step("4. apply approved", () => f.approve(apply.id));
 assert.equal(restarts, 1);
-assert.deepEqual(FS.readdirSync(paths.builds), []);
+// Only the work tree stays, so that the next build starts from it instead of from nothing.
+assert.deepEqual(FS.readdirSync(paths.builds).filter((name) => name !== ".tree"), []);
 
 const picked = run("sh", [`${checkout}/app/src/main/assets/nish/freedom.sh`, "pick"], work);
 assert.equal(picked, `${paths.dir}/engines/mine-1/dist/bin.mjs`);

@@ -184,9 +184,7 @@ export const makeNishTurnQuotaReader = Effect.fn("NishTurnQuota.makeReader")(fun
   const sql = yield* SqlClient.SqlClient;
   yield* ensureTable(sql).pipe(Effect.ignore);
 
-  return Effect.fn("NishTurnQuota.read")(function* (
-    input: NishTurnQuotaRequest,
-  ): Effect.Effect<NishTurnQuotaResult, NishTurnQuotaError> {
+  return Effect.fn("NishTurnQuota.read")(function* (input: NishTurnQuotaRequest) {
     const rows = yield* sql<StoredRow>`
       SELECT run_id, thread_id, provider_instance_id,
              before_checked_at, before_windows_json,
@@ -194,9 +192,7 @@ export const makeNishTurnQuotaReader = Effect.fn("NishTurnQuota.makeReader")(fun
       FROM nish_run_quota
       WHERE run_id = ${input.runId}
       LIMIT 1
-    `.pipe(
-      Effect.mapError((cause) => new NishTurnQuotaError({ message: String(cause) })),
-    );
+    `.pipe(Effect.mapError((cause) => new NishTurnQuotaError({ message: String(cause) })));
     const row = rows[0];
     if (!row) {
       return {
@@ -205,7 +201,7 @@ export const makeNishTurnQuotaReader = Effect.fn("NishTurnQuota.makeReader")(fun
         beforeCheckedAt: null,
         afterCheckedAt: null,
         windows: [],
-      };
+      } satisfies NishTurnQuotaResult;
     }
     const before = parseWindows(row.before_windows_json);
     const after = parseWindows(row.after_windows_json);
@@ -216,7 +212,7 @@ export const makeNishTurnQuotaReader = Effect.fn("NishTurnQuota.makeReader")(fun
       beforeCheckedAt: row.before_checked_at,
       afterCheckedAt: row.after_checked_at,
       windows,
-    };
+    } satisfies NishTurnQuotaResult;
   });
 });
 
@@ -298,11 +294,11 @@ export const layer = Layer.effectDiscard(
     yield* Stream.unwrap(
       events.latestApplicationSequence.pipe(
         Effect.map((afterSequence) =>
-          events.streamApplicationEvents({ afterSequence }).pipe(
-            Stream.filter(
-              (stored) => "event" in stored && RUN_EVENTS.has(stored.event.type),
+          events
+            .streamApplicationEvents({ afterSequence })
+            .pipe(
+              Stream.filter((stored) => "event" in stored && RUN_EVENTS.has(stored.event.type)),
             ),
-          ),
         ),
       ),
     ).pipe(
@@ -312,9 +308,7 @@ export const layer = Layer.effectDiscard(
           Effect.ignore,
         );
       }),
-      Effect.tapCause((cause) =>
-        Effect.logWarning("nish turn quota listener failed", { cause }),
-      ),
+      Effect.tapCause((cause) => Effect.logWarning("nish turn quota listener failed", { cause })),
       Effect.retry(RETRY_SCHEDULE),
       Effect.forkScoped,
     );

@@ -1584,6 +1584,7 @@ const layerBase: Layer.Layer<
         ),
       commitCommand: (input) =>
         commitCommandEffect(input).pipe(
+          Effect.provideService(SqlClient.SqlClient, sql),
           Effect.mapError(
             (cause) =>
               new EventSinkWriteError({

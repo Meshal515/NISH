@@ -69,7 +69,7 @@ it.effect("runs the real registered MCP tool and UI RPC in the authenticated thr
           requestNamespace: "local-fixture",
           issuedAt: 1,
           client: undefined,
-          capabilities: new Set(),
+          capabilities: new Set<never>(),
           thread:
             caller === null
               ? undefined
