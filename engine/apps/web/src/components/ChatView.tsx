@@ -462,7 +462,6 @@ import { ThreadVisitWatermark } from "./chat/ThreadVisitWatermark";
 import { ChatTerminalDrawers } from "./chat/ChatTerminalDrawers";
 import { RightPanelTerminalReconciler } from "./PersistentThreadTerminals";
 import { ChatRightPanel } from "./chat/ChatRightPanel";
-import { NishFamilyStrip } from "./nish/FamilyStrip";
 import type { RightPanelTabsHandle } from "./RightPanelTabs";
 import { useDraftEnvironmentRouting } from "./chat/useDraftEnvironmentRouting";
 import { branchMismatchBannerItem, extensionStatusBannerItem } from "./chat/ThreadActivityBanners";
@@ -4756,9 +4755,6 @@ export default function ChatView(props: ChatViewProps) {
                     }
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
-                    {embedded || isDraftHeroState ? null : (
-                      <NishFamilyStrip threadRef={activeThreadRef} />
-                    )}
                     <div className="relative">
                       <ComposerSurface.Shell contextRow={showComposerContextStrip || phoneComposer}>
                         <ComposerSurface.Host

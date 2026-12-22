@@ -440,8 +440,8 @@ button[data-nish~="you-avatar"]::after {
   [data-chat-header]:has([data-nish-topbar]) {
     z-index: 21;
   }
-  /* A composer lifted over the chat or the home covers what it passes, fading in at its top. */
-  [data-nish-riding]:not([data-nish-side-chat]) {
+  /* A composer lifted over the home covers what it passes. Over a chat it shades nothing. */
+  [data-nish-riding]:not([data-nish-side-chat]):not([data-chat-composer-overlay]) {
     background: var(--background);
     box-shadow: 0 -1rem 1.25rem 0.25rem var(--background);
   }
@@ -1228,21 +1228,12 @@ html[data-nish-handover] [data-nish-enter] {
 }
 [data-nish-phone] [data-nish-stop] svg { width: 1rem; height: 1rem; }
 
-/* Messages end at the composer: they fade out above its chips and never show between its parts. */
+/* Nothing shades the conversation, at its top or above the composer: messages stay readable to the edge. */
+.messages-timeline-scroll.messages-timeline-scroll {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 @media (width < 48rem), ((pointer: coarse) and (max-height: 540px) and (max-width: 1024px)) {
-  [data-slot="composer-shell"]:has([data-nish-phone]) {
-    isolation: isolate;
-    position: relative;
-  }
-  [data-slot="composer-shell"]:has([data-nish-phone])::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -1.25rem -1rem -2rem;
-    pointer-events: none;
-    background: var(--background);
-    box-shadow: 0 -1rem 1.25rem 0.25rem var(--background);
-  }
   /* A keyboard's shortcuts say nothing on a phone. */
   [data-slot="menu-shortcut"],
   [data-slot="command-shortcut"] { display: none; }
