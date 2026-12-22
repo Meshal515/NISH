@@ -27,9 +27,10 @@ if (!isMainThread) {
   writeFileSync(join(tmp, "list"), parts.map((p) => `file '${p.part}'`).join("\n"));
   if (rest.includes("--silent")) { execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", join(tmp, "list"), "-c", "copy", out], { stdio: "inherit" }); rmSync(tmp, { recursive: true }); console.log(`${out}: ${b - a} frames, silent, in ${((Date.now() - t0) / 1000).toFixed(0)}s`); process.exit(0); }
   // Sound: every recording at its own speed and level, only placed in time.
-  const from = a / FPS, sounds = [...(score.VOICES ?? []).map((v) => ({ file: v.id + ".wav", at: v.at })), ...(score.SOUNDS ?? [])].map((s) => ({ ...s, path: resolve(dir, "audio", s.file) }));
+  const from = a / FPS, sounds = [...(score.VOICES ?? []).map((v) => ({ file: v.id + ".wav", at: v.at })), ...(score.SOUNDS ?? [])].map((s) => ({ ...s, path: resolve(dir, score.AUDIO ?? "audio", s.file) }));
   for (const s of sounds) if (!existsSync(s.path)) console.log(`left silent at ${s.at}s: ${s.file} is not in audio/`);
   const have = sounds.filter((s) => existsSync(s.path) && s.at >= from), len = (b - a) / FPS;
+  if (!have.length) { execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", join(tmp, "list"), "-c", "copy", "-movflags", "+faststart", out], { stdio: "inherit" }); rmSync(tmp, { recursive: true }); console.log(`${out}: ${b - a} frames, no sound`); process.exit(0); }
   const inputs = have.flatMap((s) => ["-i", s.path]);
   const mix = have.map((s, i) => `[${i + 1}:a]aresample=48000,adelay=${Math.round((s.at - from) * 48000)}S:all=1[a${i}]`).join(";") + `;${have.map((_, i) => `[a${i}]`).join("")}amix=inputs=${have.length}:normalize=0,apad,atrim=0:${len}[a]`;
   const grade = opt("scale", 1) < 1 ? ["-c:v", "copy"] : ["-c:v", "libx264", "-preset", "slow", "-crf", "15", "-pix_fmt", "yuv420p"];

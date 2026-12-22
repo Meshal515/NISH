@@ -7,15 +7,15 @@ export const ROOT = resolve(import.meta.dirname, "..");
 export async function open(dir) {
   for (const [f, n] of [["Inter.ttf", "Inter"], ["Mono.woff2", "Mono"], ["Serif.woff2", "Serif"], ["SerifItalic.woff2", "Serif"]]) GlobalFonts.registerFromPath(resolve(ROOT, "fonts", f), n);
   const film = await import(pathToFileURL(resolve(dir, "film.js")));
-  const json = (f) => JSON.parse(readFileSync(resolve(dir, "audio", f), "utf8"));
   const score = existsSync(resolve(dir, "score.js")) ? await import(pathToFileURL(resolve(dir, "score.js"))) : {};
+  const json = (f) => JSON.parse(readFileSync(resolve(dir, score.AUDIO ?? "audio", f), "utf8"));
   if (existsSync(resolve(dir, "score.edits.json"))) film.setTracks?.({ ...score.TRACKS, ...JSON.parse(readFileSync(resolve(dir, "score.edits.json"), "utf8")) });
   const plates = {}; for (const [k, f] of Object.entries(film.PLATES ?? {})) if (existsSync(resolve(ROOT, f))) plates[k] = await loadImage(resolve(ROOT, f));
   film.load?.({ plates, Path2D, canvas: createCanvas, voices: Object.fromEntries((score.VOICES ?? []).map((v) => [v.id, json(v.id + ".json")])), words: score.VOICES ? json("words.json") : {} });
   return { film, score, createCanvas };
 }
 /** One finished frame: sub-frames across the shutter, averaged, more of them the faster things move. */
-export function shoot(film, ctx, sum, t, { shutter = 1, max = 40, min = 1 } = {}) {
+export function shoot(film, ctx, sum, t, { shutter = film.SHUTTER ?? 1, max = 40, min = 1 } = {}) {
   const { W, H, FPS } = film, d = shutter / FPS;
   const a = film.probe?.(t - d / 2), b = film.probe?.(t + d / 2); let far = a ? 0 : 26;
   if (a) for (let i = 0; i < a.length; i += 2) far = Math.max(far, Math.hypot(a[i] - b[i], a[i + 1] - b[i + 1]));

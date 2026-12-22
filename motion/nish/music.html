@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>NISH for practice</title><link rel="stylesheet" href="nish.css"><script src="nish.js"></script>
+<!-- NISH listened to you play. The score stays the page; what it heard is drawn under the notes it heard it in. -->
+<style>
+@font-face { font-family: Bravura; src: url(../fonts/Bravura.woff2); }
+#score { position: absolute; left: 0; top: 58px; } #score text { font-family: Inter; }
+.deck { position: absolute; left: 0; right: 0; top: 492px; bottom: 0; background: #ebe7dc; border-top: 1px solid var(--line); }
+.take { height: 33px; padding: 0 10px; border-radius: 10px; gap: 12px; font-size: 13px; } .take.on { background: var(--box); box-shadow: 0 0 0 1px var(--line); } .take .m { font-size: 12.5px; margin-left: auto; }
+.seg { padding: 3px; border-radius: 12px; background: var(--soft); } .seg span { flex: 1; text-align: center; padding: 5px 0; border-radius: 9px; font-size: 12.5px; } .seg .on { background: var(--box); font-weight: 600; box-shadow: 0 1px 2px rgba(8,8,8,.12); }
+</style><body class="light">
+<header class="row abs" style="left:40px;right:40px;top:18px;height:36px;gap:12px" data-panel><span>MARK</span><b style="font-size:15px">Minuet in G</b><span class="m">Petzold, bars 1 to 8</span><span class="grow"></span><span class="m">Lesson with Mrs Hale on Friday</span><span class="chip" style="border-radius:15px"><span class="dot" style="background:var(--red)"></span>Listening</span></header>
+<svg id="score" width="1280" height="434" viewBox="0 58 1280 434"></svg>
+<section class="deck" data-panel>
+  <div class="abs" style="left:40px;top:18px;width:316px"><div class="row" style="justify-content:space-between;padding:0 10px 6px"><b>Tonight</b><span class="m" style="font-size:12.5px">18 minutes</span></div><div id="takes" class="col" style="gap:2px"></div></div>
+  <div class="abs" style="left:396px;top:16px;width:488px">BY<div style="font-size:15px;line-height:1.55;margin-top:6px"><p data-say=".1" data-wps="24">You rush bars 5 and 6. Your left hand only holds one note there, so nothing is keeping the beat for you. By bar 7 you are almost half a beat early.</p><p data-say="1.3" data-wps="24" style="margin-top:7px">Count the held note aloud. I slowed those two bars to 72.</p></div></div>
+  <div class="abs" style="left:924px;top:18px;width:316px"><div class="row" style="gap:12px"><span class="btn" style="width:44px;height:44px;border-radius:22px;padding:0"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 1.500v13M13 1.500v13" stroke="currentColor" stroke-width="4"/></svg></span><div><b>Bars 5 to 6, again</b><div class="m num" style="font-size:12.500px" id="rep"></div></div></div>
+    <div class="row" style="justify-content:space-between;margin:15px 0 7px;font-size:13px"><span>Speed</span><span class="num"><b id="bpm"></b> <span class="m">of 96</span></span></div><div style="height:4px;border-radius:2px;background:rgba(8,8,8,.14);position:relative"><i id="sl" style="position:absolute;left:0;top:0;height:4px;border-radius:2px;background:var(--fg)"></i><i id="kn" style="position:absolute;top:-7px;width:18px;height:18px;margin-left:-9px;border-radius:9px;background:var(--box);box-shadow:0 0 0 1px var(--line),0 2px 5px rgba(8,8,8,.22)"></i></div>
+    <div class="seg row" style="margin-top:20px"><span>Left</span><span>Right</span><span class="on">Both hands</span></div></div>
+  <div class="abs" style="left:396px;width:488px;bottom:18px">COMPOSER</div>
+</section>
+<script>
+document.body.innerHTML = document.body.innerHTML.replace("MARK", mark(22)).replace("BY", by()).replace("COMPOSER", composer("Play it for me, or ask about a bar"));
+const s = 9.5, L = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 }, dia = (p) => +p[1] * 7 + L[p[0]], G = (n, x, y, k = 1, c = "") => `<text x="${x}" y="${y}" style="font-family:Bravura;font-size:${s * 4 * k}px" ${c}>${String.fromCodePoint(n)}</text>`;
+// [pitches, beats]. Right hand, left hand: the eight bars as written.
+const R = ["D5:1 G4:.5 A4:.5 B4:.5 C5:.5", "D5:1 G4:1 G4:1", "E5:1 C5:.5 D5:.5 E5:.5 F5:.5", "G5:1 G4:1 G4:1", "C5:1 D5:.5 C5:.5 B4:.5 A4:.5", "B4:1 C5:.5 B4:.5 A4:.5 G4:.5", "F4:1 G4:.5 A4:.5 B4:.5 G4:.5", "A4:3"], B = ["G3+B3+D4:2 A3:1", "B3:3", "C4:3", "B3:3", "A3:3", "G3:3", "D4:1 B3:1 G3:1", "D4:1 D3:.5 C4:.5 B3:.5 A3:.5"];
+// Milliseconds ahead of the beat, note by note, as heard in take 4.
+const EARLY = [[0, -8, 6, 10, 4], [-6, 8, 14], [6, -10, 2, 12, 9], [4, -5, 12], [26, 58, 84, 118, 150], [176, 198, 224, 252, 270], [288, 262, 214, 150, 96], [22]];
+const X0 = 40, X1 = 1240, HEAD = [118, 88], sysY = [92, 304], bars = []; let o = "";
+for (let y = 0; y < 2; y++) {
+  const T = sysY[y], BT = T + 4 * s + 46, end = BT + 4 * s, w = (X1 - X0 - HEAD[y]) / 4;
+  for (let i = 0; i < 5; i++) o += `<path d="M${X0} ${T + i * s}H${X1}M${X0} ${BT + i * s}H${X1}" stroke="#080808" stroke-width="1"/>`;
+  o += `<path d="M${X0} ${T}V${end}" stroke="#080808" stroke-width="1.400"/><path d="M${X0 - 6} ${T}c-13 26 5 48-9 ${(end - T) / 2}c14 ${(end - T) / 2 - 48}-4 ${(end - T) / 2 - 26} 9 ${(end - T) / 2}c-9-26 3-48-5-${(end - T) / 2}c8-${(end - T) / 2 - 48}-4-${(end - T) / 2 - 26} 5-${(end - T) / 2}" fill="#080808"/>` + G(0xe050, X0 + 9, T + 3 * s) + G(0xe062, X0 + 9, BT + s) + G(0xe262, X0 + 44, T) + G(0xe262, X0 + 44, BT + s);
+  if (!y) for (const q of [T, BT]) o += G(0xe083, X0 + 66, q + s) + G(0xe084, X0 + 66, q + 3 * s);
+  for (let b = 0; b < 4; b++) {
+    const n = y * 4 + b, x = X0 + HEAD[y] + b * w; bars.push({ x, w, T, end, y }); o += `<path d="M${x + w} ${T}V${end}" stroke="#080808" stroke-width="${n === 7 ? 3 : 1}"/><text x="${x + 2}" y="${T - 12}" font-size="12" fill="#6b6a66">${n + 1}</text>`;
+    for (const [hand, top, base] of [[R[n], T, 30], [B[n], BT, 18]]) {
+      let at = 0; const ns = hand.split(" ").map((z) => { const [p, d] = z.split(":"), r = { p: p.split("+"), d: +d, x: x + 24 + (at / 3) * (w - 30) }; at += +d; return r; }), Y = (p) => top + 4 * s - ((dia(p) - base) * s) / 2, mid = top + 2 * s;
+      ns.forEach((k) => { k.y = k.p.map(Y); for (const yy of k.y) { o += G(k.d >= 2 ? 0xe0a3 : 0xe0a4, k.x, yy); for (let l = top - s; l >= yy - 1; l -= s) o += `<path d="M${k.x - 4} ${l}h20" stroke="#080808" stroke-width="1.300"/>`; for (let l = top + 5 * s; l <= yy + 1; l += s) o += `<path d="M${k.x - 4} ${l}h20" stroke="#080808" stroke-width="1.300"/>`; if (k.d === 3) o += `<circle cx="${k.x + 17}" cy="${(Math.round((yy - top) / s) * s + top === yy ? yy - s / 2 : yy)}" r="2"/>`; } });
+      const stem = (k, up, tip) => (o += `<path d="M${up ? k.x + 10.700 : k.x + 0.700} ${up ? Math.max(...k.y) - 1.500 : Math.min(...k.y) + 1.500}V${tip}" stroke="#080808" stroke-width="1.300"/>`), beam = ns.filter((k) => k.d === 0.5);
+      ns.filter((k) => k.d >= 1).forEach((k) => { const up = (k.y[0] + k.y[k.y.length - 1]) / 2 > mid; stem(k, up, up ? Math.min(...k.y) - 3.4 * s : Math.max(...k.y) + 3.4 * s); });
+      if (beam.length) { const ys = beam.map((k) => k.y[0]), up = ys.reduce((a, v) => a + v) / ys.length > mid, a = beam[0], z = beam[beam.length - 1], sl = clamp((z.y[0] - a.y[0]) * 0.45, -s, s), dx = up ? 10.700 : 0.700, f = (k) => ((k.x - a.x) / (z.x - a.x)) * sl, off = up ? Math.min(...beam.map((k) => k.y[0] - f(k))) - 3 * s : Math.max(...beam.map((k) => k.y[0] - f(k))) + 3 * s; beam.forEach((k) => stem(k, up, off + f(k))); const h = up ? 4.700 : -4.700; o += `<path d="M${a.x + dx - 0.600} ${off}L${z.x + dx + 0.600} ${off + sl}v${h}L${a.x + dx - 0.600} ${off + h}Z"/>`; }
+      if (hand === R[n]) bars[n].heard = ns.map((k, i) => ({ x: k.x + 5.500, ms: EARLY[n][i] }));
+    }
+  }
+}
+// what was heard: the beat is a line, and every note sits as far above it as it came early
+const lane = (y) => { const all = bars.slice(y * 4, y * 4 + 4).flatMap((b) => b.heard), base = sysY[y] + 8 * s + 46 + 62, P = all.map((h) => [h.x, base - h.ms * 0.128]); return `<path d="M${X0} ${base}H${X1}" stroke="#080808" stroke-opacity=".22" stroke-dasharray="2 4"/><text x="${X0}" y="${base - 8}" font-size="12" fill="#6b6a66">${y ? "Early" : "On the beat"}</text>${y ? `<path d="M${P[0][0]} ${base}${P.map((p) => `L${p}`).join("")}V${base}Z" fill="#c8402c" fill-opacity=".12"/>` : ""}<path d="M${P.map((p) => p.join(" ")).join("L")}" fill="none" stroke="${y ? "#c8402c" : "#6b6a66"}" stroke-width="1.800" stroke-linejoin="round"/>${P.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.200" fill="${all[i].ms > 50 ? "#c8402c" : "#6b6a66"}"/>`).join("")}${y ? `<text x="${P[10][0] + 12}" y="${P[10][1] + 3}" font-size="12.500" font-weight="600" fill="#c8402c">288 ms early</text>` : ""}`; };
+const a = bars[4], z = bars[5]; $("#score").innerHTML = `<rect x="${a.x + 1}" y="${a.T - 28}" width="${a.w + z.w - 2}" height="${a.end - a.T + 42}" rx="12" fill="#e8927c" fill-opacity=".2"/><g fill="#080808">${o}</g>${lane(0)}${lane(1)}<rect id="ph" y="${a.T - 28}" width="2.500" rx="1.200" height="${a.end - a.T + 42}" fill="#c8402c"/>`;
+const mini = (f, c) => `<svg width="86" height="22" viewBox="0 0 86 22"><path d="M0 18H86" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="2 3"/><path d="M${Array.from({ length: 24 }, (_, i) => `${(i * 86) / 23} ${18 - f(i / 23)}`).join("L")}" fill="none" stroke="${c}" stroke-width="1.600"/></svg>`, hump = (h, m, w) => (x) => h * Math.exp(-(((x - m) / w) ** 2)) + Math.sin(x * 31) * 0.7;
+$("#takes").innerHTML = [["Take 4", "Just now", hump(15, 0.74, 0.17), 1], ["Take 3", "19:52", hump(16, 0.7, 0.24)], ["Take 2, left hand", "19:47", hump(2, 0.6, 0.2)], ["Take 1", "19:41", hump(11, 0.55, 0.34)]].map(([n, w, f, on]) => `<div class="take row ${on ? "on" : ""}">${mini(f, n.includes("left") ? "#6b6a66" : "#c8402c")}<span>${n}</span><span class="m">${w}</span></div>`).join("");
+shape({ frame(t) { const v = lerp(96, 72, travel(span(t, 1.5, 0.7))), u = (((Math.max(0, t - 0.2) * 72) / 60 / 6) % 1); $("#bpm").textContent = Math.round(v); $("#sl").style.width = $("#kn").style.left = `${(v / 120) * 100}%`; $("#ph").setAttribute("x", a.x + 24 + u * (a.w + z.w - 30)); $("#rep").textContent = `Bar ${5 + Math.floor(u * 2)}, beat ${1 + Math.floor((u * 6) % 3)}`; } });
+document.fonts.load("20px Bravura", "\uE050");
+</script></body></html>
