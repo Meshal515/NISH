@@ -95,6 +95,9 @@ There is no plain ease-in-out on purpose. If a movement seems to want one, it ha
 5. **Never fully still.** A hold drifts by a pixel or two.
 6. **Shape first, words after**, one or two frames between letters.
 7. **Blur comes from speed**, never from a filter.
+8. **A big move is an impact.** Half of it passes in about 0.15 s, it goes a little past its mark, tips by two or three
+   degrees, and comes back. `films/studio/scene.js` has it as `zip` (go there), `pop` (appear) and `kick` (feel it).
+9. **Something lands about once a second.** A camera that stands still while work happens is a missing beat.
 
 Watch the result at full speed, then on a `still` sheet of 16 moments across any fast change. A sheet shows what
 the eye forgives: jumps, tangles, a shape crossing text.
