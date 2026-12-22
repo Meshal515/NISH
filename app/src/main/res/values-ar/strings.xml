@@ -1887,6 +1887,8 @@
     <string name="tool_point_out_info">تحدد لك موضعًا على الشاشة بمربع أو دائرة أو سهم</string>
     <string name="tool_open_app">فتح تطبيق</string>
     <string name="tool_open_app_info">تفتح تطبيقًا مثبّتًا باسمه</string>
+    <string name="tool_nish_go">NISH Go</string>
+    <string name="tool_nish_go_info">تُظهر الدائرة وتعمل على شاشتك وأنت تشاهد</string>
     <string name="tool_list_apps">قائمة التطبيقات</string>
     <string name="tool_list_apps_info">تعرض التطبيقات المثبّتة على الهاتف</string>
     <string name="tool_open_url">فتح رابط</string>

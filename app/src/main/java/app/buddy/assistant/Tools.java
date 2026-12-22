@@ -119,6 +119,11 @@ final class Tools {
         t.put(tool("open_app",
                 "Open an installed app by its name (e.g. 'Messenger') or package name.",
                 props().put("app", strProp("App name or package")), "app"));
+        t.put(tool("nish_go",
+                "NISH Go: NISH's floating circle comes beside your work and says what you say, and you work on the "
+                        + "user's own screen, where they watch, instead of your hidden one. Call it first when the user "
+                        + "asks for it in any words (/nishgo, \"nish go\", \"نيش قو\", \"استخدم الدائرة\", \"on my screen\"), and "
+                        + "only then: otherwise the user's own choice of screen in NISH Hub holds.", props()));
         t.put(tool("list_apps", "List launchable apps with their package names.", props()));
         t.put(tool("open_url",
                 "Open a link on the phone the way tapping it would: https:// pages open in the user's browser or "
@@ -777,6 +782,8 @@ final class Tools {
             }
             case "phone_shell":
                 return text(phoneShell(a));
+            case "nish_go":
+                return text(nishGo());
             case "point_out":
                 return text(pointOut(a));
             case "update_buddy":
@@ -1087,13 +1094,13 @@ final class Tools {
     private static final java.util.Set<String> WORKER_NO = new java.util.HashSet<>(java.util.Arrays.asList(
             "team", "team_change", "team_start", "schedule_message", "add_notification_rule", "cancel_scheduled", "update_buddy",
             // (what opens on the user's own screen or reaches the user: the installer, the camera, the share sheet)
-            "install_apk", "wait_for_install", "take_photo", "share", "notify", "point_out", "reply_notification"));
+            "install_apk", "wait_for_install", "take_photo", "share", "notify", "point_out", "nish_go", "reply_notification"));
 
     /** Not for a helper (see Helpers): what reaches the user, the phone's own settings or a later time. */
     private static final java.util.Set<String> HELPER_NO = new java.util.HashSet<>(java.util.Arrays.asList(
             "team", "team_change", "team_start", "phone_shell", "run_on_computer", "install_apk", "update_buddy", "wait_for_install", "schedule_message",
             "add_notification_rule",
-            "cancel_scheduled", "notify", "share", "reply_notification", "point_out", "add_calendar_event", "set_alarm",
+            "cancel_scheduled", "notify", "share", "reply_notification", "point_out", "nish_go", "add_calendar_event", "set_alarm",
             "set_timer", "take_photo", "clipboard_write", "save_to_downloads"));
 
     /** Tools that act on the screen: the point_out marks go first, as the screen is about to change. */
@@ -3159,6 +3166,15 @@ final class Tools {
         return out;
     }
 
+    private String nishGo() {
+        if (ruleRun()) return "Not available in a notification rule's run.";
+        svc.runOnMain(() -> {
+            if (svc.bubble() != null) svc.bubble().follow();
+        });
+        if (Background.onFor(svc, screenKey())) return toScreen("the user asked to watch");
+        return "The circle is there, and you work on the user's own screen. Go on with what they asked.";
+    }
+
     private String openApp(String query) throws InterruptedException {
         PackageManager pm = svc.getPackageManager();
         String q = query.trim().toLowerCase(Locale.ROOT);
@@ -3177,6 +3193,15 @@ final class Tools {
             }
             top.add(new String[]{pkg, label});
         }
+        // the phone's language names it otherwise: "WhatsApp" is واتساب here
+        if (top.isEmpty()) for (ResolveInfo ri : launchables()) {
+            String label = String.valueOf(ri.loadLabel(pm));
+            if (Quick.fits(q, label) == 3) top.add(new String[]{ri.activityInfo.packageName, label});
+        }
+        // a name without a translation of its own is still in the package: com.careem.acma
+        if (top.isEmpty() && q.length() > 3) for (ResolveInfo ri : launchables())
+            if (java.util.Arrays.asList(ri.activityInfo.packageName.toLowerCase(Locale.ROOT).split("[.]")).contains(q.replace(" ", "")))
+                top.add(new String[]{ri.activityInfo.packageName, String.valueOf(ri.loadLabel(pm))});
         if (top.isEmpty()) return "No installed app matches '" + query + "'. Use list_apps to see names.";
         if (top.size() > 1) {
             // Don't guess between e.g. Amazon Shopping / Amazon Music / Amazon Alexa.

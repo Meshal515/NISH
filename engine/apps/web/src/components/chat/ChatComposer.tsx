@@ -1,7 +1,7 @@
 import { copySnapshot } from "./copySnapshot";
 import { NishPlusButton, openAttachSource } from "../nish/PlusSheet";
 import { NishPlanToggle } from "../nish/ChatPlanToggle";
-import { isBareNishGo, openPhoneOrb } from "../nish/nishGo";
+import { doneByPhone, isBareNishGo, nishGoOrder, openPhoneOrb } from "../nish/nishGo";
 import { isArabic } from "../nish/text";
 import { isRecorderPhase, NishPcRecorder } from "../nish/PcRecorder";
 import { hasPhoneMic, NishMicButton, phoneMicKey } from "../nish/MicButton";
@@ -2881,6 +2881,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       if (isSendBusy || environmentUnavailable !== null) return false;
       onResume();
       return true;
+    }
+    const phoneOrder = messageHasAttachments() ? null : nishGoOrder(promptRef.current);
+    if (phoneOrder && doneByPhone(phoneOrder)) {
+      event?.preventDefault();
+      editPromptFromTraits(() => "");
+      return false;
     }
     const submission = submitComposerDraft({
       prompt: promptRef.current,

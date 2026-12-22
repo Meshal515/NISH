@@ -264,6 +264,12 @@ final class Background {
         return launch == null ? null : pkg;
     }
 
+    /** The person asked to see it: this session works on their own screen until it has been idle a while. */
+    static void outsideOnScreen(String key) {
+        outsideUsed(key);
+        outsideOnScreen.add(key);
+    }
+
     /** Does this chat work in the background (its switch is on and the phone is set up for it)? */
     static boolean on(Context c, String chat) {
         if (chat == null || !setUp(c)) return false;

@@ -2559,6 +2559,8 @@
     <string name="tool_point_out_info">Marks a spot on the screen for you, with a box, circle or arrow</string>
     <string name="tool_open_app">Open an app</string>
     <string name="tool_open_app_info">Opens an installed app by its name</string>
+    <string name="tool_nish_go">NISH Go</string>
+    <string name="tool_nish_go_info">Brings the floating circle and works on your own screen while you watch</string>
     <string name="tool_list_apps">List apps</string>
     <string name="tool_list_apps_info">Lists the apps installed on the phone</string>
     <string name="tool_open_url">Open a link</string>

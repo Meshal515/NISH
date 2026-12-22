@@ -630,6 +630,27 @@ public final class NishActivity extends Activity {
                     return true;
                 }
 
+                /**
+                 * /nishgo as the person typed it: "done" when the phone did the order by itself, "handed" when the agent
+                 * goes on with it on the person's own screen, "open" when the circle came for no order at all, and
+                 * "" when there is no circle to show.
+                 */
+                @JavascriptInterface
+                public String go(String order) {
+                    BuddyService svc = BuddyService.get();
+                    if (svc == null) return "";
+                    java.util.concurrent.FutureTask<String> said = new java.util.concurrent.FutureTask<>(() -> {
+                        Bubble bubble = svc.bubble();
+                        return bubble == null ? "" : bubble.go(order == null ? "" : order.trim());
+                    });
+                    runOnUiThread(said);
+                    try {
+                        return said.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS);
+                    } catch (Exception e) {
+                        return "";
+                    }
+                }
+
                 /** Signs this screen in to the engine again, as on first start. */
                 @JavascriptInterface
                 public void screenReconnect() {

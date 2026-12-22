@@ -73,6 +73,8 @@ export function nishCapabilities(): string {
     deviceLevels: Object.fromEntries(
       Object.entries(NISH_DEVICE_LEVEL_SCOPES).map(([level, scopes]) => [level, scopes.length]),
     ),
+    phone:
+      "On a phone, the phone tools (server `phone`) operate it. NISH Go (/nishgo) is the floating circle: nish_go brings it and puts you on the user's own screen while they watch.",
     rules: [
       "Load a tool by name with tool search before calling it absent.",
       "Show, don't only tell: draw in the chat when seeing beats reading.",

@@ -141,6 +141,22 @@ final class OrbPanel {
         poll(1500);
     }
 
+    /** What was asked for in the chat shows here as well: the agent's words come beside the small circle. */
+    void follow() {
+        awaiting = true;
+        askedAt = SystemClock.elapsedRealtime();
+        answered = state == null ? null : state.wordsId;
+        poll(250);
+    }
+
+    /** An order written in the chat. True: it was plain, and it is done. With more behind it, its first app is open. */
+    boolean order(String s) {
+        Quick q = Quick.of(s);
+        if (q == null) return false;
+        heardLast = s;
+        return q.kind == Quick.OPEN || q.kind == Quick.GET ? quick(s) != null : does(q);
+    }
+
     // ------------------------------------------------------------- open and close
 
     void open() {

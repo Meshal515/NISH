@@ -193,6 +193,21 @@ final class Bubble implements ChatHub.Listener {
         return orb.isOpen();
     }
 
+    /** An order that began with /nishgo (see NishActivity.go). The command itself says: work on my own screen. */
+    String go(String order) {
+        if (order.isEmpty()) return openOrb() ? "open" : "";
+        if (pendingConfirm != null) return "";
+        if (orb.order(order)) return "done";
+        Background.outsideOnScreen(Background.OUTSIDE);
+        orb.follow();
+        return "handed";
+    }
+
+    /** The circle stays small beside the work and says what the agent says. */
+    void follow() {
+        orb.follow();
+    }
+
     void remove() {
         if (dismissWindow != null) {
             try {

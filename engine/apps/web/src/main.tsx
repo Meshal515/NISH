@@ -18,6 +18,7 @@ import { handOverLogo } from "./components/nish/handover";
 import { keepSelectionInMessage } from "./components/nish/messageSelection";
 import { initNishSave } from "./components/nish/saveDownload";
 import { initNishPhoneEnv } from "./components/nish/phoneEnv";
+import { startFreshPage } from "./components/nish/freshPage";
 
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);
@@ -34,6 +35,8 @@ const stopPhoneEnv = initNishPhoneEnv();
 import.meta.hot?.dispose(stopPhoneEnv);
 
 const router = startAppServices();
+const stopFreshPage = startFreshPage();
+import.meta.hot?.dispose(stopFreshPage);
 
 const cloudConfig = resolveCloudPublicConfig();
 const { clerkPublishableKey } = cloudConfig;

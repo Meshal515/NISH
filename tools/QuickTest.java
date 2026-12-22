@@ -28,6 +28,8 @@ public final class QuickTest {
         same("جوجل بلاي", "متجر Play");
         same("النوت", "Notes");
         same("الواتس", "واتساب");
+        same("whatsapp", "\u200fواتساب");
+        same("WhatsApp", "واتساب");
         if (Quick.fits("كلود", "Cloudflare") != 0 || Quick.fits("كت", "كت كات") != 0) throw new AssertionError("guessed");
         System.out.println("quick ok");
     }
