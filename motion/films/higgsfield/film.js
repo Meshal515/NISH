@@ -1,8 +1,8 @@
 // "Support the Higgsfield API key, and change the interface to fit." One object does all of it: the request is a pill, the pill thinks, answers,
 // opens into the code, shuts into Reload, and opens again as the page that was asked for. Nothing else moves until it has become that page.
-import { bezier, clamp, hash, lerp, remap, surge } from "../../kernel/curve.js"; import { camera } from "../../kernel/camera.js"; import { pill } from "../../kernel/shape.js";
+import { existsSync, readFileSync } from "node:fs"; import { Image } from "@napi-rs/canvas"; import { bezier, clamp, hash, lerp, remap, surge } from "../../kernel/curve.js"; import { camera } from "../../kernel/camera.js"; import { pill } from "../../kernel/shape.js";
 import * as UI from "../freedom/app-ui.js"; import { composerBox, icon, INK, IVORY, ivory, mark, MUTED, pointer, text } from "../freedom/app-ui.js";
-import { code, GO, go, grey, IN, kick, OUT, pop, rr, size, spline, zip } from "../studio/scene.js"; import { CUTS, EXTRA, FRAMES, frameAt, IMPACT, LENGTH } from "./cut.js";
+import { code, GO, go, grey, IN, kick, OUT, pop, rr, size, spline, zip } from "../studio/scene.js"; import { CUTS, FRAMES, frameAt, IMPACT, LENGTH } from "./cut.js";
 export const W = 1920, H = 1080, FPS = 60, SHUTTER = 0.5;
 export const AT = { type: [0.36, 1.72], click: 1.92, okay: 2.24, code: 3.18, test: 4.38, done: 4.86, reload: 5.86, field: 6.3, paste: [6.4, 6.85], connect: 7.16, prompt: [7.75, 8.95], shoot: 9.25, card: 9.42, roll: 10.05 };
 const E = AT, HOME = 1e9; export const BREAK = E.roll + IMPACT.at + IMPACT.d, DUR = E.roll + LENGTH; // the swords meet, everything stops, and then it all comes out at once
@@ -70,17 +70,17 @@ function movie(g, t, now) {
   rr(g, b.x, b.y, b.w, b.h, 26); g.strokeStyle = ivory(0.16); g.lineWidth = 1.6; g.stroke(); g.restore();
 }
 // ---------------------------------------------------------------- the break: the shots leave the film and go past the lens
-// None of them ever stops. The first ten go on the measured rush, whose slide ends in speed again; behind them more keep coming out from
-// under the film, so the picture stays full and nothing in it is parked.
-const SHOTS = [...CUTS.map((c) => c.key), ...EXTRA], LOOSE = Array.from({ length: 30 }, (_, i) => { const first = i < 10, side = i % 2 ? 1 : -1, n = i >> 1, at = first ? 0.03 * hash(i + 71) : 0.42 + (i - 10) * 0.115, up = first ? lerp(-0.62, 0.62, n / 4) : lerp(-0.7, 0.7, ((i * 7) % 11) / 10); return { i, k: SHOTS[(i * 5) % SHOTS.length], first, side, at, a: side > 0 ? up : Math.PI - up, w: 420 + 240 * hash(i + 51), turn: side * (0.04 + 0.12 * hash(i + 61)) }; });
-function loose(g, t) {
-  if (t < BREAK - 0.42) return; const c = cam(t), [fx, fy] = S(c, CARD.x, CARD.y), fw = CARD.w * c.s, fh = CARD.h * c.s;
-  for (const q of [...LOOSE].reverse()) {
-    const u = t - BREAK - q.at; let d; if (q.first) { const p = surge(u); d = u < 1.25 ? clamp((p - 0.1) / 0.9) : 1 + (u - 1.25) * 1.4; } else { if (u <= 0) continue; d = 0.2 + 0.55 * u + 0.62 * u * u; } if (d <= 0.02 || d > 1.7) continue;
-    const r = 1420 * d, w = q.w * (0.34 + 1.05 * d), h = (w * 9) / 16, phase = (t * 14 + q.i * 2) % 10, im = P[`hf${q.k + Math.floor(phase < 5 ? phase : 9.99 - phase)}`] ?? P[`hf${q.k}`]; if (!im) continue; const x = 960 + Math.cos(q.a) * r * 1.12, y = 540 + Math.sin(q.a) * r * 0.86; if (x + w < -200 || x - w > W + 200) continue;
-    g.save(); if (!q.first) { g.beginPath(); g.rect(-400, -400, W + 800, H + 800); g.roundRect(fx, fy, fw, fh, 26 * c.s); g.clip("evenodd"); } g.globalAlpha *= q.first ? clamp(d * 8) : clamp(u * 5); g.translate(x, y); g.rotate(q.turn * d * 1.5); g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 46; rr(g, -w / 2, -h / 2, w, h, 0.045 * w); g.fillStyle = "#000"; g.fill(); g.shadowColor = "transparent"; g.save(); g.clip(); cover(g, im, { x: -w / 2, y: -h / 2, w, h }, 1.03); g.restore(); g.strokeStyle = ivory(0.3); g.lineWidth = 2; g.stroke(); g.restore();
+// They stay the same eight, and none of them ever stops: the rush carries each to its place beside the film, and from there it goes on
+// drifting outwards while its own picture goes on playing, slowly, for as long as it can be seen (tools/slow.mjs).
+const LOOSE = Array.from({ length: 8 }, (_, i) => { const side = i % 2 ? 1 : -1, n = i >> 1; return { i, side, at: 0.035 * hash(i + 71), y: [-372, -122, 128, 378][n] + 26 * (hash(i + 31) - 0.5), x: 812 + 46 * hash(i + 11) + [18, -26, -10, 30][n], w: 452 + 52 * hash(i + 51), turn: side * (0.022 + 0.05 * hash(i + 61)) }; });
+const slow = new Map(), still = (i, t) => { const n = Math.max(0, Math.min(98, Math.round((t - BREAK) * 30))), k = `${i}/${String(n).padStart(3, "0")}`; if (!slow.has(k)) { const f = new URL(`../../cache/clips/slow/${k}.jpg`, import.meta.url); if (slow.size > 40) slow.delete(slow.keys().next().value); let im = null; if (existsSync(f)) { im = new Image(); im.src = readFileSync(f); } slow.set(k, im); } return slow.get(k); };
+export function loose(g, t) {
+  if (t < BREAK - 0.42) return;
+  for (const q of LOOSE) {
+    const u = t - BREAK - q.at, p = surge(Math.min(u, 0.125)), hit = clamp((p - 0.12) / 0.536), on = Math.max(0, u - 0.125), far = 0.93 * hit + 0.07 * (1 - Math.exp(-on * 5)) + 0.052 * on; if (hit <= 0) continue; const w = q.w * lerp(0.24, 1, hit) * (1 + 0.05 * on), h = (w * 9) / 16, im = still(q.i, t); if (!im) continue;
+    if (u < 0) continue; g.save(); g.globalAlpha *= clamp(u * 60); g.translate(960 + q.side * q.x * far, 540 + q.y * (0.9 * hit + 0.1 * (1 - Math.exp(-on * 5)) + 0.03 * on)); g.rotate((1 - hit) * q.side * 0.6 + q.turn * (1 + 0.35 * on)); g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 46; rr(g, -w / 2, -h / 2, w, h, 0.045 * w); g.fillStyle = "#000"; g.fill(); g.shadowColor = "transparent"; g.save(); g.clip(); cover(g, im, { x: -w / 2, y: -h / 2, w, h }, 1.02); g.restore(); g.strokeStyle = ivory(0.3); g.lineWidth = 2; g.stroke(); g.restore();
   }
-  const u = t - BREAK, f = u > 0 ? Math.exp(-u * 12) : 0; if (f > 0.02) { g.fillStyle = `rgba(255,255,255,${0.7 * f})`; g.fillRect(0, 0, W, H); }
+  const u = t - BREAK, f = u > 0 ? Math.exp(-u * 13) : 0; if (f > 0.02) { g.save(); g.globalCompositeOperation = "lighter"; const l = g.createRadialGradient(960, 540, 0, 960, 540, 1250); l.addColorStop(0, `rgba(255,250,245,${f})`); l.addColorStop(0.3, `rgba(255,214,205,${0.6 * f})`); l.addColorStop(1, `rgba(255,120,110,${0.1 * f})`); g.fillStyle = l; g.fillRect(0, 0, W, H); g.restore(); }
 }
 // ---------------------------------------------------------------- the one object, before it is a page
 const SOURCE = ["export async function film(box, key) {", "  if (!key) return askForKey();", "  const clip = await higgsfield.video({", "    model: \"kling-4.5\",", "    prompt: box.text,", "    start: box.start, end: box.end,", "  }, { key });", "", "  return card.play(clip.url);", "}"];
@@ -116,5 +116,5 @@ export function draw(g, t, label = true) {
 let ruler = null;
 export function probe(t) {
   ruler ??= A.canvas(4, 4).getContext("2d"); const c = cam(t), a = [], b = dock(t), k = t < E.card ? 0 : pop(t, E.card, 2, 0.6), o = t < E.reload + 0.65 ? shape_(ruler, t) : { x: 0, y: 0, w: 0, h: 0 }, live_ = t > E.reload; for (const [x, y] of [[b.x, b.y], [b.x + b.w, b.y + b.h]]) { const [px, py] = S(c, x, y); a.push(live_ ? px : 0, live_ ? py : 0); }
-  a.push(...(t > BREAK - 0.4 ? [surge(t - BREAK) * 1900 + Math.max(0, t - BREAK - 0.4) * 1700, 0] : [0, 0]), o.x, o.y, o.x + o.w, o.y + o.h, ...(shown(t) > 0 ? ptr(t) : [0, 0]), zip(t, E.connect + 0.04, 0.5, 0.02) * 500, 0, 0, zip(t, E.shoot, 0.7, 0.02) * 400, 0, k * 270); return a.map((v) => clamp(v, -3000, 5000));
+  a.push(...(t > BREAK - 0.4 ? [surge(t - BREAK) * 1900 + Math.max(0, t - BREAK) * 60, 0] : [0, 0]), o.x, o.y, o.x + o.w, o.y + o.h, ...(shown(t) > 0 ? ptr(t) : [0, 0]), zip(t, E.connect + 0.04, 0.5, 0.02) * 500, 0, 0, zip(t, E.shoot, 0.7, 0.02) * 400, 0, k * 270); return a.map((v) => clamp(v, -3000, 5000));
 }

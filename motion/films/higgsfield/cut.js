@@ -6,9 +6,8 @@ export const CUTS = [
   { from: 8.2, to: 8.7, d: 0.5, hit: 0.06, key: 199 }, { from: 9.7, to: 10.5, d: 0.75, hit: 0.05, key: 247 }, { from: 10.6, to: 11.0, d: 0.66, hold: 0.32, hit: 0.2, key: 258 },
   { from: 11.2, to: 11.95, d: 0.62, hit: 0.16, key: 280 }, { from: 14.46, to: 14.85, d: 0.34, hit: 0.12, key: 351 }, { from: 19.1, to: 19.45, d: 0.34, hit: 0.12, key: 464 }, { from: 23.9, to: 24.24, d: 0.34, hit: 0.1, key: 579 }, { from: 28.1, to: 28.75, d: 0.95, hit: 0.1, key: 679 },
 ];
-export const EXTRA = [175, 199, 392, 419, 513, 607]; // more of the same film, for the shots that fly past
 let sum = 0; for (const c of CUTS) { c.at = sum; sum += c.d; } export const LENGTH = sum, IMPACT = CUTS.find((c) => c.hold);
-const n = (i) => `cache/clips/hf/${String(i).padStart(4, "0")}.jpg`, used = new Set([...CUTS.map((c) => c.key), ...EXTRA.flatMap((k) => [0, 1, 2, 3, 4, 5].map((i) => k + i))]), span = (c) => [Math.ceil(c.from * 24), Math.floor(c.to * 24)];
+const n = (i) => `cache/clips/hf/${String(i).padStart(4, "0")}.jpg`, used = new Set([...CUTS.map((c) => c.key)]), span = (c) => [Math.ceil(c.from * 24), Math.floor(c.to * 24)];
 for (const c of CUTS) for (let i = span(c)[0]; i <= span(c)[1]; i++) used.add(i);
 export const FRAMES = Object.fromEntries([...used].map((i) => [`hf${i}`, n(i)]));
 /** Which frame at u seconds into the film, and which cut it belongs to. A cut with `hold` plays, then stands still for that long. */
