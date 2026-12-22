@@ -1,0 +1,8 @@
+// node tools/join.mjs <out.mp4> a.mp4[@from-to] b.mp4 …: scenes into one film. Each joint is a quick push forward, never a fade.
+// Recordings keep their speed and level; a scene without sound stays silent.
+import { execFileSync } from "node:child_process";
+const [, , out, ...list] = process.argv, D = 0.22, ask = (f, s) => execFileSync("ffprobe", ["-v", "error", "-show_entries", s, "-of", "csv=p=0", f]).toString().trim();
+const parts = list.map((p) => { const [, f, a, b] = p.match(/^(.+?)(?:@([\d.]+)-([\d.]+))?$/), len = +ask(f, "format=duration"); return { f, a: +(a ?? 0), b: Math.min(len, +(b ?? len)), sound: ask(f, "stream=codec_type").includes("audio") }; });
+const v = parts.map((p, i) => `[${i}:v]trim=${p.a}:${p.b},setpts=PTS-STARTPTS,fps=60,format=yuv420p,settb=1/60[v${i}]`), s = parts.map((p, i) => (p.sound ? `[${i}:a]atrim=${p.a}:${p.b},asetpts=PTS-STARTPTS,aresample=48000,apad,atrim=0:${p.b - p.a - (i < parts.length - 1 ? D : 0)}[a${i}]` : `anullsrc=r=48000:cl=stereo,atrim=0:${p.b - p.a - (i < parts.length - 1 ? D : 0)}[a${i}]`));
+let at = 0, last = "v0"; const x = parts.slice(1).map((p, i) => { at += parts[i].b - parts[i].a - D; const q = `[${last}][v${i + 1}]xfade=transition=zoomin:duration=${D}:offset=${at.toFixed(4)}[x${i}]`; last = `x${i}`; return q; });
+execFileSync("ffmpeg", ["-v", "error", "-y", ...parts.flatMap((p) => ["-i", p.f]), "-filter_complex", [...v, ...s, ...x, `${parts.map((_, i) => `[a${i}]`).join("")}concat=n=${parts.length}:v=0:a=1[a]`].join(";"), "-map", `[${last}]`, "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", out], { stdio: "inherit" }); console.log(out, ask(out, "format=duration"));
