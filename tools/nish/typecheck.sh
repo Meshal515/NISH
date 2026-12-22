@@ -64,6 +64,11 @@ import json, os, subprocess, sys
 root, pkg, pkg_dir, out_path = sys.argv[1:5]
 prefix = f"engine/{pkg}/"
 raw = subprocess.check_output(["git", "-C", root, "status", "--porcelain"], text=True)
+# TYPECHECK_SINCE=<commit>: also what was saved since then, for a check just before publishing.
+since = os.environ.get("TYPECHECK_SINCE")
+if since:
+    done = subprocess.check_output(["git", "-C", root, "diff", "--name-only", since, "HEAD"], text=True)
+    raw += "".join(f"M  {name}\n" for name in done.splitlines())
 files = []
 for line in raw.splitlines():
     if not line.strip(): continue
