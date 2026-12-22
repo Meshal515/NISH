@@ -62,6 +62,7 @@ under a second a frame instead of seventeen.
 | `films/freedom/app-ui.js` | NISH's screen, measured from the running app |
 | `nish/` | the chat and six shapes of NISH as real pages. Open one in a browser and it runs |
 | `kernel/lens.*` | the camera: flat pictures in space, focus, shutter |
+| `films/voice/` | the first half: voice is asked for, built and used, and goes on into the studio |
 | `films/studio/`, `films/studio-silent/` | the studio, asked for aloud and in writing. Same scene, two scores |
 | `films/higgsfield/` | the Higgsfield key and the page that goes with it, and the film it makes. `cut.js` picks the moments |
 | `films/finale/` | ten shapes, a wall of everything shown, and the word it becomes. `node tools/shoot-ten.mjs && node tools/gather.mjs` first. `sh tools/make-all.sh` makes every scene and joins them |
@@ -107,12 +108,14 @@ There is no plain ease-in-out on purpose. If a movement seems to want one, it ha
 5. **Never fully still.** A hold drifts by a pixel or two.
 6. **Shape first, words after**, one or two frames between letters.
 7. **Blur comes from speed**, never from a filter.
-8. **A big move is an impact.** Half of it passes in about 0.15 s, it goes a little past its mark, tips by two or three
-   degrees, and comes back. `films/studio/scene.js` has it as `zip` (go there), `pop` (appear) and `kick` (feel it).
-9. **Something lands about once a second.** A camera that stands still while work happens is a missing beat.
-
-Watch the result at full speed, then on a `still` sheet of 16 moments across any fast change. A sheet shows what
-the eye forgives: jumps, tangles, a shape crossing text.
+8. **One movement at a time, and one kind of movement per scene.** The camera goes, or the thing goes. A move is never cut
+   into by another. If two scenes in a row move the same way, one of them is wrong.
+9. **Follow somebody.** In the best reference one small star causes everything. Here it is the voice: button, wave, screen,
+   and the line that draws the studio.
+10. **The rush** (`surge` in `kernel/curve.js`), measured frame by frame: a lean of 0.42 s nobody notices, forty per cent of the way
+    in three frames, a slide of a second that never stops. Once per scene at the most.
+11. **Close.** What is being talked about fills the frame. A small thing in the middle of a dark screen is not calm, it is far.
+12. **Stillness has a reason**: the breath before something large, or the picture to remember. `tools/pace.mjs` finds the rest.
 
 ## Sound
 

@@ -5,7 +5,7 @@ import { bezier, clamp, hash, lerp, surge } from "../../kernel/curve.js"; import
 import * as UI from "../freedom/app-ui.js"; import { composerBox, icon, INK, IVORY, ivory, mark, text } from "../freedom/app-ui.js"; import { GO, go, IN, OUT, rr, spline } from "../studio/scene.js"; import { small, SOURCES } from "./everything.js";
 export const W = 1920, H = 1080, FPS = 60, SHUTTER = 0.5;
 const TEN = [["my films", "film"], ["a busy day", "queue"], ["studying", "study"], ["writing", "write"], ["design", "design"], ["my code", "repo"], ["shipping", "code"], ["the bakery", "desk"], ["my trip", "bots"], ["me", "look"]];
-export const AT = { fast: 3.9, letters: 4.35, gap: 0.12, whole: 5.75, sweep: 6.85, out: 8.35 }; const E = AT; export const DUR = E.out + 3.4;
+export const AT = { fast: 3.9, letters: 4.35, gap: 0.12, whole: 5.75, sweep: 6.4, out: 7.62 }; const E = AT; export const DUR = E.out + 3.1;
 const NC = 24, NR = 16, PX = 1980, PY = 1140, COUNT = NC * NR, KEYS = Object.keys(SOURCES), HUD = { x: 480, y: 944, w: 960, h: 78 }, MID = 8, FAR = 0.0425;
 export const PLATES = { first: "cache/joint/higgsfield.png", ...Object.fromEntries(KEYS.flatMap((k) => Array.from({ length: SOURCES[k][0] }, (_, i) => [`${k}-${i}`, small(k, i)]))), ...Object.fromEntries(TEN.slice(1).map(([, k]) => [`ten-${k}`, `cache/ten/${k}/22.jpg`])) };
 // how many pages have gone by. It doubles about every six tenths of a second until nobody can count them, then it is only a current
