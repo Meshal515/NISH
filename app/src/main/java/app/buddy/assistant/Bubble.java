@@ -3,7 +3,6 @@ package app.buddy.assistant;
 import android.animation.ValueAnimator;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -168,7 +167,6 @@ final class Bubble implements ChatHub.Listener {
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, 0, PixelFormat.TRANSLUCENT);
         root.addView(collapsed);
         applyCollapsedParams();
-        createArcs();
         createDismissTarget();
         wm.addView(root, lp);
         createThumb();
@@ -181,12 +179,6 @@ final class Bubble implements ChatHub.Listener {
     }
 
     void remove() {
-        if (arcs != null) {
-            try {
-                wm.removeView(arcs);
-            } catch (Exception ignored) {
-            }
-        }
         if (dismissWindow != null) {
             try {
                 wm.removeView(dismissWindow);
@@ -260,7 +252,7 @@ final class Bubble implements ChatHub.Listener {
         bubbleFrame.addView(column);
 
         badge = new TextView(svc);
-        badge.setBackground(circle(0xFF34C17B, 0xFFFFF8F1, 2));
+        badge.setBackground(circle(0xFFFAF8F2, 0xFF080808, 2));
         badge.setVisibility(View.GONE);
         FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(dp(14), dp(14), Gravity.TOP | Gravity.END);
         bubbleFrame.addView(badge, blp);
@@ -1124,7 +1116,7 @@ final class Bubble implements ChatHub.Listener {
         panel.setScaleY(0.85f);
         panel.setAlpha(0f);
         panel.animate().scaleX(1f).scaleY(1f).alpha(1f)
-                .setInterpolator(new OvershootInterpolator(0.9f)).setDuration(260).start();
+                .setInterpolator(new DecelerateInterpolator(2f)).setDuration(260).start();
         scrollToEnd();
         root.post(this::registerBack);
         updateViewing();
@@ -1262,52 +1254,12 @@ final class Bubble implements ChatHub.Listener {
     private ImageView dismissCircle;
     private boolean overTarget;
 
-    // Full-screen, untouchable layer behind the target and bubble for the Tesla-coil effect.
-    private ArcView arcs;
-
-    private void createArcs() {
-        arcs = new ArcView(svc);
-        WindowManager.LayoutParams p = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                PixelFormat.TRANSLUCENT);
-        p.gravity = Gravity.TOP | Gravity.START;
-        arcs.setVisibility(View.GONE);
-        wm.addView(arcs, p);
-    }
-
-    private void feedArcs() {
-        if (arcs == null || dismissCircle == null) return;
-        arcs.setVisibility(View.VISIBLE);
-        int[] t = targetCenter();
-        arcs.update(lp.x + faceOffX, lp.y + lpToScreenY + faceOffY, t[0], t[1], overTarget);
-    }
-
-    /** Let the arcs die down, then hide the layer. */
-    private void endArcs(boolean explode) {
-        if (arcs == null) return;
-        if (explode) arcs.explode();
-        else arcs.stop();
-        arcs.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                if (arcs.idle()) arcs.setVisibility(View.GONE);
-                else arcs.postDelayed(this, 300);
-            }
-        }, 300);
-    }
-
-    /** The dismiss target drawn as an electrode: dark core and cyan rim; white-blue when Buddy is on it. */
-    private GradientDrawable electrode(boolean hot) {
+    /** The hide target: an ink disc with a thin rim, turned over to ivory when the bubble is on it. */
+    private GradientDrawable hideDisc(boolean hot) {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.OVAL);
-        d.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        d.setGradientRadius(dp(hot ? 34 : 32));
-        d.setColors(hot ? new int[]{0xFFFFFFFF, 0xFFBDF4FF, 0xFF4F8BFF}
-                : new int[]{0xFF0B1424, 0xFF13284A, 0xFF2F7DD1});
-        d.setStroke(dp(hot ? 2 : 1), hot ? 0xFFE8FBFF : 0xCC7DF9FF);
+        d.setColor(hot ? 0xFFFAF8F2 : 0xF0080808);
+        d.setStroke(dp(1), hot ? 0xFFFAF8F2 : 0x4DFAF8F2);
         return d;
     }
 
@@ -1316,7 +1268,7 @@ final class Bubble implements ChatHub.Listener {
         dismissCircle = new ImageView(svc);
         dismissCircle.setImageResource(R.drawable.ic_dismiss);
         dismissCircle.setScaleType(ImageView.ScaleType.CENTER);
-        dismissCircle.setBackground(electrode(false));
+        dismissCircle.setBackground(hideDisc(false));
         dismissCircle.setElevation(dp(4));
         dismissWindow.addView(dismissCircle, new FrameLayout.LayoutParams(dp(60), dp(60), Gravity.CENTER));
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(dp(110), dp(110),
@@ -1339,13 +1291,13 @@ final class Bubble implements ChatHub.Listener {
             dismissWindow.setAlpha(0f);
             dismissWindow.setVisibility(View.VISIBLE);
             dismissWindow.animate().alpha(1f).setDuration(120).start();
-            dismissCircle.setBackground(electrode(false));
-            dismissCircle.setColorFilter(0xFFFFFFFF);
+            dismissCircle.setBackground(hideDisc(false));
+            dismissCircle.setColorFilter(0xFFFAF8F2);
             dismissCircle.setTranslationY(dp(70));
             dismissCircle.setScaleX(0.6f);
             dismissCircle.setScaleY(0.6f);
             dismissCircle.animate().translationY(0f).scaleX(1f).scaleY(1f)
-                    .setInterpolator(new OvershootInterpolator(2.2f)).setDuration(320).start();
+                    .setInterpolator(new DecelerateInterpolator(2f)).setDuration(320).start();
         } else {
             dismissWindow.animate().cancel();
             dismissCircle.animate().cancel();
@@ -1373,10 +1325,10 @@ final class Bubble implements ChatHub.Listener {
         boolean over = Math.hypot(x + faceOffX - t[0], y + lpToScreenY + faceOffY - t[1]) < dp(90);
         if (over != overTarget) {
             overTarget = over;
-            dismissCircle.animate().scaleX(over ? 1.28f : 1f).scaleY(over ? 1.28f : 1f)
-                    .setInterpolator(new OvershootInterpolator(3f)).setDuration(220).start();
-            dismissCircle.setBackground(electrode(over));
-            dismissCircle.setColorFilter(over ? 0xFF16305C : 0xFFFFFFFF); // dark ✕ on white-blue, light ✕ on the electrode
+            dismissCircle.animate().scaleX(over ? 1.14f : 1f).scaleY(over ? 1.14f : 1f)
+                    .setInterpolator(new DecelerateInterpolator(2f)).setDuration(220).start();
+            dismissCircle.setBackground(hideDisc(over));
+            dismissCircle.setColorFilter(over ? 0xFF080808 : 0xFFFAF8F2);
             showFace(over ? R.drawable.bubble_face_brace : R.drawable.bubble_face_fired);
             if (over) vibrate(15);
         }
@@ -1387,8 +1339,8 @@ final class Bubble implements ChatHub.Listener {
         vibrate(40);
         stopTalk(); // dragged away while listening: that ends it (issue #71)
         final View head = (View) face.getParent();
-        // spin and shrink into the target, which pops and drops away
-        head.animate().scaleX(0f).scaleY(0f).rotation(180f).alpha(0f)
+        // shrinks into the target, which then drops away
+        head.animate().scaleX(0f).scaleY(0f).alpha(0f)
                 .setInterpolator(new AccelerateInterpolator(1.6f)).setDuration(240)
                 .withEndAction(() -> {
                     Prefs.setBubbleEnabled(svc, false);
@@ -1399,11 +1351,10 @@ final class Bubble implements ChatHub.Listener {
                     applyEnabled();
                     head.setScaleX(1f);
                     head.setScaleY(1f);
-                    head.setRotation(0f);
                     head.setAlpha(1f);
                     setWorking(!svc.paused() && (running || controlling), true);
                 }).start();
-        dismissCircle.animate().scaleX(1.45f).scaleY(1.45f).setDuration(110)
+        dismissCircle.animate().scaleX(1.2f).scaleY(1.2f).setDuration(110)
                 .setInterpolator(new DecelerateInterpolator())
                 .withEndAction(() -> dismissCircle.animate().scaleX(0f).scaleY(0f).translationY(dp(60))
                         .setInterpolator(new AccelerateInterpolator(1.8f)).setDuration(200)
@@ -1455,7 +1406,7 @@ final class Bubble implements ChatHub.Listener {
         head.setScaleY(0.2f);
         head.setAlpha(0f);
         head.animate().scaleX(1f).scaleY(1f).alpha(1f).rotation(0f)
-                .setInterpolator(new OvershootInterpolator(2.6f)).setDuration(380).start();
+                .setInterpolator(new DecelerateInterpolator(2f)).setDuration(380).start();
     }
 
     /*
@@ -3697,12 +3648,12 @@ final class Bubble implements ChatHub.Listener {
     /** The drawing on the floating face now (thinking, paused, fired up…). */
     private int faceRes;
 
-    // the drawn face's shadow follows its rounded speech-bubble body (drawable spans 2..54 of 56 units wide, 3..42 tall)
+    // the drawn face's shadow follows its disc (2.5..53.5 of 56 units)
     private static final android.view.ViewOutlineProvider BODY = new android.view.ViewOutlineProvider() {
         @Override
         public void getOutline(View v, android.graphics.Outline o) {
             float u = v.getWidth() / 56f;
-            o.setRoundRect(Math.round(2 * u), Math.round(3 * u), Math.round(54 * u), Math.round(42 * u), 13 * u);
+            o.setOval(Math.round(2.5f * u), Math.round(2.5f * u), Math.round(53.5f * u), Math.round(53.5f * u));
         }
     };
 
@@ -3742,8 +3693,8 @@ final class Bubble implements ChatHub.Listener {
         if (force || !faceDragging()) showFace(on ? R.drawable.bubble_face_thinking
                 : svc.paused() ? R.drawable.bubble_face_paused : R.drawable.bubble_face);
         if (on && breathing == null) {
-            breathing = ValueAnimator.ofFloat(1f, 0.9f);
-            breathing.setDuration(750);
+            breathing = ValueAnimator.ofFloat(1f, 0.96f);
+            breathing.setDuration(1200);
             breathing.setRepeatMode(ValueAnimator.REVERSE);
             breathing.setRepeatCount(ValueAnimator.INFINITE);
             breathing.addUpdateListener(a -> {
@@ -4441,7 +4392,7 @@ final class Bubble implements ChatHub.Listener {
                         if (windowAnim != null) windowAnim.cancel();
                         showFace(R.drawable.bubble_face_fired);
                         ((View) face.getParent()).animate().scaleX(1.14f).scaleY(1.14f)
-                                .setInterpolator(new OvershootInterpolator(3f)).setDuration(220).start();
+                                .setInterpolator(new DecelerateInterpolator(2f)).setDuration(220).start();
                     }
                     if (dragging) {
                         int x = startX + (int) dx, y = startY + (int) dy;
@@ -4452,9 +4403,8 @@ final class Bubble implements ChatHub.Listener {
                             if (!wasOver) {
                                 int[] t = targetCenter();
                                 animateWindowTo(t[0] - faceOffX, t[1] - faceOffY - lpToScreenY, 200,
-                                        new OvershootInterpolator(2.4f), null);
+                                        new DecelerateInterpolator(2f), null);
                             }
-                            feedArcs();
                             return true;
                         }
                         if (wasOver && windowAnim != null) windowAnim.cancel();
@@ -4462,7 +4412,6 @@ final class Bubble implements ChatHub.Listener {
                         lp.y = y;
                         wm.updateViewLayout(root, lp);
                         followWaves();
-                        feedArcs();
                     }
                     return true;
                 }
@@ -4480,11 +4429,9 @@ final class Bubble implements ChatHub.Listener {
                     if (dragging) {
                         ((View) face.getParent()).animate().scaleX(1f).scaleY(1f).setDuration(160).start();
                         if (overTarget) {
-                            endArcs(true);
                             dismissToNotification();
                             return true;
                         }
-                        endArcs(false);
                         showDismissTarget(false);
                         setWorking(!svc.paused() && (running || controlling), true);
                         // fling to the nearest edge with a little bounce
@@ -4493,7 +4440,7 @@ final class Bubble implements ChatHub.Listener {
                         // whatever else (the status line) makes it wider than the face
                         int edgeX = right ? screen().width() - dp(6) - 2 * faceOffX : dp(6);
                         final int y = Math.max(dp(40), Math.min(lp.y, screen().height() - dp(160)));
-                        animateWindowTo(edgeX, y, 340, new OvershootInterpolator(1.4f), () -> {
+                        animateWindowTo(edgeX, y, 340, new DecelerateInterpolator(2f), () -> {
                             Prefs.saveBubblePos(svc, right ? 1 : 0, lp.y);
                             applyCollapsedParams();
                             wm.updateViewLayout(root, lp);
@@ -4518,7 +4465,6 @@ final class Bubble implements ChatHub.Listener {
                     face.removeCallbacks(hold);
                     holdRing.cancel();
                     if (menu) return true;
-                    endArcs(false);
                     showDismissTarget(false);
                     setWorking(!svc.paused() && (running || controlling), true);
                     return true;

@@ -1,6 +1,5 @@
 package app.buddy.assistant;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
@@ -14,7 +13,7 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.view.animation.OvershootInterpolator;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -24,8 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Hold the bubble: its actions fan out around it in an arc (towards the middle of the screen), joined to the
- * bubble by glowing lines, with a pulse ring. Slide onto one and let go, or let go and tap. Only the actions
+ * Hold the bubble: its actions fan out around it in an arc (towards the middle of the screen) on a quiet shade. The
+ * one under the finger turns over to ivory. Slide onto one and let go, or let go and tap. Only the actions
  * that make sense right now are shown (Stop task, Add instruction, Stop voice, Talk, Open chat…).
  * A small window around the bubble, not a full-screen overlay (see ControlIndicator).
  */
@@ -47,7 +46,7 @@ final class RadialMenu {
     private final Context c;
     private final WindowManager wm;
     private FrameLayout win;
-    private Glow glow;
+    private Shade shade;
     private final List<View> items = new ArrayList<>();
     private final List<float[]> targets = new ArrayList<>(); // item centres in the window
     private List<Action> actions;
@@ -77,8 +76,10 @@ final class RadialMenu {
         originY = cy - size / 2;
         win = new FrameLayout(c);
         win.setClipChildren(false);
-        glow = new Glow(c);
-        win.addView(glow, new FrameLayout.LayoutParams(size, size));
+        shade = new Shade(c);
+        shade.setAlpha(0f);
+        shade.animate().alpha(1f).setDuration(180).start();
+        win.addView(shade, new FrameLayout.LayoutParams(size, size));
         // an arc facing the middle of the screen
         int n = list.size();
         float radius = dp(n > 4 ? 112 : 100);
@@ -104,8 +105,7 @@ final class RadialMenu {
             item.setOnClickListener(v -> pick(idx));
             items.add(item);
             item.animate().x(tx - w / 2f).y(ty - dp(26)).scaleX(1f).scaleY(1f).alpha(1f)
-                    .setStartDelay(25L * i).setDuration(320).setInterpolator(new OvershootInterpolator(1.6f))
-                    .setUpdateListener(an -> glow.invalidate()).start();
+                    .setStartDelay(25L * i).setDuration(320).setInterpolator(new DecelerateInterpolator(2f)).start();
         }
         win.setOnTouchListener((v, e) -> { // a tap outside the actions closes it
             if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE || e.getActionMasked() == MotionEvent.ACTION_DOWN) close(true);
@@ -128,7 +128,21 @@ final class RadialMenu {
             if (r != null) r.run(); // the bubble scales back as after any menu
             return;
         }
-        glow.start();
+    }
+
+    /** Ivory on ink; turned over while the finger is on it. */
+    private void paint(ImageView ic, Action a, boolean hot) {
+        ic.setImageTintList(ColorStateList.valueOf(hot ? (a.danger ? 0xFFC53030 : 0xFF080808)
+                : a.danger ? 0xFFF0897B : 0xFFFAF8F2));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(hot ? 0xFFFAF8F2 : 0xFF151515);
+        bg.setStroke(dp(1), hot ? 0xFFFAF8F2 : 0x33FAF8F2);
+        ic.setBackground(bg);
+    }
+
+    private void paint(int i, boolean hot) {
+        paint((ImageView) ((LinearLayout) items.get(i)).getChildAt(0), actions.get(i), hot);
     }
 
     private View item(Action a) {
@@ -138,18 +152,11 @@ final class RadialMenu {
         ImageView ic = new ImageView(c);
         ic.setImageResource(a.icon);
         ic.setScaleType(ImageView.ScaleType.CENTER);
-        int tint = a.danger ? Ui.ERR : Ui.ACCENT;
-        ic.setImageTintList(ColorStateList.valueOf(tint));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(0xF0181614);
-        bg.setStroke(dp(1.5f), Theme.withAlpha(tint, 0xCC));
-        ic.setBackground(bg);
-        ic.setElevation(dp(10));
+        paint(ic, a, false);
         box.addView(ic, new LinearLayout.LayoutParams(dp(52), dp(52)));
         TextView t = new TextView(c);
         t.setText(a.label);
-        t.setTextColor(0xFFF4EFE6);
+        t.setTextColor(0xFFFAF8F2);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         t.setTypeface(Ui.sans(c, 600));
         // two short lines at most: longer labels (and most translations) don't fit one line in 72dp
@@ -164,7 +171,7 @@ final class RadialMenu {
     }
 
     /**
-     * A hint, not a menu: the actions pop halfway out with "Hold me", glow for a moment and slide back in,
+     * A hint, not a menu: the actions pop halfway out with "Hold me", stay a moment and slide back in,
      * so people see the bubble has more to it. Can't be touched.
      */
     void peek(int cx, int cy, boolean onRight, List<Action> list) {
@@ -187,20 +194,18 @@ final class RadialMenu {
             float hx = size / 2f + (t[0] - size / 2f) * 0.62f, hy = size / 2f + (t[1] - size / 2f) * 0.62f;
             it.animate().cancel();
             it.animate().x(hx - dp(36)).y(hy - dp(26)).scaleX(0.72f).scaleY(0.72f).alpha(0.9f)
-                    .setStartDelay(40L * i).setDuration(360).setInterpolator(new OvershootInterpolator(2f))
-                    .setUpdateListener(an -> glow.invalidate()).start();
+                    .setStartDelay(40L * i).setDuration(360).setInterpolator(new DecelerateInterpolator(2f)).start();
         }
         TextView hint = new TextView(c);
         hint.setText(R.string.menu_peek_hint);
-        hint.setTextColor(0xFFF4EFE6);
         hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         hint.setTypeface(Ui.sans(c, 700));
         hint.setPaddingRelative(dp(10), dp(4), dp(10), dp(4));
         GradientDrawable hb = new GradientDrawable();
         hb.setCornerRadius(dp(12));
-        hb.setColor(Ui.ACCENT);
+        hb.setColor(0xFFFAF8F2);
         hint.setBackground(hb);
-        hint.setTextColor(Ui.ON_ACCENT);
+        hint.setTextColor(0xFF080808);
         hint.measure(0, 0);
         w.addView(hint, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT));
         hint.setX(size / 2f - hint.getMeasuredWidth() / 2f);
@@ -226,14 +231,17 @@ final class RadialMenu {
             }
         }
         if (best == hovered) return;
-        if (hovered >= 0) items.get(hovered).animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+        if (hovered >= 0) {
+            paint(hovered, false);
+            items.get(hovered).animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+        }
         hovered = best;
         if (best >= 0) {
-            items.get(best).animate().scaleX(1.22f).scaleY(1.22f).setDuration(140)
-                    .setInterpolator(new OvershootInterpolator(3f)).start();
+            paint(best, true);
+            items.get(best).animate().scaleX(1.12f).scaleY(1.12f).setDuration(140)
+                    .setInterpolator(new DecelerateInterpolator(2f)).start();
             items.get(best).performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
         }
-        glow.invalidate();
     }
 
     /** The finger was lifted: run what it's on, or stay open for a tap. */
@@ -245,7 +253,7 @@ final class RadialMenu {
     private void pick(int i) {
         Action a = actions.get(i);
         View v = items.get(i);
-        v.animate().scaleX(1.5f).scaleY(1.5f).alpha(0f).setDuration(180).start();
+        v.animate().scaleX(1.12f).scaleY(1.12f).alpha(0f).setDuration(180).start();
         close(true);
         a.run.run();
     }
@@ -255,7 +263,6 @@ final class RadialMenu {
         final FrameLayout w = win;
         win = null;
         hovered = -1;
-        glow.stop();
         Runnable remove = () -> {
             try {
                 wm.removeView(w);
@@ -274,64 +281,24 @@ final class RadialMenu {
         if (onClosed != null) onClosed.run();
     }
 
-    /** The pulse ring at the bubble and the lines to each action. */
-    private final class Glow extends View {
-        private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG),
-                halo = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private ValueAnimator pulse;
-        private float t;
+    /** A quiet shade behind the actions, so their names read on any screen. */
+    private final class Shade extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        Glow(Context c) {
+        Shade(Context c) {
             super(c);
-            ring.setStyle(Paint.Style.STROKE);
-            ring.setStrokeWidth(dp(2));
-            line.setStrokeWidth(dp(1.5f));
-            line.setStrokeCap(Paint.Cap.ROUND);
         }
 
-        void start() {
-            pulse = ValueAnimator.ofFloat(0f, 1f);
-            pulse.setDuration(1400);
-            pulse.setRepeatCount(ValueAnimator.INFINITE);
-            pulse.addUpdateListener(a -> {
-                t = (float) a.getAnimatedValue();
-                invalidate();
-            });
-            pulse.start();
-        }
-
-        void stop() {
-            if (pulse != null) pulse.cancel();
+        @Override
+        protected void onSizeChanged(int w, int h, int ow, int oh) {
+            if (w <= 0 || h <= 0) return;
+            paint.setShader(new RadialGradient(w / 2f, h / 2f, w / 2f, new int[]{0xB3080808, 0x99080808, 0x00080808},
+                    new float[]{0f, 0.66f, 1f}, Shader.TileMode.CLAMP));
         }
 
         @Override
         protected void onDraw(Canvas cv) {
-            float cx = getWidth() / 2f, cy = getHeight() / 2f;
-            // soft halo behind the bubble
-            halo.setShader(new RadialGradient(cx, cy, dp(120), Theme.withAlpha(Ui.ACCENT, 0x55), 0x00000000, Shader.TileMode.CLAMP));
-            cv.drawCircle(cx, cy, dp(120), halo);
-            // two expanding rings
-            for (int k = 0; k < 2; k++) {
-                float p = (t + k * 0.5f) % 1f;
-                ring.setColor(Theme.withAlpha(Ui.ACCENT, (int) (0xAA * (1 - p))));
-                cv.drawCircle(cx, cy, dp(38) + p * dp(70), ring);
-            }
-            // energy lines to the actions (brighter on the one under the finger)
-            for (int i = 0; i < items.size(); i++) {
-                View it = items.get(i);
-                float ix = it.getX() + it.getWidth() / 2f, iy = it.getY() + dp(26);
-                boolean hot = i == hovered;
-                line.setColor(Theme.withAlpha(Ui.ACCENT, (int) ((hot ? 0xFF : 0x66) * it.getAlpha())));
-                float dx = ix - cx, dy = iy - cy, len = (float) Math.hypot(dx, dy);
-                if (len < dp(40)) continue;
-                float sx = cx + dx / len * dp(36), sy = cy + dy / len * dp(36);
-                float ex = ix - dx / len * dp(28), ey = iy - dy / len * dp(28);
-                cv.drawLine(sx, sy, ex, ey, line);
-                // a spark travelling along the line
-                float s = (t * 1.6f + i * 0.17f) % 1f;
-                line.setColor(Theme.withAlpha(0xFFFFFFFF, (int) (0xCC * it.getAlpha())));
-                cv.drawCircle(sx + (ex - sx) * s, sy + (ey - sy) * s, dp(hot ? 2.5f : 1.6f), line);
-            }
+            cv.drawCircle(getWidth() / 2f, getHeight() / 2f, getWidth() / 2f, paint);
         }
     }
 }
