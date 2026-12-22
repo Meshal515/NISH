@@ -322,7 +322,7 @@ final class NishPolicy {
     private static final Pattern HEAVY_WORK = Pattern.compile(
             "(?:^|[\\s/])(?:tsgo|tsc|vitest|jest|esbuild|rolldown|vite|cargo|rustc|javac|gradle)(?:\\s|$)|effect\\+tsgo|@effect/tsgo");
     private static final Pattern PROTECTED = Pattern.compile(
-            "(?:^|[\\s/])(?:libproot\\.so|claude|codex|agy|gemini|kimi|opencode)(?:\\s|$)|/nish-engine/dist/bin\\.mjs|NodeChildProcessProxy");
+            "(?:^|[\\s/])(?:libproot\\.so|claude|codex|agy|gemini|kimi|opencode)(?:\\s|$)|/(?:nish-engine|freedom/engines/[^/\\s]+)/dist/bin\\.mjs|NodeChildProcessProxy");
 
     private static boolean isProtected(Proc p) {
         return PROTECTED.matcher(p.cmd).find();

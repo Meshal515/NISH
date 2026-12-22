@@ -16,7 +16,16 @@ import {
 import { AttachmentFilePreview } from "../../files/AttachmentFilePreview";
 import { tr, uid } from "./client";
 
-export async function stageFile(environmentId: EnvironmentId, file: File) {
+/** The most an agent can open from a board (VaultTools.ts); a camera's photo is often twice that. */
+const SEEN_BY_AGENTS = 2_900_000;
+
+export async function stageFile(environmentId: EnvironmentId, given: File) {
+  let file = given;
+  if (given.type.startsWith("image/") && given.size > SEEN_BY_AGENTS) {
+    const { prepareImageForAttachment } = await import("../../../lib/imageCompression");
+    const fitted = await prepareImageForAttachment(given, SEEN_BY_AGENTS);
+    if (fitted.ok) file = fitted.file;
+  }
   const mimeType = file.type || "application/octet-stream";
   const base = { file, id: uid(), name: file.name, sizeBytes: file.size, mimeType };
   const image = isProviderSendTurnSupportedImageMimeType(mimeType)

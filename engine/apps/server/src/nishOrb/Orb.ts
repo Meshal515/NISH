@@ -162,7 +162,7 @@ const read = HttpRouter.add(
 
 const choices = HttpRouter.add(
   "GET",
-  ORB_PATH + "/choices",
+  `${ORB_PATH}/choices` as const,
   guarded(
     Effect.gen(function* () {
       const registry = yield* ProviderRegistry.ProviderRegistry;

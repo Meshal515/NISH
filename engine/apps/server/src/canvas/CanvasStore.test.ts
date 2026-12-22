@@ -1,6 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import {
+  ChatAttachmentId,
   CanvasNoteWrite,
   UNNAMED_BOARDS,
   type CanvasWork,
@@ -1836,6 +1837,66 @@ it.effect("a lead names a new board, sets its goal and hands out placed tasks by
   }).pipe(Effect.provide(memory)),
 );
 
+it.effect("a picture and a note tied to a task reach whoever has that task, and nobody else", () =>
+  Effect.gen(function* () {
+    const { as, board, send } = yield* newBoard();
+    const made = yield* answer(
+      yield* accessVault(as("lead"), {
+        kind: "plan",
+        idempotencyKey: "split",
+        edits: [{ op: "task", nodeId: "world", text: "Build the world", owner: "Codex 01" }],
+      }),
+    );
+    const taskId = made.tasks![0]!.taskId;
+    yield* send({
+      type: "asset",
+      value: {
+        refId: "dune",
+        digest: "d",
+        receipt: "r",
+        attachment: {
+          id: ChatAttachmentId.make("canvas-dune"),
+          type: "image",
+          name: "dune.png",
+          sizeBytes: 3,
+          mimeType: "image/png",
+        },
+      },
+    });
+    const w = yield* board;
+    const line = (edgeId: string, source: string) =>
+      ({ edgeId, source, target: "world", type: "knowledge_ref" }) as const;
+    yield* send({
+      type: "drawing",
+      nodes: [
+        ...w.nodes,
+        { ...boxAt(0, 900), nodeId: "photo", refId: "dune", type: "image" },
+        { ...boxAt(300, 900), nodeId: "words", refId: "mood", type: "note" },
+        { ...boxAt(600, 900), nodeId: "loose", refId: "other", type: "note" },
+      ],
+      edges: [...w.edges, line("e1", "photo"), line("e2", "words")],
+      texts: [
+        ...(w.texts ?? []),
+        { refId: "dune", content: "these colours" },
+        { refId: "mood", content: "calm evening" },
+        { refId: "other", content: "not for the task" },
+      ],
+    });
+    const look = (who: string) =>
+      Effect.exit(accessVault(as(who), { kind: "image", id: "fresh", refId: "dune" }));
+    const seen = yield* look("mate");
+    assert.isTrue(Exit.isSuccess(seen));
+    if (Exit.isSuccess(seen)) assert.include(seen.value, "canvas-dune");
+    assert.isTrue(Exit.isFailure(yield* look("lead")));
+    const told = boardOrientation(yield* board, "mate", new Map());
+    assert.include(told, "taskId " + taskId);
+    assert.include(told, 'picture "dune.png" (look at it: t3_vault_image id fresh refId dune)');
+    assert.include(told, "these colours");
+    assert.include(told, 'note "calm evening"');
+    assert.notInclude(told, "not for the task");
+  }).pipe(Effect.provide(memory)),
+);
+
 it.effect("a task moves from its owner to the lead's review, and refusals say why", () =>
   Effect.gen(function* () {
     const { as, board, send } = yield* newBoard();
@@ -1936,6 +1997,10 @@ it.effect(
       assert.include(first, "Goal: not set yet.");
       assert.include(first, "ask that in one short question");
       assert.include(first, "threadId thread-mate");
+      assert.notInclude(first, "nish-turn");
+      const onPhone = boardOrientation(yield* board, "mate", new Map(), true);
+      assert.include(onPhone, "Three agents at once are fine");
+      assert.include(onPhone, "nish-turn <command>");
       assert.include(
         yield* tell("mate", new Map([["thread-lead", "working"]])),
         "the lead, working",

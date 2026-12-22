@@ -1755,7 +1755,8 @@ final class Tools {
             out.append(i + 1).append(". ").append(ToolSwitch.refusal(off)).append('\n');
             return false;
         }
-        String held = svc.awaitResume(tool);
+        // on a screen of its own nothing the user does on theirs makes a step stale (as for a call of its own)
+        String held = background() ? svc.controlRevoked() : svc.awaitResume(tool);
         // a routine finds each target afresh: the user having used the phone doesn't make its steps stale
         if (routine && held != null && held.startsWith("SCREEN CHANGED")) held = null;
         if (held == null) held = stoppedNow();
@@ -2839,7 +2840,14 @@ final class Tools {
             Bundle args = new Bundle();
             args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value);
             boolean ok = target.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
-            if (!ok) throw new IllegalStateException("This field did not accept text.");
+            // fields an app draws itself (a notes app's page) refuse text but take a paste
+            boolean pasted = !ok && !target.isPassword() && paste(target, cur, text, a.optBoolean("append"));
+            if (!ok && !pasted) throw new IllegalStateException("This field did not accept text.");
+            if (pasted) {
+                Thread.sleep(300);
+                return "Pasted " + text.length() + " characters, as this field takes no typing; the clipboard now holds "
+                        + "them. Check it with read_screen." + (a.optBoolean("submit") ? " Enter was not pressed." : "");
+            }
             result = "Typed " + text.length() + " characters.";
             if (!target.isPassword()) { // some fields take the text and then change or drop it
                 Thread.sleep(150);
@@ -3194,12 +3202,12 @@ final class Tools {
                 Team.releaseApp(McpServer.CALLER_CHAT.get(), best);
                 return "Could not open " + bestLabel + " in the background: " + e.getMessage();
             }
-            Thread.sleep(1500);
+            shown(best);
             return "Opened " + bestLabel + " (" + best + ") on " + (Background.outside(screenKey()) ? "your" : "this chat's") + " background screen. Call read_screen to see it.";
         }
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         svc.startActivity(launch);
-        Thread.sleep(1500);
+        shown(best);
         return "Opened " + bestLabel + " (" + best + "). Call read_screen to see it.";
     }
 
@@ -3511,12 +3519,40 @@ final class Tools {
         return sb.toString();
     }
 
+    /** Waits until this app is on the screen and drawn, at most 1.5 s: most are there in a third of that. */
+    private void shown(String pkg) throws InterruptedException {
+        long until = android.os.SystemClock.uptimeMillis() + 1500;
+        while (pkg != null && android.os.SystemClock.uptimeMillis() < until) {
+            Thread.sleep(60);
+            for (AccessibilityWindowInfo w : windows()) {
+                if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION || !w.isActive() && !background()) continue;
+                AccessibilityNodeInfo root = w.getRoot();
+                if (root == null || !pkg.contentEquals(root.getPackageName() == null ? "" : root.getPackageName())
+                        || root.getChildCount() == 0) continue;
+                Thread.sleep(120); // (its first frame is up: the rest of it comes with this)
+                return;
+            }
+        }
+        if (pkg == null) Thread.sleep(1500);
+    }
+
+    /** Aims a store link at Google Play, where it is installed. */
+    static void toPlay(android.content.Context c, Intent i) {
+        i.setPackage("com.android.vending");
+        if (c.getPackageManager().resolveActivity(i, 0) == null) i.setPackage(null);
+    }
+
     private String openUrl(String url) throws InterruptedException {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        // a store page goes to Google Play, not to the question which store to use
+        if (url.startsWith("market:") && !background()) toPlay(svc, i);
         ResolveInfo to = svc.getPackageManager().resolveActivity(i, 0);
         if (to != null && to.activityInfo != null && svc.getPackageName().equals(to.activityInfo.packageName)
                 && !Prefs.agentsTapBuddy(svc))
             return "BLOCKED: that link opens NISH itself. Only the user uses NISH's screens.";
+        // (the system's "open with" question belongs to no app: then the fixed wait)
+        String opens = to == null || to.activityInfo == null || "android".equals(to.activityInfo.packageName) ? null
+                : to.activityInfo.packageName;
         if (background()) {
             if (url.indexOf('\t') >= 0 || url.indexOf('\n') >= 0) return "That's not a link.";
             try {
@@ -3524,11 +3560,11 @@ final class Tools {
             } catch (java.io.IOException e) {
                 return "Could not open " + url + " in the background: " + e.getMessage();
             }
-            Thread.sleep(1500);
+            shown(opens);
             return "Opened " + url + " on " + (Background.outside(screenKey()) ? "your" : "this chat's") + " background screen. Call read_screen to see it.";
         }
         svc.startActivity(i);
-        Thread.sleep(1500);
+        shown(opens);
         return "Opened " + url + ". Call read_screen to see it.";
     }
 

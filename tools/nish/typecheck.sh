@@ -47,7 +47,7 @@ run_full() {
   slug=$(printf '%s' "$pkg" | tr '/.' '__')
   info="$CACHE_DIR/$slug.tsbuildinfo"
   echo "typecheck: $pkg (full, --singleThreaded --incremental)"
-  GOMAXPROCS=1 GOGC=75 "$ROOT/tools/nish/heavy.sh" sh -c '
+  GOMAXPROCS=1 GOGC=${GOGC:-75} "$ROOT/tools/nish/heavy.sh" sh -c '
     cd "$1" && shift
     exec "$@"
   ' _ "$dir" "$TSGO" $TSGO_PREFIX --noEmit --singleThreaded --incremental --tsBuildInfoFile "$info" -p tsconfig.json
@@ -104,7 +104,7 @@ PY
   fi
   slug=$(printf '%s' "$pkg" | tr '/.' '__')
   info="$CACHE_DIR/${slug}_scoped.tsbuildinfo"
-  GOMAXPROCS=1 GOGC=75 "$ROOT/tools/nish/heavy.sh" sh -c '
+  GOMAXPROCS=1 GOGC=${GOGC:-75} "$ROOT/tools/nish/heavy.sh" sh -c '
     cd "$1" && shift
     exec "$@"
   ' _ "$dir" "$TSGO" $TSGO_PREFIX --noEmit --singleThreaded --incremental --tsBuildInfoFile "$info" -p "$tmp_cfg"

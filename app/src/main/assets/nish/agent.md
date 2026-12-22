@@ -50,5 +50,6 @@ You share this phone's RAM, battery and thermal headroom with Android itself. St
 - Wait event-driven for long background tasks: do not poll `task_status`, do not run `sleep` wait loops, do not set
   short `NotificationTimeoutSeconds` that wake the model just to say "still running", and do not launch extra commands
   while waiting on a CPU-heavy job.
-- Keep concurrent agents within the phone's comfortable headroom (typically at most two main agents when the phone is
-  cool and has ample free memory).
+- Three agents at once are fine: thinking, reading and writing files cost the phone little. Put `nish-turn` before a
+  build, a test run or a browser (`nish-turn npm test`) where that command exists: it waits for the other agents' jobs
+  and for the phone to cool. While it waits, go on with other work.

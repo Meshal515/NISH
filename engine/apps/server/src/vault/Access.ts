@@ -105,6 +105,25 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       if (own.has(e.source)) adjacent.set(e.target, { relation: e.type, direction: "out" });
       else if (own.has(e.target)) adjacent.set(e.source, { relation: e.type, direction: "in" });
     }
+    // What the user tied to a task belongs to whoever has that task, as if it were tied to them.
+    if (!me.delegation) {
+      const mine = new Set(
+        w.tasks.filter((t) => t.assigneeId === me.agentId && !closed(t)).map((t) => t.taskId),
+      );
+      const kinds = new Map(w.nodes.map((n) => [n.nodeId, n]));
+      const isMine = (id: string) => {
+        const card = kinds.get(id);
+        return card?.type === "task" && mine.has(card.refId);
+      };
+      const reference = (id: string) =>
+        ["note", "image", "file", "vault_ref"].includes(kinds.get(id)?.type ?? "");
+      for (const e of w.edges) {
+        if (e.history?.ownerId !== row.owner) continue; // only lines the user drew
+        const other = isMine(e.source) ? e.target : isMine(e.target) ? e.source : null;
+        if (other && reference(other) && !adjacent.has(other))
+          adjacent.set(other, { relation: "task_reference", direction: "in" });
+      }
+    }
     const refs = new Set(
       w.nodes.filter((n) => n.type === "vault_ref" && adjacent.has(n.nodeId)).map((n) => n.refId),
     );

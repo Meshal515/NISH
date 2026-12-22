@@ -1,3 +1,4 @@
+import { isArabic } from "../nish/text";
 import { useGT, useMessages } from "gt-react";
 import {
   legacyThreadPullRequestKey,
@@ -275,6 +276,15 @@ export function useComposerMenuItems({
           command: "model",
           label: "/model",
           description: gt`Switch response model for this thread`,
+        },
+        {
+          id: "slash:nishgo",
+          type: "slash-command",
+          command: "nishgo",
+          label: "/nishgo",
+          description: isArabic
+            ? "يستلم جوالك وينفّذ: يفتح، ويكتب، ويحمّل"
+            : "Takes your phone and does it: opens, writes, installs",
         },
         ...(sideChatAvailable
           ? ([

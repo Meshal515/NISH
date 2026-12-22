@@ -191,10 +191,7 @@ import {
   useEnvironmentSpeechInput,
   type VoiceInputPersistentDraft,
 } from "../../speech/useEnvironmentSpeechInput";
-import {
-  ComposerSpeechControls,
-  ComposerSpeechNotice,
-} from "./ComposerSpeechButton";
+import { ComposerSpeechControls, ComposerSpeechNotice } from "./ComposerSpeechButton";
 import type { AssistantCitationSourceAnchor } from "~/lib/assistantTextSelection";
 import { shortcutLabelForCommand, type ShortcutMatchContext } from "../../keybindings";
 import {
@@ -2528,6 +2525,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         }
         return;
       }
+      if (item.command === "nishgo") {
+        const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "/nishgo ", {
+          expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+        });
+        if (applied) setComposerHighlightedItemId(null);
+        return;
+      }
       if (item.command === "side" || item.command === "btw") {
         if (props.sideChatDisabledReason) return;
         const applied = applyPromptReplacement(
@@ -4502,8 +4506,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         }
         planTarget={
           // The footer's own switch already says it wherever the composer is not the phone's.
-          !isMobileViewport ||
-          selectedProviderEntry?.snapshot.showInteractionModeToggle === false
+          !isMobileViewport || selectedProviderEntry?.snapshot.showInteractionModeToggle === false
             ? null
             : composerDraftTarget
         }

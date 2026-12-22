@@ -677,6 +677,11 @@ final class OrbPanel {
             return;
         }
         if (s.isEmpty()) s = svc.getString(R.string.orb_look_at_picture);
+        final String did = pictures.isEmpty() ? quick(s) : null;
+        if (did != null) {
+            if (written) input.setText("");
+            return;
+        }
         final String send = s, id = UUID.randomUUID().toString();
         final List<Orb.Picture> with = new ArrayList<>(pictures);
         final String chat = state == null ? null : state.chat, a = account, m = model, e = effort;
@@ -723,6 +728,47 @@ final class OrbPanel {
             }
         }
         if (open) paintSend();
+    }
+
+    /**
+     * "Open Google Play": done here, at once, with nobody to wait for. Not null when that was all of it. With more
+     * behind it the app opens now all the same, and the agent finds it there.
+     */
+    private String quick(String s) {
+        Quick q = Quick.of(s);
+        if (q == null) return null;
+        android.content.Intent go = null;
+        String label = q.name;
+        android.content.pm.PackageManager pm = svc.getPackageManager();
+        if (q.kind == Quick.OPEN) {
+            int best = 0, same = 0;
+            for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(new android.content.Intent(
+                    android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER), 0)) {
+                String l = String.valueOf(r.loadLabel(pm));
+                int fit = Quick.fits(q.name, l);
+                if (fit == 0 || fit < best) continue;
+                same = fit > best ? 1 : same + 1;
+                best = fit;
+                label = l;
+                go = pm.getLaunchIntentForPackage(r.activityInfo.packageName);
+            }
+            if (same != 1 || go == null) return null; // none, or two of that name: the agent asks
+        } else {
+            go = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(
+                    "market://search?c=apps&q=" + android.net.Uri.encode(q.name)));
+            Tools.toPlay(svc, go);
+        }
+        try {
+            svc.startActivity(go.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (RuntimeException e) {
+            return null;
+        }
+        tick();
+        // finding an app is only the start of getting it: the agent presses install
+        if (q.more || q.kind == Quick.GET) return null;
+        yours(s);
+        close();
+        return label;
     }
 
     /** "Bigger words", "red words": about how this looks, so it is done here and at once. */
