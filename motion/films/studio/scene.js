@@ -36,7 +36,6 @@ const CODE = {
   view: ["export function Viewer({ clip, head }: Props) {", "  const video = useRef<HTMLVideoElement>(null);", "", "  // Land on the frame, not near it.", "  useEffect(() => {", "    const frame = Math.round(head * clip.fps);", "    video.current.currentTime = frame / clip.fps;", "  }, [head, clip.fps]);", "", "  return (", "    <Panel light={clip.colourAt(head)}>", "      <video ref={video} src={clip.url} />", "      <Clock at={head} frame={frame} />", "    </Panel>", "  );", "}"],
   card: [["const shots = await", "  cuts(clip.url);", "return shots.map((s) =>", "  <Card at={s.start} />"], ["export type Shot = {", "  start: number;", "  name: string;", "};"], ["onClick={() =>", "  seek(shot.start)", "}", "aria-current={live}"], ["test(\"finds 4 cuts\", ()", "  => expect(shots)", "  .toHaveLength(4));"]],
   note: [["<Note at={5.04}>", "  <Clock />", "  <p>{note.text}</p>", "</Note>"], ["function open(note) {", "  seek(note.at);", "  select(note.id);", "}"], ["test(\"opens its shot\",", "  () => { open(note);", "  expect(frame())", "  .toBe(312); });"]],
-  line: "{frames.map((f) => <Frame key={f.at} src={f.url} live={f.at <= head} onClick={() => seek(f.at)} />)}",
 };
 const TOKEN = /(\/\/.*$)|("[^"]*")|\b(export|function|const|return|await|type|test|expect|number|string)\b|(\b\d[\d.]*\b)|(<\/?[A-Za-z]+|\/?>)/g;
 /** Real code, typed: `n` characters of it. */
@@ -48,17 +47,28 @@ function code(g, lines, x, y, size, lead, n, o) {
     if (s.length < l.length) { g.fillStyle = IVORY; g.fillRect(x + s.length * cw + 1, y + i * lead - size * 0.82, cw * 0.9, size * 1.05); } n -= l.length + 3;
   }); g.restore();
 }
+// What each part is for, in pencil: four scenes on a card of 284 x 146, a boat that crosses sixteen frames, a line of handwriting.
+const PENCIL = [
+  "M0 88H284M186 88a24 24 0 0 1 48 0M0 99L152 94M28 98V130M64 97V124M100 96V119M136 95V114M66 42q8 -9 14 0q6 -9 14 0M108 28q7 -8 12 0q5 -8 12 0M176 104h60M190 116h36",
+  "M0 94H284M92 84h92l-13 21h-66zM110 84v-15h44v15M126 69v-17h13v17M132 44q10 -10 24 -8M20 118h44M204 120h52M96 128h64",
+  "M62 146c44 -50 112 -60 222 -56M166 92l7 -50h22l7 48M166 42h36M175 42v-15h18v15M171 27l13 -13l13 13M173 31L0 6M173 37L0 66M196 33L284 44M0 122h52M14 134h40",
+  "M0 100H284M20 100v-38l18 -15l18 15v38M56 100v-46h34v46M90 100v-32l20 -17l20 17v32M130 100v-48h36v48M166 100v-36l18 -15l18 15v36M202 100v-44h40v44M106 122h68l-10 13h-48z",
+];
+const HAND = (w, seed) => { let d = "M0 0", x = 0, i = seed; while (x < w) { const a = 7 + 9 * hash(i++), h = 5 + 8 * hash(i++); d += `c${a * 0.35} ${-h * 1.9} ${a * 0.7} ${h * 1.5} ${a} 0`; x += a; if (hash(i++) > 0.72) { d += `m9 0`; x += 9; } } return d; };
+const NOTED = [[HAND(200, 3), HAND(150, 31)], [HAND(210, 57), HAND(130, 83)], [HAND(190, 101), HAND(160, 140)]];
 const size = (ls) => ls.reduce((a, l) => a + l.length + 3, 0);
 
 export function make(plan) {
-  const E = plan.at, DUR = plan.dur; let A = null, thumbs = null;
+  const E = plan.at, DUR = plan.dur; let A = null, thumbs = null; const paths = new Map();
+  /** One path, drawn by a pencil from the start of each of its strokes. */
+  const pencil = (g, d, x, y, k, p, color, width, L = 300) => { if (p <= 0) return; if (!paths.has(d)) paths.set(d, new A.Path2D(d)); g.save(); g.translate(x, y); g.scale(k, k); g.strokeStyle = color; g.lineWidth = width / k; g.lineCap = g.lineJoin = "round"; if (p < 1) g.setLineDash([L * p, L * 4]); g.stroke(paths.get(d)); g.restore(); };
   // ---------------------------------------------------------------- the camera: a list of places, never a track per axis
   const SH = [
     { t: E.click - 0.02, d: 1.35, x: 960, y: 455, s: 1.18 }, ...(plan.lean ? [{ t: plan.lean, d: 1.7, x: 960, y: 420, s: 1.55 }] : []),
     { t: E.open, d: 1.45, x: 960, y: 540, s: 1 },
     { t: E.scenes, d: 1.15, x: 372, y: 330, s: 1.95 }, { t: E.frames, d: 1.3, x: 520, y: 770, s: 2.15 },
     { t: E.notes, d: 1.2, x: 1400, y: 440, s: 1.85 }, { t: E.second, d: 1.25, x: 1722, y: 356, s: 4.7 },
-    { t: E.back, d: 1.5, x: 960, y: 540, s: 1 }, { t: E.drop + 0.95, d: 1.35, x: 1235, y: 505, s: 1.42 }, { t: E.pick + 0.42, d: 1.7, x: 960, y: 500, s: 1.09 },
+    { t: E.back, d: 1.5, x: 960, y: 540, s: 1 }, { t: E.drop + 0.95, d: 1.35, x: 1240, y: 577, s: 1.36 }, { t: E.pick + 0.5, d: 1.7, x: 960, y: 540, s: 1 },
   ];
   function cam(t) {
     let c = { x: 960, y: 455, s: 1.02 };
@@ -119,9 +129,9 @@ export function make(plan) {
 
   let soft = null;
   /** The mark is the lamp. Its light fills the room, and every strip in the way throws a shadow outward. */
-  function core(g, t, c, list) {
+  function core(g, t, c, list, bare) {
     const v = voice(t), up = go(IN, t, E.click + 0.35, 0.9), gone = 1 - go(GO, t, E.open, 0.7), L = up * gone * (0.42 + 0.75 * v.env), [mx, my] = S(c, C.x, C.y);
-    if (L > 0.004) {
+    if (L > 0.004 && !bare) {
       const D = 3; soft ??= A.canvas(W / D, H / D); const q = soft.getContext("2d"); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "source-over"; q.clearRect(0, 0, W / D, H / D); q.scale(1 / D, 1 / D);
       const l = q.createRadialGradient(mx, my, 0, mx, my, 1150); for (const [o, a] of [[0, 0.62], [0.06, 0.42], [0.16, 0.24], [0.34, 0.11], [0.62, 0.035], [1, 0]]) l.addColorStop(o, ivory(a * L)); q.fillStyle = l; q.fillRect(0, 0, W, H);
       q.globalCompositeOperation = "destination-out"; for (const [jx, jy] of [[-9, -5], [9, -5], [0, 10]]) { q.fillStyle = "rgba(0,0,0,.42)"; for (const s of list) { const pts = outline(s).map(([x, y]) => S(c, x, y)); pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], ext = ([x, y]) => [x + (x - mx - jx) * 7, y + (y - my - jy) * 7]; if ((b[0] - a[0]) * (a[1] - my) - (b[1] - a[1]) * (a[0] - mx) > 0) return; poly(q, [a, b, ext(b), ext(a)]); q.fill(); }); } }
@@ -148,10 +158,18 @@ export function make(plan) {
     const n = NOTE(1), link = go(GO, t, word("opens"), 0.55), left = go(GO, t, E.back, 0.7); if (link > 0 && left < 1) { g.strokeStyle = ivory(1 - left); g.lineWidth = 3; g.lineCap = "round"; const y = n.y + 48; g.beginPath(); g.moveTo(n.x, y); g.lineTo(lerp(n.x, V.x + V.w, link), y); g.stroke(); g.fillStyle = ivory(1 - left); g.beginPath(); g.arc(lerp(n.x, V.x + V.w, link), y, 6, 0, 7); g.fill(); }
     // "at its exact second": the one number that matters
     const run = go(GO, t, word("exact"), 0.75), seen = go(IN, t, word("exact") - 0.35, 0.35) * (1 - 0.65 * go(GO, t, E.steps[2], 0.4)); if (seen > 0) text(g, clock(12.48 * run), n.x + 24, n.y + 54, 36, { w: 600, tnum: true, c: ivory(seen * (1 - built(2) * 0.4)) });
+    // what goes in them, in pencil, until the code takes its place
+    const kept = (i) => 1 - go(IN, t, E.steps[i], 0.45), draws = (at, d = 0.9) => go(bezier(0.3, 0, 0.3, 1), t, at, d), lead = (heat) => ivory(0.34 + 0.5 * heat);
+    if (kept(0) > 0) for (let i = 0; i < 4; i++) { const b = CARD(i), at = word("scene") + 0.3 + i * 0.09; g.save(); g.globalAlpha = kept(0); rr(g, b.x, b.y, b.w, b.h, 16); g.clip(); pencil(g, PENCIL[i], b.x, b.y, 1, draws(at), lead(hot(at + 0.5)), 1.9); g.restore(); }
+    if (kept(1) > 0) {
+      for (let i = 0; i < LINE.n; i++) { const at = (i < 3 ? plan.ticks[i] : plan.ticks[3] + (i - 3) * 0.028) + 0.08, x = LINE.x + i * CELL + 3, X = 14 + i * 4.3, u = i / (LINE.n - 1); g.save(); g.globalAlpha = kept(1); rr(g, x, LINE.y, CELL - 6, LINE.h, 9); g.clip(); pencil(g, `M0 46H106M${X} 42h22l-4 8h-14zM${X + 6} 42v-6h9v6M${74 - 0.001} ${20 + u * 26}a9 9 0 1 1 0.002 0M${10 + ((i * 17) % 40)} 60h18`, x, LINE.y, 1, draws(at, 0.45), lead(hot(at)), 1.6, 60); g.restore(); }
+      const at = word("opens") + 0.55; g.save(); g.globalAlpha = kept(1); rr(g, V.x, V.y, V.w, V.h, 20); g.clip(); pencil(g, PENCIL[2], V.x, V.y + 24, 4, draws(at, 1.2), lead(0.15), 2.6); g.restore();
+    }
+    if (kept(2) > 0) for (let i = 0; i < 3; i++) { const b = NOTE(i), at = word("note") + [0.5, 0.35, 0.6][i]; g.save(); g.globalAlpha = kept(2); NOTED[i].forEach((d, j) => pencil(g, d, b.x + 26, b.y + 112 + j * 42, 1, draws(at + j * 0.16, 0.7), lead(i === 1 ? hot(at + 0.3) : 0), 2, 340)); if (i !== 1) pencil(g, "M0 0H118", b.x + 26, b.y + 50, 1, draws(at, 0.4), lead(0), 2); g.restore(); }
     // written: scenes, then the picture and its frames, then the notes
     const ink = (i) => 1 - 0.62 * built(i);
     CODE.card.forEach((l, i) => { const b = CARD(i); code(g, l, b.x + 18, b.y + 36, 14.5, 27, size(l) * 1.02 * remap(step(0), i * 0.12, 0.62 + i * 0.12), ink(0)); });
-    code(g, CODE.view, V.x + 44, V.y + 66, 21, 34.5, size(CODE.view) * 1.02 * step(1), ink(1)); code(g, [CODE.line], LINE.x + 22, LINE.y + 44, 21, 0, CODE.line.length * 1.05 * remap(step(1), 0.2, 1), ink(1));
+    code(g, CODE.view, V.x + 44, V.y + 66, 21, 34.5, size(CODE.view) * 1.02 * step(1), ink(1)); for (let i = 0; i < LINE.n; i++) { const l = ["<Frame", ` at={${((i * 30) / LINE.n).toFixed(1)}}`, "/>"]; code(g, l, LINE.x + i * CELL + 12, LINE.y + 23, 13, 18, size(l) * 1.05 * remap(step(1), 0.1 + i * 0.045, 0.3 + i * 0.045), ink(1)); }
     CODE.note.forEach((l, i) => { const b = NOTE(i); code(g, l, b.x + 22, b.y + (i === 1 ? 96 : 50), 14.5, i === 1 ? 25 : 31, size(l) * 1.05 * remap(step(2), i * 0.15, 0.7 + i * 0.15), ink(2)); });
   }
 
@@ -191,7 +209,7 @@ export function make(plan) {
     g.fillStyle = ivory(0.065); g.beginPath(); g.arc(b.x + 39 * k, cy, 29 * k, 0, 7); g.fill(); icon(g, "plus", b.x + 39 * k, cy, 28 * k, IVORY);
     g.save(); g.beginPath(); g.rect(x - 8 * k, b.y + 2, b.w - 170 * k, b.h - 4); g.clip();
     LINES.forEach((l, i) => {
-      const end = LINES[i + 1]?.a ?? 1e9; if (t < l.a - 0.05 || t > end + 0.25) return; const inn = l.first ? 1 : go(IN, t, l.a - 0.05, 0.4), out = go(OUT, t, end - 0.08, 0.2), y = cy + 9.5 * k + (1 - inn) * 30 * k - out * 30 * k; g.save(); g.globalAlpha = clamp(inn * 1.3) * (1 - out);
+      const end = LINES[i + 1]?.a ?? 1e9; if (t < l.a - 0.05 || t > end + 0.25) return; const inn = l.first ? 1 : go(IN, t, l.a + 0.02, 0.4), out = go(OUT, t, end - 0.12, 0.15), y = cy + 9.5 * k + (1 - inn) * 30 * k - out * 30 * k; g.save(); g.globalAlpha = clamp(inn * 1.3) * (1 - out);
       if (l.quiet) text(g, l.quiet, x, y, 27 * k, { c: MUTED });
       else if (l.type) { const n = Math.floor(clamp((t - l.type[0]) / (l.type[1] - l.type[0])) * l.text.length), s = l.text.slice(0, n); if (!n) text(g, "Message Opus", x + 4 * k, y, 27 * k, { c: MUTED }); else text(g, s, x, y, 27 * k); g.font = UI.FONT(27 * k); const cw = n ? g.measureText(s).width + 3 * k : 0; if (n % 200 && n < l.text.length || (t * 1.05) % 1 < 0.55) { g.fillStyle = UI.CORAL; pill(g, x + cw, cy - 17 * k, 2.6 * k, 34 * k); g.fill(); } }
       else if (l.step) { const [n, d, v] = l.step; text(g, v, x, y, 25 * k, { c: MUTED }); g.font = UI.FONT(25 * k); const w0 = g.measureText(v).width; g.font = `500 ${24 * k}px Mono`; g.fillStyle = IVORY; g.fillText(n, x + w0 + 14 * k, y); const w1 = g.measureText(n).width, p = clamp((t - l.a) / (E.steps[l.i + 1] - l.a) * 1.12); g.font = `400 ${22 * k}px Mono`; g.fillStyle = "#8fd6a8"; g.fillText(l.i === 3 ? `${Math.round(84 * p)} of 84 passed` : `+${Math.round(+d * p)}`, x + w0 + w1 + 36 * k, y); }
@@ -210,19 +228,19 @@ export function make(plan) {
   // ---------------------------------------------------------------- one frame
   const world = (g, c, f) => { g.save(); g.translate(960, 540); g.scale(c.s, c.s); g.translate(-c.x, -c.y); f(); g.restore(); };
   function draw(g, t) {
-    const c = cam(t), ring = go(bezier(0.35, 0, 0.3, 1), t, E.live, 0.95), R = ring * 2050, b = button(t); g.fillStyle = INK; g.fillRect(0, 0, W, H);
+    const c = cam(t), ring = go(bezier(0.35, 0, 0.3, 1), t, E.live, 0.95), R = ring * 2050, b = button(t); let over = null; g.fillStyle = INK; g.fillRect(0, 0, W, H);
     if (ring < 1) {
       const room = 0.55 + 0.45 * go(GO, t, E.open, 1), l = g.createRadialGradient(960, 430, 0, 960, 430, 1150); l.addColorStop(0, ivory(0.05 * room)); l.addColorStop(0.5, ivory(0.018 * room)); l.addColorStop(1, ivory(0)); g.fillStyle = l; g.fillRect(0, 0, W, H);
       if (t > E.open + 0.9) world(g, c, () => sketch(g, t, c));
-      const list = strips(t), fade = 1 - go(IN, t, E.open + 1.05, 0.35); if (t > E.click && fade > 0) { g.save(); g.globalAlpha = fade; core(g, t, c, list); g.restore(); }
-      const still = go(IN, t, E.click + 0.5, 0.6) * (1 - 0.85 * go(GO, t, E.steps[1] - 0.1, 0.4)); if (still > 0) { const [mx, my] = S(c, C.x, C.y); mark(g, mx, my, 92 * c.s, ivory(still)); }
+      const list = strips(t), fade = 1 - go(IN, t, E.open + 1.05, 0.35); if (t > E.click && fade > 0) { g.save(); g.globalAlpha = fade; core(g, t, c, list); g.restore(); if (t < E.click + 1.15) over = () => { g.save(); core(g, t, c, list, true); g.restore(); }; }
+      const still = go(IN, t, E.click + 0.5, 0.6) * (1 - go(GO, t, word("opens") + 0.35, 0.5)); if (still > 0) { const [mx, my] = S(c, C.x, C.y); mark(g, mx, my, 92 * c.s, ivory(still)); }
     }
     if (ring > 0) {
       g.save(); if (ring < 1) { g.beginPath(); g.arc(b.x, b.y, R, 0, 7); g.clip(); } g.fillStyle = INK; g.fillRect(0, 0, W, H); const l = g.createRadialGradient(960, 430, 0, 960, 430, 1150); l.addColorStop(0, ivory(0.045)); l.addColorStop(1, ivory(0)); g.fillStyle = l; g.fillRect(0, 0, W, H); world(g, c, () => live(g, t, c)); g.restore();
       if (ring < 1) { const a = Math.sin(Math.PI * clamp(ring * 1.05)) ** 0.7; g.save(); g.globalCompositeOperation = "lighter"; const e = g.createRadialGradient(b.x, b.y, Math.max(0, R - 260), b.x, b.y, R + 70); e.addColorStop(0, ivory(0)); e.addColorStop(0.7, ivory(0.1 * a)); e.addColorStop(0.78, ivory(0.32 * a)); e.addColorStop(0.8, ivory(0.1 * a)); e.addColorStop(1, ivory(0)); g.fillStyle = e; g.fillRect(0, 0, W, H); g.strokeStyle = ivory(0.95 * a); g.lineWidth = 3; g.beginPath(); g.arc(b.x, b.y, R, 0, 7); g.stroke(); g.restore(); }
     }
-    composer(g, t); const o = shown(t); if (o > 0) { const [x, y] = ptr(t); g.save(); g.globalAlpha = o; pointer(g, x, y, 1.75, press(t)); g.restore(); }
-    text(g, "FREEDOM CONCEPT · NOT SHIPPED", 1856, 52, 20, { w: 500, c: ivory(0.6), align: "right", track: 1 });
+    composer(g, t); over?.(); const o = shown(t); if (o > 0) { const [x, y] = ptr(t); g.save(); g.globalAlpha = o; pointer(g, x, y, 1.75, press(t)); g.restore(); }
+    g.fillStyle = "rgba(8,8,8,.86)"; pill(g, 1482, 24, 398, 42); g.fill(); text(g, "FREEDOM CONCEPT · NOT SHIPPED", 1856, 52, 20, { w: 500, c: ivory(0.66), align: "right", track: 1 });
   }
   function probe(t) {
     const c = cam(t), a = [], b = hud(t); for (const [x, y] of [[392, 84], [1528, 723], [64, 782], [1856, 403]]) { const [X, Y] = S(c, x, y), inside = 1; a.push(clamp(X, -900, 2800) * inside, clamp(Y, -900, 1900)); }
