@@ -1,7 +1,9 @@
 // What the page camera photographs, and when things happen in front of it.
 // quick: [from, to, moments per frame] where the page itself moves fast while the camera may not.
+import { page } from "../voice/score.js";
 export const SHOTS = {
   chat: { camera: "chat-camera.json", end: 11.4, plan: {}, quick: [[2.62, 3.25, 14], [10.1, 10.5, 8], [6.0, 7.0, 3], [2.0, 2.66, 5], [10.4, 11.3, 5]] },
+  voice: { camera: "chat-camera.json", end: 7.5, pace: page, plan: {}, quick: [[1.68, 2.25, 14], [6.2, 6.7, 8], [3.7, 4.4, 3], [1.1, 1.74, 5], [6.4, 7.5, 5]] },
   "chat-30": { camera: "chat-camera-30.json", end: 3.3, plan: { type: 0.0, typed: 0.74, send: 0.86, work: 1.06, think: 1.12, okay: 1.5, rate: 2.1, steps: [1.72, 1.79, 1.86, 1.93, 2.0], done: 2.2, pill: 2.5, click: 3.3 }, quick: [[0.86, 1.45, 14], [2.45, 3.2, 8], [1.7, 2.3, 4]] },
 };
 

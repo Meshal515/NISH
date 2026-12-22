@@ -13,6 +13,13 @@ import { FH, FW, PLATES, reel } from "./footage.js";
 export const W = 1920, H = 1080, FPS = 60, SHUTTER = 0.5;
 // Every big move is an impact: it holds, goes in about four frames, passes its mark, and comes back to it.
 // The references cover half of a big move in 0.15 s. So does this.
+/** One path through [t, x, y, s, roll] knots. Speed is carried through every knot; it only comes to rest where the path itself turns round,
+ *  and it never swings past a knot. Zoom is taken in the log, so a push feels as fast at the end as at the start. */
+export const spline = (K, t) => {
+  let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const h = K[i + 1][0] - K[i][0], u = clamp((t - K[i][0]) / h), val = (j, k) => (k === 3 ? Math.log(K[j][3]) : K[j][k] ?? 0);
+  const m = (j, k) => { if (j === 0 || j === K.length - 1) return 0; const h0 = K[j][0] - K[j - 1][0], h1 = K[j + 1][0] - K[j][0], d0 = (val(j, k) - val(j - 1, k)) / h0, d1 = (val(j + 1, k) - val(j, k)) / h1; return d0 * d1 <= 0 ? 0 : (3 * (h0 + h1)) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1); };
+  return [1, 2, 3, 4].map((k) => { const v = (2 * u ** 3 - 3 * u * u + 1) * val(i, k) + (u ** 3 - 2 * u * u + u) * h * m(i, k) + (3 * u * u - 2 * u ** 3) * val(i + 1, k) + (u ** 3 - u * u) * h * m(i + 1, k); return k === 3 ? Math.exp(v) : v; });
+};
 export const kick = (x, damp = 7, w = 11) => (x <= 0 ? 0 : Math.exp(-damp * x) * Math.sin(w * x));
 export const zip = (t, at, d = 0.85, over = 0.1) => whip((t - at) / d, 0.4, 4.6) + over * kick(t - at - 0.4 * d);
 export const pop = (t, at, f = 2.5, z = 0.5) => spring(t - at, f, z);
@@ -65,7 +72,7 @@ export function make(plan) {
   const E = plan.at, DUR = plan.dur; let A = null, thumbs = null, R = null; const paths = new Map();
   /** One path, drawn by a pencil from the start of each of its strokes. */
   /** A storyboard drawing, laid down by the side of the pencil: the edge of what is drawn runs across it in strokes. */
-  const shade = (g, im, x, y, w, h, p, o) => { if (p <= 0 || o <= 0) return; g.save(); g.globalAlpha *= o; g.beginPath(); g.rect(x, y, w, h); g.clip(); if (p < 1) { const n = 26, reach = (w + h * 0.7) * p; g.beginPath(); g.moveTo(x - w, y); for (let i = 0; i <= n; i++) { const yy = y + (h * i) / n, e = x + reach - (i / n) * h * 0.7; g.lineTo(e - (i % 2 ? w * 0.13 * (0.5 + hash(i)) : 0), yy); } g.lineTo(x - w, y + h); g.clip(); } const z = Math.max(w / im.width, h / im.height); g.drawImage(im, x + w / 2 - (im.width * z) / 2, y + h / 2 - (im.height * z) / 2, im.width * z, im.height * z); g.restore(); };
+  const shade = (g, im, x, y, w, h, p, o, rev) => { if (p <= 0 || o <= 0) return; g.save(); g.globalAlpha *= o; g.beginPath(); g.rect(x, y, w, h); g.clip(); if (p < 1) { if (rev) { const cx = 2 * x + w; g.translate(cx, 0); g.scale(-1, 1); } const n = 26, reach = (w + h * 0.7) * p; g.beginPath(); g.moveTo(x - w, y); for (let i = 0; i <= n; i++) { const yy = y + (h * i) / n, e = x + reach - (i / n) * h * 0.7; g.lineTo(e - (i % 2 ? w * 0.13 * (0.5 + hash(i)) : 0), yy); } g.lineTo(x - w, y + h); g.clip(); if (rev) { g.scale(-1, 1); g.translate(-(2 * x + w), 0); } } const z = Math.max(w / im.width, h / im.height); g.drawImage(im, x + w / 2 - (im.width * z) / 2, y + h / 2 - (im.height * z) / 2, im.width * z, im.height * z); g.restore(); };
   const pencil = (g, d, x, y, k, p, color, width, L = 300) => { if (p <= 0) return; if (!paths.has(d)) paths.set(d, new A.Path2D(d)); g.save(); g.translate(x, y); g.scale(k, k); g.strokeStyle = color; g.lineWidth = width / k; g.lineCap = g.lineJoin = "round"; if (p < 1) g.setLineDash([L * p, L * 4]); g.stroke(paths.get(d)); g.restore(); };
   // ---------------------------------------------------------------- the camera: a list of places, never a track per axis
   // `roll` is how far the picture tips, in degrees, when a move lands.
@@ -78,16 +85,20 @@ export function make(plan) {
     { t: E.steps[0] - 0.1, d: 0.75, x: 470, y: 470, s: 1.45, roll: -2 }, { t: E.steps[1] - 0.1, d: 0.75, x: 900, y: 440, s: 1.5, roll: 2 }, { t: E.steps[2] - 0.1, d: 0.75, x: 1500, y: 470, s: 1.45, roll: 2 }, { t: E.steps[3] - 0.1, d: 0.8, x: 960, y: 540, s: 1, roll: -2.2 },
     { t: E.drop + 0.75, d: 0.85, x: 1240, y: 577, s: 1.36, roll: 1.4 }, { t: E.pick + 0.85, d: 1.1, x: 960, y: 540, s: 1, roll: -1.2 },
   ], PUNCH = [[E.live + 0.1, 0.12], [E.drop + 0.22, -0.07], [E.pick, 0.05]];
+  const OV = plan.path ? 0.18 : 1; // with one path there is one movement at a time: nothing shakes on its own
   function cam(t) {
-    let c = { x: 960, y: 455, s: 1.02 }, r = 0;
-    for (const b of SH) {
+    if (plan.path) { const [x, y, z, a] = spline(plan.path, t), r = (a * Math.PI) / 180; return { x, y, s: z, r, cos: Math.cos(r), sin: Math.sin(r) }; }
+    let c = { x: 960, y: 455, s: 1.02 }, r = 0, tip = 0;
+    for (const [i, b] of SH.entries()) {
       if (t <= b.t) break; const p = b.slow ? go(bezier(0.45, 0, 0.75, 0.6), t, b.t, b.d) : zip(t, b.t, b.d, 0.075), far = Math.hypot(b.x - c.x, b.y - c.y) * Math.min(c.s, b.s) / W, k0 = b.s / c.s;
       // Zoom in the log, pan so that one point of the picture stays put: a zoom that aims, instead of a zoom that slides.
       let s = c.s * k0 ** p; const q = Math.abs(k0 - 1) < 0.04 ? p : (1 / s - 1 / c.s) / (1 / b.s - 1 / c.s), k = lerp(p, q, 0.75); s *= 1 - Math.min(0.24, far * 0.3) * Math.sin(Math.PI * clamp(p)) ** 2;
       c = { x: lerp(c.x, b.x, k), y: lerp(c.y, b.y, k), s }; if (b.roll) r += b.roll * kick(t - b.t - b.d * 0.26, 5.5, 9);
+      // it lands, and keeps going: a little closer, a little towards where it goes next
+      const n = SH[i + 1]; tip = lerp(tip, n && !b.slow ? (i % 2 ? 0.7 : -0.7) : 0, clamp(p)); if (!b.slow) { const a = b.t + b.d * 0.3, v = n ? clamp((t - a) / Math.max(0.3, n.t - a)) : clamp((t - a) / 3); c.s *= 1 + (n ? 0.075 : 0.03) * v; if (n) { c.x += (n.x - b.x) * 0.05 * v; c.y += (n.y - b.y) * 0.05 * v; tip = lerp(tip, i % 2 ? -0.7 : 0.7, 0.5 * v); } }
     }
     for (const [at, a] of PUNCH) c.s *= 1 + a * kick(t - at, 6, 12);
-    r *= Math.PI / 180; return { ...c, r, cos: Math.cos(r), sin: Math.sin(r) };
+    r = ((r + tip) * Math.PI) / 180; return { ...c, r, cos: Math.cos(r), sin: Math.sin(r) };
   }
   const S = (c, x, y) => { const X = (x - c.x) * c.s, Y = (y - c.y) * c.s; return [X * c.cos - Y * c.sin + 960, X * c.sin + Y * c.cos + 540]; };
   const back = (c, X, Y) => { const x = X - 960, y = Y - 540; return [(x * c.cos + y * c.sin) / c.s + c.x, (-x * c.sin + y * c.cos) / c.s + c.y]; };
@@ -110,7 +121,7 @@ export function make(plan) {
   const thumb = (s, w, h) => { const k = `${s}/${w}`; if (!thumbs.has(k)) { const c = A.canvas(w, h), g = c.getContext("2d"), z = Math.max(w / FW, h / FH); g.translate(w / 2, h / 2); g.scale(z, z); g.translate(-FW / 2, -FH / 2); R.draw(g, s); thumbs.set(k, c); } return thumbs.get(k); };
 
   // ---------------------------------------------------------------- the composer: fixed to the glass, not to the world
-  const hud = (t) => { const p = zip(t, E.click - 0.02, 1.05, 0.05); return Object.fromEntries(Object.keys(HUD).map((k) => [k, lerp(plan.start[k], HUD[k], p)])); };
+  const hud = (t) => { const p = zip(t, E.click - 0.02, 1.05, 0.05 * OV); return Object.fromEntries(Object.keys(HUD).map((k) => [k, lerp(plan.start[k], HUD[k], p)])); };
   const button = (t) => { const b = hud(t), k = b.h / 78; return { x: b.x + b.w - 39 * k, y: b.y + b.h / 2, k }; };
 
   // ---------------------------------------------------------------- the voice: threads of one wave, and the wave becomes the screen
@@ -123,7 +134,7 @@ export function make(plan) {
     return [C.x + (q <= 0.5 ? x : -x), C.y + side * y];
   }
   function thread(t, c, j, n = N) {
-    const u = (j / (THREADS - 1)) * 2 - 1, out = zip(t, E.click, 0.9, 0.06), open = zip(t, E.open, 0.62, 0.12), taut = clamp((t - E.open + 0.3) / 0.28) ** 2 * (3 - 2 * clamp((t - E.open + 0.3) / 0.28)), b = button(t), [bx, by] = back(c, b.x, b.y), cx = lerp(bx, C.x, out), cy = lerp(by, C.y, out), run = heard(t, 4), fan = Math.cos((u * Math.PI) / 2), pts = [];
+    const u = (j / (THREADS - 1)) * 2 - 1, out = zip(t, E.click, 0.9, 0.06 * OV), open = zip(t, E.open, 0.62, 0.12 * OV), taut = clamp((t - E.open + 0.3) / 0.28) ** 2 * (3 - 2 * clamp((t - E.open + 0.3) / 0.28)), b = button(t), [bx, by] = back(c, b.x, b.y), cx = lerp(bx, C.x, out), cy = lerp(by, C.y, out), run = heard(t, 4), fan = Math.cos((u * Math.PI) / 2), pts = [];
     for (let i = 0; i <= n; i++) {
       const s = (i / n) * 2 - 1, d = Math.abs(s) * REACH, h = t - d / 2300, e = heard(h, 0), g = (1 - Math.exp(-((d / 170) ** 2))) * Math.exp(-((d / 760) ** 2)), o = s < 0 ? 0 : 1, a = g * (1 - taut) * clamp(out) * (15 + 215 * e ** 0.85);
       const w = Math.sin(d * 0.0098 - run + u * 1.05) * (0.5 + 0.5 * heard(h, 1)) + Math.sin(d * 0.0215 - run * 1.62 + u * 2.2 + o * 0.9) * (0.24 + 0.55 * heard(h, 2)) + Math.sin(d * 0.047 - run * 2.4 + u * 3.2 + o * 2.1) * 0.42 * heard(h, 3);
@@ -147,28 +158,75 @@ export function make(plan) {
     g.fillStyle = ivory(o); for (let i = 0; i < 7; i++) { const [wx, wy] = S(c, C.x + (i - 3) * 150, C.y), x = lerp(b.x + (i - 3) * 5.6 * b.k, wx, out), y = lerp(b.y, wy, out), h = lerp(WAVE[i] * 1.34 * b.k * jump, 5, out), w = lerp(3.4 * b.k, 4, out); pill(g, x - w / 2, y - h / 2, w, h); g.fill(); }
   }
 
+  // ---------------------------------------------------------------- the actor: the voice, as one line that draws everything it asks for
+  // It leaves the mark, goes round the four scenes, runs along the frames, climbs through the notes, crosses the picture and stands still
+  // as the playhead, at the second that was said. Every part is drawn by its passing and by nothing else.
+  const PEN = plan.pen && (() => {
+    const legs = [], round = (b, r) => { const p = [], arc = (cx, cy, a) => { for (let i = 0; i <= 5; i++) { const q = a + (i / 5) * (Math.PI / 2); p.push([cx + r * Math.cos(q), cy + r * Math.sin(q)]); } }; p.push([b.x + r, b.y]); arc(b.x + b.w - r, b.y + r, -Math.PI / 2); arc(b.x + b.w - r, b.y + b.h - r, 0); arc(b.x + r, b.y + b.h - r, Math.PI / 2); arc(b.x + r, b.y + r, Math.PI); return p; };
+    const bend = (a, m, b) => Array.from({ length: 25 }, (_, i) => { const u = i / 24, v = 1 - u; return [0, 1].map((k) => v * v * a[k] + 2 * u * v * m[k] + u * u * b[k]); }), len = (p) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
+    const run = (t0, t1, list) => { const L = list.map(([, p]) => len(p)), all = L.reduce((a, b) => a + b, 0); let t = t0; list.forEach(([key, p], i) => { const d = ((t1 - t0) * L[i]) / all; legs.push({ key, p, L: L[i], a: t, b: t + d }); t += d; }); };
+    const P = plan.pen, at = (b) => [b.x + 16, b.y], c = [0, 1, 2, 3].map(CARD), n = [0, 1, 2].map(NOTE), hx = headX(12.48);
+    run(P[0], P[1], [["fly", bend([C.x, C.y], [520, 60], at(c[0]))]]);
+    run(P[1], P[2], c.flatMap((b, i) => [[`card${i}`, round(b, 16)], [`to${i}`, i < 3 ? bend(at(b), [b.x - 26, b.y + 80], at(c[i + 1])) : bend(at(b), [b.x - 60, b.y + 120], [LINE.x, LINE.y])]]));
+    run(P[2], P[3], [["line", [[LINE.x, LINE.y], [LINE.x + LINE.w, LINE.y]]]]);
+    run(P[3], P[4], [["up", bend([LINE.x + LINE.w, LINE.y], [LINE.x + LINE.w + 60, 620], at(n[2]))], ["note2", round(n[2], 16)], ["n1", bend(at(n[2]), [n[2].x - 40, n[2].y - 90], at(n[1]))], ["note1", round(n[1], 16)], ["n0", bend(at(n[1]), [n[1].x - 40, n[1].y - 90], at(n[0]))], ["note0", round(n[0], 16)]]);
+    run(P[4], P[5], [["back", bend(at(n[0]), [n[0].x - 70, n[0].y + 90], [n[1].x, n[1].y + 48])]]); run(P[5], P[6], [["shot", bend([n[1].x, n[1].y + 48], [hx + 40, 330], [hx, LINE.y - 17])]]);
+    const where = (t) => { const l = legs.find((q) => t < q.b) ?? legs.at(-1); let u = clamp((t - l.a) / (l.b - l.a)); if (l.key === "fly") u = bezier(0.5, 0, 0.7, 0.6)(u); if (l.key === "shot") u = bezier(0.3, 0.1, 0.15, 1)(u); let d = u * l.L; for (let i = 1; i < l.p.length; i++) { const [x0, y0] = l.p[i - 1], [x1, y1] = l.p[i], h = Math.hypot(x1 - x0, y1 - y0); if (d <= h || i === l.p.length - 1) { const v = h ? clamp(d / h) : 1; return [lerp(x0, x1, v), lerp(y0, y1, v)]; } d -= h; } return l.p.at(-1); };
+    const leg = Object.fromEntries(legs.map((l) => [l.key, l])), part = (k, t) => clamp((t - leg[k].a) / (leg[k].b - leg[k].a)); return { where, leg, part, from: P[0], to: P[6], hx };
+  })();
+  const inked = (g, k, p, color, width) => { const { p: pts, L } = PEN.leg[k]; let d = p * L; g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length && d > 0; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], h = Math.hypot(x1 - x0, y1 - y0), v = Math.min(1, d / (h || 1)); g.lineTo(lerp(x0, x1, v), lerp(y0, y1, v)); d -= h; } g.strokeStyle = color; g.lineWidth = width; g.lineCap = g.lineJoin = "round"; g.stroke(); };
+  function actor(g, t, c) {
+    if (!PEN || t < PEN.from) return; const rest = go(IN, t, PEN.to - 0.06, 0.4), gone = go(IN, t, E.steps[1], 0.5); if (gone >= 1) return; const [x, y] = PEN.where(t), e = 0.35 + heard(t, 0) * 0.9, z = 1 / Math.sqrt(c.s);
+    if (rest < 1) { g.save(); g.lineCap = "round"; g.globalAlpha = 1 - rest; const n = 26; let q = [x, y]; for (let i = 1; i <= n; i++) { const p = PEN.where(Math.max(PEN.from, t - i * 0.0065)), u = 1 - i / n; g.strokeStyle = ivory(u ** 1.4); g.lineWidth = (1.5 + 7 * u) * z; g.beginPath(); g.moveTo(...q); g.lineTo(...p); g.stroke(); q = p; } g.globalCompositeOperation = "lighter"; const R_ = (90 + 190 * e) * z, l = g.createRadialGradient(x, y, 0, x, y, R_); l.addColorStop(0, ivory(0.75)); l.addColorStop(0.08, ivory(0.42)); l.addColorStop(0.35, ivory(0.12)); l.addColorStop(1, ivory(0)); g.fillStyle = l; g.fillRect(x - R_, y - R_, 2 * R_, 2 * R_); g.restore(); g.fillStyle = "#fff"; g.globalAlpha = 1 - rest; g.beginPath(); g.arc(x, y, 5.5 * z, 0, 7); g.fill(); g.globalAlpha = 1; }
+    if (t > PEN.leg.shot.a) { const p = go(bezier(0.3, 0.1, 0.15, 1), t, PEN.leg.shot.a, PEN.leg.shot.b - PEN.leg.shot.a), o = (1 - gone) * clamp((t - PEN.leg.shot.a) * 5); g.save(); g.globalAlpha = o; const h = (LINE.h + 34) * rest; if (h > 0) { g.fillStyle = IVORY; rr(g, x - 2.5, LINE.y - 17, 5, h, 2.5); g.fill(); g.shadowColor = ivory(0.8); g.shadowBlur = 26 * (1 - go(IN, t, PEN.to + 0.2, 0.7)); g.fill(); } g.restore(); g.save(); g.globalAlpha = o; g.strokeStyle = "rgba(8,8,8,.85)"; g.lineWidth = 12; g.lineJoin = "round"; g.font = UI.FONT(46, 700); text(g, clock(12.48 * p), x + 26, y - 26, 46, { w: 700, tnum: true }); g.restore(); }
+  }
+  // ---------------------------------------------------------------- the rush: everything it could be, out of the mark at once
+  // Quiet, then all of it in a quarter of a second, then slow enough to look at. Then the fan shuts into one line, and that line is the pen.
+  const RUSH = plan.rush && (() => {
+    const { at, shut, end } = plan.rush, lo = 1.86, hi = 4.5, wide = [5, 2, 9, 3, 7, 2, 11, 3, 6, 2, 8, 3, 5, 2, 7], gap = 1.15, all = wide.reduce((a, b) => a + b + gap, 0); let a = lo; const beams = wide.map((w, i) => { const a0 = a + (gap / 2 / all) * (hi - lo), a1 = a0 + (w / all) * (hi - lo); a = a1 + (gap / 2 / all) * (hi - lo); return { a0, a1, i, film: w >= 5, tone: [1, 0.55, 0.13, 0.85][i % 4], lag: hash(i + 5) * 0.09, grow: 1.42 + 0.25 * hash(i + 31) }; });
+    const things = Array.from({ length: 11 }, (_, i) => ({ i, a: lerp(lo + 0.05, hi - 0.05, ((i * 5) % 11) / 10), far: 380 + 1150 * hash(i + 60), size: 120 + 190 * hash(i + 71), spin: (hash(i + 80) - 0.5) * 3, lag: 0.02 + 0.1 * hash(i + 90) })); return { at, shut, end, beams, things };
+  })();
+  const reelOf = () => plan.film.map((k) => A.plates[k]).filter(Boolean);
+  function rush(g, t) {
+    if (!RUSH || t < RUSH.at || t > RUSH.end) return; const u = t - RUSH.at, out = 1 - Math.exp(-u * 13), flow = 2.6 * (1 - Math.exp(-u * 6)) + 0.55 * u, shut = go(bezier(0.55, 0, 0.2, 1), t, RUSH.shut, RUSH.end - RUSH.shut), film = reelOf(), [px, py] = PEN.where(t), pa = Math.atan2(py - C.y, px - C.x) + (py < C.y ? 2 * Math.PI : 0), reach = lerp(2700 * out, Math.hypot(px - C.x, py - C.y), shut), turn = 0.05 + 0.1 * u; g.save(); g.translate(C.x, C.y);
+    for (const b of RUSH.beams) {
+      const lit = clamp((u - b.lag * 0.6) * 24), a0 = lerp(b.a0 + turn - 0.015, pa - 0.004, shut), a1 = lerp(b.a1 + turn + 0.015 * Math.sin(u * 2 + b.i), pa + 0.004, shut), R0 = reach * lerp(0.55 + 0.45 * out, 1, 0.5) , mid_ = (a0 + a1) / 2, half = Math.tan((a1 - a0) / 2); if (lit <= 0) continue; const color = grey(lerp(b.tone, 1, shut));
+      g.save(); g.globalAlpha = lit; g.rotate(mid_); g.beginPath(); g.moveTo(70, -70 * half); g.lineTo(R0, -R0 * half); g.lineTo(R0, R0 * half); g.lineTo(70, 70 * half); g.closePath(); g.fillStyle = color; g.fill();
+      if (b.film && film.length && shut < 1) { // a strip of film in perspective: every frame is bigger than the one behind it by the same amount
+        g.clip(); g.globalAlpha = lit * (1 - shut); g.fillStyle = "#0b0b0a"; g.fillRect(0, -R0 * half, R0, 2 * R0 * half); const G = b.grow, f0 = flow * (0.75 + 0.4 * hash(b.i)); for (let k = -1; k < 14; k++) { const q = k + (f0 % 1), x0 = 62 * G ** q, x1 = 62 * G ** (q + 1) * 0.975, h = 2 * x1 * half; if (x0 > R0 || x1 < 60) continue; const im = film[(((b.i * 3 + k - Math.floor(f0)) % film.length) + film.length) % film.length], z = Math.max((x1 - x0) / im.width, h / im.height); g.save(); g.beginPath(); g.moveTo(x0, -x0 * half * 0.93); g.lineTo(x1, -x1 * half * 0.93); g.lineTo(x1, x1 * half * 0.93); g.lineTo(x0, x0 * half * 0.93); g.closePath(); g.clip(); g.translate((x0 + x1) / 2, 0); g.rotate(Math.PI); g.drawImage(im, (-im.width * z) / 2, (-im.height * z) / 2, im.width * z, im.height * z); g.restore(); } }
+      g.restore();
+    }
+    if (film.length) for (const q of RUSH.things) { const w = u - q.lag; if (w <= 0) continue; const o = (1 - shut) ** 2, d = (q.far * (1 - Math.exp(-w * 9)) + 210 * w) * lerp(1, 0.2, shut), a = q.a + turn, m = q.size * (0.15 + 0.85 * (1 - Math.exp(-w * 8))) * (1 + 0.16 * w) * lerp(1, 0.1, shut), im = film[(q.i * 4 + 1) % film.length]; g.save(); g.globalAlpha = o; g.translate(Math.cos(a) * d, Math.sin(a) * d); g.rotate(q.spin * (0.25 + 0.5 * w)); g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 40; rr(g, -m / 2, (-m * 9) / 32, m, (m * 9) / 16, m * 0.05); g.fillStyle = "#000"; g.fill(); g.shadowColor = "transparent"; g.save(); g.clip(); g.drawImage(im, -m / 2, (-m * 9) / 32, m, (m * 9) / 16); g.restore(); g.strokeStyle = ivory(0.85); g.lineWidth = Math.max(1.5, m * 0.012); g.stroke(); g.restore(); }
+    const f = Math.exp(-u * 11); if (f > 0.02) { const l = g.createRadialGradient(0, 0, 0, 0, 0, 900); l.addColorStop(0, `rgba(255,255,255,${f})`); l.addColorStop(0.25, ivory(f * 0.5)); l.addColorStop(1, ivory(0)); g.fillStyle = l; g.fillRect(-1600, -1200, 3200, 2400); } g.restore();
+  }
   // ---------------------------------------------------------------- the studio as it is asked for, then as it is written
-  const word = (k) => plan.cues[k];
+  const word = (k) => plan.cues[k], passed = (i) => PEN.leg.line.a + ((i + 0.6) / LINE.n) * (PEN.leg.line.b - PEN.leg.line.a);
   function sketch(g, t, c) {
     const o = go(IN, t, E.open + 0.5, 0.3), hot = (at) => { const x = t - at; return x < 0 ? 0 : Math.exp(-x * 2.2) * clamp(x * 14); }, edge = (b) => grey(lerp(0.34, 1, b)), lw = 2.5, step = (i) => clamp((t - E.steps[i]) / (E.steps[i + 1] - E.steps[i])), built = (i) => go(IN, t, E.steps[i + 1] ?? 1e9, 0.4), test = (i) => (t < E.steps[3] ? 0 : hot(E.steps[3] + 0.1 + i * 0.055));
     const tip = (b, at, turn) => { const p = pop(t, at, 2.3, 0.45), x = b.x + b.w / 2, y = b.y + b.h / 2; g.translate(x, y); g.rotate((1 - p) * turn); g.scale(lerp(0.72, 1, p), lerp(0.72, 1, p)); g.translate(-x, -y); };
     const box = (b, r, p, heat, done, k) => { if (p <= 0) return; g.save(); if (done > 0) { g.globalAlpha *= p; g.fillStyle = ivory(0.045 * done); rr(g, b.x, b.y, b.w, b.h, r); g.fill(); g.globalAlpha = 1; } trace(g, b.x, b.y, b.w, b.h, r, p, test(k) > 0.03 ? `rgb(${Math.round(lerp(150, 143, test(k)))},${Math.round(lerp(148, 230, test(k)))},${Math.round(lerp(142, 170, test(k)))})` : edge(Math.max(heat, done * 0.18)), lw); g.restore(); };
     g.save(); g.globalAlpha = o; box(V, 20, 1, hot(word("opens")), built(1), 6); g.restore();
+    if (PEN) { // each edge is where the line has been
+      const drawn = (k, b, h, done, n) => { const p = PEN.part(k, t); if (p <= 0) return; if (p < 1) inked(g, k, p, IVORY, 3); else box(b, 16, 1, Math.max(hot(PEN.leg[k].b - 0.05), h), done, n); };
+      for (let i = 0; i < 4; i++) drawn(`card${i}`, CARD(i), 0, built(0), i); for (let i = 0; i < 3; i++) drawn(`note${i}`, NOTE(i), i === 1 ? hot(PEN.leg.shot.a) : 0, built(2), 12 + i);
+      for (let i = 0; i < LINE.n; i++) { const p = go(IN, t, passed(i), 0.3); if (p <= 0) continue; const b = { x: LINE.x + i * CELL + 3, y: LINE.y, w: CELL - 6, h: LINE.h * lerp(0.2, 1, p) }; g.save(); g.globalAlpha = p; box(b, 9, 1, hot(passed(i)), built(1), 4 + i * 0.4); g.restore(); }
+    } else {
     for (let i = 0; i < 4; i++) { g.save(); tip(CARD(i), word("scene") + i * 0.075, i % 2 ? 0.16 : -0.16); box(CARD(i), 16, go(GO, t, word("scene") + i * 0.075, 0.45), hot(word("scene") + i * 0.075 + 0.2), built(0), i); g.restore(); }
     for (let i = 0; i < LINE.n; i++) { const at = i < 3 ? plan.ticks[i] : plan.ticks[3] + (i - 3) * 0.028, p = go(IN, t, at, 0.2); if (p <= 0) continue; const b = { x: LINE.x + i * CELL + 3, y: LINE.y, w: CELL - 6, h: LINE.h }; g.save(); g.globalAlpha = p; g.translate(0, (1 - pop(t, at, 2.8, 0.42)) * -58); tip(b, at, 0.5); box(b, 9, 1, hot(at), built(1), 4 + i * 0.4); g.restore(); }
     for (let i = 0; i < 3; i++) { const at = word("note") + [0.08, 0, 0.16][i]; g.save(); tip(NOTE(i), at, i % 2 ? -0.14 : 0.14); box(NOTE(i), 16, go(GO, t, at, 0.45), Math.max(hot(at + 0.25), i === 1 ? hot(word("opens")) : 0), built(2), 12 + i); g.restore(); }
+    }
     // "opens the shot": the note reaches the picture
-    const n = NOTE(1), link = go(GO, t, word("opens"), 0.35), left = go(GO, t, E.back, 0.7); if (link > 0 && left < 1) { g.strokeStyle = ivory(1 - left); g.lineWidth = 3; g.lineCap = "round"; const y = n.y + 48; g.beginPath(); g.moveTo(n.x, y); g.lineTo(lerp(n.x, V.x + V.w, link), y); g.stroke(); g.fillStyle = ivory(1 - left); g.beginPath(); g.arc(lerp(n.x, V.x + V.w, link), y, 6, 0, 7); g.fill(); }
+    const n = NOTE(1), link = PEN ? 0 : go(GO, t, word("opens"), 0.35), left = go(GO, t, E.back, 0.7); if (link > 0 && left < 1) { g.strokeStyle = ivory(1 - left); g.lineWidth = 3; g.lineCap = "round"; const y = n.y + 48; g.beginPath(); g.moveTo(n.x, y); g.lineTo(lerp(n.x, V.x + V.w, link), y); g.stroke(); g.fillStyle = ivory(1 - left); g.beginPath(); g.arc(lerp(n.x, V.x + V.w, link), y, 6, 0, 7); g.fill(); }
     // "at its exact second": the one number that matters
-    const run = go(GO, t, word("exact"), 0.75), seen = go(IN, t, word("exact") - 0.35, 0.35) * (1 - 0.65 * go(GO, t, E.steps[2], 0.4)); if (seen > 0) text(g, clock(12.48 * run), n.x + 24, n.y + 54, 36, { w: 600, tnum: true, c: ivory(seen * (1 - built(2) * 0.4)) });
+    const run = PEN ? go(bezier(0.3, 0.1, 0.15, 1), t, PEN.leg.shot.a, PEN.leg.shot.b - PEN.leg.shot.a) : go(GO, t, word("exact"), 0.75), seen = go(IN, t, PEN ? PEN.leg.note1.b : word("exact") - 0.35, 0.35) * (1 - 0.65 * go(GO, t, E.steps[2], 0.4)); if (seen > 0) text(g, clock(12.48 * run), n.x + 24, n.y + 54, 36, { w: 600, tnum: true, c: ivory(seen * (1 - built(2) * 0.4)) });
     // what goes in them, in pencil, until the code takes its place
     const kept = (i) => 1 - go(IN, t, E.steps[i], 0.45), draws = (at, d = 0.9) => go(bezier(0.3, 0, 0.3, 1), t, at, d), lead = (heat) => ivory(0.34 + 0.5 * heat);
-    if (kept(0) > 0) for (let i = 0; i < 4; i++) { const b = CARD(i), at = word("scene") + 0.3 + i * 0.09; g.save(); g.globalAlpha = kept(0); rr(g, b.x, b.y, b.w, b.h, 16); g.clip(); if (R.sketch) shade(g, R.sketch[i], b.x, b.y, b.w, b.h, draws(at, 0.6), 0.7 + 0.3 * hot(at + 0.3)); else pencil(g, PENCIL[i], b.x, b.y, 1, draws(at), lead(hot(at + 0.5)), 1.9); g.restore(); }
+    if (kept(0) > 0) for (let i = 0; i < 4; i++) { const b = CARD(i), at = PEN ? PEN.leg[`card${i}`].b - 0.12 : word("scene") + 0.3 + i * 0.09; g.save(); g.globalAlpha = kept(0); rr(g, b.x, b.y, b.w, b.h, 16); g.clip(); if (R.sketch) shade(g, R.sketch[i], b.x, b.y, b.w, b.h, draws(at, 0.6), 0.7 + 0.3 * hot(at + 0.3)); else pencil(g, PENCIL[i], b.x, b.y, 1, draws(at), lead(hot(at + 0.5)), 1.9); g.restore(); }
     if (kept(1) > 0) {
-      for (let i = 0; i < LINE.n; i++) { const at = (i < 3 ? plan.ticks[i] : plan.ticks[3] + (i - 3) * 0.028) + 0.08, x = LINE.x + i * CELL + 3, X = 14 + i * 4.3, u = i / (LINE.n - 1); g.save(); g.globalAlpha = kept(1); rr(g, x, LINE.y, CELL - 6, LINE.h, 9); g.clip(); if (R.sketch) { const s = ((i + 0.5) / LINE.n) * 30; shade(g, R.sketch[R.shots.findLastIndex((q) => q.at <= s)], x, LINE.y, CELL - 6, LINE.h, draws(at, 0.35), 0.75 + 0.25 * hot(at)); } else pencil(g, `M0 46H106M${X} 42h22l-4 8h-14zM${X + 6} 42v-6h9v6M${74 - 0.001} ${20 + u * 26}a9 9 0 1 1 0.002 0M${10 + ((i * 17) % 40)} 60h18`, x, LINE.y, 1, draws(at, 0.45), lead(hot(at)), 1.6, 60); g.restore(); }
-      const at = word("opens") + 0.55; g.save(); g.globalAlpha = kept(1); rr(g, V.x, V.y, V.w, V.h, 20); g.clip(); if (R.sketch) shade(g, R.sketch[2], V.x, V.y, V.w, V.h, draws(at, 0.8), 0.8); else pencil(g, PENCIL[2], V.x, V.y + 24, 4, draws(at, 1.2), lead(0.15), 2.6); g.restore();
+      for (let i = 0; i < LINE.n; i++) { const at = PEN ? passed(i) + 0.03 : (i < 3 ? plan.ticks[i] : plan.ticks[3] + (i - 3) * 0.028) + 0.08, x = LINE.x + i * CELL + 3, X = 14 + i * 4.3, u = i / (LINE.n - 1); g.save(); g.globalAlpha = kept(1); rr(g, x, LINE.y, CELL - 6, LINE.h, 9); g.clip(); if (R.sketch) { const s = ((i + 0.5) / LINE.n) * 30; shade(g, R.sketch[R.shots.findLastIndex((q) => q.at <= s)], x, LINE.y, CELL - 6, LINE.h, draws(at, 0.35), 0.75 + 0.25 * hot(at)); } else pencil(g, `M0 46H106M${X} 42h22l-4 8h-14zM${X + 6} 42v-6h9v6M${74 - 0.001} ${20 + u * 26}a9 9 0 1 1 0.002 0M${10 + ((i * 17) % 40)} 60h18`, x, LINE.y, 1, draws(at, 0.45), lead(hot(at)), 1.6, 60); g.restore(); }
+      const at = PEN ? PEN.leg.shot.a : word("opens") + 0.55; g.save(); g.globalAlpha = kept(1); rr(g, V.x, V.y, V.w, V.h, 20); g.clip(); if (R.sketch) shade(g, R.sketch[2], V.x, V.y, V.w, V.h, draws(at, 0.8), 0.8, !!PEN); else pencil(g, PENCIL[2], V.x, V.y + 24, 4, draws(at, 1.2), lead(0.15), 2.6); g.restore();
     }
-    if (kept(2) > 0) for (let i = 0; i < 3; i++) { const b = NOTE(i), at = word("note") + [0.5, 0.35, 0.6][i]; g.save(); g.globalAlpha = kept(2); NOTED[i].forEach((d, j) => pencil(g, d, b.x + 26, b.y + 112 + j * 42, 1, draws(at + j * 0.16, 0.7), lead(i === 1 ? hot(at + 0.3) : 0), 2, 340)); if (i !== 1) pencil(g, "M0 0H118", b.x + 26, b.y + 50, 1, draws(at, 0.4), lead(0), 2); g.restore(); }
+    if (kept(2) > 0) for (let i = 0; i < 3; i++) { const b = NOTE(i), at = PEN ? PEN.leg[`note${i}`].b - 0.1 : word("note") + [0.5, 0.35, 0.6][i]; g.save(); g.globalAlpha = kept(2); NOTED[i].forEach((d, j) => pencil(g, d, b.x + 26, b.y + 112 + j * 42, 1, draws(at + j * 0.16, 0.7), lead(i === 1 ? hot(at + 0.3) : 0), 2, 340)); if (i !== 1) pencil(g, "M0 0H118", b.x + 26, b.y + 50, 1, draws(at, 0.4), lead(0), 2); g.restore(); }
     // written: scenes, then the picture and its frames, then the notes
     const ink = (i) => 1 - 0.62 * built(i);
     CODE.card.forEach((l, i) => { const b = CARD(i); code(g, l, b.x + 18, b.y + 36, 14.5, 27, size(l) * 1.02 * remap(step(0), i * 0.12, 0.62 + i * 0.12), ink(0)); });
@@ -179,24 +237,24 @@ export function make(plan) {
   // ---------------------------------------------------------------- the studio, alive
   const head = (t) => 12.48 * go(GO, t, E.pick + 0.04, 0.6);
   function live(g, t, c) {
-    const h = head(t), on = zip(t, E.drop, 0.6, 0.09), full = go(IN, t, E.drop + 0.25, 0.6), sel = go(IN, t, E.pick, 0.25), [tone, power] = R.spill(h), born = (at, d = 0.55) => go(IN, t, E.live + at, d);
+    const h = head(t), on = zip(t, E.drop, 0.6, 0.09 * OV), full = go(IN, t, E.drop + 0.25, 0.6), sel = go(IN, t, E.pick, 0.25), [tone, power] = R.spill(h), born = (at, d = 0.55) => go(IN, t, E.live + at, d);
     if (on > 0) { const z = power * full * (h >= 12.47 ? lerp(0.35, 1, go(IN, t, E.pick + 0.72, 0.9)) : 1); g.save(); g.globalCompositeOperation = "lighter"; g.translate(C.x, C.y); g.scale(1.5, 1); const l = g.createRadialGradient(0, 0, 200, 0, 0, 760); for (const [o, a] of [[0, 0.26], [0.3, 0.17], [0.6, 0.06], [1, 0]]) l.addColorStop(o, `rgba(${tone},${a * z})`); g.fillStyle = l; g.fillRect(-1000, -800, 2000, 1700); g.restore(); }
     // the picture
     g.save(); rr(g, V.x, V.y, V.w, V.h, 20); g.fillStyle = "#121211"; g.fill(); g.strokeStyle = ivory(0.12); g.lineWidth = 1.5; g.stroke(); g.restore();
     if (on < 1) { g.save(); g.globalAlpha = 1 - clamp(on * 2.5); mark(g, C.x, C.y - 34, 96 * lerp(0.9, 1, born(0)), IVORY); text(g, "Drop a video", C.x, C.y + 76, 26, { w: 500, c: MUTED, align: "center" }); g.restore(); }
     // scenes
-    for (let i = 0; i < 4; i++) { const b = CARD(i), at = E.drop + 0.26 + i * 0.07, p = go(IN, t, at, 0.3), jump = t > at ? 1 + 0.16 * kick(t - at, 6, 13) : 1, cur = R.shots.findLastIndex((s) => s.at <= h + 0.001) === i && p > 0 ? 1 : 0; g.save(); g.translate(b.x + b.w / 2, b.y + b.h / 2); g.scale(jump, jump); g.translate(-b.x - b.w / 2, -b.y - b.h / 2); rr(g, b.x, b.y, b.w, b.h, 16); g.fillStyle = "#121211"; g.fill(); if (p > 0) { g.save(); g.clip(); g.globalAlpha = p * lerp(1, cur ? 1 : 0.5, sel); const z = lerp(1.12, 1, p); g.drawImage(thumb(R.keys[i], 568, 293), b.x + b.w / 2 - (b.w * z) / 2, b.y + b.h / 2 - (b.h * z) / 2, b.w * z, b.h * z); const s = g.createLinearGradient(0, b.y + 60, 0, b.y + b.h); s.addColorStop(0, "rgba(8,8,8,0)"); s.addColorStop(1, "rgba(8,8,8,.78)"); g.fillStyle = s; g.fillRect(b.x, b.y, b.w, b.h); text(g, R.shots[i].name, b.x + 16, b.y + b.h - 17, 21, { w: 600 }); g.restore(); } rr(g, b.x, b.y, b.w, b.h, 16); g.strokeStyle = cur && sel ? IVORY : ivory(0.12); g.lineWidth = cur && sel ? 3.5 : 1.5; g.stroke(); g.restore(); }
+    for (let i = 0; i < 4; i++) { const b = CARD(i), at = E.drop + 0.26 + i * 0.07, p = go(IN, t, at, 0.3), jump = t > at ? 1 + OV * 0.16 * kick(t - at, 6, 13) : 1, cur = R.shots.findLastIndex((s) => s.at <= h + 0.001) === i && p > 0 ? 1 : 0; g.save(); g.translate(b.x + b.w / 2, b.y + b.h / 2); g.scale(jump, jump); g.translate(-b.x - b.w / 2, -b.y - b.h / 2); rr(g, b.x, b.y, b.w, b.h, 16); g.fillStyle = "#121211"; g.fill(); if (p > 0) { g.save(); g.clip(); g.globalAlpha = p * lerp(1, cur ? 1 : 0.5, sel); const z = lerp(1.12, 1, p); g.drawImage(thumb(R.keys[i], 568, 293), b.x + b.w / 2 - (b.w * z) / 2, b.y + b.h / 2 - (b.h * z) / 2, b.w * z, b.h * z); const s = g.createLinearGradient(0, b.y + 60, 0, b.y + b.h); s.addColorStop(0, "rgba(8,8,8,0)"); s.addColorStop(1, "rgba(8,8,8,.78)"); g.fillStyle = s; g.fillRect(b.x, b.y, b.w, b.h); text(g, R.shots[i].name, b.x + 16, b.y + b.h - 17, 21, { w: 600 }); g.restore(); } rr(g, b.x, b.y, b.w, b.h, 16); g.strokeStyle = cur && sel ? IVORY : ivory(0.12); g.lineWidth = cur && sel ? 3.5 : 1.5; g.stroke(); g.restore(); }
     // every frame
-    g.save(); rr(g, LINE.x, LINE.y, LINE.w, LINE.h, 14); g.fillStyle = "#121211"; g.fill(); g.clip(); for (let i = 0; i < LINE.n; i++) { const p = pop(t, E.drop + 0.22 + i * 0.024, 2.6, 0.55); if (p <= 0) continue; const x = LINE.x + i * CELL, s = ((i + 0.5) / LINE.n) * 30, past = s <= h ? 1 : 0.5; g.globalAlpha = clamp(p) * lerp(1, past, sel); g.drawImage(thumb(s, 224, 144), x, LINE.y + (1 - p) * 60, CELL, LINE.h); g.fillStyle = "rgba(8,8,8,.55)"; g.fillRect(x - 0.75, LINE.y, 1.5, LINE.h); } g.restore(); rr(g, LINE.x, LINE.y, LINE.w, LINE.h, 14); g.strokeStyle = ivory(0.12); g.lineWidth = 1.5; g.stroke();
+    g.save(); rr(g, LINE.x, LINE.y, LINE.w, LINE.h, 14); g.fillStyle = "#121211"; g.fill(); g.clip(); for (let i = 0; i < LINE.n; i++) { const p = plan.path ? go(IN, t, E.drop + 0.2 + i * 0.03, 0.4) : pop(t, E.drop + 0.22 + i * 0.024, 2.6, 0.55); if (p <= 0) continue; const x = LINE.x + i * CELL, s = ((i + 0.5) / LINE.n) * 30, past = s <= h ? 1 : 0.5; g.globalAlpha = clamp(p) * lerp(1, past, sel); g.drawImage(thumb(s, 224, 144), x, LINE.y + (1 - p) * (plan.path ? 14 : 60), CELL, LINE.h); g.fillStyle = "rgba(8,8,8,.55)"; g.fillRect(x - 0.75, LINE.y, 1.5, LINE.h); } g.restore(); rr(g, LINE.x, LINE.y, LINE.w, LINE.h, 14); g.strokeStyle = ivory(0.12); g.lineWidth = 1.5; g.stroke();
     // notes
-    NOTES.forEach((when, i) => { const b = NOTE(i), at = E.drop + 0.34 + i * 0.08, p = go(IN, t, at, 0.4), s = i === 1 ? sel : 0, press = (i === 1 ? 1 - 0.05 * Math.exp(-(((t - E.pick) / 0.05) ** 2)) + 0.1 * kick(t - E.pick - 0.05, 7, 13) : 1) * (t > at ? 1 + 0.14 * kick(t - at, 6, 13) : 1); g.save(); g.translate(b.x + b.w / 2, b.y + b.h / 2); g.scale(press, press); g.translate(-b.x - b.w / 2, -b.y - b.h / 2); rr(g, b.x, b.y, b.w, b.h, 16); g.fillStyle = grey(lerp(0.042, 1, s)); g.fill(); g.strokeStyle = ivory(0.12 * (1 - s)); g.lineWidth = 1.5; g.stroke(); if (p > 0) { g.globalAlpha = p * (i === 1 ? 1 : lerp(1, 0.5, sel)); const dy = (1 - p) * 16, ink = s > 0.5 ? INK : IVORY; text(g, clock(when), b.x + 24, b.y + 54 + dy, 36, { w: 600, tnum: true, c: ink }); text(g, R.notes[i][0], b.x + 24, b.y + 112 + dy, 25, { c: s > 0.5 ? "#3a3935" : "#c9c7c0" }); text(g, R.notes[i][1], b.x + 24, b.y + 146 + dy, 25, { c: s > 0.5 ? "#3a3935" : "#c9c7c0" }); } g.restore(); });
+    NOTES.forEach((when, i) => { const b = NOTE(i), at = E.drop + 0.34 + i * 0.08, p = go(IN, t, at, 0.4), s = i === 1 ? sel : 0, press = (i === 1 ? 1 - 0.05 * Math.exp(-(((t - E.pick) / 0.05) ** 2)) + 0.1 * kick(t - E.pick - 0.05, 7, 13) : 1) * (t > at ? 1 + OV * 0.14 * kick(t - at, 6, 13) : 1); g.save(); g.translate(b.x + b.w / 2, b.y + b.h / 2); g.scale(press, press); g.translate(-b.x - b.w / 2, -b.y - b.h / 2); rr(g, b.x, b.y, b.w, b.h, 16); g.fillStyle = grey(lerp(0.042, 1, s)); g.fill(); g.strokeStyle = ivory(0.12 * (1 - s)); g.lineWidth = 1.5; g.stroke(); if (p > 0) { g.globalAlpha = p * (i === 1 ? 1 : lerp(1, 0.5, sel)); const dy = (1 - p) * 16, ink = s > 0.5 ? INK : IVORY; text(g, clock(when), b.x + 24, b.y + 54 + dy, 36, { w: 600, tnum: true, c: ink }); text(g, R.notes[i][0], b.x + 24, b.y + 112 + dy, 25, { c: s > 0.5 ? "#3a3935" : "#c9c7c0" }); text(g, R.notes[i][1], b.x + 24, b.y + 146 + dy, 25, { c: s > 0.5 ? "#3a3935" : "#c9c7c0" }); } g.restore(); });
     // the video itself, carried from the pointer's hand into its place
     if (on > 0 || t > E.grab) { const f = carried(t, c); g.save(); g.shadowColor = `rgba(0,0,0,${0.6 * (1 - on)})`; g.shadowBlur = 40; g.shadowOffsetY = 14; rr(g, f.x, f.y, f.w, f.h, f.r); g.fillStyle = "#000"; g.fill(); g.shadowColor = "transparent"; g.clip(); g.translate(f.x, f.y); g.scale(f.w / FW, f.h / FH); R.draw(g, h); g.restore(); if (on > 0.98) { rr(g, V.x, V.y, V.w, V.h, 20); g.strokeStyle = ivory(0.16); g.lineWidth = 1.5; g.stroke(); } }
     // where we are
     if (full > 0) { g.save(); g.globalAlpha = full; text(g, clock(h), V.x + 2, 762, 25, { w: 600, tnum: true }); text(g, `Frame ${Math.round(h * 25)}`, V.x + V.w - 2, 762, 23, { c: MUTED, align: "right" }); g.restore(); }
     const x = headX(h), hp = born(0.15); g.save(); g.globalAlpha = hp; g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 10; g.fillStyle = IVORY; rr(g, x - 2.5, LINE.y - 17, 5, LINE.h + 34, 2.5); g.fill(); g.restore();
   }
-  function carried(t, c) { const p = zip(t, E.drop, 0.6, 0.09), [px, py] = ptr(t), k = lerp(0.6, 1, go(IN, t, E.grab, 0.35)), w = (260 / c.s) * k, [wx, wy] = back(c, px, py); const a = { x: wx + 8, y: wy + 12, w, h: (w * FH) / FW, r: 12 / c.s }; return Object.fromEntries(Object.entries({ x: V.x, y: V.y, w: V.w, h: V.h, r: 20 }).map(([f, v]) => [f, lerp(a[f], v, p)])); }
+  function carried(t, c) { const p = zip(t, E.drop, 0.6, 0.09 * OV), [px, py] = ptr(t), k = lerp(0.6, 1, go(IN, t, E.grab, 0.35)), w = (260 / c.s) * k, [wx, wy] = back(c, px, py); const a = { x: wx + 8, y: wy + 12, w, h: (w * FH) / FW, r: 12 / c.s }; return Object.fromEntries(Object.entries({ x: V.x, y: V.y, w: V.w, h: V.h, r: 20 }).map(([f, v]) => [f, lerp(a[f], v, p)])); }
 
   // ---------------------------------------------------------------- the hand: between two places, x a little ahead of y
   const HAND = plan.hand(button, S, cam, NOTE);
@@ -210,7 +268,7 @@ export function make(plan) {
   // Whatever happens above it, the composer feels: it tips and dips, and is level again in half a second.
   const HITS = [[E.click, 1.1, 0], [E.open + 0.2, 0, 16], [E.scenes + 0.25, -1.1, 0], [E.notes + 0.25, 1.1, 0], [E.done, 0, -12], [E.reload, 1.5, 7], [E.drop + 0.2, 0, 14], [E.pick, 0.7, 0]];
   function composer(g, t) {
-    const b = hud(t), hit = HITS.reduce((a, [at, r, y]) => [a[0] + r * kick(t - at, 6, 12), a[1] + y * kick(t - at, 6, 12)], [0, 0]); g.save(); g.translate(b.x + b.w / 2, b.y + b.h / 2 + hit[1] * 1.6); g.rotate((hit[0] * 1.6 * Math.PI) / 180); g.translate(-b.x - b.w / 2, -b.y - b.h / 2); panel(g, t, b); g.restore();
+    const b = hud(t), hit = HITS.reduce((a, [at, r, y]) => [a[0] + OV * r * kick(t - at, 6, 12), a[1] + OV * y * kick(t - at, 6, 12)], [0, 0]); g.save(); g.translate(b.x + b.w / 2, b.y + b.h / 2 + hit[1] * 1.6); g.rotate((hit[0] * 1.6 * Math.PI) / 180); g.translate(-b.x - b.w / 2, -b.y - b.h / 2); panel(g, t, b); g.restore();
   }
   function panel(g, t, b) {
     const k = b.h / 78, cy = b.y + b.h / 2, x = b.x + 82 * k; g.save(); g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 40; g.shadowOffsetY = 12; g.fillStyle = "#1c1c1b"; pill(g, b.x, b.y, b.w, b.h); g.fill(); g.restore(); composerBox(g, b.x, b.y, b.w, b.h);
@@ -246,9 +304,9 @@ export function make(plan) {
     const c = cam(t), ring = go(bezier(0.35, 0, 0.3, 1), t, E.live, 0.62), RAD = ring * 2050, b = button(t); let over = null; g.fillStyle = INK; g.fillRect(0, 0, W, H);
     if (ring < 1) {
       const room = 0.55 + 0.45 * go(GO, t, E.open, 1), l = g.createRadialGradient(960, 430, 0, 960, 430, 1150); l.addColorStop(0, ivory(0.05 * room)); l.addColorStop(0.5, ivory(0.018 * room)); l.addColorStop(1, ivory(0)); g.fillStyle = l; g.fillRect(0, 0, W, H);
-      if (t > E.open + 0.5) world(g, c, () => sketch(g, t, c));
+      if (t > E.open + 0.5) world(g, c, () => { sketch(g, t, c); rush(g, t); actor(g, t, c); });
       if (t > E.click && t < E.open + 2) { g.save(); wave(g, t, c); g.restore(); if (t < E.click + 1) over = () => bars(g, t, c); }
-      const still = go(IN, t, E.click + 0.35, 0.3) * (1 - go(GO, t, word("opens") + 0.35, 0.5)); if (still > 0) { const [mx, my] = S(c, C.x, C.y); mark(g, mx, my, 92 * c.s, ivory(still)); }
+      const still = go(IN, t, E.click + 0.35, 0.3) * (1 - go(GO, t, PEN ? PEN.leg.shot.a - 0.15 : word("opens") + 0.35, 0.5)); if (still > 0) { const [mx, my] = S(c, C.x, C.y); mark(g, mx, my, 92 * c.s, ivory(still)); }
     }
     if (ring > 0) {
       g.save(); if (ring < 1) { g.beginPath(); g.arc(b.x, b.y, RAD, 0, 7); g.clip(); } g.fillStyle = INK; g.fillRect(0, 0, W, H); const l = g.createRadialGradient(960, 430, 0, 960, 430, 1150); l.addColorStop(0, ivory(0.045)); l.addColorStop(1, ivory(0)); g.fillStyle = l; g.fillRect(0, 0, W, H); world(g, c, () => live(g, t, c)); g.restore();
@@ -261,7 +319,7 @@ export function make(plan) {
   function probe(t) {
     const c = cam(t), a = [], b = hud(t); for (const [x, y] of [[392, 84], [1528, 723], [64, 782], [1856, 403]]) { const [X, Y] = S(c, x, y), inside = 1; a.push(clamp(X, -900, 2800) * inside, clamp(Y, -900, 1900)); }
     a.push(b.x, b.y, b.x + b.w, b.y + b.h, ...ptr(t).map((v) => v * (shown(t) > 0 ? 1 : 0))); const on = t > E.click && t < E.open + 0.9; for (const j of [2, 14, 27]) { const p = on ? thread(t, c, j, 12) : null; for (const i of [2, 3, 4, 8, 9, 10]) a.push(...(p ? S(c, ...p[i]) : [0, 0])); }
-    a.push(clamp((t - E.live) / 0.62) * 60, 0, headX(t > E.pick ? head(t) : 0) * c.s, 0); const f = t > E.grab ? carried(t, c) : V; a.push(...S(c, f.x, f.y), ...S(c, f.x + f.w, f.y + f.h)); return a;
+    { const u = RUSH && t > RUSH.at && t < RUSH.end ? t - RUSH.at : 0; a.push((1 - Math.exp(-u * 9)) * 1500 * c.s, 0, u && RUSH ? go(bezier(0.55, 0, 0.2, 1), t, RUSH.shut, RUSH.end - RUSH.shut) * 1600 : 0, 0); } a.push(...(PEN && t > PEN.from && t < PEN.to + 0.1 ? S(c, ...PEN.where(t)) : [0, 0])); a.push(clamp((t - E.live) / 0.62) * 60, 0, headX(t > E.pick ? head(t) : 0) * c.s, 0); const f = t > E.grab ? carried(t, c) : V; a.push(...S(c, f.x, f.y), ...S(c, f.x + f.w, f.y + f.h)); return a;
   }
   return { W, H, FPS, SHUTTER, DUR, PLATES, load, draw, probe, cam };
 }
