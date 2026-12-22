@@ -65,7 +65,8 @@ under a second a frame instead of seventeen.
 | `films/voice/` | the first half: voice is asked for, built and used, and goes on into the studio |
 | `films/studio/`, `films/studio-silent/` | the studio, asked for aloud and in writing. Same scene, two scores |
 | `films/higgsfield/` | the Higgsfield key and the page that goes with it, and the film it makes. `cut.js` picks the moments |
-| `films/finale/` | ten shapes, a wall of everything shown, and the word it becomes. `node tools/shoot-ten.mjs && node tools/gather.mjs` first. `sh tools/make-all.sh` makes every scene and joins them |
+| `films/shapes/` | a canvas is asked for: a hand pulls one number, and there are three answers. `tools/shoot-shapes.mjs` photographs the pages |
+| `films/finale/` | ten shapes, three of them waited for, a wall of everything shown, and the word it becomes. `node tools/shoot-ten.mjs && node tools/gather.mjs` first. `sh tools/make-all.sh` makes every scene and joins them |
 | `kernel/camera.js` | a camera that lands, from a list of places |
 | `tools/sketch.py` | a storyboard in white pencil, drawn from a video's own frames |
 | `studies/` | four reference movements, measured, then performed with NISH's parts |

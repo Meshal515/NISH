@@ -1,16 +1,24 @@
 // The end. The app goes by in the shapes people asked for, slowly, then faster than they can be counted; the lens falls back and there are
 // hundreds of rows of them. They leave their rows and become seven letters. A breath. Then the mark comes out from between the letters, on
 // the curve measured in the reference: a lean, three frames, and a slide that never quite stops.
-import { bezier, clamp, hash, lerp, surge } from "../../kernel/curve.js"; import { pill } from "../../kernel/shape.js";
+import { existsSync, readFileSync } from "node:fs"; import { Image } from "@napi-rs/canvas"; import { bezier, clamp, hash, lerp, surge } from "../../kernel/curve.js"; import { pill } from "../../kernel/shape.js";
 import * as UI from "../freedom/app-ui.js"; import { composerBox, icon, INK, IVORY, ivory, mark, text } from "../freedom/app-ui.js"; import { GO, go, IN, OUT, rr, spline } from "../studio/scene.js"; import { small, SOURCES } from "./everything.js";
 export const W = 1920, H = 1080, FPS = 60, SHUTTER = 0.5;
-const TEN = [["my films", "film"], ["design", "design"], ["studying", "study"], ["me", "look"], ["writing", "write"], ["shipping", "code"], ["my trip", "bots"], ["the bakery", "desk"], ["my code", "repo"], ["a busy day", "queue"]];
-export const AT = { fast: 3.9, letters: 4.35, gap: 0.12, whole: 5.75, sweep: 6.4, out: 7.62 }; const E = AT; export const DUR = E.out + 3.1;
+const TEN = [["design", "design"], ["studying", "study"], ["writing", "write"], ["me", "look"], ["shipping", "code"], ["my trip", "bots"], ["the bakery", "desk"], ["my films", "film"], ["my code", "repo"], ["a busy day", "queue"]];
+export const AT = { study: 0.05, write: 1.62, loose: 2.72, fast: 6.1, letters: 6.5, gap: 0.105, whole: 7.8, sweep: 8.4, out: 9.55 }; const E = AT; export const DUR = E.out + 3.1;
 const NC = 24, NR = 16, PX = 1980, PY = 1140, COUNT = NC * NR, KEYS = Object.keys(SOURCES), HUD = { x: 480, y: 944, w: 960, h: 78 }, MID = 8, FAR = 0.0425;
-export const PLATES = { first: "cache/joint/higgsfield.png", ...Object.fromEntries(KEYS.flatMap((k) => Array.from({ length: SOURCES[k][0] }, (_, i) => [`${k}-${i}`, small(k, i)]))), ...Object.fromEntries(TEN.slice(1).map(([, k]) => [`ten-${k}`, `cache/ten/${k}/22.jpg`])) };
-// how many pages have gone by. It doubles about every six tenths of a second until nobody can count them, then it is only a current
-const K = 1.15, A0 = 0.3, V0 = A0 * K * Math.exp(K * E.fast), V1 = 2.6, TAU = 0.22, flow = (t) => (t < E.fast ? A0 * (Math.exp(K * Math.max(0, t - 0.25)) - 1) : A0 * (Math.exp(K * (E.fast - 0.25)) - 1) + V1 * (t - E.fast) + (V0 * Math.exp(-K * 0.25) - V1) * TAU * (1 - Math.exp(-(t - E.fast) / TAU)));
-const LENS = [[0, 0, 0, 1, 0], [0.75, 0, 58, 0.8, 0], [1.9, 0, 58, 0.72, 0], [E.fast + 0.1, 0, 0, FAR, 0], [20, 0, 0, FAR, 0]], lens = (t) => { const [, y, s] = spline(LENS, t); return { y, s }; };
+export const PLATES = { first: "cache/joint/shapes.png", ...Object.fromEntries(KEYS.flatMap((k) => Array.from({ length: SOURCES[k][0] }, (_, i) => [`${k}-${i}`, small(k, i)]))), ...Object.fromEntries(TEN.slice(3).map(([, k]) => [`ten-${k}`, `cache/ten/${k}/22.jpg`])) };
+// how many pages have gone by. Two of them are waited for; then it doubles about every six tenths of a second until nobody can count them, and
+// after that it is only a current
+const STEP = bezier(0.62, 0, 0.1, 1), K = 1.26, A0 = 0.28, V0 = A0 * K * Math.exp(K * (E.fast - E.loose)), V1 = 2.6, TAU = 0.22, FULL = A0 * (Math.exp(K * (E.fast - E.loose)) - 1);
+const flow = (t) => (t < E.loose ? STEP(clamp((t - E.study) / 0.68)) + STEP(clamp((t - E.write) / 0.56)) : 2 + (t < E.fast ? A0 * (Math.exp(K * (t - E.loose)) - 1) : FULL + V1 * (t - E.fast) + (V0 - V1) * TAU * (1 - Math.exp(-(t - E.fast) / TAU))));
+// the lens: what is being talked about fills the frame, then it falls back as the pages pick up speed
+const LENS = [[0, 0, 0, 1, 0], [0.32, 0, 0, 0.9, 0], [0.78, 238, -150, 1.34, 0], [1.62, 288, -98, 1.44, 0], [1.88, 240, -120, 1.12, 0], [2.24, 150, -170, 1.5, 0], [2.76, 180, -152, 1.58, 0], [3.5, 0, 58, 0.82, 0], [4.25, 0, 58, 0.72, 0], [E.fast + 0.1, 0, 0, FAR, 0], [30, 0, 0, FAR, 0]], lens = (t) => { const [x, y, s] = spline(LENS, t); return { x, y, s }; };
+// pages that are looked at closely are kept large and read one frame at a time
+const kept = new Map(), hold = (k, i) => { const f = `${k}/${String(Math.max(0, i)).padStart(4, "0")}`; if (!kept.has(f)) { const u = new URL(`../../cache/shapes/${f}.jpg`, import.meta.url); if (kept.size > 6) kept.delete(kept.keys().next().value); let im = null; if (existsSync(u)) { im = new Image(); im.src = readFileSync(u); } kept.set(f, im); } return kept.get(f); };
+const page = (c, t) => (c === 0 ? P.first : c === 1 ? hold("study", Math.min(165, Math.round((t - 0.24) * 72))) : c === 2 ? hold("write", Math.min(150, Math.round((t - 1.62) * 66))) : P[`ten-${TEN[c][1]}`]);
+// how far the rows have really gone across the screen: the lens falls back while they speed up, so it has to be added up, not multiplied
+const GONE = [0]; for (let i = 1; i <= 24 * 240; i++) GONE.push(GONE[i - 1] + (flow(i / 240) - flow((i - 1) / 240)) * PX * lens(i / 240).s); const gone = (t) => { const x = clamp(t * 240, 0, GONE.length - 1.001), i = Math.floor(x); return lerp(GONE[i], GONE[i + 1], x - i); };
 // ---------------------------------------------------------------- where every picture ends: the letters, cut into small screens
 const WORD = "FREEDOM", FS = 348, BASE = 664, CAP = FS * 0.727; let P = {}, L = null, rim = null, solid = null, tiles = [], glyph = null, box = [];
 export function load(a) {
@@ -28,7 +36,7 @@ const image = (q, t) => { const n = SOURCES[q.k]?.[0] ?? 1; return P[`${q.k}-${n
 // ---------------------------------------------------------------- one picture, between its row and its letter
 const leave = bezier(0.6, 0, 0.75, 0.55), FLY = 0.46;
 function place(q, t) {
-  const s = lens(t), x = W / 2 + row(q, t) * s.s, y = H / 2 + (high(q) - s.y) * s.s, u = clamp((t - q.land + FLY) / FLY); if (u <= 0) return { x, y, w: 1920 * s.s, turn: 0, u: 0 };
+  const s = lens(t), x = W / 2 + (row(q, t) - s.x) * s.s, y = H / 2 + (high(q) - s.y) * s.s, u = clamp((t - q.land + FLY) / FLY); if (u <= 0) return { x, y, w: 1920 * s.s, turn: 0, u: 0 };
   const p = leave(u), hit = u >= 1 ? 0.14 * Math.exp(-(t - q.land) * 12) : 0; return { x: lerp(x, q.to.x, p), y: lerp(y, q.to.y, p) + Math.sin(Math.PI * p) * 60 * (q.rnd - 0.5), w: lerp(1920 * s.s, q.to.w * 1.03, p) * (1 + hit + 0.35 * Math.sin(Math.PI * p)), turn: Math.sin(Math.PI * p) * (q.rnd2 - 0.5) * 0.9, u };
 }
 const put = (g, im, m) => { if (!im) return; const h = (m.w * 9) / 16; if (m.x < -m.w || m.x > W + m.w || m.y < -h || m.y > H + h) return; if (Math.abs(m.turn) < 0.002) { g.drawImage(im, m.x - m.w / 2, m.y - h / 2, m.w, h); return; } g.save(); g.translate(m.x, m.y); g.rotate(m.turn); g.drawImage(im, -m.w / 2, -h / 2, m.w, h); g.restore(); };
@@ -51,10 +59,10 @@ const hitAt = (i) => E.letters + 0.42 + i * E.gap + 0.14;
 export function draw(g, t, label = true) {
   g.fillStyle = INK; g.fillRect(0, 0, W, H); const s = lens(t), done = t > E.sweep + 0.95;
   if (!done) {
-    const light = go(IN, t, 2.2, 1.6), glow = 0.1 * clamp((t - E.whole) * 2); if (glow > 0) { const l = g.createRadialGradient(960, 540, 0, 960, 540, 1100); l.addColorStop(0, ivory(glow)); l.addColorStop(1, ivory(0)); g.fillStyle = l; g.fillRect(0, 0, W, H); }
+    const light = go(IN, t, E.loose + 1.9, 1.6), glow = 0.1 * clamp((t - E.whole) * 2); if (glow > 0) { const l = g.createRadialGradient(960, 540, 0, 960, 540, 1100); l.addColorStop(0, ivory(glow)); l.addColorStop(1, ivory(0)); g.fillStyle = l; g.fillRect(0, 0, W, H); }
     if (s.s > 0.2) { // near enough to be read: real pages, round corners, the row being shown a little brighter than its neighbours
-      g.save(); g.translate(960, 540); g.scale(s.s, s.s); g.translate(0, -s.y); const rx = 960 / s.s + 1000, ry = 540 / s.s + 600, r = 34 * clamp((1 - s.s) * 6);
-      for (const q of tiles) { const x = row(q, t), y = high(q); if (Math.abs(x) > rx || Math.abs(y - s.y) > ry) continue; const im = q.ten === 0 && flow(t) < 8 ? P.first ?? image(q, t) : q.ten > 0 ? P[`ten-${q.k}`] ?? image(q, t) : image(q, t); if (!im) continue; g.save(); if (r > 0.5) { rr(g, x - 960, y - 540, 1920, 1080, r); g.clip(); } g.drawImage(im, x - 960, y - 540, 1920, 1080); if (q.r !== MID) { g.fillStyle = `rgba(8,8,8,${0.72 * (1 - light)})`; g.fillRect(x - 962, y - 542, 1924, 1084); } g.restore(); if (q.r === MID && r > 0.5) { rr(g, x - 960, y - 540, 1920, 1080, r); g.strokeStyle = ivory(0.2); g.lineWidth = 2.4; g.stroke(); } } g.restore();
+      g.save(); g.translate(960, 540); g.scale(s.s, s.s); g.translate(-s.x, -s.y); const rx = 960 / s.s + 1300, ry = 540 / s.s + 600, r = 34 * clamp((1 - s.s) * 6);
+      for (const q of tiles) { const x = row(q, t), y = high(q); if (Math.abs(x - s.x) > rx || Math.abs(y - s.y) > ry) continue; const im = (q.ten >= 0 && flow(t) < 11 ? page(q.ten, t) : q.ten > 2 ? P[`ten-${q.k}`] : null) ?? image(q, t); if (!im) continue; g.save(); if (r > 0.5) { rr(g, x - 960, y - 540, 1920, 1080, r); g.clip(); } g.drawImage(im, x - 960, y - 540, 1920, 1080); if (q.r !== MID) { g.fillStyle = `rgba(8,8,8,${0.72 * (1 - light)})`; g.fillRect(x - 962, y - 542, 1924, 1084); } g.restore(); if (q.r === MID && r > 0.5) { rr(g, x - 960, y - 540, 1920, 1080, r); g.strokeStyle = ivory(0.2); g.lineWidth = 2.4; g.stroke(); } } g.restore();
     } else {
       const inn = [], fly = []; for (const q of tiles) { const m = place(q, t); if (m.u >= 1) inn.push([q, m]); else if (m.u > 0) fly.push([q, m]); else put(g, image(q, t), m); }
       if (inn.length) { const l = L.getContext("2d"), sw = go(bezier(0.5, 0, 0.2, 1), t, E.sweep, 0.85); l.setTransform(1, 0, 0, 1, 0, 0); l.globalAlpha = 1; l.globalCompositeOperation = "source-over"; l.clearRect(0, 0, W, H); for (const [q, m] of inn) { put(l, image(q, t), m); if (q.also) put(l, image(q, t + 3), { ...m, x: q.also.x, y: q.also.y }); }
@@ -67,6 +75,6 @@ export function draw(g, t, label = true) {
   composer(g, t); if (!label) return; g.fillStyle = "rgba(8,8,8,.86)"; pill(g, 1482, 24, 398, 42); g.fill(); text(g, "FREEDOM CONCEPT · NOT SHIPPED", 1856, 52, 20, { w: 500, c: ivory(0.66), align: "right", track: 1 });
 }
 export function probe(t) {
-  const s = lens(t), a = [Math.min(flow(t), 1e4) * PX * s.s, 0, 960 * s.s, 540 * s.s]; for (let i = 0; i < 16; i++) { const m = t > E.letters - 0.1 && t < E.whole + 0.6 ? place(tiles[(i * 23) % COUNT], t) : { x: 0, y: 0, u: 0 }; a.push(m.u > 0 ? clamp(m.x, -400, 2320) : 0, m.u > 0 ? clamp(m.y, -400, 1480) : 0); }
+  const s = lens(t), a = [gone(t) + s.x * s.s, s.y * s.s, 960 * s.s, 540 * s.s]; for (let i = 0; i < 16; i++) { const m = t > E.letters - 0.1 && t < E.whole + 0.6 ? place(tiles[(i * 23) % COUNT], t) : { x: 0, y: 0, u: 0 }; a.push(m.u > 0 ? clamp(m.x, -400, 2320) : 0, m.u > 0 ? clamp(m.y, -400, 1480) : 0); }
   const p = t > E.sweep + 0.95 ? rush(t - E.out) : 0; a.push(p * 520, 0, clamp((t - E.sweep) / 0.85) * (t > E.sweep && t < E.sweep + 0.85 ? 60 : 0), 0); return a;
 }

@@ -1,26 +1,15 @@
-// node tools/shoot-shapes.mjs [plan|variants|<id> ...]: the six shapes as the film needs them.
-// plan: where every panel and the composer sit, and the bare ground. <id>: its moving frames. variants: the quick ones.
-import { execSync } from "node:child_process";
-import { mkdirSync, statSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { pieces } from "../films/freedom/cast.js";
-import { ROOT } from "./host.mjs";
-import { DUR, HOPS, SHAPES, VARIANTS, WALL } from "../films/freedom/shots.js";
-const { chromium } = createRequire(execSync("npm root -g").toString().trim() + "/")("playwright");
-const b = await chromium.launch(), open = async (id, dpr = 1.5) => { const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: dpr }); p.on("pageerror", (e) => { throw e; }); await p.goto(`file://${ROOT}/nish/${id}.html#film`); await p.waitForFunction("window.ready"); return p; };
-const made = (f) => statSync(f, { throwIfNoEntry: false })?.mtimeMs ?? 0, born = (id) => Math.max(...[`${id}.html`, "nish.js", "nish.css"].map((f) => made(`${ROOT}/nish/${f}`)));
-for (const job of process.argv.slice(2)) {
-  if (job === "plan") {
-    const out = {}; mkdirSync(`${ROOT}/cache/ground`, { recursive: true });
-    for (const s of SHAPES) { const p = await open(s.id); out[s.id] = await p.evaluate(() => { const r = rects(); r.ph = $("[data-composer] .ph").textContent; r.bg = getComputedStyle(document.body).backgroundColor; return r; }); await p.addStyleTag({ content: "body > *:not(#grid){visibility:hidden!important} body *:not(#grid){visibility:hidden!important}" }); await p.screenshot({ path: `${ROOT}/cache/ground/${s.id}.png` }); await p.close(); }
-    writeFileSync(`${ROOT}/films/freedom/shapes.json`, JSON.stringify({ shapes: SHAPES.map((s) => ({ ...s, ...out[s.id] })), hops: HOPS, wall: WALL, dur: DUR, variants: VARIANTS.length, pieces: pieces() }));
-  } else if (job === "variants") {
-    mkdirSync(`${ROOT}/cache/variants`, { recursive: true });
-    for (const [i, v] of VARIANTS.entries()) { const z = v.clip ? 1280 / v.clip[2] : 1, p = await open(v.id, 1.5 * z); await p.evaluate(([t, flip]) => { if (flip) document.body.classList.toggle("light"); document.body.classList.toggle("flip", !!flip); seek(t); }, [v.t ?? 2.6, v.flip]); const [x, y, w] = v.clip ?? [0, 0, 1280]; await p.screenshot({ path: `${ROOT}/cache/variants/${String(i).padStart(2, "0")}.png`, clip: { x, y, width: w, height: (w * 9) / 16 } }); await p.close(); }
-  } else {
-    const s = SHAPES.find((o) => o.id === job), dir = `${ROOT}/cache/${job}`, p = await open(job); mkdirSync(dir, { recursive: true });
-    for (let f = 0; f < Math.round(s.dur * 60); f++) { const file = `${dir}/${String(f).padStart(4, "0")}.jpg`; if (made(file) > born(job)) continue; await p.evaluate((t) => seek(t), f / 60 - 0.12); await p.screenshot({ path: file, type: "jpeg", quality: 97 }); }
-    await p.close();
-  }
+// node tools/shoot-shapes.mjs [design|study|write]: the pages of films/shapes and films/finale, photographed at the size they are seen.
+// design goes through a moving lens, with the shutter open; study and write are taken whole and large, the film brings its own lens.
+import { createCanvas, loadImage } from "@napi-rs/canvas"; import { execSync, spawn } from "node:child_process"; import { mkdirSync, writeFileSync } from "node:fs"; import { createRequire } from "node:module"; import { AT, clock, lens, pull } from "../films/shapes/move.js"; import { ROOT } from "./host.mjs";
+const [, , what, part] = process.argv, FPS = 60, N = 4;
+if (part === undefined) { await Promise.all((what ? [what] : ["design", "study", "write"]).flatMap((k) => { mkdirSync(`${ROOT}/cache/shapes/${k}`, { recursive: true }); return (k === "design" ? [0, 1, 2, 3] : [0]).map((i) => new Promise((ok, no) => spawn(process.execPath, [process.argv[1], k, i], { stdio: "inherit" }).on("exit", (c) => (c ? no(new Error(k)) : ok())))); })); }
+else {
+  const { chromium } = createRequire(execSync("npm root -g").toString().trim() + "/")("playwright"), b = await chromium.launch(), dir = `${ROOT}/cache/shapes/${what}`, name = (i) => `${dir}/${String(i).padStart(4, "0")}.jpg`, open = async (scale) => { const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: scale }); await p.goto(`file://${ROOT}/nish/${what}.html#still`); await p.waitForFunction("window.ready"); await p.evaluate(async () => { document.documentElement.style.overflow = "hidden"; document.body.style.overflow = "hidden"; document.body.style.transformOrigin = "0 0"; await document.fonts.ready; }); return p; };
+  if (what !== "design") { const p = await open(2.25), [from, to] = { study: [0.35, 3.1], write: [0.2, 2.7] }[what]; for (let i = 0; i <= (to - from) * FPS; i++) { await p.evaluate((t) => window.seek(t), from + i / FPS); writeFileSync(name(i), await p.screenshot({ type: "jpeg", quality: 93 })); } }
+  else {
+    const p = await open(1.5), c = createCanvas(1920, 1080), x = c.getContext("2d", { willReadFrequently: true }), sum = new Float32Array(1920 * 1080 * 4), id = x.createImageData(1920, 1080), hands = {}, far = (a, q) => Math.hypot((a.x - q.x) * a.z, (a.y - q.y) * a.z) * 1.5 + Math.abs(Math.log(a.z / q.z)) * 900;
+    const set = (t) => p.evaluate(([t, tp, d, use, l]) => { window.DRAG = d; window.USE = use; document.documentElement.style.setProperty("--k", Math.min(1, 1.55 / l.z));  document.body.style.transform = "none"; window.seek(tp); document.body.style.transform = `translate(640px,360px) scale(${l.z}) translate(${-l.x}px,${-l.y}px)`; const r = document.querySelector("#sel").getBoundingClientRect(), u = document.querySelector("#use").getBoundingClientRect(); return [r.right * 1.5, r.bottom * 1.5, (u.x + u.width / 2) * 1.5, (u.y + u.height / 2) * 1.5]; }, [t, clock(t), pull(t), clock(AT.use), lens(t)]);
+    for (let f = Math.floor(AT.open * FPS) - 2, k = 0; f <= Math.ceil((AT.out + 0.1) * FPS); f++, k++) { if (k % N !== +part) continue; const t = f / FPS, n = Math.max(1, Math.min(26, Math.ceil(far(lens(t - 0.25 / FPS), lens(t + 0.25 / FPS)) / 3))); hands[f] = await set(t); sum.fill(0); for (let j = 0; j < n; j++) { if (n > 1) await set(t + ((j + 0.5) / n - 0.5) * (0.5 / FPS)); x.drawImage(await loadImage(await p.screenshot({ type: "jpeg", quality: 97 })), 0, 0); const d = x.getImageData(0, 0, 1920, 1080).data; for (let i = 0; i < sum.length; i++) sum[i] += d[i]; } for (let i = 0; i < sum.length; i++) id.data[i] = sum[i] / n + 0.5; x.putImageData(id, 0, 0); writeFileSync(name(f), c.toBuffer("image/jpeg", 95)); }
+    writeFileSync(`${dir}/hands-${part}.json`, JSON.stringify(hands));
+  } await b.close(); console.log(what, part, "done");
 }
-await b.close();
