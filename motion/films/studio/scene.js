@@ -214,6 +214,8 @@ export function make(plan) {
   }
   function panel(g, t, b) {
     const k = b.h / 78, cy = b.y + b.h / 2, x = b.x + 82 * k; g.save(); g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 40; g.shadowOffsetY = 12; g.fillStyle = "#1c1c1b"; pill(g, b.x, b.y, b.w, b.h); g.fill(); g.restore(); composerBox(g, b.x, b.y, b.w, b.h);
+    // at rest it is NISH's whole composer: model, shield, branch and folder over it, the microphone inside
+    { const start = 1 - go(OUT, t, E.click - 0.02, 0.2), back_ = Math.max(0, pop(t, E.reload + 0.75, 2.2, 0.6)); UI.chipsOver(g, b, start, start - 1); if (t > E.reload + 0.75) UI.chipsOver(g, b, clamp(back_ * 1.4), 1 - back_); const m = Math.max(start, clamp(back_)); if (m > 0) icon(g, "mic", b.x + b.w - 96 * k, cy, 27 * k, ivory(0.6 * m)); }
     g.fillStyle = ivory(0.065); g.beginPath(); g.arc(b.x + 39 * k, cy, 29 * k, 0, 7); g.fill(); icon(g, "plus", b.x + 39 * k, cy, 28 * k, IVORY);
     g.save(); g.beginPath(); g.rect(x - 8 * k, b.y + 2, b.w - 170 * k, b.h - 4); g.clip();
     LINES.forEach((l, i) => {
