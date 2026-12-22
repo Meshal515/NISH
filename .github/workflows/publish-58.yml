@@ -1,0 +1,32 @@
+# Publishes the tested files of Beta 58. Builds nothing.
+name: Publish NISH 58
+on:
+  push:
+    branches: [release/publish-58]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Meshal515/NISH'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Meshal515/NISH
+      SHA: 4f624cf0816a42257d893965a5331ef673557cf1
+      ANDROID: "51156278377"
+      WINDOWS: "51156287068"
+    steps:
+      - name: Both runs passed, from this source, and their files go out unchanged
+        run: |
+          set -euo pipefail
+          ok() { gh api "repos/$GH_REPO/actions/runs/$1" | jq -e --arg sha "$SHA" --arg p ".github/workflows/$2.yml" '.head_sha==$sha and .path==$p and .conclusion=="success"'; }
+          ok "$ANDROID" nish-apk; ok "$WINDOWS" nish-windows
+          gh run download "$ANDROID" -n apk -D .
+          sha256sum -c NISH-Beta-1.0.58.apk.sha256
+          gh run download "$WINDOWS" -n nish-windows -D windows
+          mv "$(find windows -name '*.exe' | head -1)" NISH-Windows-Setup.exe
+          sha256sum NISH-Windows-Setup.exe > NISH-Windows-Setup.exe.sha256
+          gh release upload beta-58 NISH-Beta-1.0.58.apk NISH-Beta-1.0.58.apk.sha256 NISH-Windows-Setup.exe NISH-Windows-Setup.exe.sha256 --clobber
+          gh release edit beta-58 --draft=false --prerelease
