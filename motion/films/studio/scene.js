@@ -70,7 +70,7 @@ export function make(plan) {
   // ---------------------------------------------------------------- the camera: a list of places, never a track per axis
   // `roll` is how far the picture tips, in degrees, when a move lands.
   const SH = [
-    { t: E.click - 0.02, d: 1.05, x: 960, y: 455, s: 1.18, roll: -2.4 }, ...(plan.lean ? [{ t: plan.lean, d: 0.8, x: 960, y: 420, s: 1.5, roll: 1.6 }] : []),
+    { t: E.click - 0.02, d: 1.05, x: 960, y: 455, s: 1.18, roll: -2.4 }, ...(plan.beats ?? []), ...(plan.lean ? [{ t: plan.lean, d: 0.8, x: 960, y: 420, s: 1.5, roll: 1.6 }] : []),
     { t: E.turn, d: E.open - E.turn + 0.25, x: 960, y: 408, s: plan.lean ? 2 : 1.75, slow: 1 }, { t: E.open, d: 0.8, x: 960, y: 540, s: 1, roll: 2.6 },
     { t: E.scenes, d: 0.8, x: 372, y: 330, s: 1.95, roll: -3 }, { t: E.frames, d: 0.85, x: 520, y: 770, s: 2.15, roll: 2.4 },
     { t: E.notes, d: 0.85, x: 1400, y: 440, s: 1.85, roll: 3 }, { t: E.second, d: 0.85, x: 1722, y: 356, s: 4.7, roll: -2.2 },
@@ -215,7 +215,7 @@ export function make(plan) {
   function panel(g, t, b) {
     const k = b.h / 78, cy = b.y + b.h / 2, x = b.x + 82 * k; g.save(); g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 40; g.shadowOffsetY = 12; g.fillStyle = "#1c1c1b"; pill(g, b.x, b.y, b.w, b.h); g.fill(); g.restore(); composerBox(g, b.x, b.y, b.w, b.h);
     // at rest it is NISH's whole composer: model, shield, branch and folder over it, the microphone inside
-    { const start = 1 - go(OUT, t, E.click - 0.02, 0.2), back_ = Math.max(0, pop(t, E.reload + 0.75, 2.2, 0.6)); UI.chipsOver(g, b, start, start - 1); if (t > E.reload + 0.75) UI.chipsOver(g, b, clamp(back_ * 1.4), 1 - back_); const m = Math.max(start, clamp(back_)); if (m > 0) icon(g, "mic", b.x + b.w - 96 * k, cy, 27 * k, ivory(0.6 * m)); }
+    { const start = 1 - go(OUT, t, E.click - 0.02, 0.2), back_ = Math.max(0, pop(t, E.reload + 0.75, 2.2, 0.6)) * clamp((1.2 - cam(t).s) * 8); UI.chipsOver(g, b, start, start - 1); if (t > E.reload + 0.75) UI.chipsOver(g, b, clamp(back_ * 1.4), 1 - back_); const m = Math.max(start, clamp(back_)); if (m > 0) icon(g, "mic", b.x + b.w - 96 * k, cy, 27 * k, ivory(0.6 * m)); }
     g.fillStyle = ivory(0.065); g.beginPath(); g.arc(b.x + 39 * k, cy, 29 * k, 0, 7); g.fill(); icon(g, "plus", b.x + 39 * k, cy, 28 * k, IVORY);
     g.save(); g.beginPath(); g.rect(x - 8 * k, b.y + 2, b.w - 170 * k, b.h - 4); g.clip();
     LINES.forEach((l, i) => {

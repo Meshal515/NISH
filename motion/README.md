@@ -64,7 +64,7 @@ under a second a frame instead of seventeen.
 | `kernel/lens.*` | the camera: flat pictures in space, focus, shutter |
 | `films/studio/`, `films/studio-silent/` | the studio, asked for aloud and in writing. Same scene, two scores |
 | `films/higgsfield/` | the Higgsfield key and the page that goes with it, and the film it makes. `cut.js` picks the moments |
-| `films/finale/` | ten shapes, a wall of everything shown, and the word it becomes. `node tools/shoot-ten.mjs && node tools/gather.mjs` first |
+| `films/finale/` | ten shapes, a wall of everything shown, and the word it becomes. `node tools/shoot-ten.mjs && node tools/gather.mjs` first. `sh tools/make-all.sh` makes every scene and joins them |
 | `kernel/camera.js` | a camera that lands, from a list of places |
 | `tools/sketch.py` | a storyboard in white pencil, drawn from a video's own frames |
 | `studies/` | four reference movements, measured, then performed with NISH's parts |

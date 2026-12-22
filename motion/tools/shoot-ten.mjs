@@ -1,7 +1,7 @@
 // node tools/shoot-ten.mjs [ids…]: a second and a bit of each of the ten shapes, moving, into cache/ten/<id>/00.jpg… for films/finale.
 // The film shape is not a page any more: it is the moment the Higgsfield scene ends on, so the two never disagree.
 import { execSync } from "node:child_process"; import { existsSync, mkdirSync, writeFileSync } from "node:fs"; import { createRequire } from "node:module"; import { createCanvas } from "@napi-rs/canvas"; import { open, ROOT } from "./host.mjs";
-export const COUNT = 36, RATE = 30, PAGES = { queue: ["home.html#queue", 4.5], study: ["study.html", 4.7], write: ["write.html", 4.7], design: ["design.html", 4.7], repo: ["repo.html", 4.7], code: ["code.html", 4.7], desk: ["desk.html", 4.7], bots: ["bots.html", 4.3], look: ["home.html#look", 3.9], film: [null, 21.0] };
+export const COUNT = 36, RATE = 30, PAGES = { queue: ["home.html#queue", 4.5], study: ["study.html", 4.7], write: ["write.html", 4.7], design: ["design.html", 4.7], repo: ["repo.html", 4.7], code: ["code.html", 4.7], desk: ["desk.html", 4.7], bots: ["bots.html", 4.3], look: ["home.html#look", 3.9], film: [null, 20.05] };
 if (process.argv[1].endsWith("shoot-ten.mjs")) {
   const only = process.argv.slice(2), list = Object.entries(PAGES).filter(([k]) => !only.length || only.includes(k)), pages = list.filter(([, [u]]) => u), out = (k, i) => `${ROOT}/cache/ten/${k}/${String(i).padStart(2, "0")}.jpg`; for (const [k] of list) mkdirSync(`${ROOT}/cache/ten/${k}`, { recursive: true });
   if (pages.length) { const { chromium } = createRequire(execSync("npm root -g").toString().trim() + "/")("playwright"), b = await chromium.launch(); let n = 0;
