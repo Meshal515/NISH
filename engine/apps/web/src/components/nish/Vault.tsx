@@ -33,6 +33,7 @@ import { CreatePage, NotePage, PageTree, Sheet } from "./canvas/Pages";
 import { VaultMap } from "./canvas/VaultMap";
 import { device, tr, uid, useCanvas } from "./canvas/client";
 import "./canvas/canvas.css";
+import { Pick } from "./Pick";
 
 type Params = { asset?: string; page?: string; folder?: string; mode?: string };
 const vault = tr("الخزنة", "Vault"),
@@ -249,7 +250,7 @@ function Connected({
       </div>
       <label className="flex h-12 items-center gap-2 rounded-2xl bg-muted px-4">
         <FolderOpen size={18} />
-        <select
+        <Pick
           aria-label={tr("تبديل الخزنة", "Switch vault")}
           className="min-w-0 flex-1 bg-transparent text-sm font-medium"
           value={active}
@@ -263,7 +264,7 @@ function Connected({
                 {p.title}
               </option>
             ))}
-        </select>
+        </Pick>
       </label>
       {parent?.pageKind === "folder" && (
         <button
@@ -309,7 +310,7 @@ function Connected({
       <div className="flex items-center gap-0.5 px-2 pt-2.5 pb-1.5">
         <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 hover:bg-(--nish-fill)">
           <FolderOpen size={16} className="shrink-0 text-muted-foreground" />
-          <select
+          <Pick
             aria-label={tr("تبديل الخزنة", "Switch vault")}
             className="min-w-0 flex-1 truncate bg-transparent text-sm font-semibold outline-none"
             value={active}
@@ -323,7 +324,7 @@ function Connected({
                   {p.title}
                 </option>
               ))}
-          </select>
+          </Pick>
         </label>
         <Tool name={newDoc} click={() => go({ ...home, mode: "new" })}>
           <FilePlus2 />

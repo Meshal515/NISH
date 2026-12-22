@@ -67,7 +67,9 @@ export function Sheet({
       className="nc-layer"
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
-        if (e.key === "Escape") close();
+        if (e.key !== "Escape") return;
+        e.stopPropagation(); // a sheet over a sheet: only the top one goes
+        close();
       }}
     >
       <button

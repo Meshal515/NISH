@@ -7,6 +7,7 @@ import type {
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { buildExperiencePrompt } from "./threadExperienceAction";
+import { Pick } from "./Pick";
 
 function ExperienceInput({
   label,
@@ -268,7 +269,7 @@ function ThreadExperienceSession({
             </button>
           ) : null}
           {view.history.length > 1 ? (
-            <select
+            <Pick
               value=""
               disabled={busy}
               aria-label={t("استعادة نسخة محفوظة", "Restore a saved version")}
@@ -285,7 +286,7 @@ function ThreadExperienceSession({
                     : `#${record.revision} · ${record.label}`}
                 </option>
               ))}
-            </select>
+            </Pick>
           ) : null}
           {definition ? (
             <button
@@ -436,7 +437,7 @@ function ThreadExperienceSession({
                   return (
                     <label key={block.id} className="grid gap-2">
                       <span dir="auto">{block.label}</span>
-                      <select
+                      <Pick
                         className="min-h-9 w-full rounded-md border border-border bg-background px-2"
                         disabled={busy}
                         value={typeof value === "string" ? value : ""}
@@ -450,7 +451,7 @@ function ThreadExperienceSession({
                             {choice.label}
                           </option>
                         ))}
-                      </select>
+                      </Pick>
                     </label>
                   );
               }

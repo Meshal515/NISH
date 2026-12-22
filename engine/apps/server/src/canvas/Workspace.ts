@@ -79,7 +79,20 @@ export const makeWorkspace = Effect.fn("Canvas.makeWorkspace")(function* (
               },
             }
           : input.change;
-      if (change.type === "upload") {
+      if (change.type === "shelve") {
+        const board = yield* store.restore(projectId);
+        if (!board) return yield* new CanvasConflict({ reason: "missing" });
+        yield* store.commit({
+          projectId,
+          version: input.version,
+          idempotencyKey: input.idempotencyKey,
+          actor: { type: "user", userId },
+          change: {
+            type: "project",
+            value: { ...board.project, state: change.deleted ? "Archived" : "Active" },
+          },
+        });
+      } else if (change.type === "upload") {
         if (input.type !== "edit") return yield* new CanvasConflict({ reason: "unauthorized" });
         if (!upload) return yield* new CanvasConflict({ reason: "unauthorized" });
         yield* upload(store, userId, input, change);

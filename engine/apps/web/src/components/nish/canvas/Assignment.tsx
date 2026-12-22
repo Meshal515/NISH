@@ -8,6 +8,7 @@ import { useNishThreads, isRunning, needsYou } from "../data";
 import { Sheet } from "./Pages";
 import { useSourceFile } from "./MediaPicker";
 import { tr } from "./client";
+import { Pick } from "../Pick";
 
 export function connected(w: CanvasRestore, me: AgentRecord) {
   const ids = new Set(
@@ -158,7 +159,7 @@ export function Assignment({
           <bdi>{me.name}</bdi> · <bdi className="truncate">{w.project.title}</bdi>
         </p>
         {tasks.length > 0 && (
-          <select
+          <Pick
             className="h-11 w-full rounded-xl border border-border bg-background px-2 text-sm"
             aria-label={tr("المهمة", "Task")}
             value={taskId}
@@ -172,7 +173,7 @@ export function Assignment({
                 {t.title}
               </option>
             ))}
-          </select>
+          </Pick>
         )}
         {lead && team.length > 0 && (
           <div>

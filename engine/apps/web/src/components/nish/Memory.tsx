@@ -20,6 +20,7 @@ import { Sheet } from "./canvas/Pages";
 import { Tool } from "./canvas/Board";
 import { tr, uid, useCanvas } from "./canvas/client";
 import { vaultCommand as command } from "./memoryRecords";
+import { Pick } from "./Pick";
 const permissions = tr("صلاحيات الذاكرة والمعرفة", "Memory and knowledge access"),
   add = tr("ذاكرة جديدة", "New memory"),
   edit = tr("تحرير", "Edit"),
@@ -194,7 +195,7 @@ export function Memory({
   );
   const scopePicker = (
     <>
-      <select
+      <Pick
         className={field}
         value={scope}
         disabled={panel === "edit" && !!draft}
@@ -208,7 +209,7 @@ export function Memory({
               {label}
             </option>
           ))}
-      </select>
+      </Pick>
       {scope.startsWith("canvas:") && (
         <button
           type="button"
@@ -365,7 +366,7 @@ export function Memory({
           ) : (
             <div className="flex flex-col gap-3">
               {panel === "permissions" && (
-                <select
+                <Pick
                   aria-label={tr("المحرك", "Provider")}
                   className={field}
                   value={current}
@@ -376,7 +377,7 @@ export function Memory({
                       {e.displayName}
                     </option>
                   ))}
-                </select>
+                </Pick>
               )}
               {scopePicker}
               {panel === "edit" ? (
@@ -389,7 +390,7 @@ export function Memory({
                     value={text}
                     onChange={(e) => write(e.target.value)}
                   />
-                  <select
+                  <Pick
                     aria-label={tr("مرجع", "Link")}
                     value={link}
                     className={field}
@@ -405,7 +406,7 @@ export function Memory({
                           {label}
                         </option>
                       ))}
-                  </select>
+                  </Pick>
                   <button
                     className={action}
                     type="button"
@@ -442,7 +443,10 @@ export function Memory({
                   {scope.startsWith("thread:") && (
                     <label className="flex min-h-11 items-center gap-3">
                       <input type="checkbox" name="recall" defaultChecked={rule?.recall === true} />
-                      {tr("أرفق الذكريات ذات الصلة تلقائيًا (يتطلب إذن القراءة)", "Attach relevant memories automatically (requires read access)")}
+                      {tr(
+                        "أرفق الذكريات ذات الصلة تلقائيًا (يتطلب إذن القراءة)",
+                        "Attach relevant memories automatically (requires read access)",
+                      )}
                     </label>
                   )}
                   {scope.startsWith("doc:") && (
@@ -451,7 +455,7 @@ export function Memory({
                       {tr("السماح بقراءة الصور عند الطلب", "Allow images on request")}
                     </label>
                   )}
-                  <select
+                  <Pick
                     name="write"
                     aria-label={tr("الكتابة", "Writing")}
                     defaultValue={rule?.write ?? "manual"}
@@ -466,7 +470,7 @@ export function Memory({
                     <option value="auto">
                       {tr("السماح بالتحديث التلقائي", "Allow automatic updates")}
                     </option>
-                  </select>
+                  </Pick>
                   <p className="text-xs leading-5 text-muted-foreground">
                     {tr(
                       "الإذن العام يسري على محادثات هذا المحرك. القيود الخاصة بالمشروع أو المحادثة لها الأولوية. تتطلب كتابة المحرك وصولًا كاملًا.",

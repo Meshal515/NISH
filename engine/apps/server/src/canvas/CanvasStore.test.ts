@@ -898,6 +898,42 @@ it.effect("lists, pins and reopens user projects without provisioning an agent",
         list.projects[0]?.pinned &&
         list.projects[0].title === "Updated",
     );
+    // Deleted from the list, brought back with all it had, and deleted ones refuse changes.
+    const shelve = (deleted: boolean, version: number) =>
+      call({
+        ...location,
+        type: "edit",
+        change: { type: "shelve", deleted },
+        version,
+        idempotencyKey: "shelve-" + version,
+      });
+    const other = { ...location, projectId: "other" };
+    yield* call({ ...input, projectId: "other", idempotencyKey: "other" });
+    const removed = yield* call({
+      ...other,
+      type: "edit",
+      change: { type: "shelve", deleted: true },
+      version: 1,
+      idempotencyKey: "other-gone",
+    });
+    assert.isTrue(removed.type === "open" && removed.workspace.project.state === "Archived");
+    const rename = {
+      ...other,
+      type: "edit",
+      change: { type: "metadata", title: "No", pinned: false },
+      version: 2,
+      idempotencyKey: "other-name",
+    } as const;
+    assert.isTrue(Exit.isFailure(yield* Effect.exit(call(rename))));
+    const back = yield* call({
+      ...other,
+      type: "edit",
+      change: { type: "shelve", deleted: false },
+      version: 2,
+      idempotencyKey: "other-back",
+    });
+    assert.isTrue(back.type === "open" && back.workspace.project.state === "Active");
+    assert.isTrue(Exit.isFailure(yield* Effect.exit(shelve(true, 9))));
     const open = yield* call({ ...location, type: "open" });
     assert.isTrue(
       open.type === "open" && open.workspace.version === 2 && !open.workspace.agents.length,

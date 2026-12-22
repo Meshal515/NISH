@@ -6,6 +6,7 @@ import ChatMarkdown from "../ChatMarkdown";
 import { isArabic, nishDir } from "./text";
 import { useNishProjects } from "./data";
 import { markdownVault, vaultKey } from "./markdownVault";
+import { Pick } from "./Pick";
 
 const t = (ar: string, en: string) => (isArabic ? ar : en);
 const unavailable = t(
@@ -51,7 +52,7 @@ export function VaultNotes({ link }: { link?: (ref: CanvasVaultRef) => void }) {
     <div className="min-w-0 px-2 py-2">
       <label className="flex items-center gap-2 text-sm">
         <BookOpen size={16} />
-        <select
+        <Pick
           className="h-10 min-w-0 flex-1 truncate bg-background"
           aria-label={t("مصدر الملاحظات", "Note source")}
           value={key}
@@ -63,7 +64,7 @@ export function VaultNotes({ link }: { link?: (ref: CanvasVaultRef) => void }) {
               {p.title}
             </option>
           ))}
-        </select>
+        </Pick>
       </label>
       {key && (
         <form

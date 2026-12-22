@@ -12,6 +12,7 @@ import { NishGitHubRow } from "../GitHubRow";
 import { useNishProjects } from "../data";
 import { openRepositoryPicker, pickedProjectKey, type PickedRepository } from "../RepositoryPicker";
 import { tr, uid } from "./client";
+import { Pick } from "../Pick";
 type Repository = CanvasProject["repositories"][number];
 type Patch = (links: CanvasProject["repositories"]) => unknown;
 
@@ -150,7 +151,7 @@ function Details({
         <>
           <label className="flex items-center justify-between gap-2">
             {tr("الصلاحية", "Access")}
-            <select
+            <Pick
               disabled={locked}
               value={link.access}
               className="max-w-44 rounded-lg bg-muted p-2"
@@ -160,12 +161,12 @@ function Details({
             >
               <option value="Read">{tr("قراءة فقط", "Read only")}</option>
               <option value="Write">{tr("قراءة وتعديل", "Read and write")}</option>
-            </select>
+            </Pick>
           </label>
           {status.data?.isRepo && (
             <label className="flex items-center justify-between gap-2">
               {tr("الفرع المستقر", "Stable branch")}
-              <select
+              <Pick
                 disabled={locked}
                 className="max-w-44 truncate rounded-lg bg-muted p-2"
                 value={link.stableBranch ?? ""}
@@ -179,7 +180,7 @@ function Details({
                       {r.name}
                     </option>
                   ))}
-              </select>
+              </Pick>
             </label>
           )}
           {link.access === "Write" && link.stableBranch && (

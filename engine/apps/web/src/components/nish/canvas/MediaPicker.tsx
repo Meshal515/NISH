@@ -26,6 +26,7 @@ import { useNishProjects } from "../data";
 import { useLedgerFiles } from "../ledger";
 import { Sheet } from "./Pages";
 import { tr } from "./client";
+import { Pick } from "../Pick";
 
 type Item = {
   key: string;
@@ -334,7 +335,7 @@ function Sources({
   const error = chat ? files.failed : search.error;
   return (
     <>
-      <select
+      <Pick
         className="mt-2 min-h-11 w-full rounded-xl border border-border bg-background px-2 text-sm"
         aria-label={chat ? tr("الوكيل", "Agent") : tr("المشروع", "Project")}
         value={chat ? thread?.agentId : project?.id}
@@ -351,7 +352,7 @@ function Sources({
                 {p.title}
               </option>
             ))}
-      </select>
+      </Pick>
       <div className="mt-2 max-h-[38dvh] min-h-24 overflow-y-auto">
         {loading ? (
           <p role="status" className={row}>

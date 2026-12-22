@@ -3,6 +3,7 @@ import type { CanvasNode, CanvasEdge } from "@t3tools/contracts";
 import { ArrowLeftRight, Unlink, X } from "lucide-react";
 import { lead, route, type Port, type Point } from "./geometry";
 import { tr } from "./client";
+import { Pick } from "../Pick";
 
 export const relations: Record<CanvasEdge["type"], string> = {
   delegation: tr("تفويض", "Delegation"),
@@ -114,7 +115,7 @@ export function EdgePanel({
   return (
     <div className="nc-popup absolute end-3 top-3 text-sm">
       <div className="flex items-center px-2">
-        <select
+        <Pick
           className="min-w-0 flex-1 bg-background py-3"
           aria-label={tr("العلاقة", "Relationship")}
           disabled={locked}
@@ -126,7 +127,7 @@ export function EdgePanel({
               {relations[type]}
             </option>
           ))}
-        </select>
+        </Pick>
         <button
           style={{ width: 38 }}
           type="button"

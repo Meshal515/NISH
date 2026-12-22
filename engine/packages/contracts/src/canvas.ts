@@ -727,6 +727,8 @@ export const CanvasRequest = Schema.Union([
       repositories,
       documentEdit,
       work,
+      // The whole board leaves the list, or comes back from the deleted ones.
+      Schema.Struct({ type: Schema.Literal("shelve"), deleted: Schema.Boolean }),
     ]),
   }),
   Schema.Struct({

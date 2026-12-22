@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { useMediaQuery } from "../../../hooks/useMediaQuery";
 import { tr } from "./client";
+import { Pick } from "../Pick";
 
 /** What was being written on each board, kept while the app is open. */
 const drafts = new Map<string, string>();
@@ -63,7 +64,7 @@ export function Composer({
         {members.length > 1 && (
           <>
             <ChevronDown size={14} aria-hidden />
-            <select
+            <Pick
               aria-label={tr("إلى من؟", "Who to?")}
               value={target.agentId}
               disabled={!!selected}
@@ -74,7 +75,7 @@ export function Composer({
                   {a.name}
                 </option>
               ))}
-            </select>
+            </Pick>
           </>
         )}
       </label>

@@ -89,6 +89,7 @@ const userProject = [
   "Paused:Active",
   "Completed:Active",
   "Archived:Paused",
+  "Archived:Active",
 ];
 const managerProject = [
   "Created:Planning",
