@@ -406,6 +406,8 @@ type ProviderSessionEventSignal =
 export interface ProviderSessionManagerV2LayerOptions {
   readonly idleTimeoutMs?: number;
   readonly maxIdlePinMs?: number;
+  /** How long this device keeps a resumable session, from the usual time. */
+  readonly readyTime?: (usualMs: number) => number;
 }
 
 function releaseStatusFor(
@@ -717,7 +719,7 @@ export const layerWithOptions = (
             runtime.idleTimeoutMs ??
             ((runtime.canResumeAfterRestart ??
             runtime.providerSession.capabilities.turns.supportsNativeResume === true)
-              ? readyTime(DEFAULT_IDLE_TIMEOUT_MS)
+              ? (options.readyTime ?? readyTime)(DEFAULT_IDLE_TIMEOUT_MS)
               : NO_RESUME_IDLE_TIMEOUT_MS),
         );
       const maxIdlePinMs = Math.max(0, options.maxIdlePinMs ?? DEFAULT_MAX_IDLE_PIN_MS);

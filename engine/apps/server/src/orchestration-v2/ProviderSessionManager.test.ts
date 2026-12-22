@@ -629,6 +629,7 @@ const makeProviderAdapter = Effect.fnUntraced(function* (
 
 function layerTest(input: {
   readonly state: Ref.Ref<TestProviderRuntimeState>;
+  readonly readyTime?: (usualMs: number) => number;
   readonly idleTimeoutMs?: number;
   readonly maxIdlePinMs?: number;
   readonly failEventStream?: boolean;
@@ -788,6 +789,8 @@ function layerTest(input: {
     ProviderSessionManager.layerWithOptions({
       ...(input.idleTimeoutMs === undefined ? {} : { idleTimeoutMs: input.idleTimeoutMs }),
       ...(input.maxIdlePinMs === undefined ? {} : { maxIdlePinMs: input.maxIdlePinMs }),
+      // A computer, wherever the tests run, unless one says otherwise.
+      readyTime: input.readyTime ?? ((usualMs) => usualMs),
     }).pipe(
       Layer.provide(
         Layer.mergeAll(
@@ -1435,6 +1438,12 @@ it.effect.each([
     minutes: 30,
   },
   {
+    resume: "native resume on a phone with room",
+    supportsNativeResume: true,
+    readyTime: () => 10 * 60_000,
+    minutes: 10,
+  },
+  {
     resume: "restart resume and its own idle timeout",
     supportsNativeResume: true,
     canResumeAfterRestart: true,
@@ -1443,7 +1452,7 @@ it.effect.each([
   },
 ])(
   "ProviderSessionManagerV2 releases an idle session with $resume after $minutes minutes",
-  ({ supportsNativeResume, canResumeAfterRestart, runtimeIdleTimeoutMs, minutes }) =>
+  ({ supportsNativeResume, canResumeAfterRestart, runtimeIdleTimeoutMs, readyTime, minutes }) =>
     Effect.gen(function* () {
       const state = yield* Ref.make(emptyState);
       const capabilities = {
@@ -1476,6 +1485,7 @@ it.effect.each([
             capabilities,
             ...(canResumeAfterRestart === undefined ? {} : { canResumeAfterRestart }),
             ...(runtimeIdleTimeoutMs === undefined ? {} : { runtimeIdleTimeoutMs }),
+            ...(readyTime === undefined ? {} : { readyTime }),
           }),
         ),
       );
