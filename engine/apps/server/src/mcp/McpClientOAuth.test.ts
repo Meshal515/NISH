@@ -218,7 +218,8 @@ it.effect("asks for a sign-in only where the server really wants one", () =>
         transport: {
           type: "http",
           url,
-          headers: key === undefined ? [] : [{ name: "Authorization", value: key }],
+          headers:
+            key === undefined ? [] : [{ name: "Authorization", value: key, sensitive: true }],
         },
       };
       return oauth.status(server);
