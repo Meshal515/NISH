@@ -212,15 +212,17 @@ it.effect("signs a server in, hands sessions its token and refreshes it before i
 it.effect("asks for a sign-in only where the server really wants one", () =>
   Effect.gen(function* () {
     const oauth = yield* McpClientOAuth.McpClientOAuth;
-    const status = (url: string, key?: string) =>
-      oauth.status({
+    const status = (url: string, key?: string) => {
+      const server: ResolvedMcpServer = {
         name: "tools",
         transport: {
           type: "http",
           url,
           headers: key === undefined ? [] : [{ name: "Authorization", value: key }],
         },
-      } as ResolvedMcpServer);
+      };
+      return oauth.status(server);
+    };
     // Offers accounts, and answers without one.
     const free = yield* oauthServer({ letsIn: "anyone" });
     assert.strictEqual(yield* status(free.url), "noSignIn");
