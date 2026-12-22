@@ -9,6 +9,7 @@ import {
   splitBlocks,
   wikiPageContext,
   wikiPageLink,
+  markLine,
 } from "./blocks.logic";
 it("round trips Markdown with multi-line code, task lists and attachments", () => {
   const source =
@@ -68,4 +69,13 @@ it("keeps a picked link through rename and refuses guessing between equally name
   expect(scopedPageIdFromHref("#nish-page=%", pages)).toBeUndefined();
   expect(linkPages(selected, [other, folder])).toBe("الخطة");
   expect(linkPages("[[الخطة]]", renamed)).toBe("[الخطة](#nish-page=different)");
+});
+
+it("turns the caret's line into a heading, list or task and back, keeping the caret on its letter", () => {
+  expect(markLine("one\ntwo", 5, "## ")).toEqual({ value: "one\n## two", caret: 8 });
+  expect(markLine("one\n## two", 8, "## ")).toEqual({ value: "one\ntwo", caret: 5 });
+  expect(markLine("- [x] done", 8, "- ")).toEqual({ value: "- done", caret: 4 });
+  expect(markLine("- [x] done", 8, "- [ ] ")).toEqual({ value: "done", caret: 2 });
+  expect(markLine("", 0, "- [ ] ")).toEqual({ value: "- [ ] ", caret: 6 });
+  expect(markLine("## قصير", 1, "> ")).toEqual({ value: "> قصير", caret: 2 });
 });

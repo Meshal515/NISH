@@ -24,6 +24,24 @@ export function moveBlock<T>(items: readonly T[], index: number, step: number) {
   }
   return copy;
 }
+const lineMark = /^(\s*)(#{1,6} |[-*+] \[[ xX]\] |[-*+] |\d+[.)] |> )?/;
+/**
+ * Turns the line the caret is on into a heading, a list item and so on, or back into plain text when it already is
+ * one. The caret stays on the same letter.
+ */
+export function markLine(value: string, caret: number, mark: string) {
+  const start = caret === 0 ? 0 : value.lastIndexOf("\n", caret - 1) + 1;
+  const found = lineMark.exec(value.slice(start));
+  const indent = found?.[1] ?? "",
+    old = found?.[2] ?? "";
+  const kind = (m: string) => m.replace(/\[[ xX]\]/, "[]").replace(/\d+[.)]/, "1.");
+  const next = kind(old) === kind(mark) ? "" : mark;
+  const after = start + indent.length + old.length;
+  return {
+    value: value.slice(0, start) + indent + next + value.slice(after),
+    caret: Math.max(start + indent.length + next.length, caret + next.length - old.length),
+  };
+}
 function insideFence(before: string) {
   let fence = "";
   for (const line of before.split("\n")) {

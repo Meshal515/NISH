@@ -2,7 +2,7 @@
 //   node nish/engine/freedom-build.mjs --id images-1 [--official /root/nish-engine] [--out /root/.nish/freedom/builds]
 //   node nish/engine/freedom-build.mjs --install-only   (the copy's packages alone, to test before a first build)
 // Run from the engine folder of the person's copy (~/.nish/freedom/source/engine). The build is
-// made on a throwaway copy (NISH's branding rewrites files) and staged like the official engine. It reuses the
+// made on a checkout of its own (NISH's branding rewrites files) and staged like the official engine. It reuses the
 // installed engine's packages when the runtime dependencies are the same; when the change adds or changes them, it
 // installs and compiles them here as the official build does (alpine-build.sh).
 import { execFileSync, spawnSync } from "node:child_process";
@@ -119,19 +119,44 @@ try {
 
 install();
 
-const work = Path.join(out, `${id}.work`);
 const stage = Path.join(out, `${id}.stage`);
-for (const dir of [work, stage]) FS.rmSync(dir, { recursive: true, force: true });
+FS.rmSync(stage, { recursive: true, force: true });
 FS.mkdirSync(out, { recursive: true });
 
-// The copy without its installed packages, which are linked back in: the build reads them, never changes them.
-// Every workspace package (apps, packages, scripts, infra, evals) has its own, so the whole tree is walked.
+// One checkout is kept between builds and moved to the new commit, so only what changed is written: copying the whole
+// tree takes minutes on a phone. Whatever the last build's branding rewrote goes back to the commit first.
+const tree = Path.join(out, ".tree");
+// The engine's folder inside the repository ("engine/").
+const prefix = git("rev-parse", "--show-prefix");
+const inTree = (...gitArgs) =>
+  execFileSync("git", ["-C", tree, ...gitArgs], { stdio: ["ignore", 2, 2] });
+const freshTree = () => {
+  FS.rmSync(tree, { recursive: true, force: true });
+  git("worktree", "prune");
+  git("worktree", "add", "--force", "--detach", "--no-checkout", tree, commit);
+  if (prefix) inTree("sparse-checkout", "set", "--cone", prefix);
+  inTree("checkout", "--force", "--detach", commit);
+};
+const work = Path.join(tree, prefix);
+if (FS.existsSync(Path.join(tree, ".git"))) {
+  try {
+    inTree("checkout", "--force", "--detach", commit);
+    inTree("clean", "-fdq", "-e", "node_modules");
+  } catch {
+    freshTree();
+  }
+} else freshTree();
+
+// The installed packages are linked in: the build reads them, never changes them. Every workspace package (apps,
+// packages, scripts, infra, evals) has its own, so the whole tree is walked.
 const skip = new Set(["node_modules", ".git", "dist", ".turbo", ".vite"]);
-FS.cpSync(source, work, { recursive: true, filter: (from) => !skip.has(Path.basename(from)) });
 const linkModules = (dir, depth) => {
   const modules = Path.join(dir, "node_modules");
-  if (FS.existsSync(modules))
-    FS.symlinkSync(modules, Path.join(work, Path.relative(source, dir), "node_modules"), "dir");
+  const link = Path.join(work, Path.relative(source, dir), "node_modules");
+  if (FS.existsSync(modules) && FS.existsSync(Path.dirname(link)) && !FS.existsSync(link)) {
+    FS.rmSync(link, { force: true });
+    FS.symlinkSync(modules, link, "dir");
+  }
   if (depth === 0) return;
   for (const entry of FS.readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory() && !skip.has(entry.name) && !entry.name.startsWith("."))
@@ -151,7 +176,6 @@ try {
   run(Path.join(work, "node_modules", ".bin", "vp"), ["run", "--filter", "t3", "build"]);
   run(process.execPath, ["nish/engine/stage.mjs", stage]);
 } catch (error) {
-  FS.rmSync(work, { recursive: true, force: true });
   FS.rmSync(stage, { recursive: true, force: true });
   fail(`The build failed: ${error instanceof Error ? error.message : String(error)}`);
 }
@@ -170,7 +194,7 @@ if (dependencies(stage) === dependencies(official)) {
   // New or changed packages loaded from disk, native ones among them: installed and compiled here, exactly as the
   // official engine's are, which needs the phone's own Linux (Alpine) and a few minutes.
   if (!FS.existsSync("/etc/alpine-release")) {
-    for (const dir of [work, stage]) FS.rmSync(dir, { recursive: true, force: true });
+    FS.rmSync(stage, { recursive: true, force: true });
     fail(
       "This change adds runtime packages, compiled on the phone's own Linux (Alpine). On this system, ask sync and let GitHub build it (NISH Freedom build), then node nish/engine/freedom-fetch.mjs --id <id> --commit <commit>.",
     );
@@ -178,7 +202,7 @@ if (dependencies(stage) === dependencies(official)) {
   try {
     run("sh", ["nish/engine/alpine-build.sh", stage, ""]);
   } catch (error) {
-    for (const dir of [work, stage]) FS.rmSync(dir, { recursive: true, force: true });
+    FS.rmSync(stage, { recursive: true, force: true });
     fail(
       `Installing or compiling the new packages failed: ${error instanceof Error ? error.message : String(error)}`,
     );
@@ -186,5 +210,4 @@ if (dependencies(stage) === dependencies(official)) {
   packages = "compiled";
 }
 FS.renameSync(stage, final);
-FS.rmSync(work, { recursive: true, force: true });
 console.log(JSON.stringify({ ok: true, built: final, id, commit, packages }));

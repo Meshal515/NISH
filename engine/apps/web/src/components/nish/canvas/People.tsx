@@ -47,6 +47,7 @@ import {
   useNishThreads,
   useOpenThread,
 } from "../data";
+import { resolveNishThreadState } from "../ThreadStatusBadge";
 import { PageTree, Sheet, PageMark } from "./Pages";
 import { closed } from "./Tasks";
 import { tr, uid } from "./client";
@@ -341,6 +342,19 @@ export function agentStatus(agent: AgentRecord, unverified: boolean) {
       ? tr("جاهز", "Ready")
       : agent.state;
 }
+/** The model as people know it ("Opus 5.6"), not its identifier. */
+function useModelName(
+  agent: AgentRecord,
+  thread: ReturnType<typeof useThreadShells>[number] | undefined,
+) {
+  const providers = useAtomValue(serverEnvironment.providersValueAtom(agent.environmentId));
+  const slug = thread?.modelSelection.model ?? agent.modelId;
+  const instance = thread?.modelSelection.instanceId ?? agent.instanceId;
+  return (
+    providers?.find((p) => p.instanceId === instance)?.models.find((m) => m.slug === slug)?.name ??
+    slug
+  );
+}
 /** What a member says, without the marks its chat draws as headings and lists. */
 const plain = (text: string) =>
   text
@@ -380,7 +394,10 @@ export function AgentBody({
   const task = record.tasks.find((t) => t.assigneeId === agent.agentId && !closed(t.state));
   const running = !!thread && isRunning(thread);
   const blocked = !!thread && needsYou(thread);
-  const asking = !!thread && !running && !blocked && !!said?.asks;
+  const last = thread && resolveNishThreadState(thread);
+  const failed = last === "failed" || last === "limited";
+  const asking = !!thread && !running && !blocked && !failed && !!said?.asks;
+  const model = useModelName(agent, thread);
   const state = !thread ? (
     tr("غير متاح", "Unavailable")
   ) : blocked ? (
@@ -390,6 +407,12 @@ export function AgentBody({
       <Activity kind={action.kind} />
     ) : (
       threadStatus(thread)
+    )
+  ) : failed && !delegated ? (
+    last === "limited" ? (
+      tr("انتهت الحصة", "Limit reached")
+    ) : (
+      tr("تعذّر الرد", "No answer")
     )
   ) : delegated ? (
     {
@@ -413,7 +436,7 @@ export function AgentBody({
       ? "ask"
       : running || delegated?.status === "running"
         ? "live"
-        : delegated?.status === "failed"
+        : failed || delegated?.status === "failed"
           ? "bad"
           : "quiet";
   const far = zoom < 0.55;
@@ -454,19 +477,16 @@ export function AgentBody({
             {words ||
               (running
                 ? tr("ينظر إلى اللوحة…", "Looking at the board…")
-                : tr("اكتب له ليبدأ", "Write to it to begin"))}
+                : failed
+                  ? tr("لم يصل رده. اضغط لترى السبب.", "Its answer did not arrive. Tap to see why.")
+                  : tr("اكتب له ليبدأ", "Write to it to begin"))}
           </span>
         </button>
       )}
       {!far && (
         <footer className="nc-foot">
           <span className="nc-owner">
-            <bdi>
-              {task?.title ??
-                (agent.delegation ? thread?.title : undefined) ??
-                thread?.modelSelection.model ??
-                agent.modelId}
-            </bdi>
+            <bdi>{task?.title ?? (agent.delegation ? thread?.title : undefined) ?? model}</bdi>
           </span>
           {agent.delegation &&
             thread &&

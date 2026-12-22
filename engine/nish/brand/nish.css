@@ -418,6 +418,10 @@ button[data-nish~="you-avatar"]::after {
   body:has([data-nish-bottom-nav]:not([hidden])) [data-slot="sidebar-inset"] {
     padding-bottom: calc(3.25rem + max(env(safe-area-inset-bottom), 0.75rem));
   }
+  /* a board or a note has its own bar at the top and hides the bottom one (canvas.css), so it takes the whole screen */
+  body:has([data-nish-page] .nc-top) [data-slot="sidebar-inset"] {
+    padding-bottom: 0;
+  }
 }
 
 /* Android's phone shell also runs at wide window sizes. Reserve room only for the

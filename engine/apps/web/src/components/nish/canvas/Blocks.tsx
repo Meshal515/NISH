@@ -2,19 +2,18 @@ import { type MouseEvent, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
-  ChevronDown,
+  Brackets,
+  Ellipsis,
   Circle,
   Heading2,
   List,
   ListChecks,
   Paperclip,
-  Plus,
   Quote,
   Square,
   Code2,
   Link2,
   Trash2,
-  Type,
 } from "lucide-react";
 import type { CanvasRestore, EnvironmentId } from "@t3tools/contracts";
 import { setMarkdownTaskChecked } from "@t3tools/shared/markdownTaskEdits";
@@ -24,6 +23,7 @@ import { AssetCard } from "./Assets";
 import { tr, uid } from "./client";
 import {
   enterAt,
+  markLine,
   linkPages,
   moveBlock,
   pageQueryAt,
@@ -34,18 +34,16 @@ import {
   wikiPageLink,
   type LinkablePage,
 } from "./blocks.logic";
-const formats = [
-  [Type, tr("فقرة", "Paragraph"), ""],
+/** What the line being written can become. */
+const marks = [
   [Heading2, tr("عنوان", "Heading"), "## "],
-  [List, tr("قائمة", "List"), "- "],
   [ListChecks, tr("قائمة مهام", "Checklist"), "- [ ] "],
-  [Link2, tr("رابط", "Link"), "[](https://)"],
+  [List, tr("قائمة", "List"), "- "],
   [Quote, tr("اقتباس", "Quote"), "> "],
-  [Code2, tr("كود", "Code block"), "~~~\n\n~~~"],
 ] as const;
 type Block = { id: string; value: string };
 const icon =
-  "grid size-10 shrink-0 place-items-center rounded-xl hover:bg-muted disabled:opacity-30";
+  "grid size-11 shrink-0 place-items-center rounded-full hover:bg-muted active:bg-muted disabled:opacity-30";
 export function Blocks({
   text,
   files,
@@ -142,6 +140,37 @@ export function Blocks({
     edit(block.id);
     focus(index);
   }
+  /** The field being written in, with the caret in it. */
+  function writing() {
+    const row = latest.current[active];
+    const el = window.document.activeElement;
+    return row && editing === row.id && el instanceof HTMLTextAreaElement ? { row, el } : null;
+  }
+  function mark(prefix: string) {
+    const now = writing();
+    if (!now) {
+      add(prefix);
+      return;
+    }
+    const next = markLine(now.row.value, now.el.selectionStart, prefix);
+    pending.current = { id: now.row.id, caret: next.caret };
+    commit(latest.current.with(active, { ...now.row, value: next.value }));
+  }
+  /** Puts text around what is selected, or at the caret. */
+  function wrap(before: string, after: string) {
+    const now = writing();
+    if (!now) {
+      add(before + after);
+      return;
+    }
+    const { selectionStart: from, selectionEnd: to } = now.el;
+    const { value } = now.row;
+    const next = value.slice(0, from) + before + value.slice(from, to) + after + value.slice(to);
+    const caret = from === to ? from + before.length : to + before.length + after.length;
+    pending.current = { id: now.row.id, caret };
+    commit(latest.current.with(active, { ...now.row, value: next }));
+    look(now.row.id, next, caret);
+  }
   async function upload(batch: File[]) {
     wait(true);
     const added: Block[] = [],
@@ -168,7 +197,7 @@ export function Blocks({
   return (
     <div
       data-nish-note=""
-      className="flex flex-1 flex-col gap-3"
+      className="flex flex-1 flex-col gap-1"
       onPaste={(e) => {
         const f = e.clipboardData.files[0];
         if (f && !busy && !reading) {
@@ -177,86 +206,6 @@ export function Blocks({
         }
       }}
     >
-      {!reading && (
-        <div className="sticky top-0 z-10 flex flex-wrap items-center border-b border-border bg-background py-1">
-          <button
-            type="button"
-            className="me-auto flex h-10 items-center gap-1 text-sm"
-            aria-expanded={menu}
-            onClick={() => toggle(!menu)}
-          >
-            <Plus size={16} />
-            {tr("بلوك", "Block")}
-            <ChevronDown size={14} />
-          </button>
-          <button
-            type="button"
-            className={icon}
-            disabled={busy}
-            aria-label={tr("صورة أو ملف", "Image or file")}
-            onClick={() => showPicker(true)}
-          >
-            <Paperclip size={17} />
-          </button>
-          {picker && (
-            <MediaPicker
-              environmentId={environmentId}
-              close={() => showPicker(false)}
-              add={(files) => {
-                showPicker(false);
-                void upload(files);
-              }}
-            />
-          )}
-          {failed.length > 0 && (
-            <button type="button" disabled={busy} onClick={() => void upload(failed)}>
-              {tr("إعادة المحاولة", "Retry")} · {failed.length}
-            </button>
-          )}
-          {([-1, 1] as const).map((d) => (
-            <button
-              type="button"
-              key={d}
-              className={icon}
-              aria-label={d === 1 ? tr("لأسفل", "Move down") : tr("لأعلى", "Move up")}
-              disabled={!blocks[active + d]}
-              onClick={() => {
-                commit(moveBlock(blocks, active, d));
-                focus(active + d);
-              }}
-            >
-              {d === 1 ? <ArrowDown size={17} /> : <ArrowUp size={17} />}
-            </button>
-          ))}
-          <button
-            type="button"
-            className={icon}
-            aria-label={tr("حذف البلوك", "Remove block")}
-            disabled={blocks.length === 1}
-            onClick={() => {
-              commit(blocks.toSpliced(active, 1));
-              focus(Math.max(0, active - 1));
-            }}
-          >
-            <Trash2 size={16} />
-          </button>
-          {menu && (
-            <div className="grid w-full grid-cols-2 gap-1 py-2">
-              {formats.map(([Icon, label, prefix]) => (
-                <button
-                  key={label}
-                  type="button"
-                  className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm hover:bg-muted"
-                  onClick={() => add(prefix)}
-                >
-                  <Icon size={16} />
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
       {blocks.map((block, index) => {
         const asset = /^!\[([^\n]*)\]\(nish-attachment:([a-zA-Z0-9_-]+)\)(?:\n([\s\S]*))?$/.exec(
           block.value,
@@ -308,7 +257,7 @@ export function Blocks({
               tabIndex={0}
               data-nish-live-block=""
               aria-label={tr("تحرير", "Edit") + " · " + (index + 1)}
-              className="min-h-11 cursor-text rounded-sm border-s-2 border-transparent px-3 py-2 text-base leading-7 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30"
+              className="min-h-11 cursor-text rounded-md py-1.5 text-base leading-7 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30"
               onFocus={(e) => {
                 if (e.target === e.currentTarget) open(index, "end");
               }}
@@ -348,7 +297,9 @@ export function Blocks({
               aria-controls={listing ? listId : undefined}
               aria-activedescendant={listing ? listId + "-" + (suggest?.pick ?? 0) : undefined}
               aria-label={
-                index ? tr("بلوك", "Block") + " " + (index + 1) : tr("نص الملاحظة", "Note body")
+                index
+                  ? tr("نص الملاحظة، فقرة ", "Note body, paragraph ") + (index + 1)
+                  : tr("نص الملاحظة", "Note body")
               }
               ref={(el) => {
                 if (el && pending.current.id === block.id) {
@@ -360,8 +311,7 @@ export function Blocks({
                 }
               }}
               className={
-                "min-h-11 w-full resize-none border-s-2 bg-transparent px-3 py-2 leading-7 outline-none [field-sizing:content] " +
-                (index === active ? "border-foreground/30 " : "border-transparent ") +
+                "min-h-11 w-full resize-none bg-transparent py-1.5 leading-7 outline-none [field-sizing:content] " +
                 (/^#{1,3} /.test(block.value) ? "text-xl font-semibold" : "text-base")
               }
               placeholder={blocks.length === 1 ? tr("ابدأ الكتابة…", "Start writing…") : undefined}
@@ -509,6 +459,140 @@ export function Blocks({
           </div>
         );
       })}
+      {!reading && (
+        <>
+          {/* The rest of the page is the note too: tapping under the text goes on writing. */}
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={tr("أكمل الكتابة", "Go on writing")}
+            className="min-h-24 flex-1 cursor-text"
+            onClick={() => {
+              const last = latest.current.length - 1;
+              if (latest.current[last]?.value.startsWith("![")) {
+                focus(last);
+                add("");
+              } else open(last, "end");
+            }}
+          />
+          {failed.length > 0 && (
+            <button
+              type="button"
+              className="min-h-11 self-start text-sm"
+              disabled={busy}
+              onClick={() => void upload(failed)}
+            >
+              {tr("إعادة رفع الملفات", "Retry the files")} · {failed.length}
+            </button>
+          )}
+          <div
+            role="toolbar"
+            aria-label={tr("اختصارات الكتابة", "Writing shortcuts")}
+            data-nish-note-bar=""
+            // A press must not take the caret out of the text.
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            {marks.map(([Icon, label, prefix]) => (
+              <button
+                key={label}
+                type="button"
+                className={icon}
+                aria-label={label}
+                onClick={() => mark(prefix)}
+              >
+                <Icon size={19} />
+              </button>
+            ))}
+            <button
+              type="button"
+              className={icon}
+              disabled={busy}
+              aria-label={tr("صورة أو ملف", "Image or file")}
+              onClick={() => showPicker(true)}
+            >
+              <Paperclip size={18} />
+            </button>
+            <button
+              type="button"
+              className={icon}
+              aria-label={tr("ربط بصفحة", "Link to a page")}
+              onClick={() => wrap("[[", "")}
+            >
+              <Brackets size={18} />
+            </button>
+            {menu && (
+              <>
+                <button
+                  type="button"
+                  className={icon}
+                  aria-label={tr("رابط", "Link")}
+                  onClick={() => wrap("[", "](https://)")}
+                >
+                  <Link2 size={18} />
+                </button>
+                <button
+                  type="button"
+                  className={icon}
+                  aria-label={tr("كود", "Code")}
+                  onClick={() => add("~~~\n\n~~~")}
+                >
+                  <Code2 size={18} />
+                </button>
+                {([-1, 1] as const).map((d) => (
+                  <button
+                    type="button"
+                    key={d}
+                    className={icon}
+                    aria-label={
+                      d === 1
+                        ? tr("انقل الفقرة لأسفل", "Move paragraph down")
+                        : tr("انقل الفقرة لأعلى", "Move paragraph up")
+                    }
+                    disabled={!blocks[active + d]}
+                    onClick={() => {
+                      commit(moveBlock(blocks, active, d));
+                      focus(active + d);
+                    }}
+                  >
+                    {d === 1 ? <ArrowDown size={18} /> : <ArrowUp size={18} />}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className={icon}
+                  aria-label={tr("احذف الفقرة", "Delete paragraph")}
+                  disabled={blocks.length === 1}
+                  onClick={() => {
+                    commit(blocks.toSpliced(active, 1));
+                    focus(Math.max(0, active - 1));
+                  }}
+                >
+                  <Trash2 size={18} />
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className={icon}
+              aria-expanded={menu}
+              aria-label={menu ? tr("أقل", "Less") : tr("المزيد", "More")}
+              onClick={() => toggle(!menu)}
+            >
+              <Ellipsis size={19} />
+            </button>
+          </div>
+          {picker && (
+            <MediaPicker
+              environmentId={environmentId}
+              close={() => showPicker(false)}
+              add={(files) => {
+                showPicker(false);
+                void upload(files);
+              }}
+            />
+          )}
+        </>
+      )}
     </div>
   );
 }

@@ -143,8 +143,8 @@ function Graph({ links }: { links: Links }) {
       Math.max(
         0.15,
         Math.min(
-          (el.clientWidth - 90) / Math.max(1, right - left),
-          (el.clientHeight - 120) / Math.max(1, bottom - top),
+          (el.clientWidth - 150) / Math.max(1, right - left),
+          (el.clientHeight - 210) / Math.max(1, bottom - top),
         ),
       ),
     );

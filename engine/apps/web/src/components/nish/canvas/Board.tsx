@@ -67,6 +67,7 @@ import { asks, closed, TaskBody, TaskSheet } from "./Tasks";
 import { useTalk, welcome } from "./talk";
 import { useThreadShells } from "../../../state/entities";
 import { isRunning, needsYou } from "../data";
+import { resolveNishThreadState } from "../ThreadStatusBadge";
 import { SidebarInset } from "../../ui/sidebar";
 import { nishDir } from "../text";
 import { uid, tr } from "./client";
@@ -388,6 +389,7 @@ export function Board({
         ({ agent, thread }) =>
           thread &&
           (needsYou(thread) ||
+            (!isRunning(thread) && resolveNishThreadState(thread) === "failed") ||
             (!isRunning(thread) && said.some((s) => s.agentId === agent.agentId && s.asks))),
       )
       .map((m) => m.agent.agentId),
@@ -821,6 +823,20 @@ export function Board({
     });
     choose([node.nodeId]);
     setEditing(node.nodeId);
+    const el = viewport.current;
+    // Let go near an edge or over the controls: bring both cards into sight.
+    if (el) {
+      const room = clear(el);
+      const top = node.y * camera.zoom + camera.y,
+        left = node.x * camera.zoom + camera.x;
+      if (
+        top < room.top - 12 ||
+        left < 12 ||
+        top + node.height * camera.zoom > el.clientHeight - room.bottom + 12 ||
+        left + node.width * camera.zoom > el.clientWidth - 12
+      )
+        focus([a, node], [node.nodeId]);
+    }
   }
   /** Changes how the selected cards of a blueprint are drawn. */
   function dress(look: Pick<CanvasNode, "shape" | "tint">) {
