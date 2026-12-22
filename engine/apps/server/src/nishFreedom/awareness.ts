@@ -21,7 +21,7 @@ export const NISH_ABILITIES: ReadonlyArray<{
   },
   {
     intent: "Plan and arrange work on the Canvas board",
-    tools: ["t3_canvas_brief", "t3_canvas_edit"],
+    tools: ["t3_canvas_brief", "t3_canvas_edit", "t3_canvas_task"],
   },
   {
     intent: "Remember or recall across chats, within what the user allowed",

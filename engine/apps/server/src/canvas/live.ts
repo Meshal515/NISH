@@ -153,6 +153,17 @@ export const readLive = Effect.fn("Canvas.live")(function* (
     )
     WHERE p.project_id=${projectId} AND c.deleted_at IS NULL AND c.archived_at IS NULL
       AND json_extract(a.value,'$.state')<>'Archived' ORDER BY s.started_at LIMIT 100`;
+  // The board shows what each member last said, from its own finished replies.
+  const said: { agentId: string; messageId: string; text: string }[] = [];
+  for (const member of members.slice(0, 16)) {
+    const [reply] = yield* sql<{ messageId: string; text: string }>`
+      SELECT message_id AS messageId,substr(json_extract(payload_json,'$.text'),1,600) AS text
+      FROM orchestration_v2_projection_messages
+      WHERE thread_id=${member.thread} AND role='assistant' AND streaming=0
+        AND trim(coalesce(json_extract(payload_json,'$.text'),''))<>''
+      ORDER BY created_at DESC,message_id DESC LIMIT 1`;
+    if (reply) said.push({ agentId: member.id, ...reply });
+  }
   const [latest] = yield* sql<{
     version: number;
   }>`SELECT sequence AS version FROM canvas_events WHERE project_id=${projectId} ORDER BY sequence DESC LIMIT 1`;
@@ -160,6 +171,7 @@ export const readLive = Effect.fn("Canvas.live")(function* (
     type: "live" as const,
     activity,
     signals,
+    ...(said.length ? { said } : {}),
     ...(delegated.length ? { delegated } : {}),
     ...latest,
   };

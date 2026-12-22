@@ -484,6 +484,8 @@ const actor = Schema.Union([
   Schema.Struct({ type: Schema.Literal("user"), userId: Id }),
   Schema.Struct({ type: Schema.Literal("coordinator"), agentId: Id }),
   Schema.Struct({ type: Schema.Literal("engine"), deviceId: Schema.optionalKey(DeviceId) }),
+  // A member moving its own task. `decide` accepts nothing else from it.
+  Schema.Struct({ type: Schema.Literal("agent"), agentId: Id }),
 ]);
 const owned = { taskId: Id, leaseId: Id };
 const metadata = Schema.Struct({
@@ -518,15 +520,39 @@ const documentEdit = Schema.Struct({
   type: Schema.Literal("document"),
   text: Schema.String.check(Schema.isMaxLength(500000)),
 });
+/** Names a new board carries until someone names it. A lead may name only such a board. */
+export const UNNAMED_BOARDS: ReadonlyArray<string> = ["كانفاس بلا عنوان", "Untitled canvas"];
+
+/** One step of a task that an agent does in its own chat, and the user's or lead's answer to it. */
+export const CanvasWork = Schema.Struct({
+  taskId: Id,
+  step: Schema.Literals(["start", "note", "block", "finish", "approve", "fix", "reset"]),
+  note: Schema.optionalKey(Id.check(Schema.isMaxLength(600))),
+  files: Schema.optionalKey(
+    Schema.Array(Id.check(Schema.isMaxLength(300))).check(Schema.isMaxLength(24)),
+  ),
+});
+export type CanvasWork = typeof CanvasWork.Type;
+const work = Schema.Struct({ type: Schema.Literal("work"), ...CanvasWork.fields });
+
 export const CanvasPlan = Schema.Struct({
-  ...revision,
+  // Without a version the edits apply to the board as it is when they arrive.
+  version: Schema.optionalKey(NonNegativeInt),
+  idempotencyKey: Id,
   edits: Schema.Array(
     Schema.Union([
       Schema.Struct({ op: Schema.Literal("move"), nodeId: Id, ...position }),
       Schema.Struct({
+        op: Schema.Literal("board"),
+        title: Schema.optionalKey(Id.check(Schema.isMaxLength(120))),
+        goal: Schema.optionalKey(Id.check(Schema.isMaxLength(600))),
+      }),
+      Schema.Struct({
         op: Schema.Literals(["task", "note"]),
         nodeId: Id,
-        ...position,
+        x: Schema.optionalKey(Schema.Finite),
+        y: Schema.optionalKey(Schema.Finite),
+        owner: Schema.optionalKey(Id),
         text: Id.check(Schema.isMaxLength(12000)),
       }),
       Schema.Struct({
@@ -547,6 +573,7 @@ export const CanvasPlan = Schema.Struct({
 export type CanvasPlan = typeof CanvasPlan.Type;
 const change = Schema.Union([
   Schema.Struct({ type: Schema.Literal("plan"), edits: CanvasPlan.fields.edits }),
+  work,
   Schema.Struct({
     type: Schema.Literal("passage"),
     before: Id.check(Schema.isMaxLength(3200)),
@@ -694,6 +721,7 @@ export const CanvasRequest = Schema.Union([
       upload,
       repositories,
       documentEdit,
+      work,
     ]),
   }),
   Schema.Struct({
@@ -724,6 +752,10 @@ export const CanvasResult = Schema.Union([
     version: Schema.optionalKey(NonNegativeInt),
     activity: Schema.Array(Schema.Struct({ agentId: Id, runId: Id, kind: CanvasActivity })),
     signals: Schema.Array(CanvasSignal),
+    // The start of each member's latest reply, so the board shows what they say.
+    said: Schema.optionalKey(
+      Schema.Array(Schema.Struct({ agentId: Id, messageId: Id, text: Schema.String })),
+    ),
     delegated: Schema.optionalKey(
       Schema.Array(
         Schema.Struct({

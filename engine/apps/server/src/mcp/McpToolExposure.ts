@@ -23,6 +23,8 @@ const LOCAL_TOOL_ALIASES = new Map([
   ["فريدوم", "nish_freedom"],
   ["كانفاس", "t3_canvas_brief"],
   ["الكانفاس", "t3_canvas_brief"],
+  ["مهمة", "t3_canvas_task"],
+  ["المهمة", "t3_canvas_task"],
   ["خزنة", "t3_vault_read"],
   ["الخزنة", "t3_vault_read"],
 ]);

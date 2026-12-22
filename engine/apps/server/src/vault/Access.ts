@@ -1,17 +1,20 @@
 import {
   CanvasSnapshot,
   type CanvasPlan,
+  type CanvasWork,
   canonicalJsonDigest,
   VaultError,
   type EnvironmentId,
   type MemoryChange,
   type VaultPolicy,
 } from "@t3tools/contracts";
+import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as S from "effect/Schema";
 import * as CanvasStore from "../canvas/CanvasStore.ts";
 import { validateDelegatedAncestry } from "../canvas/Delegation.ts";
+import { closed, refuseWork, reviewer, waitingFor } from "../canvas/work.ts";
 import { ServerEnvironmentIdentity } from "../environment/ServerEnvironment.ts";
 import { containsSensitiveVaultText, mutateVault, readPolicy, searchMemory, selectMemoryForRecall } from "./Memory.ts";
 const denied = new VaultError({ reason: "denied" });
@@ -37,6 +40,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
   origin: Origin,
   input:
     | (CanvasPlan & { kind: "plan" })
+    | (CanvasWork & { kind: "work" })
     | Read
     | { kind: "recall"; task: string }
     | Write
@@ -108,22 +112,82 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     return { w, me, own, adjacent, documents, owner: row.owner };
   });
   const board = yield* resolveBoard;
-  if (input.kind === "plan") {
-    if (!board || board.w.project.coordinatorId !== board.me.agentId) return yield* denied;
+  if (input.kind === "plan" || input.kind === "work") {
+    if (!board) return yield* denied;
+    const { w, me } = board;
     const store = yield* CanvasStore.CanvasStore.pipe(
       Effect.provide(CanvasStore.layer),
       Effect.provideService(ServerEnvironmentIdentity, {
         getEnvironmentId: Effect.succeed(environmentId),
       }),
     );
+    if (input.kind === "work") {
+      const { taskId, step, note, files } = input;
+      const work = {
+        taskId,
+        step,
+        ...(note === undefined ? {} : { note }),
+        ...(files === undefined ? {} : { files }),
+      };
+      const who = { user: false, agentId: me.agentId } as const;
+      const why = refuseWork(w, work, who, yield* Clock.currentTimeMillis);
+      if (why !== null) return yield* encode({ ok: false, why });
+      const event = yield* store.commit({
+        projectId: w.project.projectId,
+        actor: { type: "agent", agentId: me.agentId },
+        // The board's own version tells one step from the next. A repeated step is a new, harmless note.
+        idempotencyKey: "work:" + canonicalJsonDigest([thread, w.version, work]),
+        version: w.version,
+        change: { type: "work", ...work },
+      });
+      const task = w.tasks.find((t) => t.taskId === taskId)!;
+      const lead = reviewer(w, task);
+      return yield* encode({
+        ok: true,
+        canvas: w.project.projectId,
+        version: event.sequence,
+        state: event.transitions.find((t) => t.id === taskId)?.to ?? task.state,
+        ...(step === "finish" && lead
+          ? {
+              next:
+                "Tell the lead in one short t3_thread_send message that it is ready for review.",
+              lead: { name: lead.name.slice(0, 100), threadId: lead.threadId },
+            }
+          : {}),
+        ...(step === "fix" || step === "approve"
+          ? { owner: w.agents.find((a) => a.agentId === task.assigneeId)?.threadId }
+          : {}),
+      });
+    }
+    if (w.project.coordinatorId !== me.agentId) return yield* denied;
+    const key = "plan:" + canonicalJsonDigest([thread, provider, input.idempotencyKey]);
+    let { version } = input;
+    if (version === undefined) {
+      // A retry after a lost answer finds its first revision, whatever teammates changed since.
+      const [prior] = yield* sql<{ sequence: number }>`SELECT sequence FROM canvas_events
+        WHERE project_id=${w.project.projectId} AND idempotency_key=${key}`;
+      version = prior ? prior.sequence - 1 : w.version;
+    }
     const event = yield* store.commit({
-      projectId: board.w.project.projectId,
-      actor: { type: "coordinator", agentId: board.me.agentId },
-      idempotencyKey: "plan:" + canonicalJsonDigest([thread, provider, input.idempotencyKey]),
-      version: input.version,
+      projectId: w.project.projectId,
+      actor: { type: "coordinator", agentId: me.agentId },
+      idempotencyKey: key,
+      version,
       change: { type: "plan", edits: input.edits },
     });
-    return yield* encode({ version: event.sequence, affected: event.affectedIds });
+    const after = yield* store.restore(w.project.projectId);
+    const placed = new Set(event.affectedIds);
+    return yield* encode({
+      version: event.sequence,
+      // The ids the next step needs: a card's id is not its task's id.
+      tasks: after?.nodes
+        .filter((n) => n.type === "task" && placed.has(n.nodeId))
+        .map((n) => ({
+          nodeId: n.nodeId,
+          taskId: n.refId,
+          title: after.tasks.find((t) => t.taskId === n.refId)?.title,
+        })),
+    });
   }
   const permissions = Effect.gen(function* () {
     const rows = yield* sql<{
@@ -134,7 +198,10 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     if (!owner || rows.some((r) => r.owner !== owner)) return null;
     const policies = yield* Effect.forEach(rows, (r) => readPolicy(r.payload));
     const grants = new Map(policies.map((p) => [p.scope, p]));
-    if (board?.owner === owner && (input.kind === "memory" || input.kind === "canvas")) {
+    if (
+      board?.owner === owner &&
+      (input.kind === "memory" || input.kind === "canvas" || input.kind === "recall")
+    ) {
       const scope = "canvas:" + board.w.project.projectId;
       if (!grants.has(scope))
         grants.set(scope, { scope, provider, read: true, write: "auto", version: 0 });
@@ -253,7 +320,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       const task = w.tasks.find(
         (t) =>
           t.taskId === input.nodeId &&
-          (coordinator || t.assigneeId === me.agentId) &&
+          (coordinator || t.assigneeId === me.agentId || t.assigneeId === null) &&
           !["Completed", "Cancelled"].includes(t.state),
       );
       if (task) {
@@ -294,22 +361,10 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       };
     });
 
-    const links = new Set(
-      w.edges.flatMap((e) =>
-        (e.type === "communication" || e.type === "delegation") && own.has(e.source)
-          ? [e.target]
-          : e.type === "communication" && own.has(e.target)
-            ? [e.source]
-            : [],
-      ),
-    );
-    const peers = new Set(
-      w.nodes.filter((n) => links.has(n.nodeId) && n.type === "agent").map((n) => n.refId),
-    );
+    // Everyone the user put on this board is one team. A line between two cards is not needed to talk.
     const contacts = w.agents
       .filter(
         (a) =>
-          peers.has(a.agentId) &&
           a.briefAccess !== false &&
           a.agentId !== me.agentId &&
           a.environmentId === environmentId &&
@@ -340,8 +395,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       granted?.owner === board.owner ? granted.grants.get(memoryScope) : undefined;
     const open = w.tasks.filter(
       (t) =>
-        (coordinator || t.assigneeId === me.agentId) &&
-        !["Completed", "Cancelled"].includes(t.state),
+        (coordinator || t.assigneeId === me.agentId || t.assigneeId === null) && !closed(t),
     );
     return yield* encode({
       version: w.version,
@@ -410,6 +464,11 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
         taskId: t.taskId,
         title: t.title.slice(0, 180),
         state: t.state,
+        ...(t.reason ? { note: t.reason.slice(0, 240) } : {}),
+        ...(waitingFor(w, t).length
+          ? { waitsFor: waitingFor(w, t).map((d) => d.title.slice(0, 90)) }
+          : {}),
+        ...(t.softFileLocks.length ? { files: t.softFileLocks.map((l) => l.path) } : {}),
         assignee: w.agents.find((a) => a.agentId === t.assigneeId)?.name.slice(0, 100),
       })),
       nextOffset: offset + 8 < Math.max(open.length, cards.length) ? offset + 8 : null,
@@ -425,13 +484,24 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
   const scopes = policies.filter((p) => !p.scope.startsWith("doc:"));
   if (input.kind === "recall") {
     if (binding && !board) return yield* denied;
+    const shared = "canvas:" + board?.w.project.projectId;
     const facts = yield* selectMemoryForRecall(
       owner,
       // A turn carries authoritative thread and provider ids, not the signed-in client's
       // owner subject. Do not infer permission to send user/project/agent data from
       // another owner's grant. The first rollout enables explicit per-chat consent only.
-      scopes.filter((p) => p.scope === "thread:" + thread && p.recall === true && canRead(p)).map((p) => p.scope),
+      // A board is different: its owner is known from the board itself, and its members can already read
+      // this scope with the tool. Bringing it to them only saves the asking.
+      scopes
+        .filter(
+          (p) =>
+            canRead(p) &&
+            ((p.scope === "thread:" + thread && p.recall === true) ||
+              (board?.owner === owner && p.scope === shared)),
+        )
+        .map((p) => p.scope),
       input.task,
+      board?.owner === owner ? shared : undefined,
     );
     return facts.length ? yield* encode(facts) : "";
   }
@@ -586,12 +656,16 @@ export const scopedAutomaticRecall = Effect.fn("Vault.scopedAutomaticRecall")(fu
   if (!task.trim()) return "";
   const sql = yield* SqlClient.SqlClient;
   // Keep opted-out turns off the writer transaction; granted turns recheck all limits inside it.
+  const member = yield* sql`
+    SELECT 1 FROM canvas_projects p, json_each(p.snapshot,'$.agents') a
+      WHERE instr(p.snapshot,${origin.thread})>0 AND json_extract(a.value,'$.threadId')=${origin.thread} LIMIT 1
+  `;
   const optedIn = yield* sql`
     SELECT 1 FROM vault_latest WHERE provider=${origin.provider}
       AND scope=${"thread:" + origin.thread}
       AND json_extract(payload, '$.read')=1 AND json_extract(payload, '$.recall')=1 LIMIT 1
   `;
-  if (!optedIn.length) return "";
+  if (!optedIn.length && !member.length) return "";
   return yield* sql.withTransaction(accessVault(origin, { kind: "recall", task })).pipe(
     Effect.orElseSucceed(() => ""),
   );

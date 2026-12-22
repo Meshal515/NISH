@@ -1,5 +1,6 @@
 import type { CanvasDrawing, CanvasSnapshot, TaskRecord } from "@t3tools/contracts";
 import { CanvasConflict } from "./invariants.ts";
+import { closed } from "./work.ts";
 
 const invalid = new CanvasConflict({ reason: "reference" });
 const blocked = new CanvasConflict({ reason: "transition" });
@@ -61,16 +62,25 @@ export function applyDrawing(
     if (byId.has(old.nodeId)) continue;
     if (old.type === "task") {
       const t = tasks.get(old.refId);
+      // Finished work leaves the board when the user clears it. Its lines go with the card.
+      const settled = t !== undefined && closed(t) && !t.attempts.length && !t.lease;
       if (
-        t?.state !== "Draft" ||
+        !settled &&
+        (t?.state !== "Draft" ||
         t.attempts.length ||
         t.pendingRecovery ||
         t.lease ||
         t.assigneeId ||
-        t.dependencies.length
+        t.dependencies.length)
       )
         return blocked;
       tasks.delete(old.refId);
+      for (const [id, other] of tasks)
+        if (other.dependencies.includes(old.refId))
+          tasks.set(id, {
+            ...other,
+            dependencies: other.dependencies.filter((d) => d !== old.refId),
+          });
     }
     if (state.tasks.some((t) => (t.lease || t.pendingRecovery) && t.assigneeId === old.refId))
       return blocked;

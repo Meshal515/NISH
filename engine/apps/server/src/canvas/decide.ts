@@ -2,13 +2,15 @@ import type {
   AgentRecord,
   CanvasCommand,
   CanvasMessage,
+  CanvasNode,
   CanvasSnapshot,
   ProjectEvent,
   TaskRecord,
 } from "@t3tools/contracts";
-import { canonicalJsonDigest } from "@t3tools/contracts";
+import { canonicalJsonDigest, UNNAMED_BOARDS } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import { applyDrawing } from "./drawing.ts";
+import { applyWork, refuseWork } from "./work.ts";
 import {
   CanvasConflict,
   delegatedEdgeId,
@@ -46,6 +48,28 @@ function finish(
     tasks: put(state.tasks, settled, "taskId"),
     agents: state.agents.map((a) => (a.agentId === task.assigneeId ? { ...a, state: next } : a)),
   };
+}
+
+/** An agent's card, by the name a model has at hand: its card, its id, its chat or its exact name. */
+function agentCard(cards: readonly CanvasNode[], agents: readonly AgentRecord[], ref: string) {
+  const live = agents.filter((a) => a.state !== "Archived");
+  const named = live.filter((a) => a.name === ref);
+  const agent =
+    live.find((a) => a.agentId === ref || a.threadId === ref) ??
+    (named.length === 1 ? named[0] : undefined);
+  return cards.find((c) => c.type === "agent" && (c.nodeId === ref || c.refId === agent?.agentId));
+}
+
+/** The first free place under the owner's card, or under everything when there is no owner. */
+function freeSpot(cards: readonly CanvasNode[], owner?: CanvasNode) {
+  const gap = 40;
+  const x = owner?.x ?? Math.min(0, ...cards.map((c) => c.x));
+  let y = owner ? owner.y + owner.height + gap : cards.length ? -Infinity : 0;
+  if (!owner) for (const c of cards) y = Math.max(y, c.y + c.height + gap);
+  for (const c of cards.toSorted((a, b) => a.y - b.y))
+    if (c.x < x + 244 + gap && x < c.x + c.width + gap && c.y < y + 156 + gap && y < c.y + c.height + gap)
+      y = c.y + c.height + gap;
+  return { x, y };
 }
 
 const userProject = [
@@ -152,6 +176,13 @@ export const decide = Effect.fn("Canvas.decide")(function* (
   const denied = new CanvasConflict({ reason: "unauthorized" });
   const lost = new CanvasConflict({ reason: "lease" });
   if (engine && !actor.deviceId) return yield* denied;
+  // A member moves its own work and nothing else.
+  if (
+    actor.type === "agent" &&
+    (change.type !== "work" ||
+      !current?.agents.some((a) => a.agentId === actor.agentId && a.state !== "Archived"))
+  )
+    return yield* denied;
   if (actor.type === "coordinator" && current?.project.coordinatorId !== actor.agentId)
     return yield* denied;
   if (!current && (change.type !== "project" || !user || change.value.state !== "Created"))
@@ -253,6 +284,15 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       affectedIds.push(projectId);
       break;
     }
+    case "work": {
+      if (!user && actor.type !== "agent") return yield* denied;
+      const who = user
+        ? ({ user: true } as const)
+        : ({ user: false, agentId: actor.agentId } as const);
+      if (refuseWork(state, change, who, now) !== null) return yield* illegal;
+      state = applyWork(state, change, who, now, affectedIds);
+      break;
+    }
     case "plan": {
       if (actor.type !== "coordinator" || !["Created", "Active", "Waiting"].includes(project.state))
         return yield* denied;
@@ -261,9 +301,29 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       const wires = [...edges],
         texts = [...(state.texts ?? [])];
       const fresh = new Set<string>();
+      let named = project;
       for (const edit of change.edits) {
         if (edit.op === "connect") continue;
-        const { nodeId, x, y } = edit;
+        if (edit.op === "board") {
+          // A name the user chose stays theirs.
+          if (edit.title !== undefined && edit.title !== named.title) {
+            if (!UNNAMED_BOARDS.includes(project.title)) return yield* denied;
+            named = { ...named, title: edit.title };
+          }
+          if (edit.goal !== undefined)
+            named = { ...named, shared: { ...named.shared, goal: edit.goal } };
+          continue;
+        }
+        const { nodeId } = edit;
+        const owner =
+          edit.op === "task" && edit.owner !== undefined
+            ? agentCard([...cards.values()], agents, edit.owner)
+            : undefined;
+        if (edit.op !== "move" && edit.owner !== undefined && !owner) return yield* illegal;
+        const { x, y } =
+          edit.x !== undefined && edit.y !== undefined
+            ? { x: edit.x, y: edit.y }
+            : freeSpot([...cards.values()], owner);
         if (Math.abs(x) > 1e6 || Math.abs(y) > 1e6) return yield* illegal;
         const prior = cards.get(nodeId);
         if (edit.op === "move") {
@@ -275,6 +335,13 @@ export const decide = Effect.fn("Canvas.decide")(function* (
           cards.set(nodeId, { nodeId, refId, x, y, type: edit.op, width: 244, height: 156 });
           texts.push({ refId, content: edit.text });
           fresh.add(nodeId);
+          if (owner)
+            wires.push({
+              edgeId: canonicalJsonDigest([projectId, nodeId, owner.nodeId, "ownership"]),
+              source: nodeId,
+              target: owner.nodeId,
+              type: "ownership",
+            });
         }
       }
       for (const edit of change.edits) {
@@ -317,7 +384,8 @@ export const decide = Effect.fn("Canvas.decide")(function* (
         affectedIds,
       );
       if ("_tag" in update) return yield* update;
-      state = update;
+      state = { ...update, project: named };
+      if (named !== project) affectedIds.push(projectId);
       break;
     }
     case "drawing": {

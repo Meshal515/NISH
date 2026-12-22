@@ -92,13 +92,16 @@ export const selectMemoryForRecall = Effect.fn("Vault.selectMemoryForRecall")(fu
   owner: string,
   scopes: readonly string[],
   task: string,
+  // A team starts from what it already learned, even when the message shares no word with it.
+  team?: string,
 ) {
   const words = memoryTerms(task.slice(0, 1600))
     .filter((word) => word.length >= 3 && !recallStop.has(word))
     .slice(0, 20);
-  if (!scopes.length || !words.length) return [];
+  const known = team !== undefined && scopes.includes(team);
+  if (!scopes.length || (!words.length && !known)) return [];
   const sql = yield* SqlClient.SqlClient;
-  const rows = yield* sql<Row>`
+  const matches = !words.length ? [] : yield* sql<Row>`
     SELECT l.payload FROM vault_latest l JOIN vault_terms t ON t.id=l.id AND t.owner=l.owner
     WHERE l.owner=${owner} AND l.provider='' AND l.scope IN ${sql.in(scopes)}
       AND json_extract(l.payload, '$.deleted')=0
@@ -110,6 +113,14 @@ export const selectMemoryForRecall = Effect.fn("Vault.selectMemoryForRecall")(fu
       json_extract(l.payload, '$.pinned') DESC, json_extract(l.payload, '$.updated') DESC, l.id
     LIMIT 12
   `;
+  const latest = !known ? [] : yield* sql<Row>`
+    SELECT payload FROM vault_latest
+    WHERE owner=${owner} AND provider='' AND scope=${team}
+      AND json_extract(payload, '$.deleted')=0 AND json_extract(payload, '$.proposal') IS NULL
+    ORDER BY json_extract(payload, '$.pinned') DESC, json_extract(payload, '$.updated') DESC, id
+    LIMIT ${RECALL_MAX_ITEMS}
+  `;
+  const rows = [...new Map([...matches, ...latest].map((row) => [row.payload, row])).values()];
   const facts = [];
   let bytes = 2;
   const encoder = new TextEncoder();
