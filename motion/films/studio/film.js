@@ -13,7 +13,7 @@ const X = 960, path = [[0, X, 455, 1.02, 0], [AT.click, X, 455, 1.025, 0], [1.9,
 const pen = [11.12, 11.44, 12.36, 13.3, 14.55, 14.95, 15.9]; // leaves the mark, scenes, frames, notes, back, the shot, the second
 const turn = [17.32, 18.5, 18.95]; // the first part turns, the last part turns, everything passes
 const scene = make({
-  dur: D, wave: 1, at: AT, cues: CUES, ticks: TICKS, voices: VOICES, lines: [{ a: 0, first: 1, quiet: "Message Opus" }, { a: VOICES[0].at - 0.1, quiet: "Opus is talking" }, { a: u0 - 0.3, quiet: "Opus is listening" }, ...later], speech, path, pen, turn, hints: [21.28, 21.52, 21.76], start: { x: 107, y: 508, w: 1678, h: 131 },
+  dur: D, wave: 1, at: AT, cues: CUES, ticks: TICKS, voices: VOICES, lines: [{ a: 0, first: 1, quiet: "Message Opus" }, { a: VOICES[0].at - 0.1, quiet: "Opus is talking" }, { a: u0 - 0.3, quiet: "Opus is listening" }, ...later, { a: 24.86, quiet: "Message Opus" }], speech, path, pen, turn, hints: [21.28, 21.52, 21.76], start: { x: 107, y: 508, w: 1678, h: 131 },
   hand: (button, S, cam, note) => [{ p: [1668, 590] }, { t: 0.3, d: 0.5, p: [1728, 590] }, { t: AT.done, d: 0.01, p: [1700, 1120] }, { t: AT.reload - 0.8, d: 0.7, p: [1352, 988] }, { t: AT.grab - 0.35, d: 0.01, p: [1990, 700] }, { t: AT.grab - 0.3, d: 0.9, p: [900, 470] }, { t: AT.pick - 0.8, d: 0.7, p: (t) => S(cam(t), note(1).x + 190, note(1).y + 120) }],
   seen: [[0, AT.click + 0.45], [AT.reload - 0.85, AT.reload + 0.45], [AT.grab - 0.3, AT.drop + 0.3], [AT.pick - 0.8, AT.pick + 0.9]],
 });
