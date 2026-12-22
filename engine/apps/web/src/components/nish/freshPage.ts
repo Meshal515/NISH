@@ -1,6 +1,6 @@
 import { isElectron } from "../../env";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
-import { environmentSummaries } from "../../state/environments";
+import { environmentSummaries } from "../../state/presentation";
 import { primaryEnvironmentIdAtom } from "../../state/primaryEnvironment";
 
 const ENTRY = /\/assets\/index-[\w-]+\.js/;
