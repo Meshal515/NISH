@@ -50,6 +50,14 @@ export const heavyWork = (all: ReadonlyArray<Proc>, engine: number): ReadonlyArr
   return found;
 };
 
+const MINUTE = 60_000;
+/**
+ * How long an agent that finished stays ready on a phone. Starting it again costs the next message about eight
+ * seconds, keeping it about 200 MB: so it stays while there is room, and goes soon when there is not.
+ */
+export const readyFor = (freeMb: number | null, usual: number): number =>
+  freeMb !== null && freeMb >= 2_400 ? Math.max(usual, 10 * MINUTE) : usual;
+
 /** "0-2" or "0,2-3" as the kernel writes it. */
 export const cores = (list: string): ReadonlyArray<number> =>
   list

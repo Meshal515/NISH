@@ -7,7 +7,15 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";
 
-import { cores, heatAfter, heavyWork, share, type Heat, type Proc } from "./workTurns.logic.ts";
+import {
+  cores,
+  heatAfter,
+  heavyWork,
+  readyFor,
+  share,
+  type Heat,
+  type Proc,
+} from "./workTurns.logic.ts";
 import { TURN_COMMAND, turnScript } from "./turnScript.ts";
 
 /** Only a phone runs the agents, the engine and its owner's apps on one battery in one hand. */
@@ -23,6 +31,15 @@ const read = (path: string) => {
     return null; // it ended while it was looked at, or the phone hides it
   }
 };
+
+/** Memory apps can still take, in MB; null where it cannot be read. */
+const freeMemory = () => {
+  const kb = /^MemAvailable:\s*(\d+)/mu.exec(read("/proc/meminfo") ?? "")?.[1];
+  return kb === undefined ? null : Math.round(Number(kb) / 1024);
+};
+
+/** How long a finished agent stays ready here: the usual time on a computer, longer on a phone with room. */
+export const readyTime = (usual: number) => (onPhone() ? readyFor(freeMemory(), usual) : usual);
 
 const batteryZone = () => {
   try {

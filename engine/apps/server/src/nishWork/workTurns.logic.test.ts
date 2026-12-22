@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 
-import { cores, heatAfter, heavyWork, share } from "./workTurns.logic.ts";
+import { cores, heatAfter, heavyWork, readyFor, share } from "./workTurns.logic.ts";
 
 const p = (pid: number, parent: number, command: string) => ({ pid, parent, command });
 
@@ -37,6 +37,12 @@ describe("heavy work of several agents", () => {
     assert.strictEqual(heatAfter("hot", 40_500), "hot");
     assert.strictEqual(heatAfter("hot", 40_000), "warm");
     assert.strictEqual(heatAfter("hot", null), "cool");
+  });
+  it("keeps a finished agent ready only while the phone has room for it", () => {
+    assert.strictEqual(readyFor(3_500, 120_000), 600_000);
+    assert.strictEqual(readyFor(1_900, 120_000), 120_000);
+    assert.strictEqual(readyFor(null, 120_000), 120_000);
+    assert.strictEqual(readyFor(3_500, 1_800_000), 1_800_000);
   });
   it("always leaves heavy work a core", () => {
     assert.deepEqual(cores("0-2,5"), [0, 1, 2, 5]);
