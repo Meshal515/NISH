@@ -37,6 +37,8 @@ const oauthServer = (
     readonly discovery?: "standard" | "oidc-appended" | "challenge";
     /** Metadata past the size T3 reads. */
     readonly oversizedMetadata?: boolean;
+    /** Who may start a session without a sign-in: anyone, or a request with this Authorization. */
+    readonly letsIn?: "anyone" | `Bearer ${string}`;
   } = {},
 ) =>
   Effect.acquireRelease(
@@ -100,6 +102,11 @@ const oauthServer = (
                     ? { token_endpoint_auth_methods_supported: ["client_secret_basic"] }
                     : {}),
                 });
+              }
+              if (path === "/mcp" && request.method === "POST" && options.letsIn !== undefined) {
+                const welcome =
+                  options.letsIn === "anyone" || request.headers.authorization === options.letsIn;
+                return json(welcome ? 200 : 401, {});
               }
               if (path === "/register") return json(201, { client_id: "registered" });
               if (path === "/token") {
@@ -199,6 +206,29 @@ it.effect("signs a server in, hands sessions its token and refreshes it before i
       transport: { type: "http", url: `${mock.url}/elsewhere`, headers: [] },
     };
     assert.isUndefined(yield* oauth.accessToken(moved));
+  }).pipe(Effect.scoped, Effect.provide(layer)),
+);
+
+it.effect("asks for a sign-in only where the server really wants one", () =>
+  Effect.gen(function* () {
+    const oauth = yield* McpClientOAuth.McpClientOAuth;
+    const status = (url: string, key?: string) =>
+      oauth.status({
+        name: "tools",
+        transport: {
+          type: "http",
+          url,
+          headers: key === undefined ? [] : [{ name: "Authorization", value: key }],
+        },
+      } as ResolvedMcpServer);
+    // Offers accounts, and answers without one.
+    const free = yield* oauthServer({ letsIn: "anyone" });
+    assert.strictEqual(yield* status(free.url), "noSignIn");
+    // The key in settings is the sign-in. A wrong or missing one still needs it.
+    const keyed = yield* oauthServer({ letsIn: "Bearer mine" });
+    assert.strictEqual(yield* status(keyed.url, "Bearer mine"), "noSignIn");
+    assert.strictEqual(yield* status(keyed.url, "Bearer old"), "signedOut");
+    assert.strictEqual(yield* status(keyed.url), "signedOut");
   }).pipe(Effect.scoped, Effect.provide(layer)),
 );
 

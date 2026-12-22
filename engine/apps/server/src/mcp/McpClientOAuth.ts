@@ -803,11 +803,46 @@ const make = Effect.gen(function* () {
       Effect.orElseSucceed(() => false),
     );
 
+  /** Whether the server starts a session for what it is sent now: the headers in settings, and no OAuth token. */
+  const letsIn = (server: ResolvedMcpServer, url: string) =>
+    http
+      .execute(
+        HttpClientRequest.post(url).pipe(
+          HttpClientRequest.setHeaders(
+            server.transport.type === "http"
+              ? Object.fromEntries(server.transport.headers.map(({ name, value }) => [name, value]))
+              : {},
+          ),
+          HttpClientRequest.setHeader("accept", "application/json, text/event-stream"),
+          HttpClientRequest.bodyJsonUnsafe({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "initialize",
+            params: {
+              protocolVersion: "2025-06-18",
+              capabilities: {},
+              clientInfo: { name: "mcp-check", version: "1.0.0" },
+            },
+          }),
+        ),
+      )
+      .pipe(
+        Effect.map((response) => response.status >= 200 && response.status < 300),
+        Effect.provideService(FetchHttpClient.RequestInit, { redirect: "manual" }),
+        Effect.provideService(HttpClient.TracerPropagationEnabled, false),
+        // The headers hold the user's key: they stay out of the trace.
+        Effect.provideService(HttpClient.TracerDisabledWhen, () => true),
+        Effect.timeout(REQUEST_TIMEOUT),
+        Effect.orElseSucceed(() => false),
+      );
+
   const status = Effect.fn("McpClientOAuth.status")(function* (server: ResolvedMcpServer) {
     const url = urlOf(server);
     if (url === undefined) return undefined;
     if ((yield* freshToken(server)) !== undefined) return "signedIn" as const;
-    if ((yield* discover(url)) !== null) return "signedOut" as const;
+    // A sign-in may be offered and not needed: the user's own key is sent already, or anyone may ask.
+    if ((yield* discover(url)) !== null)
+      return (yield* letsIn(server, url)) ? ("noSignIn" as const) : ("signedOut" as const);
     if (yield* answers(url)) return "noSignIn" as const;
     // Asked again next time, rather than reporting a server that's back as having no sign-in.
     discovered.delete(url);
