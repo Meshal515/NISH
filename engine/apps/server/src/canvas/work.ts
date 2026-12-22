@@ -36,7 +36,9 @@ const quote = (text: string) => JSON.stringify(text.slice(0, 90));
 /** Titles of what this task still waits for, from both the task record and the lines drawn on the board. */
 export function waitingFor(state: CanvasSnapshot, task: TaskRecord): ReadonlyArray<TaskRecord> {
   const ids = new Set(task.dependencies);
-  const refs = new Map(state.nodes.filter((n) => n.type === "task").map((n) => [n.nodeId, n.refId]));
+  const refs = new Map(
+    state.nodes.filter((n) => n.type === "task").map((n) => [n.nodeId, n.refId]),
+  );
   for (const e of state.edges) {
     if (e.type !== "dependency" || refs.get(e.source) !== task.taskId) continue;
     const needed = refs.get(e.target);
@@ -55,14 +57,17 @@ function paths(files: ReadonlyArray<string> | undefined) {
 }
 
 /** Who already said they are changing one of these files. */
-function holder(state: CanvasSnapshot, task: TaskRecord, files: ReadonlyArray<string>, now: number) {
+function holder(
+  state: CanvasSnapshot,
+  task: TaskRecord,
+  files: ReadonlyArray<string>,
+  now: number,
+) {
   for (const other of state.tasks) {
     if (other.taskId === task.taskId || other.state !== "Running") continue;
     for (const lock of other.softFileLocks) {
       if (lock.expiresAt <= now) continue;
-      const path = files.find((file) =>
-        overlaps(lock, { ...lock, repoId: WORKSPACE, path: file }),
-      );
+      const path = files.find((file) => overlaps(lock, { ...lock, repoId: WORKSPACE, path: file }));
       if (path) return { path, task: other };
     }
   }
@@ -178,11 +183,7 @@ export function applyWork(
       const card = state.nodes.find((n) => n.type === "task" && n.refId === task.taskId);
       const mine = state.nodes.find((n) => n.type === "agent" && n.refId === agentId);
       // The line on the board and the owner on the record are one fact.
-      if (
-        card &&
-        mine &&
-        !edges.some((e) => e.type === "ownership" && e.source === card.nodeId)
-      ) {
+      if (card && mine && !edges.some((e) => e.type === "ownership" && e.source === card.nodeId)) {
         const edgeId = canonicalJsonDigest([
           project.projectId,
           card.nodeId,

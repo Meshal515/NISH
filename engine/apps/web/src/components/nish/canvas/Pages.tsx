@@ -23,6 +23,7 @@ import { Blocks } from "./Blocks";
 import { NishPageChat } from "../PageChat";
 import { useMediaQuery } from "../../../hooks/useMediaQuery";
 import { stageFile } from "./Assets";
+import { Backlinks } from "./VaultMap";
 import { SidebarInset } from "../../ui/sidebar";
 import { nishDir } from "../text";
 import { device, tr, uid, useCanvas } from "./client";
@@ -506,6 +507,7 @@ export function NotePage({
                 })
               }
             />
+            <Backlinks environmentId={environmentId} id={project.projectId} />
           </div>
         </div>
       </div>

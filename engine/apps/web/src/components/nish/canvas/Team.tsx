@@ -27,6 +27,7 @@ import { Sheet } from "./Pages";
 import { tr } from "./client";
 import { agentStatus } from "./People";
 import { useAgentChat } from "./route";
+import { closed, TaskState } from "./Tasks";
 
 const Schedule = lazy(() => import("./Schedule"));
 const row =
@@ -103,12 +104,14 @@ export function Team({
     thread: threads.find((t) => t.id === agent.threadId && t.environmentId === agent.environmentId),
   }));
   const working = team.filter(({ thread }) => thread && isRunning(thread)).length;
-  const open = tasks.filter((t) => !["Completed", "Cancelled"].includes(t.state));
+  const open = tasks.filter((t) => !closed(t.state));
+  const done = tasks.filter((t) => t.state === "Completed").length;
   return (
     <>
       <div className="mb-3 rounded-2xl bg-muted/60 p-4">
         <h2 className="truncate font-semibold">{project.title}</h2>
         <textarea
+          key={project.shared.goal}
           aria-label={tr("هدف المشروع", "Project goal")}
           placeholder={tr("اكتب هدف المشروع…", "Add the project goal…")}
           dir="auto"
@@ -130,7 +133,10 @@ export function Team({
             </bdi>
           </span>
           <span>
-            {tr("مهام مفتوحة", "Open tasks")} {open.length}
+            {tr("مهام مفتوحة", "Open tasks")} <bdi>{open.length}</bdi>
+          </span>
+          <span>
+            {tr("اكتملت", "Done")} <bdi>{done}</bdi>
           </span>
         </div>
         {leader ? (
@@ -142,16 +148,16 @@ export function Team({
           >
             <Crown size={16} />
             <span className="truncate">
-              {tr("محادثة الأب", "Chat with coordinator")} · {leader.name}
+              {tr("محادثة القائد", "Chat with the lead")} · {leader.name}
             </span>
           </button>
         ) : (
           <p className="text-xs leading-relaxed">
             {agents.length
-              ? tr("اختر وكيلًا وعيّنه أبًا للمشروع.", "Select an agent to appoint a coordinator.")
+              ? tr("اختر وكيلًا وعيّنه قائدًا للفريق.", "Select an agent to make it the lead.")
               : tr(
-                  "أضف وكيلًا ليصبح أبًا للمشروع.",
-                  "Add your first agent to coordinate this project.",
+                  "أضف وكيلًا، وأول وكيل يصبح قائد الفريق.",
+                  "Add an agent. The first one leads the team.",
                 )}
           </p>
         )}
@@ -185,9 +191,9 @@ export function Team({
           <CheckSquare size={17} />
           <span className="min-w-0 flex-1 truncate">{task.title}</span>
           <small className="max-w-24 truncate text-muted-foreground">
-            {agents.find((a) => a.agentId === task.assigneeId)?.name ??
-              tr("غير مسندة", "Unassigned")}
+            {agents.find((a) => a.agentId === task.assigneeId)?.name}
           </small>
+          <TaskState state={task.state} />
         </button>
       ))}
       <div className="my-3 border-y border-border/60 py-2">
@@ -286,7 +292,7 @@ export function AgentActions({
     );
   return (
     <Sheet
-      title={lead ? tr("أب المشروع", "Project coordinator") : tr("إدارة الوكيل", "Agent controls")}
+      title={lead ? tr("قائد الفريق", "Team lead") : tr("إدارة الوكيل", "Agent controls")}
       close={close}
     >
       <div className="mb-3 flex items-center gap-3 rounded-2xl bg-muted/60 p-4">
@@ -354,7 +360,7 @@ export function AgentActions({
       {!lead && !locked && !agent.delegation && agent.state !== "Archived" && (
         <button type="button" className={row} onClick={appoint}>
           <Crown size={18} />
-          {tr("تعيينه أبًا للمشروع", "Make coordinator")}
+          {tr("تعيينه قائدًا للفريق", "Make it the lead")}
         </button>
       )}
       {record.nodes.some((n) => n.refId === agent.agentId) && (

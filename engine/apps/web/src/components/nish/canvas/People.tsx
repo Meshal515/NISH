@@ -13,12 +13,21 @@ import {
   type AgentRecord,
   type ProviderInstanceId,
 } from "@t3tools/contracts";
-import { Activity, type Action, type DelegatedStatus } from "./Live";
+import { Activity, type Action, type DelegatedStatus, type Said } from "./Live";
 import { useAgentChat } from "./route";
 import { useEnvironmentScope } from "../../../state/session";
 import { useThreadShells } from "../../../state/entities";
 import { NishSubagentResume } from "../SubagentResume";
-import { Crown, ArrowUpRight, BookMarked, MessagesSquare, Square, X } from "lucide-react";
+import {
+  Crown,
+  ArrowUpRight,
+  BookMarked,
+  FolderGit2,
+  MessagesSquare,
+  Plus,
+  Sparkles,
+  Square,
+} from "lucide-react";
 import { useScratchProject } from "../../../hooks/useScratchProject";
 import { useEnvironmentSettings } from "../../../hooks/useSettings";
 import { newThreadId } from "../../../lib/utils";
@@ -39,15 +48,30 @@ import {
   useOpenThread,
 } from "../data";
 import { PageTree, Sheet, PageMark } from "./Pages";
+import { closed } from "./Tasks";
 import { tr, uid } from "./client";
 type Edit = Extract<CanvasRequest, { type: "edit" }>["change"];
+const choice =
+  "flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-start text-[15px] hover:bg-muted disabled:opacity-40";
 type Props = {
   record: CanvasRestore;
   environmentId: EnvironmentId;
   close: () => void;
-  place: (id: string, change?: Edit) => void;
+  /** `fresh`: a chat made just now, which has not heard anything yet. */
+  place: (id: string, change?: Edit, fresh?: boolean) => void;
 };
-export function AgentPicker({ record, environmentId, close, place }: Props) {
+export function AgentPicker({
+  record,
+  environmentId,
+  close,
+  place,
+  startIn,
+  chooseRepository,
+}: Props & {
+  /** The project just linked for this agent, or "" to work without one. */
+  startIn: string | undefined;
+  chooseRepository: () => void;
+}) {
   const settings = useEnvironmentSettings(environmentId);
   const providers =
     useAtomValue(serverEnvironment.providersValueAtom(environmentId)) ?? EMPTY_SERVER_PROVIDERS;
@@ -66,7 +90,7 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
     );
   const checkout = useAtomCommand(vcsEnvironment.createWorktree, { reportFailure: true });
   const [worktreeError, setWorktreeError] = useState("");
-  const [workspace, selectWorkspace] = useState<string>();
+  const [workspace, selectWorkspace] = useState(startIn);
   const first = entries.find((e) => e.enabled && e.isAvailable && models.get(e.instanceId)?.length);
   const { openScratchProject } = useScratchProject();
   const create = useAtomCommand(threadEnvironment.create, { reportFailure: false });
@@ -162,7 +186,7 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
         return;
       }
     }
-    place(agentId, {
+    const register: Edit = {
       type: "register",
       lead: record.agents.length === 0,
       agentId,
@@ -173,16 +197,17 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
       modelId: model,
       name,
       role: tr("مساعد", "Assistant"),
-    });
+    };
+    place(agentId, register, !existing);
   };
-  if (picker && workspaces.length && workspace === undefined)
+  if (picker && workspace === undefined && (workspaces.length > 0 || !record.agents.length))
     return (
-      <Sheet title={tr("مكان عمل الوكيل", "Agent workspace")} close={close}>
+      <Sheet title={tr("أين يعمل الوكيل؟", "Where does the agent work?")} close={close}>
         {workspaces.map((m) => (
           <button
             key={m.id}
             type="button"
-            className="flex min-h-12 w-full items-center gap-2 rounded-xl px-2 text-start text-sm hover:bg-muted"
+            className={choice}
             disabled={
               !record.project.repositories.some(
                 (r) =>
@@ -194,27 +219,29 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
             }
             onClick={() => selectWorkspace(m.id)}
           >
-            <BookMarked size={16} />
-            {m.title}
-            <small className="ms-auto truncate">
+            <FolderGit2 size={18} />
+            <bdi className="min-w-0 truncate">{m.title}</bdi>
+            <small className="ms-auto max-w-32 truncate text-muted-foreground">
               {record.project.repositories.find(
                 (r) => r.environmentId === environmentId && r.projectId === m.id,
               )?.stableBranch ?? tr("حدّد الفرع أولًا", "Choose base first")}
             </small>
           </button>
         ))}
-        <button
-          type="button"
-          className="flex min-h-12 w-full items-center gap-2 px-2 text-sm"
-          onClick={() => selectWorkspace("")}
-        >
-          <MessagesSquare size={16} />
-          {tr("محادثة دون مستودع", "Chat without a repository")}
+        <button type="button" className={choice} onClick={chooseRepository}>
+          <Plus size={18} />
+          {workspaces.length
+            ? tr("مستودع آخر من GitHub", "Another repository from GitHub")
+            : tr("اختر مستودعًا من GitHub", "Choose a repository from GitHub")}
         </button>
-        <p className="mt-2 p-2 text-xs leading-relaxed text-muted-foreground">
+        <button type="button" className={choice} onClick={() => selectWorkspace("")}>
+          <MessagesSquare size={18} />
+          {tr("دون مستودع الآن", "No repository for now")}
+        </button>
+        <p className="mt-2 px-2 text-xs leading-relaxed text-muted-foreground">
           {tr(
-            "يُنشأ للوكيل فرع ومجلد عمل مستقلان من الفرع المحدد. لا تُدمج التغييرات تلقائيًا.",
-            "A dedicated branch and worktree will be created from the selected base. Merging is manual.",
+            "يعمل كل وكيل في فرع ونسخة خاصة به، فلا يتعارض مع غيره. لا يُدمج شيء تلقائيًا.",
+            "Each agent works on its own branch and copy, so they never collide. Nothing merges by itself.",
           )}
         </p>
       </Sheet>
@@ -242,80 +269,104 @@ export function AgentPicker({ record, environmentId, close, place }: Props) {
       />
     );
   return (
-    <div className="nc-popup absolute end-3 top-2 max-h-96 overflow-auto">
-      <button type="button" onClick={close}>
-        <X />
-        {tr("إغلاق", "Close")}
-      </button>
+    <Sheet title={tr("وكيل جديد", "New agent")} close={close}>
       {busy ? (
-        <p className="p-3 text-sm">{tr("إنشاء محادثة…", "Creating chat…")}</p>
+        <p role="status" className="px-2 py-4 text-[15px]">
+          {tr("ينضم إلى اللوحة…", "Joining the board…")}
+        </p>
       ) : (
         <>
           {worktreeError && (
-            <p role="alert" className="p-3 text-sm wrap-anywhere text-destructive">
+            <p role="alert" className="p-2 text-sm wrap-anywhere text-destructive">
               {worktreeError}
             </p>
           )}
           {error && (
-            <p className="p-3 text-sm text-destructive">
-              {tr("تعذّر إنشاء المحادثة", "Could not create chat")}
+            <p role="alert" className="p-2 text-sm text-destructive">
+              {tr("تعذّر إنشاء المحادثة. أعد المحاولة.", "Could not create the chat. Try again.")}
             </p>
           )}
           {current ? (
-            <button type="button" onClick={() => show(true)}>
-              {record.agents.length === 0 && <Crown size={16} />}
+            <button type="button" className={choice} onClick={() => show(true)}>
+              {record.agents.length === 0 ? <Crown size={18} /> : <Sparkles size={18} />}
               {record.agents.length === 0
-                ? tr("اختيار نموذج الأب", "Choose coordinator model")
-                : tr("اختيار النموذج", "Choose model")}
+                ? tr("اختر نموذج قائد الفريق", "Choose the lead's model")
+                : tr("اختر النموذج", "Choose a model")}
             </button>
           ) : (
-            <p className="p-3 text-sm">{tr("لا يوجد نموذج متاح", "No model available")}</p>
+            <p className="p-2 text-sm">{tr("لا يوجد نموذج متاح", "No model available")}</p>
           )}
           {unplaced.map((a) => (
-            <button key={a.agentId} type="button" onClick={() => place(a.agentId)}>
-              {a.name}
+            <button
+              key={a.agentId}
+              type="button"
+              className={choice}
+              onClick={() => place(a.agentId)}
+            >
+              <ProviderInstanceIcon
+                driverKind={a.driver}
+                displayName={a.name}
+                showBadge={false}
+                iconClassName="size-5"
+              />
+              <bdi className="truncate">{a.name}</bdi>
             </button>
           ))}
+          {threads.length > 0 && (
+            <h3 className="mt-4 mb-1 px-2 text-xs text-muted-foreground">
+              {tr("أو ضم محادثة موجودة", "Or bring in a chat you have")}
+            </h3>
+          )}
           {threads.map((t) => (
             <button
               key={t.id}
               type="button"
+              className={choice}
               disabled={!entries.some((e) => e.instanceId === t.providerInstanceId)}
               onClick={() => void bind(t.providerInstanceId, t.modelSelection.model, t)}
             >
-              <MessagesSquare />
-              <span className="truncate">{t.title}</span>
+              <MessagesSquare size={18} />
+              <bdi className="truncate">{t.title}</bdi>
             </button>
           ))}
         </>
       )}
-    </div>
+    </Sheet>
   );
 }
 export function agentStatus(agent: AgentRecord, unverified: boolean) {
   return unverified
     ? tr("التحقق مطلوب", "Unverified")
     : agent.state === "Created"
-      ? tr("خامل", "Idle")
+      ? tr("جاهز", "Ready")
       : agent.state;
 }
+/** What a member says, without the marks its chat draws as headings and lists. */
+const plain = (text: string) =>
+  text
+    .replace(/```[\s\S]*?(```|$)/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
+    .replace(/[*_`]{1,3}/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 export function AgentBody({
   action,
   delegated,
+  said,
   inspect,
   agent,
   record,
   zoom,
-  save,
   locked,
 }: {
   action: Action | undefined;
   delegated: DelegatedStatus | undefined;
+  said: Said | undefined;
   inspect: () => void;
   agent: AgentRecord;
   record: CanvasRestore;
   zoom: number;
-  save: (edit: Edit) => void;
   locked: boolean;
 }) {
   const open = useAgentChat(record.project.projectId);
@@ -326,107 +377,104 @@ export function AgentBody({
   const canOperate = useEnvironmentScope(agent.environmentId, AuthOrchestrationOperateScope);
   const interrupt = useAtomCommand(threadEnvironment.interruptTurn, { reportFailure: true });
   const [stopping, setStopping] = useState(false);
-  const task = record.tasks.find(
-    (t) => t.assigneeId === agent.agentId && t.state !== "Completed" && t.state !== "Cancelled",
-  );
-  const state =
-    action &&
-    thread &&
-    !needsYou(thread) &&
-    isRunning(thread) &&
-    thread.runtime?.activeRunId === action.runId ? (
+  const task = record.tasks.find((t) => t.assigneeId === agent.agentId && !closed(t.state));
+  const running = !!thread && isRunning(thread);
+  const blocked = !!thread && needsYou(thread);
+  const asking = !!thread && !running && !blocked && !!said?.asks;
+  const state = !thread ? (
+    tr("غير متاح", "Unavailable")
+  ) : blocked ? (
+    threadStatus(thread)
+  ) : running ? (
+    action && thread.runtime?.activeRunId === action.runId ? (
       <Activity kind={action.kind} />
-    ) : !thread ? (
-      tr("غير متاح", "Unavailable")
-    ) : needsYou(thread) || isRunning(thread) ? (
-      threadStatus(thread)
-    ) : delegated ? (
-      {
-        idle: tr("خامل", "Idle"),
-        pending: tr("بالانتظار", "Pending"),
-        running: tr("يعمل", "Running"),
-        waiting: tr("ينتظر", "Waiting"),
-        completed: tr("اكتمل", "Completed"),
-        failed: tr("تعذّر", "Failed"),
-        cancelled: tr("أُلغي", "Cancelled"),
-        interrupted: tr("متوقّف", "Stopped"),
-      }[delegated.status]
     ) : (
-      agentStatus(agent, record.unverifiedAgentIds.includes(agent.agentId))
-    );
-  const color =
-    agent.driver === "claudeAgent" || agent.driver === "claude"
-      ? "#db805c"
-      : agent.driver === "gemini"
-        ? "#5386ec"
-        : "currentColor";
+      threadStatus(thread)
+    )
+  ) : delegated ? (
+    {
+      idle: tr("جاهز", "Ready"),
+      pending: tr("بالانتظار", "Pending"),
+      running: tr("يعمل", "Running"),
+      waiting: tr("ينتظر", "Waiting"),
+      completed: tr("اكتمل", "Completed"),
+      failed: tr("تعذّر", "Failed"),
+      cancelled: tr("أُلغي", "Cancelled"),
+      interrupted: tr("متوقّف", "Stopped"),
+    }[delegated.status]
+  ) : asking ? (
+    tr("يسألك", "Asks you")
+  ) : (
+    agentStatus(agent, record.unverifiedAgentIds.includes(agent.agentId))
+  );
+  const tone = !thread
+    ? "bad"
+    : blocked || asking
+      ? "ask"
+      : running || delegated?.status === "running"
+        ? "live"
+        : delegated?.status === "failed"
+          ? "bad"
+          : "quiet";
+  const far = zoom < 0.55;
+  const words = plain(said?.text ?? "") || delegated?.result;
   return (
-    <div className="flex min-h-0 flex-1 flex-col justify-center gap-2">
-      <div className="flex items-center gap-2">
+    <>
+      <header className="nc-head">
         <button
           type="button"
-          aria-label={tr("إدارة الوكيل", "Agent controls")}
+          className="nc-face"
+          aria-label={tr("إدارة ", "Manage ") + agent.name}
           onClick={inspect}
-          style={{ color }}
+          style={far ? { fontSize: 15 * Math.min(1.9, 0.62 / zoom) } : undefined}
         >
           <ProviderInstanceIcon
             driverKind={agent.driver}
             displayName={agent.name}
             showBadge={false}
-            iconClassName="size-7"
+            iconClassName="size-6"
           />
+          <bdi>{agent.name}</bdi>
+          {lead && <Crown size={14} aria-label={tr("قائد الفريق", "Team lead")} />}
         </button>
-        <input
-          className="min-w-0 flex-1 truncate rounded-md font-semibold focus:bg-muted"
-          readOnly={locked}
-          aria-label={tr("اسم الوكيل", "Agent name")}
-          key={agent.name}
-          defaultValue={agent.name}
-          onFocus={(e) => e.currentTarget.select()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") e.currentTarget.blur();
-          }}
-          onBlur={(e) => {
-            const name = e.currentTarget.value.trim() || agent.name;
-            e.currentTarget.value = name;
-            if (name !== agent.name) save({ type: "rename", agentId: agent.agentId, name });
-          }}
-        />
-        <span className="max-w-20 truncate text-xs text-muted-foreground">{state}</span>
-      </div>
-      {zoom >= 0.55 && (
-        <>
-          <button
-            type="button"
-            className="flex items-center gap-1.5 truncate text-start text-xs text-muted-foreground"
-            onClick={inspect}
-          >
-            {lead ? (
-              <>
-                <Crown size={14} />
-                {tr("أب المشروع", "Project coordinator")}
-              </>
-            ) : agent.delegation ? (
-              tr("وكيل مفوّض", "Delegated agent")
-            ) : (
-              agent.role
-            )}
-          </button>
-          <span className="truncate text-sm">
-            {task?.title ??
-              (agent.delegation
-                ? (thread?.title ?? agent.name)
-                : tr("بانتظار التكليف", "Awaiting assignment"))}
+        <span className="nc-state" data-tone={tone}>
+          {!(running && action) && <i aria-hidden />}
+          {!far && state}
+        </span>
+      </header>
+      {!far && (
+        <button
+          type="button"
+          className="nc-open"
+          disabled={!thread}
+          aria-label={tr("فتح محادثة ", "Open chat with ") + agent.name}
+          onClick={() => open(agent)}
+        >
+          <span dir="auto" className="nc-said" data-empty={!words}>
+            {words ||
+              (running
+                ? tr("ينظر إلى اللوحة…", "Looking at the board…")
+                : tr("اكتب له ليبدأ", "Write to it to begin"))}
           </span>
-        </>
+        </button>
       )}
-      {agent.delegation && thread && zoom >= 0.72 && (
-        <div className="flex items-center gap-2">
-          {canOperate &&
+      {!far && (
+        <footer className="nc-foot">
+          <span className="nc-owner">
+            <bdi>
+              {task?.title ??
+                (agent.delegation ? thread?.title : undefined) ??
+                thread?.modelSelection.model ??
+                agent.modelId}
+            </bdi>
+          </span>
+          {agent.delegation &&
+            thread &&
+            canOperate &&
             !locked &&
-            (thread.runtime?.activeRunId && (isRunning(thread) || needsYou(thread)) ? (
+            (thread.runtime?.activeRunId && (running || blocked) ? (
               <button
-                className="rounded-md p-1 hover:bg-muted"
+                className="nc-do"
                 type="button"
                 disabled={stopping}
                 aria-label={tr("إيقاف الوكيل", "Stop agent")}
@@ -447,30 +495,9 @@ export function AgentBody({
                 title={agent.name}
               />
             ))}
-          {!!delegated?.result && (
-            <button
-              type="button"
-              onClick={() => open(agent)}
-              aria-label={tr("عرض نتيجة الوكيل", "Open agent result")}
-              className="min-w-0 truncate text-start text-xs text-muted-foreground"
-            >
-              {delegated.result}
-            </button>
-          )}
-        </div>
+        </footer>
       )}
-      {(zoom >= 1 || (agent.delegation && zoom >= 0.72)) && (
-        <button
-          type="button"
-          className="flex items-center justify-between gap-2 text-xs text-muted-foreground"
-          disabled={!thread}
-          onClick={() => thread && open(agent)}
-        >
-          <span className="truncate">{thread?.modelSelection.model ?? agent.modelId}</span>
-          <ArrowUpRight size={16} />
-        </button>
-      )}
-    </div>
+    </>
   );
 }
 function useReferences() {

@@ -12,14 +12,27 @@ export function scale(c: Camera, anchor: Point, ratio: number, to = anchor) {
   const zoom = Math.max(0.18, Math.min(3, c.zoom * ratio));
   return { zoom, x: to.x - p.x * zoom, y: to.y - p.y * zoom };
 }
-export function fit(nodes: readonly CanvasNode[], w: number, h: number): Camera {
+/** Room kept clear around what is shown, for the controls that stand over the board. */
+export type Insets = Record<"top" | "bottom" | "left" | "right", number>;
+export function fit(
+  nodes: readonly CanvasNode[],
+  w: number,
+  h: number,
+  clear: Insets = { top: 48, bottom: 48, left: 32, right: 32 },
+): Camera {
   if (!nodes.length) return { x: 0, y: 0, zoom: 1 };
   const left = Math.min(...nodes.map((n) => n.x)),
     top = Math.min(...nodes.map((n) => n.y));
   const width = Math.max(...nodes.map((n) => n.x + n.width)) - left,
     height = Math.max(...nodes.map((n) => n.y + n.height)) - top;
-  const zoom = Math.max(0.18, Math.min((w - 64) / width, (h - 96) / height, 1.25));
-  return { zoom, x: w / 2 - (left + width / 2) * zoom, y: h / 2 - (top + height / 2) * zoom };
+  const across = w - clear.left - clear.right,
+    down = h - clear.top - clear.bottom;
+  const zoom = Math.max(0.18, Math.min(across / width, down / height, 1.25));
+  return {
+    zoom,
+    x: clear.left + across / 2 - (left + width / 2) * zoom,
+    y: clear.top + down / 2 - (top + height / 2) * zoom,
+  };
 }
 export function arrange({ nodes, edges }: CanvasDrawing, root?: string | null) {
   const depth = new Map(nodes.map((n) => [n.nodeId, 0]));
@@ -62,20 +75,95 @@ export function arrange({ nodes, edges }: CanvasDrawing, root?: string | null) {
     return next;
   });
 }
-export function position(nodes: readonly CanvasNode[], center: Point) {
-  let x = center.x - 122,
-    y = center.y - 78;
+/** What a new card of each kind measures. An agent's card also holds what it last said. */
+export const cardSize = (type: CanvasNode["type"], shape?: CanvasNode["shape"]) =>
+  type === "agent"
+    ? { width: 264, height: 184 }
+    : shape
+      ? shapeSize[shape]
+      : { width: 244, height: 156 };
+const shapeSize = {
+  sticky: { width: 190, height: 190 },
+  box: { width: 220, height: 120 },
+  circle: { width: 190, height: 190 },
+  diamond: { width: 220, height: 190 },
+  text: { width: 260, height: 120 },
+};
+export function position(
+  nodes: readonly CanvasNode[],
+  center: Point,
+  { width, height } = cardSize("note"),
+) {
+  let x = center.x - width / 2,
+    y = center.y - height / 2;
   for (let i = 0; i < nodes.length; i++) {
     if (
       !nodes.some(
-        (n) => n.x < x + 252 && n.x + n.width > x - 8 && n.y < y + 164 && n.y + n.height > y - 8,
+        (n) =>
+          n.x < x + width + 8 &&
+          n.x + n.width > x - 8 &&
+          n.y < y + height + 8 &&
+          n.y + n.height > y - 8,
       )
     )
       break;
-    x += Math.round(Math.sqrt(nodes.length)) > 1 && i % 2 === 0 ? 292 : 0;
-    y += Math.round(Math.sqrt(nodes.length)) > 1 && i % 2 === 0 ? 0 : 196;
+    const across = Math.round(Math.sqrt(nodes.length)) > 1 && i % 2 === 0;
+    x += across ? width + 48 : 0;
+    y += across ? 0 : height + 40;
   }
   return { x, y };
+}
+
+const plain = (item: object) =>
+  JSON.stringify(item, (key, v) => (key === "history" ? undefined : v));
+const same = (a: object | undefined, b: object | undefined) =>
+  a === b || (!!a && !!b && plain(a) === plain(b));
+function merge<T extends object>(
+  base: readonly T[],
+  mine: readonly T[],
+  theirs: readonly T[],
+  id: (item: T) => string,
+) {
+  const was = new Map(base.map((item) => [id(item), item]));
+  const now = new Map(mine.map((item) => [id(item), item]));
+  const there = new Set(theirs.map(id));
+  const kept = theirs.flatMap((item) => {
+    const before = was.get(id(item)),
+      after = now.get(id(item));
+    if (before && !after) return [];
+    return [!after || same(after, item) || same(before, after) ? item : after];
+  });
+  return [...kept, ...mine.filter((item) => !there.has(id(item)) && !was.has(id(item)))];
+}
+/**
+ * What this person changed between `base` and `mine`, put on the board as the team has it now. Agents draw and move
+ * tasks while a person drags a card, so a save must carry the gesture and not the whole picture it was made on.
+ */
+export function rebase(
+  base: CanvasDrawing,
+  mine: CanvasDrawing,
+  theirs: CanvasDrawing,
+): CanvasDrawing {
+  const nodes = merge(base.nodes, mine.nodes, theirs.nodes, (n) => n.nodeId);
+  const cards = new Set(nodes.map((n) => n.nodeId)),
+    refs = new Set(nodes.map((n) => n.refId));
+  const drawn = new Set(base.edges.map((e) => e.edgeId));
+  const added = new Set(mine.edges.filter((e) => !drawn.has(e.edgeId)).map((e) => e.edgeId));
+  const lines = new Map<string, CanvasEdge>();
+  for (const edge of merge(base.edges, mine.edges, theirs.edges, (e) => e.edgeId)) {
+    if (!cards.has(edge.source) || !cards.has(edge.target)) continue;
+    // One owner for a task, one line of a kind between two cards: the person's own line wins.
+    const key = [edge.source, edge.type, edge.type === "ownership" ? "" : edge.target].join("\n");
+    if (!lines.has(key) || added.has(edge.edgeId)) lines.set(key, edge);
+  }
+  return {
+    type: "drawing",
+    nodes,
+    edges: [...lines.values()],
+    texts: merge(base.texts, mine.texts, theirs.texts, (t) => t.refId).filter((t) =>
+      refs.has(t.refId),
+    ),
+  };
 }
 
 export function purposes(

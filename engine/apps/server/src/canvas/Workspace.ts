@@ -10,6 +10,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 import * as CanvasStore from "./CanvasStore.ts";
 import { CanvasConflict, newCanvasProject } from "./invariants.ts";
 
+import { readLinks } from "./links.ts";
 import { readLive } from "./live.ts";
 import type { Upload } from "./files.ts";
 const summary = Schema.decodeUnknownEffect(CanvasSummary);
@@ -43,6 +44,7 @@ export const makeWorkspace = Effect.fn("Canvas.makeWorkspace")(function* (
       );
       return { type: "list", projects } as const;
     }
+    if (input.type === "links") return yield* readLinks(userId, sql);
     const { projectId, deviceId } = input;
     if (input.type === "live") return yield* sql.withTransaction(readLive(projectId, sql));
     const ids = [projectId];

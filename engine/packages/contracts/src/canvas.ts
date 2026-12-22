@@ -114,6 +114,9 @@ export const CanvasNode = Schema.Struct({
   width: positive,
   height: positive,
   refId: Id,
+  // How a card on a blueprint is drawn. A card without it is a plain card.
+  shape: Schema.optionalKey(Schema.Literals(["sticky", "box", "circle", "diamond", "text"])),
+  tint: Schema.optionalKey(Schema.Literals(["ivory", "sand", "clay", "sage", "sky", "plum"])),
 });
 export type CanvasNode = typeof CanvasNode.Type;
 
@@ -698,6 +701,8 @@ export type CanvasSignal = typeof CanvasSignal.Type;
 export const CanvasRequest = Schema.Union([
   Schema.Struct({ ...location, type: Schema.Literal("live") }),
   Schema.Struct({ type: Schema.Literal("list"), library: Schema.optionalKey(Schema.Boolean) }),
+  // The map of the vault: what refers to what.
+  Schema.Struct({ type: Schema.Literal("links") }),
   Schema.Struct({ ...location, type: Schema.Literal("open") }),
   Schema.Struct({
     ...location,
@@ -754,7 +759,14 @@ export const CanvasResult = Schema.Union([
     signals: Schema.Array(CanvasSignal),
     // The start of each member's latest reply, so the board shows what they say.
     said: Schema.optionalKey(
-      Schema.Array(Schema.Struct({ agentId: Id, messageId: Id, text: Schema.String })),
+      Schema.Array(
+        Schema.Struct({
+          agentId: Id,
+          messageId: Id,
+          text: Schema.String,
+          asks: Schema.optionalKey(Schema.Boolean),
+        }),
+      ),
     ),
     delegated: Schema.optionalKey(
       Schema.Array(
@@ -776,6 +788,17 @@ export const CanvasResult = Schema.Union([
     ),
   }),
   Schema.Struct({ type: Schema.Literal("list"), projects: Schema.Array(CanvasSummary) }),
+  Schema.Struct({
+    type: Schema.Literal("links"),
+    marks: Schema.Array(
+      Schema.Struct({
+        id: Id,
+        kind: Schema.Literals(["note", "blueprint", "board", "memory"]),
+        title: Schema.String,
+      }),
+    ),
+    links: Schema.Array(Schema.Struct({ from: Id, to: Id })),
+  }),
   Schema.Struct({
     type: Schema.Literal("open"),
     workspace: CanvasRestore,

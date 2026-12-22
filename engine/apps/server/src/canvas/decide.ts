@@ -67,7 +67,12 @@ function freeSpot(cards: readonly CanvasNode[], owner?: CanvasNode) {
   let y = owner ? owner.y + owner.height + gap : cards.length ? -Infinity : 0;
   if (!owner) for (const c of cards) y = Math.max(y, c.y + c.height + gap);
   for (const c of cards.toSorted((a, b) => a.y - b.y))
-    if (c.x < x + 244 + gap && x < c.x + c.width + gap && c.y < y + 156 + gap && y < c.y + c.height + gap)
+    if (
+      c.x < x + 244 + gap &&
+      x < c.x + c.width + gap &&
+      c.y < y + 156 + gap &&
+      y < c.y + c.height + gap
+    )
       y = c.y + c.height + gap;
   return { x, y };
 }

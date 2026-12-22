@@ -2,16 +2,73 @@ import { useState } from "react";
 import { useMessages } from "gt-react";
 import { Check, FolderGit2, Plus, X } from "lucide-react";
 import type { CanvasProject } from "@t3tools/contracts";
-import { openCommandPalette } from "../../../commandPaletteBus";
 import { useEnvironmentQuery } from "../../../state/query";
 import { vcsEnvironment } from "../../../state/vcs";
+import { executeAtomQuery } from "@t3tools/client-runtime/state/runtime";
+import { appAtomRegistry } from "../../../rpc/atomRegistry";
 import type { SidebarProjectGroupMember } from "../../../sidebarProjectGrouping";
 import { NishProjectGlance } from "../ProjectGlance";
 import { NishGitHubRow } from "../GitHubRow";
 import { useNishProjects } from "../data";
+import { openRepositoryPicker, pickedProjectKey, type PickedRepository } from "../RepositoryPicker";
 import { tr, uid } from "./client";
 type Repository = CanvasProject["repositories"][number];
-type Patch = (links: CanvasProject["repositories"]) => void;
+type Patch = (links: CanvasProject["repositories"]) => unknown;
+
+/** The branch the team builds on: the repository's own default. */
+async function defaultBranchOf({ project, repository }: PickedRepository) {
+  if (repository?.defaultBranch) return repository.defaultBranch;
+  const refs = await executeAtomQuery(
+    appAtomRegistry,
+    vcsEnvironment.listRefs({
+      environmentId: project.environmentId,
+      input: { cwd: project.workspaceRoot, refKind: "local" },
+    }),
+    { label: "canvas repository branch", reportFailure: false },
+  );
+  if (refs._tag === "Failure") return null;
+  return (
+    (refs.value.refs.find((ref) => ref.isDefault) ?? refs.value.refs.find((ref) => ref.current))
+      ?.name ?? null
+  );
+}
+
+/** A picked repository, linked so the team can work in it straight away. */
+export async function linkFor(picked: PickedRepository): Promise<Repository> {
+  const stableBranch = await defaultBranchOf(picked);
+  const readOnly = stableBranch === null || picked.repository?.canPush === false;
+  return {
+    repoId: uid(),
+    projectId: picked.project.id,
+    environmentId: picked.project.environmentId,
+    access: readOnly ? "Read" : "Write",
+    stableBranch,
+  };
+}
+
+/** Opens the picker, links what is picked to the board, then hands the link back. */
+export const chooseRepository = (
+  project: () => CanvasProject,
+  save: Patch,
+  done?: (link: Repository) => void,
+) =>
+  openRepositoryPicker({
+    title: tr("في أي مستودع يعمل الفريق؟", "Which repository does the team work in?"),
+    chosen: new Set(
+      project().repositories.map((r) =>
+        pickedProjectKey({ environmentId: r.environmentId, id: r.projectId }),
+      ),
+    ),
+    onPick: (picked) =>
+      void linkFor(picked).then(async (link) => {
+        const links = project().repositories;
+        const already = links.find(
+          (r) => r.environmentId === link.environmentId && r.projectId === link.projectId,
+        );
+        if (!already) await save([...links, link]);
+        done?.(already ?? link);
+      }),
+  });
 function Details({
   project,
   member,
@@ -160,12 +217,12 @@ function Details({
               repoId: uid(),
               projectId: member.id,
               environmentId,
-              access: "Read",
+              access: base ? "Write" : "Read",
               stableBranch: base,
             })
           }
         >
-          {tr("ربط للقراءة", "Link read-only")}
+          {tr("اربط بهذه اللوحة", "Link to this board")}
         </button>
       )}
     </div>
@@ -205,12 +262,12 @@ export function Repositories({
       <NishGitHubRow />
       {!locked && (
         <button
-          className="flex min-h-12 w-full items-center gap-2 text-start text-sm"
+          className="my-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-4 text-[15px] font-medium text-background"
           type="button"
-          onClick={() => openCommandPalette({ open: "add-project" })}
+          onClick={() => chooseRepository(() => project, save)}
         >
           <Plus size={18} />
-          {tr("مشروع جديد أو استنساخ من GitHub", "Add project or clone from GitHub")}
+          {tr("اختر مستودعًا من GitHub", "Choose a repository from GitHub")}
         </button>
       )}
       {list.map((m) => {

@@ -75,10 +75,8 @@ export function boardOrientation(
     if (team.length > 8) lines.push("- and " + (team.length - 8) + " more in t3_canvas_brief");
   } else lines.push("Teammates: none yet. You are the only agent here.");
   if (mine.length) lines.push("Your tasks:", ...mine.slice(0, 5).map(taskLine));
-  if (review.length)
-    lines.push("Handed to you for review:", ...review.slice(0, 5).map(taskLine));
-  if (free.length)
-    lines.push("Tasks nobody took:", ...free.slice(0, 4).map(taskLine));
+  if (review.length) lines.push("Handed to you for review:", ...review.slice(0, 5).map(taskLine));
+  if (free.length) lines.push("Tasks nobody took:", ...free.slice(0, 4).map(taskLine));
 
   const facts = lines.join("\n");
   const now: string[] = [];

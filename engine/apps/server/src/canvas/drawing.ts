@@ -67,11 +67,11 @@ export function applyDrawing(
       if (
         !settled &&
         (t?.state !== "Draft" ||
-        t.attempts.length ||
-        t.pendingRecovery ||
-        t.lease ||
-        t.assigneeId ||
-        t.dependencies.length)
+          t.attempts.length ||
+          t.pendingRecovery ||
+          t.lease ||
+          t.assigneeId ||
+          t.dependencies.length)
       )
         return blocked;
       tasks.delete(old.refId);
@@ -114,6 +114,8 @@ export function applyDrawing(
       !old ||
       edited ||
       old.groupId !== n.groupId ||
+      old.shape !== n.shape ||
+      old.tint !== n.tint ||
       old.x !== n.x ||
       old.y !== n.y ||
       old.width !== n.width ||

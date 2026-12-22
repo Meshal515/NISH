@@ -55,6 +55,7 @@ export function Activity({ kind }: { kind: CanvasActivity }) {
 type Live = Extract<CanvasResult, { type: "live" }>;
 export type Action = Live["activity"][number];
 export type DelegatedStatus = NonNullable<Live["delegated"]>[number];
+export type Said = NonNullable<Live["said"]>[number];
 type Flight = { signal: CanvasSignal; until: number };
 const shown = new Map<string, number>();
 export function useLive(
@@ -73,6 +74,7 @@ export function useLive(
   const call = useEffectEvent(useCanvas(environmentId));
   const [actions, set] = useState<Live["activity"]>([]);
   const [delegated, setDelegated] = useState<readonly DelegatedStatus[]>([]);
+  const [said, hear] = useState<readonly Said[]>([]);
   const [flights, move] = useState<Flight[]>([]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- sample committed projections only while the board is visible
   useEffect(() => {
@@ -113,6 +115,14 @@ export function useLive(
           ? old
           : next,
       );
+      if (live)
+        hear((old) => {
+          const words = live.said ?? [];
+          return old.length === words.length &&
+            old.every((s, i) => s.messageId === words[i]?.messageId)
+            ? old
+            : words;
+        });
       const now = Date.now();
       for (const [key, expiry] of shown) if (now >= expiry) shown.delete(key);
       const incoming: Flight[] = [];
@@ -145,7 +155,7 @@ export function useLive(
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [environmentId, projectId, enabled, active]);
-  return { actions, flights, delegated };
+  return { actions, flights, delegated, said };
 }
 export function Signals({
   record,
