@@ -8,30 +8,30 @@ import { pill } from "../../kernel/shape.js";
 import * as UI from "../freedom/app-ui.js";
 import { composerBox, icon, INK, IVORY, ivory, mark, MUTED, pointer, text } from "../freedom/app-ui.js";
 import { WAVE } from "../freedom/cast.js";
-import { FH, FW, harbour, SHOTS as REEL, spill } from "./harbour.js";
+import { FH, FW, PLATES, reel } from "./footage.js";
 
 export const W = 1920, H = 1080, FPS = 60, SHUTTER = 0.5;
 // Every big move is an impact: it holds, goes in about four frames, passes its mark, and comes back to it.
 // The references cover half of a big move in 0.15 s. So does this.
-const kick = (x, damp = 7, w = 11) => (x <= 0 ? 0 : Math.exp(-damp * x) * Math.sin(w * x));
-const zip = (t, at, d = 0.85, over = 0.1) => whip((t - at) / d, 0.4, 4.6) + over * kick(t - at - 0.4 * d);
-const pop = (t, at, f = 2.5, z = 0.5) => spring(t - at, f, z);
-const GO = bezier(0.5, 0, 0.08, 1); // a thing travelling with it
-const IN = bezier(0.12, 0.9, 0.2, 1); // a thing arriving
-const OUT = bezier(0.6, 0, 0.9, 0.4); // a thing leaving
-const go = (f, t, at, d) => f(clamp((t - at) / d));
+export const kick = (x, damp = 7, w = 11) => (x <= 0 ? 0 : Math.exp(-damp * x) * Math.sin(w * x));
+export const zip = (t, at, d = 0.85, over = 0.1) => whip((t - at) / d, 0.4, 4.6) + over * kick(t - at - 0.4 * d);
+export const pop = (t, at, f = 2.5, z = 0.5) => spring(t - at, f, z);
+export const GO = bezier(0.5, 0, 0.08, 1); // a thing travelling with it
+export const IN = bezier(0.12, 0.9, 0.2, 1); // a thing arriving
+export const OUT = bezier(0.6, 0, 0.9, 0.4); // a thing leaving
+export const go = (f, t, at, d) => f(clamp((t - at) / d));
 
 // ---------------------------------------------------------------- the world
 export const V = { x: 392, y: 84, w: 1136, h: 639 }, C = { x: 960, y: 403.5 };
 const CARD = (i) => ({ x: 64, y: 84 + i * 164.25, w: 284, h: 146.25 }), NOTE = (i) => ({ x: 1572, y: 84 + i * 219, w: 284, h: 201 });
 const LINE = { x: 64, y: 782, w: 1792, h: 72, n: 16, dur: 30 }, CELL = LINE.w / LINE.n, headX = (s) => LINE.x + (s / LINE.dur) * LINE.w;
-const NOTES = [{ t: 5.04, a: "Hold on the birds", b: "a little longer." }, { t: 12.48, a: "The lamp should", b: "come on here." }, { t: 21, a: "End on the boat,", b: "not the houses." }];
+const NOTES = [5.04, 12.48, 21];
 const HUD = { x: 480, y: 944, w: 960, h: 78 };
-const grey = (v) => { const m = (a, b) => Math.round(lerp(a, b, v)); return `rgb(${m(8, 245)},${m(8, 243)},${m(8, 237)})`; };
-const clock = (s) => `00:${String(Math.floor(s)).padStart(2, "0")}.${String(Math.floor((s % 1) * 1000 + 0.5)).padStart(3, "0")}`;
-const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+export const grey = (v) => { const m = (a, b) => Math.round(lerp(a, b, v)); return `rgb(${m(8, 245)},${m(8, 243)},${m(8, 237)})`; };
+export const clock = (s) => `00:${String(Math.floor(s)).padStart(2, "0")}.${String(Math.floor((s % 1) * 1000 + 0.5)).padStart(3, "0")}`;
+export const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 /** A rounded frame drawn by one pen from its upper left corner. */
-function trace(g, x, y, w, h, r, p, color, width) {
+export function trace(g, x, y, w, h, r, p, color, width) {
   if (p <= 0) return; const L = 2 * (w + h) - 8 * r + 2 * Math.PI * r; g.save(); g.strokeStyle = color; g.lineWidth = width; if (p < 1) { g.lineCap = "round"; g.setLineDash([L * p, L * 2]); } rr(g, x, y, w, h, r); g.stroke(); g.restore();
 }
 
@@ -42,7 +42,7 @@ const CODE = {
 };
 const TOKEN = /(\/\/.*$)|("[^"]*")|\b(export|function|const|return|await|type|test|expect|number|string)\b|(\b\d[\d.]*\b)|(<\/?[A-Za-z]+|\/?>)/g;
 /** Real code, typed: `n` characters of it. */
-function code(g, lines, x, y, size, lead, n, o) {
+export function code(g, lines, x, y, size, lead, n, o) {
   if (n <= 0 || o <= 0) return; g.save(); g.globalAlpha *= o; g.font = `400 ${size}px Mono`; g.textBaseline = "alphabetic"; g.textAlign = "left"; const cw = g.measureText("0").width;
   lines.forEach((l, i) => {
     if (n <= 0) return; const s = l.slice(0, Math.ceil(n)); let last = 0; const put = (a, b, c) => { if (b > a) { g.fillStyle = c; g.fillText(s.slice(a, b), x + a * cw, y + i * lead); } };
@@ -59,11 +59,13 @@ const PENCIL = [
 ];
 const HAND = (w, seed) => { let d = "M0 0", x = 0, i = seed; while (x < w) { const a = 7 + 9 * hash(i++), h = 5 + 8 * hash(i++); d += `c${a * 0.35} ${-h * 1.9} ${a * 0.7} ${h * 1.5} ${a} 0`; x += a; if (hash(i++) > 0.72) { d += `m9 0`; x += 9; } } return d; };
 const NOTED = [[HAND(200, 3), HAND(150, 31)], [HAND(210, 57), HAND(130, 83)], [HAND(190, 101), HAND(160, 140)]];
-const size = (ls) => ls.reduce((a, l) => a + l.length + 3, 0);
+export const size = (ls) => ls.reduce((a, l) => a + l.length + 3, 0);
 
 export function make(plan) {
-  const E = plan.at, DUR = plan.dur; let A = null, thumbs = null; const paths = new Map();
+  const E = plan.at, DUR = plan.dur; let A = null, thumbs = null, R = null; const paths = new Map();
   /** One path, drawn by a pencil from the start of each of its strokes. */
+  /** A storyboard drawing, laid down by the side of the pencil: the edge of what is drawn runs across it in strokes. */
+  const shade = (g, im, x, y, w, h, p, o) => { if (p <= 0 || o <= 0) return; g.save(); g.globalAlpha *= o; g.beginPath(); g.rect(x, y, w, h); g.clip(); if (p < 1) { const n = 26, reach = (w + h * 0.7) * p; g.beginPath(); g.moveTo(x - w, y); for (let i = 0; i <= n; i++) { const yy = y + (h * i) / n, e = x + reach - (i / n) * h * 0.7; g.lineTo(e - (i % 2 ? w * 0.13 * (0.5 + hash(i)) : 0), yy); } g.lineTo(x - w, y + h); g.clip(); } const z = Math.max(w / im.width, h / im.height); g.drawImage(im, x + w / 2 - (im.width * z) / 2, y + h / 2 - (im.height * z) / 2, im.width * z, im.height * z); g.restore(); };
   const pencil = (g, d, x, y, k, p, color, width, L = 300) => { if (p <= 0) return; if (!paths.has(d)) paths.set(d, new A.Path2D(d)); g.save(); g.translate(x, y); g.scale(k, k); g.strokeStyle = color; g.lineWidth = width / k; g.lineCap = g.lineJoin = "round"; if (p < 1) g.setLineDash([L * p, L * 4]); g.stroke(paths.get(d)); g.restore(); };
   // ---------------------------------------------------------------- the camera: a list of places, never a track per axis
   // `roll` is how far the picture tips, in degrees, when a move lands.
@@ -98,14 +100,14 @@ export function make(plan) {
     return { who: null, env: 0, gate: 0, band: () => 0 };
   }
   function load(a) {
-    A = a; UI.usePath2D(a.Path2D); const low = (x, k) => { let y = 0; const f = x.map((v) => (y += (v - y) * k)); y = 0; for (let i = f.length - 1; i >= 0; i--) f[i] = y += (f[i] - y) * k; return f; };
+    A = a; R = reel(a.plates); UI.usePath2D(a.Path2D); const low = (x, k) => { let y = 0; const f = x.map((v) => (y += (v - y) * k)); y = 0; for (let i = f.length - 1; i >= 0; i--) f[i] = y += (f[i] - y) * k; return f; };
     for (const v of plan.voices ?? []) { const d = a.voices[v.id]; d.soft = low(d.env, 0.16); d.bs = d.bands.map((b) => low(b, 0.14)); d.gate = low(d.voice, 0.09); }
     thumbs = new Map();
     // What was heard, on one clock: loudness, low, middle, high, and how far the wave has run. It runs out of the mark for Opus, into it for you.
     let run = 0, v0 = 0; for (let i = 0; i <= (DUR + 1) * 100; i++) { const v = voice(i / 100), m = (...k) => k.reduce((a, j) => a + v.band(j), 0) / k.length; v0 = lerp(v0, (v.who === "You" ? -1 : 1) * (2.4 + 11 * v.env), 0.06); run += v0 / 100; HEARD.push([v.env, m(0, 1, 2), m(2, 3, 4), m(5, 6), run]); }
   }
   const HEARD = [], heard = (t, k) => { const x = clamp(t * 100, 0, HEARD.length - 1.001), i = Math.floor(x); return lerp(HEARD[i][k], HEARD[i + 1][k], x - i); };
-  const thumb = (s, w, h) => { const k = `${s}/${w}`; if (!thumbs.has(k)) { const c = A.canvas(w, h), g = c.getContext("2d"), z = Math.max(w / FW, h / FH); g.translate(w / 2, h / 2); g.scale(z, z); g.translate(-FW / 2, -FH / 2); harbour(g, s); thumbs.set(k, c); } return thumbs.get(k); };
+  const thumb = (s, w, h) => { const k = `${s}/${w}`; if (!thumbs.has(k)) { const c = A.canvas(w, h), g = c.getContext("2d"), z = Math.max(w / FW, h / FH); g.translate(w / 2, h / 2); g.scale(z, z); g.translate(-FW / 2, -FH / 2); R.draw(g, s); thumbs.set(k, c); } return thumbs.get(k); };
 
   // ---------------------------------------------------------------- the composer: fixed to the glass, not to the world
   const hud = (t) => { const p = zip(t, E.click - 0.02, 1.05, 0.05); return Object.fromEntries(Object.keys(HUD).map((k) => [k, lerp(plan.start[k], HUD[k], p)])); };
@@ -161,10 +163,10 @@ export function make(plan) {
     const run = go(GO, t, word("exact"), 0.75), seen = go(IN, t, word("exact") - 0.35, 0.35) * (1 - 0.65 * go(GO, t, E.steps[2], 0.4)); if (seen > 0) text(g, clock(12.48 * run), n.x + 24, n.y + 54, 36, { w: 600, tnum: true, c: ivory(seen * (1 - built(2) * 0.4)) });
     // what goes in them, in pencil, until the code takes its place
     const kept = (i) => 1 - go(IN, t, E.steps[i], 0.45), draws = (at, d = 0.9) => go(bezier(0.3, 0, 0.3, 1), t, at, d), lead = (heat) => ivory(0.34 + 0.5 * heat);
-    if (kept(0) > 0) for (let i = 0; i < 4; i++) { const b = CARD(i), at = word("scene") + 0.3 + i * 0.09; g.save(); g.globalAlpha = kept(0); rr(g, b.x, b.y, b.w, b.h, 16); g.clip(); pencil(g, PENCIL[i], b.x, b.y, 1, draws(at), lead(hot(at + 0.5)), 1.9); g.restore(); }
+    if (kept(0) > 0) for (let i = 0; i < 4; i++) { const b = CARD(i), at = word("scene") + 0.3 + i * 0.09; g.save(); g.globalAlpha = kept(0); rr(g, b.x, b.y, b.w, b.h, 16); g.clip(); if (R.sketch) shade(g, R.sketch[i], b.x, b.y, b.w, b.h, draws(at, 0.6), 0.7 + 0.3 * hot(at + 0.3)); else pencil(g, PENCIL[i], b.x, b.y, 1, draws(at), lead(hot(at + 0.5)), 1.9); g.restore(); }
     if (kept(1) > 0) {
-      for (let i = 0; i < LINE.n; i++) { const at = (i < 3 ? plan.ticks[i] : plan.ticks[3] + (i - 3) * 0.028) + 0.08, x = LINE.x + i * CELL + 3, X = 14 + i * 4.3, u = i / (LINE.n - 1); g.save(); g.globalAlpha = kept(1); rr(g, x, LINE.y, CELL - 6, LINE.h, 9); g.clip(); pencil(g, `M0 46H106M${X} 42h22l-4 8h-14zM${X + 6} 42v-6h9v6M${74 - 0.001} ${20 + u * 26}a9 9 0 1 1 0.002 0M${10 + ((i * 17) % 40)} 60h18`, x, LINE.y, 1, draws(at, 0.45), lead(hot(at)), 1.6, 60); g.restore(); }
-      const at = word("opens") + 0.55; g.save(); g.globalAlpha = kept(1); rr(g, V.x, V.y, V.w, V.h, 20); g.clip(); pencil(g, PENCIL[2], V.x, V.y + 24, 4, draws(at, 1.2), lead(0.15), 2.6); g.restore();
+      for (let i = 0; i < LINE.n; i++) { const at = (i < 3 ? plan.ticks[i] : plan.ticks[3] + (i - 3) * 0.028) + 0.08, x = LINE.x + i * CELL + 3, X = 14 + i * 4.3, u = i / (LINE.n - 1); g.save(); g.globalAlpha = kept(1); rr(g, x, LINE.y, CELL - 6, LINE.h, 9); g.clip(); if (R.sketch) { const s = ((i + 0.5) / LINE.n) * 30; shade(g, R.sketch[R.shots.findLastIndex((q) => q.at <= s)], x, LINE.y, CELL - 6, LINE.h, draws(at, 0.35), 0.75 + 0.25 * hot(at)); } else pencil(g, `M0 46H106M${X} 42h22l-4 8h-14zM${X + 6} 42v-6h9v6M${74 - 0.001} ${20 + u * 26}a9 9 0 1 1 0.002 0M${10 + ((i * 17) % 40)} 60h18`, x, LINE.y, 1, draws(at, 0.45), lead(hot(at)), 1.6, 60); g.restore(); }
+      const at = word("opens") + 0.55; g.save(); g.globalAlpha = kept(1); rr(g, V.x, V.y, V.w, V.h, 20); g.clip(); if (R.sketch) shade(g, R.sketch[2], V.x, V.y, V.w, V.h, draws(at, 0.8), 0.8); else pencil(g, PENCIL[2], V.x, V.y + 24, 4, draws(at, 1.2), lead(0.15), 2.6); g.restore();
     }
     if (kept(2) > 0) for (let i = 0; i < 3; i++) { const b = NOTE(i), at = word("note") + [0.5, 0.35, 0.6][i]; g.save(); g.globalAlpha = kept(2); NOTED[i].forEach((d, j) => pencil(g, d, b.x + 26, b.y + 112 + j * 42, 1, draws(at + j * 0.16, 0.7), lead(i === 1 ? hot(at + 0.3) : 0), 2, 340)); if (i !== 1) pencil(g, "M0 0H118", b.x + 26, b.y + 50, 1, draws(at, 0.4), lead(0), 2); g.restore(); }
     // written: scenes, then the picture and its frames, then the notes
@@ -177,19 +179,19 @@ export function make(plan) {
   // ---------------------------------------------------------------- the studio, alive
   const head = (t) => 12.48 * go(GO, t, E.pick + 0.04, 0.6);
   function live(g, t, c) {
-    const h = head(t), on = zip(t, E.drop, 0.6, 0.09), full = go(IN, t, E.drop + 0.25, 0.6), sel = go(IN, t, E.pick, 0.25), [tone, power] = spill(h), born = (at, d = 0.55) => go(IN, t, E.live + at, d);
+    const h = head(t), on = zip(t, E.drop, 0.6, 0.09), full = go(IN, t, E.drop + 0.25, 0.6), sel = go(IN, t, E.pick, 0.25), [tone, power] = R.spill(h), born = (at, d = 0.55) => go(IN, t, E.live + at, d);
     if (on > 0) { const z = power * full * (h >= 12.47 ? lerp(0.35, 1, go(IN, t, E.pick + 0.72, 0.9)) : 1); g.save(); g.globalCompositeOperation = "lighter"; g.translate(C.x, C.y); g.scale(1.5, 1); const l = g.createRadialGradient(0, 0, 200, 0, 0, 760); for (const [o, a] of [[0, 0.26], [0.3, 0.17], [0.6, 0.06], [1, 0]]) l.addColorStop(o, `rgba(${tone},${a * z})`); g.fillStyle = l; g.fillRect(-1000, -800, 2000, 1700); g.restore(); }
     // the picture
     g.save(); rr(g, V.x, V.y, V.w, V.h, 20); g.fillStyle = "#121211"; g.fill(); g.strokeStyle = ivory(0.12); g.lineWidth = 1.5; g.stroke(); g.restore();
     if (on < 1) { g.save(); g.globalAlpha = 1 - clamp(on * 2.5); mark(g, C.x, C.y - 34, 96 * lerp(0.9, 1, born(0)), IVORY); text(g, "Drop a video", C.x, C.y + 76, 26, { w: 500, c: MUTED, align: "center" }); g.restore(); }
     // scenes
-    for (let i = 0; i < 4; i++) { const b = CARD(i), at = E.drop + 0.26 + i * 0.07, p = go(IN, t, at, 0.3), jump = t > at ? 1 + 0.16 * kick(t - at, 6, 13) : 1, cur = REEL.findLastIndex((s) => s.at <= h + 0.001) === i && p > 0 ? 1 : 0; g.save(); g.translate(b.x + b.w / 2, b.y + b.h / 2); g.scale(jump, jump); g.translate(-b.x - b.w / 2, -b.y - b.h / 2); rr(g, b.x, b.y, b.w, b.h, 16); g.fillStyle = "#121211"; g.fill(); if (p > 0) { g.save(); g.clip(); g.globalAlpha = p * lerp(1, cur ? 1 : 0.5, sel); const z = lerp(1.12, 1, p); g.drawImage(thumb([3, 8.5, 13.4, 25][i], 568, 293), b.x + b.w / 2 - (b.w * z) / 2, b.y + b.h / 2 - (b.h * z) / 2, b.w * z, b.h * z); const s = g.createLinearGradient(0, b.y + 60, 0, b.y + b.h); s.addColorStop(0, "rgba(8,8,8,0)"); s.addColorStop(1, "rgba(8,8,8,.78)"); g.fillStyle = s; g.fillRect(b.x, b.y, b.w, b.h); text(g, REEL[i].name, b.x + 16, b.y + b.h - 17, 21, { w: 600 }); g.restore(); } rr(g, b.x, b.y, b.w, b.h, 16); g.strokeStyle = cur && sel ? IVORY : ivory(0.12); g.lineWidth = cur && sel ? 3.5 : 1.5; g.stroke(); g.restore(); }
+    for (let i = 0; i < 4; i++) { const b = CARD(i), at = E.drop + 0.26 + i * 0.07, p = go(IN, t, at, 0.3), jump = t > at ? 1 + 0.16 * kick(t - at, 6, 13) : 1, cur = R.shots.findLastIndex((s) => s.at <= h + 0.001) === i && p > 0 ? 1 : 0; g.save(); g.translate(b.x + b.w / 2, b.y + b.h / 2); g.scale(jump, jump); g.translate(-b.x - b.w / 2, -b.y - b.h / 2); rr(g, b.x, b.y, b.w, b.h, 16); g.fillStyle = "#121211"; g.fill(); if (p > 0) { g.save(); g.clip(); g.globalAlpha = p * lerp(1, cur ? 1 : 0.5, sel); const z = lerp(1.12, 1, p); g.drawImage(thumb(R.keys[i], 568, 293), b.x + b.w / 2 - (b.w * z) / 2, b.y + b.h / 2 - (b.h * z) / 2, b.w * z, b.h * z); const s = g.createLinearGradient(0, b.y + 60, 0, b.y + b.h); s.addColorStop(0, "rgba(8,8,8,0)"); s.addColorStop(1, "rgba(8,8,8,.78)"); g.fillStyle = s; g.fillRect(b.x, b.y, b.w, b.h); text(g, R.shots[i].name, b.x + 16, b.y + b.h - 17, 21, { w: 600 }); g.restore(); } rr(g, b.x, b.y, b.w, b.h, 16); g.strokeStyle = cur && sel ? IVORY : ivory(0.12); g.lineWidth = cur && sel ? 3.5 : 1.5; g.stroke(); g.restore(); }
     // every frame
     g.save(); rr(g, LINE.x, LINE.y, LINE.w, LINE.h, 14); g.fillStyle = "#121211"; g.fill(); g.clip(); for (let i = 0; i < LINE.n; i++) { const p = pop(t, E.drop + 0.22 + i * 0.024, 2.6, 0.55); if (p <= 0) continue; const x = LINE.x + i * CELL, s = ((i + 0.5) / LINE.n) * 30, past = s <= h ? 1 : 0.5; g.globalAlpha = clamp(p) * lerp(1, past, sel); g.drawImage(thumb(s, 224, 144), x, LINE.y + (1 - p) * 60, CELL, LINE.h); g.fillStyle = "rgba(8,8,8,.55)"; g.fillRect(x - 0.75, LINE.y, 1.5, LINE.h); } g.restore(); rr(g, LINE.x, LINE.y, LINE.w, LINE.h, 14); g.strokeStyle = ivory(0.12); g.lineWidth = 1.5; g.stroke();
     // notes
-    NOTES.forEach((n, i) => { const b = NOTE(i), at = E.drop + 0.34 + i * 0.08, p = go(IN, t, at, 0.4), s = i === 1 ? sel : 0, press = (i === 1 ? 1 - 0.05 * Math.exp(-(((t - E.pick) / 0.05) ** 2)) + 0.1 * kick(t - E.pick - 0.05, 7, 13) : 1) * (t > at ? 1 + 0.14 * kick(t - at, 6, 13) : 1); g.save(); g.translate(b.x + b.w / 2, b.y + b.h / 2); g.scale(press, press); g.translate(-b.x - b.w / 2, -b.y - b.h / 2); rr(g, b.x, b.y, b.w, b.h, 16); g.fillStyle = grey(lerp(0.042, 1, s)); g.fill(); g.strokeStyle = ivory(0.12 * (1 - s)); g.lineWidth = 1.5; g.stroke(); if (p > 0) { g.globalAlpha = p * (i === 1 ? 1 : lerp(1, 0.5, sel)); const dy = (1 - p) * 16, ink = s > 0.5 ? INK : IVORY; text(g, clock(n.t), b.x + 24, b.y + 54 + dy, 36, { w: 600, tnum: true, c: ink }); text(g, n.a, b.x + 24, b.y + 112 + dy, 25, { c: s > 0.5 ? "#3a3935" : "#c9c7c0" }); text(g, n.b, b.x + 24, b.y + 146 + dy, 25, { c: s > 0.5 ? "#3a3935" : "#c9c7c0" }); } g.restore(); });
+    NOTES.forEach((when, i) => { const b = NOTE(i), at = E.drop + 0.34 + i * 0.08, p = go(IN, t, at, 0.4), s = i === 1 ? sel : 0, press = (i === 1 ? 1 - 0.05 * Math.exp(-(((t - E.pick) / 0.05) ** 2)) + 0.1 * kick(t - E.pick - 0.05, 7, 13) : 1) * (t > at ? 1 + 0.14 * kick(t - at, 6, 13) : 1); g.save(); g.translate(b.x + b.w / 2, b.y + b.h / 2); g.scale(press, press); g.translate(-b.x - b.w / 2, -b.y - b.h / 2); rr(g, b.x, b.y, b.w, b.h, 16); g.fillStyle = grey(lerp(0.042, 1, s)); g.fill(); g.strokeStyle = ivory(0.12 * (1 - s)); g.lineWidth = 1.5; g.stroke(); if (p > 0) { g.globalAlpha = p * (i === 1 ? 1 : lerp(1, 0.5, sel)); const dy = (1 - p) * 16, ink = s > 0.5 ? INK : IVORY; text(g, clock(when), b.x + 24, b.y + 54 + dy, 36, { w: 600, tnum: true, c: ink }); text(g, R.notes[i][0], b.x + 24, b.y + 112 + dy, 25, { c: s > 0.5 ? "#3a3935" : "#c9c7c0" }); text(g, R.notes[i][1], b.x + 24, b.y + 146 + dy, 25, { c: s > 0.5 ? "#3a3935" : "#c9c7c0" }); } g.restore(); });
     // the video itself, carried from the pointer's hand into its place
-    if (on > 0 || t > E.grab) { const f = carried(t, c); g.save(); g.shadowColor = `rgba(0,0,0,${0.6 * (1 - on)})`; g.shadowBlur = 40; g.shadowOffsetY = 14; rr(g, f.x, f.y, f.w, f.h, f.r); g.fillStyle = "#000"; g.fill(); g.shadowColor = "transparent"; g.clip(); g.translate(f.x, f.y); g.scale(f.w / FW, f.h / FH); harbour(g, h); g.restore(); if (on > 0.98) { rr(g, V.x, V.y, V.w, V.h, 20); g.strokeStyle = ivory(0.16); g.lineWidth = 1.5; g.stroke(); } }
+    if (on > 0 || t > E.grab) { const f = carried(t, c); g.save(); g.shadowColor = `rgba(0,0,0,${0.6 * (1 - on)})`; g.shadowBlur = 40; g.shadowOffsetY = 14; rr(g, f.x, f.y, f.w, f.h, f.r); g.fillStyle = "#000"; g.fill(); g.shadowColor = "transparent"; g.clip(); g.translate(f.x, f.y); g.scale(f.w / FW, f.h / FH); R.draw(g, h); g.restore(); if (on > 0.98) { rr(g, V.x, V.y, V.w, V.h, 20); g.strokeStyle = ivory(0.16); g.lineWidth = 1.5; g.stroke(); } }
     // where we are
     if (full > 0) { g.save(); g.globalAlpha = full; text(g, clock(h), V.x + 2, 762, 25, { w: 600, tnum: true }); text(g, `Frame ${Math.round(h * 25)}`, V.x + V.w - 2, 762, 23, { c: MUTED, align: "right" }); g.restore(); }
     const x = headX(h), hp = born(0.15); g.save(); g.globalAlpha = hp; g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 10; g.fillStyle = IVORY; rr(g, x - 2.5, LINE.y - 17, 5, LINE.h + 34, 2.5); g.fill(); g.restore();
@@ -239,7 +241,7 @@ export function make(plan) {
   // ---------------------------------------------------------------- one frame
   const world = (g, c, f) => { g.save(); g.translate(960, 540); g.rotate(c.r); g.scale(c.s, c.s); g.translate(-c.x, -c.y); f(); g.restore(); };
   function draw(g, t) {
-    const c = cam(t), ring = go(bezier(0.35, 0, 0.3, 1), t, E.live, 0.62), R = ring * 2050, b = button(t); let over = null; g.fillStyle = INK; g.fillRect(0, 0, W, H);
+    const c = cam(t), ring = go(bezier(0.35, 0, 0.3, 1), t, E.live, 0.62), RAD = ring * 2050, b = button(t); let over = null; g.fillStyle = INK; g.fillRect(0, 0, W, H);
     if (ring < 1) {
       const room = 0.55 + 0.45 * go(GO, t, E.open, 1), l = g.createRadialGradient(960, 430, 0, 960, 430, 1150); l.addColorStop(0, ivory(0.05 * room)); l.addColorStop(0.5, ivory(0.018 * room)); l.addColorStop(1, ivory(0)); g.fillStyle = l; g.fillRect(0, 0, W, H);
       if (t > E.open + 0.5) world(g, c, () => sketch(g, t, c));
@@ -247,8 +249,8 @@ export function make(plan) {
       const still = go(IN, t, E.click + 0.35, 0.3) * (1 - go(GO, t, word("opens") + 0.35, 0.5)); if (still > 0) { const [mx, my] = S(c, C.x, C.y); mark(g, mx, my, 92 * c.s, ivory(still)); }
     }
     if (ring > 0) {
-      g.save(); if (ring < 1) { g.beginPath(); g.arc(b.x, b.y, R, 0, 7); g.clip(); } g.fillStyle = INK; g.fillRect(0, 0, W, H); const l = g.createRadialGradient(960, 430, 0, 960, 430, 1150); l.addColorStop(0, ivory(0.045)); l.addColorStop(1, ivory(0)); g.fillStyle = l; g.fillRect(0, 0, W, H); world(g, c, () => live(g, t, c)); g.restore();
-      if (ring < 1) { const a = Math.sin(Math.PI * clamp(ring * 1.05)) ** 0.7; g.save(); g.globalCompositeOperation = "lighter"; const e = g.createRadialGradient(b.x, b.y, Math.max(0, R - 260), b.x, b.y, R + 70); e.addColorStop(0, ivory(0)); e.addColorStop(0.7, ivory(0.1 * a)); e.addColorStop(0.78, ivory(0.32 * a)); e.addColorStop(0.8, ivory(0.1 * a)); e.addColorStop(1, ivory(0)); g.fillStyle = e; g.fillRect(0, 0, W, H); g.strokeStyle = ivory(0.95 * a); g.lineWidth = 3; g.beginPath(); g.arc(b.x, b.y, R, 0, 7); g.stroke(); g.restore(); }
+      g.save(); if (ring < 1) { g.beginPath(); g.arc(b.x, b.y, RAD, 0, 7); g.clip(); } g.fillStyle = INK; g.fillRect(0, 0, W, H); const l = g.createRadialGradient(960, 430, 0, 960, 430, 1150); l.addColorStop(0, ivory(0.045)); l.addColorStop(1, ivory(0)); g.fillStyle = l; g.fillRect(0, 0, W, H); world(g, c, () => live(g, t, c)); g.restore();
+      if (ring < 1) { const a = Math.sin(Math.PI * clamp(ring * 1.05)) ** 0.7; g.save(); g.globalCompositeOperation = "lighter"; const e = g.createRadialGradient(b.x, b.y, Math.max(0, RAD - 260), b.x, b.y, RAD + 70); e.addColorStop(0, ivory(0)); e.addColorStop(0.7, ivory(0.1 * a)); e.addColorStop(0.78, ivory(0.32 * a)); e.addColorStop(0.8, ivory(0.1 * a)); e.addColorStop(1, ivory(0)); g.fillStyle = e; g.fillRect(0, 0, W, H); g.strokeStyle = ivory(0.95 * a); g.lineWidth = 3; g.beginPath(); g.arc(b.x, b.y, RAD, 0, 7); g.stroke(); g.restore(); }
     }
     if (c.s > 1.05 && t > E.open + 0.5) { const l = g.createLinearGradient(0, 0, 0, 120), a = clamp((c.s - 1.05) * 5); l.addColorStop(0, `rgba(8,8,8,${0.94 * a})`); l.addColorStop(0.6, `rgba(8,8,8,${0.8 * a})`); l.addColorStop(1, "rgba(8,8,8,0)"); g.fillStyle = l; g.fillRect(0, 0, W, 120); } // nothing is read through the label
     composer(g, t); over?.(); const o = shown(t); if (o > 0) { const [x, y] = ptr(t); g.save(); g.globalAlpha = o; pointer(g, x, y, 1.75, press(t)); g.restore(); }
@@ -259,5 +261,5 @@ export function make(plan) {
     a.push(b.x, b.y, b.x + b.w, b.y + b.h, ...ptr(t).map((v) => v * (shown(t) > 0 ? 1 : 0))); const on = t > E.click && t < E.open + 0.9; for (const j of [2, 14, 27]) { const p = on ? thread(t, c, j, 12) : null; for (const i of [2, 3, 4, 8, 9, 10]) a.push(...(p ? S(c, ...p[i]) : [0, 0])); }
     a.push(clamp((t - E.live) / 0.62) * 60, 0, headX(t > E.pick ? head(t) : 0) * c.s, 0); const f = t > E.grab ? carried(t, c) : V; a.push(...S(c, f.x, f.y), ...S(c, f.x + f.w, f.y + f.h)); return a;
   }
-  return { W, H, FPS, SHUTTER, DUR, load, draw, probe, cam };
+  return { W, H, FPS, SHUTTER, DUR, PLATES, load, draw, probe, cam };
 }

@@ -62,10 +62,21 @@ under a second a frame instead of seventeen.
 | `films/freedom/app-ui.js` | NISH's screen, measured from the running app |
 | `nish/` | the chat and six shapes of NISH as real pages. Open one in a browser and it runs |
 | `kernel/lens.*` | the camera: flat pictures in space, focus, shutter |
+| `films/studio/`, `films/studio-silent/` | the studio, asked for aloud and in writing. Same scene, two scores |
+| `films/higgsfield/` | the Higgsfield key and the page that goes with it, and the film it makes. `cut.js` picks the moments |
+| `kernel/camera.js` | a camera that lands, from a list of places |
+| `tools/sketch.py` | a storyboard in white pencil, drawn from a video's own frames |
 | `studies/` | four reference movements, measured, then performed with NISH's parts |
 
 `draw` must depend on nothing but `t`. That is what lets the renderer split the film between processes, blur
 each frame by its real speed, and return the same film every time.
+
+### Footage
+
+The videos themselves are not in the repository. The commands that unpack them into `cache/clips/` are at the top of
+`films/studio/footage.js` and `films/higgsfield/cut.js`. Without them the studio opens a drawn harbour film instead, and the
+Higgsfield card stays empty. Never show a whole take: choose the frames that hold up when paused, and keep the film inside its
+card on the page, far enough back to see both figures.
 
 ## A key
 
