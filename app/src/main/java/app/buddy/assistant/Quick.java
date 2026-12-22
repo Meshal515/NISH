@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
  * the moment they are said; anything more goes to the agent, with its first step already on the screen. Pure.
  */
 final class Quick {
-    static final int OPEN = 1, GET = 2;
+    static final int OPEN = 1, GET = 2, TAP = 3, BACK = 4, HOME = 5, RECENTS = 6, SHADE = 7, DOWN = 8, UP = 9, STOP = 10, AGAIN = 11;
     final int kind;
     /** The app's name as it was said, without the words around it. */
     final String name;
@@ -30,10 +30,36 @@ final class Quick {
     private static final Pattern NEXT = Pattern.compile("\\s+(?:ثم|وبعدها|بعدها|وبعدين|بعدين|then|and then|and)\\s+|[،,.;؛]\\s*|\\s+و(?=(?:حمل|حمّل|نزل|نزّل|اكتب|أكتب|ابحث|احذف|ارسل|أرسل|دور|شغل|سو|رح|روح|افتح|اضغط))", Pattern.CASE_INSENSITIVE);
     private static final Pattern KIND = Pattern.compile("^(?:تطبيق|برنامج|لعبة|لعبه|متجر(?=\\s+(?:جوجل|قوقل|google|play|بلاي))|the\\s+app|app)\\s+|\\s+app$", Pattern.CASE_INSENSITIVE);
 
+    /** Said whole and alone, in the words people use for them. */
+    private static final Object[][] WHOLE = {
+            {STOP, "وقف|قف|توقف|اوقف|أوقف|خلاص|بس|كافي|stop|enough|cancel"},
+            {BACK, "ارجع|رجوع|ارجع ورا|ارجع لورا|ارجع للخلف|back|go back"},
+            {HOME, "الرئيسية|الرئيسيه|الشاشة الرئيسية|الشاشه الرئيسيه|رح الرئيسية|روح الرئيسية|اطلع|home|go home"},
+            {RECENTS, "التطبيقات المفتوحة|التطبيقات المفتوحه|التطبيقات الأخيرة|recents|recent apps"},
+            {SHADE, "الإشعارات|الاشعارات|افتح الإشعارات|افتح الاشعارات|notifications|open notifications"},
+            {DOWN, "انزل|انزل تحت|نزل|نزّل|نزل تحت|انزل شوي|تحت|scroll down|down"},
+            {UP, "اطلع فوق|ارفع|ارفع فوق|فوق|اصعد|scroll up|up"},
+            {AGAIN, "مرة ثانية|مره ثانيه|مرة أخرى|كمان|زيد|بعد|again|more"},
+    };
+    private static final Pattern TAPS = Pattern.compile("^(?:اضغط|أضغط|اضغطي|انقر|دوس|اختر|tap|press|click)\\s+(?:على\\s+|ع\\s+|زر\\s+|on\\s+|the\\s+)*(.+)$", Pattern.CASE_INSENSITIVE);
+
+    /** Acts before the sentence is over, when nothing more came for a moment. */
+    boolean soon() {
+        return !more && kind != GET;
+    }
+
     static Quick of(String said) {
         String s = said.trim().replaceAll("\\s+", " ").replaceAll("[.!؟?]+$", "");
         s = POLITE.matcher(CALL.matcher(s).replaceFirst("")).replaceFirst("");
         if (s.length() > 2000) return null;
+        for (Object[] w : WHOLE)
+            for (String one : ((String) w[1]).split("\\|")) if (one.equalsIgnoreCase(s)) return new Quick((int) w[0], "", false);
+        Matcher tap = TAPS.matcher(s);
+        if (tap.matches()) {
+            String on = tap.group(1).trim();
+            // "press save and then close it" is more than one press
+            return NEXT.matcher(on).find() || on.split(" ").length > 5 ? null : new Quick(TAP, on, false);
+        }
         Matcher next = NEXT.matcher(s);
         boolean more = next.find() && next.start() > 0;
         String first = more ? s.substring(0, next.start()) : s;

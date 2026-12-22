@@ -104,6 +104,7 @@ it.effect(
 it.effect("answers only the app that started the engine, and passes on what the person said", () =>
   Effect.gen(function* () {
     const sent: ThreadManagementSendInput[] = [];
+    const stopped: string[] = [];
     const { handler, dispose } = HttpRouter.toWebHandler(
       Orb.layer.pipe(
         Layer.provideMerge(
@@ -112,6 +113,11 @@ it.effect("answers only the app that started the engine, and passes on what the 
               Effect.sync(() => {
                 sent.push(input);
                 return { delivery: "steered" };
+              }),
+            interruptThread: (input: { threadId: string }) =>
+              Effect.sync(() => {
+                stopped.push(input.threadId);
+                return { type: "interrupt_requested" };
               }),
           } as never),
         ),
@@ -196,5 +202,10 @@ it.effect("answers only the app that started the engine, and passes on what the 
       503,
     );
     assert.lengthOf(sent, 3);
+    // "Stop" ends the turn of the chat the person is in, and of no other when it is named.
+    assert.strictEqual((yield* call("guess", {}, "/stop")).status, 404);
+    assert.strictEqual((yield* call("app-key", {}, "/stop")).status, 200);
+    yield* call("app-key", { threadId: "old" }, "/stop");
+    assert.deepEqual(stopped, ["now", "old"]);
   }).pipe(Effect.scoped),
 );

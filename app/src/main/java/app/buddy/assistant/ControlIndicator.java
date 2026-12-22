@@ -47,6 +47,7 @@ final class ControlIndicator {
         active = true;
         Bubble b = svc.bubble();
         if (b != null) b.setControlling(true);
+        svc.flight().active(true);
         notifyChip();
         svc.onControlChanged();
         svc.autoPauser().start(); // the user taking the phone back pauses it
@@ -80,6 +81,7 @@ final class ControlIndicator {
         svc.autoPauser().stop();
         Bubble b = svc.bubble();
         if (b != null) b.setControlling(false);
+        svc.flight().active(false);
         svc.getSystemService(NotificationManager.class).cancel(NOTIFICATION_ID);
         svc.onControlChanged();
     }

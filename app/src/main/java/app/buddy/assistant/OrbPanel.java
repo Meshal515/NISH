@@ -63,6 +63,12 @@ final class OrbPanel {
 
         /** The model that answers has another mark. */
         void logo(int drawing);
+
+        /** It listens while small, or no longer. */
+        void ears(boolean on);
+
+        /** How loud the voice is, while small. */
+        void level(float v);
     }
 
     private static final int INK = 0xFF050505, IVORY = 0xFFFAF8F2, SOFT = 0x17FAF8F2;
@@ -87,6 +93,10 @@ final class OrbPanel {
     private HorizontalScrollView picsScroll;
     private ScrollView saidScroll;
     private boolean open, onRight, muted, listening, reading, sending;
+    /** Small and still listening: the person goes on giving orders over the app. */
+    private boolean free;
+    private Quick last;
+    private String heardLast;
     private int keyboardTop, silences;
 
     private Orb.State state;
@@ -111,6 +121,16 @@ final class OrbPanel {
         return open;
     }
 
+    boolean free() {
+        return free;
+    }
+
+    private void free(boolean on) {
+        if (free == on) return;
+        free = on;
+        host.ears(on);
+    }
+
     /** Its answer is on the screen beside the small circle, or on its way there. */
     boolean speaks() {
         return !open && (awaiting || showing != null);
@@ -126,6 +146,7 @@ final class OrbPanel {
     void open() {
         if (open) return;
         open = true;
+        free(false);
         words.hide();
         showing = null;
         silences = 0;
@@ -164,9 +185,22 @@ final class OrbPanel {
     }
 
     void close() {
+        close(false);
+    }
+
+    /** The phone was locked, or the circle is gone: nothing listens any more. */
+    void rest() {
+        close(false);
+        free(false);
+        stopListening();
+    }
+
+    /** ears: small again, but it goes on listening for the next order. */
+    private void close(boolean ears) {
         if (!open) return;
         open = false;
-        stopListening();
+        if (ears && !muted) free(true);
+        else stopListening();
         keyboard(false);
         final Shape gone = win;
         Rect circle = host.circle();
@@ -587,13 +621,23 @@ final class OrbPanel {
     private final Voice.Listener ears = new Voice.Listener() {
         @Override
         public void onPartial(String heard) {
-            if (!heard.isEmpty()) yours(heard);
+            if (heard.isEmpty() || !listening) return;
+            if (open) yours(heard);
+            else if (free) words.say(heard, host.circle());
+            heardLast = heard;
+            svc.mainHandler().removeCallbacks(early);
+            Quick q = Quick.of(heard);
+            // a name may still be growing ("open Google…"), so those wait a little longer than "back" or "down"
+            if (q != null && q.soon()) svc.mainHandler().postDelayed(early, q.kind == Quick.OPEN || q.kind == Quick.TAP ? 650 : 320);
         }
 
         @Override
         public void onFinal(String heard) {
+            svc.mainHandler().removeCallbacks(early);
+            if (!listening) return; // done already, or stopped
             listening = false;
             silences = 0;
+            if (free && !open) words.hide();
             if (Voice.takeInterrupted()) { // cut off by a call or another app: kept to look at, not sent
                 if (open) input.setText(heard);
                 return;
@@ -604,6 +648,7 @@ final class OrbPanel {
 
         @Override
         public void onEnd(String message) {
+            if (!listening) return;
             listening = false;
             silences++;
             if (message != null && silences > 2 && open) yours(message);
@@ -613,31 +658,51 @@ final class OrbPanel {
         @Override
         public void onLevel(float level) {
             if (open) bars.level(level);
+            else if (free) host.level(level);
         }
     };
 
+    /** The order is plain and nothing more came: it is done while the person still draws breath. */
+    private final Runnable early = this::soon;
+
+    private void soon() {
+        Quick q = heardLast == null ? null : Quick.of(heardLast);
+        if (!listening || q == null || !q.soon() || !does(q)) return;
+        if (open) yours(heardLast);
+        listening = false;
+        Voice.stopListening();
+        if (!open) words.hide();
+        silences = 0;
+        again();
+    }
+
     private void listen() {
-        if (!open || muted || listening) return;
+        if (!open && !free || muted || listening) return;
         mute(false);
         String error = Voice.listen(svc, ears);
         listening = error == null;
         if (error != null) {
             yours(error);
             mute(true);
+            free(false);
         }
     }
 
     /** It goes on listening while it is open; after three silences it stops, so an open panel does not record a room. */
     private void again() {
-        if (!open || muted) return;
-        if (silences >= 3) mute(true);
+        if (!open && !free || muted) return;
+        if (silences >= 3) {
+            mute(true);
+            free(false);
+        }
         else svc.mainHandler().postDelayed(this::listen, 260);
     }
 
     private void stopListening() {
         if (!listening) return;
         listening = false;
-        Voice.cancel(ears);
+        svc.mainHandler().removeCallbacks(early);
+        Voice.stopListening();
     }
 
     // ------------------------------------------------------------- saying
@@ -677,10 +742,13 @@ final class OrbPanel {
             return;
         }
         if (s.isEmpty()) s = svc.getString(R.string.orb_look_at_picture);
-        final String did = pictures.isEmpty() ? quick(s) : null;
-        if (did != null) {
-            if (written) input.setText("");
-            return;
+        if (pictures.isEmpty()) {
+            Quick plain = Quick.of(s);
+            heardLast = s;
+            if (plain != null && plain.kind != Quick.OPEN && plain.kind != Quick.GET ? does(plain) : quick(s) != null) {
+                if (written) input.setText("");
+                return;
+            }
         }
         final String send = s, id = UUID.randomUUID().toString();
         final List<Orb.Picture> with = new ArrayList<>(pictures);
@@ -767,8 +835,101 @@ final class OrbPanel {
         // finding an app is only the start of getting it: the agent presses install
         if (q.more || q.kind == Quick.GET) return null;
         yours(s);
-        close();
+        close(true);
         return label;
+    }
+
+    /** Does an order that needs nobody to think. False: it could not, and the agent takes it. */
+    private boolean does(Quick q) {
+        switch (q.kind) {
+            case Quick.OPEN:
+                return quick(heardLast) != null;
+            case Quick.STOP:
+                stop();
+                return true;
+            case Quick.AGAIN:
+                return last != null && does(last);
+            case Quick.BACK:
+                return system(q, android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+            case Quick.HOME:
+                return system(q, android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME);
+            case Quick.RECENTS:
+                return system(q, android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS);
+            case Quick.SHADE:
+                return system(q, android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS);
+            case Quick.DOWN:
+            case Quick.UP:
+                close(true);
+                last = q;
+                scroll(q.kind == Quick.DOWN);
+                return true;
+            case Quick.TAP:
+                return tap(q.name);
+            default:
+                return false;
+        }
+    }
+
+    private boolean system(Quick q, int action) {
+        close(true);
+        last = q;
+        tick();
+        return svc.performGlobalAction(action);
+    }
+
+    private void stop() {
+        tick();
+        awaiting = false;
+        showing = null;
+        words.hide();
+        host.work(null);
+        if (svc.controlActive()) svc.takeBackControl();
+        final String chat = state == null ? null : state.chat;
+        net.execute(() -> {
+            try {
+                Orb.stop(svc, chat);
+            } catch (Exception ignored) { // nothing was running, or the engine is away: the phone is the person's already
+            }
+        });
+        if (open) theirs(svc.getString(R.string.orb_stopped));
+    }
+
+    private void scroll(boolean down) {
+        Rect screen = wm.getCurrentWindowMetrics().getBounds();
+        float x = screen.width() / 2f, low = screen.height() * 0.72f, high = screen.height() * 0.3f;
+        android.graphics.Path way = new android.graphics.Path();
+        way.moveTo(x, down ? low : high);
+        way.lineTo(x, down ? high : low);
+        svc.autoPauser().ownGesture(260);
+        svc.dispatchGesture(new android.accessibilityservice.GestureDescription.Builder().addStroke(
+                new android.accessibilityservice.GestureDescription.StrokeDescription(way, 0, 220)).build(), null, null);
+    }
+
+    /**
+     * Presses what is on the screen under that very name. What sends, pays or deletes is left to the agent, which asks
+     * first, and so is a name that two things have.
+     */
+    private boolean tap(String name) {
+        android.view.accessibility.AccessibilityNodeInfo root = svc.getRootInActiveWindow(), hit = null;
+        if (root == null) return false;
+        String wanted = Quick.plain(name);
+        for (android.view.accessibility.AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByText(name)) {
+            boolean same = n.getText() != null && Quick.plain(n.getText().toString()).equals(wanted)
+                    || n.getContentDescription() != null && Quick.plain(n.getContentDescription().toString()).equals(wanted);
+            if (!same || !n.isVisibleToUser()) continue;
+            android.view.accessibility.AccessibilityNodeInfo button = n;
+            for (int i = 0; button != null && !button.isClickable() && i < 5; i++) button = button.getParent();
+            if (button == null) continue;
+            if (hit != null && !hit.equals(button)) return false;
+            hit = button;
+        }
+        if (hit == null || Guard.riskyLabel(hit) != null || Guard.offLimits(svc, hit)) return false;
+        close(true);
+        Rect at = new Rect();
+        hit.getBoundsInScreen(at);
+        svc.flight().to(at.exactCenterX(), at.exactCenterY());
+        tick();
+        return hit.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
     }
 
     /** "Bigger words", "red words": about how this looks, so it is done here and at once. */

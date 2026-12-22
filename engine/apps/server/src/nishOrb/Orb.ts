@@ -223,5 +223,28 @@ const say = HttpRouter.add(
   ),
 );
 
-export const layer = Layer.mergeAll(read, choices, say);
+/** "Stop": the turn ends now, as with the button in the chat. */
+const stop = HttpRouter.add(
+  "POST",
+  `${ORB_PATH}/stop` as const,
+  guarded(
+    Effect.gen(function* () {
+      const input = yield* HttpServerRequest.schemaBodyJson(
+        Schema.Struct({ threadId: Schema.optionalKey(ThreadId) }),
+      );
+      const threads = yield* ThreadManagement.ThreadManagementService;
+      const target = yield* chat(input.threadId ?? null);
+      if (!target) return HttpServerResponse.empty({ status: 409 });
+      const threadId = ThreadId.make(target.threadId);
+      const result = yield* threads.interruptThread({
+        projectId: target.projectId as ProjectId,
+        threadId,
+        commandId: CommandId.make("nish-orb-stop:" + NodeCrypto.randomUUID()),
+      });
+      return HttpServerResponse.jsonUnsafe({ threadId, stopped: result.type });
+    }).pipe(Effect.catch(() => Effect.succeed(HttpServerResponse.empty({ status: 503 })))),
+  ),
+);
+
+export const layer = Layer.mergeAll(read, choices, say, stop);
 export const orbKeyHeader = KEY_HEADER;

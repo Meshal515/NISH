@@ -186,6 +186,13 @@ final class Bubble implements ChatHub.Listener {
         orb.glance();
     }
 
+    /** NISH's page asked for the circle (/nishgo alone). False when something else is waiting for an answer. */
+    boolean openOrb() {
+        if (expanded || pendingConfirm != null) return false;
+        orb.open();
+        return orb.isOpen();
+    }
+
     void remove() {
         if (dismissWindow != null) {
             try {
@@ -265,10 +272,21 @@ final class Bubble implements ChatHub.Listener {
             }
 
             @Override
+            public void ears(boolean on) {
+                rim();
+            }
+
+            @Override
+            public void level(float v) {
+                ring.level(v);
+            }
+
+            @Override
             public void logo(int drawing) {
                 if (mark == drawing) return;
                 mark = drawing;
                 showFace(faceRes);
+                svc.flight().tint(Orb.color(drawing));
             }
         });
         act = new Act.Badge(svc); // what it does now, on the edge of the circle: the mark in the middle stays
@@ -1238,7 +1256,7 @@ final class Bubble implements ChatHub.Listener {
     void applyEnabled() {
         if (locked) manualMic.interrupt(); // the mic's recording pauses, also with a card up (the panel stays then)
         if (locked && expanded && pendingConfirm == null) collapse();
-        if (locked) orb.close();
+        if (locked) orb.rest();
         // paused, it stays up (its pill resumes), unless the user dragged it onto ✕ during this pause (issue #72): then
         // the hidden-bubble notification has Resume and brings it back; left alone, the pause times out and the task stops
         // in Buddy's own screens it keeps out of the way (issue #73, "Hide while Buddy is open"). That takes away only
@@ -1293,6 +1311,7 @@ final class Bubble implements ChatHub.Listener {
     void setLocked(boolean on) {
         if (locked == on) return;
         locked = on;
+        if (svc.flight() != null) svc.flight().locked(on);
         applyEnabled();
     }
 
@@ -3138,6 +3157,9 @@ final class Bubble implements ChatHub.Listener {
         if (talkListening || noteListening) {
             ring.show(RingView.LISTEN, 0xFFFAF8F2);
             act.show(null);
+        } else if (orb.free() && orbWork == null) { // small, and still listening for the next order
+            ring.show(RingView.LISTEN, 0xFFFAF8F2);
+            act.show(null);
         } else if (orbWork != null) { // the engine's agent, in the chat the circle talks to
             ring.show(RingView.WORK, orbWork.color);
             act.show(orbWork);
@@ -4465,6 +4487,10 @@ final class Bubble implements ChatHub.Listener {
                     holdRing.cancel();
                     if (menu) {
                         radial.release();
+                        return true;
+                    }
+                    if (orb.free() && !dragging) {
+                        orb.open();
                         return true;
                     }
                     if ((noteListening || talkListening) && !dragging) { // dictating: a tap ends it

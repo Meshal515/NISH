@@ -185,6 +185,32 @@ final class Orb {
         return R.drawable.ic_nish_mark;
     }
 
+    /** The colour the screen's edges take while this model has the phone. */
+    static int color(int logo) {
+        if (logo == R.drawable.brand_claude) return 0xFFD97757;
+        if (logo == R.drawable.brand_gemini) return 0xFF7DB4FF;
+        if (logo == R.drawable.brand_openai) return 0xFF8FD6BC;
+        return 0xFFFAF8F2;
+    }
+
+    /** Ends what the chat's agent is doing now. */
+    static int stop(Context c, String chat) throws IOException, JSONException {
+        HttpURLConnection con = open(c, "/stop");
+        try {
+            con.setRequestMethod("POST");
+            con.setDoOutput(true);
+            con.setRequestProperty("content-type", "application/json");
+            JSONObject o = new JSONObject();
+            if (chat != null) o.put("threadId", chat);
+            try (OutputStream out = con.getOutputStream()) {
+                out.write(o.toString().getBytes(StandardCharsets.UTF_8));
+            }
+            return con.getResponseCode();
+        } finally {
+            con.disconnect();
+        }
+    }
+
     /** The engine's name for the work going on (canvas/live.ts), as the circle draws it; null: nothing is. */
     static Act act(String work) {
         if (work == null) return null;

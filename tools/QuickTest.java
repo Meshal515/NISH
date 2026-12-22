@@ -10,6 +10,16 @@ public final class QuickTest {
         is(Quick.GET, "ويكيبيديا", false, "حمّل لي تطبيق ويكيبيديا");
         is(Quick.GET, "subway surfers", false, "install Subway Surfers app");
         is(Quick.OPEN, "whatsapp", false, "Open WhatsApp");
+        is(Quick.STOP, "", false, "وقف");
+        is(Quick.BACK, "", false, "نيش قو ارجع.");
+        is(Quick.DOWN, "", false, "انزل تحت");
+        is(Quick.HOME, "", false, "Go home");
+        is(Quick.AGAIN, "", false, "مرة ثانية");
+        is(Quick.TAP, "تثبيت", false, "اضغط على زر تثبيت");
+        is(Quick.TAP, "Sign in", false, "tap on Sign in");
+        none("اضغط على حفظ ثم اطلع من التطبيق");
+        none("وقف السيارة عند الباب في اللعبة");
+        none("انزل لي ملف الشعار");
         none("اكتب لي قصة عن الصحراء");
         none("افتح باب المستوى الثاني في لعبتي وخله يتحرك");
         none("ارحب");

@@ -2964,6 +2964,7 @@
     <string name="orb_open_chat_first">ابدأ محادثة في NISH أولًا، وما قلته محفوظ هنا.</string>
     <string name="orb_engine_away">محرك NISH لا يستجيب الآن. ما قلته محفوظ هنا، فأرسله بعد لحظات.</string>
     <string name="orb_words_changed">تم.</string>
+    <string name="orb_stopped">توقفت.</string>
     <string name="orb_failed">توقف قبل أن يكمل. أرسل مرة أخرى للمتابعة.</string>
     <string name="orb_thinking">يفكر</string>
     <string name="orb_searching">يبحث</string>

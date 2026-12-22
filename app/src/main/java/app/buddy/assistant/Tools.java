@@ -3035,6 +3035,10 @@ final class Tools {
                     .addStroke(new GestureDescription.StrokeDescription(path, 0, durationMs)).build();
             if (svc.paused()) return false; // the user took the phone since this call began
             svc.autoPauser().ownGesture(durationMs); // Buddy's own touch: not the user taking the phone
+            if (!path.points.isEmpty()) {
+                float[] end = path.points.get(path.points.size() - 1);
+                svc.flight().to(end[0], end[1]);
+            }
             boolean dispatched = svc.dispatchGesture(g, new AccessibilityService.GestureResultCallback() {
                 @Override
                 public void onCompleted(GestureDescription d) {

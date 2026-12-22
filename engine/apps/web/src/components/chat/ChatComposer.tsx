@@ -1,6 +1,7 @@
 import { copySnapshot } from "./copySnapshot";
 import { NishPlusButton, openAttachSource } from "../nish/PlusSheet";
 import { NishPlanToggle } from "../nish/ChatPlanToggle";
+import { isBareNishGo, openPhoneOrb } from "../nish/nishGo";
 import { isArabic } from "../nish/text";
 import { isRecorderPhase, NishPcRecorder } from "../nish/PcRecorder";
 import { hasPhoneMic, NishMicButton, phoneMicKey } from "../nish/MicButton";
@@ -2718,6 +2719,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     return hasMessageToSend;
   };
 
+  const messageHasAttachments = () =>
+    composerImages.length + composerFiles.length > 0 ||
+    composerDraft.persistedAttachments.length > 0;
+
   const submitComposerRef = useRef<
     (
       dispatchMode?: ComposerDispatchMode,
@@ -2737,6 +2742,22 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   ) => {
     if (phoneRecording) {
       event?.preventDefault();
+      return false;
+    }
+    // Alone it has nothing for a model to do: the circle opens at once, or the line waits for the order.
+    if (isBareNishGo(promptRef.current) && !messageHasAttachments()) {
+      event?.preventDefault();
+      if (openPhoneOrb()) editPromptFromTraits(() => "");
+      else {
+        editPromptFromTraits(() => "/nishgo ");
+        toastManager.add({
+          type: "info",
+          title: isArabic ? "اكتب بعدها ما تريد" : "Write what you want after it",
+          description: isArabic
+            ? "مثال: /nishgo افتح قوقل بلاي"
+            : "Example: /nishgo open Google Play",
+        });
+      }
       return false;
     }
     if (voiceInputActive && !options?.afterDictation) {

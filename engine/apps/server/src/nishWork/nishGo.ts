@@ -5,7 +5,8 @@ export const isNishGo = (text: string) => COMMAND.test(text);
 
 /** What the person wants done, without the command. */
 export const nishGoOrder = (text: string) =>
-  text.replace(COMMAND, "").trim() || "Ask me in one short sentence what to do on the phone.";
+  text.replace(COMMAND, "").trim() ||
+  "Ask me in one short sentence, in Arabic unless I wrote in another language, what to do on the phone.";
 
 /** Told before the order. Every line here saves a round trip: that is where a phone task loses its time. */
 export const PHONE_GUIDE = [

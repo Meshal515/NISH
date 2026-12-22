@@ -620,6 +620,16 @@ public final class NishActivity extends Activity {
                     });
                 }
 
+                /** Opens the floating circle's panel; false when the phone does not let NISH draw it yet. */
+                @JavascriptInterface
+                public boolean orb() {
+                    BuddyService svc = BuddyService.get();
+                    Bubble bubble = svc == null ? null : svc.bubble();
+                    if (bubble == null) return false;
+                    runOnUiThread(bubble::openOrb);
+                    return true;
+                }
+
                 /** Signs this screen in to the engine again, as on first start. */
                 @JavascriptInterface
                 public void screenReconnect() {

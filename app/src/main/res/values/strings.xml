@@ -3599,6 +3599,7 @@
     <string name="orb_open_chat_first">Start a chat in NISH first; what you said is kept here.</string>
     <string name="orb_engine_away">NISH’s engine is not answering. What you said is kept here; send it again in a moment.</string>
     <string name="orb_words_changed">Done.</string>
+    <string name="orb_stopped">Stopped.</string>
     <string name="orb_failed">It stopped before it finished. Send again to go on.</string>
     <string name="orb_thinking">Thinking</string>
     <string name="orb_searching">Searching</string>

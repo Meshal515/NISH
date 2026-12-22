@@ -116,6 +116,7 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
         marks = new Marks(this);
         bubble = new Bubble(this);
         control = new ControlIndicator(this);
+        flight = new Flight(this);
         ChatHub.get(this).addListener(workNotice);
         workNotice.update(); // (clears one left by a process that was killed mid-run)
         bubble.show();
@@ -710,6 +711,13 @@ public class BuddyService extends AccessibilityService implements McpServer.Hand
     }
 
     /** The point_out tool's marks (main thread). */
+    private Flight flight;
+
+    /** The glow and the cursor while an agent has the phone. */
+    Flight flight() {
+        return flight;
+    }
+
     Marks marks() {
         return marks;
     }
