@@ -535,6 +535,8 @@ import {
   SourceControlAppAccess,
   SourceControlAppAccessInput,
   SourceControlStarredInput,
+  SourceControlOwnRepositories,
+  SourceControlOwnRepositoriesInput,
   SourceControlSignInError,
   SourceControlSignInInput,
   SourceControlSignInPrompt,
@@ -807,6 +809,7 @@ export const WS_METHODS = {
   sourceControlAppAccess: "sourceControl.appAccess",
   sourceControlStarred: "sourceControl.starred",
   sourceControlStar: "sourceControl.star",
+  sourceControlOwnRepositories: "sourceControl.ownRepositories",
   projectCloneStart: "projectClone.start",
   projectCloneCancel: "projectClone.cancel",
   projectCloneRetry: "projectClone.retry",
@@ -1793,6 +1796,13 @@ const WsSourceControlStarredRpc = Rpc.make(WS_METHODS.sourceControlStarred, {
 const WsSourceControlStarRpc = Rpc.make(WS_METHODS.sourceControlStar, {
   payload: SourceControlStarredInput,
   success: Schema.Boolean,
+  error: EnvironmentAuthorizationError,
+});
+
+// The repositories of the server's forge account, so a person picks one instead of typing its name.
+const WsSourceControlOwnRepositoriesRpc = Rpc.make(WS_METHODS.sourceControlOwnRepositories, {
+  payload: SourceControlOwnRepositoriesInput,
+  success: SourceControlOwnRepositories,
   error: EnvironmentAuthorizationError,
 });
 
@@ -2978,6 +2988,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsSourceControlAppAccessRpc,
   WsSourceControlStarredRpc,
   WsSourceControlStarRpc,
+  WsSourceControlOwnRepositoriesRpc,
   WsProjectCloneStartRpc,
   WsProjectCloneCancelRpc,
   WsProjectCloneRetryRpc,

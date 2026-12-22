@@ -1,4 +1,9 @@
-import { SourceControlSignInError, type SourceControlProviderKind } from "@t3tools/contracts";
+import {
+  type SourceControlOwnRepositories,
+  type SourceControlOwnRepository,
+  type SourceControlProviderKind,
+  SourceControlSignInError,
+} from "@t3tools/contracts";
 import {
   defineSourceControlDriver,
   withOwnServices,
@@ -6,6 +11,7 @@ import {
 } from "@t3tools/source-control-core/server/driver";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Schema from "effect/Schema";
 import { HttpClient } from "effect/http";
 
 import { definition } from "../shared/definition.ts";
@@ -98,6 +104,74 @@ export const makeStarRepository = Effect.gen(function* () {
   );
 });
 
+const OwnRepositoriesPage = Schema.fromJsonString(
+  Schema.Array(
+    Schema.Struct({
+      full_name: Schema.String,
+      clone_url: Schema.String,
+      description: Schema.NullOr(Schema.String),
+      private: Schema.Boolean,
+      archived: Schema.optionalKey(Schema.Boolean),
+      default_branch: Schema.optionalKey(Schema.NullOr(Schema.String)),
+      pushed_at: Schema.optionalKey(Schema.NullOr(Schema.String)),
+      permissions: Schema.optionalKey(Schema.Struct({ push: Schema.optionalKey(Schema.Boolean) })),
+    }),
+  ),
+);
+const REPOSITORIES_PER_PAGE = 100;
+const MAX_REPOSITORY_PAGES = 5;
+
+/** Says why the list is empty: nobody signed in, or GitHub could not answer. */
+export const makeOwnRepositories = Effect.gen(function* () {
+  const api = yield* GitHubRest.GitHubRest;
+  const read = Effect.fn("GitHubDriver.ownRepositories")(function* (host: string) {
+    const repositories: Array<SourceControlOwnRepository> = [];
+    let truncated = false;
+    for (let page = 1; page <= MAX_REPOSITORY_PAGES; page++) {
+      const response = yield* api.rest({
+        host,
+        operation: "ownRepositories",
+        path: `user/repos?per_page=${REPOSITORIES_PER_PAGE}&page=${page}&sort=pushed&affiliation=owner,collaborator,organization_member`,
+        allowReserve: false,
+      });
+      const listed = yield* Schema.decodeEffect(OwnRepositoriesPage)(response.body);
+      for (const repository of listed) {
+        // Nobody can push to an archived repository, so it is no place to work.
+        if (repository.archived) continue;
+        repositories.push({
+          nameWithOwner: repository.full_name,
+          url: repository.clone_url,
+          description: repository.description?.trim() || null,
+          visibility: repository.private ? "private" : "public",
+          defaultBranch: repository.default_branch || null,
+          pushedAt: repository.pushed_at ?? null,
+          canPush: repository.permissions?.push ?? false,
+        });
+      }
+      if (listed.length < REPOSITORIES_PER_PAGE) break;
+      truncated = page === MAX_REPOSITORY_PAGES;
+    }
+    return { status: "ready", repositories, truncated } satisfies SourceControlOwnRepositories;
+  });
+  const none = (status: "signed-out" | "unavailable") =>
+    ({ status, repositories: [], truncated: false }) satisfies SourceControlOwnRepositories;
+  return (host: string): Effect.Effect<SourceControlOwnRepositories> =>
+    read(host).pipe(
+      Effect.catchTags({
+        GitHubCliMissingError: () => Effect.succeed(none("signed-out")),
+        GitHubNotSignedInError: () => Effect.succeed(none("signed-out")),
+        GitHubHostDisabledError: () => Effect.succeed(none("signed-out")),
+        GitHubAppSessionError: () => Effect.succeed(none("signed-out")),
+        GitHubApiAuthenticationError: () => Effect.succeed(none("signed-out")),
+      }),
+      Effect.catch((cause) =>
+        Effect.logWarning("Could not list the account's repositories", { host, cause }).pipe(
+          Effect.as(none("unavailable")),
+        ),
+      ),
+    );
+});
+
 const makeInstance = Effect.gen(function* () {
   const mediaHttpClient = yield* HttpClient.HttpClient;
   return yield* withOwnServices(
@@ -112,6 +186,7 @@ const makeInstance = Effect.gen(function* () {
       signIn: makeSignIn,
       isRepositoryStarred: makeIsRepositoryStarred,
       starRepository: makeStarRepository,
+      ownRepositories: makeOwnRepositories,
     }),
     services,
   );

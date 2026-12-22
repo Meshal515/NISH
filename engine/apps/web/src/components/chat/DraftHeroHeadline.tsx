@@ -6,6 +6,7 @@ import { useComposerDraftStore } from "~/composerDraftStore";
 import { NishHomeCards } from "../nish/HomeCards";
 import { LinkPhoneHint } from "../nish/LinkPhoneHint";
 import { NishHomeNow } from "../nish/HomeNow";
+import { openRepositoryPicker } from "../nish/RepositoryPicker";
 import {
   resolveEnvironmentMachineKind,
   type EnvironmentId,
@@ -20,7 +21,6 @@ import { FolderPlusIcon, ListTreeIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { useRef, useState } from "react";
 
-import { openCommandPalette } from "~/commandPaletteBus";
 import { shortcutLabelForCommand } from "~/keybindings";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
@@ -101,7 +101,7 @@ export function DraftHeroHeadline({
   const sendsToGroup =
     environments.find((entry) => entry.environmentId === activeProjectRef?.environmentId)
       ?.serverConfig?.settings.threadGroupsEnabled === true;
-  const openAddProject = () => openCommandPalette({ open: "add-project", draftId });
+  const openAddProject = () => openRepositoryPicker({ draftId });
   const { scratchEnvironmentId, scratchWorkspaceRootFor, openScratchProject } = useScratchProject();
   const openProjectDraft = useNewThreadHandler();
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);

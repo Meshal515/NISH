@@ -246,6 +246,35 @@ export const SourceControlStarredInput = Schema.Struct({
 });
 export type SourceControlStarredInput = typeof SourceControlStarredInput.Type;
 
+export const SourceControlOwnRepositoriesInput = Schema.Struct({
+  provider: SourceControlProviderKind,
+  host: TrimmedNonEmptyString,
+});
+export type SourceControlOwnRepositoriesInput = typeof SourceControlOwnRepositoriesInput.Type;
+
+export const SourceControlOwnRepository = Schema.Struct({
+  nameWithOwner: TrimmedNonEmptyString,
+  /** What to clone from. */
+  url: TrimmedNonEmptyString,
+  description: Schema.NullOr(Schema.String),
+  visibility: SourceControlRepositoryVisibility,
+  defaultBranch: Schema.NullOr(TrimmedNonEmptyString),
+  pushedAt: Schema.NullOr(Schema.String),
+  /** Whether the account may push there. */
+  canPush: Schema.Boolean,
+});
+export type SourceControlOwnRepository = typeof SourceControlOwnRepository.Type;
+
+/** The repositories the server's forge account works in, last pushed first. */
+export const SourceControlOwnRepositories = Schema.Struct({
+  /** `signed-out`: nobody signed in. `unavailable`: the forge could not say just now. */
+  status: Schema.Literals(["ready", "signed-out", "unavailable"]),
+  repositories: Schema.Array(SourceControlOwnRepository),
+  /** Older repositories were left out. */
+  truncated: Schema.Boolean,
+});
+export type SourceControlOwnRepositories = typeof SourceControlOwnRepositories.Type;
+
 export class SourceControlSignInError extends Schema.TaggedError<SourceControlSignInError>()(
   "SourceControlSignInError",
   {

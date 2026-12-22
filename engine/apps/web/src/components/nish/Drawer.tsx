@@ -26,6 +26,7 @@ import {
 } from "./data";
 import { NishIcon, NishLogo, type NishIconName } from "./icons";
 import { useNishPreferences } from "./preferences";
+import { openRepositoryPicker } from "./RepositoryPicker";
 import { isArabic, nishChatTitle, nishDir } from "./text";
 import { shellText as t } from "./textShell";
 import { startNishUpdate, useNishUpdate } from "./update";
@@ -584,7 +585,7 @@ export function NishDrawer() {
                 onClick={() => {
                   setSearchQuery("");
                   close();
-                  openCommandPalette({ open: "add-project" });
+                  openRepositoryPicker();
                 }}
                 className={cn("grid size-10 place-items-center rounded-full", press)}
               >
@@ -907,7 +908,9 @@ export function NishDrawer() {
           {updateVersion ? (
             <button
               type="button"
-              aria-label={isArabic ? `تنزيل تحديث نيش ${updateVersion}` : `Update NISH to ${updateVersion}`}
+              aria-label={
+                isArabic ? `تنزيل تحديث نيش ${updateVersion}` : `Update NISH to ${updateVersion}`
+              }
               onClick={startNishUpdate}
               className={cn(
                 "grid size-10 shrink-0 place-items-center rounded-full bg-[#171717] text-[#f4f1e9]",

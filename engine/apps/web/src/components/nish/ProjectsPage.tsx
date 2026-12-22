@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { openCommandPalette } from "../../commandPaletteBus";
 import { useProjectPin } from "../../hooks/useProjectGroupUpdate";
 import { cn } from "../../lib/utils";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
@@ -24,6 +23,7 @@ import { NishIcon } from "./icons";
 import { NishHead, NishPage, NishTitle, press } from "./Page";
 import { useNishPreferences } from "./preferences";
 import { NishProjectGlance } from "./ProjectGlance";
+import { openRepositoryPicker } from "./RepositoryPicker";
 import { isArabic } from "./text";
 import { shellText as t } from "./textShell";
 import {
@@ -74,9 +74,10 @@ export function NishProjectsPage() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const wanted = query.trim().toLowerCase();
-  const found = projects.filter((project) =>
-    project.displayName.toLowerCase().includes(wanted) ||
-    project.memberProjects.some((member) => member.workspaceRoot.toLowerCase().includes(wanted)),
+  const found = projects.filter(
+    (project) =>
+      project.displayName.toLowerCase().includes(wanted) ||
+      project.memberProjects.some((member) => member.workspaceRoot.toLowerCase().includes(wanted)),
   );
 
   const row = (project: (typeof projects)[number]) => {
@@ -93,14 +94,19 @@ export function NishProjectsPage() {
         projectState = nextState;
       }
     }
-    const sub = [waiting ? t.needsYou : busy > 0 ? t.agentsWorking(busy) : t.chatCount(chats.length), newest ? ago(newest) : ""]
+    const sub = [
+      waiting ? t.needsYou : busy > 0 ? t.agentsWorking(busy) : t.chatCount(chats.length),
+      newest ? ago(newest) : "",
+    ]
       .filter(Boolean)
       .join(" · ");
     return (
       <div key={project.projectKey} className="flex items-center">
         <button
           type="button"
-          onClick={() => void navigate({ to: "/nish/project", search: { key: project.projectKey } })}
+          onClick={() =>
+            void navigate({ to: "/nish/project", search: { key: project.projectKey } })
+          }
           className={`flex min-h-[54px] min-w-0 flex-1 items-center gap-3.5 rounded-xl py-1.5 text-start ${press}`}
         >
           <ProjectAvatar project={project} />
@@ -145,14 +151,17 @@ export function NishProjectsPage() {
           <button
             type="button"
             aria-label={t.addProject}
-            onClick={() => openCommandPalette({ open: "add-project" })}
+            onClick={() => openRepositoryPicker()}
             className={`-me-2 grid size-11 place-items-center rounded-full ${press}`}
           >
             <NishIcon name="plus" className="size-6" />
           </button>
         }
       />
-      <div role="search" className="flex h-11 items-center gap-3 rounded-[14px] bg-[var(--nish-surface)] px-3 text-muted-foreground focus-within:ring-1 focus-within:ring-foreground/30">
+      <div
+        role="search"
+        className="flex h-11 items-center gap-3 rounded-[14px] bg-[var(--nish-surface)] px-3 text-muted-foreground focus-within:ring-1 focus-within:ring-foreground/30"
+      >
         <NishIcon name="search" className="size-[19px] shrink-0" />
         <input
           aria-label={t.searchProjects}
@@ -162,10 +171,16 @@ export function NishProjectsPage() {
           placeholder={t.searchProjects}
           className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
         />
-        {query && <button type="button" aria-label={isArabic ? "مسح البحث" : "Clear search"}
-          onClick={() => setQuery("")} className="-me-3 grid size-11 place-items-center">
-          <NishIcon name="close" className="size-4" />
-        </button>}
+        {query && (
+          <button
+            type="button"
+            aria-label={isArabic ? "مسح البحث" : "Clear search"}
+            onClick={() => setQuery("")}
+            className="-me-3 grid size-11 place-items-center"
+          >
+            <NishIcon name="close" className="size-4" />
+          </button>
+        )}
       </div>
       {wanted && projects.length > 0 && found.length === 0 && (
         <p role="status" className="py-12 text-center text-sm text-muted-foreground">
@@ -178,7 +193,7 @@ export function NishProjectsPage() {
           <p className="text-[17px] font-medium">{t.noProjects}</p>
           <button
             type="button"
-            onClick={() => openCommandPalette({ open: "add-project" })}
+            onClick={() => openRepositoryPicker()}
             className="h-11 rounded-full bg-foreground px-6 text-sm font-medium text-background active:scale-95"
           >
             {t.addProject}
@@ -222,7 +237,9 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
       </NishPage>
     );
   }
-  const chats = threadsOf(project, threads).toSorted((a, b) => Number(needsYou(b)) - Number(needsYou(a)));
+  const chats = threadsOf(project, threads).toSorted(
+    (a, b) => Number(needsYou(b)) - Number(needsYou(a)),
+  );
   const member = project.memberProjects[0];
   return (
     <NishPage
@@ -274,7 +291,10 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
         <ProjectAvatar project={project} />
         <div className="min-w-0 flex-1">
           {member ? (
-            <p dir="ltr" className="truncate font-mono text-xs text-muted-foreground rtl:text-right">
+            <p
+              dir="ltr"
+              className="truncate font-mono text-xs text-muted-foreground rtl:text-right"
+            >
               {member.workspaceRoot}
             </p>
           ) : null}
@@ -296,7 +316,9 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
         const statusText = nishThreadStatusLabel(state) ?? threadStatus(thread);
         return (
           <div key={key}>
-            {!needsYou(thread) && (index === 0 || needsYou(chats[index - 1]!)) && <NishHead>{t.chats}</NishHead>}
+            {!needsYou(thread) && (index === 0 || needsYou(chats[index - 1]!)) && (
+              <NishHead>{t.chats}</NishHead>
+            )}
             <button
               type="button"
               onClick={() => openThread(thread)}
@@ -308,7 +330,10 @@ export function NishProjectPage({ projectKey }: { projectKey: string }) {
               {rail ? (
                 <span
                   aria-hidden="true"
-                  className={cn("absolute inset-y-2.5 start-0.5 w-[2.5px] rounded-full opacity-85", rail)}
+                  className={cn(
+                    "absolute inset-y-2.5 start-0.5 w-[2.5px] rounded-full opacity-85",
+                    rail,
+                  )}
                 />
               ) : null}
               <span className="min-w-0 flex-1">

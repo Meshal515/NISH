@@ -1,5 +1,6 @@
 import type {
   SourceControlAppAccess,
+  SourceControlOwnRepositories,
   SourceControlProviderKind,
   SourceControlSignInError,
   SourceControlSignInPrompt,
@@ -73,6 +74,8 @@ export interface SourceControlDriverInstance {
   readonly isRepositoryStarred?: (host: string, repository: string) => Effect.Effect<boolean>;
   /** Stars `repository` as the server's account on `host`; false when the forge refused. */
   readonly starRepository?: (host: string, repository: string) => Effect.Effect<boolean>;
+  /** The repositories the server's account on `host` works in, last pushed first. */
+  readonly ownRepositories?: (host: string) => Effect.Effect<SourceControlOwnRepositories>;
 }
 
 /** What the server gives every driver. A driver builds anything else it needs itself. */

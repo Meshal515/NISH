@@ -1,4 +1,8 @@
-import { scopeProjectRef, scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
+import {
+  scopeProjectRef,
+  scopeThreadRef,
+  scopedThreadKey,
+} from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { filterVisibleThreadListThreads } from "@t3tools/client-runtime/state/thread-list";
 import { useNavigate } from "@tanstack/react-router";
@@ -25,8 +29,9 @@ export const needsYou = (thread: EnvironmentThreadShell) =>
 export function useNishThreads(): ReadonlyArray<EnvironmentThreadShell> {
   // Without delegated sub-agent threads and moved copies, like the desktop list.
   const delegatedUnderParent = useDelegatedUnderParent();
-  return filterVisibleThreadListThreads(useThreadShells(), { delegatedUnderParent })
-    .toSorted((a, b) => touched(b).localeCompare(touched(a)));
+  return filterVisibleThreadListThreads(useThreadShells(), { delegatedUnderParent }).toSorted(
+    (a, b) => touched(b).localeCompare(touched(a)),
+  );
 }
 
 export function useNishProjects(): ReadonlyArray<SidebarProjectSnapshot> {
@@ -61,10 +66,11 @@ function arabicAgo(iso: string): string {
   return `قبل ${Math.floor(minutes / 1440)} ي`;
 }
 
+export const agoSince = (iso: string) => (isArabic ? arabicAgo(iso) : formatRelativeTimeLabel(iso));
+
 export const ago = (thread: EnvironmentThreadShell) => {
   const when = touched(thread);
-  if (!when) return "";
-  return isArabic ? arabicAgo(when) : formatRelativeTimeLabel(when);
+  return when ? agoSince(when) : "";
 };
 
 export function useOpenThread() {

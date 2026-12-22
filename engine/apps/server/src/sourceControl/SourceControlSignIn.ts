@@ -1,6 +1,8 @@
 import {
   type SourceControlAppAccess,
   type SourceControlAppAccessInput,
+  type SourceControlOwnRepositories,
+  type SourceControlOwnRepositoriesInput,
   SourceControlSignInError,
   type SourceControlSignInInput,
   type SourceControlSignInPrompt,
@@ -29,6 +31,9 @@ export class SourceControlSignIn extends Context.Service<
     readonly access: (input: SourceControlAppAccessInput) => Effect.Effect<SourceControlAppAccess>;
     readonly starred: (input: SourceControlStarredInput) => Effect.Effect<boolean>;
     readonly star: (input: SourceControlStarredInput) => Effect.Effect<boolean>;
+    readonly ownRepositories: (
+      input: SourceControlOwnRepositoriesInput,
+    ) => Effect.Effect<SourceControlOwnRepositories>;
   }
 >()("t3/sourceControl/SourceControlSignIn") {}
 
@@ -75,6 +80,12 @@ const make = Effect.gen(function* () {
     star: Effect.fn("SourceControlSignIn.star")(function* (input) {
       const star = (yield* drivers.get(input.provider))?.starRepository;
       return star === undefined ? false : yield* star(input.host, input.repository);
+    }),
+    ownRepositories: Effect.fn("SourceControlSignIn.ownRepositories")(function* (input) {
+      const list = (yield* drivers.get(input.provider))?.ownRepositories;
+      return list === undefined
+        ? { status: "unavailable" as const, repositories: [], truncated: false }
+        : yield* list(input.host);
     }),
   });
 });

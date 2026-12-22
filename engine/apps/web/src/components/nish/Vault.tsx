@@ -12,6 +12,7 @@ import {
   ArrowLeft,
   Library,
   Brain,
+  Waypoints,
 } from "lucide-react";
 import type {
   CanvasResult,
@@ -29,6 +30,7 @@ import { SavedItems } from "./VaultPage";
 import { nishDir } from "./text";
 import { Board, Tool } from "./canvas/Board";
 import { CreatePage, NotePage, PageTree, Sheet } from "./canvas/Pages";
+import { VaultMap } from "./canvas/VaultMap";
 import { device, tr, uid, useCanvas } from "./canvas/client";
 import "./canvas/canvas.css";
 
@@ -36,7 +38,8 @@ type Params = { asset?: string; page?: string; folder?: string; mode?: string };
 const vault = tr("الخزنة", "Vault"),
   explorer = tr("مستكشف الملفات", "File explorer"),
   knowledge = tr("المعرفة", "Knowledge"),
-  memory = tr("الذاكرة", "Memory");
+  memory = tr("الذاكرة", "Memory"),
+  map = tr("الخريطة", "Map");
 const folderLabel = tr("مجلد جديد", "New folder"),
   newVault = tr("خزنة جديدة", "New vault"),
   newDoc = tr("مستند جديد", "New document");
@@ -356,6 +359,15 @@ function Connected({
       <nav className="flex flex-col gap-0.5 border-t border-border p-2">
         <button
           type="button"
+          aria-pressed={mode === "map"}
+          onClick={() => go({ ...home, mode: "map" })}
+          className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-(--nish-fill) hover:text-foreground aria-pressed:bg-(--nish-fill-strong) aria-pressed:text-foreground"
+        >
+          <Waypoints size={16} />
+          {map}
+        </button>
+        <button
+          type="button"
           aria-pressed={mode === "memory"}
           onClick={() => go({ ...home, mode: "memory" })}
           className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-(--nish-fill) hover:text-foreground aria-pressed:bg-(--nish-fill-strong) aria-pressed:text-foreground"
@@ -416,19 +428,21 @@ function Connected({
                   <NishIcon name="back" />
                 </Tool>
               )}
-              {mode !== "memory" && !wide && (
+              {mode !== "memory" && mode !== "map" && !wide && (
                 <Tool name={explorer} click={() => show(true)}>
                   <PanelRight className="rtl:-scale-x-100" />
                 </Tool>
               )}
               <h1 className="min-w-0 flex-1 truncate text-[19px] font-semibold">{vault}</h1>
-              {!side && mode !== "memory" && mode !== "new" && (
+              {!side && mode !== "memory" && mode !== "map" && mode !== "new" && (
                 <Tool name={newDoc} click={() => go({ ...home, mode: "new" })}>
                   <Plus />
                 </Tool>
               )}
             </header>
-            {wide ? (
+            {wide && mode === "map" ? (
+              <VaultMap environmentId={environmentId} />
+            ) : wide ? (
               <div className="scrollbar-gutter-both flex min-h-0 flex-1 flex-col overflow-auto px-8 pb-16">
                 <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col">
                   {mode === "memory" ? (
@@ -446,27 +460,38 @@ function Connected({
                 </div>
               </div>
             ) : (
-              <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col overflow-auto px-5 pb-24">
-                <div className="my-5 grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1">
+              <div
+                className={
+                  mode === "map"
+                    ? "flex min-h-0 w-full flex-1 flex-col px-5"
+                    : "mx-auto flex w-full max-w-2xl flex-1 flex-col overflow-auto px-5 pb-24"
+                }
+              >
+                <div className="my-3 grid shrink-0 grid-cols-3 gap-1 rounded-2xl bg-muted p-1">
                   {(
                     [
-                      [knowledge, Library],
-                      [memory, Brain],
+                      [knowledge, Library, undefined],
+                      [memory, Brain, "memory"],
+                      [map, Waypoints, "map"],
                     ] as const
-                  ).map(([label, Icon], index) => (
+                  ).map(([label, Icon, to]) => (
                     <button
                       key={String(label)}
                       type="button"
-                      aria-pressed={index === Number(mode === "memory")}
+                      aria-pressed={to === (mode === "memory" || mode === "map" ? mode : undefined)}
                       className="flex h-10 items-center justify-center gap-2 rounded-xl text-sm aria-pressed:bg-background aria-pressed:shadow-sm"
-                      onClick={() => go(index ? { ...home, mode: "memory" } : home)}
+                      onClick={() => go(to ? { ...home, mode: to } : home)}
                     >
                       <Icon size={17} />
                       {String(label)}
                     </button>
                   ))}
                 </div>
-                {mode === "memory" ? (
+                {mode === "map" ? (
+                  <div className="-mx-5 flex min-h-0 flex-1">
+                    <VaultMap environmentId={environmentId} />
+                  </div>
+                ) : mode === "memory" ? (
                   <Memory environmentId={environmentId} docs={items} />
                 ) : mode === "new" ? (
                   <CreatePage environmentId={environmentId} parentPageId={selected} />
