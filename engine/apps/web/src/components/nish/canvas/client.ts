@@ -22,9 +22,10 @@ const command = createEnvironmentRpcCommand(connectionAtomRuntime, {
   tag: WS_METHODS.canvasWorkspace,
   concurrency: { mode: "serial", key: ({ environmentId }) => environmentId },
 });
-export function useCanvas(environmentId: EnvironmentId) {
+export function useCanvas(environmentId: EnvironmentId | undefined) {
   const run = useAtomCommand(command, { reportFailure: false });
   return async (input: CanvasRequest) => {
+    if (environmentId === undefined) return null;
     const result = await run({ environmentId, input });
     return result._tag === "Success" ? result.value : null;
   };

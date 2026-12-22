@@ -295,6 +295,7 @@ import { makeWorkspace } from "./canvas/Workspace.ts";
 import { makeNishLedger } from "./nishLedger/Ledger.ts";
 import { makeNishTurnQuotaReader } from "./nishQuota/TurnQuotaStore.ts";
 import { handleNishFreedom } from "./nishFreedom/rpc.ts";
+import { handleThreadExperience } from "./nishFreedom/ThreadExperienceRpc.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
 import * as RemoteOpenTargets from "./environment/RemoteOpenTargets.ts";
@@ -4041,6 +4042,8 @@ export const layerWsRpc = (
         [WS_METHODS.nishLedger]: nishLedger,
         [WS_METHODS.nishTurnQuota]: nishTurnQuota,
         [WS_METHODS.nishFreedom]: (input) => handleNishFreedom(input, config.secretsDir),
+        [WS_METHODS.nishThreadExperience]: (input) =>
+          handleThreadExperience(input, config.stateDir, threadManagement.getThreadShell),
         [WS_METHODS.projectsCreateNew]: (input) =>
           managedFolders
             .createNamedProject(input)

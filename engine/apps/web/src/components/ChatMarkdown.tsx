@@ -217,6 +217,8 @@ import { resolveLinkTarget } from "../browser/browserLinkTarget";
 import { PullRequestLinkPreview } from "./pullRequest/PullRequestLinkPreview";
 import { IssueLinkPreview, IssueLinkPreviewFallback } from "./issue/IssueLinkPreview";
 import { MarkdownCodeBlock, SuspenseShikiCodeBlock } from "./chat/MarkdownCodeBlock";
+import { inlineOutputKind } from "./chat/inlineOutputKind";
+import { MarkdownSvgCodeBlock } from "./chat/MarkdownSvgCodeBlock";
 import { NishInteractiveBlock } from "./nish/InteractiveBlock";
 import { createMarkdownRenderer } from "./chat/markdownRenderer";
 import type { MarkdownExtensions, WordsHastOptions } from "../markdown/wordsHast";
@@ -1130,10 +1132,10 @@ function useChatMarkdownState(
           onDownload={
             downloadFile && cwd
               ? () =>
-                  void downloadFile(
-                    cwd,
-                    resolveHostPath().then(({ absolutePath }) => absolutePath),
-                  )
+                  void downloadFile(cwd, {
+                    name: fileLinkMeta.basename,
+                    resolvePath: () => resolveHostPath().then(({ absolutePath }) => absolutePath),
+                  })
               : undefined
           }
         />
@@ -1204,10 +1206,10 @@ function useChatMarkdownState(
         onDownload={
           downloadFile && cwd && !isAppBundle
             ? () =>
-                downloadFile(
-                  cwd,
-                  resolveHostPath().then(({ absolutePath }) => absolutePath),
-                )
+                downloadFile(cwd, {
+                  name: fileLinkMeta.basename,
+                  resolvePath: () => resolveHostPath().then(({ absolutePath }) => absolutePath),
+                })
             : undefined
         }
         onOpenInBrowser={
@@ -2094,11 +2096,13 @@ const CHAT_MARKDOWN_COMPONENTS = {
         </Suspense>
       </RenderErrorBoundary>
     );
-    if (language === "nish-interactive" || language === "interactive") {
+    const outputKind = inlineOutputKind(language, previewMarkdownFences);
+    const streamingFence = isStreaming && !isClosedCodeFence(node, text, codeBlock.code);
+    if (outputKind === "interactive") {
       return (
         <NishInteractiveBlock
           code={codeBlock.code}
-          isStreaming={isStreaming && !isClosedCodeFence(node, text, codeBlock.code)}
+          isStreaming={streamingFence}
           fallback={
             <MarkdownCodeBlock
               code={codeBlock.code}
@@ -2113,13 +2117,13 @@ const CHAT_MARKDOWN_COMPONENTS = {
         />
       );
     }
-    if (language === "mermaid") {
+    if (outputKind === "mermaid") {
       return (
         <MarkdownMermaidCodeBlock
           code={codeBlock.code}
           fenceTitle={fenceTitle}
           theme={resolvedTheme}
-          isStreaming={isStreaming && !isClosedCodeFence(node, text, codeBlock.code)}
+          isStreaming={streamingFence}
           onExpand={(src) =>
             expandMedia({
               images: [{ src, name: gt`Mermaid diagram`, mimeType: "image/svg+xml" }],
@@ -2131,7 +2135,22 @@ const CHAT_MARKDOWN_COMPONENTS = {
         </MarkdownMermaidCodeBlock>
       );
     }
-    if (previewMarkdownFences && /^(?:markdown|md)$/i.test(language)) {
+    if (outputKind === "svg") {
+      return (
+        <MarkdownSvgCodeBlock
+          code={codeBlock.code}
+          fenceTitle={fenceTitle}
+          theme={resolvedTheme}
+          isStreaming={streamingFence}
+          onExpand={(src, name) =>
+            expandMedia({ images: [{ src, name, mimeType: "image/svg+xml" }], index: 0 })
+          }
+        >
+          {highlightedCode}
+        </MarkdownSvgCodeBlock>
+      );
+    }
+    if (outputKind === "markdown") {
       return (
         <PreviewableMarkdownFence
           code={codeBlock.code}

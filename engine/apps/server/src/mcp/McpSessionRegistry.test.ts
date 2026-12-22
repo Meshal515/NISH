@@ -261,3 +261,29 @@ it.effect.each(["provider-session", "thread", "all"] as const)(
       expect(yield* registry.resolve(token)).toBeUndefined();
     }),
 );
+
+it.effect("projects only an exact live thread and provider without credentials", () =>
+  Effect.gen(function* () {
+    let timestamp = 1_000;
+    const registry = yield* makeRegistry(() => timestamp);
+    const thread = ThreadId.make("nish-main");
+    const account = ProviderInstanceId.make("codex-main");
+    const anotherAccount = ProviderInstanceId.make("codex-alt");
+    yield* registry.issue({
+      threadId: thread,
+      providerInstanceId: account,
+      capabilities: new Set(["preview"]),
+    });
+    expect(yield* registry.inspectThread!(thread, account)).toEqual({
+      environmentId,
+      capabilities: ["issues", "orchestration", "preview", "pull-requests", "worktree"],
+    });
+    expect(yield* registry.inspectThread!(thread, anotherAccount)).toBeNull();
+    expect(yield* registry.inspectThread!(ThreadId.make("other-thread"), account)).toBeNull();
+    timestamp += 101;
+    expect(yield* registry.inspectThread!(thread, account)).toBeNull();
+    yield* registry.revokeThread(thread);
+    yield* registry.issue({ threadId: thread, providerInstanceId: anotherAccount, subagent: true });
+    expect(yield* registry.inspectThread!(thread, anotherAccount)).toBeNull();
+  }),
+);

@@ -11,14 +11,16 @@ import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as S from "effect/Schema";
 import * as CanvasStore from "../canvas/CanvasStore.ts";
+import { validateDelegatedAncestry } from "../canvas/Delegation.ts";
 import { ServerEnvironmentIdentity } from "../environment/ServerEnvironment.ts";
-import { mutateVault, readPolicy, searchMemory } from "./Memory.ts";
+import { containsSensitiveVaultText, mutateVault, readPolicy, searchMemory, selectMemoryForRecall } from "./Memory.ts";
 const denied = new VaultError({ reason: "denied" });
 export type Origin = {
   thread: string;
   project: string;
   provider: string;
   environmentId: EnvironmentId;
+  canvasDelegatedReadOnly?: true;
 };
 type Read = { kind: "memory" | "knowledge"; query?: string; id?: string; offset?: number };
 type Write = MemoryChange & { kind: "memory" | "knowledge" };
@@ -36,12 +38,14 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
   input:
     | (CanvasPlan & { kind: "plan" })
     | Read
+    | { kind: "recall"; task: string }
     | Write
     | { kind: "canvas"; offset?: number; nodeId?: string }
     | { kind: "image"; id: string; refId: string },
 ) {
   const sql = yield* SqlClient.SqlClient;
   const { thread, provider, project, environmentId } = origin;
+  if (origin.canvasDelegatedReadOnly && input.kind !== "canvas") return yield* denied;
   const context = ["thread:" + thread, "project:" + project];
   const bindings = yield* sql<{
     canvas: string;
@@ -75,11 +79,25 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       !["Created", "Active", "Waiting"].includes(w.project.state)
     )
       return null;
+    if (origin.canvasDelegatedReadOnly !== true && me.delegation) return null;
+    if (
+      origin.canvasDelegatedReadOnly &&
+      (!me.delegation || !(yield* validateDelegatedAncestry(w, me, sql)))
+    )
+      return null;
     const own = new Set(
       w.nodes.filter((n) => n.type === "agent" && n.refId === me.agentId).map((n) => n.nodeId),
     );
     const adjacent = new Map<string, { relation: string; direction: string }>();
     for (const e of w.edges) {
+      // A delegated child never inherits references merely because it has the same parent.
+
+      if (
+        origin.canvasDelegatedReadOnly &&
+        ((e.type !== "knowledge_ref" && e.type !== "shared_resource") ||
+          e.history?.ownerId !== row.owner)
+      )
+        continue;
       if (own.has(e.source)) adjacent.set(e.target, { relation: e.type, direction: "out" });
       else if (own.has(e.target)) adjacent.set(e.source, { relation: e.type, direction: "in" });
     }
@@ -152,6 +170,32 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     const { w, me, own, adjacent, documents } = board;
     const coordinator = w.project.coordinatorId === me.agentId;
     const granted = yield* permissions;
+    if (origin.canvasDelegatedReadOnly && input.kind === "canvas") {
+      if (!granted || granted.owner !== board.owner || !granted.limits.every((l) => l.read))
+        return yield* denied;
+      const direct = w.nodes.filter((n) => n.type === "note" && adjacent.has(n.nodeId));
+      const offset = input.offset ?? 0;
+      if (input.nodeId !== undefined) {
+        const card = direct.find((n) => n.nodeId === input.nodeId);
+        if (!card) return yield* denied;
+        const content = w.texts?.find((t) => t.refId === card.refId)?.content ?? "";
+        return yield* encode({
+          nodeId: card.nodeId,
+          content: content.slice(offset, offset + 4000),
+          nextOffset: offset + 4000 < content.length ? offset + 4000 : null,
+        });
+      }
+      return yield* encode({
+        project: w.project.title,
+        cardId: [...own][0],
+        role: me.role,
+        references: direct.slice(offset, offset + 8).map((card) => ({
+          nodeId: card.nodeId,
+          title: w.texts?.find((t) => t.refId === card.refId)?.title,
+        })),
+        nextOffset: offset + 8 < direct.length ? offset + 8 : null,
+      });
+    }
     const sharedFiles = new Map<string, NonNullable<CanvasSnapshot["files"]>[number]>();
     // A wire to a single Vault attachment never grants the surrounding document.
     if (granted?.owner === board.owner && granted.limits.every((l) => l.read)) {
@@ -379,6 +423,18 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     return all.includes("manual") ? "manual" : all.includes("suggest") ? "suggest" : "auto";
   }
   const scopes = policies.filter((p) => !p.scope.startsWith("doc:"));
+  if (input.kind === "recall") {
+    if (binding && !board) return yield* denied;
+    const facts = yield* selectMemoryForRecall(
+      owner,
+      // A turn carries authoritative thread and provider ids, not the signed-in client's
+      // owner subject. Do not infer permission to send user/project/agent data from
+      // another owner's grant. The first rollout enables explicit per-chat consent only.
+      scopes.filter((p) => p.scope === "thread:" + thread && p.recall === true && canRead(p)).map((p) => p.scope),
+      input.task,
+    );
+    return facts.length ? yield* encode(facts) : "";
+  }
   if (input.kind === "memory") {
     if ("op" in input) {
       const grant = scopes.find((p) => p.scope === input.scope);
@@ -480,6 +536,7 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
     const grant = grants.get("doc:" + input.id);
     if (!grant || mode(grant, limits) !== "auto" || input.op !== "save" || !input.link)
       return yield* denied;
+    if (containsSensitiveVaultText(input.text)) return yield* new VaultError({ reason: "sensitive" });
     const store = yield* CanvasStore.CanvasStore.pipe(
       Effect.provide(CanvasStore.layer),
       Effect.provideService(ServerEnvironmentIdentity, {
@@ -519,4 +576,23 @@ export const accessVault = Effect.fn("Vault.tools")(function* (
       .slice(0, 16)
       .map((f) => ({ refId: f.refId, name: f.attachment.name, type: f.attachment.type })),
   });
+});
+
+/** Server-derived origin only; never accepted from an MCP request or a client. */
+export const scopedAutomaticRecall = Effect.fn("Vault.scopedAutomaticRecall")(function* (
+  origin: Origin,
+  task: string,
+) {
+  if (!task.trim()) return "";
+  const sql = yield* SqlClient.SqlClient;
+  // Keep opted-out turns off the writer transaction; granted turns recheck all limits inside it.
+  const optedIn = yield* sql`
+    SELECT 1 FROM vault_latest WHERE provider=${origin.provider}
+      AND scope=${"thread:" + origin.thread}
+      AND json_extract(payload, '$.read')=1 AND json_extract(payload, '$.recall')=1 LIMIT 1
+  `;
+  if (!optedIn.length) return "";
+  return yield* sql.withTransaction(accessVault(origin, { kind: "recall", task })).pipe(
+    Effect.orElseSucceed(() => ""),
+  );
 });

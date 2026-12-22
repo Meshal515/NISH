@@ -6,6 +6,8 @@ import {
   EnvironmentId,
   ProjectId,
   ProviderInstanceId,
+  MessageId,
+  RunId,
   ProviderDriverKind,
   type ServerProvider,
   type UnifiedSettings,
@@ -250,6 +252,25 @@ async function fillTitleAndPrompt() {
 }
 
 describe("ScheduledTasksSettings", () => {
+  it("shows dispatch, unverified history and a completed chat result distinctly", async () => {
+    setup();
+    state.tasks = [
+      { ...task, title: "Waiting task", lastRunStatus: "succeeded", lastRunOutcome: { state: "dispatched" } },
+      { ...task, id: ScheduledTaskId.make("legacy"), title: "Legacy task", lastRunStatus: "succeeded" },
+      { ...task, id: ScheduledTaskId.make("with-result"), title: "Result task", threadId: null,
+        lastRunStatus: "succeeded",
+        lastRunOutcome: {
+          state: "result_available", threadId: ThreadId.make("result-chat"), runId: RunId.make("run"),
+          messageId: MessageId.make("assistant-output"),
+        },
+      },
+    ];
+    await using screen = await render(<ScheduledTasksSettings />);
+    await expect.element(screen.getByText("Sent to chat · waiting for result")).toBeVisible();
+    await expect.element(screen.getByText("Result not verified")).toBeVisible();
+    await expect.element(screen.getByText("Result available in chat")).toBeVisible();
+  });
+
   it("only deletes a scheduled task after confirmation, including after cancelling", async () => {
     setup();
     await using screen = await render(

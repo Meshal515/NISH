@@ -54,6 +54,7 @@ export function Activity({ kind }: { kind: CanvasActivity }) {
 }
 type Live = Extract<CanvasResult, { type: "live" }>;
 export type Action = Live["activity"][number];
+export type DelegatedStatus = NonNullable<Live["delegated"]>[number];
 type Flight = { signal: CanvasSignal; until: number };
 const shown = new Map<string, number>();
 export function useLive(
@@ -71,6 +72,7 @@ export function useLive(
   const active = shells.some((t) => t.runtime?.status === "running");
   const call = useEffectEvent(useCanvas(environmentId));
   const [actions, set] = useState<Live["activity"]>([]);
+  const [delegated, setDelegated] = useState<readonly DelegatedStatus[]>([]);
   const [flights, move] = useState<Flight[]>([]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- sample committed projections only while the board is visible
   useEffect(() => {
@@ -88,6 +90,18 @@ export function useLive(
       const live = result?.type === "live" ? result : null;
       if (live?.version !== undefined) refreshBoard(live.version);
       const next = live?.activity ?? [];
+      const nextDelegated = live?.delegated ?? [];
+      setDelegated((old) =>
+        old.length === nextDelegated.length &&
+        old.every(
+          (row, i) =>
+            row.agentId === nextDelegated[i]?.agentId &&
+            row.status === nextDelegated[i]?.status &&
+            row.result === nextDelegated[i]?.result,
+        )
+          ? old
+          : nextDelegated,
+      );
       set((old) =>
         old.length === next.length &&
         old.every(
@@ -120,6 +134,7 @@ export function useLive(
         window.clearTimeout(timer);
         move([]);
         set([]);
+        setDelegated([]);
       } else void refresh();
     };
     document.addEventListener("visibilitychange", visibility);
@@ -130,7 +145,7 @@ export function useLive(
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [environmentId, projectId, enabled, active]);
-  return { actions, flights };
+  return { actions, flights, delegated };
 }
 export function Signals({
   record,

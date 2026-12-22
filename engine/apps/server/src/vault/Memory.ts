@@ -20,7 +20,7 @@ const denied = new VaultError({ reason: "denied" });
 const stale = new VaultError({ reason: "conflict" });
 type Row = { payload: string };
 export type Attribution = { provider: string; thread: string; mode: VaultPolicy["write"] };
-const terms = (text: string) =>
+export const memoryTerms = (text: string) =>
   Array.from(
     new Set(
       messageSearchTokens(text.normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")).words,
@@ -28,6 +28,8 @@ const terms = (text: string) =>
   );
 const secret =
   /(?:-----BEGIN [^\n]*PRIVATE KEY|\b(?:sk-|gh[pousr]_|github_pat_|AKIA|xox[baprs]-)[\w-]{8,}|(?:password|passphrase|secret|api.?key|token|authorization|كلمة (?:المرور|السر)|رمز التحقق)\s*(?:[:=]|is\b|هي|هو)\s*\S+|bearer\s+[\w.-]{8,}|\b(?:\d[ -]?){15,19}\b)/iu;
+
+export const containsSensitiveVaultText = (text: string) => secret.test(text);
 
 // Give ordinary chats a tool reminder only. No facts or message text enter the prompt.
 export const chatMemoryHint = Effect.fn("Vault.chatMemoryHint")(function* (origin: {
@@ -63,7 +65,7 @@ export const searchMemory = Effect.fn("Vault.search")(function* (
   offset = 0,
 ) {
   const sql = yield* SqlClient.SqlClient;
-  const words = terms(query).slice(0, 12);
+  const words = memoryTerms(query).slice(0, 12);
   if ((scopes && !scopes.length) || (query.trim() && !words.length)) return [];
   const rows =
     yield* sql<Row>`SELECT payload FROM vault_latest l WHERE owner=${owner} AND provider=''
@@ -72,6 +74,57 @@ export const searchMemory = Effect.fn("Vault.search")(function* (
  ${words.length ? sql`AND id IN (SELECT id FROM vault_terms WHERE owner=${owner} AND term IN ${sql.in(words)} GROUP BY id HAVING count(*)=${words.length})` : sql``}
  ORDER BY json_extract(payload,'$.pinned') DESC,(scope<>'user') DESC,json_extract(payload,'$.updated') DESC,id LIMIT ${scopes ? 8 : 40} OFFSET ${offset}`;
   return yield* Effect.forEach(rows, (r) => read(r.payload));
+});
+const encodeRecallFact = S.encodeEffect(
+  S.fromJsonString(S.Struct({ scope: S.String, text: S.String, updated: S.Number })),
+);
+const RECALL_MAX_BYTES = 1500;
+const RECALL_MAX_ITEMS = 3;
+const recallStop = new Set([
+  "what", "which", "that", "this", "the", "tell", "about", "please", "help", "with",
+  "from", "make", "give", "could", "would", "there", "your", "have", "need", "want",
+  "عطني", "عطيني", "ممكن", "ابغى", "ماذا", "اللي", "لهذا", "بخصوص", "تمام", "عندي",
+]);
+
+// This uses the same durable lexical index as explicit search. There is no remote embedding,
+// global fallback, result from unapproved proposals, or inclusion of truncated instructions.
+export const selectMemoryForRecall = Effect.fn("Vault.selectMemoryForRecall")(function* (
+  owner: string,
+  scopes: readonly string[],
+  task: string,
+) {
+  const words = memoryTerms(task.slice(0, 1600))
+    .filter((word) => word.length >= 3 && !recallStop.has(word))
+    .slice(0, 20);
+  if (!scopes.length || !words.length) return [];
+  const sql = yield* SqlClient.SqlClient;
+  const rows = yield* sql<Row>`
+    SELECT l.payload FROM vault_latest l JOIN vault_terms t ON t.id=l.id AND t.owner=l.owner
+    WHERE l.owner=${owner} AND l.provider='' AND l.scope IN ${sql.in(scopes)}
+      AND json_extract(l.payload, '$.deleted')=0
+      AND json_extract(l.payload, '$.proposal') IS NULL
+      AND t.term IN ${sql.in(words)}
+    GROUP BY l.id
+    HAVING count(*) >= 2 OR max(length(t.term)) >= 7
+    ORDER BY count(*) DESC, (l.scope <> 'user') DESC,
+      json_extract(l.payload, '$.pinned') DESC, json_extract(l.payload, '$.updated') DESC, l.id
+    LIMIT 12
+  `;
+  const facts = [];
+  let bytes = 2;
+  const encoder = new TextEncoder();
+  for (const row of rows) {
+    const item = yield* read(row.payload);
+    if (!item.text || secret.test(item.text)) continue;
+    const [scope = ""] = item.scope.split(":", 1);
+    const fact = { scope, text: item.text, updated: item.updated };
+    const size = encoder.encode(yield* encodeRecallFact(fact)).length + 1;
+    if (bytes + size > RECALL_MAX_BYTES) continue;
+    facts.push(fact);
+    bytes += size;
+    if (facts.length === RECALL_MAX_ITEMS) break;
+  }
+  return facts;
 });
 export const mutateVault = Effect.fn("Vault.mutate")(function* (
   owner: string,
@@ -110,6 +163,7 @@ export const mutateVault = Effect.fn("Vault.mutate")(function* (
       version,
       read: input.read,
       images: input.read && input.scope.startsWith("doc:") && !!input.images,
+      recall: input.read && input.scope.startsWith("thread:") && input.recall === true,
       write: input.write,
     });
   } else {
@@ -175,7 +229,7 @@ export const mutateVault = Effect.fn("Vault.mutate")(function* (
     } else return yield* denied;
     payload = yield* S.encodeEffect(codec)(item);
     yield* sql`DELETE FROM vault_terms WHERE owner=${owner} AND id=${key}`;
-    const words = terms(item.text);
+    const words = memoryTerms(item.text);
     for (let i = 0; i < words.length; i += 160) {
       const batch = words.slice(i, i + 160).map((term) => ({ owner, term, id: key }));
       const [first, ...rest] = batch;

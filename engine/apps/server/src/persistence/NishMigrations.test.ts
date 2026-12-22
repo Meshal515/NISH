@@ -23,6 +23,7 @@ const NISH_ROWS: Array<readonly [number, string]> = [
   [2, "CanvasRecords"],
   [3, "Vault"],
   [4, "ExecutionLedger"],
+  [5, "ScheduledRunResult"],
 ];
 const BETA_54_ROWS = NISH_ROWS.slice(0, 3);
 

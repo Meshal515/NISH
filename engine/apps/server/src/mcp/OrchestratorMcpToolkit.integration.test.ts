@@ -38,6 +38,13 @@ import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
+import * as SqlClient from "effect/sql/SqlClient";
+import { makeWorkspace } from "../canvas/Workspace.ts";
+import { readLive } from "../canvas/live.ts";
+import { resolveCanvasAgentScope } from "../canvas/Delegation.ts";
+import { operationalTurnContext } from "../orchestration-v2/NishOperationalContext.ts";
+import { accessVault } from "../vault/Access.ts";
+import { ServerEnvironmentIdentity } from "../environment/ServerEnvironment.ts";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
 import { checkpointWorkspace } from "@t3tools/provider-testing/replayWorkspace";
@@ -219,6 +226,7 @@ describe("orchestrator MCP toolkit", () => {
       const transcript = yield* CodexOrchestratorReplayHarness.decodeTranscript(
         materializeReplayTranscriptWorkspace(rawTranscript, cwd),
       );
+      const databaseLayer = SqlitePersistence.layerMemory;
       const layerOrchestrator = ProviderReplayHarness.layerProviderReplay(
         {
           name: "delegated-task-status/codex",
@@ -229,6 +237,7 @@ describe("orchestrator MCP toolkit", () => {
         CodexOrchestratorReplayHarness,
         // The transcript ends before the parent's wake, so wakes are dropped.
         {
+          databaseLayer,
           continuationRequests: Layer.succeed(
             ProviderContinuationRequests.ProviderContinuationRequests,
             { offer: () => Effect.void, take: Effect.never },
@@ -309,6 +318,20 @@ describe("orchestrator MCP toolkit", () => {
       yield* Effect.gen(function* () {
         const orchestrator = yield* Orchestrator.OrchestratorV2;
         const server = yield* McpServer.McpServer;
+        const sql = yield* SqlClient.SqlClient;
+        const env = EnvironmentId.make("environment:mcp-replay");
+        const callBoard = yield* makeWorkspace("canvas-fixture-owner").pipe(
+          Effect.provideService(ServerEnvironmentIdentity, {
+            getEnvironmentId: Effect.succeed(env),
+          }),
+        );
+        const boardId = "canvas-delegation-fixture";
+        const deviceId = "canvas-fixture-device";
+        const openBoard = Effect.gen(function* () {
+          const result = yield* callBoard({ type: "open", projectId: boardId, deviceId });
+          if (result.type !== "open") throw new Error("expected committed board");
+          return result;
+        });
         const parentCreate = yield* orchestrator.dispatch({
           type: "thread.create",
           createdBy: "user",
@@ -375,6 +398,71 @@ describe("orchestrator MCP toolkit", () => {
               Effect.provideService(McpSchema.McpServerClient, client),
             );
 
+        yield* callBoard({
+          type: "create",
+          projectId: boardId,
+          deviceId,
+          version: 0,
+          idempotencyKey: "board",
+          title: "A Canvas fixture with one coordinator",
+        });
+        yield* callBoard({
+          type: "edit",
+          projectId: boardId,
+          deviceId,
+          version: 1,
+          idempotencyKey: "parent-registration",
+          change: {
+            type: "register",
+            lead: true,
+            threadId: parentThreadId,
+            environmentId: env,
+            name: "Coordinator",
+            role: "Study coordinator",
+            driver: ProviderDriverKind.make("codex"),
+            agentId: "parent-agent",
+            instanceId: codexInstanceId,
+            modelId: codexModel,
+          },
+        });
+        const camera = { x: 179, y: -33, zoom: 1.2 };
+        yield* callBoard({
+          type: "view",
+          projectId: boardId,
+          deviceId,
+          version: 0,
+          idempotencyKey: "position",
+          camera,
+          selectedNodeIds: ["parent-card"],
+        });
+        const bounds = { x: 0, y: 0, width: 244, height: 156 };
+        yield* callBoard({
+          type: "edit",
+          projectId: boardId,
+          deviceId,
+          version: 2,
+          idempotencyKey: "layout",
+          change: {
+            type: "drawing",
+            nodes: [
+              { ...bounds, type: "agent", nodeId: "parent-card", refId: "parent-agent" },
+              { ...bounds, x: 600, type: "note", nodeId: "approved-note", refId: "approved-text" },
+              { ...bounds, x: 900, type: "note", nodeId: "private-note", refId: "private-text" },
+            ],
+            texts: [
+              { refId: "approved-text", content: "FJORD-ANTLER-7311" },
+              { refId: "private-text", content: "PRIVATE-TAIL-7907" },
+            ],
+            edges: [
+              {
+                edgeId: "parent-note",
+                source: "private-note",
+                target: "parent-card",
+                type: "knowledge_ref",
+              },
+            ],
+          },
+        });
         const delegationStartSequence = yield* orchestrator.getThreadEventSequence(parentThreadId);
         const delegatedCall = yield* invoke("delegate_task", {
           task: delegatedPrompt,
@@ -389,6 +477,97 @@ describe("orchestrator MCP toolkit", () => {
           delegatedCall.structuredContent,
         ).pipe(Effect.orDie);
         expect(delegatedStart.childRunId).not.toBeNull();
+        const childThreadId = localChild(delegatedStart.childThreadId);
+        const opened = yield* openBoard;
+        const child = opened.workspace.agents.find((agent) => agent.threadId === childThreadId);
+        if (!child?.delegation) throw new Error("delegated child was not durably registered");
+        expect(child.delegation.taskId).toBe(delegatedStart.taskId);
+        const card = opened.workspace.nodes.find((node) => node.refId === child.agentId);
+        if (!card) throw new Error("no delegated card was recorded");
+        expect(opened.workspace.edges).toContainEqual(
+          expect.objectContaining({
+            source: "parent-card",
+            target: card.nodeId,
+            type: "delegation",
+          }),
+        );
+        expect(opened.view?.camera).toEqual(camera);
+        const scope = yield* resolveCanvasAgentScope({
+          environmentId: env,
+          threadId: childThreadId,
+          providerInstanceId: codexInstanceId,
+        });
+        expect(scope).toMatchObject({ canvasCardId: card.nodeId, canvasProjectId: boardId });
+        const childConversation = (yield* orchestrator.getThreadProjection(childThreadId)).thread;
+        const boot = (instanceId = codexInstanceId) =>
+          operationalTurnContext({
+            appThread: childConversation,
+            selection: { instanceId, model: codexModel },
+            driver: ProviderDriverKind.make("codex"),
+            runtime: childConversation,
+            attachmentCount: 0,
+          }).pipe(
+            Effect.provideService(ServerEnvironmentIdentity, {
+              getEnvironmentId: Effect.succeed(env),
+            }),
+            Effect.provideService(SqlClient.SqlClient, sql),
+          );
+        const bootstrap = JSON.parse((yield* boot()).text);
+        expect(bootstrap).toMatchObject({
+          lineage: { role: "delegated-child", parentThreadId },
+          scope: { canvasAgentId: child.agentId, threadId: childThreadId },
+          current: { canvas: { canvasProjectId: boardId, canvasCardId: card.nodeId } },
+        });
+        const wrongAccount = JSON.parse(
+          (yield* boot(ProviderInstanceId.make("codex-another-account"))).text,
+        );
+        expect(wrongAccount.scope.canvasAgentId).toBeNull();
+        expect(wrongAccount.current.canvas).toBe("unknown");
+        const origin = {
+          thread: childThreadId,
+          project: projectId,
+          environmentId: env,
+          provider: codexInstanceId,
+          canvasDelegatedReadOnly: true as const,
+        };
+        const readNote = (nodeId: string) => accessVault(origin, { kind: "canvas", nodeId });
+        expect(yield* Effect.flip(readNote("approved-note"))).toBeDefined();
+        expect(yield* Effect.flip(readNote("private-note"))).toBeDefined();
+        yield* callBoard({
+          type: "edit",
+          projectId: boardId,
+          deviceId,
+          version: opened.workspace.version,
+          idempotencyKey: "share",
+          change: {
+            type: "drawing",
+            nodes: opened.workspace.nodes,
+            texts: opened.workspace.texts ?? [],
+            edges: [
+              ...opened.workspace.edges,
+              {
+                edgeId: "owner-share",
+                source: "approved-note",
+                target: card.nodeId,
+                type: "knowledge_ref",
+              },
+            ],
+          },
+        });
+        expect(yield* readNote("approved-note")).toContain("FJORD-ANTLER-7311");
+        expect(yield* Effect.flip(readNote("private-note"))).toBeDefined();
+        expect(yield* Effect.flip(accessVault(origin, { kind: "memory" }))).toBeDefined();
+        expect(
+          yield* Effect.flip(accessVault({ ...origin, thread: "unlinked" }, { kind: "canvas" })),
+        ).toBeDefined();
+        expect(
+          yield* Effect.flip(
+            accessVault(
+              { ...origin, environmentId: EnvironmentId.make("outside") },
+              { kind: "canvas" },
+            ),
+          ),
+        ).toBeDefined();
         yield* orchestrator
           .streamStoredEventsFrom({
             threadId: parentThreadId,
@@ -427,6 +606,52 @@ describe("orchestrator MCP toolkit", () => {
           latestTerminalResultContextTransferId: null,
         });
         expect(delegated.resultContextTransferId).not.toBeNull();
+        expect((yield* readLive(boardId, sql)).delegated).toContainEqual({
+          agentId: child.agentId,
+          status: "completed",
+          result: delegatedResult,
+        });
+        // The persisted wake and the card result both come from this run's child.
+        const atResult = yield* openBoard;
+        expect(atResult.workspace.nodes.find((node) => node.refId === child.agentId)?.nodeId).toBe(
+          card.nodeId,
+        );
+        expect(atResult.view?.camera).toEqual(camera);
+        yield* callBoard({
+          type: "edit",
+          projectId: boardId,
+          deviceId,
+          version: atResult.workspace.version,
+          idempotencyKey: "revoke",
+          change: {
+            type: "drawing",
+            nodes: atResult.workspace.nodes,
+            texts: atResult.workspace.texts ?? [],
+            edges: atResult.workspace.edges.filter((edge) => edge.type !== "delegation"),
+          },
+        });
+        expect(yield* Effect.flip(readNote("approved-note"))).toBeDefined();
+        expect(
+          yield* resolveCanvasAgentScope({
+            environmentId: env,
+            threadId: childThreadId,
+            providerInstanceId: codexInstanceId,
+          }),
+        ).toBeNull();
+        const revoked = JSON.parse((yield* boot()).text);
+        expect(revoked.scope.canvasAgentId).toBeNull();
+        expect(revoked.current.canvas).toBe("unknown");
+        const retry = yield* invoke("delegate_task", {
+          task: delegatedPrompt,
+          target: { providerInstanceId: codexInstanceId, model: codexModel },
+          mode: "async",
+          clientRequestId: "delegate-codex-replay-1",
+        });
+        const retried = yield* decodeDelegateTaskResult(retry.structuredContent).pipe(Effect.orDie);
+        expect(retried.childThreadId).toBe(childThreadId);
+        expect(
+          (yield* openBoard).workspace.agents.filter((row) => row.threadId === childThreadId),
+        ).toHaveLength(1);
 
         const delegatedChild = yield* orchestrator.getThreadProjection(
           localChild(delegated.childThreadId),
@@ -829,7 +1054,7 @@ describe("orchestrator MCP toolkit", () => {
             .filter(({ fields }) => fields.includes("runs") || fields.includes("contextTransfers"))
             .map(({ threadId }) => threadId),
         ).toEqual([delegated.childThreadId]);
-      }).pipe(Effect.provide(layerTest));
+      }).pipe(Effect.provide(layerTest), Effect.provide(databaseLayer));
     }),
   );
 });

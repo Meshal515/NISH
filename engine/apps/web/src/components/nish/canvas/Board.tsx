@@ -170,7 +170,7 @@ export function Board({
   const [projects, list] = useState<readonly CanvasSummary[]>();
   const blueprint = project.pageKind === "blueprint";
   const projectId = project.projectId;
-  const { actions, flights } = useLive(
+  const { actions, flights, delegated } = useLive(
     environmentId,
     projectId,
     blueprint || ["Archived", "Completed"].includes(project.state) ? [] : record.agents,
@@ -949,6 +949,7 @@ export function Board({
                       <AgentBody
                         agent={agent}
                         action={actions.find((a) => a.agentId === agent.agentId)}
+                        delegated={delegated.find((a) => a.agentId === agent.agentId)}
                         inspect={() => inspect(agent.agentId)}
                         zoom={camera.zoom}
                         record={record}

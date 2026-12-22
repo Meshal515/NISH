@@ -142,7 +142,13 @@ const make = Effect.gen(function* () {
             return yield* new CanvasConflict({ reason: "reference" });
         }
         const binding =
-          change.type === "register" ? change : change.type === "agent" ? change.value : null;
+          change.type === "register"
+            ? change
+            : change.type === "delegateAgent"
+              ? change.binding
+              : change.type === "agent"
+                ? change.value
+                : null;
         if (binding && !current?.agents.some((a) => a.agentId === binding.agentId)) {
           if (binding.environmentId !== localId)
             return yield* new CanvasConflict({ reason: "reference" });

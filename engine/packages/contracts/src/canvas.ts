@@ -209,9 +209,16 @@ const agent = {
   ]),
   handoff: Schema.NullOr(HandoffPacket),
 };
+const delegatedLineage = Schema.Struct({
+  parentAgentId: Id,
+  parentThreadId: ThreadId,
+  parentRunId: RunId,
+  taskId: Id,
+});
 export const AgentRecord = Schema.Struct({
   ...agent,
   briefAccess: Schema.optionalKey(Schema.Boolean),
+  delegation: Schema.optionalKey(delegatedLineage),
   sessions: Schema.Array(
     Schema.Struct({
       ...provider,
@@ -549,6 +556,11 @@ const change = Schema.Union([
   repositories,
   Schema.Struct({ type: Schema.Literal("asset"), value: asset }),
   register,
+  Schema.Struct({
+    type: Schema.Literal("delegateAgent"),
+    binding: register.mapFields(({ type: _type, lead: _lead, ...fields }) => fields),
+    delegation: delegatedLineage,
+  }),
   appoint,
   briefAccess,
   rename,
@@ -712,6 +724,24 @@ export const CanvasResult = Schema.Union([
     version: Schema.optionalKey(NonNegativeInt),
     activity: Schema.Array(Schema.Struct({ agentId: Id, runId: Id, kind: CanvasActivity })),
     signals: Schema.Array(CanvasSignal),
+    delegated: Schema.optionalKey(
+      Schema.Array(
+        Schema.Struct({
+          agentId: Id,
+          status: Schema.Literals([
+            "idle",
+            "pending",
+            "running",
+            "waiting",
+            "completed",
+            "failed",
+            "cancelled",
+            "interrupted",
+          ]),
+          result: Schema.NullOr(Schema.String),
+        }),
+      ),
+    ),
   }),
   Schema.Struct({ type: Schema.Literal("list"), projects: Schema.Array(CanvasSummary) }),
   Schema.Struct({

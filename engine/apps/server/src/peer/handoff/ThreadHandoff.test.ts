@@ -559,6 +559,94 @@ it.live("finishes the original thread move after disconnecting during packaging"
   ).pipe(Effect.provide(layerTestHost)),
 );
 
+it.live("NISH boots the first provider request with authoritatively scoped awareness", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const { laptopRepo } = yield* makeRepos;
+      const turns = yield* Ref.make<ReadonlyArray<CapturedTurn>>([]);
+      const a = yield* makeLaptop(laptopRepo, turns);
+      yield* createThread(a, laptopRepo);
+      yield* a.orchestrator.dispatch({
+        type: "message.dispatch",
+        createdBy: "user",
+        creationSource: "web",
+        commandId: CommandId.make("command:send:nish-operational"),
+        threadId,
+        messageId: MessageId.make("message:nish-operational"),
+        text: "وش تقدر تسوي داخل نيش؟",
+        attachments: [],
+        dispatchMode: { type: "start_immediately" },
+      });
+      const result = yield* idle(a.orchestrator, threadId);
+      expect(result.runs[0]?.status).toBe("completed");
+      const [first] = yield* Ref.get(turns);
+      expect(first?.text).toContain("وش تقدر تسوي داخل نيش؟");
+      const boot = first?.appContext?.find((entry) => entry.origin === "nish-runtime");
+      expect(boot, "first request must include the live context without searching").toBeDefined();
+      const projected = JSON.parse(boot!.text);
+      expect(projected).toMatchObject({
+        app: "NISH",
+        identity: { selectedModel: modelSelection.model, actualModel: null, actualEffort: null },
+        lineage: { role: "main" },
+        scope: { threadId, projectId: "project:laptop" },
+      });
+      expect(projected.identity.accountEmail).toBeUndefined();
+      expect(projected.current.canvas).toBe("unknown");
+
+      yield* a.orchestrator.dispatch({
+        type: "thread.model-selection.set",
+        commandId: CommandId.make("command:nish-select-model"),
+        threadId,
+        modelSelection: { ...modelSelection, model: "gpt-5.5" },
+      });
+      yield* a.orchestrator.dispatch({
+        type: "thread.runtime-mode.set",
+        commandId: CommandId.make("command:nish-restrict-runtime"),
+        threadId,
+        runtimeMode: "approval-required",
+      });
+      yield* a.orchestrator.dispatch({
+        type: "thread.interaction-mode.set",
+        commandId: CommandId.make("command:nish-plan-mode"),
+        threadId,
+        interactionMode: "plan",
+      });
+      yield* a.orchestrator.dispatch({
+        type: "message.dispatch",
+        createdBy: "user",
+        creationSource: "web",
+        commandId: CommandId.make("command:send:nish-operational-next"),
+        threadId,
+        messageId: MessageId.make("message:nish-operational-next"),
+        text: "وش تغيّر الحين؟",
+        attachments: [],
+        dispatchMode: { type: "start_immediately" },
+      });
+      yield* idle(a.orchestrator, threadId);
+      const [, second] = yield* Ref.get(turns);
+      const nextContext = second?.appContext?.find((entry) => entry.origin === "nish-runtime");
+      expect(nextContext).toBeDefined();
+      const next = JSON.parse(nextContext!.text);
+      expect(next.identity).toMatchObject({ selectedModel: "gpt-5.5", actualModel: null });
+      expect(next.scope).toMatchObject({ threadId, projectId: "project:laptop" });
+      expect(next.capabilities).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: "freedom.app.change",
+            permission: "denied",
+            state: "unavailable",
+          }),
+          expect.objectContaining({
+            id: "freedom.thread.surface.revise",
+            permission: "denied",
+            state: "unavailable",
+          }),
+        ]),
+      );
+    }),
+  ).pipe(Effect.provide(layerTestHost)),
+);
+
 it.live.each([
   { lost: 0, checkoutRemoved: false },
   { lost: 2, checkoutRemoved: false },
@@ -627,6 +715,17 @@ it.live.each([
         const [firstTurn] = yield* Ref.get(boxTurns);
         expect(firstTurn?.text).toContain("LAPTOP_QUESTION");
         expect(firstTurn?.text).toContain("Continue where it left off.");
+        const destinationBoot = firstTurn?.appContext?.find(
+          (entry) => entry.origin === "nish-runtime",
+        );
+        expect(
+          destinationBoot,
+          "resumed destination must receive an independently scoped context",
+        ).toBeDefined();
+        expect(JSON.parse(destinationBoot!.text)).toMatchObject({
+          app: "NISH",
+          scope: { threadId: moved.threadId, projectId: "project:box" },
+        });
         // ...in a new worktree on the branch, with the commit and the edits.
         const worktree = there.thread.worktreePath!;
         expect(there.thread.branch).toBe("fix/login");

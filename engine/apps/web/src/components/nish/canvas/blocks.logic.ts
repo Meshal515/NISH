@@ -74,20 +74,69 @@ export interface LinkablePage {
   readonly projectId: string;
   readonly title: string;
   readonly pageKind: string | null;
+  readonly parentPageId?: string | null;
 }
 const wiki = /\[\[([^[\]\n|]+)(?:\|([^[\]\n]+))?\]\]/g;
-/** Notes and blueprints, the pages a `[[link]]` can name; a title matches whatever its case. */
-export function findPage(pages: readonly LinkablePage[], title: string) {
-  const want = title.trim().toLocaleLowerCase();
-  return pages.find(
-    (p) =>
-      (p.pageKind === "note" || p.pageKind === "blueprint") &&
-      p.title.trim().toLocaleLowerCase() === want,
-  );
+const stablePrefix = "nish-page:";
+const fragmentPrefix = "#nish-page=";
+const canLinkPage = (page: LinkablePage) =>
+  page.pageKind === "note" || page.pageKind === "blueprint";
+const titleKey = (title: string) => title.trim().normalize("NFKC").toLocaleLowerCase();
+const matchingTitlePages = (pages: readonly LinkablePage[], title: string) => {
+  const key = titleKey(title);
+  return pages.filter((page) => canLinkPage(page) && titleKey(page.title) === key);
+};
+// Stable targets stay inside the visible page collection, even if a link was pasted manually.
+function findPageById(pages: readonly LinkablePage[], encoded: string) {
+  try {
+    const id = decodeURIComponent(encoded);
+    return pages.find((page) => page.projectId === id && canLinkPage(page));
+  } catch {
+    return undefined;
+  }
+}
+function encodeId(id: string) {
+  try {
+    return encodeURIComponent(id).replace(
+      /[!'()*]/g,
+      (char) => "%" + char.charCodeAt(0).toString(16).toUpperCase(),
+    );
+  } catch {
+    return "";
+  }
+}
+export function findPage(pages: readonly LinkablePage[], target: string) {
+  const name = target.trim();
+  if (name.startsWith(stablePrefix)) return findPageById(pages, name.slice(stablePrefix.length));
+  const matches = matchingTitlePages(pages, name);
+  return matches.length === 1 ? matches[0] : undefined;
+}
+export function wikiPageLink(page: LinkablePage) {
+  const label = page.title.replace(/[\\[\]|\r\n]+/g, " ").trim() || "…";
+  return "[[" + stablePrefix + encodeId(page.projectId) + "|" + label + "]]";
+}
+export function wikiPageContext(page: LinkablePage, pages: readonly LinkablePage[]) {
+  if (matchingTitlePages(pages, page.title).length < 2) return "";
+  const path: string[] = [];
+  const used = new Set([page.projectId]);
+  let next = page.parentPageId;
+  while (next && !used.has(next) && path.length < 5) {
+    used.add(next);
+    const parent = pages.find((item) => item.projectId === next);
+    if (!parent) break;
+    path.unshift(parent.title);
+    next = parent.parentPageId;
+  }
+  // Same-name pages in the same folder still need a distinct, stable cue.
+  return [...path, page.projectId.slice(-6)].join(" / ");
+}
+export function scopedPageIdFromHref(href: string, pages: readonly LinkablePage[]) {
+  if (!href.startsWith(fragmentPrefix)) return undefined;
+  return findPageById(pages, href.slice(fragmentPrefix.length))?.projectId;
 }
 /**
- * `[[Title]]` and `[[Title|label]]` become links to that page for reading; a title with no page
- * reads as plain text. Code is left alone, and every line keeps its place.
+ * Unique legacy titles still open. Picked links carry a stable id, while ambiguous titles read as
+ * plain text instead of jumping to the first page. Code and line offsets are left alone.
  */
 export function linkPages(text: string, pages: readonly LinkablePage[]) {
   if (!text.includes("[[") || /^ {0,3}(`{3,}|~{3,})/.test(text)) return text;
@@ -98,8 +147,12 @@ export function linkPages(text: string, pages: readonly LinkablePage[]) {
         ? part
         : part.replace(wiki, (_, target: string, label: string | undefined) => {
             const page = findPage(pages, target);
-            const shown = (label ?? target).trim();
-            return page ? `[${shown}](#nish-page=${page.projectId})` : shown;
+            const shown = (
+              label ?? (target.trim().startsWith(stablePrefix) ? (page?.title ?? "…") : target)
+            ).trim();
+            const safe = shown.replace(/\\|\[|\]/g, "\\$&");
+            const id = page ? encodeId(page.projectId) : "";
+            return id ? "[" + safe + "](" + fragmentPrefix + id + ")" : safe;
           }),
     )
     .join("");

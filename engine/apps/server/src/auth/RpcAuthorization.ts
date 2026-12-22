@@ -210,6 +210,7 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.nishLedger]: AuthOrchestrationOperateScope,
   [WS_METHODS.nishTurnQuota]: AuthDiagnosticsReadScope,
   [WS_METHODS.nishFreedom]: AuthEnvironmentMaintainScope,
+  [WS_METHODS.nishThreadExperience]: AuthOrchestrationOperateScope,
   [WS_METHODS.projectsCreateNew]: AuthOrchestrationOperateScope,
   [WS_METHODS.shellOpenInEditor]: AuthOrchestrationOperateScope,
   [WS_METHODS.filesystemBrowse]: AuthFilesystemReadScope,

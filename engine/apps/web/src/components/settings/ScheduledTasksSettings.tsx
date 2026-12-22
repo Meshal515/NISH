@@ -403,13 +403,13 @@ function deliveryOutcomeVariant(outcome: string) {
 const RUN_STATUS_LABELS: Record<ScheduledTask["lastRunStatus"], string | Msg> = {
   never: msg("Never run"),
   running: msg({ context: "scheduled task run status" })`Running`,
-  succeeded: msg("Succeeded"),
+  succeeded: msg("Result not verified"),
   failed: msg({ context: "scheduled task run status" })`Failed`,
 };
 
 function statusVariant(status: ScheduledTask["lastRunStatus"]) {
   if (status === "failed") return "error";
-  if (status === "succeeded") return "success";
+  if (status === "succeeded") return "outline";
   if (status === "running") return "info";
   return "outline";
 }
@@ -1006,11 +1006,26 @@ function ScheduledTaskRow({
             )}
           </span>
           {task.lastRunStatus !== "never" ? (
-            <Badge variant={statusVariant(task.lastRunStatus)}>
-              {messages(RUN_STATUS_LABELS[task.lastRunStatus])}
+            <Badge
+              variant={task.lastRunOutcome?.state === "result_available"
+                ? "success"
+                : statusVariant(task.lastRunStatus)}
+            >
+              {task.lastRunOutcome?.state === "result_available"
+                ? locale?.startsWith("ar") ? messages(msg("النتيجة في المحادثة")) : gt`Result available in chat`
+                : task.lastRunOutcome?.state === "dispatched"
+                  ? locale?.startsWith("ar") ? messages(msg("أُرسلت للمحادثة، بانتظار النتيجة")) : gt`Sent to chat · waiting for result`
+                  : task.lastRunStatus === "succeeded" && locale?.startsWith("ar")
+                    ? messages(msg("لم تتحقق النتيجة"))
+                    : messages(RUN_STATUS_LABELS[task.lastRunStatus])}
             </Badge>
           ) : null}
-          {task.threadId !== null && scheduledTaskThreadMode(task) !== "new_thread" ? (
+          {task.lastRunOutcome?.state === "result_available" ? (
+            <ScheduledTaskThreadLink
+              environmentId={environmentId}
+              threadId={task.lastRunOutcome.threadId}
+            />
+          ) : task.threadId !== null && scheduledTaskThreadMode(task) !== "new_thread" ? (
             <ScheduledTaskThreadLink environmentId={environmentId} threadId={task.threadId} />
           ) : null}
           {task.lastRunError ? <span className="text-destructive">{task.lastRunError}</span> : null}

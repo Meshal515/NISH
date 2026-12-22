@@ -43,6 +43,8 @@ import * as SqlError from "effect/sql/SqlError";
 import * as Stream from "effect/Stream";
 
 import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
+import { operationalTurnContext } from "./NishOperationalContext.ts";
+import { getModelSelectionStringOptionValue } from "@t3tools/shared/model";
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as PreviewAgentActivity from "../preview/PreviewAgentActivity.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -2481,6 +2483,16 @@ export const layer: Layer.Layer<
           mcpAppModelContext,
           input.run.threadId,
         );
+        const operational = yield* operationalTurnContext({
+          appThread: input.appThread,
+          selection: input.modelSelection,
+          driver: input.providerThread.driver,
+          runtime: input.runtimePolicy,
+          requestedEffort:
+            getModelSelectionStringOptionValue(input.modelSelection, "reasoningEffort") ??
+            getModelSelectionStringOptionValue(input.modelSelection, "effort"),
+          attachmentCount: input.message.attachments.length,
+        });
         const turnInput = {
           appThread: input.appThread,
           threadId: input.run.threadId,
@@ -2501,7 +2513,7 @@ export const layer: Layer.Layer<
           message: input.message,
           modelSelection: input.modelSelection,
           runtimePolicy: input.runtimePolicy,
-          ...(appContext.length === 0 ? {} : { appContext }),
+          appContext: [operational, ...appContext],
           ...(input.readLatestProviderTurnOrdinal === undefined
             ? {}
             : { readLatestProviderTurnOrdinal: input.readLatestProviderTurnOrdinal }),

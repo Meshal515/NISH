@@ -7,6 +7,7 @@ import {
   NishTurnQuotaResult,
 } from "./nishTurnQuota.ts";
 import { NishFreedomError, NishFreedomRpcRequest, NishFreedomRpcResult } from "./nishFreedom.ts";
+import { NishThreadExperienceError, NishThreadExperienceRpcRequest, NishThreadExperienceView } from "./nishThreadExperience.ts";
 import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
@@ -556,6 +557,7 @@ export const WS_METHODS = {
   nishLedger: "nish.ledger",
   nishTurnQuota: "nish.turnQuota",
   nishFreedom: "nish.freedom",
+  nishThreadExperience: "nish.threadExperience",
   projectsCreateNew: "projects.createNew",
   projectsCreateFromThread: "projects.createFromThread",
   threadsMoveWorkspace: "threads.moveWorkspace",
@@ -1901,6 +1903,12 @@ const WsNishTurnQuotaRpc = Rpc.make(WS_METHODS.nishTurnQuota, {
   error: Schema.Union([NishTurnQuotaError, EnvironmentAuthorizationError]),
 });
 
+const WsNishThreadExperienceRpc = Rpc.make(WS_METHODS.nishThreadExperience, {
+  payload: NishThreadExperienceRpcRequest,
+  success: NishThreadExperienceView,
+  error: NishThreadExperienceError,
+});
+
 const WsNishFreedomRpc = Rpc.make(WS_METHODS.nishFreedom, {
   payload: NishFreedomRpcRequest,
   success: NishFreedomRpcResult,
@@ -2985,6 +2993,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsNishLedgerRpc,
   WsNishTurnQuotaRpc,
   WsNishFreedomRpc,
+  WsNishThreadExperienceRpc,
   WsProjectsCreateNewRpc,
   WsProjectsCreateFromThreadRpc,
   WsThreadsMoveWorkspaceRpc,

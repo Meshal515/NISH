@@ -1,4 +1,4 @@
-import type { CanvasActivity, CanvasSignal } from "@t3tools/contracts";
+import type { CanvasActivity, CanvasResult, CanvasSignal } from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as DateTime from "effect/DateTime";
@@ -122,8 +122,45 @@ export const readLive = Effect.fn("Canvas.live")(function* (
           signals.push({ ...m, source: "canvas" });
     }
   }
+  const delegated = yield* sql<
+    NonNullable<Extract<CanvasResult, { type: "live" }>["delegated"]>[number]
+  >`
+    SELECT json_extract(a.value,'$.agentId') AS agentId, s.status,
+      substr(json_extract(s.payload_json,'$.result'),1,320) AS result
+    FROM canvas_projects p, json_each(p.snapshot,'$.agents') a
+    JOIN orchestration_v2_projection_threads c ON c.thread_id=json_extract(a.value,'$.threadId')
+    JOIN orchestration_v2_projection_subagents s ON s.subagent_id = (
+      SELECT next.subagent_id FROM orchestration_v2_projection_subagents next
+      WHERE next.child_thread_id=c.thread_id AND next.origin='app_owned'
+        AND next.thread_id=json_extract(a.value,'$.delegation.parentThreadId')
+        AND next.provider=json_extract(a.value,'$.instanceId')
+        AND EXISTS (
+          SELECT 1 FROM orchestration_v2_projection_subagents original
+          WHERE original.subagent_id=json_extract(a.value,'$.delegation.taskId')
+            AND original.thread_id=next.thread_id AND original.child_thread_id=c.thread_id
+            AND original.run_id=json_extract(a.value,'$.delegation.parentRunId')
+            AND original.provider=next.provider AND original.origin='app_owned'
+        )
+        AND (
+          next.subagent_id=json_extract(a.value,'$.delegation.taskId')
+          OR EXISTS (
+            SELECT 1 FROM orchestration_v2_projection_runs followUp
+            WHERE followUp.thread_id=c.thread_id AND followUp.provider=next.provider
+              AND json_extract(followUp.payload_json,'$.delegatedTaskId')=next.subagent_id
+          )
+        )
+      ORDER BY next.started_at DESC, next.updated_at DESC, next.subagent_id DESC LIMIT 1
+    )
+    WHERE p.project_id=${projectId} AND c.deleted_at IS NULL AND c.archived_at IS NULL
+      AND json_extract(a.value,'$.state')<>'Archived' ORDER BY s.started_at LIMIT 100`;
   const [latest] = yield* sql<{
     version: number;
   }>`SELECT sequence AS version FROM canvas_events WHERE project_id=${projectId} ORDER BY sequence DESC LIMIT 1`;
-  return { type: "live" as const, activity, signals, ...latest };
+  return {
+    type: "live" as const,
+    activity,
+    signals,
+    ...(delegated.length ? { delegated } : {}),
+    ...latest,
+  };
 });

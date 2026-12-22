@@ -13,7 +13,7 @@ import { useMemo, useState } from "react";
 import { useComposerHandleContext } from "../../composerHandleContext";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
-import { isArabic, nishDir } from "./text";
+import { isArabic, nishDir, nishText } from "./text";
 
 export interface NishQuizQuestion {
   readonly id: string;
@@ -268,16 +268,16 @@ export function NishInteractiveBlock({
 }) {
   const composerRef = useComposerHandleContext();
   const [showSource, setShowSource] = useState(false);
-  const [sentSummary, setSentSummary] = useState<string | null>(null);
+  const [draftStatus, setDraftStatus] = useState<"added" | "unavailable" | null>(null);
   const spec = useMemo(() => (isStreaming ? null : parseNishInteractiveSpec(code)), [code, isStreaming]);
 
   const dispatchResult = (summary: string) => {
-    setSentSummary(summary);
     if (onSubmitToAgent) {
       onSubmitToAgent(summary);
       return;
     }
-    composerRef?.current?.insertTextAtEnd(summary, { ensureLeadingBoundary: true });
+    const added = composerRef?.current?.insertTextAtEnd(summary, { ensureLeadingBoundary: true });
+    setDraftStatus(added ? "added" : "unavailable");
   };
 
   if (isStreaming) {
@@ -340,17 +340,26 @@ export function NishInteractiveBlock({
         >
           {code}
         </pre>
-      ) : spec.kind === "quiz" ? (
-        <QuizView spec={spec} onSubmit={dispatchResult} />
-      ) : spec.kind === "choice" ? (
-        <ChoiceView spec={spec} onSubmit={dispatchResult} />
-      ) : spec.kind === "form" ? (
-        <FormView spec={spec} onSubmit={dispatchResult} />
-      ) : (
-        <CompareView spec={spec} onSubmit={dispatchResult} />
-      )}
+      ) : null}
+      {/* The source view does not unmount the interaction or drop edited values. */}
+      <div hidden={showSource}>
+        {spec.kind === "quiz" ? (
+          <QuizView spec={spec} onSubmit={dispatchResult} />
+        ) : spec.kind === "choice" ? (
+          <ChoiceView spec={spec} onSubmit={dispatchResult} />
+        ) : spec.kind === "form" ? (
+          <FormView spec={spec} onSubmit={dispatchResult} />
+        ) : (
+          <CompareView spec={spec} onSubmit={dispatchResult} />
+        )}
+      </div>
 
-      {sentSummary ? (
+      {draftStatus === "unavailable" ? (
+        <p role="status" className="mt-3 text-xs text-muted-foreground">
+          {nishText.interactiveDraftUnavailable}
+        </p>
+      ) : null}
+      {draftStatus === "added" ? (
         <div
           data-nish-interactive-sent=""
           className="mt-3 flex items-center gap-1.5 text-[12px] font-medium text-emerald-400"
@@ -585,9 +594,12 @@ function FormView({
                 max={field.max ?? 100}
                 step={field.step ?? 1}
                 value={num}
-                onChange={(e) =>
-                  setValues((prev) => ({ ...prev, [field.id]: Number(e.currentTarget.value) }))
-                }
+                onChange={(event) => {
+                  const value = event.currentTarget.valueAsNumber;
+                  if (Number.isFinite(value)) {
+                    setValues((prev) => ({ ...prev, [field.id]: value }));
+                  }
+                }}
                 className="h-2 w-full cursor-pointer accent-foreground"
               />
             </label>
@@ -656,9 +668,10 @@ function FormView({
             <input
               type="text"
               value={typeof value === "string" ? value : ""}
-              onChange={(e) =>
-                setValues((prev) => ({ ...prev, [field.id]: e.currentTarget.value }))
-              }
+              onChange={(event) => {
+                const { value } = event.currentTarget;
+                setValues((prev) => ({ ...prev, [field.id]: value }));
+              }}
               className="h-9 rounded-lg bg-[var(--nish-surface)] px-3 text-[13px] text-foreground outline-none focus:ring-1 focus:ring-foreground/30"
             />
           </label>

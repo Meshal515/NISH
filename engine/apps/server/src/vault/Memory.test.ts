@@ -12,7 +12,7 @@ import * as Store from "../canvas/CanvasStore.ts";
 import { EnvironmentId } from "@t3tools/contracts";
 import { ServerEnvironmentIdentity } from "../environment/ServerEnvironment.ts";
 import { makeWorkspace } from "../canvas/Workspace.ts";
-import { accessVault } from "./Access.ts";
+import { accessVault, scopedAutomaticRecall } from "./Access.ts";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -164,6 +164,9 @@ it.effect("edits the exact original note with a document grant and rejects stale
     const update = { ...draft, ...read, link: "blue", text: "ink", version: 2 };
     yield* accessVault(origin, update);
     yield* accessVault(origin, update);
+    assert.isTrue(Exit.isFailure(yield* Effect.exit(accessVault(origin, {
+      ...update, idempotencyKey: "sensitive", version: 3, link: "ink", text: "password: synthetic-value",
+    }))));
     const actual = yield* call({ ...location, type: "open" });
     assert.isTrue(actual.type === "open" && actual.workspace.document === "# UX\nUse ink");
     assert.isTrue(
@@ -365,4 +368,56 @@ it.effect("pages a linked HTML file as data and refuses changed bytes", () =>
       ),
     ),
   ),
+);
+
+it.effect("reopens disk memory and reads only a relevant opted-in chat fact until consent is revoked", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const folder = yield* fs.makeTempDirectoryScoped({ prefix: "nish-recall-reopen-" });
+    const filename = folder + "/state.sqlite";
+    const open = () => NodeSqliteClient.layer({ filename });
+    const origin = {
+      environmentId: EnvironmentId.make("local"),
+      project: "p",
+      thread: "recall-chat",
+      provider: "account-a",
+    };
+    const target = {
+      ...draft,
+      id: "specific",
+      idempotencyKey: "specific",
+      scope: "thread:" + origin.thread,
+      text: "لوحة النيش تستخدم البنفسجي",
+    };
+    const policy = {
+      type: "policy", provider: origin.provider, scope: target.scope, read: true, write: "manual",
+      idempotencyKey: "manual-lookup", version: 0,
+    } as const;
+    const request = "وش اللون البنفسجي المستخدم في لوحة النيش؟";
+    yield* Effect.gen(function* () {
+      yield* runMigrationsWithNish();
+      const write = yield* handleVault("owner");
+      yield* write(target);
+      yield* write({ ...target, id: "other-chat", scope: "thread:other", idempotencyKey: "other", text: "لوحة النيش تستخدم البنفسجي، لا ينتمي لهذه المحادثة" });
+      yield* write({ ...target, id: "owner-2", scope: "user", idempotencyKey: "global", text: "لوحة النيش تستخدم البنفسجي، لكن هذه ذاكرة عامة" });
+      yield* write(policy);
+      assert.equal(yield* scopedAutomaticRecall(origin, request), "");
+      yield* write({ ...policy, recall: true, version: 1, idempotencyKey: "opt-in" });
+    }).pipe(Effect.provide(open()));
+    yield* Effect.gen(function* () {
+      const loaded = yield* scopedAutomaticRecall(origin, request);
+      const facts = JSON.parse(loaded) as ReadonlyArray<{ text: string }>;
+      assert.deepEqual(facts.map((item) => item.text), [target.text]);
+      assert.equal(yield* scopedAutomaticRecall(origin, "سؤال عن حساب التفاضل"), "");
+      assert.equal(yield* scopedAutomaticRecall({ ...origin, provider: "account-b" }, request), "");
+      // The combined Canvas policy remains more restrictive than a previously opted-in chat.
+      assert.equal(
+        yield* scopedAutomaticRecall({ ...origin, canvasDelegatedReadOnly: true }, request),
+        "",
+      );
+      const write = yield* handleVault("owner");
+      yield* write({ ...policy, read: false, recall: true, version: 2, idempotencyKey: "revoked" });
+      assert.equal(yield* scopedAutomaticRecall(origin, request), "");
+    }).pipe(Effect.provide(open()));
+  }).pipe(Effect.provide(NodeServices.layer)),
 );

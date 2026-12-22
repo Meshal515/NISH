@@ -9,7 +9,13 @@ import type {
 import { canonicalJsonDigest } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import { applyDrawing } from "./drawing.ts";
-import { CanvasConflict, liveLease, normalizeTarget, validate } from "./invariants.ts";
+import {
+  CanvasConflict,
+  delegatedEdgeId,
+  liveLease,
+  normalizeTarget,
+  validate,
+} from "./invariants.ts";
 
 function put<T>(rows: readonly T[], value: T, key: keyof T) {
   const index = rows.findIndex((row) => row[key] === value[key]);
@@ -277,6 +283,12 @@ export const decide = Effect.fn("Canvas.decide")(function* (
         const a = cards.get(source),
           b = cards.get(target);
         if (!a || !b) return yield* illegal;
+        // Only the user can wire context into an app-owned child; a model plan is not a grant.
+        if (
+          (type === "delegation" || type === "knowledge_ref") &&
+          agents.some((agent) => agent.agentId === b.refId && agent.delegation)
+        )
+          return yield* denied;
         // Only the person placing an existing private reference can share it.
         if (
           type === "knowledge_ref"
@@ -435,6 +447,68 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       affectedIds.push(change.value.refId);
       break;
     }
+    case "delegateAgent": {
+      if (!engine) return yield* denied;
+      const { binding, delegation } = change;
+      const parent = agents.find(
+        (a) =>
+          a.agentId === delegation.parentAgentId &&
+          a.threadId === delegation.parentThreadId &&
+          a.environmentId === binding.environmentId &&
+          a.state !== "Archived" &&
+          a.briefAccess !== false,
+      );
+      const parentCard =
+        parent && nodes.find((n) => n.type === "agent" && n.refId === parent.agentId);
+      if (!parent || !parentCard || !["Created", "Active", "Waiting"].includes(project.state))
+        return yield* denied;
+      if (agents.some((a) => a.agentId === binding.agentId || a.threadId === binding.threadId))
+        return yield* illegal;
+      const width = 254,
+        height = 178,
+        gap = 36;
+      const x = Math.min(990000, parentCard.x + parentCard.width + gap);
+      let y = parentCard.y;
+      for (const node of nodes.toSorted((a, b) => a.y - b.y)) {
+        if (
+          node.x < x + width + gap &&
+          x < node.x + node.width + gap &&
+          node.y < y + height + gap &&
+          y < node.y + node.height + gap
+        ) {
+          y = node.y + node.height + gap;
+        }
+      }
+      const nodeId = binding.agentId;
+      const child: AgentRecord = {
+        ...binding,
+        delegation,
+        canCoordinate: false,
+        providerSessionId: null,
+        state: "Created",
+        visual: { logoKey: binding.driver, colorToken: binding.driver },
+        handoff: null,
+        sessions: [],
+      };
+      state = {
+        ...state,
+        agents: [...agents, child],
+        nodes: [...nodes, { nodeId, refId: child.agentId, type: "agent", x, y, width, height }],
+        edges: [
+          ...edges,
+          {
+            edgeId: delegatedEdgeId(projectId, parentCard.nodeId, nodeId, delegation.taskId),
+            source: parentCard.nodeId,
+            target: nodeId,
+            type: "delegation",
+            sourcePort: "right",
+            targetPort: "left",
+          },
+        ],
+      };
+      affectedIds.push(child.agentId, parent.agentId);
+      break;
+    }
     case "register": {
       if (!user || agents.some((a) => a.agentId === change.agentId)) return yield* denied;
       const { type: _, lead = false, ...binding } = change;
@@ -469,7 +543,10 @@ export const decide = Effect.fn("Canvas.decide")(function* (
       break;
     }
     case "appoint": {
-      if (!user || !agents.some((a) => a.agentId === change.agentId && a.state !== "Archived"))
+      if (
+        !user ||
+        !agents.some((a) => a.agentId === change.agentId && !a.delegation && a.state !== "Archived")
+      )
         return yield* denied;
       if (project.coordinatorId) affectedIds.push(project.coordinatorId);
       state = {

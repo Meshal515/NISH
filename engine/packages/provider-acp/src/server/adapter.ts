@@ -198,6 +198,9 @@ type AcpAppContextEntry = NonNullable<
 >[number];
 
 function formatAcpAppContextEntry(entry: AcpAppContextEntry): string {
+  if (entry.origin === "nish-runtime") {
+    return `<nish_operational_context>${entry.text}</nish_operational_context>`;
+  }
   const updatedAt = entry.updatedAt === undefined ? "" : ` updated_at="${entry.updatedAt}"`;
   return `<external_${entry.key}${updatedAt}>${entry.text}</external_${entry.key}>`;
 }
@@ -2459,7 +2462,11 @@ function acpLineDelta(oldStr: string, newStr: string): { additions: number; dele
   const oldLines = oldStr ? oldStr.split("\n") : [];
   const newLines = newStr ? newStr.split("\n") : [];
   let start = 0;
-  while (start < oldLines.length && start < newLines.length && oldLines[start] === newLines[start]) {
+  while (
+    start < oldLines.length &&
+    start < newLines.length &&
+    oldLines[start] === newLines[start]
+  ) {
     start += 1;
   }
   let endOld = oldLines.length - 1;
