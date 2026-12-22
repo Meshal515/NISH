@@ -122,3 +122,12 @@ export function strike(t, ramp = 0.23, to = 0.93, f = 2.07, z = 0.3) {
 }
 /** Pure exponential arrival: `tau` seconds to cover 63% of what is left. The oldest soft landing there is. */
 export const settleTo = (t, tau = 0.07) => (t <= 0 ? 0 : 1 - Math.exp(-t / tau));
+
+/** The rush, measured frame by frame in a reference: a lean nobody notices (0.42 s, already speeding up), forty per cent of the way in three
+ *  frames, a long slide that never stops, and at its end the start of the next move. Zero is the moment it goes; the slide ends at 1.25 s. */
+const SURGE = [[-0.42, 0], [-0.33, 0.014], [-0.25, 0.05], [-0.167, 0.084], [-0.083, 0.119], [-0.042, 0.142], [0, 0.186], [0.042, 0.408], [0.083, 0.609], [0.125, 0.656], [0.167, 0.69], [0.208, 0.709], [0.25, 0.73], [0.333, 0.759], [0.417, 0.783], [0.5, 0.8], [0.667, 0.833], [0.833, 0.869], [1, 0.902], [1.125, 0.94], [1.25, 1]];
+export function surge(t) {
+  const K = SURGE; if (t <= K[0][0]) return 0; if (t >= K.at(-1)[0]) return 1; let i = 0; while (t > K[i + 1][0]) i++;
+  const d = (j) => (K[j + 1][1] - K[j][1]) / (K[j + 1][0] - K[j][0]), m = (j) => (j === 0 ? 0 : j === K.length - 1 ? d(j - 1) : (2 * d(j - 1) * d(j)) / (d(j - 1) + d(j))), h = K[i + 1][0] - K[i][0], u = (t - K[i][0]) / h;
+  return (2 * u ** 3 - 3 * u * u + 1) * K[i][1] + (u ** 3 - 2 * u * u + u) * h * m(i) + (3 * u * u - 2 * u ** 3) * K[i + 1][1] + (u ** 3 - u * u) * h * m(i + 1);
+}
