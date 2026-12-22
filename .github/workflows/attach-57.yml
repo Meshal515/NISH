@@ -1,0 +1,29 @@
+# Adds the tested Windows installer to the published Beta 57. Builds nothing.
+name: Attach NISH 57 for Windows
+on:
+  push:
+    branches: [release/attach-57]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'Meshal515/NISH'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Meshal515/NISH
+      SHA: 366b9ed1f3958c46da3eeaebc9afcc91854bcd02
+      RUN: "51134182364"
+    steps:
+      - name: The run that passed, from the released source
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$RUN" | jq -e --arg sha "$SHA" '.head_sha==$sha and .path==".github/workflows/nish-windows.yml" and .conclusion=="success"'
+          gh run download "$RUN" -n nish-windows -D windows
+          f=$(find windows -name '*.exe' | head -1); test -s "$f"
+          mv "$f" NISH-Windows-Setup.exe
+          sha256sum NISH-Windows-Setup.exe > NISH-Windows-Setup.exe.sha256
+          for i in $(seq 40); do gh release view beta-57 >/dev/null 2>&1 && break; sleep 10; done
+          gh release upload beta-57 NISH-Windows-Setup.exe NISH-Windows-Setup.exe.sha256 --clobber
