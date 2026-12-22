@@ -41,4 +41,14 @@ describe("applyDictationPartial", () => {
     const afterManual = applyDictationPartial(state, "أول جملة وثاني جملة", "أول جملة (تعديل)");
     expect(afterManual).toBe("أول جملة (تعديل) وثاني جملة");
   });
+
+  it("writes the names the recognizer misses, and keeps following the sentence", () => {
+    const state: DictationDraftState = { base: "", shown: "", skip: "", written: "", lastSpoken: "" };
+    const first = applyDictationPartial(state, "ارفعه على جيت اب", "");
+    expect(first).toBe("ارفعه على GitHub");
+    expect(applyDictationPartial(state, "ارفعه على جيت اب الآن", first)).toBe("ارفعه على GitHub الآن");
+    expect(applyDictationPartial(state, "ارفعه على جيت اب الآن بسرعة", "ارفعه على GitHub الآن!")).toBe(
+      "ارفعه على GitHub الآن! بسرعة",
+    );
+  });
 });

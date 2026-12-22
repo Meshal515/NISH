@@ -135,7 +135,7 @@ final class Nish {
     }
 
     /** The secret only this app and the engine it starts know, kept in the app's private storage. */
-    private static synchronized String readySecret(Context c) {
+    static synchronized String readySecret(Context c) {
         String s = prefs(c).getString("ready_secret", null);
         if (s == null) {
             s = randomHex();

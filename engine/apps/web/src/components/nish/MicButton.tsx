@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Button } from "../ui/button";
 import { CheckIcon, MicIcon, SparklesIcon, XIcon } from "lucide-react";
+import { asMeant } from "./heard.logic";
 import { isArabic, nishDir } from "./text";
 
 /** The phone's own dictation, offered by the app around this screen (Android's recognizer or the chosen engine). */
@@ -78,8 +79,9 @@ export function applyDictationPartial(
   }
   s.lastSpoken = spoken;
   const fresh = s.skip && spoken.startsWith(s.skip) ? spoken.slice(s.skip.length).trim() : spoken;
-  s.shown = fresh;
-  const next = joinWords(s.base, fresh);
+  // What was heard stays in lastSpoken, so the next partial still lines up; the draft gets what was meant.
+  s.shown = asMeant(fresh);
+  const next = joinWords(s.base, s.shown);
   s.written = next;
   return next;
 }

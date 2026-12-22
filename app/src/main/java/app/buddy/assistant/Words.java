@@ -19,19 +19,21 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * What the agent says while the person is in another app: plain words on the screen, no box, in the place that hides the
- * least of what is there. Touches go through. It reads the screen for its free places off the main thread, and draws
- * ivory letters with an ink edge, which stay readable on any app. Main thread, except where said.
+ * What the agent says while the person is in another app: white words on black that ends where the words end, in the
+ * place that hides the least of what is there. Touches go through. It reads the screen for its free places off the main
+ * thread. Under the words, small, what it does now and for how long. Main thread, except where said.
  */
 final class Words {
     private static final int MARGIN = 14, MAX_NODES = 400;
+    /** The black around the words, in parts of their size, so big and small words sit in it the same. */
+    private static final float SIDE = 0.86f, TOP = 0.54f;
     private final BuddyService svc;
     private final WindowManager wm;
     private final ExecutorService looker = Executors.newSingleThreadExecutor(r -> new Thread(r, "words-spot"));
     private final float dp;
     private Letters view;
     private WindowManager.LayoutParams lp;
-    private String text;
+    private String text, note;
     private int turn;
 
     Words(BuddyService svc, WindowManager wm) {
@@ -42,19 +44,33 @@ final class Words {
 
     /** Shows words; avoid: the circle, in screen pixels (null: nothing to keep away from). */
     void say(String said, Rect avoid) {
+        say(said, null, avoid);
+    }
+
+    /** more: a small line under the words (what goes on, and how long), or null. */
+    void say(String said, String more, Rect avoid) {
         String next = said == null ? "" : said.trim();
         if (next.isEmpty()) {
             hide();
             return;
         }
-        if (next.equals(text)) return;
+        if (next.equals(text) && view != null) { // the same words: only the small line moves on, in its place
+            if (!java.util.Objects.equals(more, note)) {
+                note = more;
+                view.note(more);
+            }
+            return;
+        }
         text = next;
+        note = more;
         final int mine = ++turn;
         final Rect screen = wm.getCurrentWindowMetrics().getBounds();
         final android.graphics.Insets bars = wm.getCurrentWindowMetrics().getWindowInsets()
                 .getInsetsIgnoringVisibility(android.view.WindowInsets.Type.systemBars());
         final Rect free = new Rect(px(MARGIN), bars.top + px(6), screen.width() - px(MARGIN), screen.height() - bars.bottom - px(MARGIN));
         final TextPaint paint = paint();
+        final int side = Math.round(paint.getTextSize() * SIDE), top = Math.round(paint.getTextSize() * TOP);
+        final int under = more == null ? 0 : Math.round(paint.getTextSize() * 1.25f);
         looker.execute(() -> {
             List<int[]> things = look();
             if (avoid != null) things.add(new int[]{avoid.left, avoid.top, avoid.right, avoid.bottom, 60});
@@ -63,12 +79,12 @@ final class Words {
             double least = Double.MAX_VALUE;
             float line = Layout.getDesiredWidth(next, paint);
             for (float part : new float[]{0.86f, 0.66f, 0.48f}) {
-                int w = Math.min(free.width(), Math.min((int) Math.ceil(line) + px(2), (int) (screen.width() * part)));
+                int w = Math.min(free.width() - side * 2, Math.min((int) Math.ceil(line) + px(2), (int) (screen.width() * part)));
                 StaticLayout l = StaticLayout.Builder.obtain(next, 0, next.length(), paint, w)
                         .setTextDirection(android.text.TextDirectionHeuristics.FIRSTSTRONG_LTR)
-                        .setLineSpacing(0, 1.12f).setMaxLines(6).setEllipsize(android.text.TextUtils.TruncateAt.END).build();
+                        .setLineSpacing(0, 1.12f).setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED).setMaxLines(6).setEllipsize(android.text.TextUtils.TruncateAt.END).build();
                 double[] cost = new double[1];
-                int[] p = spot(free, w, l.getHeight(), things, screen, cost, 12 * dp);
+                int[] p = spot(free, widest(l) + side * 2, l.getHeight() + top * 2 + under, things, screen, cost, 12 * dp);
                 if (cost[0] < least - 1) {
                     least = cost[0];
                     best = l;
@@ -79,9 +95,16 @@ final class Words {
             final StaticLayout chosen = best;
             final int[] place = at;
             svc.mainHandler().post(() -> {
-                if (mine == turn && chosen != null) put(chosen, place[0], place[1]);
+                if (mine == turn && chosen != null) put(chosen, side, top, under, place[0], place[1]);
             });
         });
+    }
+
+    /** The longest line, so the black ends with the words and not with the room they were given. */
+    private static int widest(StaticLayout l) {
+        float w = 0;
+        for (int i = 0; i < l.getLineCount(); i++) w = Math.max(w, l.getLineMax(i));
+        return (int) Math.ceil(w);
     }
 
     void hide() {
@@ -158,8 +181,7 @@ final class Words {
         return p;
     }
 
-    private void put(StaticLayout l, int x, int y) {
-        int edge = px(6);
+    private void put(StaticLayout l, int side, int top, int under, int x, int y) {
         boolean fresh = view == null;
         if (fresh) {
             view = new Letters(svc);
@@ -169,11 +191,12 @@ final class Words {
                     PixelFormat.TRANSLUCENT);
             lp.gravity = Gravity.TOP | Gravity.LEFT;
         }
-        view.show(l, edge, Prefs.wordsColor(svc));
-        lp.width = l.getWidth() + edge * 2;
-        lp.height = l.getHeight() + edge * 2;
-        lp.x = x - edge;
-        lp.y = y - edge;
+        int w = widest(l);
+        view.show(l, w, side, top, note, Prefs.wordsColor(svc));
+        lp.width = w + side * 2;
+        lp.height = l.getHeight() + top * 2 + under;
+        lp.x = x;
+        lp.y = y;
         try {
             if (fresh) {
                 view.setAlpha(0f);
@@ -190,35 +213,54 @@ final class Words {
         return Math.round(v * dp);
     }
 
-    /** The letters with an edge of ink round them. */
+    /** The words on their black. */
     private static final class Letters extends View {
+        private final android.graphics.Paint black = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint small = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
         private StaticLayout layout;
-        private int edge, color;
+        private String note;
+        private int wide, side, top, color;
 
         Letters(Context c) {
             super(c);
+            black.setColor(0xFF050505);
+            small.setTypeface(Ui.sans(c, 500));
+            small.setTextAlign(android.graphics.Paint.Align.CENTER);
         }
 
-        void show(StaticLayout l, int edge, int color) {
+        void show(StaticLayout l, int wide, int side, int top, String note, int color) {
             layout = l;
-            this.edge = edge;
+            this.wide = wide;
+            this.side = side;
+            this.top = top;
+            this.note = note;
             this.color = color;
+            small.setTextSize(l.getPaint().getTextSize() * 0.76f);
+            invalidate();
+        }
+
+        void note(String next) {
+            note = next;
             invalidate();
         }
 
         @Override
         protected void onDraw(Canvas c) {
             if (layout == null) return;
-            c.translate(edge, edge);
-            TextPaint p = layout.getPaint();
-            p.setStyle(TextPaint.Style.STROKE);
-            p.setStrokeJoin(TextPaint.Join.ROUND);
-            p.setStrokeWidth(edge * 0.9f);
-            p.setColor(0xE6050505);
+            float size = layout.getPaint().getTextSize();
+            float round = Math.min(getHeight() / 2f, size * 1.12f);
+            c.drawRoundRect(0, 0, getWidth(), getHeight(), round, round, black);
+            c.save();
+            // lines that start at the right leave the rest of their room on the left
+            boolean rtl = layout.getParagraphDirection(0) == Layout.DIR_RIGHT_TO_LEFT;
+            c.translate(side - (rtl ? layout.getWidth() - wide : 0), top);
+            layout.getPaint().setColor(color);
             layout.draw(c);
-            p.setStyle(TextPaint.Style.FILL);
-            p.setColor(color);
-            layout.draw(c);
+            c.restore();
+            if (note == null) return;
+            small.setColor(Theme.withAlpha(color, 0xA6));
+            CharSequence line = android.text.TextUtils.ellipsize(note, small, getWidth() - side, android.text.TextUtils.TruncateAt.END);
+            c.drawText(line, 0, line.length(), getWidth() / 2f, getHeight() - top - size * 0.1f, small);
         }
     }
 }

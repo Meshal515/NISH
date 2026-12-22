@@ -3582,4 +3582,33 @@
     <string name="voice_bar_hold_hint">Hold to record, release to send</string>
     <string name="voice_bar_language">Language the mic listens for: %1$s</string>
     <string name="voice_bar_too_long">Paused after %1$d minutes. Tap Resume to go on.</string>
+
+    <!-- The circle's panel (OrbPanel) -->
+    <string name="orb_make_small">Make small</string>
+    <string name="orb_choose_model">Choose the account, model and effort</string>
+    <string name="orb_mute">Mute the microphone</string>
+    <string name="orb_unmute">Turn the microphone on</string>
+    <string name="orb_add_picture">Add a picture</string>
+    <string name="orb_remove_picture">Remove the picture</string>
+    <string name="orb_write">Write to NISH</string>
+    <string name="orb_send">Send</string>
+    <string name="orb_no_chat">No chat yet</string>
+    <string name="orb_no_accounts">Your accounts appear here when NISH’s engine is running.</string>
+    <string name="orb_look_at_picture">Look at this picture.</string>
+    <string name="orb_model_gone">This model is no longer available. Pick another one and send again.</string>
+    <string name="orb_open_chat_first">Start a chat in NISH first; what you said is kept here.</string>
+    <string name="orb_engine_away">NISH’s engine is not answering. What you said is kept here; send it again in a moment.</string>
+    <string name="orb_words_changed">Done.</string>
+    <string name="orb_failed">It stopped before it finished. Send again to go on.</string>
+    <string name="orb_thinking">Thinking</string>
+    <string name="orb_searching">Searching</string>
+    <string name="orb_reading">Reading</string>
+    <string name="orb_editing">Editing</string>
+    <string name="orb_writing">Writing</string>
+    <string name="orb_testing">Testing</string>
+    <string name="orb_running">Working</string>
+    <string name="orb_planning">Planning</string>
+    <string name="orb_waiting">Waiting for you</string>
+    <string name="orb_delegating">Working with its team</string>
+    <string name="orb_summarizing">Summing up</string>
 </resources>

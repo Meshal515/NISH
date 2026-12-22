@@ -5,7 +5,7 @@ import * as DateTime from "effect/DateTime";
 import type * as SqlClient from "effect/sql/SqlClient";
 
 // Only a category leaves this process. Commands, tool arguments and reasoning stay in the thread.
-function describe(type: string, detail: string): CanvasActivity {
+export function describe(type: string, detail: string): CanvasActivity {
   switch (type) {
     case "web_search":
     case "file_search":

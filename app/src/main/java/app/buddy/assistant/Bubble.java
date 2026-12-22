@@ -75,6 +75,9 @@ final class Bubble implements ChatHub.Listener {
     private Act.Badge act;
     /** What the agent says, free on the screen where it hides nothing (never in a box beside the circle). */
     private Words words;
+    /** What the circle stretches into when it is tapped: NISH's own panel, over any app. */
+    private OrbPanel orb;
+    private Act orbWork;
     /** The circle with room around it for its waves, in dp. */
     private static final int BOX = 88;
     private boolean noteListening;
@@ -180,6 +183,7 @@ final class Bubble implements ChatHub.Listener {
         hub.addListener(this);
         renderCurrent();
         applyEnabled();
+        orb.glance();
     }
 
     void remove() {
@@ -199,6 +203,7 @@ final class Bubble implements ChatHub.Listener {
             } catch (Exception ignored) {
             }
         }
+        orb.remove();
         words.hide();
         stopTalk(); // (the waves have a window of their own)
         manualMic.close(); // (the mic's recording ends with the bubble; its words stay in the box)
@@ -233,6 +238,39 @@ final class Bubble implements ChatHub.Listener {
         holdRing = new HoldRing(svc);
         faceBox.addView(holdRing, new FrameLayout.LayoutParams(dp(74), dp(74), Gravity.CENTER));
         words = new Words(svc, wm);
+        orb = new OrbPanel(svc, wm, words, new OrbPanel.Host() {
+            @Override
+            public void opened() {
+                root.setAlpha(0f); // the panel starts exactly where the circle is
+            }
+
+            @Override
+            public void closed() {
+                root.setAlpha(1f);
+                applyEnabled();
+            }
+
+            @Override
+            public Rect circle() {
+                int[] at = new int[2];
+                face.getLocationOnScreen(at);
+                return new Rect(at[0], at[1], at[0] + dp(60), at[1] + dp(60));
+            }
+
+            @Override
+            public void work(Act now) {
+                if (orbWork == now) return;
+                orbWork = now;
+                rim();
+            }
+
+            @Override
+            public void logo(int drawing) {
+                if (mark == drawing) return;
+                mark = drawing;
+                showFace(faceRes);
+            }
+        });
         act = new Act.Badge(svc); // what it does now, on the edge of the circle: the mark in the middle stays
         FrameLayout.LayoutParams ap = new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.BOTTOM | Gravity.START);
         ap.setMargins(dp(11), 0, dp(11), dp(11));
@@ -886,6 +924,7 @@ final class Bubble implements ChatHub.Listener {
      */
     void onKeyboardTop(int top, int bottom) {
         if (top > 0 && bottom < usable().bottom - dp(48)) top = 0; // (above a taskbar or a tall navigation bar: still along the bottom)
+        orb.onKeyboardTop(top);
         if (top == imeTop) return;
         imeTop = top;
         fitKeyboard();
@@ -1199,6 +1238,7 @@ final class Bubble implements ChatHub.Listener {
     void applyEnabled() {
         if (locked) manualMic.interrupt(); // the mic's recording pauses, also with a card up (the panel stays then)
         if (locked && expanded && pendingConfirm == null) collapse();
+        if (locked) orb.close();
         // paused, it stays up (its pill resumes), unless the user dragged it onto ✕ during this pause (issue #72): then
         // the hidden-bubble notification has Resume and brings it back; left alone, the pause times out and the task stops
         // in Buddy's own screens it keeps out of the way (issue #73, "Hide while Buddy is open"). That takes away only
@@ -3098,6 +3138,9 @@ final class Bubble implements ChatHub.Listener {
         if (talkListening || noteListening) {
             ring.show(RingView.LISTEN, 0xFFFAF8F2);
             act.show(null);
+        } else if (orbWork != null) { // the engine's agent, in the chat the circle talks to
+            ring.show(RingView.WORK, orbWork.color);
+            act.show(orbWork);
         } else if (working) {
             Act now = doing != null && SystemClock.elapsedRealtime() - doingAt < DOING_MS ? doing : Act.THINK;
             ring.show(RingView.WORK, now.color);
@@ -3237,7 +3280,8 @@ final class Bubble implements ChatHub.Listener {
             boolean button = paused || pendingConfirm != null;
             pill.setText(shown == null ? "" : shown);
             pill.setVisibility(button && shown != null ? View.VISIBLE : View.GONE);
-            if (button || shown == null || expanded || locked) words.hide();
+            if (orb.speaks()) { // its words are on the screen: they stay until they are read
+            } else if (button || shown == null || expanded || locked || orb.isOpen()) words.hide();
             else {
                 int[] at = new int[2];
                 face.getLocationOnScreen(at);
@@ -3664,7 +3708,8 @@ final class Bubble implements ChatHub.Listener {
     private void showFace(int res) {
         faceRes = res;
         android.graphics.drawable.Drawable own = Face.bubble(svc);
-        if (own == null) face.setImageResource(res);
+        if (own == null && mark != 0 && mark != R.drawable.ic_nish_mark && res != R.drawable.bubble_face_paused) face.setImageDrawable(logo());
+        else if (own == null) face.setImageResource(res);
         else if (face.getDrawable() != own) {
             face.setImageDrawable(own);
             // an animated picture (issue #68) plays as it comes on: once, or for good (Settings)
@@ -3672,6 +3717,21 @@ final class Bubble implements ChatHub.Listener {
         }
         android.view.ViewOutlineProvider outline = own != null ? null : BODY;
         if (face.getOutlineProvider() != outline) face.setOutlineProvider(outline);
+    }
+
+    /** The logo of the model that answers, in white, fixed in the middle of the circle; 0: NISH's own. */
+    private int mark;
+    private android.graphics.drawable.Drawable logo;
+    private int logoOf;
+
+    private android.graphics.drawable.Drawable logo() {
+        if (logo != null && logoOf == mark) return logo;
+        logoOf = mark;
+        android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                svc.getDrawable(R.drawable.bubble_disc), svc.getDrawable(mark)});
+        d.setLayerSize(1, dp(28), dp(28));
+        d.setLayerGravity(1, Gravity.CENTER);
+        return logo = d;
     }
 
     /** An animated picture on the bubble plays again from its start: the phone was just unlocked (issue #68). */
@@ -4441,7 +4501,7 @@ final class Bubble implements ChatHub.Listener {
                         else {
                             selectStatusChat();
                             if ("app".equals(action)) openInApp(false);
-                            else expand();
+                            else orb.open();
                         }
                     }
                     return true;

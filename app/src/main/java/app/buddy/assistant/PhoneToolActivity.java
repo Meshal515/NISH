@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
  */
 public class PhoneToolActivity extends Activity {
     static final String CLIPBOARD = "clipboard", PHOTO = "photo", LOCATION_PERMISSION = "location",
-            CALENDAR_PERMISSION = "calendar";
+            CALENDAR_PERMISSION = "calendar", PICTURE = "picture";
     private static final int REQ = 7;
 
     private static CompletableFuture<Object> pending;
@@ -63,6 +63,13 @@ public class PhoneToolActivity extends Activity {
             } catch (Exception e) {
                 finish(false);
             }
+        } else if (PICTURE.equals(job)) {
+            try {
+                startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*")
+                        .addCategory(Intent.CATEGORY_OPENABLE), REQ);
+            } catch (Exception e) {
+                finish(null);
+            }
         } else if (LOCATION_PERMISSION.equals(job)) {
             requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION,
                     android.Manifest.permission.ACCESS_COARSE_LOCATION}, REQ);
@@ -93,7 +100,27 @@ public class PhoneToolActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
-        finish(result == RESULT_OK);
+        // (a picture's address may only be read while this screen is here: its bytes go along)
+        if (PICTURE.equals(getIntent().getStringExtra("job"))) finish(result == RESULT_OK && data != null ? small(data.getData()) : null);
+        else finish(result == RESULT_OK);
+    }
+
+    /** The picture as a JPEG no longer than 2048 px on a side, or null when it can't be read. */
+    private byte[] small(android.net.Uri uri) {
+        if (uri == null) return null;
+        try {
+            android.graphics.Bitmap b = android.graphics.ImageDecoder.decodeBitmap(
+                    android.graphics.ImageDecoder.createSource(getContentResolver(), uri), (d, info, src) -> {
+                        d.setAllocator(android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE);
+                        int w = info.getSize().getWidth(), h = info.getSize().getHeight(), most = Math.max(w, h);
+                        if (most > 2048) d.setTargetSize(Math.max(1, w * 2048 / most), Math.max(1, h * 2048 / most));
+                    });
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, out);
+            return out.toByteArray();
+        } catch (java.io.IOException | RuntimeException e) {
+            return null;
+        }
     }
 
     @Override

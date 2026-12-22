@@ -2947,4 +2947,33 @@
     <string name="voice_bar_hold_hint">اضغط مطولًا للتسجيل، وارفع إصبعك للإرسال</string>
     <string name="voice_bar_language">اللغة التي يستمع إليها الميكروفون: %1$s</string>
     <string name="voice_bar_too_long">توقف مؤقتًا بعد %1$d دقيقة. انقر على استئناف للمتابعة.</string>
+
+    <!-- The circle's panel (OrbPanel) -->
+    <string name="orb_make_small">تصغير</string>
+    <string name="orb_choose_model">اختيار الحساب والنموذج ومستوى الجهد</string>
+    <string name="orb_mute">كتم الميكروفون</string>
+    <string name="orb_unmute">تشغيل الميكروفون</string>
+    <string name="orb_add_picture">إضافة صورة</string>
+    <string name="orb_remove_picture">إزالة الصورة</string>
+    <string name="orb_write">اكتب إلى NISH</string>
+    <string name="orb_send">إرسال</string>
+    <string name="orb_no_chat">لا محادثة بعد</string>
+    <string name="orb_no_accounts">تظهر حساباتك هنا عندما يعمل محرك NISH.</string>
+    <string name="orb_look_at_picture">انظر إلى هذه الصورة.</string>
+    <string name="orb_model_gone">لم يعد هذا النموذج متاحًا. اختر نموذجًا آخر ثم أرسل مرة أخرى.</string>
+    <string name="orb_open_chat_first">ابدأ محادثة في NISH أولًا، وما قلته محفوظ هنا.</string>
+    <string name="orb_engine_away">محرك NISH لا يستجيب الآن. ما قلته محفوظ هنا، فأرسله بعد لحظات.</string>
+    <string name="orb_words_changed">تم.</string>
+    <string name="orb_failed">توقف قبل أن يكمل. أرسل مرة أخرى للمتابعة.</string>
+    <string name="orb_thinking">يفكر</string>
+    <string name="orb_searching">يبحث</string>
+    <string name="orb_reading">يقرأ</string>
+    <string name="orb_editing">يعدّل</string>
+    <string name="orb_writing">يكتب</string>
+    <string name="orb_testing">يختبر</string>
+    <string name="orb_running">يعمل</string>
+    <string name="orb_planning">يخطط</string>
+    <string name="orb_waiting">بانتظارك</string>
+    <string name="orb_delegating">يعمل مع فريقه</string>
+    <string name="orb_summarizing">يلخّص</string>
 </resources>

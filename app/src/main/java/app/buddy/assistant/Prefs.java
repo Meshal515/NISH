@@ -446,11 +446,11 @@ final class Prefs {
     /** Whether the floating bubble is shown. When off, it still appears for approval cards. */
     /** The size, in sp, and the colour of the words an agent puts on the screen (see Words): "make your text bigger". */
     static int wordsSize(Context c) {
-        return Math.max(12, Math.min(30, sp(c).getInt("words_size", 17)));
+        return Math.max(12, Math.min(30, sp(c).getInt("words_size", 16)));
     }
 
     static int wordsColor(Context c) {
-        return sp(c).getInt("words_color", 0xFFFAF8F2);
+        return sp(c).getInt("words_color", 0xFFFFFFFF);
     }
 
     static void setWords(Context c, int size, int color) {
